@@ -35,7 +35,10 @@ export async function postPasskeySignIn(
   return result;
 }
 
-export function postPasskeySignUpOptions(email: string, displayName: string): Promise<PasskeyOptions> {
+export function postPasskeySignUpOptions(
+  email: string,
+  displayName: string
+): Promise<PasskeyOptions> {
   return postJson<PasskeyOptions>('/auth/passkeys/sign-up/options', { email, displayName });
 }
 

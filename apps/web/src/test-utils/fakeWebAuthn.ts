@@ -59,9 +59,7 @@ export const PASSKEY_CREATION_OPTIONS = JSON.stringify({
   excludeCredentials: [],
 });
 
-export function installFakeWebAuthn(
-  statics: Record<string, unknown> = {}
-): FakeWebAuthn {
+export function installFakeWebAuthn(statics: Record<string, unknown> = {}): FakeWebAuthn {
   const create = vi.fn();
   const get = vi.fn();
   class FakePublicKeyCredential {}

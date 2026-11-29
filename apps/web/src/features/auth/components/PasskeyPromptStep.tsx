@@ -79,7 +79,13 @@ export default function PasskeyPromptStep({ onDone }: Readonly<PasskeyPromptStep
       >
         {t('auth.passkeys.promptCreate')}
       </Button>
-      <Button type="button" fullWidth disabled={creating} loading={leaving} onClick={() => void later()}>
+      <Button
+        type="button"
+        fullWidth
+        disabled={creating}
+        loading={leaving}
+        onClick={() => void later()}
+      >
         {t('auth.passkeys.promptLater')}
       </Button>
     </div>

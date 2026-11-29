@@ -121,7 +121,11 @@ describe('webauthn', () => {
       id: 'Cg',
       rawId: 'Cg',
       type: 'public-key',
-      response: { clientDataJSON: 'AQ', attestationObject: 'Ag', transports: ['internal', 'hybrid'] },
+      response: {
+        clientDataJSON: 'AQ',
+        attestationObject: 'Ag',
+        transports: ['internal', 'hybrid'],
+      },
       clientExtensionResults: { credProps: { rk: true } },
     });
   });

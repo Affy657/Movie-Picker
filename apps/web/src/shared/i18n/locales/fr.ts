@@ -634,7 +634,8 @@ export const fr = {
       addedOn: 'Ajoutée le {{date}}',
       addedOnUsed: 'Ajoutée le {{date}}, utilisée {{when}}',
       addedOnNeverUsed: 'Ajoutée le {{date}}, jamais utilisée pour se connecter',
-      limitReached: 'Vous avez 10 passkeys, le maximum. Supprimez-en une pour en ajouter une autre.',
+      limitReached:
+        'Vous avez 10 passkeys, le maximum. Supprimez-en une pour en ajouter une autre.',
       unsupported:
         'Ce navigateur ne permet pas de créer de passkey. Ouvrez cette page sur un appareil récent pour en ajouter une.',
       lastOnly:
@@ -3248,7 +3249,7 @@ export const fr = {
     privacyDataTechnical:
       'Données techniques : adresse IP, date, adresse demandée et identifiant de compte de chaque requête reçue par l’API, dans ses journaux, et rapports d’erreur (voir « Suivi des erreurs »). Pour vous prévenir par e-mail d’une connexion depuis un appareil inhabituel, un cookie technique reconnaît chaque navigateur où vous vous connectez : Movie Picker en garde le nom du navigateur et du système, et les dates de première et de dernière connexion, sans adresse IP ni localisation, puis l’oublie 400 jours après la dernière connexion. Pour vous montrer vos appareils connectés, Movie Picker garde aussi, pour chaque appareil connecté à votre compte, le navigateur et le système annoncés par ce navigateur, la date de connexion et la dernière activité, jusqu’à sa déconnexion.',
     privacyDataAccount:
-      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché) ou identité liée via Google/GitHub.',
+      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché), identité liée via Google/GitHub, ou passkeys : pour chacune, sa clé publique (jamais la clé privée, qui reste sur votre appareil), le nom que vous lui donnez, le gestionnaire qui la garde, le navigateur et le système où elle a été créée, et ses dates de création et de dernière utilisation.',
     privacyDataUsage:
       'Usage du service : soirées créées, votes, notes de films (visibles sur la soirée et sur sa page recap publique), participations, listes de films et leurs membres, groupes d’amis et leurs membres (visibles des seuls membres), films vus et leur note (repris de Letterboxd si vous activez la synchronisation), films préférés, notifications, abonnements. Les listes que vous rendez publiques et vos films vus s’affichent sur votre profil public, et vous pouvez masquer vos films vus.',
     privacyDataAnalytics:
@@ -4169,20 +4170,19 @@ export const fr = {
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : la palette de commandes et les passkeys d’abord, puis les avertissements sur les fiches films et la vie des groupes, et enfin le journal des versions, la page d’un groupe et les paramètres revus.',
+        'Les entrées en file, dans l’ordre où elles se prennent : la palette de commandes d’abord, puis les avertissements sur les fiches films et la vie des groupes, et enfin le journal des versions, la page d’un groupe et les paramètres revus.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Palette de commandes',
-      nextItem2: 'Passkeys',
-      nextItem3: 'Avertissements de contenu',
-      nextItem4: 'Trigger warnings',
-      nextItem5: 'Une liste par groupe',
-      nextItem6: 'Réactions rapides',
-      nextItem7: 'Sondage de disponibilité',
-      nextItem8: 'Bilan de l’année',
-      nextItem9: 'Journal des versions',
-      nextItem10: 'Page d’un groupe',
-      nextItem11: 'Paramètres revus',
+      nextItem2: 'Avertissements de contenu',
+      nextItem3: 'Trigger warnings',
+      nextItem4: 'Une liste par groupe',
+      nextItem5: 'Réactions rapides',
+      nextItem6: 'Sondage de disponibilité',
+      nextItem7: 'Bilan de l’année',
+      nextItem8: 'Journal des versions',
+      nextItem9: 'Page d’un groupe',
+      nextItem10: 'Paramètres revus',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:

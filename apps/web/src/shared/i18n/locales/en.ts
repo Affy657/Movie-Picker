@@ -533,9 +533,11 @@ export const en: Locale = {
       statusOn: 'On',
       statusOff: 'Off',
       offHint: 'Ask for a six-digit code, made by an authenticator app, at every new sign-in.',
-      onHint: 'A code is asked at every new sign-in, except with a passkey. {{count}} backup codes left.',
+      onHint:
+        'A code is asked at every new sign-in, except with a passkey. {{count}} backup codes left.',
       onHintOne: 'A code is asked at every new sign-in, except with a passkey. 1 backup code left.',
-      onHintNone: 'A code is asked at every new sign-in, except with a passkey. No backup code left.',
+      onHintNone:
+        'A code is asked at every new sign-in, except with a passkey. No backup code left.',
       lowCodes: 'Create new backup codes before you run out.',
       enable: 'Turn on',
       disable: 'Turn off',
@@ -592,7 +594,8 @@ export const en: Locale = {
       continue: 'Continue with a passkey',
       signInUnknown:
         'This passkey no longer matches any account: it was probably deleted. Sign in with your email, then remove it from your password manager.',
-      signInFailed: 'Signing in with a passkey did not work. Try again, or sign in with your email.',
+      signInFailed:
+        'Signing in with a passkey did not work. Try again, or sign in with your email.',
       promptTitle: 'Faster sign-in',
       promptText:
         'Create a passkey to sign in next time with your fingerprint, your face or the code of this device, without a password.',
@@ -885,7 +888,8 @@ export const en: Locale = {
         'The photo could not be deleted. Check your connection, then try again.',
       avatarSaveError: 'The avatar could not be saved. Check your connection, then try again.',
       exportDataTitle: 'Export my data',
-      exportDataDescription: 'Profile, notifications, follows, events, votes and passkeys, as JSON.',
+      exportDataDescription:
+        'Profile, notifications, follows, events, votes and passkeys, as JSON.',
       exportDataButton: 'Download my data',
       exportDataSubmitting: 'Preparing…',
       exportDataError: 'Export failed. Please try again in a moment.',
@@ -3196,7 +3200,7 @@ export const en: Locale = {
     privacyDataTechnical:
       'Technical data: IP address, date, requested address and account identifier of each request the API receives, in its logs, and error reports (see “Error tracking”). To warn you by email of a sign-in from an unusual device, a technical cookie recognises each browser you sign in from: Movie Picker keeps the name of the browser and of the system, and the dates of the first and last sign-in, with no IP address or location, then forgets it 400 days after the last sign-in. To show you your signed-in devices, Movie Picker also keeps, for each device signed in to your account, the browser and system reported by that browser, the sign-in date and the last activity, until that device is logged out.',
     privacyDataAccount:
-      'Account: email, nickname, public handle, profile photo if you have one, hashed password, or an identity linked via Google/GitHub.',
+      'Account: email, nickname, public handle, profile photo if you have one, hashed password, an identity linked via Google/GitHub, or passkeys: for each one, its public key (never the private key, which stays on your device), the name you give it, the manager that keeps it, the browser and system it was created on, and when it was created and last used.',
     privacyDataUsage:
       'Service usage: events you create, votes, film ratings (visible on the event and on its public recap page), participations, film lists and their members, friend groups and their members (visible to members only), watched films and their rating (imported from Letterboxd if you turn on the sync), favorite films, notifications, follows. The lists you make public and your watched films show on your public profile, and you can hide your watched films.',
     privacyDataAnalytics:
@@ -4110,20 +4114,19 @@ export const en: Locale = {
       nextWhen: 'Next',
       nextWhat: 'Coming up',
       nextDetail:
-        'The queued entries, in the order they will be taken: the command palette and passkeys first, then warnings on movie pages and group life, and finally reworked release notes, group page and settings.',
+        'The queued entries, in the order they will be taken: the command palette first, then warnings on movie pages and group life, and finally reworked release notes, group page and settings.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
       nextItem1: 'Command palette',
-      nextItem2: 'Passkeys',
-      nextItem3: 'Content warnings',
-      nextItem4: 'Trigger warnings',
-      nextItem5: 'A list per group',
-      nextItem6: 'Quick reactions',
-      nextItem7: 'Availability poll',
-      nextItem8: 'Year in review',
-      nextItem9: 'Release notes',
-      nextItem10: 'Group page',
-      nextItem11: 'Reworked settings',
+      nextItem2: 'Content warnings',
+      nextItem3: 'Trigger warnings',
+      nextItem4: 'A list per group',
+      nextItem5: 'Quick reactions',
+      nextItem6: 'Availability poll',
+      nextItem7: 'Year in review',
+      nextItem8: 'Release notes',
+      nextItem9: 'Group page',
+      nextItem10: 'Reworked settings',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:

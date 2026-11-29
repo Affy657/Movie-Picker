@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Passkeys** : connectez-vous avec l’empreinte, le visage ou le code de votre appareil, sans mot de passe. Après une connexion par e-mail, Movie Picker propose d’en créer une ; vous les retrouvez dans Réglages, Compte et sécurité, où vous pouvez les renommer ou les supprimer. Le champ e-mail de la page de connexion propose directement votre passkey, et vous pouvez même créer votre compte sans aucun mot de passe.
+
 ### Changed
 
 - **Le dossier technique annonce trois pages revues** : la frise de ce qui vient ensuite ajoute le journal des versions, la page d’un groupe et les paramètres.
