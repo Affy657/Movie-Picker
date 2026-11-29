@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.44.0] - 2026-11-29
+
 ### Added
 
 - **Réagir aux films d’une soirée** : en plus des votes, chacun pose un ou plusieurs emojis sur un film (❤️ 🔥 😂 😱 😴 🤔). Les réactions s’affichent sur la carte avec leur compteur, un survol ou un appui long montre qui a réagi, et elles ne changent ni le score ni le tirage. Elles restent ouvertes jusqu’à la fin de la soirée.
@@ -1318,7 +1320,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.43.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.44.0...HEAD
+[1.44.0]: https://github.com/Affy657/Movie-Picker/compare/v1.43.0...v1.44.0
 [1.43.0]: https://github.com/Affy657/Movie-Picker/compare/v1.42.0...v1.43.0
 [1.42.0]: https://github.com/Affy657/Movie-Picker/compare/v1.41.1...v1.42.0
 [1.41.1]: https://github.com/Affy657/Movie-Picker/compare/v1.41.0...v1.41.1
