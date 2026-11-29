@@ -296,6 +296,9 @@ public static class Errors
     public static ForbiddenException SeenMarkOwnParticipationOnly() =>
         new("You can only mark a movie as seen for your own participation", ErrorCodes.SeenMarkOwnParticipationOnly);
 
+    public static ForbiddenException ReactionOwnParticipationOnly() =>
+        new("You can only react to a movie for your own participation", ErrorCodes.ReactionOwnParticipationOnly);
+
     public static ForbiddenException RatingOwnParticipationOnly() =>
         new("You can only rate a movie for your own participation", ErrorCodes.RatingOwnParticipationOnly);
 

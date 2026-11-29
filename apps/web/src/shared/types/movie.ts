@@ -24,6 +24,10 @@ export type FavoriteTitle = ApiSchemas['FavoriteTitleResponse'];
 
 export type MovieRating = ApiSchemas['MovieRatingResponse'];
 
+export type MovieReactionKind = ApiSchemas['MovieReactionKind'];
+
+export type MovieReactionSummary = ApiSchemas['MovieReactionSummaryResponse'];
+
 type ServedMovie = ApiSchemas['MovieWithScoreResponse'];
 
 export type MovieData = Pick<
@@ -58,6 +62,7 @@ export type MovieData = Pick<
       | 'seenByPseudos'
       | 'votersUpPseudos'
       | 'ratings'
+      | 'reactions'
       | 'myVote'
     >
   > & {

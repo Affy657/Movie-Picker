@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import MovieList from '@/features/events/components/MovieList';
@@ -7,6 +7,12 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 import { LocaleProvider } from '@/shared/i18n';
 import type { MovieData } from '@/shared/types/movie';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
+import { reactToMovie } from '@/features/events/api/eventMoviesApi';
+
+vi.mock('@/features/events/api/eventMoviesApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/events/api/eventMoviesApi')>()),
+  reactToMovie: vi.fn(),
+}));
 
 const inception: MovieData = {
   id: 'm1',
@@ -200,5 +206,86 @@ describe('EventMovieCard, the film sheet', () => {
     renderCard({}, { isMobile: true, viewMode: 'list' });
 
     expect(screen.getByText('Proposé par')).toBeInTheDocument();
+  });
+});
+
+describe('EventMovieCard, the reactions', () => {
+  const reacted: Partial<MovieData> = {
+    reactions: [{ reaction: 'fire', count: 2, pseudos: ['Alice', 'Bob'], mine: true }],
+  };
+
+  it('shows nothing more than the react button while nobody has reacted', () => {
+    const { card } = renderCard();
+
+    expect(within(card).queryByRole('list', { name: 'Réactions à Inception' })).toBeNull();
+    expect(within(card).getByRole('button', { name: 'Réagir à Inception' })).toBeInTheDocument();
+  });
+
+  it('shows my reaction pressed on its pill', () => {
+    const { card } = renderCard(reacted);
+
+    const pill = within(card).getByRole('button', { name: 'Trop envie : Alice et vous' });
+    expect(pill).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps the reactions readable for a visitor who has not joined', () => {
+    const { card } = renderCard(
+      { reactions: [{ reaction: 'fire', count: 2, pseudos: ['Alice', 'Bob'], mine: false }] },
+      { participantId: null, participantPseudo: null }
+    );
+
+    expect(
+      within(card).getByRole('img', { name: 'Trop envie : Alice et Bob' })
+    ).toBeInTheDocument();
+    expect(within(card).queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
+  });
+
+  it('freezes the reactions once the night is over', () => {
+    const { card } = renderCard(reacted, { isFinished: true });
+
+    expect(
+      within(card).getByRole('img', { name: 'Trop envie : Alice et vous' })
+    ).toBeInTheDocument();
+    expect(within(card).queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
+  });
+
+  it('moves the react button next to the reactions when the bar is too narrow for it', () => {
+    const notify: ((entries: { contentRect: { width: number } }[]) => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: (entries: { contentRect: { width: number } }[]) => void) {
+          notify.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    try {
+      const { card } = renderCard(reacted);
+      act(() => notify.forEach((n) => n([{ contentRect: { width: 250 } }])));
+
+      const react = within(card).getByRole('button', { name: 'Réagir à Inception' });
+      const pill = within(card).getByRole('button', { name: 'Trop envie : Alice et vous' });
+      expect(react.parentElement).toBe(pill.closest('ul')?.parentElement);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('says on the card when a reaction was not saved, and retries it', async () => {
+    const user = userEvent.setup();
+    vi.mocked(reactToMovie).mockRejectedValueOnce(new Error('offline')).mockResolvedValue();
+    const { card } = renderCard();
+
+    await user.click(within(card).getByRole('button', { name: 'Réagir à Inception' }));
+    await user.click(screen.getByRole('menuitemcheckbox', { name: 'Drôle' }));
+
+    expect(await within(card).findByRole('alert')).toHaveTextContent('Réaction non enregistrée.');
+    await user.click(
+      within(card).getByRole('button', { name: 'Réessayer la réaction sur Inception' })
+    );
+    expect(reactToMovie).toHaveBeenCalledTimes(2);
+    expect(within(card).queryByRole('alert')).toBeNull();
   });
 });

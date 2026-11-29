@@ -16,9 +16,10 @@ public sealed record MovieNightActivity(
     int SeenCount,
     IReadOnlyList<string> SeenByPseudos,
     IReadOnlyList<string> VotersUpPseudos,
-    IReadOnlyList<MovieRatingResponse> Ratings)
+    IReadOnlyList<MovieRatingResponse> Ratings,
+    IReadOnlyList<MovieReactionSummaryResponse> Reactions)
 {
-    public static MovieNightActivity None { get; } = new(MovieVoteSummary.None, null, 0, [], [], []);
+    public static MovieNightActivity None { get; } = new(MovieVoteSummary.None, null, 0, [], [], [], []);
 }
 
 public sealed class MovieWithScoreResponse
@@ -52,6 +53,8 @@ public sealed class MovieWithScoreResponse
     public IReadOnlyList<string> VotersUpPseudos { get; init; } = Array.Empty<string>();
 
     public IReadOnlyList<MovieRatingResponse> Ratings { get; init; } = Array.Empty<MovieRatingResponse>();
+
+    public IReadOnlyList<MovieReactionSummaryResponse> Reactions { get; init; } = Array.Empty<MovieReactionSummaryResponse>();
 
     public double? VoteAverage { get; init; }
     public IReadOnlyList<WatchProviderOfferResponse> WatchProviders { get; init; } =
@@ -92,6 +95,7 @@ public sealed class MovieWithScoreResponse
             SeenByPseudos = activity.SeenByPseudos,
             VotersUpPseudos = activity.VotersUpPseudos,
             Ratings = activity.Ratings,
+            Reactions = activity.Reactions,
             VoteAverage = enrichment?.VoteAverage,
             WatchProviders = enrichment is null ? [] : WatchProviderMapping.ToDto(enrichment.WatchProviders),
             TmdbWatchPageUrl = enrichment?.TmdbWatchPageUrl,

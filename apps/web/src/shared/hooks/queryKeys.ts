@@ -64,6 +64,8 @@ export const queryKeys = {
   movies: {
     all: ['movies'] as const,
     list: (slug: string | undefined) => ['movies', 'list', slug ?? '$pending'] as const,
+    listFor: (slug: string | undefined, participantId: string | null) =>
+      ['movies', 'list', slug ?? '$pending', participantId ?? '$anon'] as const,
     details: (tmdbId: number | undefined, mediaType?: string) =>
       ['movies', 'details', tmdbId ?? '$pending', mediaType ?? 'movie'] as const,
     nights: (tmdbId: number, mediaType: string) => ['movies', 'nights', tmdbId, mediaType] as const,

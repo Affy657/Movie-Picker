@@ -68,6 +68,8 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
         new("movie_ratings", "movie_ratings_event_movie_participant_unique", Unique: true),
         new("movie_ratings", "movie_ratings_participantId"),
         new("seen_marks", "seen_marks_participantId"),
+        new("movie_reactions", "movie_reactions_event_movie_participant_reaction_unique", Unique: true),
+        new("movie_reactions", "movie_reactions_participantId"),
 
         new("push_subscriptions", "push_subscriptions_userId_endpoint_unique", Unique: true),
         new("push_subscriptions", "push_subscriptions_endpoint"),
@@ -276,6 +278,9 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
         Assert.Contains(
             "seen_marks_event_movie_participant_unique",
             await WinningPlanAsync("seen_marks", new BsonDocument { { "eventId", id }, { "movieId", id } }));
+        Assert.Contains(
+            "movie_reactions_event_movie_participant_reaction_unique",
+            await WinningPlanAsync("movie_reactions", new BsonDocument { { "eventId", id }, { "movieId", id } }));
         Assert.Contains(
             "push_subscriptions_userId_endpoint_unique",
             await WinningPlanAsync("push_subscriptions", new BsonDocument("userId", id)));

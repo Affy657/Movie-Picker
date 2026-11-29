@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Options;
 using Moq;
+using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.ListMovies;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
@@ -19,6 +21,7 @@ public sealed class ListMoviesForEventHandlerTests
     private readonly Mock<IParticipantRepository> _participantRepo;
     private readonly Mock<ISeenMarkRepository> _seenMarkRepo;
     private readonly Mock<IMovieRatingRepository> _ratingRepo;
+    private readonly InMemoryMovieReactionRepository _reactions = new();
     private readonly Mock<IUserRepository> _userRepo;
     private readonly Mock<ITmdbMovieSearch> _tmdb;
     private readonly Mock<IPosterImageStore> _posterStore;
@@ -75,6 +78,7 @@ public sealed class ListMoviesForEventHandlerTests
             _participantRepo.Object,
             _seenMarkRepo.Object,
             _ratingRepo.Object,
+            _reactions,
             _userRepo.Object,
             _tmdb.Object,
             _posterStore.Object,
@@ -90,6 +94,7 @@ public sealed class ListMoviesForEventHandlerTests
             _participantRepo.Object,
             _seenMarkRepo.Object,
             _ratingRepo.Object,
+            _reactions,
             _userRepo.Object,
             _tmdb.Object,
             _posterStore.Object,
@@ -699,5 +704,65 @@ public sealed class ListMoviesForEventHandlerTests
         var result = await SutWithTmdbKey().HandleSelectionAsync("soiree", ["mov1"], CatalogLanguage.English);
 
         Assert.Equal("Spirited Away", Assert.Single(result).Title);
+    }
+
+    private async Task<IReadOnlyList<MovieWithScoreResponse>> ListWithReactionsAsync(string? callerUserId, string? participantId)
+    {
+        var evt = ActiveEvent();
+        _currentUser.Setup(a => a.GetUserId()).Returns(callerUserId);
+        _participantRepo
+            .Setup(r => r.ListByEventIdAsync(evt.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Participant { Id = "me", EventId = evt.Id, Pseudo = "Moi", UserId = "user-me" },
+                new Participant { Id = "p2", EventId = evt.Id, Pseudo = "Bob" },
+                new Participant { Id = "p3", EventId = evt.Id, Pseudo = "Chloé" }
+            });
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _movieRepo.Setup(r => r.ListByEventIdAsync(evt.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([StoredMovie("mov1", 1), StoredMovie("mov2", 2)]);
+        _voteRepo.Setup(r => r.GetParticipantVotesByEventAsync(evt.Id, "me", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int>());
+        foreach (var (pid, kind) in new[]
+        {
+            ("p2", MovieReactionKind.Scared),
+            ("me", MovieReactionKind.Fire),
+            ("p3", MovieReactionKind.Fire),
+            ("p2", MovieReactionKind.Love)
+        })
+            await _reactions.AddAsync(new MovieReaction { EventId = evt.Id, MovieId = "mov1", ParticipantId = pid, Reaction = kind });
+        await _reactions.AddAsync(new MovieReaction { EventId = "another-night", MovieId = "mov2", ParticipantId = "p2", Reaction = MovieReactionKind.Bored });
+
+        return await _sut.HandleAsync("evt1", CatalogLanguage.French, participantId);
+    }
+
+    [Fact]
+    public async Task HandleAsync_GroupsReactionsPerMovieInPaletteOrder_WithWhoReacted()
+    {
+        var result = await ListWithReactionsAsync("user-me", "me");
+
+        var reactions = result.First(m => m.Id == "mov1").Reactions;
+        Assert.Equal(
+            [MovieReactionKind.Love, MovieReactionKind.Fire, MovieReactionKind.Scared],
+            reactions.Select(r => r.Reaction));
+        var fire = reactions.Single(r => r.Reaction == MovieReactionKind.Fire);
+        Assert.Equal(2, fire.Count);
+        Assert.Equal(["Chloé", "Moi"], fire.Pseudos.Order(StringComparer.Ordinal));
+        Assert.True(fire.Mine);
+        Assert.False(reactions.Single(r => r.Reaction == MovieReactionKind.Love).Mine);
+        Assert.Empty(result.First(m => m.Id == "mov2").Reactions);
+    }
+
+    [Theory]
+    [InlineData(null, "me")]
+    [InlineData("user-other", "me")]
+    [InlineData("user-me", null)]
+    public async Task HandleAsync_WithoutTheCallersOwnParticipation_MarksNoReactionAsMine(string? callerUserId, string? participantId)
+    {
+        var result = await ListWithReactionsAsync(callerUserId, participantId);
+
+        var reactions = result.First(m => m.Id == "mov1").Reactions;
+        Assert.Equal(3, reactions.Count);
+        Assert.All(reactions, r => Assert.False(r.Mine));
     }
 }

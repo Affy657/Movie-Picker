@@ -2,21 +2,21 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 export function useNarrowerThan<T extends HTMLElement>(threshold: number) {
   const ref = useRef<T>(null);
-  const [narrow, setNarrow] = useState(false);
+  const [width, setWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
     const initialWidth = element.getBoundingClientRect().width;
-    if (initialWidth) setNarrow(initialWidth < threshold);
+    if (initialWidth) setWidth(initialWidth);
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width) setNarrow(width < threshold);
+      const next = entries[0]?.contentRect.width;
+      if (next) setWidth(next);
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [threshold]);
+  }, []);
 
-  return { ref, narrow };
+  return { ref, width, narrow: width !== null && width < threshold };
 }

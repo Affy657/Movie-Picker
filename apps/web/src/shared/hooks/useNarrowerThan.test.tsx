@@ -47,6 +47,26 @@ describe('useNarrowerThan', () => {
     expect(disconnect).toHaveBeenCalled();
   });
 
+  it('gives the measured width and follows a threshold that changes', () => {
+    stubResizeObserver();
+    function Measured({ threshold }: Readonly<{ threshold: number }>) {
+      const { ref, width, narrow } = useNarrowerThan<HTMLDivElement>(threshold);
+      return (
+        <div ref={ref} data-testid="measured">
+          {`${width ?? 'unknown'} ${narrow ? 'narrow' : 'wide'}`}
+        </div>
+      );
+    }
+    const { rerender } = render(<Measured threshold={300} />);
+    expect(screen.getByTestId('measured')).toHaveTextContent('unknown wide');
+
+    act(() => notify([{ contentRect: { width: 320 } }]));
+    expect(screen.getByTestId('measured')).toHaveTextContent('320 wide');
+
+    rerender(<Measured threshold={360} />);
+    expect(screen.getByTestId('measured')).toHaveTextContent('320 narrow');
+  });
+
   it('stays wide where ResizeObserver does not exist', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     render(<Probe />);

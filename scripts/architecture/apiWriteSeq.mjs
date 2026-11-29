@@ -14,7 +14,7 @@ export const WRITE_SEQ_EXEMPTIONS = new Map([
 const DELEGATED_WRITE = /\bEventChildData\s*\.\s*(\w+Async)\s*\(/g;
 
 const EVENT_VIEW_REPOSITORY =
-  /\bI(?:Movie|Vote|Participant|SeenMark|MovieRating)Repository\s+@?([A-Za-z_]\w*)/g;
+  /\bI(?:Movie|Vote|Participant|SeenMark|MovieRating|MovieReaction)Repository\s+@?([A-Za-z_]\w*)/g;
 const EVENT_REPOSITORY = /\bIEventRepository\s+@?([A-Za-z_]\w*)/g;
 const WRITE_METHOD = String.raw`(?:Insert|Add|Upsert|Delete|Update|Anonymize|Set|Remove)\w*`;
 const WRITE_SEQ_BUMP = 'LockForWriteAsync|MarkChangedAsync|UpdateAsync';

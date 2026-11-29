@@ -1,0 +1,131 @@
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.pillsCompact {
+  gap: var(--space-1);
+}
+
+.pillsCompact .pill {
+  gap: var(--space-0-5);
+  padding-inline: var(--space-1-5);
+}
+
+.pillItem {
+  display: inline-flex;
+}
+
+.pillSlot {
+  display: inline-flex;
+}
+
+.pill {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  min-height: var(--space-8);
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.emoji {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-none);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+.pickerTrigger {
+  flex-shrink: 0;
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  padding-inline: 0;
+}
+
+.pickerTriggerCompact {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  min-width: var(--space-8);
+  min-height: var(--space-8);
+  padding-inline: 0;
+}
+
+.palette {
+  flex-direction: row;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.paletteItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--font-size-xl);
+  line-height: var(--leading-none);
+  cursor: pointer;
+}
+
+.paletteItem[aria-checked='true'] {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.paletteItem:focus-visible {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset-inset);
+}
+
+@media (hover: hover) {
+  .paletteItem:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detailRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.detailEmoji {
+  font-size: var(--font-size-2xl);
+  line-height: var(--leading-none);
+}
+
+.detailText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.detailName {
+  font-weight: var(--font-weight-semibold);
+}
+
+.detailPeople {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}

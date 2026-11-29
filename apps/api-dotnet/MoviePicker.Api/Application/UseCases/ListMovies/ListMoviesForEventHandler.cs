@@ -18,6 +18,7 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
     private readonly IParticipantRepository _participantRepository;
     private readonly ISeenMarkRepository _seenMarkRepository;
     private readonly IMovieRatingRepository _ratingRepository;
+    private readonly IMovieReactionRepository _reactionRepository;
     private readonly IUserRepository _userRepository;
     private readonly ITmdbMovieSearch _tmdbMovieSearch;
     private readonly IPosterImageStore _posterImageStore;
@@ -31,6 +32,7 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
         IParticipantRepository participantRepository,
         ISeenMarkRepository seenMarkRepository,
         IMovieRatingRepository ratingRepository,
+        IMovieReactionRepository reactionRepository,
         IUserRepository userRepository,
         ITmdbMovieSearch tmdbMovieSearch,
         IPosterImageStore posterImageStore,
@@ -43,6 +45,7 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
         _participantRepository = participantRepository;
         _seenMarkRepository = seenMarkRepository;
         _ratingRepository = ratingRepository;
+        _reactionRepository = reactionRepository;
         _userRepository = userRepository;
         _tmdbMovieSearch = tmdbMovieSearch;
         _posterImageStore = posterImageStore;
@@ -108,7 +111,8 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
         var ratingsTask = evt.HasWinner
             ? _ratingRepository.ListByEventIdAsync(evt.Id, ct)
             : Task.FromResult<IReadOnlyList<MovieRating>>(Array.Empty<MovieRating>());
-        await Task.WhenAll(voteSummariesTask, seenAggTask, eventParticipantsTask, ratingsTask);
+        var reactionsTask = _reactionRepository.ListByEventAndMovieIdsAsync(evt.Id, movieIds, ct);
+        await Task.WhenAll(voteSummariesTask, seenAggTask, eventParticipantsTask, ratingsTask, reactionsTask);
         var voteSummaries = await voteSummariesTask;
         var seenAgg = await seenAggTask;
         var eventParticipants = await eventParticipantsTask;
@@ -116,9 +120,11 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
             .GroupBy(r => r.MovieId)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<MovieRatingResponse>)g.Select(MovieRatingResponse.FromDomain).ToList());
 
-        IReadOnlyDictionary<string, int> myVotes = IsCallersOwnParticipant(participantId, eventParticipants)
-            ? await _voteRepository.GetParticipantVotesByEventAsync(evt.Id, participantId!, ct)
+        var viewerParticipantId = IsCallersOwnParticipant(participantId, eventParticipants) ? participantId : null;
+        IReadOnlyDictionary<string, int> myVotes = viewerParticipantId is not null
+            ? await _voteRepository.GetParticipantVotesByEventAsync(evt.Id, viewerParticipantId, ct)
             : new Dictionary<string, int>();
+        var reactionsByMovie = (await reactionsTask).ToLookup(r => r.MovieId);
 
         var participantById = eventParticipants.ToDictionary(p => p.Id);
         var viewerUserId = _currentUserAccessor.GetUserId();
@@ -154,7 +160,8 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
                 seenCount,
                 seenByPseudos,
                 ResolvePseudos(votes.UpVoterIds, participantById),
-                ratingsByMovie.TryGetValue(m.Id, out var ratings) ? ratings : []);
+                ratingsByMovie.TryGetValue(m.Id, out var ratings) ? ratings : [],
+                SummarizeReactions(reactionsByMovie[m.Id], participantById, viewerParticipantId));
             var concealed = Conceals(m);
             var shown = TitledInTheReadersLanguage(evt.HideProposalTime(m), enr);
             list.Add(MovieWithScoreResponse.From(
@@ -167,6 +174,20 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
 
         return list;
     }
+
+    private static List<MovieReactionSummaryResponse> SummarizeReactions(
+        IEnumerable<MovieReaction> reactions,
+        Dictionary<string, Participant> participantById,
+        string? viewerParticipantId) =>
+        reactions
+            .GroupBy(r => r.Reaction)
+            .OrderBy(g => g.Key)
+            .Select(g => new MovieReactionSummaryResponse(
+                g.Key,
+                g.Count(),
+                ResolvePseudos(g.Select(r => r.ParticipantId), participantById),
+                viewerParticipantId is not null && g.Any(r => r.ParticipantId == viewerParticipantId)))
+            .ToList();
 
     private static Movie TitledInTheReadersLanguage(Movie movie, TmdbMovieEnrichment? enrichment) =>
         string.IsNullOrWhiteSpace(enrichment?.Title) ? movie : movie with { Title = enrichment.Title };

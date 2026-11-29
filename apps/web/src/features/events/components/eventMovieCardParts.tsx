@@ -24,6 +24,7 @@ import ScoreBar from '@/features/events/components/ScoreBar';
 import { formatTmdbVote } from '@/shared/utils/formatTmdbVote';
 import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
 import { useNightMovieActions } from '@/features/events/hooks/useNightMovieActions';
+import { useMovieReactions } from '@/features/events/hooks/useMovieReactions';
 import type { NightMovieRules } from '@/features/events/lib/nightRules';
 import type { CardKebabRemoveAction } from '@/features/movies/components/MovieCardKebab';
 import { othersAlreadySeenHint } from '@/features/events/utils/seenHint';
@@ -185,6 +186,14 @@ export function useMovieCardState({
     refresh,
     onError: onActionError,
   });
+  const reactions = useMovieReactions({
+    slug,
+    movieId: m.id,
+    reactions: m.reactions,
+    participantId,
+    participantPseudo,
+    refresh,
+  });
   const proposerAvatarId = participantAvatars?.[getParticipantId(m)] ?? '';
   const votingAvailable = canVote ?? actions.canAct;
   const others = (m.seenByPseudos ?? []).filter((p) => p !== participantPseudo);
@@ -226,6 +235,7 @@ export function useMovieCardState({
     setNoteEditing,
     showAddNote,
     handleToggleSeen: actions.toggleSeen,
+    reactions,
     kebabRemove: nightRemoveAction(m, actions, () => onRemove(m), t),
   };
 }
@@ -341,7 +351,14 @@ export function VoteErrorNotice({
   title,
   t,
   className,
-}: Readonly<{ voteError: MovieVoteError; title: string; t: Translate; className?: string }>) {
+  retryAriaLabel,
+}: Readonly<{
+  voteError: MovieVoteError;
+  title: string;
+  t: Translate;
+  className?: string;
+  retryAriaLabel?: string;
+}>) {
   return (
     <div className={clsx(styles.voteError, className)}>
       <AlertTriangle aria-hidden size={ICON_SIZE.md} className={styles.voteErrorIcon} />
@@ -353,7 +370,7 @@ export function VoteErrorNotice({
         tone="danger"
         size="sm"
         onClick={voteError.onRetry}
-        aria-label={t('movies.list.retryVoteAria', { title })}
+        aria-label={retryAriaLabel ?? t('movies.list.retryVoteAria', { title })}
       >
         <RotateCcw aria-hidden size={ICON_SIZE.sm} />
         {t('movies.list.retryVoteAction')}

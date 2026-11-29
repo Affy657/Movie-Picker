@@ -50,6 +50,7 @@ public sealed class DeleteMovieHandlerTests
             _voteRepo.Object,
             _seenMarkRepo.Object,
             _ratingRepo.Object,
+            new Mock<IMovieReactionRepository>().Object,
             _participantRepo.Object,
             _unitOfWork,
             TimeProvider.System);

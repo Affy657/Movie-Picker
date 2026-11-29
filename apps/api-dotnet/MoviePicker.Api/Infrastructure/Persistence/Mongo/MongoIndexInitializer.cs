@@ -64,6 +64,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureVoteIndexes(plan);
         EnsureAuthSessionIndexes(plan);
         EnsureSeenMarkIndexes(plan);
+        EnsureMovieReactionIndexes(plan);
         EnsureMovieRatingIndexes(plan);
         EnsurePasswordResetTokenIndexes(plan);
         EnsureEmailVerificationTokenIndexes(plan);
@@ -293,6 +294,25 @@ public sealed class MongoIndexInitializer : IHostedService
             new CreateIndexOptions { Name = "seen_marks_participantId" });
         plan.Create("seen_marks", unique, byParticipant);
         plan.DropIfExists<SeenMarkDocument>("seen_marks", "seen_marks_movieId");
+    }
+
+    private static void EnsureMovieReactionIndexes(MongoIndexPlan plan)
+    {
+        var unique = new CreateIndexModel<MovieReactionDocument>(
+            Builders<MovieReactionDocument>.IndexKeys
+                .Ascending(x => x.EventId)
+                .Ascending(x => x.MovieId)
+                .Ascending(x => x.ParticipantId)
+                .Ascending(x => x.Reaction),
+            new CreateIndexOptions<MovieReactionDocument>
+            {
+                Name = "movie_reactions_event_movie_participant_reaction_unique",
+                Unique = true
+            });
+        var byParticipant = new CreateIndexModel<MovieReactionDocument>(
+            Builders<MovieReactionDocument>.IndexKeys.Ascending(x => x.ParticipantId),
+            new CreateIndexOptions { Name = "movie_reactions_participantId" });
+        plan.Create(MongoMovieReactionRepository.CollectionName, unique, byParticipant);
     }
 
     private static void EnsureMovieRatingIndexes(MongoIndexPlan plan)

@@ -220,6 +220,27 @@ describe('MenuPanel', () => {
     expect(screen.getByRole('menuitem', { name: 'Premier' })).toHaveFocus();
   });
 
+  it('walks a horizontal panel with the left and right arrows', async () => {
+    const user = userEvent.setup();
+    render(
+      <MenuPanel ariaLabel="Réactions" orientation="horizontal">
+        <MenuItem>Premier</MenuItem>
+        <MenuItem>Dernier</MenuItem>
+      </MenuPanel>
+    );
+    const first = screen.getByRole('menuitem', { name: 'Premier' });
+    const last = screen.getByRole('menuitem', { name: 'Dernier' });
+    expect(screen.getByRole('menu')).toHaveAttribute('aria-orientation', 'horizontal');
+
+    first.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(last).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(first).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expect(last).toHaveFocus();
+  });
+
   it('is anchored under its trigger unless told otherwise', () => {
     const { rerender } = render(<MenuPanel ariaLabel="Actions">x</MenuPanel>);
     expect(screen.getByRole('menu').className).toMatch(/anchored/);

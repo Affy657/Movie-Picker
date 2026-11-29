@@ -15,6 +15,7 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
     private readonly IVoteRepository _voteRepository;
     private readonly ISeenMarkRepository _seenMarkRepository;
     private readonly IMovieRatingRepository _ratingRepository;
+    private readonly IMovieReactionRepository _reactionRepository;
     private readonly ICurrentUserAccessor _currentUserAccessor;
     private readonly EventAudienceNotifier _audience;
     private readonly IUnitOfWork _unitOfWork;
@@ -28,6 +29,7 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
         IVoteRepository voteRepository,
         ISeenMarkRepository seenMarkRepository,
         IMovieRatingRepository ratingRepository,
+        IMovieReactionRepository reactionRepository,
         ICurrentUserAccessor currentUserAccessor,
         EventAudienceNotifier audience,
         IUnitOfWork unitOfWork,
@@ -40,6 +42,7 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
         _voteRepository = voteRepository;
         _seenMarkRepository = seenMarkRepository;
         _ratingRepository = ratingRepository;
+        _reactionRepository = reactionRepository;
         _currentUserAccessor = currentUserAccessor;
         _audience = audience;
         _unitOfWork = unitOfWork;
@@ -132,6 +135,7 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
                     _voteRepository,
                     _seenMarkRepository,
                     _ratingRepository,
+                    _reactionRepository,
                     _movieRepository,
                     eventId,
                     participant.Id,

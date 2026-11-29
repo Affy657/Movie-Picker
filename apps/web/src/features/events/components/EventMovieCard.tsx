@@ -22,16 +22,23 @@ import {
 } from '@/features/events/components/eventMovieCardParts';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
 import SeenButton from '@/features/events/components/SeenButton';
+import {
+  MovieReactionErrorNotice,
+  MovieReactionPicker,
+  MovieReactionPills,
+} from '@/features/events/components/MovieReactions';
 import AvatarStack from '@/shared/components/AvatarStack';
 import Card from '@/shared/components/Card';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useNarrowerThan } from '@/shared/hooks/useNarrowerThan';
 import type { Translate } from '@/shared/i18n';
-import type { MovieData } from '@/shared/types/movie';
+import type { MovieData, MovieReactionKind } from '@/shared/types/movie';
 import cardPartsStyles from './eventMovieCardParts.module.css';
 import styles from './EventMovieCard.module.css';
 
 const VOTE_LABELS_MIN_BAR_WIDTH = 300;
+const VOTE_LABELS_MIN_BAR_WIDTH_WITH_PICKER = 370;
+const PICKER_MIN_BAR_WIDTH = 280;
 
 function CardPoster({
   src,
@@ -107,6 +114,50 @@ function CardSeenPeople({
   );
 }
 
+function CardReactions({
+  m,
+  s,
+  participantPseudo,
+  withPicker,
+  inert,
+  t,
+}: Readonly<{
+  m: MovieData;
+  s: CardState;
+  participantPseudo: string | null;
+  withPicker: boolean;
+  inert: boolean;
+  t: Translate;
+}>) {
+  if (!m.reactions?.length && !s.reactions.failed && !withPicker) return null;
+  const toggle = s.canAct ? (kind: MovieReactionKind) => void s.reactions.toggle(kind) : undefined;
+  return (
+    <div className={styles.reactions} inert={inert}>
+      <div className={styles.reactionsRow}>
+        <MovieReactionPills
+          title={m.title}
+          reactions={m.reactions}
+          viewerPseudo={participantPseudo}
+          onToggle={toggle}
+          t={t}
+        />
+        {withPicker && toggle ? (
+          <MovieReactionPicker
+            title={m.title}
+            reactions={m.reactions}
+            onToggle={toggle}
+            compact
+            t={t}
+          />
+        ) : null}
+      </div>
+      {s.reactions.failed ? (
+        <MovieReactionErrorNotice title={m.title} onRetry={() => void s.reactions.retry()} t={t} />
+      ) : null}
+    </div>
+  );
+}
+
 export interface EventMovieCardProps extends MovieCardCommonProps {
   voteError?: MovieVoteError;
 }
@@ -155,7 +206,10 @@ export const EventMovieCard = memo(function EventMovieCard({
     onActionError,
     t,
   });
-  const bar = useNarrowerThan<HTMLDivElement>(VOTE_LABELS_MIN_BAR_WIDTH);
+  const bar = useNarrowerThan<HTMLDivElement>(
+    s.canAct ? VOTE_LABELS_MIN_BAR_WIDTH_WITH_PICKER : VOTE_LABELS_MIN_BAR_WIDTH
+  );
+  const pickerInBar = bar.width === null || bar.width >= PICKER_MIN_BAR_WIDTH;
 
   const excluded = !!m.excludedFromWheel;
   const selecting = isSelectable(m, selection) && !excluded;
@@ -228,6 +282,15 @@ export const EventMovieCard = memo(function EventMovieCard({
         </div>
       </dl>
 
+      <CardReactions
+        m={m}
+        s={s}
+        participantPseudo={participantPseudo}
+        withPicker={s.canAct && !pickerInBar}
+        inert={selecting}
+        t={t}
+      />
+
       {voteError || m.pitchNote || s.noteEditing ? (
         <div className={styles.note} inert={selecting} data-testid="movie-card-note">
           {voteError && !s.noteEditing ? (
@@ -260,6 +323,14 @@ export const EventMovieCard = memo(function EventMovieCard({
         ) : (
           <VoteCounts m={m} t={t} />
         )}
+        {s.canAct && pickerInBar ? (
+          <MovieReactionPicker
+            title={m.title}
+            reactions={m.reactions}
+            onToggle={(kind) => void s.reactions.toggle(kind)}
+            t={t}
+          />
+        ) : null}
         <span className={styles.spacer} />
         {s.canAct ? (
           <SeenButton

@@ -1,5 +1,6 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import clsx from 'clsx';
 import { MenuPanel } from '@/shared/components/Menu';
 import { useClickOutside } from '@/shared/hooks/useClickOutside';
 import { fixedPopoverStyle, useFixedPopover } from '@/shared/hooks/useFixedPopover';
@@ -10,13 +11,19 @@ export default function FixedMenu({
   ariaLabel,
   triggerContent,
   triggerAriaLabel,
+  triggerTitle,
   triggerClassName,
+  orientation,
+  panelClassName,
   children,
 }: Readonly<{
   ariaLabel: string;
   triggerContent: ReactNode;
   triggerAriaLabel: string;
-  triggerClassName?: string;
+  triggerTitle?: string;
+  triggerClassName?: string | ((open: boolean) => string);
+  orientation?: 'vertical' | 'horizontal';
+  panelClassName?: string;
   children: (close: () => void) => ReactNode;
 }>) {
   const [open, setOpen] = useState(false);
@@ -37,12 +44,15 @@ export default function FixedMenu({
       <button
         type="button"
         ref={triggerRef}
-        className={triggerClassName}
+        className={
+          typeof triggerClassName === 'function' ? triggerClassName(open) : triggerClassName
+        }
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={triggerAriaLabel}
+        title={triggerTitle}
       >
         {triggerContent}
       </button>
@@ -53,7 +63,8 @@ export default function FixedMenu({
               id={menuId}
               ariaLabel={ariaLabel}
               anchored={false}
-              className={styles.panel}
+              orientation={orientation}
+              className={clsx(styles.panel, panelClassName)}
               data-placement={position?.placement}
               style={fixedPopoverStyle(position)}
             >

@@ -1,6 +1,11 @@
 import { fetchApi, apiPath } from '@/shared/api/client';
 import { mapMovieData, type RawMovieData } from '@/shared/api/apiMapping';
-import type { MovieData, MovieMediaType, MovieRating } from '@/shared/types/movie';
+import type {
+  MovieData,
+  MovieMediaType,
+  MovieRating,
+  MovieReactionKind,
+} from '@/shared/types/movie';
 
 type QueryString = '' | `?${string}`;
 
@@ -122,6 +127,30 @@ export async function unmarkMovieAsSeen(
   await fetchApi(apiPath('events', slug, 'movies', movieId, 'seen'), {
     method: 'DELETE',
     body: JSON.stringify({ participantId }),
+  });
+}
+
+export async function reactToMovie(
+  slug: string,
+  movieId: string,
+  participantId: string,
+  reaction: MovieReactionKind
+): Promise<void> {
+  await fetchApi(apiPath('events', slug, 'movies', movieId, 'reactions'), {
+    method: 'PUT',
+    body: JSON.stringify({ participantId, reaction }),
+  });
+}
+
+export async function removeMovieReaction(
+  slug: string,
+  movieId: string,
+  participantId: string,
+  reaction: MovieReactionKind
+): Promise<void> {
+  await fetchApi(apiPath('events', slug, 'movies', movieId, 'reactions'), {
+    method: 'DELETE',
+    body: JSON.stringify({ participantId, reaction }),
   });
 }
 

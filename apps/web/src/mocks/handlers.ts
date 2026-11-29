@@ -1082,6 +1082,7 @@ export function createSearchAndAddHandlers(slug: string) {
           seenByPseudos: [],
           votersUpPseudos: [],
           ratings: [],
+          reactions: [],
           watchProviders: [],
         },
         { status: 201 }
