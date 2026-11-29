@@ -8,6 +8,15 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Le dossier technique annonce trois pages revues** : la frise de ce qui vient ensuite ajoute le journal des versions, la page d’un groupe et les paramètres.
+- **Plus de cercle de couleur autour des avatars** : la couleur choisie dans vos préférences teinte toujours votre profil, mais n’entoure plus votre avatar, ni en soirée ni sur le profil.
+
+### Fixed
+
+- **La note d’un film en soirée est mieux posée** : le guillemet est centré sur la ligne de texte au lieu de pendre sous elle, et la note s’aligne sur le nom de celui qui a proposé le film.
+
 ## [1.37.0] - 2026-11-27
 
 ### Added

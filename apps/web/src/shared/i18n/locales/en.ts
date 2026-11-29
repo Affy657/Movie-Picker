@@ -4110,7 +4110,7 @@ export const en: Locale = {
       nextWhen: 'Next',
       nextWhat: 'Coming up',
       nextDetail:
-        'The queued entries, in the order they will be taken: the command palette and passkeys first, then warnings on movie pages and group life.',
+        'The queued entries, in the order they will be taken: the command palette and passkeys first, then warnings on movie pages and group life, and finally reworked release notes, group page and settings.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
       nextItem1: 'Command palette',
@@ -4121,6 +4121,9 @@ export const en: Locale = {
       nextItem6: 'Quick reactions',
       nextItem7: 'Availability poll',
       nextItem8: 'Year in review',
+      nextItem9: 'Release notes',
+      nextItem10: 'Group page',
+      nextItem11: 'Reworked settings',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:

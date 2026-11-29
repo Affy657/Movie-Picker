@@ -57,7 +57,7 @@ describe('EventParticipantsList', () => {
     ).toBeNull();
   });
 
-  it('rings the avatar of each member in their own colour, a guest without account getting none', () => {
+  it('draws no coloured ring around the avatar of a member who picked a colour', () => {
     renderList({
       participants: [
         { id: 'p-lea', pseudo: 'Léa', isCreator: true, accentColor: 'pink' },
@@ -66,10 +66,7 @@ describe('EventParticipantsList', () => {
       currentParticipantId: 'p-guest',
     });
 
-    expect(screen.getByTestId('participant-p-lea').querySelector('.accent-pink')).not.toBeNull();
-    expect(
-      screen.getByTestId('participant-p-guest').querySelector('[class*="accent-"]')
-    ).toBeNull();
+    expect(screen.getByTestId('participant-p-lea').querySelector('[class*="accent-"]')).toBeNull();
   });
 
   it('shows no presence marker while presence is unknown', () => {

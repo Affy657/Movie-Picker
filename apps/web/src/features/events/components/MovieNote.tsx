@@ -136,7 +136,7 @@ export function MovieNote({
   if (editable) {
     return (
       <div className={styles.note}>
-        <Quote aria-hidden size={ICON_SIZE.sm} className={styles.noteQuote} />
+        <Quote aria-hidden size={ICON_SIZE.xs} className={styles.noteQuote} />
         <button
           type="button"
           className={styles.noteEditTrigger}
@@ -151,7 +151,7 @@ export function MovieNote({
   const showExpand = pitchNote.length > NOTE_PREVIEW_THRESHOLD;
   return (
     <div className={styles.note} data-note-expanded={expanded || undefined}>
-      <Quote aria-hidden size={ICON_SIZE.sm} className={styles.noteQuote} />
+      <Quote aria-hidden size={ICON_SIZE.xs} className={styles.noteQuote} />
       {textNode}
       {showExpand && (
         <button

@@ -133,7 +133,6 @@ function ParticipantsButton({
           key: p.id,
           avatarId: p.avatarId,
           pseudo: p.pseudo,
-          accent: p.accentColor,
         }))}
         max={MAX_STACKED_AVATARS}
         hidden={hiddenCount}
