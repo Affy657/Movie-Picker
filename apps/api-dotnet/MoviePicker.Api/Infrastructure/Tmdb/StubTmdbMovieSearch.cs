@@ -39,8 +39,11 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
 
     private static readonly ContentWarning[] AdultViolentWarnings = [ContentWarning.Adult, ContentWarning.Violence];
 
-    private static IReadOnlyList<ContentWarning> WarningsOf(int tmdbId) =>
+    private static ContentWarning[] WarningsOf(int tmdbId) =>
         tmdbId == OtherStubFilmId ? AdultViolentWarnings : [];
+
+    private static string CertificationOf(int tmdbId) =>
+        tmdbId == OtherStubFilmId ? "18" : "12";
 
     private static TmdbMovieEnrichment StubEnrichment(int tmdbId)
     {
@@ -103,7 +106,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
                 FilmCountries,
                 42_000_000,
                 1_280,
-                tmdbId == OtherStubFilmId ? "18" : "12",
+                CertificationOf(tmdbId),
                 new TmdbCollectionReference(StubCollectionId, $"Saga stub {StubCollectionId}"),
                 StubDirectorId,
                 CastMembers,
