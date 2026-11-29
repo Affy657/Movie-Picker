@@ -15,6 +15,7 @@ import {
   TEST_API_V1,
 } from '@/mocks/handlers';
 import { getStoredParticipant } from '@/shared/utils/eventIdentityStorage';
+import type { GroupPoll } from '@/features/groups/api/groupsApi';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import {
@@ -303,6 +304,66 @@ describe('group hooks', () => {
 
       await waitFor(() =>
         expect(group.result.current.data?.availabilityPoll?.title).toBe('Soirée Nolan')
+      );
+    });
+
+    it('keeps the latest answers when an earlier one comes back last', async () => {
+      server.use(
+        http.get(`${TEST_API_V1}/auth/me`, () =>
+          apiJson<'UserProfileResponse'>(buildUserProfile())
+        ),
+        ...createGroupsHandlers([{ id: 'g1', name: 'Les jeudis ciné' }])
+      );
+      const client = createTestQueryClient();
+      const { group, actions } = await openedPoll(client);
+      await waitFor(() => expect(group.result.current.data?.availabilityPoll).toBeTruthy());
+      const poll = group.result.current.data!.availabilityPoll!;
+      const answered = (slotIds: readonly string[]): GroupPoll => ({
+        ...poll,
+        slots: poll.slots.map((slot) => ({
+          ...slot,
+          answers: slotIds.includes(slot.id)
+            ? [{ userId: 'u1', choice: 'available' as const }]
+            : [],
+        })),
+      });
+      let releaseFirst = () => {};
+      const firstHeld = new Promise<void>((resolve) => {
+        releaseFirst = resolve;
+      });
+      server.use(
+        http.put(
+          `${TEST_API_V1}/groups/g1/availability-poll/:pollId/answers/:slotId`,
+          async ({ params }) => {
+            if (params.slotId === 's1') {
+              await firstHeld;
+              return apiJson<'GroupAvailabilityPollResponse'>(answered(['s1']));
+            }
+            return apiJson<'GroupAvailabilityPollResponse'>(answered(['s1', 's2']));
+          }
+        )
+      );
+
+      let first: Promise<unknown> = Promise.resolve();
+      await act(async () => {
+        first = actions.result.current.answer.mutateAsync({
+          pollId: poll.id,
+          slotId: 's1',
+          choice: 'available',
+        });
+        await actions.result.current.answer.mutateAsync({
+          pollId: poll.id,
+          slotId: 's2',
+          choice: 'available',
+        });
+        releaseFirst();
+        await first;
+      });
+
+      await waitFor(() =>
+        expect(
+          group.result.current.data?.availabilityPoll?.slots.map((slot) => slot.answers.length)
+        ).toEqual([1, 1])
       );
     });
 

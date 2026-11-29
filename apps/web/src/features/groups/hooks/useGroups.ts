@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { joinEvent } from '@/features/events/api/eventsApi';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
@@ -228,6 +229,8 @@ export function useGroupPollActions(groupId: string) {
     onSuccess: (poll) => setPoll(() => poll),
     onSettled: refresh,
   });
+  const answerSeq = useRef(0);
+  const isLatest = (seq: number | undefined) => seq === answerSeq.current;
   const answer = useMutation({
     mutationFn: ({ pollId, slotId, choice }: PollAnswer) =>
       answerGroupPoll(groupId, pollId, slotId, choice),
@@ -236,13 +239,16 @@ export function useGroupPollActions(groupId: string) {
       const before = queryClient.getQueryData<FriendGroupDetail>(key)?.availabilityPoll ?? null;
       const userId = user?.userId;
       if (userId) setPoll((poll) => (poll ? withAnswer(poll, slotId, userId, choice) : poll));
-      return { before };
+      answerSeq.current += 1;
+      return { before, seq: answerSeq.current };
     },
     onError: (_error, _answer, context) => {
-      if (context) setPoll(() => context.before);
+      if (context && isLatest(context.seq)) setPoll(() => context.before);
       void refresh();
     },
-    onSuccess: (poll) => setPoll(() => poll),
+    onSuccess: (poll, _answer, context) => {
+      if (isLatest(context.seq)) setPoll(() => poll);
+    },
   });
   const retitle = useMutation({
     mutationFn: ({ pollId, title }: { pollId: string; title: string | null }) =>
