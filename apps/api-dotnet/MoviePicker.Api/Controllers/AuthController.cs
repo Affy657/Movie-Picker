@@ -34,38 +34,8 @@ namespace MoviePicker.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status500InternalServerError)]
 public sealed class AuthController : ControllerBase
 {
-    private static ClaimsPrincipal CreatePrincipal(string userId, string displayName, DateTimeOffset authenticatedAt)
-    {
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, userId),
-            new(ClaimTypes.Name, displayName),
-            RecentAuthentication.ClaimFor(authenticatedAt)
-        };
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        return new ClaimsPrincipal(identity);
-    }
-
-    private static AuthenticationProperties AuthProps(DateTimeOffset now, string method)
-    {
-        var properties = new AuthenticationProperties
-        {
-            IsPersistent = true,
-            ExpiresUtc = now.Add(AuthConstants.SessionLifetime),
-            AllowRefresh = true
-        };
-        SignInDeviceCookie.RememberMethod(properties, method);
-        return properties;
-    }
-
-    private Task SignInAsync(string userId, string displayName, string method, TimeProvider clock)
-    {
-        var now = clock.GetUtcNow();
-        return HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            CreatePrincipal(userId, displayName, now),
-            AuthProps(now, method));
-    }
+    private Task SignInAsync(string userId, string displayName, string method, TimeProvider clock) =>
+        CookieSignIn.SignInAsync(HttpContext, userId, displayName, method, clock);
 
     private bool IsRecentlyAuthenticated(TimeProvider clock) =>
         RecentAuthentication.IsRecent(User, clock.GetUtcNow());

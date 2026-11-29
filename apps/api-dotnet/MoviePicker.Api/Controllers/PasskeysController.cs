@@ -1,0 +1,100 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
+using MoviePicker.Api.Infrastructure.Web;
+
+namespace MoviePicker.Api.Controllers;
+
+[ApiController]
+[Authorize]
+[Route(ApiRoutePrefix.V1 + "/auth/me/passkeys")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+[ProducesResponseType(StatusCodes.Status500InternalServerError)]
+public sealed class PasskeysController : ControllerBase
+{
+    [HttpGet]
+    [ProducesResponseType(typeof(PasskeyListResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> List(
+        [FromServices] IManagePasskeysHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct) =>
+        Ok(await handler.ListAsync(userId, ct));
+
+    [HttpPost("options")]
+    [EnableRateLimiting(RateLimitingExtensions.AuthChangePasswordPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AuthChangePasswordPolicy)]
+    [ProducesResponseType(typeof(PasskeyOptionsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> StartRegistration(
+        [FromBody] StartPasskeyRegistrationRequest request,
+        [FromServices] IPasskeyRegistrationHandler handler,
+        [FromServices] TimeProvider clock,
+        [CurrentUserId] string userId,
+        CancellationToken ct) =>
+        Ok(await handler.StartAsync(userId, request, RecentAuthentication.IsRecent(User, clock.GetUtcNow()), ct));
+
+    [HttpPost]
+    [EnableRateLimiting(RateLimitingExtensions.AuthChangePasswordPolicy)]
+    [ProducesResponseType(typeof(PasskeyResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> FinishRegistration(
+        [FromBody] FinishPasskeyCeremonyRequest request,
+        [FromServices] IPasskeyRegistrationHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        var added = await handler.FinishAsync(userId, request, Request.Headers.UserAgent.ToString(), ct);
+        return CreatedAtAction(nameof(List), null, added);
+    }
+
+    [HttpPatch("{passkeyId}")]
+    [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
+    [ProducesResponseType(typeof(PasskeyResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Rename(
+        string passkeyId,
+        [FromBody] RenamePasskeyRequest request,
+        [FromServices] IManagePasskeysHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct) =>
+        Ok(await handler.RenameAsync(userId, passkeyId, request.Name, ct));
+
+    [HttpDelete("{passkeyId}")]
+    [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(
+        string passkeyId,
+        [FromServices] IManagePasskeysHandler handler,
+        [FromServices] TimeProvider clock,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        await handler.DeleteAsync(userId, passkeyId, RecentAuthentication.IsRecent(User, clock.GetUtcNow()), ct);
+        return NoContent();
+    }
+
+    [HttpPost("prompt-snooze")]
+    [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SnoozePrompt(
+        [FromServices] IManagePasskeysHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        await handler.SnoozePromptAsync(userId, ct);
+        return NoContent();
+    }
+}

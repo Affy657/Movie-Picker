@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Passkeys;
 
 namespace MoviePicker.Api.Application.UseCases.Auth.OAuth;
 
@@ -32,10 +33,10 @@ public sealed class OAuthUnlinkHandler : IOAuthUnlinkHandler
         if (!user.Identities.Any(i => i.Provider == provider))
             throw Errors.OAuthProviderNotLinked();
 
-        var remainingIdentities = user.Identities.Count(i => i.Provider != provider);
-        var hasPassword = !string.IsNullOrEmpty(user.PasswordHash);
-        if (!hasPassword && remainingIdentities == 0)
+        if (!PasskeyRules.HasSignInMethodBesides(user, provider))
             throw Errors.LastLoginMethod();
+
+        var hasPassword = !string.IsNullOrEmpty(user.PasswordHash);
 
         if (!hasPassword && !recentlyAuthenticated)
         {

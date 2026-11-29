@@ -189,6 +189,30 @@ public sealed class GetUserProfileHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_Passkeys_CountsThemAndGivesThePromptSnooze()
+    {
+        var snoozedUntil = new DateTimeOffset(2026, 12, 29, 12, 0, 0, TimeSpan.Zero);
+        var user = new User
+        {
+            Id = "id1",
+            Email = "bob@example.com",
+            DisplayName = "Bob",
+            Passkeys =
+            [
+                new Passkey { Id = "pk1", CredentialId = "c1", PublicKey = [1], Aaguid = Guid.Empty, CreatedAt = snoozedUntil },
+                new Passkey { Id = "pk2", CredentialId = "c2", PublicKey = [1], Aaguid = Guid.Empty, CreatedAt = snoozedUntil }
+            ],
+            PasskeyPromptSnoozedUntil = snoozedUntil
+        };
+        var users = new Mock<IUserRepository>();
+        users.Setup(x => x.GetByIdAsync("id1", It.IsAny<CancellationToken>())).ReturnsAsync(user);
+
+        var res = await new GetUserProfileHandler(users.Object).HandleAsync("id1");
+
+        Assert.Equal((2, snoozedUntil), (res.PasskeyCount, res.PasskeyPromptSnoozedUntil));
+    }
+
+    [Fact]
     public async Task HandleAsync_NoPasswordWithLinkedIdentities_ReturnsHasPasswordFalseAndProviders()
     {
         var user = new User

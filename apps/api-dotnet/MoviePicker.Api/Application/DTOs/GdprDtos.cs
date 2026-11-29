@@ -1,5 +1,6 @@
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Passkeys;
 
 namespace MoviePicker.Api.Application.DTOs;
 
@@ -14,6 +15,7 @@ public sealed record UserDataExportResponse
     public IReadOnlyList<ExportedParticipation> Participations { get; init; } = Array.Empty<ExportedParticipation>();
     public IReadOnlyList<ExportedPushSubscription> PushSubscriptions { get; init; } = Array.Empty<ExportedPushSubscription>();
     public IReadOnlyList<ExportedKnownDevice> KnownDevices { get; init; } = Array.Empty<ExportedKnownDevice>();
+    public IReadOnlyList<ExportedPasskey> Passkeys { get; init; } = Array.Empty<ExportedPasskey>();
     public IReadOnlyList<ExportedSignedInDevice> SignedInDevices { get; init; } = Array.Empty<ExportedSignedInDevice>();
     public IReadOnlyList<ExportedWatchlistItem> Watchlist { get; init; } = Array.Empty<ExportedWatchlistItem>();
     public IReadOnlyList<ExportedMovieList> MovieLists { get; init; } = Array.Empty<ExportedMovieList>();
@@ -183,6 +185,16 @@ public sealed record ExportedPushSubscription
 {
     public string Endpoint { get; init; } = string.Empty;
     public DateTimeOffset CreatedAt { get; init; }
+}
+
+public sealed record ExportedPasskey
+{
+    public string? Name { get; init; }
+    public PasskeyAuthenticator Authenticator { get; init; }
+    public string? Browser { get; init; }
+    public string? OperatingSystem { get; init; }
+    public DateTimeOffset CreatedAt { get; init; }
+    public DateTimeOffset? LastUsedAt { get; init; }
 }
 
 public sealed record ExportedKnownDevice

@@ -62,7 +62,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         };
 
         var byEmail = await _users.GetByEmailAsync(email, ct);
-        if (byEmail is not null && !string.IsNullOrEmpty(byEmail.PasswordHash))
+        if (byEmail is not null && HoldsItsOwnCredentials(byEmail))
         {
             if (CanBeTakenOverBy(byEmail, info))
                 return SignedIn(await TakeOverUnconfirmedAccountAsync(byEmail, info, identity, now, ct));
@@ -109,6 +109,9 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
 
     private static OAuthOutcome SignedIn(User user) => new() { Kind = OAuthOutcomeKind.SignedIn, User = user };
 
+    private static bool HoldsItsOwnCredentials(User user) =>
+        !string.IsNullOrEmpty(user.PasswordHash) || user.Passkeys.Count > 0;
+
     private static bool CanBeTakenOverBy(User occupied, ExternalLoginInfo info) =>
         occupied.EmailVerifiedAt is null
         && occupied.CreatedAt >= AddressConfirmationRequiredSince
@@ -135,6 +138,8 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
             occupied with
             {
                 PasswordHash = string.Empty,
+                Passkeys = [],
+                PasskeyUserHandle = null,
                 Identities = [identity],
                 UnlinkedIdentities = [],
                 EmailVerifiedAt = now,
@@ -144,7 +149,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
             ct);
         var revoked = await AccountAccessRevocation.RevokeEveryDeviceAsync(owned.Id, _sessions, _pushSubscriptions, _logger, ct);
         _logger.LogWarning(
-            "OAuth login: {Provider} proved the unconfirmed address of a password account, its password, identities, sessions and push subscriptions were revoked (userId={UserId}, droppedIdentities={Identities}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions})",
+            "OAuth login: {Provider} proved the unconfirmed address of a password account, its password, passkeys, identities, sessions and push subscriptions were revoked (userId={UserId}, droppedIdentities={Identities}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions})",
             info.Provider,
             owned.Id,
             occupied.Identities.Count,

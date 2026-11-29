@@ -73,6 +73,6 @@ public sealed class PasskeySignInHandler : IPasskeySignInHandler
         }, ct);
 
         _logger.LogInformation("Passkey sign-in for {UserId}", LogText.SingleLine(user.Id));
-        return new PasskeySignInResponse { UserId = user.Id, DisplayName = user.DisplayName };
+        return new PasskeySignInResponse { UserId = user.Id, DisplayName = user.DisplayName, PasskeyId = passkey.Id };
     }
 }

@@ -12,6 +12,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
+using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
 using MoviePicker.Api.Application.UseCases.EventLive;
@@ -464,6 +465,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWinnerRuntimes, TmdbWinnerRuntimes>();
         services.AddScoped<IWheelWinnerAnnouncement, WheelWinnerAnnouncement>();
         services.AddScoped<TwoFactorCodeCheck>();
+        services.AddScoped<PasskeyCeremonyTokens>();
+        services.AddSingleton<IPasskeyCeremony, Fido2PasskeyCeremony>();
 
         var handlerNamespace = "MoviePicker.Api.Application.UseCases";
         var types = typeof(ServiceCollectionExtensions).Assembly.GetTypes()

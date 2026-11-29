@@ -71,4 +71,5 @@ public sealed class PasskeySignInResponse
 {
     public string UserId { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
+    public string PasskeyId { get; init; } = string.Empty;
 }

@@ -7,4 +7,5 @@ public static class SignInMethods
     public const string Password = UsageCount.FormMethod;
     public const string Google = "google";
     public const string GitHub = "github";
+    public const string Passkey = UsageCount.PasskeyMethod;
 }

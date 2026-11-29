@@ -16,6 +16,7 @@ public sealed record UsageCount
     public const string LetterboxdSyncedMetric = "letterboxd_synced";
     public const string LetterboxdChoicesConfirmedMetric = "letterboxd_choices_confirmed";
     public const string FormMethod = "email";
+    public const string PasskeyMethod = "passkey";
 
     public static readonly TimeSpan NewAccountWindow = TimeSpan.FromDays(1);
 
@@ -29,7 +30,7 @@ public sealed record UsageCount
 
     private static readonly string[] Viewers = ["visitor", "account"];
     private static readonly string[] EventStates = ["open", "full", "closed"];
-    private static readonly string[] AuthMethods = [FormMethod, "google", "github"];
+    private static readonly string[] AuthMethods = [FormMethod, "google", "github", PasskeyMethod];
     private static readonly string[] EntryOrigins = [EventOrigin, RecapOrigin, ListOrigin, ProfileOrigin];
 
     private static readonly Dictionary<string, HashSet<string>> ReportedVariants = new(StringComparer.Ordinal)

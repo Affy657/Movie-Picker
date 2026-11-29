@@ -30,6 +30,7 @@ public sealed class PasskeySignInHandlerTests
 
         Assert.Equal(PasskeyTestKit.UserId, result.UserId);
         Assert.Equal("Léa", result.DisplayName);
+        Assert.Equal("pk1", result.PasskeyId);
         var stored = Assert.Single((await _kit.StoredUserAsync()).Passkeys);
         Assert.Equal(5u, stored.SignCount);
         Assert.Equal(_kit.Clock.GetUtcNow(), stored.LastUsedAt);
