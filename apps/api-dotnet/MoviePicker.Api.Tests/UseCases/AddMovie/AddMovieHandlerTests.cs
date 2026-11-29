@@ -4,6 +4,7 @@ using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.AddMovie;
+using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
@@ -25,6 +26,7 @@ public sealed class AddMovieHandlerTests
     private readonly Mock<IPushSubscriptionRepository> _pushSubRepo;
     private readonly Mock<IPushNotificationSender> _pushSender;
     private readonly Mock<ITmdbMovieSearch> _tmdb;
+    private readonly Mock<IWatchedSeenMarks> _seenMarks = new();
     private readonly RecordingUnitOfWork _unitOfWork = new();
     private readonly AddMovieHandler _sut;
     private static readonly string[] Genres = new[] { "Action" };
@@ -111,6 +113,7 @@ public sealed class AddMovieHandlerTests
             _userRepo.Object,
             TestAudienceNotifier.Over(_participantRepo.Object, _userRepo.Object, _pushSubRepo.Object, _pushSender.Object, Mock.Of<IUserNotificationRepository>()),
             _tmdb.Object,
+            _seenMarks.Object,
             _unitOfWork,
             NullLogger<AddMovieHandler>.Instance,
             TimeProvider.System,
@@ -173,6 +176,23 @@ public sealed class AddMovieHandlerTests
         await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
 
         Assert.NotNull(inserted());
+    }
+
+    [Fact]
+    public async Task HandleAsync_MarksTheProposalSeenForParticipantsWhoAlreadyWatchedIt()
+    {
+        var evt = ActiveEvent();
+        var participant = ProposingParticipant(evt);
+        CaptureInsertedMovie();
+
+        await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
+
+        _seenMarks.Verify(
+            s => s.MarkProposalAsync(
+                It.Is<Event>(night => night.Id == evt.Id),
+                It.Is<Movie>(movie => movie.Id == "mov1" && movie.TmdbId == 27205),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

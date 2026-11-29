@@ -41,6 +41,35 @@ public sealed class InMemorySeenMarkRepositoryTests
     }
 
     [Fact]
+    public async Task AddAsync_KeepsWhetherTheMarkWasSetAutomatically()
+    {
+        var added = await _repo.AddAsync(Mk() with { Automatic = true });
+
+        Assert.True(added.Automatic);
+    }
+
+    [Fact]
+    public async Task AddAsync_LeavesAnExistingManualMarkManual()
+    {
+        await _repo.AddAsync(Mk());
+
+        var second = await _repo.AddAsync(Mk() with { Automatic = true });
+
+        Assert.False(second.Automatic);
+    }
+
+    [Fact]
+    public async Task AggregateByMovieIdsAsync_ListsTheParticipantsMarkedAutomatically()
+    {
+        await _repo.AddAsync(Mk(participantId: "p1") with { Automatic = true });
+        await _repo.AddAsync(Mk(participantId: "p2"));
+
+        var agg = await _repo.AggregateByMovieIdsAsync("evt1", ["mov1"]);
+
+        Assert.Equal(["p1"], agg["mov1"].AutomaticParticipantIds);
+    }
+
+    [Fact]
     public async Task DeleteAsync_RemovesByKey()
     {
         await _repo.AddAsync(Mk());

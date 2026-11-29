@@ -1,0 +1,18 @@
+.anchor {
+  position: relative;
+}
+
+.dot {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.corner {
+  top: calc(var(--space-1) * -1);
+  right: calc(var(--space-1) * -1);
+}

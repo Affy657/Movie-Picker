@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Notifications;
+using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Domain;
@@ -22,6 +23,7 @@ public sealed class JoinEventHandler : IJoinEventHandler
     private readonly IPushNotificationSender _pushSender;
     private readonly IUserNotificationRepository _notifications;
     private readonly IUsageRecorder _usage;
+    private readonly IWatchedSeenMarks _seenMarks;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<JoinEventHandler> _logger;
     private readonly TimeProvider _clock;
@@ -34,6 +36,7 @@ public sealed class JoinEventHandler : IJoinEventHandler
         IPushNotificationSender pushSender,
         IUserNotificationRepository notifications,
         IUsageRecorder usage,
+        IWatchedSeenMarks seenMarks,
         IUnitOfWork unitOfWork,
         ILogger<JoinEventHandler> logger,
         TimeProvider clock)
@@ -45,6 +48,7 @@ public sealed class JoinEventHandler : IJoinEventHandler
         _pushSender = pushSender;
         _notifications = notifications;
         _usage = usage;
+        _seenMarks = seenMarks;
         _unitOfWork = unitOfWork;
         _logger = logger;
         _clock = clock;
@@ -75,6 +79,7 @@ public sealed class JoinEventHandler : IJoinEventHandler
             try
             {
                 var created = await InsertAsync(slug, evt, NewParticipant(evt.Id, pseudo, userId), ct);
+                await _seenMarks.MarkNewcomerAsync(evt, created, CancellationToken.None);
                 var joiner = await FindJoinerAsync(evt, userId);
                 await NotifyHostAsync(evt, created.Pseudo, joiner, CancellationToken.None);
                 await CountArrivalAsync(joiner);

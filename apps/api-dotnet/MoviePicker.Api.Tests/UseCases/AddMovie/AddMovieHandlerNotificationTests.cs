@@ -65,7 +65,7 @@ public sealed class AddMovieHandlerNotificationTests
         _sut = new AddMovieHandler(
             _eventRepo.Object, _movieRepo.Object, _participantRepo.Object, _posterStore.Object,
             _userRepo.Object,
-            TestAudienceNotifier.Over(_participantRepo.Object, _userRepo.Object, _pushSubRepo.Object, _pushSender.Object, _notifications.Object), _tmdb.Object, new RecordingUnitOfWork(), NullLogger<AddMovieHandler>.Instance,
+            TestAudienceNotifier.Over(_participantRepo.Object, _userRepo.Object, _pushSubRepo.Object, _pushSender.Object, _notifications.Object), _tmdb.Object, Mock.Of<MoviePicker.Api.Application.UseCases.SeenMarks.IWatchedSeenMarks>(), new RecordingUnitOfWork(), NullLogger<AddMovieHandler>.Instance,
             TimeProvider.System,
             Options.Create(new MoviePickerOptions()));
     }

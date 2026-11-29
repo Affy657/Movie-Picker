@@ -11,6 +11,7 @@ internal static class SeenMarkMapper
             EventId = d.EventId,
             MovieId = d.MovieId,
             ParticipantId = d.ParticipantId,
+            Automatic = d.Automatic,
             CreatedAt = new DateTimeOffset(DateTime.SpecifyKind(d.CreatedAt, DateTimeKind.Utc)),
             UpdatedAt = new DateTimeOffset(DateTime.SpecifyKind(d.UpdatedAt, DateTimeKind.Utc))
         };

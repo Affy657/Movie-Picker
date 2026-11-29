@@ -27,6 +27,7 @@ export function buildEventMovie(
     myVote: null,
     seenCount: 0,
     seenByPseudos: [],
+    mySeenAutomatic: false,
     votersUpPseudos: [],
     ratings: [],
     reactions: [],

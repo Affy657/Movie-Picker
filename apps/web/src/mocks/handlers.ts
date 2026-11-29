@@ -1080,6 +1080,7 @@ export function createSearchAndAddHandlers(slug: string) {
           down: 0,
           seenCount: 0,
           seenByPseudos: [],
+          mySeenAutomatic: false,
           votersUpPseudos: [],
           ratings: [],
           reactions: [],

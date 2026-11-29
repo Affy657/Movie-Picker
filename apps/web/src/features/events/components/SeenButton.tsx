@@ -4,13 +4,22 @@ import AvatarStack from '@/shared/components/AvatarStack';
 import Button from '@/shared/components/Button';
 import Tooltip from '@/shared/components/Tooltip';
 import type { MovieData } from '@/shared/types/movie';
+import SeenAutomaticDot, { seenAutomaticAnchorClass } from './SeenAutomaticDot';
 import styles from './SeenButton.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { Translate } from '@/shared/i18n';
 
+function seenLabel(title: string, iMarkedSeen: boolean, automatic: boolean, t: Translate): string {
+  if (!iMarkedSeen) return t('movies.seen.markAria', { title });
+  return automatic
+    ? t('movies.seen.unmarkAutomaticAria', { title })
+    : t('movies.seen.unmarkAria', { title });
+}
+
 function SeenButton({
   m,
   iMarkedSeen,
+  automatic = false,
   seenPending,
   onToggle,
   others = [],
@@ -21,6 +30,7 @@ function SeenButton({
 }: Readonly<{
   m: MovieData;
   iMarkedSeen: boolean;
+  automatic?: boolean;
   seenPending: boolean;
   onToggle: () => void;
   others?: string[];
@@ -33,10 +43,8 @@ function SeenButton({
     onClick: onToggle,
     disabled: seenPending,
     'aria-pressed': iMarkedSeen,
-    'aria-label': iMarkedSeen
-      ? t('movies.seen.unmarkAria', { title: m.title })
-      : t('movies.seen.markAria', { title: m.title }),
-    title: t('movies.seen.neutralTooltip'),
+    'aria-label': seenLabel(m.title, iMarkedSeen, automatic, t),
+    title: automatic ? t('movies.seen.automaticTooltip') : t('movies.seen.neutralTooltip'),
   };
   const icon = <Eye aria-hidden size={ICON_SIZE.md} />;
 
@@ -45,10 +53,11 @@ function SeenButton({
       <Button
         variant={iMarkedSeen ? 'soft' : 'secondary'}
         size="sm"
-        className={styles.seenFramed}
+        className={clsx(styles.seenFramed, seenAutomaticAnchorClass)}
         {...shared}
       >
         {icon}
+        {automatic ? <SeenAutomaticDot /> : null}
       </Button>
     );
   }
@@ -57,10 +66,11 @@ function SeenButton({
     <span className={styles.seenWrap}>
       <button
         type="button"
-        className={clsx(styles.seenBtn, iMarkedSeen && styles.seenActive)}
+        className={clsx(styles.seenBtn, iMarkedSeen && styles.seenActive, seenAutomaticAnchorClass)}
         {...shared}
       >
         {icon}
+        {automatic ? <SeenAutomaticDot corner /> : null}
       </button>
       {othersHint && others.length > 0 && (
         <Tooltip label={othersHint}>

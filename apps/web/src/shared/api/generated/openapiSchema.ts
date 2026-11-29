@@ -16353,6 +16353,7 @@ export interface components {
             /** Format: int32 */
             seenCount: number;
             seenByPseudos: string[];
+            mySeenAutomatic: boolean;
             votersUpPseudos: string[];
             ratings: components["schemas"]["MovieRatingResponse"][];
             reactions: components["schemas"]["MovieReactionSummaryResponse"][];

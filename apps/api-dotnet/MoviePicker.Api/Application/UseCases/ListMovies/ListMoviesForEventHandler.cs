@@ -74,6 +74,14 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
         return (seen.Count, ResolvePseudos(seen.ParticipantIds, participantById));
     }
 
+    private static bool MarkedSeenAutomatically(
+        string movieId,
+        IReadOnlyDictionary<string, SeenMarkAggregate> seenAgg,
+        string? viewerParticipantId) =>
+        viewerParticipantId is not null
+        && seenAgg.TryGetValue(movieId, out var seen)
+        && seen.AutomaticParticipantIds.Contains(viewerParticipantId);
+
     public async Task<IReadOnlyList<MovieWithScoreResponse>> HandleAsync(
         string slug,
         CatalogLanguage language,
@@ -161,7 +169,8 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
                 seenByPseudos,
                 ResolvePseudos(votes.UpVoterIds, participantById),
                 ratingsByMovie.TryGetValue(m.Id, out var ratings) ? ratings : [],
-                SummarizeReactions(reactionsByMovie[m.Id], participantById, viewerParticipantId));
+                SummarizeReactions(reactionsByMovie[m.Id], participantById, viewerParticipantId),
+                MarkedSeenAutomatically(m.Id, seenAgg, viewerParticipantId));
             var concealed = Conceals(m);
             var shown = TitledInTheReadersLanguage(evt.HideProposalTime(m), enr);
             list.Add(MovieWithScoreResponse.From(

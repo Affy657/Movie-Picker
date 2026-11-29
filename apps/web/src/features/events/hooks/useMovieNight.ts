@@ -85,6 +85,7 @@ export function useMovieNight({ slug, tmdbId, mediaType }: MovieNightTarget) {
     canRemove: actions.canRemove,
     canToggleWheel: actions.canToggleWheel,
     iMarkedSeen: actions.iMarkedSeen,
+    seenAutomatically: actions.seenAutomatically,
     seenPending: actions.seenPending,
     removePending,
     vote,

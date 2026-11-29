@@ -221,6 +221,7 @@ export function useMovieCardState({
     canEditNote: actions.canEditNote,
     canVote: votingAvailable,
     iMarkedSeen: actions.iMarkedSeen,
+    seenAutomatically: actions.seenAutomatically,
     others,
     othersHint,
     voteValue,

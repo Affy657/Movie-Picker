@@ -60,6 +60,7 @@ export type MovieData = Pick<
       | 'createdAt'
       | 'seenCount'
       | 'seenByPseudos'
+      | 'mySeenAutomatic'
       | 'votersUpPseudos'
       | 'ratings'
       | 'reactions'

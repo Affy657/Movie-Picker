@@ -27,6 +27,7 @@ public sealed class MongoSeenMarkRepository : ISeenMarkRepository
             .SetOnInsert(x => x.EventId, mark.EventId)
             .SetOnInsert(x => x.MovieId, mark.MovieId)
             .SetOnInsert(x => x.ParticipantId, mark.ParticipantId)
+            .SetOnInsert(x => x.Automatic, mark.Automatic)
             .SetOnInsert(x => x.CreatedAt, now)
             .SetOnInsert(x => x.UpdatedAt, now);
         var options = new FindOneAndUpdateOptions<SeenMarkDocument>
@@ -115,7 +116,15 @@ public sealed class MongoSeenMarkRepository : ISeenMarkRepository
                 {
                     { "_id", "$movieId" },
                     { "count", new BsonDocument("$sum", 1) },
-                    { "participantIds", new BsonDocument("$push", "$participantId") }
+                    { "participantIds", new BsonDocument("$push", "$participantId") },
+                    {
+                        "automaticParticipantIds",
+                        new BsonDocument(
+                            "$push",
+                            new BsonDocument(
+                                "$cond",
+                                new BsonArray { new BsonDocument("$eq", new BsonArray { "$automatic", true }), "$participantId", BsonNull.Value }))
+                    }
                 })
         };
 
@@ -128,7 +137,12 @@ public sealed class MongoSeenMarkRepository : ISeenMarkRepository
             var movieIdStr = r["_id"].AsObjectId.ToString();
             var count = r["count"].ToInt32();
             var pids = r["participantIds"].AsBsonArray.Select(v => v.AsObjectId.ToString()).Distinct().ToList();
-            byMovie[movieIdStr] = new SeenMarkAggregate(count, pids);
+            var automatic = r["automaticParticipantIds"].AsBsonArray
+                .Where(v => v.IsObjectId)
+                .Select(v => v.AsObjectId.ToString())
+                .Distinct()
+                .ToList();
+            byMovie[movieIdStr] = new SeenMarkAggregate(count, pids, automatic);
         }
 
         return byMovie;

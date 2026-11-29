@@ -87,6 +87,7 @@ export function useNightMovieActions({
         canEditNote: false,
         canToggleWheel: false,
         iMarkedSeen: false,
+        seenAutomatically: false,
       };
   const movieId = movie?.id ?? null;
   const seen = rules.iMarkedSeen;

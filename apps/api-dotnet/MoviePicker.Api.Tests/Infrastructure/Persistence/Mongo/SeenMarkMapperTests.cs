@@ -28,4 +28,14 @@ public sealed class SeenMarkMapperTests
         Assert.Equal(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero), domain.CreatedAt);
         Assert.Equal(new DateTimeOffset(2020, 1, 2, 0, 0, 0, TimeSpan.Zero), domain.UpdatedAt);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ToDomain_KeepsWhetherTheMarkWasSetAutomatically(bool automatic)
+    {
+        var doc = new SeenMarkDocument { Id = "s1", EventId = "evt1", MovieId = "m1", ParticipantId = "p1", Automatic = automatic };
+
+        Assert.Equal(automatic, SeenMarkMapper.ToDomain(doc).Automatic);
+    }
 }

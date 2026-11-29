@@ -1910,6 +1910,8 @@ export const fr = {
       markAria: 'Marquer \u00ab d\u00e9j\u00e0 vu \u00bb pour {{title}}',
       unmarkAria: 'Retirer \u00ab d\u00e9j\u00e0 vu \u00bb pour {{title}}',
       neutralTooltip: 'Neutre pour la roue : indique simplement que vous l’avez d\u00e9j\u00e0 vu',
+      automaticTooltip: 'Déjà vu, d’après vos films vus',
+      unmarkAutomaticAria: 'Retirer « déjà vu » pour {{title}}, posé d’après vos films vus',
       actionError: 'Erreur lors du marquage \u00ab d\u00e9j\u00e0 vu \u00bb',
       othersHintOne: 'D\u00e9j\u00e0 vu par {{a}}.',
       othersHintTwo: 'D\u00e9j\u00e0 vu par {{a}} et {{b}}.',
@@ -4440,15 +4442,14 @@ export const fr = {
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : les avertissements sur les fiches films d’abord, puis la vie des groupes, la page d’un groupe et les paramètres revus, et enfin la soirée elle-même, avec le déjà vu automatique et le thème imposé par l’hôte.',
+        'Les entrées en file, dans l’ordre où elles se prennent : les avertissements sur les fiches films d’abord, puis la vie des groupes, la page d’un groupe et les paramètres revus, et enfin la soirée elle-même, avec le thème imposé par l’hôte.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Trigger warnings',
       nextItem2: 'Bilan de l’année',
       nextItem3: 'Page d’un groupe',
       nextItem4: 'Paramètres revus',
-      nextItem5: 'Déjà vu automatique',
-      nextItem6: 'Thème imposé par l’hôte',
+      nextItem5: 'Thème imposé par l’hôte',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:

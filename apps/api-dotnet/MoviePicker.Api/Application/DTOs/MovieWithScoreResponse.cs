@@ -17,9 +17,10 @@ public sealed record MovieNightActivity(
     IReadOnlyList<string> SeenByPseudos,
     IReadOnlyList<string> VotersUpPseudos,
     IReadOnlyList<MovieRatingResponse> Ratings,
-    IReadOnlyList<MovieReactionSummaryResponse> Reactions)
+    IReadOnlyList<MovieReactionSummaryResponse> Reactions,
+    bool MySeenAutomatic)
 {
-    public static MovieNightActivity None { get; } = new(MovieVoteSummary.None, null, 0, [], [], [], []);
+    public static MovieNightActivity None { get; } = new(MovieVoteSummary.None, null, 0, [], [], [], [], false);
 }
 
 public sealed class MovieWithScoreResponse
@@ -49,6 +50,8 @@ public sealed class MovieWithScoreResponse
     public int SeenCount { get; init; }
 
     public IReadOnlyList<string> SeenByPseudos { get; init; } = Array.Empty<string>();
+
+    public bool MySeenAutomatic { get; init; }
 
     public IReadOnlyList<string> VotersUpPseudos { get; init; } = Array.Empty<string>();
 
@@ -93,6 +96,7 @@ public sealed class MovieWithScoreResponse
             MyVote = activity.MyVote,
             SeenCount = activity.SeenCount,
             SeenByPseudos = activity.SeenByPseudos,
+            MySeenAutomatic = activity.MySeenAutomatic,
             VotersUpPseudos = activity.VotersUpPseudos,
             Ratings = activity.Ratings,
             Reactions = activity.Reactions,
