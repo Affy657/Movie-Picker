@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Fido2NetLib;
 using Fido2NetLib.Objects;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Configuration;
@@ -25,18 +26,21 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
         [AuthenticatorTransport.Internal] = "internal"
     };
 
+    private static readonly string[] LocalDevelopmentOrigins = ["http://localhost:5173", "http://localhost:4173"];
+
     private readonly Fido2 _fido2;
     private readonly ILogger<Fido2PasskeyCeremony> _logger;
 
-    public Fido2PasskeyCeremony(IOptions<MoviePickerOptions> options, ILogger<Fido2PasskeyCeremony> logger)
+    public Fido2PasskeyCeremony(
+        IOptions<MoviePickerOptions> options,
+        IHostEnvironment environment,
+        ILogger<Fido2PasskeyCeremony> logger)
     {
         _logger = logger;
-        var site = new Uri(options.Value.ResolvedWebBaseUrl());
-        var origin = site.GetLeftPart(UriPartial.Authority);
-        var rpId = RelyingPartyId(site.Host);
-        var origins = new HashSet<string>(StringComparer.Ordinal) { origin };
-        if (!string.Equals(rpId, site.Host, StringComparison.Ordinal))
-            origins.Add($"{site.Scheme}://{rpId}");
+        var webBase = options.Value.ResolvedWebBaseUrl();
+        var (rpId, origins) = environment.IsDevelopment() && webBase == MoviePickerOptions.ProductionWebBaseUrl
+            ? ("localhost", new HashSet<string>(LocalDevelopmentOrigins, StringComparer.Ordinal))
+            : SiteRelyingParty(new Uri(webBase));
         _fido2 = new Fido2(
             new Fido2Configuration
             {
@@ -162,6 +166,15 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
             _logger.LogInformation(ex, "Passkey assertion rejected: {Reason}", Describe(ex));
             throw Errors.PasskeyRejected();
         }
+    }
+
+    private static (string RpId, HashSet<string> Origins) SiteRelyingParty(Uri site)
+    {
+        var rpId = RelyingPartyId(site.Host);
+        var origins = new HashSet<string>(StringComparer.Ordinal) { site.GetLeftPart(UriPartial.Authority) };
+        if (!string.Equals(rpId, site.Host, StringComparison.Ordinal))
+            origins.Add($"{site.Scheme}://{rpId}");
+        return (rpId, origins);
     }
 
     private static string RelyingPartyId(string host) =>

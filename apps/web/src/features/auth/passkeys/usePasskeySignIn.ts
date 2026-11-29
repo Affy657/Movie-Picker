@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { postPasskeySignInOptions, type PasskeyOptions } from '@/features/auth/api/passkeysApi';
 import {
@@ -52,6 +52,10 @@ export function usePasskeySignIn(
     [onSignedIn, returnTo, signInWithPasskey, t]
   );
 
+  const completeFromAutofill = useEffectEvent((options: PasskeyOptions, credential: string) =>
+    complete(options, credential)
+  );
+
   useEffect(() => {
     if (!autofill) return undefined;
     const controller = new AbortController();
@@ -69,7 +73,7 @@ export function usePasskeySignIn(
       setError(null);
       setBusy(true);
       try {
-        await complete(options, credential);
+        await completeFromAutofill(options, credential);
       } finally {
         setBusy(false);
       }
@@ -78,7 +82,7 @@ export function usePasskeySignIn(
       if (picked && !controller.signal.aborted) setAutofillRound((round) => round + 1);
     });
     return () => controller.abort();
-  }, [autofill, autofillRound, complete]);
+  }, [autofill, autofillRound]);
 
   const signIn = useCallback(async () => {
     autofillRef.current?.abort();

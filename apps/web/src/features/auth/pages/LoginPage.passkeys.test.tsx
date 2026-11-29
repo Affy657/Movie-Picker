@@ -173,8 +173,10 @@ describe('LoginPage with passkeys', () => {
     webAuthn = installFakeWebAuthn({
       isConditionalMediationAvailable: () => Promise.resolve(true),
     });
+    let signIns = 0;
     server.use(
       http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, () => {
+        signIns++;
         sessionActive = true;
         return apiJson<'PasskeySignInResponse'>({
           userId: 'u1',
@@ -190,6 +192,9 @@ describe('LoginPage with passkeys', () => {
     expect(screen.getByLabelText(/^e-mail$/i)).toHaveAttribute('autocomplete', 'username webauthn');
     expect(await screen.findByRole('heading', { name: 'Accueil test' })).toBeInTheDocument();
     expect(webAuthn.get.mock.calls.at(0)?.at(0)).toMatchObject({ mediation: 'conditional' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(webAuthn.get).toHaveBeenCalledTimes(1);
+    expect(signIns).toBe(1);
   });
 
   it('offers a passkey after a password sign-in, and later snoozes the offer', async () => {

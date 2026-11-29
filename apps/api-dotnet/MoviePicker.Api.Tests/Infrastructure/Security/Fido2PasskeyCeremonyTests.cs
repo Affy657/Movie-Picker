@@ -1,6 +1,8 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.Ports;
@@ -20,8 +22,11 @@ public sealed class Fido2PasskeyCeremonyTests : IDisposable
     private readonly SoftwareAuthenticator _authenticator = new(WebBase, ICloud);
     private readonly string _handle = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 
-    private static Fido2PasskeyCeremony Ceremony(string webBase = WebBase) =>
-        new(Options.Create(new MoviePickerOptions { PublicWebBaseUrl = webBase }), NullLogger<Fido2PasskeyCeremony>.Instance);
+    private static Fido2PasskeyCeremony Ceremony(string webBase = WebBase, string environment = "Production") =>
+        new(
+            Options.Create(new MoviePickerOptions { PublicWebBaseUrl = webBase }),
+            new HostingEnvironment { EnvironmentName = environment },
+            NullLogger<Fido2PasskeyCeremony>.Instance);
 
     private PasskeyRegistrant Registrant => new(_handle, "lea@example.com", "Léa");
 
@@ -46,6 +51,29 @@ public sealed class Fido2PasskeyCeremonyTests : IDisposable
         Assert.Equal("none", options["attestation"]!.GetValue<string>());
         Assert.Equal("AAAA", options["excludeCredentials"]![0]!["id"]!.GetValue<string>());
         Assert.Equal(start.Options, start.State);
+    }
+
+    [Theory]
+    [InlineData("http://localhost:5173")]
+    [InlineData("http://localhost:4173")]
+    public async Task InDevelopment_WithoutASite_PasskeysWorkOnTheLocalServers(string origin)
+    {
+        var ceremony = Ceremony(WebBase, Environments.Development);
+        var start = ceremony.StartRegistration(Registrant, []);
+        using var local = new SoftwareAuthenticator(origin, ICloud);
+
+        var registered = await ceremony.FinishRegistrationAsync(start.State, local.Create(start.Options));
+
+        Assert.Equal("localhost", JsonNode.Parse(start.Options)!["rp"]!["id"]!.GetValue<string>());
+        Assert.Equal(local.CredentialIdText, registered.CredentialId);
+    }
+
+    [Fact]
+    public void InDevelopment_TheConfiguredSiteIsKept()
+    {
+        var start = Ceremony("https://web.integration.test", Environments.Development).StartRegistration(Registrant, []);
+
+        Assert.Equal("web.integration.test", JsonNode.Parse(start.Options)!["rp"]!["id"]!.GetValue<string>());
     }
 
     [Fact]
