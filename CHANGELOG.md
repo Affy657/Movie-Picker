@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Trigger warnings sur les fiches films** : la fiche d’un film ou d’une série signale désormais la violence sexuelle, la mort d’un animal, les lumières clignotantes, le suicide, l’automutilation, la maltraitance d’enfant, la violence conjugale et le vomissement, d’après les votes de la communauté DoesTheDogDie. Ils apparaissent aussi sur le film tiré au sort, dans la roue et en haut de la soirée. Chaque type se masque dans Paramètres, Préférences.
+
+### Changed
+
+- **La frise du dossier technique** : les trigger warnings quittent ce qui vient ensuite.
+
 ## [1.45.0] - 2026-11-29
 
 ### Added
