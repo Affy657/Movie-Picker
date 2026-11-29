@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Thème imposé par l’hôte** : dans les règles de la soirée, l’hôte peut imposer jusqu’à trois genres et une période, une décennie ou des années au choix. Le thème s’affiche en bannière sur la page de la soirée, et la recherche de « Proposer un film » s’y limite d’office. Un film hors thème est refusé, et un film déjà proposé qui n’y entre plus passe « Hors thème », hors du tirage.
+
+### Changed
+
+- **Recherche par filtres** : sans rien taper, plusieurs genres cochés montrent les films de l’un ou l’autre genre, comme la recherche par titre, et non plus seulement ceux qui les ont tous.
+
 ## [1.45.0] - 2026-11-29
 
 ### Added
