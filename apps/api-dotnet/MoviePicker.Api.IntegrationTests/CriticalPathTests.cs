@@ -324,7 +324,7 @@ public sealed class CriticalPathTests : IClassFixture<MoviePickerApplicationFact
         var legacyReaction = await client.PostAsJsonAsync(
             $"/api/v1/events/{slug}/movies/{movie.Id}/reactions",
             new { participantId = creatorPid, reactionId = "already_seen" });
-        Assert.Equal(HttpStatusCode.NotFound, legacyReaction.StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, legacyReaction.StatusCode);
     }
 
     [Fact]
