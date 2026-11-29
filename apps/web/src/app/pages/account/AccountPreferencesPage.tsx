@@ -12,6 +12,7 @@ import AccountSavedChip from './AccountSavedChip';
 import { useSavedFlash } from './useSavedFlash';
 import styles from '@/shared/components/SettingsSection.module.css';
 import Field from '@/shared/components/Field';
+import TriggerWarningPreferences from './TriggerWarningPreferences';
 
 export default function AccountPreferencesPage() {
   const { t } = useTranslation();
@@ -68,6 +69,8 @@ export default function AccountPreferencesPage() {
           </div>
         )}
       </Card>
+
+      {user && <TriggerWarningPreferences onSaved={flashSaved} />}
     </>
   );
 }

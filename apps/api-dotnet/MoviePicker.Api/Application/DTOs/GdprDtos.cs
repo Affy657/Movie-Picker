@@ -1,6 +1,7 @@
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Passkeys;
+using MoviePicker.Api.Domain.TriggerWarnings;
 
 namespace MoviePicker.Api.Application.DTOs;
 
@@ -94,6 +95,7 @@ public sealed record ExportedProfile
     public DateTimeOffset? SupporterSince { get; init; }
     public RatingScale RatingScale { get; init; }
     public bool DimWatched { get; init; }
+    public IReadOnlyList<TriggerWarning> HiddenTriggerWarnings { get; init; } = Array.Empty<TriggerWarning>();
     public string? LetterboxdUsername { get; init; }
     public bool LetterboxdSyncWatchlist { get; init; }
     public bool LetterboxdSyncWatched { get; init; }

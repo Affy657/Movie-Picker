@@ -387,6 +387,7 @@ public sealed class InMemoryUserRepository : IUserRepository
             AccentColor = user.AccentColor,
             RatingScale = user.RatingScale,
             DimWatched = user.DimWatched,
+            HiddenTriggerWarnings = user.HiddenTriggerWarnings,
             AvatarId = user.AvatarId,
             AvatarPhoto = user.AvatarPhoto,
             Banner = user.Banner,

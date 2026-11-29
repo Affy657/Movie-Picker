@@ -54,6 +54,16 @@ reste acceptée et l'API la pose elle-même en `api_key` dans la query string qu
 configuré. Sans l'un des deux, la recherche de films et les pages d'exploration restent vides, le
 reste de l'application fonctionne.
 
+### La clé DoesTheDogDie
+
+Facultative. Les trigger warnings des fiches films viennent de
+[DoesTheDogDie](https://www.doesthedogdie.com/) : compte gratuit, clé sur la page Profil, à poser dans
+`DOES_THE_DOG_DIE_API_KEY`. L'offre gratuite est réservée à un usage non commercial et plafonnée à
+30 requêtes par minute et 5 000 par mois, d'où un cache d'une semaine par titre côté API. Leurs
+conditions imposent la mention « Powered by DoesTheDogDie.com » avec un lien vers le site sur chaque
+vue qui montre ces données. Sans clé, aucun trigger warning ne s'affiche ; avec `E2E_STUB_TMDB=1`,
+une source factice répond à la place (le titre 999002 a deux avertissements).
+
 ### Le fichier `.env`
 
 Copier `.env.example` en `.env` à la racine et renseigner `MONGODB_URI` et `TMDB_READ_ACCESS_TOKEN`

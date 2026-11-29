@@ -11,6 +11,7 @@ export function buildUserProfile(overrides: Partial<UserProfile> = {}): UserProf
     accentColor: 'default',
     ratingScale: 'five',
     dimWatched: false,
+    hiddenTriggerWarnings: [],
     avatarId: 'bolt',
     avatarPhotoId: null,
     generatedAvatarId: 'bolt',

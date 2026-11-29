@@ -1,6 +1,7 @@
 import { fetchApi, apiPath } from '@/shared/api/client';
 import type { ApiSchemas } from '@/shared/api/contract';
 import type { MovieMediaType } from '@/shared/types/movie';
+import type { TriggerWarning } from '@/features/movies/utils/triggerWarnings';
 
 type QueryString = '' | `?${string}`;
 
@@ -93,6 +94,17 @@ function mapPageFields(raw: RawMovieDetailsResponse) {
     videos: listOrEmpty(raw.videos),
     contentWarnings: listOrEmpty(raw.contentWarnings),
   };
+}
+
+export async function fetchTriggerWarnings(
+  tmdbId: number,
+  opts: { signal?: AbortSignal; mediaType: MovieMediaType }
+): Promise<TriggerWarning[]> {
+  const raw = await fetchApi<ApiSchemas['TriggerWarningsResponse']>(
+    `${apiPath('movies', 'tmdb', tmdbId, 'trigger-warnings')}?mediaType=${opts.mediaType}`,
+    opts.signal ? { signal: opts.signal } : undefined
+  );
+  return Array.isArray(raw.warnings) ? raw.warnings : [];
 }
 
 export async function fetchMovieDetails(

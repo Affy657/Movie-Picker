@@ -922,6 +922,8 @@ export const en: Locale = {
         pink: 'Pink',
         purple: 'Purple',
       },
+      triggerWarningsHint: 'Shown on a film’s page and on the drawn film.',
+      triggerWarningsSaveError: 'Setting not saved. Try again.',
       ratingScaleLabel: 'Rating scale',
       ratingScaleSaveError: 'The rating scale could not be saved. Try again.',
       ratingScaleOptions: {
@@ -1724,6 +1726,18 @@ export const en: Locale = {
       adult: '18+',
       violence: 'Violence',
       horror: 'Horror',
+    },
+    triggerWarnings: {
+      label: 'Trigger warnings',
+      credit: 'Powered by DoesTheDogDie.com',
+      sexualViolence: 'Sexual violence',
+      animalDeath: 'Animal death',
+      flashingLights: 'Flashing lights',
+      suicide: 'Suicide',
+      selfHarm: 'Self-harm',
+      childAbuse: 'Child abuse',
+      domesticViolence: 'Domestic violence',
+      vomiting: 'Vomiting',
     },
     search: {
       label: 'Suggest a movie',
@@ -3400,7 +3414,7 @@ export const en: Locale = {
       'Database: MongoDB Atlas, a service of MongoDB, Inc., 1633 Broadway, 38th Floor, New York, NY 10019, United States, on servers located in Ireland (Amazon Web Services, eu-west-1 region).',
     noticeIpTitle: 'Intellectual property',
     noticeIpBody:
-      'Movie and TV show data, posters and availability information come from The Movie Database (TMDB) and remain the property of their respective rights holders. Movie Picker is neither produced by nor affiliated with TMDB.',
+      'Movie and TV show data, posters and availability information come from The Movie Database (TMDB) and remain the property of their respective rights holders. Movie Picker is neither produced by nor affiliated with TMDB. Trigger warnings come from DoesTheDogDie.com, built on the votes of its community.',
     noticeDonationsTitle: 'Donations',
     noticeDonationsBody:
       'Donations made through Ko-fi are voluntary and come with nothing in return: they grant no goods, services or functional benefit on Movie Picker. Movie Picker is not a registered non-profit, so donations do not qualify for any tax deduction and no tax receipt is issued. They are received by Adrien Morand personally and go towards the hosting and running costs of the service.',

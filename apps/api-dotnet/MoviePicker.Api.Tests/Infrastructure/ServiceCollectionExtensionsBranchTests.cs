@@ -412,6 +412,15 @@ public sealed class ServiceCollectionExtensionsBranchTests
     }
 
     [Fact]
+    public void DoesTheDogDieApiKey_IsTrimmedAndBlankMeansNone()
+    {
+        Assert.Equal(
+            "ddd_key",
+            OptionsFrom(new Dictionary<string, string?> { ["DOES_THE_DOG_DIE_API_KEY"] = " ddd_key " }).DoesTheDogDieApiKey);
+        Assert.Null(OptionsFrom(new Dictionary<string, string?> { ["DOES_THE_DOG_DIE_API_KEY"] = "  " }).DoesTheDogDieApiKey);
+    }
+
+    [Fact]
     public void MongoUri_IsCarriedIntoTheOptions()
     {
         const string otherUri = "mongodb://localhost:27017/moviepicker_other";
@@ -451,6 +460,17 @@ public sealed class ServiceCollectionExtensionsBranchTests
         var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(WebPushSender.HttpClientName);
 
         Assert.Equal(TimeSpan.FromSeconds(15), client.Timeout);
+    }
+
+    [Fact]
+    public void DoesTheDogDie_CallsTheConfiguredSiteWithAShortTimeout()
+    {
+        using var provider = Wire([]).BuildServiceProvider();
+
+        var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ITriggerWarningSource));
+
+        Assert.Equal(new Uri("https://www.doesthedogdie.com/"), client.BaseAddress);
+        Assert.Equal(TimeSpan.FromSeconds(5), client.Timeout);
     }
 
     [Fact]

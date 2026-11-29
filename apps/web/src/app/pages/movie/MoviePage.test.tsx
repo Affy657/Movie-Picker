@@ -253,6 +253,26 @@ describe('MoviePage', () => {
     expect(screen.getByText('Interdit aux moins de 18 ans')).toBeInTheDocument();
   });
 
+  it('shows the trigger warnings of the film in its hero, credited to their source', async () => {
+    server.use(
+      authMeGuestHandler,
+      detailsHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/trigger-warnings`, () =>
+        apiJson<'TriggerWarningsResponse'>({ warnings: ['flashingLights'] })
+      )
+    );
+    renderPage();
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    const hero = title.closest('header')!;
+    const warnings = await within(hero).findByRole('list', { name: 'Trigger warnings' });
+    expect(warnings).toHaveTextContent('Lumières clignotantes');
+    expect(
+      within(hero).getByRole('link', { name: 'Powered by DoesTheDogDie.com' })
+    ).toBeInTheDocument();
+  });
+
   it('shows no warning for a film without any', async () => {
     server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
     renderPage();

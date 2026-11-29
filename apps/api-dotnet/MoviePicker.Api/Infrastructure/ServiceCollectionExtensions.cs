@@ -36,6 +36,7 @@ using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.BackgroundServices;
 using MoviePicker.Api.Infrastructure.Caching;
+using MoviePicker.Api.Infrastructure.DoesTheDogDie;
 using MoviePicker.Api.Infrastructure.Email;
 using MoviePicker.Api.Infrastructure.GitHub;
 using MoviePicker.Api.Infrastructure.Google;
@@ -84,6 +85,7 @@ public static class ServiceCollectionExtensions
             || EnvLoader.IsTestContext;
         RegisterRepositories(services, mongoUri, environment, isTestContext);
         RegisterTmdbSearch(services, configuration);
+        RegisterTriggerWarningSource(services, configuration);
 
         services.AddHttpClient(
                 PosterFetchHttp.ClientName,
@@ -201,6 +203,9 @@ public static class ServiceCollectionExtensions
         opts.InProcessRemindersEnabled = IsInProcessRemindersEnabled(cfg);
 
         ConfigureGitHubOptions(opts, cfg);
+
+        var doesTheDogDieApiKey = cfg["DOES_THE_DOG_DIE_API_KEY"];
+        opts.DoesTheDogDieApiKey = string.IsNullOrWhiteSpace(doesTheDogDieApiKey) ? null : doesTheDogDieApiKey.Trim();
     }
 
     private static void ConfigurePublicBaseUrls(MoviePickerOptions opts, IConfiguration cfg)
@@ -391,6 +396,22 @@ public static class ServiceCollectionExtensions
 
         services.AddHttpClient<ILetterboxdWatchlistClient, LetterboxdWatchlistClient>(
             LetterboxdWatchlistClient.ConfigureHttpClient);
+    }
+
+    private static void RegisterTriggerWarningSource(IServiceCollection services, IConfiguration configuration)
+    {
+        if (string.Equals(configuration["E2E_STUB_TMDB"], "1", StringComparison.Ordinal))
+        {
+            services.AddSingleton<ITriggerWarningSource, StubTriggerWarningSource>();
+            return;
+        }
+
+        services.AddHttpClient<ITriggerWarningSource, DoesTheDogDieClient>(static (sp, client) =>
+        {
+            client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.DoesTheDogDieApiBaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(5);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+        });
     }
 
     private static void RegisterTmdbSearch(IServiceCollection services, IConfiguration configuration)

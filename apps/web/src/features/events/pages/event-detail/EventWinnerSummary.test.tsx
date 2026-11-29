@@ -8,6 +8,12 @@ import EventWinnerSummary, {
 import { LocaleProvider } from '@/shared/i18n';
 import type { MovieData } from '@/shared/types/movie';
 
+vi.mock('@/features/movies/components/TriggerWarnings', () => ({
+  default: ({ tmdbId, mediaType }: { tmdbId: number; mediaType: string }) => (
+    <div data-testid="trigger-warnings">{`${tmdbId} ${mediaType}`}</div>
+  ),
+}));
+
 const participants = [
   { id: 'p1', pseudo: 'Alice', avatarId: 'alpha' },
   { id: 'p2', pseudo: 'Bob', avatarId: 'beta' },
@@ -100,6 +106,14 @@ describe('EventWinnerSummary', () => {
     expect(screen.getByText('1999')).toBeInTheDocument();
     expect(screen.getByText('2h16')).toBeInTheDocument();
     expect(screen.getByText('Alice')).toBeInTheDocument();
+  });
+
+  it('shows the trigger warnings of the drawn film', () => {
+    renderSummary(
+      <EventWinnerSummary winners={[movie({ tmdbId: 7, mediaType: 'tv' })]} isFinished={false} />
+    );
+
+    expect(screen.getByTestId('trigger-warnings')).toHaveTextContent('7 tv');
   });
 
   it('gives the TMDB rating of the movie next to its year and runtime, on the reader scale', () => {
