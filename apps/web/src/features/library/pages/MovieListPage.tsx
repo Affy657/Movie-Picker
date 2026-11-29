@@ -13,16 +13,11 @@ import { toAddTitleBody } from '@/shared/utils/titleSummary';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import type { MovieContributor } from '@/features/movies/components/movieCardParts';
 import { useWatchlistToggle } from '@/features/library/hooks/useWatchlistToggle';
 import ListMoviesPage, {
   type ListMoviesCardActions,
 } from '@/features/library/components/ListMoviesPage';
-import type {
-  MovieListDetail,
-  MovieListItem,
-  MovieListPerson,
-} from '@/features/library/api/listsApi';
+import type { MovieListDetail, MovieListItem } from '@/features/library/api/listsApi';
 import ListActionsMenu from '@/features/library/components/ListActionsMenu';
 import CopyLinkStatus from '@/features/library/components/CopyLinkStatus';
 import ListFormDialog from '@/features/library/components/ListFormDialog';
@@ -40,10 +35,10 @@ import { useListItemsView } from '@/features/library/hooks/useListItemsView';
 import { listCountLabel, withWatchedCount } from '@/features/library/utils/listCount';
 import { watchedPercent } from '@/features/library/utils/listProgress';
 import {
-  contributorFrom,
   firstName,
   isMemberList,
   isSharedList,
+  itemContributor,
 } from '@/features/library/utils/listMembers';
 import { listPageLabels } from '@/features/library/utils/listPageLabels';
 import { useRecordRecentPage } from '@/shared/commands/recentPages';
@@ -151,19 +146,6 @@ function recentPosterPaths(items: readonly MovieListItem[]): (string | null | un
     .map((item) => item.posterPath);
 }
 
-function contributorOf(
-  person: MovieListPerson | null | undefined,
-  viewerId: string | undefined,
-  t: Translate
-): MovieContributor | null {
-  if (!person) return null;
-  return contributorFrom(
-    { avatarId: person.avatarId, name: person.displayName, isViewer: person.userId === viewerId },
-    { byYou: 'lists.members.addedByYou', by: 'lists.members.addedBy' },
-    t
-  );
-}
-
 function useContributors(
   list: MovieListDetail | undefined,
   viewerId: string | undefined
@@ -173,7 +155,7 @@ function useContributors(
     if (!list || !isSharedList(list)) return undefined;
     return {
       columnLabel: t('lists.members.addedByColumn'),
-      of: (entry: MovieListItem) => contributorOf(entry.addedBy, viewerId, t),
+      of: (entry: MovieListItem) => itemContributor(entry.addedBy, viewerId, t),
     };
   }, [list, viewerId, t]);
 }

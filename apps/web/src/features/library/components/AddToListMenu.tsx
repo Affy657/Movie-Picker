@@ -16,6 +16,8 @@ import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useMenuState } from '@/shared/hooks/useMenuState';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
+import type { GroupWatchlistSummary } from '@/features/events/api/groupWatchlistApi';
+import { useGroupWatchlistMembershipToggle } from '@/features/events/hooks/useGroupWatchlist';
 import type { MovieListItemBody, MovieListSummary } from '@/features/library/api/listsApi';
 import ListFormDialog from '@/features/library/components/ListFormDialog';
 import { useListMembershipToggle } from '@/features/library/hooks/useLists';
@@ -39,30 +41,63 @@ function listDescription(
     .join(', ');
 }
 
-function ListChoices({
-  lists,
+function groupListDescription(group: GroupWatchlistSummary, t: Translate): string {
+  if (group.itemCount === 0) return t('groups.watchlist.menuEmpty');
+  return `${t('groups.watchlist.name')}, ${listCountLabel(group.itemCount, t)}`;
+}
+
+function GroupChoices({
+  groups,
   onToggle,
+  t,
+}: Readonly<{
+  groups: GroupWatchlistSummary[];
+  onToggle: (groupId: string) => void;
+  t: Translate;
+}>) {
+  if (groups.length === 0) return null;
+  return (
+    <>
+      <MenuSeparator />
+      <MenuLabel>{t('groups.watchlist.menuHeading')}</MenuLabel>
+      {groups.map((group) => (
+        <MenuCheckboxItem
+          key={group.groupId}
+          checked={group.containsMovie}
+          onChange={() => onToggle(group.groupId)}
+          description={groupListDescription(group, t)}
+        >
+          {group.groupName}
+        </MenuCheckboxItem>
+      ))}
+    </>
+  );
+}
+
+function ListChoices({
+  membership,
   onCreate,
   t,
 }: Readonly<{
-  lists: MovieListSummary[];
-  onToggle: (listId: string) => void;
+  membership: Membership;
   onCreate: () => void;
   t: Translate;
 }>) {
   const { user } = useAuth();
+  const { lists, groups, toggle, toggleGroup } = membership;
   return (
     <>
       {lists.map((list) => (
         <MenuCheckboxItem
           key={list.id}
           checked={list.containsMovie}
-          onChange={() => onToggle(list.id)}
+          onChange={() => toggle(list.id)}
           description={listDescription(list, user?.userId, t)}
         >
           {list.name}
         </MenuCheckboxItem>
       ))}
+      <GroupChoices groups={groups} onToggle={toggleGroup} t={t} />
       <MenuSeparator />
       <MenuItem
         icon={<Plus aria-hidden size={ICON_SIZE.md} />}
@@ -115,7 +150,28 @@ function MenuStatus({
   return null;
 }
 
-type Membership = ReturnType<typeof useListMembershipToggle>;
+function useMemberships(item: MovieListItemBody) {
+  const { user } = useAuth();
+  const lists = useListMembershipToggle(item, true);
+  const groups = useGroupWatchlistMembershipToggle(item, !!user);
+  return {
+    lists: lists.lists,
+    groups: groups.groups,
+    isLoading: lists.isLoading || groups.isLoading,
+    isError: lists.isError,
+    count: lists.count + groups.count,
+    error: lists.error ?? groups.error,
+    toggle: lists.toggle,
+    toggleGroup: groups.toggle,
+    retry: lists.retry,
+  };
+}
+
+type Membership = ReturnType<typeof useMemberships>;
+
+function hasChoices(membership: Membership): boolean {
+  return membership.lists.length > 0 || membership.groups.length > 0;
+}
 
 interface ListsControlProps {
   membership: Membership;
@@ -143,7 +199,7 @@ function MobileListsSheet({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ready = membershipReady(membership);
-  const hasLists = membership.lists.length > 0;
+  const hasLists = hasChoices(membership);
   const offerCreate = ready && !hasLists;
   const create = () => {
     setOpen(false);
@@ -185,12 +241,7 @@ function MobileListsSheet({
         {offerCreate ? <p className={styles.empty}>{t('lists.addTo.emptyMessage')}</p> : null}
         {ready && hasLists ? (
           <MenuPanel ariaLabel={title} anchored={false} embedded>
-            <ListChoices
-              lists={membership.lists}
-              onToggle={membership.toggle}
-              onCreate={create}
-              t={t}
-            />
+            <ListChoices membership={membership} onCreate={create} t={t} />
           </MenuPanel>
         ) : null}
       </Sheet>
@@ -209,7 +260,7 @@ function DesktopListsMenu({
   const { t } = useTranslation();
   const menu = useMenuState({ align: 'left' });
   const ready = membershipReady(membership);
-  const hasLists = membership.lists.length > 0;
+  const hasLists = hasChoices(membership);
   const create = () => {
     menu.close();
     onCreate();
@@ -230,12 +281,7 @@ function DesktopListsMenu({
             t={t}
           />
           {ready && hasLists ? (
-            <ListChoices
-              lists={membership.lists}
-              onToggle={membership.toggle}
-              onCreate={create}
-              t={t}
-            />
+            <ListChoices membership={membership} onCreate={create} t={t} />
           ) : null}
           {ready && !hasLists ? (
             <>
@@ -269,7 +315,7 @@ export default function AddToListMenu({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const [createOpen, setCreateOpen] = useState(false);
-  const membership = useListMembershipToggle(item, true);
+  const membership = useMemberships(item);
   const { count } = membership;
   const Icon = count > 0 ? ListChecks : ListPlus;
   const Control = isMobile ? MobileListsSheet : DesktopListsMenu;

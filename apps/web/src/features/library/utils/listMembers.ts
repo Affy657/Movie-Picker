@@ -33,6 +33,19 @@ export function contributorFrom(
   };
 }
 
+export function itemContributor(
+  person: MovieListPerson | null | undefined,
+  viewerId: string | undefined,
+  t: Translate
+): MovieContributor | null {
+  if (!person) return null;
+  return contributorFrom(
+    { avatarId: person.avatarId, name: person.displayName, isViewer: person.userId === viewerId },
+    { byYou: 'lists.members.addedByYou', by: 'lists.members.addedBy' },
+    t
+  );
+}
+
 export function listCompanions(
   list: MovieListAudience,
   viewerId: string | undefined

@@ -24,6 +24,7 @@
     { "glob": "/listes/*", "path": "/index.html" },
     { "glob": "/listes/enregistrees/*", "path": "/index.html" },
     { "glob": "/groupes/*", "path": "/index.html" },
+    { "glob": "/groupes/*/a-voir-ensemble", "path": "/index.html" },
     {
       "glob": "/u/*/@(films|propositions|propositions-gagnantes|watchlist|listes)",
       "path": "/index.html"

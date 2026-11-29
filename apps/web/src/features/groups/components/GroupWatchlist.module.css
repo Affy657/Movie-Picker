@@ -1,0 +1,85 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'poster'
+    'name';
+  gap: var(--space-1-5);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.poster {
+  composes: poster from './GroupFilms.module.css';
+  grid-area: poster;
+}
+
+.image {
+  composes: image from './GroupFilms.module.css';
+}
+
+.badge {
+  position: relative;
+  grid-area: poster;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.more {
+  composes: poster from './GroupFilms.module.css';
+  grid-area: poster;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-text);
+  text-align: center;
+}
+
+.moreCount {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.skeleton {
+  aspect-ratio: 8 / 1.9;
+}
+
+@media (hover: hover) {
+  .tile:hover .poster,
+  .tile:hover .more {
+    border-color: var(--color-primary);
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-2);
+  }
+
+  .skeleton {
+    aspect-ratio: 5 / 1.9;
+  }
+}

@@ -405,6 +405,7 @@ interface ListMoviesPageProps<T extends LibraryEntry> {
   toolbarOptions?: ListMoviesToolbarOptions<T>;
   card: ListMoviesCardActions<T>;
   onAddItem?: AddMovieFormProps['onAddItem'];
+  addPanelOpenOnArrival?: boolean;
   children?: ReactNode;
 }
 
@@ -426,6 +427,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
   toolbarOptions,
   card,
   onAddItem,
+  addPanelOpenOnArrival = false,
   children,
 }: Readonly<ListMoviesPageProps<T>>) {
   const { t } = useTranslation();
@@ -470,7 +472,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
     openMoviePage(item);
   };
   useIdlePrefetch(MOVIE_PAGE_CHUNKS);
-  const [addPanelOpen, setAddPanelOpen] = useState(false);
+  const [addPanelOpen, setAddPanelOpen] = useState(addPanelOpenOnArrival);
   const [viewMode, setViewMode] = useState<MovieViewMode>(readStoredViewMode);
   const changeViewMode = (mode: MovieViewMode) => {
     setViewMode(mode);
