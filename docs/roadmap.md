@@ -38,8 +38,7 @@ Rien pour l'instant.
 2. `L` **Bilan de l'année** : en décembre, chaque membre et chaque groupe reçoit une page à partager qui résume son année : films vus ensemble, meilleure et pire note, qui a gagné le plus de tirages, le film qui a le plus divisé.
 3. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
 4. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments aux paramètres : Trigger warnings sur les fiches films.
-5. `M` **Déjà vu automatique en soirée** : dans une soirée, un film qui figure dans les films vus d'un participant est marqué « Déjà vu » pour lui, sans qu'il ait à le faire. Seulement pour qui a rendu ses films vus visibles, pour ne rien dévoiler d'une liste privée.
-6. `L` **Thème imposé par l'hôte** : contrainte de proposition posée par l'hôte (genre, décennie, acteur, réalisateur ou classification d'âge maximale) ; les films qui ne la respectent pas sont refusés avec un message explicite, et la contrainte s'affiche en bannière sur la page soirée.
+5. `L` **Thème imposé par l'hôte** : contrainte de proposition posée par l'hôte (genre, décennie, acteur, réalisateur ou classification d'âge maximale) ; les films qui ne la respectent pas sont refusés avec un message explicite, et la contrainte s'affiche en bannière sur la page soirée.
 
 ---
 

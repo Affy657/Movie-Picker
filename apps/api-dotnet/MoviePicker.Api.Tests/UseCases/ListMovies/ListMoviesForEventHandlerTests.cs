@@ -276,7 +276,7 @@ public sealed class ListMoviesForEventHandlerTests
             .Setup(r => r.AggregateByMovieIdsAsync(evt.Id, It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, SeenMarkAggregate>
             {
-                ["mov1"] = new SeenMarkAggregate(2, ParticipantIds)
+                ["mov1"] = new SeenMarkAggregate(2, ParticipantIds, [])
             });
         GivenParticipants(("p1", "Alice"), ("p2", "Bob"), ("p3", "Chloé"));
 
@@ -330,6 +330,41 @@ public sealed class ListMoviesForEventHandlerTests
         _voteRepo.Verify(
             r => r.GetParticipantVotesByEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    [Theory]
+    [InlineData("me", true)]
+    [InlineData("other", false)]
+    [InlineData(null, false)]
+    public async Task HandleAsync_TellsTheViewerOnlyWhetherTheirOwnSeenMarkWasSetAutomatically(string? participantId, bool expected)
+    {
+        var evt = ActiveEvent();
+        _currentUser.Setup(a => a.GetUserId()).Returns("user-me");
+        _participantRepo
+            .Setup(r => r.ListByEventIdAsync(evt.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Participant { Id = "me", EventId = evt.Id, Pseudo = "Moi", UserId = "user-me" },
+                new Participant { Id = "other", EventId = evt.Id, Pseudo = "Hugo", UserId = "user-hugo" }
+            });
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _movieRepo.Setup(r => r.ListByEventIdAsync(evt.Id, It.IsAny<CancellationToken>())).ReturnsAsync(
+        [
+            new() { Id = "mov1", EventId = evt.Id, ParticipantId = "other", TmdbId = 1, Title = "A", Year = "2020", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
+        ]);
+        _seenMarkRepo
+            .Setup(r => r.AggregateByMovieIdsAsync(evt.Id, It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, SeenMarkAggregate>
+            {
+                ["mov1"] = new SeenMarkAggregate(1, ["me"], ["me"])
+            });
+        _voteRepo
+            .Setup(r => r.GetParticipantVotesByEventAsync(evt.Id, "me", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, int>());
+
+        var movie = Assert.Single(await _sut.HandleAsync("evt1", CatalogLanguage.French, participantId));
+
+        Assert.Equal(expected, movie.MySeenAutomatic);
     }
 
     [Fact]

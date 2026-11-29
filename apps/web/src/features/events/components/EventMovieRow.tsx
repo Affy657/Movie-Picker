@@ -297,6 +297,7 @@ function EventMovieRowDesktop({
             <SeenButton
               m={m}
               iMarkedSeen={s.iMarkedSeen}
+              automatic={s.seenAutomatically}
               seenPending={s.seenPending}
               onToggle={() => void s.handleToggleSeen()}
               others={s.others}

@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.Posters;
 using MoviePicker.Api.Application.UseCases.Notifications;
+using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain;
@@ -23,6 +24,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
     private readonly IUserRepository _userRepository;
     private readonly EventAudienceNotifier _audience;
     private readonly ITmdbMovieSearch _tmdb;
+    private readonly IWatchedSeenMarks _seenMarks;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<AddMovieHandler> _logger;
     private readonly TimeProvider _clock;
@@ -36,6 +38,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
         IUserRepository userRepository,
         EventAudienceNotifier audience,
         ITmdbMovieSearch tmdb,
+        IWatchedSeenMarks seenMarks,
         IUnitOfWork unitOfWork,
         ILogger<AddMovieHandler> logger,
         TimeProvider clock,
@@ -48,6 +51,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
         _userRepository = userRepository;
         _audience = audience;
         _tmdb = tmdb;
+        _seenMarks = seenMarks;
         _unitOfWork = unitOfWork;
         _logger = logger;
         _clock = clock;
@@ -109,6 +113,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
 
         var isAdult = lookup.Details?.Extras?.ContentWarnings?.Contains(ContentWarning.Adult) == true;
         var (created, night) = await InsertWithinProposalLimitAsync(slug, evt.Id, participant, movie, isAdult, ct);
+        await _seenMarks.MarkProposalAsync(night, created, CancellationToken.None);
 
         await _audience.NotifyParticipantsAsync(MovieAddedMessage(night, created.Title, proposer), participant.UserId, CancellationToken.None);
 

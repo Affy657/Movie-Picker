@@ -29,6 +29,7 @@ import { useTranslation, type Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import type { MovieData } from '@/shared/types/movie';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
+import SeenAutomaticDot, { seenAutomaticAnchorClass } from './SeenAutomaticDot';
 import styles from './MovieNightBar.module.css';
 
 type Night = ReturnType<typeof useMovieNight>;
@@ -98,16 +99,21 @@ function SeenToggle({
   t,
 }: Readonly<{ night: Night; compact: boolean; t: Translate }>) {
   const label = t('moviePage.night.seen');
+  const automatic = night.seenAutomatically;
+  const title = automatic ? t('movies.seen.automaticTooltip') : undefined;
+  const dot = automatic ? <SeenAutomaticDot /> : null;
   if (compact) {
     return (
       <IconButton
         ariaLabel={label}
         aria-pressed={night.iMarkedSeen}
         loading={night.seenPending}
+        title={title}
         className={clsx(night.iMarkedSeen && styles.seenOn)}
         onClick={() => void night.toggleSeen()}
       >
         <Eye aria-hidden size={ICON_SIZE.md} />
+        {dot}
       </IconButton>
     );
   }
@@ -117,10 +123,13 @@ function SeenToggle({
       variant={night.iMarkedSeen ? 'soft' : 'ghost'}
       aria-pressed={night.iMarkedSeen}
       loading={night.seenPending}
+      title={title}
+      className={clsx(automatic && seenAutomaticAnchorClass)}
       onClick={() => void night.toggleSeen()}
     >
       <Eye aria-hidden size={ICON_SIZE.sm} />
       {label}
+      {dot}
     </Button>
   );
 }

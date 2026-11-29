@@ -3,6 +3,7 @@ using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.JoinEvent;
+using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
@@ -18,6 +19,7 @@ public sealed class JoinEventHandlerTests
     private readonly Mock<IParticipantRepository> _participantRepo;
     private readonly Mock<IUserRepository> _users = new();
     private readonly Mock<IUsageRecorder> _usage = new();
+    private readonly Mock<IWatchedSeenMarks> _seenMarks = new();
     private readonly JoinEventHandler _sut;
 
     private static Event ActiveEvent() => new()
@@ -47,6 +49,7 @@ public sealed class JoinEventHandlerTests
             new Mock<IPushNotificationSender>().Object,
             Mock.Of<IUserNotificationRepository>(),
             _usage.Object,
+            _seenMarks.Object,
             _unitOfWork,
             Mock.Of<ILogger<JoinEventHandler>>(),
             TimeProvider.System);
@@ -130,6 +133,38 @@ public sealed class JoinEventHandlerTests
         Assert.Equal("Alice", result.Participant.Pseudo);
         Assert.Equal(evt.Id, result.Participant.EventId);
         _eventRepo.Verify(r => r.LockForWriteAsync(evt.Id, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_NewParticipant_MarksTheTitlesAlreadyInTheirWatchedFilms()
+    {
+        var evt = ActiveEvent();
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        GivenInsertEchoesTheParticipant();
+
+        await _sut.HandleAsync("evt1", new JoinEventRequest { Pseudo = "Léa" }, "u1");
+
+        _seenMarks.Verify(
+            s => s.MarkNewcomerAsync(
+                It.Is<Event>(night => night.Id == evt.Id),
+                It.Is<Participant>(p => p.Id == "new" && p.UserId == "u1"),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AlreadyJoined_MarksNothingAgain()
+    {
+        var evt = ActiveEvent();
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _participantRepo.Setup(r => r.FindByEventAndUserIdAsync(evt.Id, "u1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Existing("p1", "Léa", "u1"));
+
+        await _sut.HandleAsync("evt1", new JoinEventRequest { Pseudo = "Léa" }, "u1");
+
+        _seenMarks.Verify(
+            s => s.MarkNewcomerAsync(It.IsAny<Event>(), It.IsAny<Participant>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     private static Participant Existing(string id, string pseudo, string? userId) => new()

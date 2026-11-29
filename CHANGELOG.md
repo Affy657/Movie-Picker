@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Les films que vous avez déjà vus sont marqués « Déjà vu » d’office en soirée** : quand un film est proposé, ou quand vous rejoignez une soirée, chaque film qui figure dans vos films vus est marqué « Déjà vu » pour vous, avec un point bleu sur l’œil. Seulement si votre profil et vos films vus sont publics, et seulement avant le tirage. La marque se retire comme une autre.
+
 ## [1.44.1] - 2026-11-29
 
 ### Fixed

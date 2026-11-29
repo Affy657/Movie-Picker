@@ -19,6 +19,7 @@ export interface NightMovieRules {
   canEditNote: boolean;
   canToggleWheel: boolean;
   iMarkedSeen: boolean;
+  seenAutomatically: boolean;
 }
 
 export function isWheelLocked(
@@ -56,6 +57,10 @@ export function iMarkedSeen(movie: MovieData, viewer: NightViewer): boolean {
   return !!viewer.pseudo && (movie.seenByPseudos ?? []).includes(viewer.pseudo);
 }
 
+export function seenAutomatically(movie: MovieData, viewer: NightViewer): boolean {
+  return iMarkedSeen(movie, viewer) && movie.mySeenAutomatic === true;
+}
+
 export function nightMovieRules(
   movie: MovieData,
   night: NightState,
@@ -68,6 +73,7 @@ export function nightMovieRules(
     canEditNote: canEditNote(movie, night, viewer),
     canToggleWheel: canToggleWheel(night) && !movie.hiddenAsAdult,
     iMarkedSeen: iMarkedSeen(movie, viewer),
+    seenAutomatically: seenAutomatically(movie, viewer),
   };
 }
 

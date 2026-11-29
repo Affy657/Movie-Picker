@@ -1886,6 +1886,8 @@ export const en: Locale = {
       markAria: 'Mark {{title}} as already seen',
       unmarkAria: 'Remove already-seen mark for {{title}}',
       neutralTooltip: 'Neutral for the wheel: just indicates you have already watched it',
+      automaticTooltip: 'Already seen, from your watched films',
+      unmarkAutomaticAria: 'Remove already-seen mark for {{title}}, set from your watched films',
       actionError: 'Failed to toggle the already-seen mark',
       othersHintOne: 'Already seen by {{a}}.',
       othersHintTwo: 'Already seen by {{a}} and {{b}}.',
@@ -4380,15 +4382,14 @@ export const en: Locale = {
       nextWhen: 'Next',
       nextWhat: 'Coming up',
       nextDetail:
-        'The queued entries, in the order they will be taken: warnings on movie pages first, then group life, a reworked group page and settings, and finally the movie night itself, with automatic already seen and a host-set theme.',
+        'The queued entries, in the order they will be taken: warnings on movie pages first, then group life, a reworked group page and settings, and finally the movie night itself, with a host-set theme.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
       nextItem1: 'Trigger warnings',
       nextItem2: 'Year in review',
       nextItem3: 'Group page',
       nextItem4: 'Reworked settings',
-      nextItem5: 'Automatic already seen',
-      nextItem6: 'Host-set theme',
+      nextItem5: 'Host-set theme',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:

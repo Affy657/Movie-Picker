@@ -22,6 +22,7 @@ public sealed class InMemorySeenMarkRepository : ISeenMarkRepository
             EventId = mark.EventId,
             MovieId = mark.MovieId,
             ParticipantId = mark.ParticipantId,
+            Automatic = mark.Automatic,
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -86,27 +87,28 @@ public sealed class InMemorySeenMarkRepository : ISeenMarkRepository
         CancellationToken ct = default)
     {
         var movieSet = new HashSet<string>(movieIds);
-        var byMovie = new Dictionary<string, List<string>>();
+        var byMovie = new Dictionary<string, List<SeenMark>>();
 
         foreach (var r in _byKey.Values)
         {
             if (r.EventId != eventId || !movieSet.Contains(r.MovieId))
                 continue;
 
-            if (!byMovie.TryGetValue(r.MovieId, out var pids))
+            if (!byMovie.TryGetValue(r.MovieId, out var marks))
             {
-                pids = [];
-                byMovie[r.MovieId] = pids;
+                marks = [];
+                byMovie[r.MovieId] = marks;
             }
 
-            pids.Add(r.ParticipantId);
+            marks.Add(r);
         }
 
         var result = new Dictionary<string, SeenMarkAggregate>();
-        foreach (var (movieId, pids) in byMovie)
+        foreach (var (movieId, marks) in byMovie)
         {
-            var distinct = pids.Distinct().ToList();
-            result[movieId] = new SeenMarkAggregate(distinct.Count, distinct);
+            var distinct = marks.Select(m => m.ParticipantId).Distinct().ToList();
+            var automatic = marks.Where(m => m.Automatic).Select(m => m.ParticipantId).Distinct().ToList();
+            result[movieId] = new SeenMarkAggregate(distinct.Count, distinct, automatic);
         }
 
         return Task.FromResult<IReadOnlyDictionary<string, SeenMarkAggregate>>(result);

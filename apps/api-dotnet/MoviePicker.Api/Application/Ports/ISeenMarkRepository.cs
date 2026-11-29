@@ -2,7 +2,10 @@ using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.Ports;
 
-public readonly record struct SeenMarkAggregate(int Count, IReadOnlyList<string> ParticipantIds);
+public readonly record struct SeenMarkAggregate(
+    int Count,
+    IReadOnlyList<string> ParticipantIds,
+    IReadOnlyList<string> AutomaticParticipantIds);
 
 public interface ISeenMarkRepository
 {

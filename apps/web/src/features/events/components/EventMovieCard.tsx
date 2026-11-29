@@ -336,6 +336,7 @@ export const EventMovieCard = memo(function EventMovieCard({
           <SeenButton
             m={m}
             iMarkedSeen={s.iMarkedSeen}
+            automatic={s.seenAutomatically}
             seenPending={s.seenPending}
             onToggle={() => void s.handleToggleSeen()}
             framed

@@ -10,6 +10,7 @@ import {
   isNightHost,
   isWheelLocked,
   nightMovieRules,
+  seenAutomatically,
   wheelExclusionErrorKey,
   type NightState,
   type NightViewer,
@@ -123,6 +124,19 @@ describe('iMarkedSeen', () => {
   });
 });
 
+describe('seenAutomatically', () => {
+  it('is true only for my own mark set from my watched films', () => {
+    expect(seenAutomatically({ ...film, mySeenAutomatic: true }, guest)).toBe(true);
+    expect(seenAutomatically({ ...film, mySeenAutomatic: false }, guest)).toBe(false);
+    expect(seenAutomatically(film, guest)).toBe(false);
+  });
+
+  it('is false once my mark is gone, whatever the stale flag says', () => {
+    expect(seenAutomatically({ ...film, mySeenAutomatic: true }, proposer)).toBe(false);
+    expect(seenAutomatically({ ...film, mySeenAutomatic: true }, visitor)).toBe(false);
+  });
+});
+
 describe('nightMovieRules', () => {
   it('gathers every rule for one movie', () => {
     expect(nightMovieRules(film, { ...open, isHost: true }, guest)).toEqual({
@@ -132,6 +146,7 @@ describe('nightMovieRules', () => {
       canEditNote: false,
       canToggleWheel: true,
       iMarkedSeen: true,
+      seenAutomatically: false,
     });
   });
 

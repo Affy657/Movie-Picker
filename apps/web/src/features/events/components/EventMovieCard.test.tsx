@@ -126,6 +126,34 @@ describe('EventMovieCard, the film sheet', () => {
     expect(eye).toHaveTextContent('');
   });
 
+  it('flags my seen mark set from my watched films with a dot and says why', () => {
+    const { card } = renderCard({ seenByPseudos: ['Bob'], mySeenAutomatic: true });
+
+    const eye = within(card).getByRole('button', {
+      name: /^Retirer «.déjà vu.» pour Inception, posé d’après vos films vus$/,
+    });
+    expect(eye).toHaveAttribute('aria-pressed', 'true');
+    expect(eye).toHaveAttribute('title', 'Déjà vu, d’après vos films vus');
+    expect(within(eye).getByTestId('seen-automatic-dot')).toBeInTheDocument();
+  });
+
+  it('shows no dot on a seen mark I set by hand', () => {
+    const { card } = renderCard({ seenByPseudos: ['Bob'], mySeenAutomatic: false });
+
+    const eye = within(card).getByRole('button', { name: /^Retirer «.déjà vu.» pour Inception$/ });
+    expect(within(eye).queryByTestId('seen-automatic-dot')).not.toBeInTheDocument();
+  });
+
+  it('flags the automatic seen mark in the list view too', () => {
+    const { card } = renderCard(
+      { seenByPseudos: ['Bob'], mySeenAutomatic: true },
+      { viewMode: 'list' }
+    );
+
+    const eye = within(card).getByRole('button', { name: /posé d’après vos films vus$/ });
+    expect(within(eye).getByTestId('seen-automatic-dot')).toBeInTheDocument();
+  });
+
   it('reserves no room for the note when there is none', () => {
     const { card } = renderCard({ pitchNote: null });
 

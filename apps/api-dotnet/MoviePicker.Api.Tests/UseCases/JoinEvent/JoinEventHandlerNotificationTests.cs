@@ -42,7 +42,7 @@ public sealed class JoinEventHandlerNotificationTests
 
         _sut = new JoinEventHandler(
             _eventRepo.Object, _participantRepo.Object, _userRepo.Object, _pushSubRepo.Object,
-            _pushSender.Object, _notifications.Object, Mock.Of<MoviePicker.Api.Application.UseCases.UsageCounts.IUsageRecorder>(), new RecordingUnitOfWork(), NullLogger<JoinEventHandler>.Instance,
+            _pushSender.Object, _notifications.Object, Mock.Of<MoviePicker.Api.Application.UseCases.UsageCounts.IUsageRecorder>(), Mock.Of<MoviePicker.Api.Application.UseCases.SeenMarks.IWatchedSeenMarks>(), new RecordingUnitOfWork(), NullLogger<JoinEventHandler>.Instance,
             TimeProvider.System);
     }
 

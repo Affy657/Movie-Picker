@@ -50,6 +50,7 @@ function night(overrides: Partial<Night> = {}): Night {
     canRemove: false,
     canToggleWheel: false,
     iMarkedSeen: false,
+    seenAutomatically: false,
     seenPending: false,
     removePending: false,
     vote: vi.fn(),
@@ -139,6 +140,15 @@ describe('MovieNightBar', () => {
     expect(state.vote).toHaveBeenCalledWith(-1);
     await userEvent.click(screen.getByRole('button', { name: /déjà vu/i }));
     expect(state.toggleSeen).toHaveBeenCalled();
+  });
+
+  it('flags a seen mark set from my watched films and says why', () => {
+    vi.mocked(useMovieNight).mockReturnValue(night({ iMarkedSeen: true, seenAutomatically: true }));
+    renderBar();
+
+    const seen = screen.getByRole('button', { name: /déjà vu/i, pressed: true });
+    expect(seen).toHaveAttribute('title', 'Déjà vu, d’après vos films vus');
+    expect(within(seen).getByTestId('seen-automatic-dot')).toBeInTheDocument();
   });
 
   it('says when a vote cast offline was refused, and lets the reader close it', async () => {
