@@ -1,3 +1,5 @@
+import { keepPunctuationAttached } from '@/shared/utils/keepPunctuationAttached';
+
 export type ChangelogSectionKind =
   'added' | 'changed' | 'deprecated' | 'removed' | 'fixed' | 'security';
 
@@ -26,7 +28,10 @@ const COMPARISON_LINK = /^\[[^\]]+\]: \S+$/;
 function splitCode(text: string, strong: boolean): InlinePart[] {
   return text
     .split('`')
-    .map((chunk, index) => ({ text: chunk, strong, code: index % 2 === 1 }))
+    .map((chunk, index) => {
+      const code = index % 2 === 1;
+      return { text: code ? chunk : keepPunctuationAttached(chunk), strong, code };
+    })
     .filter((part) => part.text !== '');
 }
 

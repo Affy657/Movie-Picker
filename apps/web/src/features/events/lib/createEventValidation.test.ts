@@ -20,10 +20,10 @@ describe('validateCreateEventDraft', () => {
   it('blocks a date before the automatic closing window, even typed on the keyboard', () => {
     expect(
       validateCreateEventDraft({ title: 'Soirée', date: '2025-12-04', time: '20:00' }, t, auditDay)
-    ).toEqual({ date: 'Cette date est trop ancienne : la soirée serait aussitôt terminée.' });
+    ).toEqual({ date: 'Cette date est trop ancienne\u00a0: la soirée serait aussitôt terminée.' });
     expect(
       validateCreateEventDraft({ title: 'Soirée', date: '2026-11-16', time: '10:00' }, t, auditDay)
-    ).toEqual({ date: 'Cette date est trop ancienne : la soirée serait aussitôt terminée.' });
+    ).toEqual({ date: 'Cette date est trop ancienne\u00a0: la soirée serait aussitôt terminée.' });
   });
 
   it('keeps a recent past date that only leaves the night pending', () => {

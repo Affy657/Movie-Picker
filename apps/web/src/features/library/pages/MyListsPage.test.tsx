@@ -193,7 +193,7 @@ async function chooseSort(
   current: string,
   option: string
 ) {
-  await user.click(screen.getByRole('button', { name: `Trier : ${current}` }));
+  await user.click(screen.getByRole('button', { name: `Trier\u00a0: ${current}` }));
   await user.click(await screen.findByRole('menuitemradio', { name: option }));
 }
 
@@ -517,7 +517,7 @@ describe('MyListsPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Retour' }));
 
     expect(await screen.findByRole('searchbox', { name: 'Rechercher une liste' })).toHaveValue('o');
-    expect(screen.getByRole('button', { name: 'Trier : Nom' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Trier\u00a0: Nom' })).toBeInTheDocument();
     expect(await rowNames('Vos listes')).toEqual(['Comédies', 'Halloween', 'Polars']);
   });
 

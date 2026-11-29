@@ -133,7 +133,7 @@ describe('ProfilePage (MSW)', () => {
     await screen.findByRole('heading', { name: 'Alice' });
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
-      'Profil d’Alice (@alice) sur Movie Picker : statistiques de soirées ciné, films proposés et abonnements.'
+      'Profil d’Alice (@alice) sur Movie Picker\u00a0: statistiques de soirées ciné, films proposés et abonnements.'
     );
   });
 
@@ -1317,7 +1317,9 @@ describe('ProfilePage (MSW)', () => {
 
       renderProfile('alice', undefined, true);
       await screen.findByRole('heading', { name: /^films vus/i });
-      await user.click(screen.getByRole('button', { name: /voir les détails de « heat »/i }));
+      await user.click(
+        screen.getByRole('button', { name: /voir les détails de «\u00a0heat\u00a0»/i })
+      );
 
       expect(screen.getByTestId('location')).toHaveTextContent('/film/949-heat');
     });

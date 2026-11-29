@@ -118,7 +118,7 @@ describe('RegisterPage (MSW)', () => {
     renderRegister();
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
-      'Créez votre compte Movie Picker, gratuit, pour organiser vos soirées ciné : chacun propose, tout le monde vote, la roue tranche.'
+      'Créez votre compte Movie Picker, gratuit, pour organiser vos soirées ciné\u00a0: chacun propose, tout le monde vote, la roue tranche.'
     );
   });
 

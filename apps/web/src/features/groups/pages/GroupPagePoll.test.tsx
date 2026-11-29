@@ -104,7 +104,7 @@ function renderPage(openCreateEvent = vi.fn()) {
 }
 
 async function pollCard() {
-  return screen.findByRole('article', { name: 'Quand êtes-vous libre ?' });
+  return screen.findByRole('article', { name: 'Quand êtes-vous libre\u00a0?' });
 }
 
 function slotRow(card: HTMLElement, index: number) {

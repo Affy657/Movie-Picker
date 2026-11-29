@@ -107,7 +107,7 @@ describe('ProfilePhotoReportMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Plus d’actions' }));
     await user.click(screen.getByRole('menuitem', { name: 'Signaler la bannière' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Signaler la bannière ?' });
+    const dialog = await screen.findByRole('dialog', { name: 'Signaler la bannière\u00a0?' });
     expect(dialog).toHaveTextContent('Léa ne saura pas qui l’a signalée.');
     expect(reports).toEqual([]);
     await user.click(within(dialog).getByRole('button', { name: 'Signaler' }));
@@ -131,7 +131,9 @@ describe('ProfilePhotoReportMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Plus d’actions' }));
     await user.click(screen.getByRole('menuitem', { name: 'Signaler la photo de profil' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Signaler la photo de profil ?' });
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Signaler la photo de profil\u00a0?',
+    });
     await user.click(within(dialog).getByRole('button', { name: 'Signaler' }));
 
     expect(

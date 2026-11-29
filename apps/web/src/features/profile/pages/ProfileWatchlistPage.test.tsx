@@ -128,7 +128,9 @@ describe('ProfileWatchlistPage (MSW)', () => {
     await screen.findByText('Inception');
 
     expect(screen.queryByRole('button', { name: /plus d.actions/i })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /voir les détails de « inception »/i }));
+    await user.click(
+      screen.getByRole('button', { name: /voir les détails de «\u00a0inception\u00a0»/i })
+    );
 
     expect(screen.getByTestId('location')).toHaveTextContent('/film/27205-inception');
   });
@@ -161,9 +163,9 @@ describe('ProfileWatchlistPage (MSW)', () => {
     await screen.findByText('Inception');
 
     expect(
-      await screen.findByRole('button', { name: 'Retirer « Inception » de ma liste' })
+      await screen.findByRole('button', { name: 'Retirer «\u00a0Inception\u00a0» de ma liste' })
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^proposer « inception »/i }));
+    await user.click(screen.getByRole('button', { name: /^proposer «\u00a0inception\u00a0»/i }));
 
     expect(
       await screen.findByText(/proposer «\s*inception\s*» dans une soirée/i)

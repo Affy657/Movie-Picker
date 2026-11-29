@@ -91,7 +91,7 @@ describe('MovieVideos', () => {
     expect(screen.getByRole('heading', { name: 'Vidéos' })).toBeInTheDocument();
     expect(screen.getByText('Bande-annonce, version française')).toBeInTheDocument();
     expect(screen.getByText('Teaser, version originale')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Lire « Teaser »' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Lire «\u00a0Teaser\u00a0»' }));
     expect(onPlay).toHaveBeenCalledWith(teaser);
   });
 

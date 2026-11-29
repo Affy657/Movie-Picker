@@ -129,7 +129,7 @@ describe('ListFormDialog', () => {
     expect(publicOption).toBeEnabled();
     await waitFor(() =>
       expect(visibility).toHaveAccessibleDescription(
-        'Votre profil est privé : la liste ne sera visible qu’une fois votre profil rendu public. Rendre mon profil public'
+        'Votre profil est privé\u00a0: la liste ne sera visible qu’une fois votre profil rendu public. Rendre mon profil public'
       )
     );
     expect(screen.getByRole('link', { name: 'Rendre mon profil public' })).toHaveAttribute(
@@ -397,7 +397,7 @@ describe('ListFormDialog', () => {
       });
 
       expect(nameField()).toHaveAccessibleDescription(
-        'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la liste d’origine : un film qui y est ajouté n’arrivera pas dans la copie.'
+        'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la liste d’origine\u00a0: un film qui y est ajouté n’arrivera pas dans la copie.'
       );
       await user.click(copyCreate());
 

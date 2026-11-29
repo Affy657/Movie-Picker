@@ -773,7 +773,7 @@ describe('CreateEventDialog', () => {
 
       expect(screen.getByRole('heading', { name: 'Règles' })).toBeInTheDocument();
       expect(
-        await screen.findByRole('button', { name: /comme « ciné-club du mercredi »/i })
+        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Par défaut' })).toHaveAttribute(
         'aria-pressed',
@@ -849,7 +849,7 @@ describe('CreateEventDialog', () => {
       renderDialog();
 
       await user.click(
-        await screen.findByRole('button', { name: /comme « ciné-club du mercredi »/i })
+        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
       );
       await waitFor(() => expect(screen.getByLabelText('Participants')).toHaveValue(8));
 
@@ -880,7 +880,7 @@ describe('CreateEventDialog', () => {
 
       await waitFor(() =>
         expect(
-          screen.getByRole('button', { name: /comme « soirée du 31 octobre »/i })
+          screen.getByRole('button', { name: /comme «\u00a0soirée du 31 octobre\u00a0»/i })
         ).toHaveAttribute('aria-pressed', 'true')
       );
       expect(screen.getByLabelText('Participants')).toHaveValue(12);
@@ -892,11 +892,11 @@ describe('CreateEventDialog', () => {
 
       await waitFor(() =>
         expect(
-          screen.getByRole('button', { name: /comme « soirée du 31 octobre »/i })
+          screen.getByRole('button', { name: /comme «\u00a0soirée du 31 octobre\u00a0»/i })
         ).toHaveAttribute('aria-pressed', 'true')
       );
       expect(
-        await screen.findByRole('button', { name: /comme « ciné-club du mercredi »/i })
+        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
       ).toHaveAttribute('aria-pressed', 'false');
     });
 
@@ -906,16 +906,16 @@ describe('CreateEventDialog', () => {
       renderDialog({ reuse: { slug: 'old', title: 'Soirée du 31 octobre' } });
 
       await user.click(
-        await screen.findByRole('button', { name: /comme « ciné-club du mercredi »/i })
+        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
       );
 
       await waitFor(() =>
         expect(
-          screen.getByRole('button', { name: /comme « ciné-club du mercredi »/i })
+          screen.getByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
         ).toHaveAttribute('aria-pressed', 'true')
       );
       expect(
-        screen.getByRole('button', { name: /comme « soirée du 31 octobre »/i })
+        screen.getByRole('button', { name: /comme «\u00a0soirée du 31 octobre\u00a0»/i })
       ).toHaveAttribute('aria-pressed', 'false');
     });
 
@@ -1031,7 +1031,7 @@ describe('CreateEventDialog', () => {
       await user.click(await screen.findByRole('button', { name: 'Gérer' }));
 
       expect(
-        screen.getByRole('button', { name: 'Renommer le modèle « Soirée horreur »' })
+        screen.getByRole('button', { name: 'Renommer le modèle «\u00a0Soirée horreur\u00a0»' })
       ).toBeInTheDocument();
     });
   });

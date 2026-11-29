@@ -57,7 +57,9 @@ describe('EventProviderLogos', () => {
     renderLogos(SIX, 3);
 
     expect(screen.getAllByRole('img')).toHaveLength(2);
-    const more = screen.getByRole('button', { name: /voir les 6 abonnements de « Shrek »/i });
+    const more = screen.getByRole('button', {
+      name: /voir les 6 abonnements de «\u00a0Shrek\u00a0»/i,
+    });
     expect(more).toHaveTextContent('+4');
 
     await userEvent.click(more);
@@ -82,7 +84,7 @@ describe('EventProviderLogos', () => {
 
     expect(screen.getAllByRole('img')).toHaveLength(3);
     expect(
-      screen.getByRole('button', { name: /voir les 6 abonnements de « Shrek »/i })
+      screen.getByRole('button', { name: /voir les 6 abonnements de «\u00a0Shrek\u00a0»/i })
     ).toHaveTextContent('+3');
   });
 
@@ -97,7 +99,9 @@ describe('EventProviderLogos', () => {
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole('button', { name: 'Location seulement : voir la fiche de « Shrek »' })
+      screen.getByRole('button', {
+        name: 'Location seulement\u00a0: voir la fiche de «\u00a0Shrek\u00a0»',
+      })
     );
     expect(onOpenDetails).toHaveBeenCalled();
   });

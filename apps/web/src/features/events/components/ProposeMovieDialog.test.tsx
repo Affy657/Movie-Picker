@@ -280,7 +280,9 @@ describe('ProposeMovieDialog', () => {
     expect(rows[0]).toHaveTextContent('En streaming');
     expect(rows[1]).toHaveTextContent('Aftersun');
     expect(rows[1]).toHaveTextContent('Pas en streaming');
-    expect(within(rows[0]!).getByRole('button', { name: 'Proposer « Past Lives »' })).toBeEnabled();
+    expect(
+      within(rows[0]!).getByRole('button', { name: 'Proposer «\u00a0Past Lives\u00a0»' })
+    ).toBeEnabled();
   });
 
   it('only keeps the streaming movies of my watchlist once that filter is on', async () => {
@@ -302,7 +304,7 @@ describe('ProposeMovieDialog', () => {
     const props = renderDialog();
     await search(user, 'dune');
 
-    await user.click(await screen.findByRole('button', { name: 'Proposer « Dune »' }));
+    await user.click(await screen.findByRole('button', { name: 'Proposer «\u00a0Dune\u00a0»' }));
 
     await waitFor(() =>
       expect(api.addMovieToEvent).toHaveBeenCalledWith(
@@ -326,7 +328,7 @@ describe('ProposeMovieDialog', () => {
     const props = renderDialog({}, client);
     await search(user, 'dune');
 
-    await user.click(await screen.findByRole('button', { name: 'Proposer « Dune »' }));
+    await user.click(await screen.findByRole('button', { name: 'Proposer «\u00a0Dune\u00a0»' }));
 
     await waitFor(() => expect(props.onChanged).toHaveBeenCalledTimes(1));
     expect(invalidate).not.toHaveBeenCalled();
@@ -336,7 +338,7 @@ describe('ProposeMovieDialog', () => {
     const user = userEvent.setup();
     const props = renderDialog();
     await search(user, 'dune');
-    await user.click(await screen.findByRole('button', { name: 'Proposer « Dune »' }));
+    await user.click(await screen.findByRole('button', { name: 'Proposer «\u00a0Dune\u00a0»' }));
 
     await user.click(await screen.findByRole('button', { name: 'Annuler' }));
 
@@ -345,7 +347,9 @@ describe('ProposeMovieDialog', () => {
     );
     expect(props.onChanged).toHaveBeenCalledTimes(2);
     expect(screen.queryByText('Vous avez proposé 1 film')).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Proposer « Dune »' })).toBeEnabled();
+    expect(
+      await screen.findByRole('button', { name: 'Proposer «\u00a0Dune\u00a0»' })
+    ).toBeEnabled();
   });
 
   it('says who already proposed a movie and offers to vote for it instead', async () => {
@@ -359,7 +363,7 @@ describe('ProposeMovieDialog', () => {
     expect(within(jaws).queryByRole('button', { name: /^Proposer/ })).not.toBeInTheDocument();
 
     await user.click(
-      within(jaws).getByRole('button', { name: 'Voter pour « Les Dents de la mer »' })
+      within(jaws).getByRole('button', { name: 'Voter pour «\u00a0Les Dents de la mer\u00a0»' })
     );
     expect(props.onVote).toHaveBeenCalledWith('m-jaws', 1);
 
@@ -390,7 +394,9 @@ describe('ProposeMovieDialog', () => {
     renderDialog();
     await search(user, 'dune');
 
-    await user.click(await screen.findByRole('button', { name: 'Voir la fiche de « Dune »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
+    );
 
     expect(
       await screen.findByText('Paul Atreides suit sa famille sur Arrakis.')
@@ -416,7 +422,9 @@ describe('ProposeMovieDialog', () => {
 
     expect(screen.getByText('Films 18+ masqués par l’hôte.')).toBeInTheDocument();
     await search(user, 'dune');
-    await user.click(await screen.findByRole('button', { name: 'Voir la fiche de « Dune »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
+    );
 
     expect(
       await screen.findByText('L’hôte a masqué les films 18+ pour cette soirée.')
@@ -459,7 +467,7 @@ describe('ProposeMovieDialog', () => {
     expect(live).toBeEmptyDOMElement();
     await search(user, 'dune');
 
-    await user.click(await screen.findByRole('button', { name: 'Proposer « Dune »' }));
+    await user.click(await screen.findByRole('button', { name: 'Proposer «\u00a0Dune\u00a0»' }));
 
     await waitFor(() => expect(live).toHaveTextContent('« Dune » est proposé à la soirée.'));
     expect(live).toBeInTheDocument();
@@ -473,7 +481,7 @@ describe('ProposeMovieDialog', () => {
     renderDialog();
     await search(user, 'dune');
 
-    await user.click(await screen.findByRole('button', { name: 'Proposer « Dune »' }));
+    await user.click(await screen.findByRole('button', { name: 'Proposer «\u00a0Dune\u00a0»' }));
 
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent(
@@ -489,7 +497,7 @@ describe('ProposeMovieDialog', () => {
     const user = userEvent.setup();
     renderDialog();
     await search(user, 'dune');
-    await user.click(await screen.findByRole('button', { name: 'Proposer « Dune »' }));
+    await user.click(await screen.findByRole('button', { name: 'Proposer «\u00a0Dune\u00a0»' }));
 
     await user.click(await screen.findByRole('button', { name: 'Annuler' }));
 
@@ -500,7 +508,9 @@ describe('ProposeMovieDialog', () => {
   it('greys the proposals out once I reached the limit of the night', () => {
     renderDialog({ maxProposals: 1 });
 
-    expect(screen.getByRole('button', { name: 'Proposer « Past Lives »' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Proposer «\u00a0Past Lives\u00a0»' })
+    ).toBeDisabled();
     expect(screen.getByText('Limite atteinte : 1 film proposé par personne')).toBeInTheDocument();
   });
 
@@ -517,7 +527,9 @@ describe('ProposeMovieDialog', () => {
     await search(user, 'dents');
     const results = await screen.findByRole('list', { name: 'Résultats de la recherche' });
     const jaws = within(results).getAllByRole('listitem')[0]!;
-    const vote = within(jaws).getByRole('button', { name: 'Voter pour « Les Dents de la mer »' });
+    const vote = within(jaws).getByRole('button', {
+      name: 'Voter pour «\u00a0Les Dents de la mer\u00a0»',
+    });
 
     await user.click(vote);
 
@@ -544,7 +556,9 @@ describe('ProposeMovieDialog', () => {
     const results = await screen.findByRole('list', { name: 'Résultats de la recherche' });
     const jaws = within(results).getAllByRole('listitem')[0]!;
 
-    const vote = within(jaws).getByRole('button', { name: 'Voter pour « Les Dents de la mer »' });
+    const vote = within(jaws).getByRole('button', {
+      name: 'Voter pour «\u00a0Les Dents de la mer\u00a0»',
+    });
     expect(vote).toHaveAttribute('aria-pressed', 'true');
     expect(vote).toHaveTextContent('Voté');
   });
@@ -562,7 +576,9 @@ describe('ProposeMovieDialog', () => {
     renderDialog();
     await search(user, 'dune');
 
-    await user.click(await screen.findByRole('button', { name: 'Voir la fiche de « Dune »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
+    );
 
     expect(screen.queryByText('Pas en streaming pour l’instant.')).not.toBeInTheDocument();
     answerDetails({
@@ -579,7 +595,9 @@ describe('ProposeMovieDialog', () => {
     renderDialog();
     await search(user, 'dune');
     const scroller = document.querySelector<HTMLElement>(`.${styles.body}`)!.parentElement!;
-    const opener = await screen.findByRole('button', { name: 'Voir la fiche de « Dune »' });
+    const opener = await screen.findByRole('button', {
+      name: 'Voir la fiche de «\u00a0Dune\u00a0»',
+    });
     scroller.scrollTop = 240;
 
     await user.click(opener);

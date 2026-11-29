@@ -73,9 +73,16 @@ describe('parseInline', () => {
   it('splits bold and code from plain text', () => {
     expect(parseInline('**Release notes** : with `code` inside.')).toEqual([
       { text: 'Release notes', strong: true, code: false },
-      { text: ' : with ', strong: false, code: false },
+      { text: '\u00a0: with ', strong: false, code: false },
       { text: 'code', strong: false, code: true },
       { text: ' inside.', strong: false, code: false },
+    ]);
+  });
+
+  it('binds the French punctuation of plain text and leaves code untouched', () => {
+    expect(parseInline('Le lien « Rejoindre » marche : `a ? b`')).toEqual([
+      { text: 'Le lien «\u00a0Rejoindre\u00a0» marche\u00a0: ', strong: false, code: false },
+      { text: 'a ? b', strong: false, code: true },
     ]);
   });
 

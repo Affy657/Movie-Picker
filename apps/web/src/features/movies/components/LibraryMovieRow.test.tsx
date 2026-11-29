@@ -70,7 +70,9 @@ describe('LibraryMovieRow', () => {
     const onOpenDetails = vi.fn();
     renderRow({ onOpenDetails });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Voir les détails de « Dune »' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0Dune\u00a0»' })
+    );
 
     expect(onOpenDetails).toHaveBeenCalledTimes(1);
   });

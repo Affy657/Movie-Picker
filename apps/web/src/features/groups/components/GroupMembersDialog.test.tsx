@@ -72,7 +72,7 @@ describe('GroupMembersDialog', () => {
     renderDialog();
 
     expect(
-      await screen.findByRole('heading', { name: 'Membres de « Les jeudis ciné »' })
+      await screen.findByRole('heading', { name: 'Membres de «\u00a0Les jeudis ciné\u00a0»' })
     ).toBeInTheDocument();
     expect(
       screen.getByText(

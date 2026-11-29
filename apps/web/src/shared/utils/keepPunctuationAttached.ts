@@ -1,3 +1,3 @@
 export function keepPunctuationAttached(text: string): string {
-  return text.replace(/ ([:;!?])/g, '\u00a0$1');
+  return text.replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
 }

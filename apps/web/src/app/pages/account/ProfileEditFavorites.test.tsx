@@ -220,9 +220,11 @@ describe('ProfileEditFavorites (MSW)', () => {
     expect(await within(dialog).findByText('Mes films vus')).toBeInTheDocument();
     expect(await within(dialog).findByText('Dans ma liste')).toBeInTheDocument();
     expect(
-      within(dialog).getByRole('button', { name: 'Ajouter « Inception »' })
+      within(dialog).getByRole('button', { name: 'Ajouter «\u00a0Inception\u00a0»' })
     ).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Ajouter « Matrix »' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: 'Ajouter «\u00a0Matrix\u00a0»' })
+    ).toBeInTheDocument();
   });
 
   it('adds a title found through the search, saves it and closes the search', async () => {
@@ -239,7 +241,9 @@ describe('ProfileEditFavorites (MSW)', () => {
 
     renderSettings();
     await openSearch(user, 'incep');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Inception »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Inception\u00a0»' })
+    );
 
     await waitFor(() =>
       expect(posted).toEqual({
@@ -272,7 +276,9 @@ describe('ProfileEditFavorites (MSW)', () => {
 
     renderSettings();
     await openSearch(user, 'incep');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Inception »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Inception\u00a0»' })
+    );
 
     const block = await findBlock();
     expect(await within(block).findByText('Inception')).toBeInTheDocument();
@@ -320,7 +326,9 @@ describe('ProfileEditFavorites (MSW)', () => {
     renderSettings();
     await openSearch(user, 'twin');
 
-    expect(await screen.findByRole('button', { name: 'Ajouter « Twin Peaks »' })).toBeEnabled();
+    expect(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Twin Peaks\u00a0»' })
+    ).toBeEnabled();
   });
 
   it('removes a favorite at once', async () => {
@@ -371,7 +379,9 @@ describe('ProfileEditFavorites (MSW)', () => {
 
     renderSettings();
     await openSearch(user, 'incep');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Inception »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Inception\u00a0»' })
+    );
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     const block = await findBlock();
@@ -396,7 +406,9 @@ describe('ProfileEditFavorites (MSW)', () => {
 
     renderSettings();
     await openSearch(user, 'incep');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Inception »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Inception\u00a0»' })
+    );
 
     const block = await findBlock();
     expect(await within(block).findByRole('alert')).toHaveTextContent(

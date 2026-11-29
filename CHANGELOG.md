@@ -11,6 +11,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Fixed
 
 - **Connexion par passkey depuis le champ e-mail** : après plus de cinq minutes sur la page de connexion, choisir sa passkey dans les suggestions du navigateur échouait une première fois. La proposition se renouvelle maintenant toute seule.
+- **Ponctuation française** : un point d’interrogation, un deux-points ou un guillemet ne se retrouve plus seul en début de ligne, dans toute l’interface comme dans le journal des versions.
 
 ### Changed
 

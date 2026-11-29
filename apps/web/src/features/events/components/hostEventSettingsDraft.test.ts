@@ -97,9 +97,11 @@ describe('validateSettingsDraft', () => {
       planningDay
     );
 
-    expect(result.errors.maxProposals).toBe('Films par personne : nombre entier entre 1 et 15.');
+    expect(result.errors.maxProposals).toBe(
+      'Films par personne\u00a0: nombre entier entre 1 et 15.'
+    );
     expect(result.errors.maxParticipants).toBe(
-      'Nombre maximum de participants : entier entre 1 et 50.'
+      'Nombre maximum de participants\u00a0: entier entre 1 et 50.'
     );
   });
 
@@ -111,7 +113,7 @@ describe('validateSettingsDraft', () => {
     );
 
     expect(result.errors.maxParticipants).toBe(
-      'Impossible de réduire la capacité à 3 : 5 participants sont déjà inscrits.'
+      'Impossible de réduire la capacité à 3\u00a0: 5 participants sont déjà inscrits.'
     );
   });
 });
@@ -126,7 +128,7 @@ describe('eventDateLocalError', () => {
 
   it('refuses a typo on the year that would end an upcoming night', () => {
     expect(eventDateLocalError('2025-12-04T20:00', t, auditDay)).toBe(
-      'Cette date terminerait la soirée aussitôt : choisissez une date plus récente.'
+      'Cette date terminerait la soirée aussitôt\u00a0: choisissez une date plus récente.'
     );
   });
 
@@ -151,7 +153,7 @@ describe('eventDateLocalError', () => {
     );
 
     expect(result.errors.date).toBe(
-      'Cette date terminerait la soirée aussitôt : choisissez une date plus récente.'
+      'Cette date terminerait la soirée aussitôt\u00a0: choisissez une date plus récente.'
     );
   });
 });

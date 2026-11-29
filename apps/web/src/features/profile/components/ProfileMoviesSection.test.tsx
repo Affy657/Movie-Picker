@@ -136,7 +136,9 @@ describe('ProfileMoviesSection (MSW)', () => {
     const user = userEvent.setup();
 
     renderSection('alice', [HEAT]);
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Heat » à ma liste' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Heat\u00a0» à ma liste' })
+    );
 
     expect(await screen.findByText('Une erreur interne s’est produite.')).toHaveAttribute(
       'role',
@@ -321,7 +323,7 @@ describe('ProfileMoviesSection (MSW)', () => {
     const user = userEvent.setup();
 
     await user.click(
-      await screen.findByRole('button', { name: /voir les détails de « inception »/i })
+      await screen.findByRole('button', { name: /voir les détails de «\u00a0inception\u00a0»/i })
     );
 
     expect(screen.getByTestId('location')).toHaveTextContent('/film/27205-inception');
@@ -349,10 +351,10 @@ describe('ProfileMoviesSection (MSW)', () => {
     const user = userEvent.setup();
 
     expect(
-      await screen.findByRole('button', { name: 'Ajouter « Inception » à ma liste' })
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Inception\u00a0» à ma liste' })
     ).toBeInTheDocument();
     await user.click(
-      screen.getByRole('button', { name: 'Proposer « Inception » dans une soirée' })
+      screen.getByRole('button', { name: 'Proposer «\u00a0Inception\u00a0» dans une soirée' })
     );
 
     expect(
@@ -367,7 +369,7 @@ describe('ProfileMoviesSection (MSW)', () => {
     renderSection('alice');
 
     expect(
-      await screen.findByRole('button', { name: 'Voir les détails de « Inception »' })
+      await screen.findByRole('button', { name: 'Voir les détails de «\u00a0Inception\u00a0»' })
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Ajouter « Inception » à ma liste' })

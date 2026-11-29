@@ -1313,10 +1313,10 @@ describe('HostEventSettingsPanel', () => {
     await user.click(await screen.findByRole('button', { name: 'Gérer' }));
 
     expect(
-      screen.getByRole('button', { name: /Renommer le modèle « Soirée horreur »/ })
+      screen.getByRole('button', { name: /Renommer le modèle «\u00a0Soirée horreur\u00a0»/ })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Supprimer le modèle « Soirée horreur »/ })
+      screen.getByRole('button', { name: /Supprimer le modèle «\u00a0Soirée horreur\u00a0»/ })
     ).toBeInTheDocument();
   });
 
@@ -1341,7 +1341,9 @@ describe('HostEventSettingsPanel', () => {
     );
 
     await user.click(await screen.findByRole('button', { name: 'Gérer' }));
-    await user.click(screen.getByRole('button', { name: /Renommer le modèle « Soirée horreur »/ }));
+    await user.click(
+      screen.getByRole('button', { name: /Renommer le modèle «\u00a0Soirée horreur\u00a0»/ })
+    );
     const nameField = screen.getByRole('textbox', { name: /Nom du modèle/ });
     await user.clear(nameField);
     await user.type(nameField, 'Soirée frissons');

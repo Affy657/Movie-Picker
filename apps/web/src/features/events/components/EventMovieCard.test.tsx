@@ -119,7 +119,9 @@ describe('EventMovieCard, the film sheet', () => {
   it('toggles my seen mark from an eye button without text', () => {
     const { card } = renderCard();
 
-    const eye = within(card).getByRole('button', { name: 'Marquer « déjà vu » pour Inception' });
+    const eye = within(card).getByRole('button', {
+      name: 'Marquer «\u00a0déjà vu\u00a0» pour Inception',
+    });
     expect(eye).toHaveAttribute('aria-pressed', 'false');
     expect(eye).toHaveTextContent('');
   });
@@ -224,7 +226,7 @@ describe('EventMovieCard, the reactions', () => {
   it('shows my reaction pressed on its pill', () => {
     const { card } = renderCard(reacted);
 
-    const pill = within(card).getByRole('button', { name: 'Trop envie : Alice et vous' });
+    const pill = within(card).getByRole('button', { name: 'Trop envie\u00a0: Alice et vous' });
     expect(pill).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -235,7 +237,7 @@ describe('EventMovieCard, the reactions', () => {
     );
 
     expect(
-      within(card).getByRole('img', { name: 'Trop envie : Alice et Bob' })
+      within(card).getByRole('img', { name: 'Trop envie\u00a0: Alice et Bob' })
     ).toBeInTheDocument();
     expect(within(card).queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
   });
@@ -244,7 +246,7 @@ describe('EventMovieCard, the reactions', () => {
     const { card } = renderCard(reacted, { isFinished: true });
 
     expect(
-      within(card).getByRole('img', { name: 'Trop envie : Alice et vous' })
+      within(card).getByRole('img', { name: 'Trop envie\u00a0: Alice et vous' })
     ).toBeInTheDocument();
     expect(within(card).queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
   });
@@ -266,7 +268,7 @@ describe('EventMovieCard, the reactions', () => {
       act(() => notify.forEach((n) => n([{ contentRect: { width: 250 } }])));
 
       const react = within(card).getByRole('button', { name: 'Réagir à Inception' });
-      const pill = within(card).getByRole('button', { name: 'Trop envie : Alice et vous' });
+      const pill = within(card).getByRole('button', { name: 'Trop envie\u00a0: Alice et vous' });
       expect(react.parentElement).toBe(pill.closest('ul')?.parentElement);
     } finally {
       vi.unstubAllGlobals();

@@ -133,8 +133,8 @@ describe('ReleaseTimeline', () => {
 
     const lines = within(entry('1.9.0')).getAllByRole('listitem');
     expect(lines.map((line) => line.textContent)).toEqual([
-      'NouveautéMonth index : jump to a month.',
-      'ChangementFaster event page : loads in one request.',
+      'NouveautéMonth index\u00a0: jump to a month.',
+      'ChangementFaster event page\u00a0: loads in one request.',
       'ChangementBigger posters on phones.',
     ]);
   });

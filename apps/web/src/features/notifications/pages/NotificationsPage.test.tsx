@@ -427,7 +427,7 @@ describe('NotificationsPage (MSW)', () => {
         (_, element) =>
           element?.tagName === 'P' &&
           element.textContent ===
-            'L’hôte de Halloween en retard a supprimé son compte : vous organisez désormais la soirée.'
+            'L’hôte de Halloween en retard a supprimé son compte\u00a0: vous organisez désormais la soirée.'
       );
       await user.click(text);
 
@@ -444,14 +444,19 @@ describe('NotificationsPage (MSW)', () => {
         await screen.findByText(
           (_, element) =>
             element?.tagName === 'P' &&
-            element.textContent === 'Léa vous invite à rejoindre la liste « Ciné du dimanche »'
+            element.textContent ===
+              'Léa vous invite à rejoindre la liste «\u00a0Ciné du dimanche\u00a0»'
         )
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: 'Accepter l’invitation à « Ciné du dimanche »' })
+        screen.getByRole('button', {
+          name: 'Accepter l’invitation à «\u00a0Ciné du dimanche\u00a0»',
+        })
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: 'Refuser l’invitation à « Ciné du dimanche »' })
+        screen.getByRole('button', {
+          name: 'Refuser l’invitation à «\u00a0Ciné du dimanche\u00a0»',
+        })
       ).toBeInTheDocument();
     });
 
@@ -476,7 +481,9 @@ describe('NotificationsPage (MSW)', () => {
       renderInbox();
 
       await user.click(
-        await screen.findByRole('button', { name: 'Accepter l’invitation à « Ciné du dimanche »' })
+        await screen.findByRole('button', {
+          name: 'Accepter l’invitation à «\u00a0Ciné du dimanche\u00a0»',
+        })
       );
 
       expect(await screen.findByText('Page de la liste')).toBeInTheDocument();
@@ -500,7 +507,9 @@ describe('NotificationsPage (MSW)', () => {
       renderInbox();
 
       await user.click(
-        await screen.findByRole('button', { name: 'Refuser l’invitation à « Ciné du dimanche »' })
+        await screen.findByRole('button', {
+          name: 'Refuser l’invitation à «\u00a0Ciné du dimanche\u00a0»',
+        })
       );
 
       await waitFor(() =>
@@ -522,7 +531,9 @@ describe('NotificationsPage (MSW)', () => {
       renderInbox();
 
       await user.click(
-        await screen.findByRole('button', { name: 'Accepter l’invitation à « Ciné du dimanche »' })
+        await screen.findByRole('button', {
+          name: 'Accepter l’invitation à «\u00a0Ciné du dimanche\u00a0»',
+        })
       );
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -712,11 +723,14 @@ describe('NotificationsPage (MSW)', () => {
         await screen.findByText(
           (_, element) =>
             element?.tagName === 'P' &&
-            element.textContent === 'Léa vous invite à rejoindre le groupe « Les jeudis ciné »'
+            element.textContent ===
+              'Léa vous invite à rejoindre le groupe «\u00a0Les jeudis ciné\u00a0»'
         )
       ).toBeInTheDocument();
       await user.click(
-        screen.getByRole('button', { name: 'Accepter l’invitation au groupe « Les jeudis ciné »' })
+        screen.getByRole('button', {
+          name: 'Accepter l’invitation au groupe «\u00a0Les jeudis ciné\u00a0»',
+        })
       );
 
       expect(await screen.findByText('Page du groupe')).toBeInTheDocument();
@@ -740,7 +754,7 @@ describe('NotificationsPage (MSW)', () => {
 
       await user.click(
         await screen.findByRole('button', {
-          name: 'Refuser l’invitation au groupe « Les jeudis ciné »',
+          name: 'Refuser l’invitation au groupe «\u00a0Les jeudis ciné\u00a0»',
         })
       );
 
@@ -754,7 +768,7 @@ describe('NotificationsPage (MSW)', () => {
       renderInbox();
 
       const link = await screen.findByRole('link', {
-        name: /Sam vous demande quand vous êtes libre, dans le groupe « Les jeudis ciné »/,
+        name: /Sam vous demande quand vous êtes libre, dans le groupe «\u00a0Les jeudis ciné\u00a0»/,
       });
       await user.click(link);
 
@@ -768,7 +782,7 @@ describe('NotificationsPage (MSW)', () => {
       renderInbox();
 
       const link = await screen.findByRole('link', {
-        name: /Sam vous attend à Halloween en retard, dans le groupe « Les jeudis ciné »/,
+        name: /Sam vous attend à Halloween en retard, dans le groupe «\u00a0Les jeudis ciné\u00a0»/,
       });
       await user.click(link);
 

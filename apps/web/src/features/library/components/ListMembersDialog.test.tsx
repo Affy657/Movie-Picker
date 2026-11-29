@@ -121,7 +121,7 @@ function renderDialog(list: MovieListDetail = HALLOWEEN, onClose = vi.fn()) {
   return onClose;
 }
 
-async function findDialog(name = 'Membres de « Halloween »') {
+async function findDialog(name = 'Membres de «\u00a0Halloween\u00a0»') {
   return screen.findByRole('dialog', { name });
 }
 
@@ -183,7 +183,7 @@ describe('ListMembersDialog', () => {
     );
     renderDialog(SUNDAY_CINEMA);
 
-    const dialog = await findDialog('Membres de « Ciné du dimanche »');
+    const dialog = await findDialog('Membres de «\u00a0Ciné du dimanche\u00a0»');
     expect(
       within(dialog).getByText(
         'Les membres ajoutent et retirent des films. Inviter, modifier et supprimer la liste reste réservé à Léa.'

@@ -102,7 +102,9 @@ describe('ProfileFavoritesSection', () => {
     const user = userEvent.setup();
     const onOpenDetails = renderSection([HEAT, TWIN_PEAKS]);
 
-    await user.click(screen.getByRole('button', { name: /voir les détails de « twin peaks »/i }));
+    await user.click(
+      screen.getByRole('button', { name: /voir les détails de «\u00a0twin peaks\u00a0»/i })
+    );
 
     expect(onOpenDetails).toHaveBeenCalledWith(TWIN_PEAKS);
   });

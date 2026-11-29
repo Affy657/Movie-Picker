@@ -38,10 +38,10 @@ describe('MovieReactionPills', () => {
     renderPills(vi.fn());
 
     const list = screen.getByRole('list', { name: 'Réactions à Dune' });
-    const fire = within(list).getByRole('button', { name: 'Trop envie : Hugo et vous' });
+    const fire = within(list).getByRole('button', { name: 'Trop envie\u00a0: Hugo et vous' });
     expect(fire).toHaveAttribute('aria-pressed', 'true');
     expect(fire).toHaveTextContent('🔥2');
-    expect(within(list).getByRole('button', { name: 'J’adore : Léa' })).toHaveAttribute(
+    expect(within(list).getByRole('button', { name: 'J’adore\u00a0: Léa' })).toHaveAttribute(
       'aria-pressed',
       'false'
     );
@@ -51,7 +51,7 @@ describe('MovieReactionPills', () => {
     const onToggle = vi.fn();
     renderPills(onToggle);
 
-    await userEvent.click(screen.getByRole('button', { name: 'J’adore : Léa' }));
+    await userEvent.click(screen.getByRole('button', { name: 'J’adore\u00a0: Léa' }));
 
     expect(onToggle).toHaveBeenCalledWith('love');
   });
@@ -60,7 +60,7 @@ describe('MovieReactionPills', () => {
     renderPills(undefined);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Trop envie : Hugo et vous' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Trop envie\u00a0: Hugo et vous' })).toBeInTheDocument();
   });
 
   it('opens the detail of every reaction on a long press', () => {
@@ -68,7 +68,7 @@ describe('MovieReactionPills', () => {
     try {
       const onToggle = vi.fn();
       renderPills(onToggle);
-      const pill = screen.getByRole('button', { name: 'J’adore : Léa' });
+      const pill = screen.getByRole('button', { name: 'J’adore\u00a0: Léa' });
 
       fireEvent.pointerDown(pill, { pointerType: 'touch' });
       act(() => vi.advanceTimersByTime(500));

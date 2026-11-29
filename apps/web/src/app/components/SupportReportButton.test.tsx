@@ -65,9 +65,9 @@ describe('SupportReportButton', () => {
     expect(report).toHaveAttribute('readonly');
     const value = (report as HTMLTextAreaElement).value;
     expect(value).toContain(SUPPORT_EMAIL);
-    expect(value).toContain('Page : /e/soiree-cine');
-    expect(value).toContain('Version :');
-    expect(value).toContain('Navigateur :');
+    expect(value).toContain('Page\u00a0: /e/soiree-cine');
+    expect(value).toContain('Version\u00a0:');
+    expect(value).toContain('Navigateur\u00a0:');
   });
 
   it('garde le lien mailto comme action principale', async () => {

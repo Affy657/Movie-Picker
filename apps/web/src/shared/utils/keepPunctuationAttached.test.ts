@@ -9,6 +9,10 @@ describe('keepPunctuationAttached', () => {
     );
   });
 
+  it('holds the French guillemets to the words they quote', () => {
+    expect(keepPunctuationAttached('« Le Prestige »')).toBe('«\u00a0Le Prestige\u00a0»');
+  });
+
   it('leaves a title without a space before its punctuation alone', () => {
     expect(keepPunctuationAttached('Dune: Part Two')).toBe('Dune: Part Two');
   });

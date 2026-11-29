@@ -103,7 +103,7 @@ describe('GroupWatchlistPage', () => {
       screen.getByRole('button', { name: /plus d.actions pour «\s*perfect days\s*»/i })
     );
     await user.click(
-      screen.getByRole('menuitem', { name: 'Retirer « Perfect Days » de la liste' })
+      screen.getByRole('menuitem', { name: 'Retirer «\u00a0Perfect Days\u00a0» de la liste' })
     );
 
     await waitFor(() => expect(screen.queryByText('Perfect Days')).toBeNull());
@@ -126,7 +126,7 @@ describe('GroupWatchlistPage', () => {
     );
 
     expect(
-      screen.getByRole('menuitem', { name: 'Retirer « Past Lives » de la liste' })
+      screen.getByRole('menuitem', { name: 'Retirer «\u00a0Past Lives\u00a0» de la liste' })
     ).toBeInTheDocument();
   });
 
@@ -136,7 +136,9 @@ describe('GroupWatchlistPage', () => {
     renderPage({ addFilm: true });
 
     expect(
-      await screen.findByRole('heading', { name: 'Ajouter un film à « À voir ensemble »' })
+      await screen.findByRole('heading', {
+        name: 'Ajouter un film à «\u00a0À voir ensemble\u00a0»',
+      })
     ).toBeInTheDocument();
   });
 

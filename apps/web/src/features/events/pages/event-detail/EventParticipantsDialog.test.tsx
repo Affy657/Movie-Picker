@@ -111,7 +111,7 @@ describe('EventParticipantsDialog', () => {
     expect(await navigator.clipboard.readText()).toBe(
       `${globalThis.location.origin}/e/soiree-vendredi`
     );
-    expect(within(dialog).getByRole('button', { name: 'Lien copié !' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Lien copié\u00a0!' })).toBeInTheDocument();
   });
 
   it('disables leaving while the leave of the viewer is pending', () => {

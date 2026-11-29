@@ -127,7 +127,7 @@ describe('CreateEvent route', () => {
     const rules = await screen.findByRole('region', { name: 'Règles' });
     await waitFor(() =>
       expect(
-        within(rules).getByRole('button', { name: 'Comme « Soirée du 31 octobre »' })
+        within(rules).getByRole('button', { name: 'Comme «\u00a0Soirée du 31 octobre\u00a0»' })
       ).toHaveAttribute('aria-pressed', 'true')
     );
   });

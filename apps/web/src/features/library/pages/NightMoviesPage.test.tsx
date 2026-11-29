@@ -169,10 +169,12 @@ describe('NightMoviesPage', () => {
     await user.click(dim);
 
     expect(
-      await screen.findByRole('button', { name: 'Voir les détails de « Alien », déjà vu' })
+      await screen.findByRole('button', {
+        name: 'Voir les détails de «\u00a0Alien\u00a0», déjà vu',
+      })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Voir les détails de « Dune »' })
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0Dune\u00a0»' })
     ).toBeInTheDocument();
   });
 

@@ -114,7 +114,9 @@ describe('ProfileMoviesPage (MSW)', () => {
     await screen.findByText('Inception');
 
     expect(screen.queryByRole('button', { name: /plus d.actions/i })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /voir les détails de « inception »/i }));
+    await user.click(
+      screen.getByRole('button', { name: /voir les détails de «\u00a0inception\u00a0»/i })
+    );
 
     expect(screen.getByTestId('location')).toHaveTextContent('/film/27205-inception');
   });
@@ -126,7 +128,7 @@ describe('ProfileMoviesPage (MSW)', () => {
 
     const card = (await screen.findByText('Inception')).closest('li') as HTMLElement;
     expect(within(card).getAllByRole('button')).toEqual([
-      within(card).getByRole('button', { name: 'Voir les détails de « Inception »' }),
+      within(card).getByRole('button', { name: 'Voir les détails de «\u00a0Inception\u00a0»' }),
     ]);
   });
 

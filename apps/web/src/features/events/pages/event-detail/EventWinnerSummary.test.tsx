@@ -384,7 +384,7 @@ describe('EventWinnerSummary', () => {
       expect(screen.getByText('Moyenne 4,0/5, 2 notes')).toBeInTheDocument();
       expect(
         screen.getByRole('img', {
-          name: 'Échelle des notes de 0 à 5 : Vous 3,5/5, Bob 4,5/5. Moyenne 4,0/5.',
+          name: 'Échelle des notes de 0 à 5\u00a0: Vous 3,5/5, Bob 4,5/5. Moyenne 4,0/5.',
         })
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Modifier ma note' })).toBeInTheDocument();
