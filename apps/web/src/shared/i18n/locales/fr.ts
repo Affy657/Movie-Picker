@@ -4388,10 +4388,9 @@ export const fr = {
       nextItem2: 'Trigger warnings',
       nextItem3: 'Une liste par groupe',
       nextItem4: 'Réactions rapides',
-      nextItem5: 'Sondage de disponibilité',
-      nextItem6: 'Bilan de l’année',
-      nextItem7: 'Page d’un groupe',
-      nextItem8: 'Paramètres revus',
+      nextItem5: 'Bilan de l’année',
+      nextItem6: 'Page d’un groupe',
+      nextItem7: 'Paramètres revus',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:

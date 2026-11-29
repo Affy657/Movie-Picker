@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Trouver une date avec son groupe** : sur la page d’un groupe, « Proposer des dates » soumet de 2 à 6 créneaux à tous les membres, prévenus dans leurs notifications. Chacun répond libre, peut-être ou pas libre, le créneau qui réunit le plus de monde est signalé, et celui qui a lancé le sondage retient un créneau pour en faire une soirée du groupe.
+
 ## [1.40.0] - 2026-11-29
 
 ### Added

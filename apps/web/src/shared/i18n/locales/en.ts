@@ -4329,10 +4329,9 @@ export const en: Locale = {
       nextItem2: 'Trigger warnings',
       nextItem3: 'A list per group',
       nextItem4: 'Quick reactions',
-      nextItem5: 'Availability poll',
-      nextItem6: 'Year in review',
-      nextItem7: 'Group page',
-      nextItem8: 'Reworked settings',
+      nextItem5: 'Year in review',
+      nextItem6: 'Group page',
+      nextItem7: 'Reworked settings',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:
