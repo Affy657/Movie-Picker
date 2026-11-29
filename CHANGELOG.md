@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **La frise du dossier technique annonce deux nouveautés de soirée** : le déjà vu automatique et le thème imposé par l’hôte rejoignent ce qui vient ensuite.
+
 ## [1.44.0] - 2026-11-29
 
 ### Added
