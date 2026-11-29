@@ -80,7 +80,7 @@ export function toBase64Url(buffer: ArrayBuffer | ArrayBufferView): string {
       : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   let binary = '';
   for (const byte of bytes) binary += String.fromCodePoint(byte);
-  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 }
 
 function toDescriptor(descriptor: CredentialDescriptorJson): PublicKeyCredentialDescriptor {
