@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.45.0] - 2026-11-29
+
 ### Added
 
 - **Les films que vous avez déjà vus sont marqués « Déjà vu » d’office en soirée** : quand un film est proposé, ou quand vous rejoignez une soirée, chaque film qui figure dans vos films vus est marqué « Déjà vu » pour vous, avec un point bleu sur l’œil. Seulement si votre profil et vos films vus sont publics, et seulement avant le tirage. La marque se retire comme une autre.
@@ -1336,7 +1338,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.44.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.45.0...HEAD
+[1.45.0]: https://github.com/Affy657/Movie-Picker/compare/v1.44.1...v1.45.0
 [1.44.1]: https://github.com/Affy657/Movie-Picker/compare/v1.44.0...v1.44.1
 [1.44.0]: https://github.com/Affy657/Movie-Picker/compare/v1.43.0...v1.44.0
 [1.43.0]: https://github.com/Affy657/Movie-Picker/compare/v1.42.0...v1.43.0
