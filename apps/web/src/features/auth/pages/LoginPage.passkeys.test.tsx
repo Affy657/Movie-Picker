@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -20,6 +20,7 @@ import {
   type FakeWebAuthn,
 } from '@/test-utils/fakeWebAuthn';
 import { passkeysHere } from '@/features/auth/passkeys/passkeysHere';
+import { PASSKEY_CEREMONY_LIFETIME_MS } from '@/features/auth/passkeys/usePasskeySignIn';
 
 function renderLogin(initialPath = '/login') {
   return render(
@@ -195,6 +196,46 @@ describe('LoginPage with passkeys', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(webAuthn.get).toHaveBeenCalledTimes(1);
     expect(signIns).toBe(1);
+  });
+
+  it('renews the e-mail field passkey offer before the server forgets its challenge', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      webAuthn.restore();
+      webAuthn = installFakeWebAuthn({
+        isConditionalMediationAvailable: () => Promise.resolve(true),
+      });
+      let optionsServed = 0;
+      server.use(
+        http.post(`${TEST_API_V1}/auth/passkeys/sign-in/options`, () => {
+          optionsServed++;
+          return apiJson<'PasskeyOptionsResponse'>({
+            options: PASSKEY_REQUEST_OPTIONS,
+            token: `sign-in-token-${optionsServed}`,
+          });
+        })
+      );
+      const signals: AbortSignal[] = [];
+      webAuthn.get.mockImplementation(
+        ({ signal }: { signal: AbortSignal }) =>
+          new Promise((_, reject) => {
+            signals.push(signal);
+            signal.addEventListener('abort', () => reject(browserRefusal('AbortError')));
+          })
+      );
+
+      renderLogin();
+      await waitFor(() => expect(webAuthn.get).toHaveBeenCalledTimes(1));
+
+      await vi.advanceTimersByTimeAsync(PASSKEY_CEREMONY_LIFETIME_MS - 1000);
+
+      await waitFor(() => expect(webAuthn.get).toHaveBeenCalledTimes(2));
+      expect(optionsServed).toBe(2);
+      expect(signals[0]?.aborted).toBe(true);
+      expect(signals[1]?.aborted).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('offers a passkey after a password sign-in, and later snoozes the offer', async () => {

@@ -12,6 +12,10 @@ import { rememberPasskeyHere } from '@/features/auth/passkeys/passkeysHere';
 import { ApiError, getErrorMessage } from '@/shared/api/apiError';
 import { useTranslation } from '@/shared/i18n';
 
+export const PASSKEY_CEREMONY_LIFETIME_MS = 5 * 60_000;
+
+const AUTOFILL_RENEWAL_MS = PASSKEY_CEREMONY_LIFETIME_MS - 30_000;
+
 type PasskeySignInState = {
   supported: boolean;
   busy: boolean;
@@ -61,14 +65,21 @@ export function usePasskeySignIn(
     const controller = new AbortController();
     autofillRef.current = controller;
     let picked = false;
+    let renewal: ReturnType<typeof setTimeout> | undefined;
     const listen = async () => {
       if (!(await passkeyAutofillAvailable()) || controller.signal.aborted) return;
       const options = await postPasskeySignInOptions();
       if (controller.signal.aborted) return;
+      renewal = globalThis.setTimeout(() => {
+        if (controller.signal.aborted) return;
+        controller.abort();
+        setAutofillRound((round) => round + 1);
+      }, AUTOFILL_RENEWAL_MS);
       const credential = await getPasskey(options.options, {
         conditional: true,
         signal: controller.signal,
       });
+      globalThis.clearTimeout(renewal);
       picked = true;
       setError(null);
       setBusy(true);
@@ -81,7 +92,10 @@ export function usePasskeySignIn(
     listen().catch(() => {
       if (picked && !controller.signal.aborted) setAutofillRound((round) => round + 1);
     });
-    return () => controller.abort();
+    return () => {
+      globalThis.clearTimeout(renewal);
+      controller.abort();
+    };
   }, [autofill, autofillRound]);
 
   const signIn = useCallback(async () => {
