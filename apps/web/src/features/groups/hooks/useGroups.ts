@@ -42,6 +42,7 @@ function forgetGroup(queryClient: QueryClient, groupId: string): Promise<void> {
       queryKeys.groups.ranking(groupId),
       queryKeys.groups.members(groupId),
       queryKeys.groups.invitable(groupId),
+      queryKeys.groups.watchlist(groupId),
     ]),
     queryClient.invalidateQueries({ queryKey: queryKeys.myEvents.list }),
   ]).then(() => undefined);

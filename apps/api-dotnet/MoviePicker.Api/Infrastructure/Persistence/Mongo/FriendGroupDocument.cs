@@ -32,11 +32,55 @@ public sealed class FriendGroupDocument
     [BsonIgnoreIfNull]
     public AvailabilityPollDocument? AvailabilityPoll { get; set; }
 
+    [BsonElement("watchlist")]
+    [BsonIgnoreIfNull]
+    public List<FriendGroupWatchItemDocument>? Watchlist { get; set; }
+
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; }
 
     [BsonElement("updatedAt")]
     public DateTime UpdatedAt { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class FriendGroupWatchItemDocument
+{
+    [BsonElement("title")]
+    public string Title { get; set; } = string.Empty;
+
+    [BsonElement("year")]
+    public string Year { get; set; } = string.Empty;
+
+    [BsonElement("tmdbId")]
+    public int TmdbId { get; set; }
+
+    [BsonElement("mediaType")]
+    public string MediaType { get; set; } = MovieMapper.StoredMovieMediaType;
+
+    [BsonElement("addedAt")]
+    public DateTime AddedAt { get; set; }
+
+    [BsonElement("posterPath")]
+    [BsonIgnoreIfNull]
+    public string? PosterPath { get; set; }
+
+    [BsonElement("genreIds")]
+    [BsonIgnoreIfNull]
+    public List<int>? GenreIds { get; set; }
+
+    [BsonElement("runtimeMinutes")]
+    [BsonIgnoreIfNull]
+    public int? RuntimeMinutes { get; set; }
+
+    [BsonElement("voteAverage")]
+    [BsonIgnoreIfNull]
+    public double? VoteAverage { get; set; }
+
+    [BsonElement("addedByUserId")]
+    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonIgnoreIfNull]
+    public string? AddedByUserId { get; set; }
 }
 
 [BsonIgnoreExtraElements]

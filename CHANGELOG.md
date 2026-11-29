@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Une liste « À voir ensemble » pour chaque groupe** : sur la page d’un groupe, tous les membres y ajoutent les films et séries qu’ils veulent voir ensemble, aussi depuis « Ajouter à une liste » sur la fiche d’un film. Dans une soirée du groupe, « Proposer un film » montre d’abord cette liste et peut y piocher un film au hasard. Un film gagnant d’une soirée du groupe quitte la liste tout seul.
+
+### Changed
+
+- **L’onglet « Films » de la page d’un groupe devient « Films vus »**, pour le distinguer de la liste à voir.
+
 ## [1.41.1] - 2026-11-29
 
 ### Changed

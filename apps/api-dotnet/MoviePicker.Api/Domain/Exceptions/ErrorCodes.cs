@@ -100,6 +100,7 @@ public static class ErrorCodes
     public const string HostOnlyList = "host_only_list";
     public const string ListOwnerOnly = "list_owner_only";
     public const string GroupOwnerOnly = "group_owner_only";
+    public const string GroupWatchlistNotYours = "group_watchlist_not_yours";
     public const string HostOrSelfOnly = "host_or_self_only";
     public const string RemovedFromEvent = "removed_from_event";
     public const string SeenMarkOwnOnly = "seen_mark_own_only";

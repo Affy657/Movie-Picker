@@ -25,6 +25,7 @@ public sealed record UserDataExportResponse
     public IReadOnlyList<ExportedFriendGroup> FriendGroups { get; init; } = Array.Empty<ExportedFriendGroup>();
     public IReadOnlyList<ExportedJoinedFriendGroup> JoinedFriendGroups { get; init; } = Array.Empty<ExportedJoinedFriendGroup>();
     public IReadOnlyList<ExportedFriendGroupInvitation> PendingFriendGroupInvitations { get; init; } = Array.Empty<ExportedFriendGroupInvitation>();
+    public IReadOnlyList<ExportedGroupListContribution> TitlesAddedToGroupLists { get; init; } = Array.Empty<ExportedGroupListContribution>();
     public IReadOnlyList<ExportedSavedList> SavedLists { get; init; } = Array.Empty<ExportedSavedList>();
     public IReadOnlyList<ExportedWatchedTitle> WatchedTitles { get; init; } = Array.Empty<ExportedWatchedTitle>();
     public IReadOnlyList<ExportedFavorite> Favorites { get; init; } = Array.Empty<ExportedFavorite>();
@@ -285,6 +286,14 @@ public sealed record ExportedJoinedMovieList
 public sealed record ExportedListContribution
 {
     public string ListId { get; init; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
+    public string OwnerDisplayName { get; init; } = string.Empty;
+    public IReadOnlyList<ExportedMovieListItem> Items { get; init; } = Array.Empty<ExportedMovieListItem>();
+}
+
+public sealed record ExportedGroupListContribution
+{
+    public string GroupId { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public string OwnerDisplayName { get; init; } = string.Empty;
     public IReadOnlyList<ExportedMovieListItem> Items { get; init; } = Array.Empty<ExportedMovieListItem>();
