@@ -50,7 +50,7 @@ describe('MovieBrowseCard', () => {
     const handlers = renderCard({ hasHover: false, isLoggedIn: true });
 
     expect(screen.queryByRole('button', { name: /plus d’actions/i })).toBeNull();
-    const trigger = screen.getByRole('button', { name: 'Voir les détails de « Dune »' });
+    const trigger = screen.getByRole('button', { name: 'Voir les détails de «\u00a0Dune\u00a0»' });
     expect(screen.getAllByRole('button')).toEqual([trigger]);
 
     await userEvent.click(trigger);
@@ -61,7 +61,7 @@ describe('MovieBrowseCard', () => {
     renderCard({ hasHover: true, isLoggedIn: false });
 
     expect(screen.getAllByRole('button')).toEqual([
-      screen.getByRole('button', { name: 'Voir les détails de « Dune »' }),
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0Dune\u00a0»' }),
     ]);
   });
 
@@ -70,10 +70,12 @@ describe('MovieBrowseCard', () => {
     const handlers = renderCard({ hasHover: true, isLoggedIn: true, inWatchlist: false });
 
     expect(screen.queryByRole('button', { name: /plus d’actions/i })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Ajouter « Dune » à ma liste' }));
+    await user.click(screen.getByRole('button', { name: 'Ajouter «\u00a0Dune\u00a0» à ma liste' }));
     expect(handlers.onToggleWatchlist).toHaveBeenCalledTimes(1);
 
-    const propose = screen.getByRole('button', { name: 'Proposer « Dune » dans une soirée' });
+    const propose = screen.getByRole('button', {
+      name: 'Proposer «\u00a0Dune\u00a0» dans une soirée',
+    });
     expect(propose).toHaveTextContent('Proposer');
     await user.click(propose);
     expect(handlers.onProposeToEvent).toHaveBeenCalledTimes(1);
@@ -85,11 +87,15 @@ describe('MovieBrowseCard', () => {
     renderCard({ hasHover: true, isLoggedIn: true });
 
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Voir les détails de « Dune »' })).toHaveFocus();
+    expect(
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0Dune\u00a0»' })
+    ).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Ajouter « Dune » à ma liste' })).toHaveFocus();
+    expect(
+      screen.getByRole('button', { name: 'Ajouter «\u00a0Dune\u00a0» à ma liste' })
+    ).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('button', { name: /^Proposer « Dune »/ })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Proposer «\u00a0Dune\u00a0»/ })).toHaveFocus();
   });
 
   it('in the watchlist: the badge shows at rest and the toggle reads Retirer de ma liste', async () => {
@@ -97,7 +103,9 @@ describe('MovieBrowseCard', () => {
     const handlers = renderCard({ hasHover: true, isLoggedIn: true, inWatchlist: true });
 
     expect(screen.getByRole('img', { name: 'Déjà dans votre liste' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Retirer « Dune » de ma liste' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Retirer «\u00a0Dune\u00a0» de ma liste' })
+    );
     expect(handlers.onToggleWatchlist).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Ajouter « Dune » à ma liste' })).toBeNull();
   });
@@ -107,7 +115,7 @@ describe('MovieBrowseCard', () => {
 
     expect(screen.queryByRole('img', { name: 'Déjà dans votre liste' })).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Retirer « Dune » de ma liste' })
+      screen.getByRole('button', { name: 'Retirer «\u00a0Dune\u00a0» de ma liste' })
     ).toBeInTheDocument();
   });
 
@@ -165,7 +173,9 @@ describe('MovieBrowseCard', () => {
     });
 
     expect(screen.queryByRole('button', { name: /plus d’actions/i })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Voir les détails de « Dune »' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0Dune\u00a0»' })
+    );
     expect(handlers.onOpenDetails).toHaveBeenCalledTimes(1);
   });
 
@@ -204,7 +214,7 @@ describe('MovieBrowseCard', () => {
     });
 
     const trigger = screen.getByRole('button', {
-      name: 'Voir les détails de « Dune », déjà vu',
+      name: 'Voir les détails de «\u00a0Dune\u00a0», déjà vu',
     });
     expect(screen.getByRole('listitem').className).toContain(showcaseStyles.dimmed);
     expect(screen.getByText('8/10')).toBeInTheDocument();
@@ -218,7 +228,7 @@ describe('MovieBrowseCard', () => {
     renderCard({ layout: 'row', dimmed: true });
 
     expect(
-      screen.getByRole('button', { name: 'Voir les détails de « Dune », déjà vu' })
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0Dune\u00a0», déjà vu' })
     ).toBeInTheDocument();
     expect(screen.getByRole('listitem').className).toContain(rowStyles.dimmed);
   });
@@ -246,6 +256,8 @@ describe('MovieBrowseCard', () => {
   it('names the watchlist toggle after the movie', () => {
     renderCard({ hasHover: true, isLoggedIn: true, inWatchlist: false });
 
-    expect(screen.getByRole('button', { name: 'Ajouter « Dune » à ma liste' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Ajouter «\u00a0Dune\u00a0» à ma liste' })
+    ).toBeInTheDocument();
   });
 });

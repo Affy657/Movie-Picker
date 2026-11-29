@@ -311,7 +311,7 @@ describe('GroupPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Inviter' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Membres de « Les jeudis ciné »' })
+      await screen.findByRole('heading', { name: 'Membres de «\u00a0Les jeudis ciné\u00a0»' })
     ).toBeInTheDocument();
   });
 
@@ -682,7 +682,7 @@ describe('GroupPage', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Membres' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Membres de « Les jeudis ciné »' })
+      await screen.findByRole('heading', { name: 'Membres de «\u00a0Les jeudis ciné\u00a0»' })
     ).toBeInTheDocument();
   });
 
@@ -695,7 +695,7 @@ describe('GroupPage', () => {
     renderPage({ state: { openMembers: true } });
 
     expect(
-      await screen.findByRole('heading', { name: 'Membres de « Les jeudis ciné »' })
+      await screen.findByRole('heading', { name: 'Membres de «\u00a0Les jeudis ciné\u00a0»' })
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByTestId('location')).toHaveTextContent(/^\/groupes\/g1$/)

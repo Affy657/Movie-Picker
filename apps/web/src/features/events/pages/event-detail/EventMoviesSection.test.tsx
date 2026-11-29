@@ -384,7 +384,9 @@ describe('EventMoviesSection (MSW)', () => {
     expect(await screen.findByRole('heading', { name: 'Matrix' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /plus d.actions.*matrix/i })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /voir les détails de « matrix »/i }));
+    await user.click(
+      screen.getByRole('button', { name: /voir les détails de «\u00a0matrix\u00a0»/i })
+    );
     expect(screen.getByTestId('location')).toHaveTextContent('/film/42-matrix?soiree=soiree-cine');
   });
 
@@ -495,7 +497,7 @@ describe('EventMoviesSection (MSW)', () => {
     renderSection({ movies: [MOVIE, { ...MOVIE, id: 'm2', title: 'Alien', seenCount: 2 }] });
 
     expect(
-      screen.getByRole('button', { name: /marquer « déjà vu » pour matrix/i })
+      screen.getByRole('button', { name: /marquer «\u00a0déjà vu\u00a0» pour matrix/i })
     ).toHaveTextContent('');
     expect(screen.getAllByText('Proposé par')).toHaveLength(2);
   });
@@ -735,12 +737,11 @@ describe('EventMoviesSection (MSW)', () => {
       const upvote = screen.getByRole('button', { name: /voter pour alien/i });
       expect(upvote).toBeDisabled();
       expect(screen.getByRole('button', { name: /voter contre alien/i })).toBeDisabled();
-      expect(screen.getByRole('toolbar', { name: /votes pour « alien »/i })).toHaveAttribute(
-        'title',
-        'Votre vote est posé. Retirez-le pour voter pour ce film.'
-      );
       expect(
-        screen.getByRole('button', { name: /retirer mon vote contre « matrix »/i })
+        screen.getByRole('toolbar', { name: /votes pour «\u00a0alien\u00a0»/i })
+      ).toHaveAttribute('title', 'Votre vote est posé. Retirez-le pour voter pour ce film.');
+      expect(
+        screen.getByRole('button', { name: /retirer mon vote contre «\u00a0matrix\u00a0»/i })
       ).toBeEnabled();
       expect(screen.getByTestId('vote-quota')).toHaveTextContent('Votes posés : 1 sur 1');
       expect(screen.getByTestId('vote-limit-dialog')).not.toHaveAttribute('open');
@@ -770,7 +771,9 @@ describe('EventMoviesSection (MSW)', () => {
       });
       const user = userEvent.setup();
 
-      await user.click(screen.getByRole('button', { name: /retirer mon vote contre « matrix »/i }));
+      await user.click(
+        screen.getByRole('button', { name: /retirer mon vote contre «\u00a0matrix\u00a0»/i })
+      );
       await waitFor(() => expect(cleared).toBe(true));
 
       await user.click(screen.getByRole('button', { name: /voter pour alien/i }));
@@ -835,10 +838,9 @@ describe('EventMoviesSection (MSW)', () => {
       });
 
       expect(screen.getByRole('button', { name: /voter pour heat/i })).toBeDisabled();
-      expect(screen.getByRole('toolbar', { name: /votes pour « heat »/i })).toHaveAttribute(
-        'title',
-        'Vos 2 votes sont posés. Retirez-en un pour voter pour ce film.'
-      );
+      expect(
+        screen.getByRole('toolbar', { name: /votes pour «\u00a0heat\u00a0»/i })
+      ).toHaveAttribute('title', 'Vos 2 votes sont posés. Retirez-en un pour voter pour ce film.');
     });
   });
 

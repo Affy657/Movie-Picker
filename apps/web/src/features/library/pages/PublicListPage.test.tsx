@@ -100,7 +100,7 @@ function visitorServer() {
 }
 
 function gridTitles() {
-  return within(screen.getByRole('list', { name: 'Films de « Les classiques à voir »' }))
+  return within(screen.getByRole('list', { name: 'Films de «\u00a0Les classiques à voir\u00a0»' }))
     .getAllByRole('listitem')
     .map((item) => item.textContent ?? '');
 }

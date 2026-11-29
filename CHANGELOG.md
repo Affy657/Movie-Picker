@@ -12,6 +12,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Connexion par passkey depuis le champ e-mail** : après plus de cinq minutes sur la page de connexion, choisir sa passkey dans les suggestions du navigateur échouait une première fois. La proposition se renouvelle maintenant toute seule.
 - **Réactions sur les films** : quand une réaction ne s’enregistrait pas pendant que la soirée se mettait à jour, une réaction fantôme pouvait s’afficher jusqu’au rechargement. Elle ne s’affiche plus.
+- **Ponctuation française** : un point d’interrogation, un deux-points ou un guillemet ne se retrouve plus seul en début de ligne, dans toute l’interface comme dans le journal des versions.
 
 ### Changed
 

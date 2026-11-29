@@ -31,7 +31,7 @@ describe('RatingScaleAxis', () => {
 
     expect(
       screen.getByRole('img', {
-        name: 'Échelle des notes de 0 à 5 : Vous 4/5, Théo 3/5. Moyenne 3,5/5.',
+        name: 'Échelle des notes de 0 à 5\u00a0: Vous 4/5, Théo 3/5. Moyenne 3,5/5.',
       })
     ).toBeInTheDocument();
   });

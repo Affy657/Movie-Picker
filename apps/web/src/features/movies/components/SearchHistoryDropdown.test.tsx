@@ -43,9 +43,10 @@ function setup(initial: readonly string[] = HISTORY) {
   const handlers = { onSelect: vi.fn(), onRemove: vi.fn(), onClear: vi.fn(), onClose: vi.fn() };
   render(<Harness initial={initial} {...handlers} />);
   const input = screen.getByLabelText('search');
-  const item = (query: string) => screen.getByRole('button', { name: `Rechercher « ${query} »` });
+  const item = (query: string) =>
+    screen.getByRole('button', { name: `Rechercher «\u00a0${query}\u00a0»` });
   const removeOf = (query: string) =>
-    screen.getByRole('button', { name: `Supprimer « ${query} » de l’historique` });
+    screen.getByRole('button', { name: `Supprimer «\u00a0${query}\u00a0» de l’historique` });
   return { ...handlers, input, item, removeOf };
 }
 

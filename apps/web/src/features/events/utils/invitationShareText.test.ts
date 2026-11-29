@@ -13,13 +13,15 @@ describe('invitationShareText', () => {
     const title = `Soirée du ${formatEventTitleDate(date, 'fr')}`;
 
     expect(invitationShareText(t, 'fr', { title, date }, 'ven. 18 sept.', '20h')).toBe(
-      'Je vous invite à une soirée ciné le ven. 18 sept. à 20h sur Movie Picker !'
+      'Je vous invite à une soirée ciné le ven. 18 sept. à 20h sur Movie Picker\u00a0!'
     );
   });
 
   it('names a night its host titled', () => {
     expect(
       invitationShareText(t, 'fr', { title: 'Nuit Nolan', date }, 'ven. 18 sept.', '20h30')
-    ).toBe('Je vous invite à « Nuit Nolan » le ven. 18 sept. à 20h30 sur Movie Picker !');
+    ).toBe(
+      'Je vous invite à «\u00a0Nuit Nolan\u00a0» le ven. 18 sept. à 20h30 sur Movie Picker\u00a0!'
+    );
   });
 });

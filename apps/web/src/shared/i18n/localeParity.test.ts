@@ -100,6 +100,18 @@ describe('locale parity', () => {
     expect(straight, `apostrophe droite dans : ${straight.join(', ')}`).toEqual([]);
   });
 
+  it('the French locale binds high punctuation and guillemets with a non-breaking space', () => {
+    const breakable = frEntries
+      .filter(
+        ([, value]) =>
+          typeof value === 'string' && /[^\S\u00a0\u202f][?!:;»]|«[^\S\u00a0\u202f]/u.test(value)
+      )
+      .map(([key]) => key);
+    expect(breakable, `espace sécable avant ? ! : ; ou dans « » : ${breakable.join(', ')}`).toEqual(
+      []
+    );
+  });
+
   it('the formal "vous" guard catches every familiar form already met', () => {
     expect(isFamiliar('Pense à vérifier les spams.')).toBe(true);
     expect(isFamiliar('Réessaie dans quelques instants.')).toBe(true);

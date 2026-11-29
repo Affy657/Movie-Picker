@@ -562,7 +562,7 @@ describe('accessibility (axe)', () => {
         </MemoryRouter>
       </AppTestProviders>
     );
-    await screen.findByRole('button', { name: /^proposer « ancien mais bien noté »/i });
+    await screen.findByRole('button', { name: /^proposer «\u00a0ancien mais bien noté\u00a0»/i });
     await assertNoViolations(container, queryClient);
   });
 

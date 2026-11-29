@@ -117,7 +117,7 @@ describe('CatalogListPage', () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderSaga();
 
-    const grid = await screen.findByRole('list', { name: 'Films de « Harry Potter »' });
+    const grid = await screen.findByRole('list', { name: 'Films de «\u00a0Harry Potter\u00a0»' });
     expect(within(grid).getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByRole('heading', { level: 1, name: 'Harry Potter' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sagas et collections' })).toHaveAttribute(
@@ -253,7 +253,9 @@ describe('CatalogListPage', () => {
     await user.click(await screen.findByRole('switch', { name: 'Griser les vus' }));
 
     expect(
-      await screen.findByRole('button', { name: 'Voir les détails de « Film 1 », déjà vu' })
+      await screen.findByRole('button', {
+        name: 'Voir les détails de «\u00a0Film 1\u00a0», déjà vu',
+      })
     ).toBeInTheDocument();
   });
 });

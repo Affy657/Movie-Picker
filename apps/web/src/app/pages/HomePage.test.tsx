@@ -331,7 +331,7 @@ describe('HomePage', () => {
     renderPage();
 
     await userEvent.click(
-      await screen.findByRole('button', { name: /voir les détails de « trending 1 »/i })
+      await screen.findByRole('button', { name: /voir les détails de «\u00a0trending 1\u00a0»/i })
     );
 
     expect(screen.getByTestId('location')).toHaveTextContent('/film/1000-trending-1');
@@ -369,7 +369,9 @@ describe('HomePage', () => {
     expect(within(first).getByText('Dans 3 soirées')).toBeInTheDocument();
 
     await userEvent.click(
-      within(first).getByRole('button', { name: 'Voir les détails de « most-proposed 1 »' })
+      within(first).getByRole('button', {
+        name: 'Voir les détails de «\u00a0most-proposed 1\u00a0»',
+      })
     );
     expect(screen.getByTestId('location')).toHaveTextContent('/film/1000-most-proposed-1');
   });
@@ -429,7 +431,7 @@ describe('HomePage', () => {
 
     await user.click(
       within(await posterCard('trending 1')).getByRole('button', {
-        name: 'Ajouter « trending 1 » à ma liste',
+        name: 'Ajouter «\u00a0trending 1\u00a0» à ma liste',
       })
     );
 
@@ -456,7 +458,7 @@ describe('HomePage', () => {
     await user.click(await screen.findByRole('tab', { name: 'Vos amis ont vu' }));
     await user.click(
       within(await posterCard("Film d'un ami")).getByRole('button', {
-        name: "Ajouter « Film d'un ami » à ma liste",
+        name: "Ajouter «\u00a0Film d'un ami\u00a0» à ma liste",
       })
     );
 
@@ -488,12 +490,14 @@ describe('HomePage', () => {
 
     const card = await posterCard('trending 1');
     expect(
-      within(card).getByRole('button', { name: 'Ajouter « trending 1 » à ma liste' })
+      within(card).getByRole('button', { name: 'Ajouter «\u00a0trending 1\u00a0» à ma liste' })
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /plus d’actions/i })).not.toBeInTheDocument();
 
     await user.click(
-      within(card).getByRole('button', { name: 'Proposer « trending 1 » dans une soirée' })
+      within(card).getByRole('button', {
+        name: 'Proposer «\u00a0trending 1\u00a0» dans une soirée',
+      })
     );
 
     expect(
@@ -523,7 +527,9 @@ describe('HomePage', () => {
     ).not.toBeInTheDocument();
 
     await user.click(
-      within(card).getByRole('button', { name: 'Retirer « Film de ma liste » de ma liste' })
+      within(card).getByRole('button', {
+        name: 'Retirer «\u00a0Film de ma liste\u00a0» de ma liste',
+      })
     );
 
     await waitFor(() => expect(removedPath).toContain('/watchlist/501'));
@@ -594,7 +600,7 @@ describe('HomePage', () => {
 
     const card = await posterCard('trending 1');
     expect(within(card).getAllByRole('button')).toEqual([
-      within(card).getByRole('button', { name: 'Voir les détails de « trending 1 »' }),
+      within(card).getByRole('button', { name: 'Voir les détails de «\u00a0trending 1\u00a0»' }),
     ]);
   });
 

@@ -211,7 +211,7 @@ describe('WatchedMoviesPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Ajouter un film vu' }));
     expect(await screen.findByRole('heading', { name: 'Ajouter un film vu' })).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText('Rechercher un film vu…'), 'Film Test');
-    await user.click(await screen.findByRole('button', { name: /^ajouter « film test/i }));
+    await user.click(await screen.findByRole('button', { name: /^ajouter «\u00a0film test/i }));
 
     await waitFor(() =>
       expect(marked).toMatchObject({ tmdbId: 100, title: 'Film Test', genreIds: [27] })
@@ -232,7 +232,9 @@ describe('WatchedMoviesPage', () => {
     await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: /plus d.actions pour «\s*anora\s*»/i }));
-    await user.click(screen.getByRole('menuitem', { name: 'Retirer « Anora » des films vus' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Retirer «\u00a0Anora\u00a0» des films vus' })
+    );
 
     await waitFor(() => expect(screen.queryByText('Anora')).toBeNull());
     expect(screen.getByText('2 films vus')).toBeInTheDocument();

@@ -982,12 +982,12 @@ describe('TechPage', () => {
 
   it('labels every diagram as a region, a tab stop only when it overflows', () => {
     const { container } = renderTechPage();
-    const regions = screen.getAllByRole('region', { name: /^Schéma : / });
+    const regions = screen.getAllByRole('region', { name: /^Schéma\u00a0: / });
 
     expect(regions).toHaveLength(container.querySelectorAll('figure').length);
     for (const region of regions) expect(region.querySelector('[tabindex]')).toBeNull();
     expect(
-      screen.getByRole('region', { name: `Schéma : ${fr.tech.diagram.ciTitle}` })
+      screen.getByRole('region', { name: `Schéma\u00a0: ${fr.tech.diagram.ciTitle}` })
     ).toBeInTheDocument();
   });
 
@@ -1008,7 +1008,7 @@ describe('TechPage', () => {
     try {
       renderTechPage();
       const region = screen.getByRole('region', {
-        name: `Schéma : ${fr.tech.diagram.ciTitle}`,
+        name: `Schéma\u00a0: ${fr.tech.diagram.ciTitle}`,
       });
 
       expect(region.textContent).toContain(fr.tech.figure.scrollHint);

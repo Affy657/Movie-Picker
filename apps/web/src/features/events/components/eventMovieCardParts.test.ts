@@ -27,7 +27,7 @@ describe('nightRemoveAction', () => {
 
     expect(action).toMatchObject({
       label: 'Retirer',
-      ariaLabel: 'Retirer « Dune » en tant qu’hôte',
+      ariaLabel: 'Retirer «\u00a0Dune\u00a0» en tant qu’hôte',
       title: 'En tant qu’hôte, vous pouvez retirer n’importe quel film',
       opensDialog: true,
     });

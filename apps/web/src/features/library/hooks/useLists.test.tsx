@@ -194,7 +194,7 @@ describe('lists hooks', () => {
       act(() => result.current.toggle('l1'));
 
       await waitFor(() =>
-        expect(result.current.error).toBe('Cette liste est pleine : 500 films au plus.')
+        expect(result.current.error).toBe('Cette liste est pleine\u00a0: 500 films au plus.')
       );
       expect(result.current.lists[0]?.containsMovie).toBe(false);
     });

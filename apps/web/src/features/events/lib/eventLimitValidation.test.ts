@@ -76,8 +76,10 @@ describe('validateEventLimits', () => {
       t
     );
 
-    expect(errors.maxProposals).toBe('Films par personne : nombre entier entre 1 et 15.');
-    expect(errors.maxParticipants).toBe('Nombre maximum de participants : entier entre 1 et 50.');
+    expect(errors.maxProposals).toBe('Films par personne\u00a0: nombre entier entre 1 et 15.');
+    expect(errors.maxParticipants).toBe(
+      'Nombre maximum de participants\u00a0: entier entre 1 et 50.'
+    );
   });
 
   it('follows the caps the API serves, whatever they are', () => {
@@ -111,8 +113,10 @@ describe('validateEventLimits', () => {
       t
     );
 
-    expect(errors.maxProposals).toBe('Films par personne : nombre entier à partir de 1.');
-    expect(errors.maxParticipants).toBe('Nombre maximum de participants : entier à partir de 1.');
+    expect(errors.maxProposals).toBe('Films par personne\u00a0: nombre entier à partir de 1.');
+    expect(errors.maxParticipants).toBe(
+      'Nombre maximum de participants\u00a0: entier à partir de 1.'
+    );
   });
 
   it('refuses a capacity below the people already in', () => {

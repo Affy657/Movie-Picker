@@ -23,7 +23,7 @@ export const fr = {
   share: {
     trigger: 'Partager',
     copy: 'Copier le lien',
-    copied: 'Lien copi\u00e9 !',
+    copied: 'Lien copi\u00e9 !',
     downloadQr: 'Enregistrer le QR',
     enlargeQr: 'Agrandir le QR code',
     qrView: 'QR code',
@@ -68,9 +68,9 @@ export const fr = {
     ctaLogin: 'Se connecter',
     ctaRegister: 'Créer un compte',
     ctaHaveAccount: 'J’ai déjà un compte',
-    title: 'Qu’est-ce qu’on regarde ce soir ?',
+    title: 'Qu’est-ce qu’on regarde ce soir ?',
     intro: 'Cherchez un film ou parcourez les sélections.',
-    seoTitle: 'Movie Picker : choisir le film de la soirée, ensemble',
+    seoTitle: 'Movie Picker : choisir le film de la soirée, ensemble',
     seoDescription:
       'Cherchez un film, parcourez les tendances, les sorties en salles et les sélections thématiques, puis créez la soirée qui va avec.',
     nextEvent: {
@@ -78,12 +78,12 @@ export const fr = {
       createAnother: 'Créer une autre soirée',
     },
     welcome: {
-      title: 'Bienvenue, {{name}} !',
-      body: 'Votre pseudo est @{{handle}}, l’adresse de votre profil, modifiable dans les paramètres. Pour commencer, créez votre première soirée : chacun propose un film, tout le monde vote, la roue tranche.',
+      title: 'Bienvenue, {{name}} !',
+      body: 'Votre pseudo est @{{handle}}, l’adresse de votre profil, modifiable dans les paramètres. Pour commencer, créez votre première soirée : chacun propose un film, tout le monde vote, la roue tranche.',
       action: 'Créer ma première soirée',
     },
     createNight: {
-      title: 'Vous n’arrivez pas à choisir ?',
+      title: 'Vous n’arrivez pas à choisir ?',
       body: 'Chacun propose un film, tout le monde vote, la roue tranche.',
       bodyShort: 'Créez une soirée, la roue tranche.',
       action: 'Créer une soirée',
@@ -99,11 +99,11 @@ export const fr = {
     loading: 'Recherche en cours…',
     error: 'La recherche n’a pas abouti.',
     retry: 'Réessayer',
-    empty: 'Rien ne correspond à « {{query}} ».',
+    empty: 'Rien ne correspond à « {{query}} ».',
     emptyAction: 'Chercher parmi tous les films',
     seeAllTitles: 'Voir tous les films et séries',
-    resultsOne: '1 résultat pour « {{query}} »',
-    resultsMany: '{{count}} résultats pour « {{query}} »',
+    resultsOne: '1 résultat pour « {{query}} »',
+    resultsMany: '{{count}} résultats pour « {{query}} »',
     series: 'Série',
     finishedNight: 'Terminée',
     filmsOne: '1 film',
@@ -152,7 +152,7 @@ export const fr = {
       themeSystem: 'Thème du système',
       themeSystemDetail: 'Suit le réglage de l’appareil',
       themeKeywords: 'apparence mode jour nuit light dark',
-      accent: 'Couleur d’accent : {{color}}',
+      accent: 'Couleur d’accent : {{color}}',
       accentKeywords: 'apparence teinte',
       languageEn: 'Passer en anglais',
       languageFr: 'Passer en français',
@@ -208,9 +208,9 @@ export const fr = {
       nowPlayingDescription:
         'Les films encore à l’affiche dans les cinémas en France, avec leur note et leur durée, pour choisir la séance de la soirée.',
       mostProposedDescription:
-        'Le classement des films les plus proposés dans les soirées Movie Picker : ceux que les groupes d’amis choisissent vraiment.',
+        'Le classement des films les plus proposés dans les soirées Movie Picker : ceux que les groupes d’amis choisissent vraiment.',
       collectionsDescription:
-        'Les sagas et collections de films en une liste : toute une franchise à proposer d’un coup à votre soirée, dans l’ordre.',
+        'Les sagas et collections de films en une liste : toute une franchise à proposer d’un coup à votre soirée, dans l’ordre.',
     },
     railScrollBack: 'Faire défiler vers la gauche',
     railScrollForward: 'Faire défiler vers la droite',
@@ -300,14 +300,14 @@ export const fr = {
     seeWatchlist: 'Voir ma liste',
     forYouLabel: 'Sélections pour vous',
     providerLabel: 'Plateforme',
-    searchHeading: 'Résultats pour « {{query}} »',
+    searchHeading: 'Résultats pour « {{query}} »',
     searchEmptyQuery: 'Entrez un titre pour lancer la recherche.',
     searchResultsHeading: 'Résultats de la recherche',
     searchFieldLabel: 'Rechercher un film',
     searchFieldPlaceholder: 'Titre, acteur ou réalisateur…',
     searchLoading: 'Recherche en cours',
     searchError: 'La recherche n’a pas abouti. Vérifiez votre connexion, puis réessayez.',
-    searchEmpty: 'Aucun film ne correspond à « {{query}} ».',
+    searchEmpty: 'Aucun film ne correspond à « {{query}} ».',
     searchEmptyMessage:
       'Vérifiez l’orthographe, ou cherchez un autre titre, un acteur ou un réalisateur.',
     backToHome: 'Retour à l’accueil',
@@ -320,15 +320,15 @@ export const fr = {
 
   landing: {
     seoDescription:
-      'Movie Picker, organisez une soirée cinéma : créez une soirée, partagez le lien, proposez des films (TMDB), votez et laissez la roue trancher.',
-    ogImageAlt: 'Movie Picker : choisissez le film de la soirée ensemble',
+      'Movie Picker, organisez une soirée cinéma : créez une soirée, partagez le lien, proposez des films (TMDB), votez et laissez la roue trancher.',
+    ogImageAlt: 'Movie Picker : choisissez le film de la soirée ensemble',
     hero: {
       badge: 'Soirée ciné à plusieurs',
       titleLead: 'Choisissez le film de la soirée,',
       titleAccent: 'sans y passer la soirée.',
-      lead: 'Créez la soirée, partagez le lien, chacun propose ses films et vote. Toujours pas d’accord ? La roue tranche.',
+      lead: 'Créez la soirée, partagez le lien, chacun propose ses films et vote. Toujours pas d’accord ? La roue tranche.',
       free: 'Gratuit, sans publicité.',
-      alreadyAccount: 'Déjà un compte ?',
+      alreadyAccount: 'Déjà un compte ?',
       seeHow: 'Voir comment ça marche',
     },
     demo: {
@@ -346,14 +346,14 @@ export const fr = {
     problem: {
       eyebrow: 'Le problème',
       title: 'Tout le monde a un avis. Personne ne tranche.',
-      lead: 'Deux personnes proposent, les autres répondent « jsp », le sondage se perd dans la conversation, et à 23 h on relance une série déjà vue trois fois.',
+      lead: 'Deux personnes proposent, les autres répondent « jsp », le sondage se perd dans la conversation, et à 23 h on relance une série déjà vue trois fois.',
       threadLabel: 'Le groupe, vendredi 20h41',
       thread: {
-        m1: 'on regarde quoi ce soir ?',
+        m1: 'on regarde quoi ce soir ?',
         m2: 'jsp, proposez',
-        m3: 'Interstellar ?',
+        m3: 'Interstellar ?',
         m4: 'déjà vu deux fois',
-        m5: 'quelqu’un fait un sondage ?',
+        m5: 'quelqu’un fait un sondage ?',
       },
       threadEnd: '23:12, on a relancé The Office.',
       timelineLabel: 'La même soirée, avec Movie Picker',
@@ -394,7 +394,7 @@ export const fr = {
       },
       share: {
         title: 'Partagez le lien',
-        text: 'Lien ou QR code : vos amis rejoignent en deux clics, sans rien installer.',
+        text: 'Lien ou QR code : vos amis rejoignent en deux clics, sans rien installer.',
         qrTitle: 'QR code de la soirée de démonstration',
       },
       vote: {
@@ -411,7 +411,7 @@ export const fr = {
     wheel: {
       eyebrow: 'Le juge de paix',
       title: 'Quand personne ne veut trancher.',
-      lead: 'La roue prend les films en lice, donne plus de place à ceux qui ont convaincu, et désigne le gagnant devant tout le monde. Celle-ci est la vraie : lancez-la.',
+      lead: 'La roue prend les films en lice, donne plus de place à ceux qui ont convaincu, et désigne le gagnant devant tout le monde. Celle-ci est la vraie : lancez-la.',
       tag1: 'Pondérée par les votes du groupe',
       tag2: 'L’hôte peut écarter un film du tirage',
       tag3: 'Ou désigner lui-même le gagnant',
@@ -440,8 +440,8 @@ export const fr = {
       },
       notifications: {
         title: 'Vous êtes prévenu',
-        text: 'Un film proposé, un vote, un tirage, un rappel avant le début : l’info arrive sur le téléphone comme dans l’app.',
-        demo: 'La roue a tranché :',
+        text: 'Un film proposé, un vote, un tirage, un rappel avant le début : l’info arrive sur le téléphone comme dans l’app.',
+        demo: 'La roue a tranché :',
       },
       calendar: {
         title: 'Dans votre agenda',
@@ -461,7 +461,7 @@ export const fr = {
     social: {
       eyebrow: 'Entre amis',
       title: 'La soirée continue après le générique',
-      lead: 'Chaque personne a un profil public : ses soirées, les films qu’elle a vus, et une flamme qui s’allume à chaque semaine passée devant un film avec les autres. Suivez vos amis, voyez ce qu’ils ont regardé, piochez vos idées chez eux.',
+      lead: 'Chaque personne a un profil public : ses soirées, les films qu’elle a vus, et une flamme qui s’allume à chaque semaine passée devant un film avec les autres. Suivez vos amis, voyez ce qu’ils ont regardé, piochez vos idées chez eux.',
       profileLabel: 'Aperçu d’un profil public',
       handle: '@lea',
       streak: '7 semaines',
@@ -493,32 +493,32 @@ export const fr = {
       eyebrow: 'Questions',
       title: 'Ce qu’on nous demande le plus',
       q1: {
-        q: 'Faut-il un compte pour rejoindre une soirée ?',
+        q: 'Faut-il un compte pour rejoindre une soirée ?',
         a: 'Oui. Il se crée en trente secondes avec un e-mail, ou en un clic avec Google ou GitHub. C’est ce qui permet de retrouver vos soirées et de savoir qui a proposé et voté quoi.',
       },
       q2: {
-        q: 'C’est vraiment gratuit ?',
+        q: 'C’est vraiment gratuit ?',
         a: 'Entièrement. Movie Picker est un projet personnel, et les frais d’hébergement sont couverts par des dons libres. Aucune fonctionnalité n’est réservée aux donateurs.',
       },
       q3: {
-        q: 'Combien de personnes peuvent participer ?',
+        q: 'Combien de personnes peuvent participer ?',
         a: 'Il n’y a pas de limite fixée. Tout le monde rejoint depuis le même lien, propose ses films et vote de son côté, sur téléphone comme sur ordinateur.',
       },
       q4: {
-        q: 'Et si la roue tombe sur un film que personne ne veut ?',
+        q: 'Et si la roue tombe sur un film que personne ne veut ?',
         a: 'L’hôte peut écarter un film du tirage sans le supprimer de la liste, relancer la roue, ou désigner directement le gagnant s’il préfère trancher lui-même.',
       },
       q5: {
-        q: 'Est-ce que ça marche sur téléphone ?',
+        q: 'Est-ce que ça marche sur téléphone ?',
         a: 'C’est même le cas d’usage principal. Le site est conçu mobile d’abord et s’installe sur l’écran d’accueil comme une application, notifications comprises.',
       },
       q6: {
-        q: 'Peut-on proposer des séries ?',
-        a: 'Oui, si l’hôte les autorise. Chaque soirée a un réglage pour ouvrir les propositions aux séries en plus des films ; par défaut, la recherche ne renvoie que des films.',
+        q: 'Peut-on proposer des séries ?',
+        a: 'Oui, si l’hôte les autorise. Chaque soirée a un réglage pour ouvrir les propositions aux séries en plus des films ; par défaut, la recherche ne renvoie que des films.',
       },
     },
     final: {
-      eyebrow: 'Prêt ?',
+      eyebrow: 'Prêt ?',
       title: 'Votre prochaine soirée commence ici.',
       lead: 'Créez la première en moins d’une minute. Le seul débat qui restera, c’est de savoir qui apporte le pop-corn.',
       note: 'Gratuit, sans publicité, sans engagement.',
@@ -547,9 +547,9 @@ export const fr = {
       submitting: 'Connexion\u2026',
       fallbackError: 'Connexion impossible.',
       passwordRequired: 'Saisissez votre mot de passe.',
-      registerPrompt: 'Pas encore de compte ?',
+      registerPrompt: 'Pas encore de compte ?',
       registerLink: 'Créer un compte',
-      forgotPasswordLink: 'Mot de passe oublié ?',
+      forgotPasswordLink: 'Mot de passe oublié ?',
       devQuickButton: 'Compte dev (local)',
       devQuickHint: 'Visible uniquement en d\u00e9veloppement.',
       devQuickAriaLabel: 'Connexion rapide compte d\u00e9veloppeur (local uniquement)',
@@ -558,9 +558,9 @@ export const fr = {
       title: 'Inscription',
       description: 'Cr\u00e9ez un compte pour retrouver vos soir\u00e9es.',
       seoDescription:
-        'Créez votre compte Movie Picker, gratuit, pour organiser vos soirées ciné : chacun propose, tout le monde vote, la roue tranche.',
+        'Créez votre compte Movie Picker, gratuit, pour organiser vos soirées ciné : chacun propose, tout le monde vote, la roue tranche.',
       eventDescription:
-        'Cr\u00e9ez votre compte pour rejoindre la soir\u00e9e : proposez vos films, votez, et la roue tranche.',
+        'Cr\u00e9ez votre compte pour rejoindre la soir\u00e9e : proposez vos films, votez, et la roue tranche.',
       emailLabel: 'E-mail',
       passwordLabel: 'Mot de passe',
       passwordRulesHint: '8 caract\u00e8res minimum, au moins une lettre et un chiffre.',
@@ -578,7 +578,7 @@ export const fr = {
       submit: 'Cr\u00e9er mon compte',
       submitting: 'Cr\u00e9ation\u2026',
       fallbackError: 'Inscription impossible.',
-      loginPrompt: 'D\u00e9j\u00e0 inscrit ?',
+      loginPrompt: 'D\u00e9j\u00e0 inscrit ?',
       loginLink: 'Se connecter',
     },
     twoFactor: {
@@ -593,19 +593,19 @@ export const fr = {
       verifying: 'Vérification\u2026',
       codeRequired: 'Saisissez le code.',
       fallbackError: 'Vérification impossible.',
-      noPhone: 'Pas votre téléphone sous la main ?',
+      noPhone: 'Pas votre téléphone sous la main ?',
       useBackupCode: 'Utiliser un code de secours',
       useApp: 'Utiliser l’application',
-      lostEverything: 'Plus d’application ni de code de secours ?',
+      lostEverything: 'Plus d’application ni de code de secours ?',
       writeToUs: 'Écrivez-nous',
       fromAccountAddress: 'depuis l’adresse du compte.',
       backToLogin: 'Revenir à la connexion',
       signedInFewCodes:
-        'Connexion réussie. Il vous reste {{count}} codes de secours : créez-en de nouveaux dans Réglages, Compte et sécurité.',
+        'Connexion réussie. Il vous reste {{count}} codes de secours : créez-en de nouveaux dans Réglages, Compte et sécurité.',
       signedInOneCode:
-        'Connexion réussie. Il vous reste 1 code de secours : créez-en de nouveaux dans Réglages, Compte et sécurité.',
+        'Connexion réussie. Il vous reste 1 code de secours : créez-en de nouveaux dans Réglages, Compte et sécurité.',
       signedInNoCode:
-        'Connexion réussie. Vous n’avez plus de code de secours : créez-en de nouveaux dans Réglages, Compte et sécurité.',
+        'Connexion réussie. Vous n’avez plus de code de secours : créez-en de nouveaux dans Réglages, Compte et sécurité.',
       continue: 'Continuer',
       rowLabel: 'Double authentification',
       statusOn: 'Activée',
@@ -627,13 +627,13 @@ export const fr = {
       setupLoading: 'Création de la clé\u2026',
       setupFailed: 'Impossible de créer la clé. Réessayez dans un instant.',
       scanIntro:
-        'Scannez ce QR code avec votre application d’authentification : Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden ou une autre.',
+        'Scannez ce QR code avec votre application d’authentification : Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden ou une autre.',
       qrAlt: 'QR code à scanner avec votre application d’authentification',
-      manualKeyIntro: 'Impossible de scanner ? Saisissez cette clé dans l’application :',
+      manualKeyIntro: 'Impossible de scanner ? Saisissez cette clé dans l’application :',
       openApp: 'Ouvrir l’application d’authentification',
-      manualKeyIntroMobile: 'Ou copiez cette clé dans l’application :',
+      manualKeyIntroMobile: 'Ou copiez cette clé dans l’application :',
       otherDeviceHint:
-        'Votre application est sur un autre appareil ? Scannez le QR code depuis un ordinateur, ou saisissez la clé.',
+        'Votre application est sur un autre appareil ? Scannez le QR code depuis un ordinateur, ou saisissez la clé.',
       keyAdded: 'J’ai ajouté la clé',
       copy: 'Copier',
       copied: 'Copié',
@@ -674,7 +674,7 @@ export const fr = {
     passkeys: {
       continue: 'Continuer avec une passkey',
       signInUnknown:
-        'Cette passkey ne correspond plus à aucun compte : elle a sans doute été supprimée. Connectez-vous avec votre e-mail, puis retirez-la de votre gestionnaire.',
+        'Cette passkey ne correspond plus à aucun compte : elle a sans doute été supprimée. Connectez-vous avec votre e-mail, puis retirez-la de votre gestionnaire.',
       signInFailed:
         'La connexion par passkey n’a pas abouti. Réessayez, ou connectez-vous avec votre e-mail.',
       promptTitle: 'Connexion plus rapide',
@@ -704,7 +704,7 @@ export const fr = {
       renameFailed: 'Le nom n’a pas pu être enregistré. Réessayez.',
       delete: 'Supprimer',
       deleteAriaLabel: 'Supprimer {{name}}',
-      deleteConfirm: 'Supprimer « {{name}} » ?',
+      deleteConfirm: 'Supprimer « {{name}} » ?',
       deleteHint: 'Retirez-la aussi de votre gestionnaire, sinon il continuera de la proposer.',
       deleted: '{{name}} est supprimée.',
       deleteFailed: '{{name}} n’a pas pu être supprimée. Vérifiez votre connexion, puis réessayez.',
@@ -721,11 +721,11 @@ export const fr = {
       loadError: 'La liste de vos passkeys n’a pas pu être chargée.',
       confirmTitle: 'Ajouter une passkey',
       confirmPassword:
-        'Confirmez votre mot de passe : votre dernière connexion date de plus de 10 minutes.',
+        'Confirmez votre mot de passe : votre dernière connexion date de plus de 10 minutes.',
       confirmPasswordLabel: 'Mot de passe actuel',
       confirmSubmit: 'Continuer',
       reauthenticate:
-        'Pour votre sécurité, reconnectez-vous avant d’ajouter une passkey : votre dernière connexion date de plus de 10 minutes.',
+        'Pour votre sécurité, reconnectez-vous avant d’ajouter une passkey : votre dernière connexion date de plus de 10 minutes.',
       reauthenticateAction: 'Se reconnecter',
       deviceName: 'Passkey {{browser}} sur {{os}}',
       browserName: 'Passkey {{browser}}',
@@ -747,7 +747,7 @@ export const fr = {
       signUpSubmit: 'Créer mon compte avec une passkey',
       signUpUsePassword: 'Utiliser un mot de passe',
       signUpInfo:
-        'Pas de mot de passe : votre appareil va créer une passkey, que vous utiliserez pour vous connecter.',
+        'Pas de mot de passe : votre appareil va créer une passkey, que vous utiliserez pour vous connecter.',
       signUpFailed:
         'La passkey n’a pas pu être créée, et votre compte non plus. Réessayez, ou utilisez un mot de passe.',
     },
@@ -770,7 +770,7 @@ export const fr = {
         providerAlreadyLinked:
           'Un compte de ce fournisseur est d\u00e9j\u00e0 li\u00e9 \u00e0 votre profil. D\u00e9liez-le d\u2019abord pour en lier un autre.',
         reauthenticationRequired:
-          'Pour lier un compte, d\u00e9connectez-vous puis reconnectez-vous d\u2019abord : cette \u00e9tape prot\u00e8ge votre profil si quelqu\u2019un d\u2019autre utilise votre session.',
+          'Pour lier un compte, d\u00e9connectez-vous puis reconnectez-vous d\u2019abord : cette \u00e9tape prot\u00e8ge votre profil si quelqu\u2019un d\u2019autre utilise votre session.',
         generic: 'Connexion impossible. R\u00e9essayez.',
       },
     },
@@ -801,7 +801,7 @@ export const fr = {
       submitting: 'Mise à jour\u2026',
       successTitle: 'Mot de passe mis à jour',
       successMessage:
-        'Vous pouvez maintenant vous connecter avec votre nouveau mot de passe. Les comptes Google ou GitHub qui étaient reliés ont été détachés : reliez-les depuis vos paramètres si besoin.',
+        'Vous pouvez maintenant vous connecter avec votre nouveau mot de passe. Les comptes Google ou GitHub qui étaient reliés ont été détachés : reliez-les depuis vos paramètres si besoin.',
       goToLogin: 'Aller à la connexion',
       requestNewLink: 'Demander un nouveau lien',
       invalidTokenTitle: 'Lien invalide ou expiré',
@@ -839,7 +839,7 @@ export const fr = {
       backToAccount: 'Paramètres',
       savedChip: 'Enregistré',
       attentionSuffix: ', action requise',
-      emailUnconfirmed: 'Adresse non confirmée : ouvrez le lien reçu par e-mail pour la confirmer.',
+      emailUnconfirmed: 'Adresse non confirmée : ouvrez le lien reçu par e-mail pour la confirmer.',
       emailConfirmationResend: 'Renvoyer le courriel',
       emailConfirmationResending: 'Envoi…',
       emailConfirmationSent:
@@ -867,7 +867,7 @@ export const fr = {
       passwordRowLabel: 'Mot de passe',
       passwordSetHint: 'Défini',
       passwordNotSetHint: 'Aucun, vous vous connectez avec {{provider}}',
-      passwordPasskeyHint: 'Aucun : vous vous connectez avec une passkey.',
+      passwordPasskeyHint: 'Aucun : vous vous connectez avec une passkey.',
       passwordChangeLogoutWarning: 'Changer votre mot de passe vous déconnectera de cet appareil.',
       changePasswordRowButton: 'Changer',
       setPasswordRowButton: 'Définir',
@@ -910,12 +910,12 @@ export const fr = {
       activeSessionsRevokeError:
         '{{device}} n’a pas pu être déconnecté. Vérifiez votre connexion, puis réessayez.',
       activeSessionsOthersHint:
-        'Un appareil que vous ne reconnaissez pas ? Déconnectez-le, puis changez votre mot de passe.',
+        'Un appareil que vous ne reconnaissez pas ? Déconnectez-le, puis changez votre mot de passe.',
       activeSessionsOthersButton: 'Déconnecter les autres appareils',
       activeSessionsOthersConfirmOne:
-        'Déconnecter l’autre appareil ? Vous restez connecté sur celui-ci.',
+        'Déconnecter l’autre appareil ? Vous restez connecté sur celui-ci.',
       activeSessionsOthersConfirmMany:
-        'Déconnecter les {{count}} autres appareils ? Vous restez connecté sur celui-ci.',
+        'Déconnecter les {{count}} autres appareils ? Vous restez connecté sur celui-ci.',
       activeSessionsOthersRevoked: 'Les autres appareils sont déconnectés.',
       activeSessionsOthersError:
         'Les autres appareils n’ont pas pu être déconnectés. Vérifiez votre connexion, puis réessayez.',
@@ -972,7 +972,7 @@ export const fr = {
       avatarPhotoUseAriaLabel: 'Utiliser ma photo',
       avatarPhotoReplace: 'Remplacer',
       avatarPhotoDelete: 'Supprimer',
-      avatarPhotoDeleteTitle: 'Supprimer votre photo ?',
+      avatarPhotoDeleteTitle: 'Supprimer votre photo ?',
       avatarPhotoDeleteBackToAvatar: 'Votre avatar précédent reprend sa place.',
       avatarPhotoDeleteBackToInitials: 'Vos initiales reprennent leur place.',
       avatarPhotoDeleteInactive: 'Elle disparaît de vos avatars.',
@@ -989,7 +989,7 @@ export const fr = {
       exportDataError: 'Export impossible. Réessayez dans un instant.',
       deleteAccountSectionTitle: 'Supprimer mon compte',
       deleteAccountDescription:
-        'Votre profil et vos photos, votre liste À voir, vos films vus, vos listes, vos groupes, vos abonnements, vos notifications et vos appareils de notification seront définitivement supprimés ; vous quitterez aussi les listes et les groupes des autres. Les soirées que vous avez créées et vos votes sont conservés mais anonymisés (rattachés à « Compte supprimé ») pour ne pas perturber les autres participants. Cette action est irréversible.',
+        'Votre profil et vos photos, votre liste À voir, vos films vus, vos listes, vos groupes, vos abonnements, vos notifications et vos appareils de notification seront définitivement supprimés ; vous quitterez aussi les listes et les groupes des autres. Les soirées que vous avez créées et vos votes sont conservés mais anonymisés (rattachés à « Compte supprimé ») pour ne pas perturber les autres participants. Cette action est irréversible.',
       deleteAccountButton: 'Supprimer mon compte',
       deleteAccountPasswordLabel: 'Saisissez votre mot de passe pour confirmer',
       deleteAccountConfirmationLabel: 'Saisissez votre pseudo ou votre e-mail pour confirmer',
@@ -1008,7 +1008,7 @@ export const fr = {
         title: 'Synchronisation Letterboxd',
         helpTitle: 'Comment ça marche',
         helpSync:
-          'Votre watchlist Letterboxd publique est recopiée ici, au plus une fois par jour à l’ouverture de l’application. Rien n’est écrit sur Letterboxd : ajouter, retirer ou proposer un film depuis Movie Picker ne modifie jamais votre liste là-bas.',
+          'Votre watchlist Letterboxd publique est recopiée ici, au plus une fois par jour à l’ouverture de l’application. Rien n’est écrit sur Letterboxd : ajouter, retirer ou proposer un film depuis Movie Picker ne modifie jamais votre liste là-bas.',
         helpSafety:
           'Les films reconnus avec certitude sont ajoutés directement, les titres ambigus vous sont soumis pour arbitrage. Si vous marquez un film comme vu, noté ou commenté sur Letterboxd, il est retiré de votre liste ici, mais les films ajoutés à la main dans Movie Picker ne sont jamais retirés.',
         helpUsername:
@@ -1028,7 +1028,7 @@ export const fr = {
         syncSubmitting: 'Lecture de Letterboxd…',
         syncFallbackError: 'Synchronisation impossible. Réessayez dans un instant.',
         syncDeferred: 'Une synchronisation vient d’avoir lieu. Réessayez dans quelques minutes.',
-        syncBothOff: 'Les deux synchronisations sont coupées : rien n’a été lu sur Letterboxd.',
+        syncBothOff: 'Les deux synchronisations sont coupées : rien n’a été lu sur Letterboxd.',
         syncWatchlistDescriptionNone: 'Votre watchlist Letterboxd.',
         syncWatchlistDescriptionOne: 'Votre watchlist Letterboxd, 1 titre.',
         syncWatchlistDescription: 'Votre watchlist Letterboxd, {{count}} titres.',
@@ -1038,13 +1038,13 @@ export const fr = {
         syncWatchedDescription:
           'Vos films vus Letterboxd, avec leur date et votre note. {{count}} films.',
         syncTargetsError: 'Réglage non enregistré. Réessayez.',
-        reportChanges: 'À voir : {{added}} film(s) ajouté(s), {{removed}} retiré(s).',
-        reportWatchedChanges: 'Films vus : {{added}} film(s) ajouté(s), {{removed}} retiré(s).',
+        reportChanges: 'À voir : {{added}} film(s) ajouté(s), {{removed}} retiré(s).',
+        reportWatchedChanges: 'Films vus : {{added}} film(s) ajouté(s), {{removed}} retiré(s).',
         reportPending: 'Choisir pour {{count}} film(s) ambigu(s)',
         reportUnmatched: 'Voir les {{count}} film(s) introuvable(s) sur TMDB',
-        reportTruncated: '{{count}} film(s) non traité(s) : trop de films pour une seule fois.',
+        reportTruncated: '{{count}} film(s) non traité(s) : trop de films pour une seule fois.',
         reportWatchedPartial:
-          'Films vus : Letterboxd a refusé une partie de vos pages cette fois, {{count}} film(s) n’ont pas pu être lus. Ils arriveront aux prochaines synchronisations, ou tous d’un coup en important le fichier d’export de Letterboxd.',
+          'Films vus : Letterboxd a refusé une partie de vos pages cette fois, {{count}} film(s) n’ont pas pu être lus. Ils arriveront aux prochaines synchronisations, ou tous d’un coup en important le fichier d’export de Letterboxd.',
         attentionMessageOne: '1 film n’a pas pu être identifié automatiquement.',
         attentionMessage: '{{count}} films n’ont pas pu être identifiés automatiquement.',
         attentionConfirm: 'Les confirmer',
@@ -1063,32 +1063,32 @@ export const fr = {
           stepFile: 'Choisissez ici ce fichier .zip.',
           chooseFile: 'Choisir le fichier',
           unzippedHint:
-            'Votre navigateur l’a décompressé ? Choisissez les fichiers watched.csv, watchlist.csv, ratings.csv et diary.csv du dossier.',
-          tooLarge: 'Ce fichier est trop lourd : 12 Mo au plus.',
+            'Votre navigateur l’a décompressé ? Choisissez les fichiers watched.csv, watchlist.csv, ratings.csv et diary.csv du dossier.',
+          tooLarge: 'Ce fichier est trop lourd : 12 Mo au plus.',
           readError: 'Ce fichier n’a pas pu être lu. Réessayez.',
           reading: 'Lecture du fichier…',
-          found: 'Dans ce fichier, choisissez ce que vous importez :',
+          found: 'Dans ce fichier, choisissez ce que vous importez :',
           filmsOne: '1 film',
           films: '{{count}} films',
           nothingFound: 'Ce fichier ne contient ni film vu ni film à voir.',
           noDuplicate: 'Les films déjà dans Movie Picker ne sont pas ajoutés deux fois.',
           start: 'Importer',
-          progress: 'Import en cours : {{done}} sur {{total}} films',
+          progress: 'Import en cours : {{done}} sur {{total}} films',
           keepOpen: 'Gardez cette fenêtre ouverte jusqu’à la fin.',
           stop: 'Arrêter l’import',
-          finishedOne: 'Import terminé : 1 film lu.',
-          finished: 'Import terminé : {{count}} films lus.',
+          finishedOne: 'Import terminé : 1 film lu.',
+          finished: 'Import terminé : {{count}} films lus.',
           stopped:
-            'Import arrêté à {{done}} sur {{total}} films. Relancez-le pour finir : rien ne sera ajouté deux fois.',
+            'Import arrêté à {{done}} sur {{total}} films. Relancez-le pour finir : rien ne sera ajouté deux fois.',
           failed:
-            'L’import s’est interrompu à {{done}} sur {{total}} films. Relancez-le pour finir : rien ne sera ajouté deux fois.',
+            'L’import s’est interrompu à {{done}} sur {{total}} films. Relancez-le pour finir : rien ne sera ajouté deux fois.',
           again: 'Relancer',
-          tally: '{{list}} : {{added}} film(s) ajouté(s), {{already}} déjà présent(s).',
+          tally: '{{list}} : {{added}} film(s) ajouté(s), {{already}} déjà présent(s).',
         },
         choicesTitleOne: 'Un titre à confirmer',
         choicesTitle: '{{count}} titres à confirmer',
         choicesStepOf:
-          'Titre {{current}} sur {{total}}. Lequel de ces films correspond à votre entrée Letterboxd ?',
+          'Titre {{current}} sur {{total}}. Lequel de ces films correspond à votre entrée Letterboxd ?',
         choicesAskedFrom: 'Letterboxd, {{year}}',
         choicesRadioGroupAria: 'Correspondances possibles pour {{title}}',
         choicesNoneOption: 'Aucun de ces films, ignorer ce titre',
@@ -1100,7 +1100,7 @@ export const fr = {
         choicesSubmitting: 'Enregistrement…',
         choicesApplied: '{{added}} film(s) ajouté(s).',
         choicesAppliedWithWatched:
-          '{{added}} film(s) ajouté(s) à « À voir », {{watched}} à « Films vus ».',
+          '{{added}} film(s) ajouté(s) à « À voir », {{watched}} à « Films vus ».',
         choicesWatchedOnRated: 'Vu le {{date}}, noté {{rating}}',
         choicesWatchedOn: 'Vu le {{date}}',
         choicesRated: 'Noté {{rating}}',
@@ -1136,7 +1136,7 @@ export const fr = {
       submitting: 'Déconnexion\u2026',
       pendingTitle: 'Déconnexion non confirmée',
       pendingDescription:
-        'Le serveur est injoignable : votre session reste ouverte tant qu’il n’a pas répondu. La déconnexion sera relancée au retour du réseau.',
+        'Le serveur est injoignable : votre session reste ouverte tant qu’il n’a pas répondu. La déconnexion sera relancée au retour du réseau.',
     },
   },
 
@@ -1162,7 +1162,7 @@ export const fr = {
       fromPoll:
         'Créneau retenu dans le sondage du groupe. À la création, le sondage se ferme et tout le groupe est prévenu.',
       groupHintAlone:
-        'Vous êtes seul dans ce groupe pour l’instant : invitez vos amis depuis Mes groupes.',
+        'Vous êtes seul dans ce groupe pour l’instant : invitez vos amis depuis Mes groupes.',
       themeSectionLabel: 'Ambiance',
       themeLabel: 'Thème',
       submit: 'Créer la soirée',
@@ -1176,20 +1176,20 @@ export const fr = {
       dateRequired: 'Choisissez une date.',
       timeRequired: 'Choisissez une heure.',
       pastDateHint: 'Cette date est déjà passée.',
-      dateTooEarly: 'Cette date est trop ancienne : la soirée serait aussitôt terminée.',
+      dateTooEarly: 'Cette date est trop ancienne : la soirée serait aussitôt terminée.',
       dateTooFar: 'Une soirée se prévoit au plus {{years}} ans à l’avance.',
       configNotSaved:
         'La soirée est créée, mais ses options n’ont pas été enregistrées. Réglez-les depuis les paramètres de la soirée.',
       rules: {
         defaultsItem: 'Par défaut',
-        likeItem: 'Comme « {{title}} »',
+        likeItem: 'Comme « {{title}} »',
         winners: 'Films gagnants',
         draw: 'Tirage',
         drawWeighted: 'Selon les votes',
         drawRandom: 'Au hasard',
         series: 'Séries TV',
         anonymous: 'Propositions anonymes',
-        anonymousLocked: 'Des films sont déjà proposés : l’anonymat ne change plus.',
+        anonymousLocked: 'Des films sont déjà proposés : l’anonymat ne change plus.',
         hideAdultTitles: 'Masquer les films 18+',
         hideAdultTitlesHint:
           'Les films interdits aux moins de 18 ans ne peuvent être ni proposés ni tirés.',
@@ -1198,14 +1198,14 @@ export const fr = {
       },
       invitation: {
         title: 'Soirée créée',
-        ready: '« {{title}} » est prête',
+        ready: '« {{title}} » est prête',
         copy: 'Copier',
         copied: 'Copié',
         share: 'Partager…',
         propose: 'Proposer un film',
         groupSees: 'Les {{count}} autres membres la voient déjà',
         groupSeesOne: 'L’autre membre la voit déjà',
-        outsider: 'Quelqu’un d’extérieur au groupe ? Envoyez-lui le lien.',
+        outsider: 'Quelqu’un d’extérieur au groupe ? Envoyez-lui le lien.',
         open: 'Ouvrir la soirée',
       },
     },
@@ -1221,8 +1221,8 @@ export const fr = {
       intro: 'Rejoignez la soirée pour proposer des films et voter.',
       signedOutIntro:
         'Chacun propose ses films et vote pour ceux des autres, puis la roue désigne le film de la soirée. Il suffit d’un compte pour participer.',
-      invitedBy: '{{name}} vous invite à « {{title}} ».',
-      invited: 'On vous invite à « {{title}} ».',
+      invitedBy: '{{name}} vous invite à « {{title}} ».',
+      invited: 'On vous invite à « {{title}} ».',
       votePrompt: 'Pour voter, rejoignez d’abord la soirée.',
       joinedTitle: 'Vous avez rejoint la soirée',
       joinedDescription: 'Proposez vos films et votez pour ceux des autres.',
@@ -1234,7 +1234,7 @@ export const fr = {
     },
     inviteCard: {
       title: 'Invitez vos amis',
-      lead: 'Une soirée se joue à plusieurs : envoyez ce lien, vos amis rejoignent la soirée, proposent leurs films et votent.',
+      lead: 'Une soirée se joue à plusieurs : envoyez ce lien, vos amis rejoignent la soirée, proposent leurs films et votent.',
     },
     participants: {
       title: 'Participants',
@@ -1296,7 +1296,7 @@ export const fr = {
       moviesCount: '{{count}} films',
       participantsToggleOne: '1 participant',
       participantsToggle: '{{count}} participants',
-      themeAria: 'Thème de soirée : {{theme}}',
+      themeAria: 'Thème de soirée : {{theme}}',
       unstableKicker: 'Connexion instable',
       unstableText: 'Les dernières modifications de la soirée n’ont pas pu être chargées.',
       unstableMeta: 'La page se remet à jour d’elle-même dès que le serveur répond.',
@@ -1377,9 +1377,9 @@ export const fr = {
     },
     share: {
       dialogTitle: 'Partager la soirée',
-      shareText: 'Je vous invite à « {{title}} » le {{date}} à {{time}} sur Movie Picker !',
+      shareText: 'Je vous invite à « {{title}} » le {{date}} à {{time}} sur Movie Picker !',
       shareTextDefaultTitle:
-        'Je vous invite à une soirée ciné le {{date}} à {{time}} sur Movie Picker !',
+        'Je vous invite à une soirée ciné le {{date}} à {{time}} sur Movie Picker !',
       qrTitle: 'QR code de la soirée',
     },
     calendar: {
@@ -1421,11 +1421,11 @@ export const fr = {
     },
     settings: {
       title: 'Paramètres de la soirée',
-      titlePlaceholder: 'Ex : Soirée film du vendredi',
+      titlePlaceholder: 'Ex : Soirée film du vendredi',
       titleRequired: 'Le nom de la soirée est requis.',
       dateRequired: 'La date de la soirée est requise.',
       dateInvalid: 'Date et heure de la soirée invalides.',
-      dateTooEarly: 'Cette date terminerait la soirée aussitôt : choisissez une date plus récente.',
+      dateTooEarly: 'Cette date terminerait la soirée aussitôt : choisissez une date plus récente.',
       dateTooFar: 'Une soirée se prévoit au plus {{years}} ans à l’avance.',
       themeFieldPlaceholder: 'Horreur, Comédie\u2026',
       emojiPickerLabel: 'Choisir un emoji',
@@ -1455,20 +1455,20 @@ export const fr = {
         manage: 'Gérer',
         manageDone: 'Terminé',
         capReached: '{{max}} modèles sur {{max}}. Supprimez-en un pour en enregistrer un nouveau.',
-        renameAriaLabel: 'Renommer le modèle « {{name}} »',
-        deleteAriaLabel: 'Supprimer le modèle « {{name}} »',
+        renameAriaLabel: 'Renommer le modèle « {{name}} »',
+        deleteAriaLabel: 'Supprimer le modèle « {{name}} »',
         nameLabel: 'Nom du modèle',
-        deleteConfirmTitle: 'Supprimer ce modèle ?',
+        deleteConfirmTitle: 'Supprimer ce modèle ?',
         deleteConfirmMessage:
-          'Le modèle « {{name}} » sera définitivement supprimé. Les soirées déjà créées avec ne changent pas.',
+          'Le modèle « {{name}} » sera définitivement supprimé. Les soirées déjà créées avec ne changent pas.',
         deleteConfirmAction: 'Supprimer le modèle',
         numberedName: 'Modèle {{index}}',
         namePlaceholder: 'Soirée horreur',
         confirmAriaLabel: 'Valider',
         cancelAriaLabel: 'Annuler',
-        savedAs: 'Enregistré comme « {{name}} ».',
+        savedAs: 'Enregistré comme « {{name}} ».',
         saveAction: 'Enregistrer comme modèle',
-        lockedHint: 'Le tirage a commencé : les modèles ne s’appliquent plus à cette soirée.',
+        lockedHint: 'Le tirage a commencé : les modèles ne s’appliquent plus à cette soirée.',
         updateAction: 'Mettre à jour',
         saveAsNewAction: 'Enregistrer comme nouveau',
         reuseEventAction: 'Refaire cette soirée',
@@ -1488,9 +1488,9 @@ export const fr = {
         anonymous: 'propositions anonymes',
         hideAdultTitles: 'films 18+ masqués',
       },
-      maxProposalsInvalid: 'Films par personne : nombre entier entre 1 et {{max}}.',
-      maxProposalsNotWhole: 'Films par personne : nombre entier à partir de 1.',
-      maxVotesInvalid: 'Votes par participant : nombre entier à partir de 1.',
+      maxProposalsInvalid: 'Films par personne : nombre entier entre 1 et {{max}}.',
+      maxProposalsNotWhole: 'Films par personne : nombre entier à partir de 1.',
+      maxVotesInvalid: 'Votes par participant : nombre entier à partir de 1.',
       winnerCountInvalid: 'Indiquez un nombre entre 1 et {{max}}.',
       winnerCountLockedHint:
         'Déjà {{count}} films gagnants\u00a0: retirez-en un du palmarès pour descendre plus bas.',
@@ -1500,15 +1500,15 @@ export const fr = {
       recurrenceBiweekly: '2 semaines',
       recurrenceMonthly: 'Mois',
       recurrenceLockedHint:
-        'La prochaine soirée est déjà créée : la répétition se règle désormais depuis celle-ci.',
+        'La prochaine soirée est déjà créée : la répétition se règle désormais depuis celle-ci.',
       saveStatusSaved: 'Enregistré',
       saveStatusPending: 'Enregistrement…',
       saveStatusError: 'Non enregistré',
       fallbackError: 'Enregistrement impossible.',
-      maxParticipantsInvalid: 'Nombre maximum de participants : entier entre 1 et {{max}}.',
-      maxParticipantsNotWhole: 'Nombre maximum de participants : entier à partir de 1.',
+      maxParticipantsInvalid: 'Nombre maximum de participants : entier entre 1 et {{max}}.',
+      maxParticipantsNotWhole: 'Nombre maximum de participants : entier à partir de 1.',
       maxParticipantsBelowCurrent:
-        'Impossible de réduire la capacité à {{value}} : {{count}} participants sont déjà inscrits.',
+        'Impossible de réduire la capacité à {{value}} : {{count}} participants sont déjà inscrits.',
     },
     wheel: {
       emptyPlaceholder: 'Aucun film. Proposez au moins un film pour désigner un gagnant.',
@@ -1525,7 +1525,7 @@ export const fr = {
       finishNightButton: 'Terminer la soirée',
       finishNightConfirmTitle: 'Terminer la soirée ?',
       finishNightConfirmMessage:
-        'La soirée « {{title}} » se termine avec les films déjà tirés, sans tirer les suivants. Cette action est définitive.',
+        'La soirée « {{title}} » se termine avec les films déjà tirés, sans tirer les suivants. Cette action est définitive.',
       finishNightConfirmAction: 'Terminer la soirée',
       resetButton: 'Repartir de zéro',
       resetConfirmTitle: 'Repartir de zéro\u00a0?',
@@ -1537,7 +1537,7 @@ export const fr = {
       resetError: 'Remise à zéro impossible',
       removeWinnerButton: 'Retirer un gagnant',
       removeWinnerHint: 'Choisissez le film gagnant à retirer du palmarès.',
-      removeWinnerCardAria: '{{title}} : retirer ce film du palmarès',
+      removeWinnerCardAria: '{{title}} : retirer ce film du palmarès',
       removeWinnerError: 'Retrait impossible',
       allDrawnHintOne:
         'Le film gagnant de la soirée est déjà désigné. Montez le réglage, ou retirez-le du palmarès.',
@@ -1548,7 +1548,7 @@ export const fr = {
       manualPickButton: 'Choisir moi-même',
       manualPickCancel: 'Annuler',
       manualPickHint: 'Choisissez le film à désigner gagnant.',
-      manualPickCardAria: '{{title}} : désigner ce film comme gagnant',
+      manualPickCardAria: '{{title}} : désigner ce film comme gagnant',
       manualPickError: 'Sélection impossible',
       allExcludedHint:
         'Tous les films sont exclus du tirage. Réintégrez-en au moins un pour désigner un gagnant.',
@@ -1562,10 +1562,10 @@ export const fr = {
       allDrawnStatusOne: 'Film choisi',
       allDrawnStatusMany: '{{count}} films choisis',
       modal: {
-        manualWinnerTitle: 'Film choisi par l’hôte !',
+        manualWinnerTitle: 'Film choisi par l’hôte !',
         manualWinnerTitleOfMany: 'Film {{index}} sur {{total}}, choisi par l’hôte !',
         spinningTitle: 'Tirage en cours…',
-        winnerAnnouncement: 'Film tiré : {{title}}',
+        winnerAnnouncement: 'Film tiré : {{title}}',
         winnerTitle: 'Film sélectionné !',
         winnerTitleOfMany: 'Film {{index}} sur {{total}} sélectionné !',
         remainingOne: 'Encore 1 film à tirer.',
@@ -1573,8 +1573,8 @@ export const fr = {
         closeButton: 'C’est parti !',
         finishHereButton: 'Terminer ici',
         weightedHint:
-          'Tirage selon les votes : plus un film a de votes, plus sa part de la roue est grande.',
-        chanceItem: '{{title}} : {{chance}}',
+          'Tirage selon les votes : plus un film a de votes, plus sa part de la roue est grande.',
+        chanceItem: '{{title}} : {{chance}}',
       },
     },
     lifecycle: {
@@ -1606,7 +1606,7 @@ export const fr = {
       myList: 'Dans ma liste',
       myListSeeAll: 'Tout voir',
       add: 'Proposer',
-      addAria: 'Proposer « {{title}} »',
+      addAria: 'Proposer « {{title}} »',
       added: 'Proposé',
       byYou: 'Proposé par vous',
       byOther: 'Proposé par {{name}}',
@@ -1616,22 +1616,22 @@ export const fr = {
       adultHidden: 'L’hôte a masqué les films 18+ pour cette soirée.',
       vote: 'Voter pour',
       voted: 'Voté',
-      voteAria: 'Voter pour « {{title}} »',
+      voteAria: 'Voter pour « {{title}} »',
       addError: 'Proposition impossible',
-      toast: '« {{title}} » est proposé à la soirée.',
+      toast: '« {{title}} » est proposé à la soirée.',
       undo: 'Annuler',
       undoError: 'Impossible d’annuler la proposition',
       sessionCountOne: 'Vous avez proposé 1 film',
       sessionCountMany: 'Vous avez proposé {{count}} films',
-      limitReachedOne: 'Limite atteinte : 1 film proposé par personne',
-      limitReachedMany: 'Limite atteinte : {{count}} films proposés par personne',
+      limitReachedOne: 'Limite atteinte : 1 film proposé par personne',
+      limitReachedMany: 'Limite atteinte : {{count}} films proposés par personne',
       done: 'Terminé',
       back: 'Retour',
       streamingTitle: 'En streaming',
       notStreaming: 'Pas en streaming pour l’instant.',
       pitchLabel: 'Un mot pour convaincre',
       pitchOptional: '(facultatif)',
-      pitchPlaceholder: 'Pourquoi ce film, pour cette soirée ?',
+      pitchPlaceholder: 'Pourquoi ce film, pour cette soirée ?',
       previewAdd: 'Proposer à la soirée',
     },
     ratings: {
@@ -1665,8 +1665,8 @@ export const fr = {
       firstRating: 'Donner la première note',
       toRate: 'À noter',
       position: 'Film {{index}} sur {{total}}',
-      previousSaved: '{{title}} : {{value}} enregistré',
-      scaleAria: 'Échelle des notes de 0 à {{max}} : {{people}}. {{average}}.',
+      previousSaved: '{{title}} : {{value}} enregistré',
+      scaleAria: 'Échelle des notes de 0 à {{max}} : {{people}}. {{average}}.',
       movieDetails: 'Voir la fiche du film',
       saveError: 'Votre note n’a pas été enregistrée. Réessayez.',
       clearError: 'Votre note n’a pas été effacée. Réessayez.',
@@ -1679,23 +1679,23 @@ export const fr = {
       rateAction: 'Noter',
       viewRecap: 'Voir le recap',
       viewNight: 'Voir la soirée',
-      ctaTitle: 'Et la prochaine ?',
+      ctaTitle: 'Et la prochaine ?',
       ctaText:
         'Sur Movie Picker, chacun propose ses films, tout le monde vote et la roue tranche. Gratuit, rien à installer.',
       ctaButton: 'Organisez la vôtre',
       notChosenTitle: 'Le film n’est pas encore choisi',
-      notChosenText: 'Le recap de « {{title}} » arrive après la soirée, une fois le film tiré.',
+      notChosenText: 'Le recap de « {{title}} » arrive après la soirée, une fois le film tiré.',
       noMovieTitle: 'Terminée sans film',
-      noMovieText: '« {{title}} » s’est terminée sans film choisi, il n’y a donc pas de recap.',
+      noMovieText: '« {{title}} » s’est terminée sans film choisi, il n’y a donc pas de recap.',
       notFoundTitle: 'Recap introuvable',
       notFoundText: 'Ce lien ne mène à aucune soirée. Elle a peut-être été supprimée.',
       errorTitle: 'Le recap n’a pas pu être chargé',
       errorText: 'Vérifiez votre connexion, puis réessayez.',
       share: {
         dialogTitle: 'Partager le recap',
-        shareText: 'On a vu {{movie}} pendant {{title}}, voici le recap !',
-        shareTextUpcoming: 'Au programme de {{title}} : {{movie}} !',
-        shareTextNoMovie: 'Voici le recap de {{title}} !',
+        shareText: 'On a vu {{movie}} pendant {{title}}, voici le recap !',
+        shareTextUpcoming: 'Au programme de {{title}} : {{movie}} !',
+        shareTextNoMovie: 'Voici le recap de {{title}} !',
         qrTitle: 'QR code du recap',
         noRating: 'Pas encore de note',
       },
@@ -1731,13 +1731,13 @@ export const fr = {
       participantMeta:
         'Vous pouvez encore voter et proposer des films en attendant que l’hôte décide.',
       hostTextWithFilmOne:
-        'Un film est tiré, il en reste à tirer : tirez le suivant ou terminez la soirée.',
+        'Un film est tiré, il en reste à tirer : tirez le suivant ou terminez la soirée.',
       hostTextWithFilmMany:
-        '{{count}} films sont tirés, il en reste à tirer : tirez le suivant ou terminez la soirée.',
+        '{{count}} films sont tirés, il en reste à tirer : tirez le suivant ou terminez la soirée.',
       participantTextWithFilmOne:
-        'Un film est tiré, il en reste à tirer : l’hôte peut tirer le suivant ou terminer la soirée.',
+        'Un film est tiré, il en reste à tirer : l’hôte peut tirer le suivant ou terminer la soirée.',
       participantTextWithFilmMany:
-        '{{count}} films sont tirés, il en reste à tirer : l’hôte peut tirer le suivant ou terminer la soirée.',
+        '{{count}} films sont tirés, il en reste à tirer : l’hôte peut tirer le suivant ou terminer la soirée.',
     },
   },
 
@@ -1754,7 +1754,7 @@ export const fr = {
       searchButton: 'Rechercher',
       fallbackError: 'Recherche indisponible',
       addButton: 'Ajouter',
-      addButtonAria: 'Ajouter « {{title}} »',
+      addButtonAria: 'Ajouter « {{title}} »',
       alreadyListed: 'Déjà listé',
       addError: 'Ajout impossible',
       regionHint: 'Disponibilités indicatives pour la région {{region}}',
@@ -1763,12 +1763,12 @@ export const fr = {
       a11yResultsCount: '{{count}} résultats',
       a11yResultsCountOne: '1 résultat',
       a11yNoResults: 'Aucun résultat pour cette recherche.',
-      noResultsForQuery: 'Aucun film ne correspond à « {{query}} ».',
+      noResultsForQuery: 'Aucun film ne correspond à « {{query}} ».',
       resultsListAria: 'Résultats de la recherche',
       historyTitle: 'Recherches récentes',
       historyClear: 'Effacer tout',
-      historyRemoveAria: 'Supprimer « {{query}} » de l’historique',
-      historySelectAria: 'Rechercher « {{query}} »',
+      historyRemoveAria: 'Supprimer « {{query}} » de l’historique',
+      historySelectAria: 'Rechercher « {{query}} »',
       filtersToggle: 'Filtres avancés',
       filtersClearAll: 'Effacer les filtres',
       filterGenre: 'Genre',
@@ -1784,7 +1784,7 @@ export const fr = {
         'Aucun film disponible avec ce mode de visionnage parmi les résultats.',
       removeFilterAria: 'Retirer ce filtre',
       inputLabel: 'Chercher un film',
-      openDetailsAria: 'Voir la fiche de « {{title}} »',
+      openDetailsAria: 'Voir la fiche de « {{title}} »',
       streaming: 'En streaming',
       notStreaming: 'Pas en streaming',
       quickFiltersAria: 'Filtres rapides',
@@ -1803,41 +1803,41 @@ export const fr = {
       emptyVisitorFull: 'Les participants n’ont encore rien proposé.',
       voteUp: 'Voter pour',
       voteDown: 'Voter contre',
-      voteUpRemoveAria: 'Retirer mon vote pour « {{title}} »',
-      voteDownRemoveAria: 'Retirer mon vote contre « {{title}} »',
+      voteUpRemoveAria: 'Retirer mon vote pour « {{title}} »',
+      voteDownRemoveAria: 'Retirer mon vote contre « {{title}} »',
       votePendingAria: 'Vote en attente du réseau',
       voteError: 'Vote impossible',
       voteErrorRow: 'Votre vote n’a pas été enregistré. Vérifiez votre connexion.',
       retryVoteAction: 'Réessayer',
       anonymousProposer: 'Anonyme',
       retryVoteAria: 'Réessayer le vote pour {{title}}',
-      voteToolbarAria: 'Votes pour « {{title}} »',
+      voteToolbarAria: 'Votes pour « {{title}} »',
       voteLimitReachedTitle: 'Limite de votes atteinte',
       voteLimitReachedOne:
         'Vous avez déjà posé votre vote pour cette soirée. Retirez-le pour voter pour un autre film.',
       voteLimitReachedMany:
         'Vous avez déjà posé vos {{max}} votes pour cette soirée. Retirez-en un pour voter pour un autre film.',
       voteLimitReachedOk: 'Compris',
-      voteQuota: 'Votes posés : {{used}} sur {{max}}',
+      voteQuota: 'Votes posés : {{used}} sur {{max}}',
       voteQuotaLockedOne: 'Votre vote est posé. Retirez-le pour voter pour ce film.',
       voteQuotaLockedMany: 'Vos {{max}} votes sont posés. Retirez-en un pour voter pour ce film.',
       letterboxdButton: 'Ouvrir sur Letterboxd',
       removeButton: 'Retirer',
-      removeAsHostAria: 'Retirer « {{title}} » en tant qu\u2019hôte',
+      removeAsHostAria: 'Retirer « {{title}} » en tant qu\u2019hôte',
       removeAsHostTitle: 'En tant qu\u2019hôte, vous pouvez retirer n\u2019importe quel film',
       removeError: 'Suppression impossible',
-      removeConfirmTitle: 'Retirer ce film de la soirée ?',
+      removeConfirmTitle: 'Retirer ce film de la soirée ?',
       removeConfirmMessageOne:
-        '« {{title}} » sera retiré des films proposés. Son vote et les marques « déjà vu » seront supprimés. Cette action est irréversible.',
+        '« {{title}} » sera retiré des films proposés. Son vote et les marques « déjà vu » seront supprimés. Cette action est irréversible.',
       removeConfirmMessage:
-        '« {{title}} » sera retiré des films proposés. Ses {{count}} votes et les marques « déjà vu » seront supprimés. Cette action est irréversible.',
+        '« {{title}} » sera retiré des films proposés. Ses {{count}} votes et les marques « déjà vu » seront supprimés. Cette action est irréversible.',
       removeConfirmAction: 'Retirer le film',
       excludeFromWheelAction: 'Exclure du tirage',
       includeInWheelAction: 'Réintégrer au tirage',
       excludeFromWheelError: 'Exclusion impossible',
       includeInWheelError: 'Réintégration impossible',
       excludedFromWheelSr: 'Film exclu du tirage',
-      hiddenAsAdultSr: 'Hors tirage : film 18+ masqué par l’hôte',
+      hiddenAsAdultSr: 'Hors tirage : film 18+ masqué par l’hôte',
       excludedGroupLabel: 'Hors tirage',
       moreActionsAria: 'Plus d’actions pour « {{title}} »',
       tmdbVoteTitle: 'Note moyenne TMDB (indicatif)',
@@ -1878,7 +1878,7 @@ export const fr = {
       saveError: 'Impossible d’enregistrer la note',
       removeAria: 'Supprimer la note sur {{title}}',
       removeAction: 'Supprimer la note',
-      removeConfirmTitle: 'Supprimer cette note ?',
+      removeConfirmTitle: 'Supprimer cette note ?',
       removeConfirmMessage: 'La note sur {{title}} disparaîtra pour tout le monde.',
       removeConfirmAction: 'Supprimer',
       removeError: 'Impossible de supprimer la note',
@@ -1896,7 +1896,7 @@ export const fr = {
       othersOne: '1 autre',
       others: '{{count}} autres',
       groupAria: 'Réactions à {{title}}',
-      people: '{{name}} : {{people}}',
+      people: '{{name}} : {{people}}',
       addAria: 'Réagir à {{title}}',
       addTitle: 'Réagir',
       paletteAria: 'Choisir une réaction',
@@ -1907,22 +1907,22 @@ export const fr = {
     seen: {
       seenByAria: 'Déjà vu par {{names}}',
       columnLabel: 'D\u00e9j\u00e0 vu',
-      markAria: 'Marquer \u00ab d\u00e9j\u00e0 vu \u00bb pour {{title}}',
-      unmarkAria: 'Retirer \u00ab d\u00e9j\u00e0 vu \u00bb pour {{title}}',
-      neutralTooltip: 'Neutre pour la roue : indique simplement que vous l’avez d\u00e9j\u00e0 vu',
-      actionError: 'Erreur lors du marquage \u00ab d\u00e9j\u00e0 vu \u00bb',
+      markAria: 'Marquer \u00ab d\u00e9j\u00e0 vu \u00bb pour {{title}}',
+      unmarkAria: 'Retirer \u00ab d\u00e9j\u00e0 vu \u00bb pour {{title}}',
+      neutralTooltip: 'Neutre pour la roue : indique simplement que vous l’avez d\u00e9j\u00e0 vu',
+      actionError: 'Erreur lors du marquage \u00ab d\u00e9j\u00e0 vu \u00bb',
       othersHintOne: 'D\u00e9j\u00e0 vu par {{a}}.',
       othersHintTwo: 'D\u00e9j\u00e0 vu par {{a}} et {{b}}.',
       othersHintManyOne: 'D\u00e9j\u00e0 vu par {{a}}, {{b}} et 1 autre.',
       othersHintManyMany: 'D\u00e9j\u00e0 vu par {{a}}, {{b}} et {{count}} autres.',
     },
     card: {
-      openDetailsAria: 'Voir les détails de « {{title}} »',
+      openDetailsAria: 'Voir les détails de « {{title}} »',
       proposedByLabel: 'Proposé par',
       nobody: 'Personne',
       voteUpLabel: 'Pour',
       voteDownLabel: 'Contre',
-      openDetailsSeenAria: 'Voir les détails de « {{title}} », déjà vu',
+      openDetailsSeenAria: 'Voir les détails de « {{title}} », déjà vu',
     },
     details: {
       toggleShow: 'Détails',
@@ -1956,7 +1956,7 @@ export const fr = {
     tmdb: {
       attributionPrefix: 'Données fournies par',
       attributionLinkLabel: 'TMDB',
-      attributionLinkAria: 'TMDB : ouvrir le site The Movie Database (nouvel onglet)',
+      attributionLinkAria: 'TMDB : ouvrir le site The Movie Database (nouvel onglet)',
     },
     watchProviders: {
       listAria: 'Offres de visionnage indicatives',
@@ -1965,20 +1965,20 @@ export const fr = {
       typeBuy: 'Achat',
       chipAria: '{{provider}} ({{type}})',
       chipLinkAria:
-        '{{provider}}, {{type}}. Ouvrir sur TMDB la page « où regarder ce film » (nouvel onglet).',
+        '{{provider}}, {{type}}. Ouvrir sur TMDB la page « où regarder ce film » (nouvel onglet).',
       showMoreAria: 'Afficher {{count}} plateformes supplémentaires',
       showMoreAriaOne: 'Afficher 1 plateforme supplémentaire',
       showLessAria: 'Réduire la liste des plateformes',
       emptyLabel: 'Pas en streaming',
       columnLabel: 'Dispo',
-      alsoRentAria: 'Location ({{count}}) : voir où regarder « {{title}} »',
-      alsoBuyAria: 'Achat ({{count}}) : voir où regarder « {{title}} »',
-      alsoAvailableAria: '{{count}} autres offres : voir où regarder « {{title}} »',
+      alsoRentAria: 'Location ({{count}}) : voir où regarder « {{title}} »',
+      alsoBuyAria: 'Achat ({{count}}) : voir où regarder « {{title}} »',
+      alsoAvailableAria: '{{count}} autres offres : voir où regarder « {{title}} »',
       noOfferLabel: 'Aucune offre',
       paidOnlyLabel: 'Location',
-      paidOnlyAria: '{{label}} seulement : voir la fiche de « {{title}} »',
+      paidOnlyAria: '{{label}} seulement : voir la fiche de « {{title}} »',
       subscriptionsLabel: 'Abonnements',
-      moreSubscriptionsAria: '+{{more}} : voir les {{count}} abonnements de « {{title}} »',
+      moreSubscriptionsAria: '+{{more}} : voir les {{count}} abonnements de « {{title}} »',
     },
     closed: {
       emptyTitle: 'Aucun film n’a été choisi',
@@ -1998,7 +1998,7 @@ export const fr = {
     loadErrorShow: 'Impossible de charger cette série.',
     retry: 'Réessayer',
     back: 'Retour',
-    originalTitle: 'Titre original : {{title}}',
+    originalTitle: 'Titre original : {{title}}',
     audienceAll: 'Tous publics',
     audienceShort: '-{{age}}',
     audienceMovie: 'Interdit aux moins de {{age}} ans',
@@ -2021,16 +2021,16 @@ export const fr = {
       toggle: 'Favori',
       error: 'Vos favoris n’ont pas pu être modifiés. Réessayez.',
       replaceTitle: 'Remplacer un favori',
-      replaceIntro: 'Vos trois favoris sont choisis. Lequel laisse sa place à {{title}} ?',
+      replaceIntro: 'Vos trois favoris sont choisis. Lequel laisse sa place à {{title}} ?',
       replaceGroup: 'Vos favoris',
       replaceConfirm: 'Remplacer',
     },
     share: 'Partager',
-    shareText: '« {{title}} » sur Movie Picker',
+    shareText: '« {{title}} » sur Movie Picker',
     synopsis: 'Synopsis',
     synopsisEmpty: 'Pas encore de synopsis pour ce film.',
     synopsisEmptyShow: 'Pas encore de synopsis pour cette série.',
-    taglineQuote: '« {{tagline}} »',
+    taglineQuote: '« {{tagline}} »',
     videosOne: 'Vidéo',
     videosMany: 'Vidéos',
     videoTrailer: 'Bande-annonce',
@@ -2039,7 +2039,7 @@ export const fr = {
     videoFeaturette: 'Coulisses',
     videoFrench: 'version française',
     videoOriginal: 'version originale',
-    playVideoAria: 'Lire « {{name}} »',
+    playVideoAria: 'Lire « {{name}} »',
     cast: 'Distribution',
     castShowAll: 'Tout voir',
     castShowLess: 'Réduire',
@@ -2052,7 +2052,7 @@ export const fr = {
     crewPhotography: 'Photographie',
     nightsTitle: 'Dans vos soirées',
     nightsEmpty: 'Pas encore proposé dans vos soirées.',
-    nightsSignedOutTitle: 'Une soirée ciné à plusieurs ?',
+    nightsSignedOutTitle: 'Une soirée ciné à plusieurs ?',
     nightsSignedOut:
       'Chacun propose ses films, tout le monde vote, et la roue choisit celui de la soirée.',
     nightsProposedOne: 'Proposé dans 1 soirée',
@@ -2124,7 +2124,7 @@ export const fr = {
     },
     empty: {
       title: 'Votre liste est vide',
-      message: 'Cherchez un film ci-dessus pour l’ajouter à votre liste « à voir ».',
+      message: 'Cherchez un film ci-dessus pour l’ajouter à votre liste « à voir ».',
     },
     signedOutTitle: 'Gardez vos films à voir',
     signedOutMessage:
@@ -2142,10 +2142,10 @@ export const fr = {
       addAction: 'Ajouter à ma liste',
       removeAction: 'Retirer de ma liste',
       proposeAction: 'Proposer dans une soirée',
-      addActionFor: 'Ajouter « {{title}} » à ma liste',
-      removeActionFor: 'Retirer « {{title}} » de ma liste',
+      addActionFor: 'Ajouter « {{title}} » à ma liste',
+      removeActionFor: 'Retirer « {{title}} » de ma liste',
       proposeShort: 'Proposer',
-      proposeAria: 'Proposer « {{title}} » dans une soirée',
+      proposeAria: 'Proposer « {{title}} » dans une soirée',
       detailsAction: 'Voir les détails',
       inWatchlistBadgeAria: 'Déjà dans votre liste',
       addError: 'Ajout à la liste impossible.',
@@ -2153,7 +2153,7 @@ export const fr = {
     },
     propose: {
       proposeError: 'Proposition impossible.',
-      modalTitle: 'Proposer « {{title}} » dans une soirée',
+      modalTitle: 'Proposer « {{title}} » dans une soirée',
       noEvents: 'Vous n’avez aucune soirée active pour l’instant.',
       proposedDone: 'Proposé',
       viewMore: 'Voir toutes mes soirées',
@@ -2167,7 +2167,7 @@ export const fr = {
       poolListOne: 'Le seul titre de votre liste.',
       poolSelection: 'Au hasard parmi les {{count}} titres de votre sélection.',
       poolSelectionOne: 'Le seul titre de votre sélection.',
-      announce: 'Tiré au hasard : {{title}}',
+      announce: 'Tiré au hasard : {{title}}',
       again: 'Piocher un autre',
     },
     filter: {
@@ -2219,7 +2219,7 @@ export const fr = {
       loadError: 'Impossible de charger vos listes.',
       retry: 'Réessayer',
       firstListHint:
-        'Rangez vos films à votre façon : une liste pour Halloween, une pour les classiques à rattraper.',
+        'Rangez vos films à votre façon : une liste pour Halloween, une pour les classiques à rattraper.',
       followHint:
         'Vous pouvez aussi suivre une saga ou une sélection d’Explorer, elle se mettra à jour toute seule.',
       findCollections: 'Trouver des sagas et des sélections',
@@ -2230,7 +2230,7 @@ export const fr = {
       sortName: 'Nom',
       sortSize: 'Nombre de films',
       sortProgress: 'Avancée',
-      sortTrigger: 'Trier : {{sort}}',
+      sortTrigger: 'Trier : {{sort}}',
       sortMenuAria: 'Trier les listes',
       sortOrder: 'Ordre',
       sortRecentDesc: 'Plus récentes',
@@ -2243,7 +2243,7 @@ export const fr = {
       sortProgressAsc: 'Moins avancées d’abord',
       resultCount: '{{count}} sur {{total}}',
       clearAll: 'Tout effacer',
-      noMatchTitle: 'Aucune liste ne s’appelle « {{query}} »',
+      noMatchTitle: 'Aucune liste ne s’appelle « {{query}} »',
       noMatchMessage:
         'La recherche porte sur le nom des listes, pas sur les films qu’elles contiennent.',
       clearSearch: 'Effacer la recherche',
@@ -2258,8 +2258,8 @@ export const fr = {
       sagaTag: 'Saga',
       explorerSelection: 'Sélection d’Explorer',
       unavailable: 'Indisponible pour le moment',
-      gonePrivate: '**{{name}}** n’est plus visible : {{creator}} l’a rendue privée.',
-      gonePrivateUnknown: '**{{name}}** n’est plus visible : elle est devenue privée.',
+      gonePrivate: '**{{name}}** n’est plus visible : {{creator}} l’a rendue privée.',
+      gonePrivateUnknown: '**{{name}}** n’est plus visible : elle est devenue privée.',
       goneDeleted: '**{{name}}** a été supprimée par {{creator}}.',
       goneDeletedUnknown: '**{{name}}** a été supprimée.',
       goneDeletedNameless: 'Une liste que vous suiviez a été supprimée.',
@@ -2272,23 +2272,23 @@ export const fr = {
     page: {
       back: 'Mes listes',
       letterboxdSynced: 'Synchronisée avec Letterboxd',
-      listAria: 'Films de « {{name}} »',
+      listAria: 'Films de « {{name}} »',
       searchLabel: 'Rechercher dans la liste',
       searchPlaceholder: 'Rechercher dans {{name}}…',
       searchPlaceholderShort: 'Rechercher…',
-      addPanelTitle: 'Ajouter un film à « {{name}} »',
+      addPanelTitle: 'Ajouter un film à « {{name}} »',
       moreActions: 'Actions de la liste',
       edit: 'Modifier la liste',
       delete: 'Supprimer la liste',
       emptyTitle: 'Cette liste est vide',
-      emptyMessage: 'Ajoutez un film avec « Ajouter un film » ou depuis la fiche d’un film.',
+      emptyMessage: 'Ajoutez un film avec « Ajouter un film » ou depuis la fiche d’un film.',
       notFoundTitle: 'Cette liste n’existe plus.',
       notFoundMessage: 'Elle a pu être supprimée, ou l’adresse est incomplète.',
       notFoundBack: 'Retour à Mes listes',
       loading: 'Chargement de la liste…',
       loadError: 'Impossible de charger cette liste.',
       removeFromList: 'Retirer de la liste',
-      removeFromListFor: 'Retirer « {{title}} » de la liste',
+      removeFromListFor: 'Retirer « {{title}} » de la liste',
       removeError: 'Retrait de la liste impossible.',
       addError: 'Ajout à la liste impossible.',
       publicBadge: 'Publique',
@@ -2308,18 +2308,18 @@ export const fr = {
       save: 'Enregistrer',
       createAndAdd: 'Créer et ajouter',
       addHint: '{{title}} y sera ajouté.',
-      nameTaken: 'Vous avez déjà une liste nommée « {{name}} ». Choisissez un autre nom.',
+      nameTaken: 'Vous avez déjà une liste nommée « {{name}} ». Choisissez un autre nom.',
       visibilityLabel: 'Visibilité',
       visibilityPrivate: 'Privée',
       visibilityPublic: 'Publique',
       visibilityPrivateHint: 'Vous seul la voyez, et les membres si vous en invitez.',
       visibilityPublicHint: 'Visible sur votre profil, chacun peut l’enregistrer ou la copier.',
       visibilityPublicPrivateProfileHint:
-        'Votre profil est privé : la liste ne sera visible qu’une fois votre profil rendu public.',
+        'Votre profil est privé : la liste ne sera visible qu’une fois votre profil rendu public.',
       visibilityProfileLink: 'Rendre mon profil public',
     },
     delete: {
-      title: 'Supprimer « {{name}} » ?',
+      title: 'Supprimer « {{name}} » ?',
       message:
         'La liste et ses {{count}} films disparaissent de Mes listes. Les films restent dans vos autres listes. Cette action est définitive.',
       messageOne:
@@ -2389,7 +2389,7 @@ export const fr = {
         'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la sélection : un film ajouté à la sélection n’y arrivera pas.',
       submit: 'Créer la copie',
       hintMemberList:
-        'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la liste d’origine : un film qui y est ajouté n’arrivera pas dans la copie.',
+        'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la liste d’origine : un film qui y est ajouté n’arrivera pas dans la copie.',
     },
     members: {
       withOne: 'avec {{a}}',
@@ -2406,7 +2406,7 @@ export const fr = {
       addedByColumn: 'Ajouté par',
       you: 'Vous',
       open: 'Membres',
-      title: 'Membres de « {{name}} »',
+      title: 'Membres de « {{name}} »',
       ownerHelp:
         'Les membres ajoutent et retirent des films. Vous seul invitez, modifiez et supprimez la liste.',
       memberHelp:
@@ -2419,7 +2419,7 @@ export const fr = {
       cancelInvitationError: 'Annulation de l’invitation impossible.',
       remove: 'Retirer',
       removeAria: 'Retirer {{name}} de la liste',
-      removePrompt: 'Retirer de la liste ? Ses films restent.',
+      removePrompt: 'Retirer de la liste ? Ses films restent.',
       removeConfirm: 'Confirmer',
       removeConfirmAria: 'Confirmer le retrait de {{name}}',
       removeKeep: 'Garder',
@@ -2436,8 +2436,8 @@ export const fr = {
       followsNobody:
         'Vous ne suivez encore personne. Suivez vos amis depuis leur profil pour les inviter ici, ou partagez un lien.',
       everyoneInvited: 'Toutes les personnes que vous suivez sont déjà dans la liste ou invitées.',
-      noMatch: 'Aucun compte suivi ne correspond à « {{query}} ».',
-      full: 'La liste est complète : {{max}} personnes au plus, invitations en attente comprises.',
+      noMatch: 'Aucun compte suivi ne correspond à « {{query}} ».',
+      full: 'La liste est complète : {{max}} personnes au plus, invitations en attente comprises.',
       linkSection: 'Ou partager un lien d’invitation',
       linkLabel: 'Lien d’invitation',
       copy: 'Copier',
@@ -2455,7 +2455,7 @@ export const fr = {
     },
     leave: {
       action: 'Quitter la liste',
-      title: 'Quitter « {{name}} » ?',
+      title: 'Quitter « {{name}} » ?',
       message:
         'La liste disparaît de Mes listes. Les films que vous y avez ajoutés restent, et {{owner}} pourra vous inviter de nouveau.',
       cancel: 'Annuler',
@@ -2484,13 +2484,13 @@ export const fr = {
       noMatchTitle: 'Aucune liste ne correspond',
       noMatchMessage: 'Aucune de ces listes ne porte ce nom. Essayez un autre mot.',
       sharedCount: '{{films}}, à plusieurs',
-      viewerProgress: 'Vous : **{{progress}}**',
+      viewerProgress: 'Vous : **{{progress}}**',
       overline: 'Liste de @{{handle}}',
       creatorOrder: 'Ordre de {{name}}',
       creatorOrderElided: 'Ordre d’{{name}}',
       listEmptyMessage: 'Aucun film n’y a encore été ajouté.',
       listSeoDescription:
-        '« {{name}} », une liste de films de {{creator}} (@{{handle}}) sur Movie Picker.',
+        '« {{name}} », une liste de films de {{creator}} (@{{handle}}) sur Movie Picker.',
       notFoundTitle: 'Cette liste n’est pas disponible',
       notFoundMessage: 'Elle a pu être supprimée ou rendue privée, ou l’adresse est incomplète.',
       notFoundBack: 'Voir le profil de @{{handle}}',
@@ -2557,7 +2557,7 @@ export const fr = {
       invitationError: 'Réponse à l’invitation impossible.',
       nextNight: 'Prochaine soirée du groupe',
       noFilm: 'Pas encore de film',
-      noFilmHint: 'Pas encore de film : la première soirée donnera son image au groupe',
+      noFilmHint: 'Pas encore de film : la première soirée donnera son image au groupe',
       noNight: 'Aucune soirée prévue',
       createGroup: 'Créer un groupe',
       emptyTitle: 'Pas encore de groupe',
@@ -2624,7 +2624,7 @@ export const fr = {
       films: 'Films vus',
       ranking: 'Classement',
       noFilms: 'Les films gagnants du groupe arriveront ici après sa première soirée.',
-      averageRating: 'Note moyenne du groupe : {{value}}',
+      averageRating: 'Note moyenne du groupe : {{value}}',
       myRating: 'Vous {{value}}',
       toRate: 'À noter',
       comes: 'Vient {{day}}',
@@ -2659,42 +2659,42 @@ export const fr = {
       stats: {
         rating: {
           label: 'Note de ses films',
-          question: 'Qui propose les meilleurs films ?',
+          question: 'Qui propose les meilleurs films ?',
           how: 'Note moyenne donnée à ses films gagnants, dans toutes ses soirées. Classement à partir de 2 films notés.',
         },
         wins: {
           label: 'Victoires',
-          question: 'Qui fait gagner le plus de films ?',
+          question: 'Qui fait gagner le plus de films ?',
           how: 'Nombre de ses films proposés qui ont gagné une soirée, tous groupes confondus.',
         },
         votes: {
           label: 'Votes reçus',
-          question: 'Qui propose les films les plus votés ?',
+          question: 'Qui propose les films les plus votés ?',
           how: 'Votes pour reçus en moyenne par ses films proposés, gagnants ou non, dans toutes ses soirées.',
         },
         flair: {
           label: 'Flair',
-          question: 'Qui vote pour le film qui finit par gagner ?',
+          question: 'Qui vote pour le film qui finit par gagner ?',
           how: 'Part de ses votes pour qui sont allés au film gagnant de la soirée, dans toutes ses soirées. Classement à partir de 10 votes.',
         },
         fresh: {
           label: 'Films inédits',
-          question: 'Qui fait découvrir des films au groupe ?',
+          question: 'Qui fait découvrir des films au groupe ?',
           how: 'Part de ses films proposés que personne d’autre dans la soirée n’avait déjà vus.',
         },
         presence: {
           label: 'Soirées',
-          question: 'Qui a fait le plus de soirées ?',
+          question: 'Qui a fait le plus de soirées ?',
           how: 'Soirées terminées avec un film gagnant, tous groupes confondus.',
         },
         host: {
           label: 'Organisation',
-          question: 'Qui organise le plus de soirées ?',
+          question: 'Qui organise le plus de soirées ?',
           how: 'Soirées terminées créées par chaque membre, tous groupes confondus.',
         },
         generous: {
           label: 'Générosité',
-          question: 'Qui note le plus large ?',
+          question: 'Qui note le plus large ?',
           how: 'Moyenne des notes données aux films gagnants, dans toutes ses soirées. En bas, les plus exigeants. Classement à partir de 5 notes.',
         },
       },
@@ -2731,14 +2731,14 @@ export const fr = {
       },
     },
     poll: {
-      heading: 'Quand êtes-vous libre ?',
+      heading: 'Quand êtes-vous libre ?',
       byYou: 'Vous avez proposé {{count}} créneaux.',
       byYouTitled: 'Vous avez proposé {{count}} créneaux pour « {{title}} ».',
       byAuthor: 'Proposé par {{name}}.',
       byAuthorTitled: 'Proposé par {{name}} pour « {{title}} ».',
       byFormer: 'Proposé par un ancien membre.',
       byFormerTitled: 'Proposé par un ancien membre pour « {{title}} ».',
-      authorLeft: 'Son auteur a quitté le groupe : c’est vous qui retenez le créneau.',
+      authorLeft: 'Son auteur a quitté le groupe : c’est vous qui retenez le créneau.',
       nobodyAnswered: 'Personne n’a encore répondu.',
       everyoneAnswered: 'Tout le monde a répondu.',
       answeredOne: '1 sur {{total}} a répondu.',
@@ -2761,10 +2761,10 @@ export const fr = {
       started: 'Passé',
       who: 'Qui',
       whoAria: 'Qui a répondu pour {{slot}}',
-      whoAvailable: 'Libres :',
-      whoMaybe: 'Peut-être :',
-      whoUnavailable: 'Pas libres :',
-      whoPending: 'Pas encore répondu :',
+      whoAvailable: 'Libres :',
+      whoMaybe: 'Peut-être :',
+      whoUnavailable: 'Pas libres :',
+      whoPending: 'Pas encore répondu :',
       keep: 'Retenir',
       keepAria: 'Retenir {{slot}}',
       memberFoot:
@@ -2811,7 +2811,7 @@ export const fr = {
         error: 'Renommage impossible.',
       },
       cancelConfirm: {
-        title: 'Annuler le sondage ?',
+        title: 'Annuler le sondage ?',
         message:
           'Le sondage disparaît de la page du groupe, avec toutes ses réponses. Personne n’est prévenu.',
         confirm: 'Annuler le sondage',
@@ -2820,7 +2820,7 @@ export const fr = {
       },
     },
     delete: {
-      title: 'Supprimer « {{name}} » ?',
+      title: 'Supprimer « {{name}} » ?',
       message:
         'Le groupe disparaît pour tous ses membres, qui ne recevront plus ses soirées. Cette action est définitive.',
       confirm: 'Supprimer le groupe',
@@ -2828,7 +2828,7 @@ export const fr = {
       error: 'Suppression impossible.',
     },
     leave: {
-      title: 'Quitter « {{name}} » ?',
+      title: 'Quitter « {{name}} » ?',
       message:
         'Les soirées du groupe n’arriveront plus dans Mes soirées, et {{owner}} pourra vous inviter de nouveau.',
       confirm: 'Quitter le groupe',
@@ -2836,7 +2836,7 @@ export const fr = {
       error: 'Impossible de quitter le groupe.',
     },
     members: {
-      title: 'Membres de « {{name}} »',
+      title: 'Membres de « {{name}} »',
       ownerHelp:
         'Les membres voient toutes les soirées du groupe et peuvent en créer. Vous seul invitez, renommez et supprimez le groupe.',
       memberHelp:
@@ -2850,7 +2850,7 @@ export const fr = {
       cancelInvitationError: 'Annulation de l’invitation impossible.',
       remove: 'Retirer',
       removeAria: 'Retirer {{name}} du groupe',
-      removePrompt: 'Retirer du groupe ? Ses soirées restent.',
+      removePrompt: 'Retirer du groupe ? Ses soirées restent.',
       removeConfirm: 'Confirmer',
       removeConfirmAria: 'Confirmer le retrait de {{name}}',
       removeKeep: 'Garder',
@@ -2867,8 +2867,8 @@ export const fr = {
       followsNobody:
         'Vous ne suivez encore personne. Suivez vos amis depuis leur profil pour les inviter ici, ou partagez un lien.',
       everyoneInvited: 'Toutes les personnes que vous suivez sont déjà dans le groupe ou invitées.',
-      noMatch: 'Aucun compte suivi ne correspond à « {{query}} ».',
-      full: 'Le groupe est complet : {{max}} personnes au plus, invitations en attente comprises.',
+      noMatch: 'Aucun compte suivi ne correspond à « {{query}} ».',
+      full: 'Le groupe est complet : {{max}} personnes au plus, invitations en attente comprises.',
       linkSection: 'Ou partager un lien d’invitation',
       linkLabel: 'Lien d’invitation',
       copy: 'Copier',
@@ -2927,7 +2927,7 @@ export const fr = {
     },
     rating: {
       label: 'Votre note',
-      readOnly: 'Votre note de soirée : {{value}}',
+      readOnly: 'Votre note de soirée : {{value}}',
     },
     page: {
       listAria: 'Mes films vus',
@@ -2953,7 +2953,7 @@ export const fr = {
       nightBadge: 'Soirée',
       nightBadgeAria: 'Vu en soirée',
       remove: 'Retirer des films vus',
-      removeFor: 'Retirer « {{title}} » des films vus',
+      removeFor: 'Retirer « {{title}} » des films vus',
     },
     dim: {
       label: 'Griser les vus',
@@ -3027,7 +3027,7 @@ export const fr = {
     passkey_ceremony_expired: 'Le délai est dépassé. Recommencez depuis le début.',
     passkey_rejected: 'La passkey n’a pas pu être vérifiée. Réessayez.',
     passkey_unknown:
-      'Cette passkey ne correspond plus à aucun compte : elle a sans doute été supprimée. Connectez-vous avec votre e-mail, puis retirez-la de votre gestionnaire.',
+      'Cette passkey ne correspond plus à aucun compte : elle a sans doute été supprimée. Connectez-vous avec votre e-mail, puis retirez-la de votre gestionnaire.',
     passkey_already_registered: 'Cette passkey est déjà enregistrée sur un compte.',
     passkey_limit_reached:
       'Vous avez 10 passkeys, le maximum. Supprimez-en une pour en ajouter une autre.',
@@ -3035,7 +3035,7 @@ export const fr = {
     passkey_name_invalid: 'Donnez-lui un nom de 40 caractères au plus.',
     profile_banner_invalid: 'Cette image n’appartient pas à ce film. Choisissez-en une autre.',
     banner_photo_invalid:
-      'Cette image ne peut pas servir de bannière : il faut une image JPEG, PNG ou WebP en format paysage.',
+      'Cette image ne peut pas servir de bannière : il faut une image JPEG, PNG ou WebP en format paysage.',
     banner_photo_not_found: 'Vous n’avez pas encore importé d’image.',
     banner_photo_storage_full:
       'Les imports d’images sont saturés pour le moment. Choisissez plutôt l’image d’un film.',
@@ -3060,9 +3060,9 @@ export const fr = {
     watchlist_not_found: 'La watchlist de ce membre n’est pas publique.',
     watched_not_found: 'Les films vus de ce membre ne sont pas publics.',
     list_not_found: 'Cette liste n’existe plus.',
-    list_name_taken: 'Vous avez déjà une liste nommée « {{name}} ». Choisissez un autre nom.',
+    list_name_taken: 'Vous avez déjà une liste nommée « {{name}} ». Choisissez un autre nom.',
     list_limit_reached: 'Vous avez déjà {{max}} listes. Supprimez-en une pour en créer une autre.',
-    list_full: 'Cette liste est pleine : {{max}} films au plus.',
+    list_full: 'Cette liste est pleine : {{max}} films au plus.',
     list_owner_only: 'Seul le créateur de la liste peut faire cela.',
     list_members_limit_reached:
       'Cette liste réunit déjà {{max}} personnes, invitations en attente comprises.',
@@ -3105,9 +3105,9 @@ export const fr = {
     saved_list_limit_reached:
       'Vous avez déjà enregistré {{max}} listes. Retirez-en une pour en enregistrer une autre.',
     saved_list_copy_unavailable:
-      'Cette liste n’est plus disponible et aucun de ses films n’a été gardé : impossible d’en faire une copie.',
+      'Cette liste n’est plus disponible et aucun de ses films n’a été gardé : impossible d’en faire une copie.',
     list_already_yours:
-      'Cette liste fait déjà partie de vos listes : vous l’avez créée ou vous en êtes membre.',
+      'Cette liste fait déjà partie de vos listes : vous l’avez créée ou vous en êtes membre.',
     list_source_not_found:
       'Cette saga, cette sélection ou cette liste n’existe pas, ou n’est plus publique.',
     list_source_not_savable:
@@ -3115,7 +3115,7 @@ export const fr = {
     list_source_unavailable:
       'Cette saga ou cette sélection est momentanément indisponible. Réessayez dans un instant.',
     watched_title_not_found: 'Ce film n’est pas dans vos films vus.',
-    seen_mark_not_found: 'Marque « déjà vu » introuvable',
+    seen_mark_not_found: 'Marque « déjà vu » introuvable',
     event_template_not_found: 'Modèle de soirée introuvable',
     session_not_found: 'Cet appareil est déjà déconnecté.',
     oauth_provider_not_linked: 'Ce compte n’est pas lié à ce fournisseur.',
@@ -3123,7 +3123,7 @@ export const fr = {
     event_closed_participants_locked:
       'Soirée clôturée. Impossible de modifier la liste des participants.',
     participants_locked_wheel:
-      'La roue a déjà été lancée : la liste des participants ne peut plus être modifiée.',
+      'La roue a déjà été lancée : la liste des participants ne peut plus être modifiée.',
     tv_shows_not_allowed: 'Cette soirée n’autorise pas les séries TV.',
     adult_titles_hidden: 'L’hôte a masqué les films 18+ pour cette soirée.',
     movie_already_proposed: 'Ce film a déjà été proposé (même id TMDB)',
@@ -3135,25 +3135,25 @@ export const fr = {
     identity_conflict: 'Cette identité externe est déjà liée à un autre compte.',
     email_taken: 'Un compte existe déjà pour cette adresse e-mail.',
     event_config_locked_finished:
-      'La soirée est terminée : la configuration ne peut plus être modifiée.',
+      'La soirée est terminée : la configuration ne peut plus être modifiée.',
     event_config_locked_wheel:
-      'La roue a déjà été lancée : la configuration ne peut plus être modifiée.',
-    event_date_locked_finished: 'La soirée est terminée : la date ne peut plus être modifiée.',
-    event_title_locked_finished: 'La soirée est terminée : le nom ne peut plus être modifié.',
+      'La roue a déjà été lancée : la configuration ne peut plus être modifiée.',
+    event_date_locked_finished: 'La soirée est terminée : la date ne peut plus être modifiée.',
+    event_title_locked_finished: 'La soirée est terminée : le nom ne peut plus être modifié.',
     recurrence_next_occurrence_exists:
-      'L’occurrence suivante existe déjà : la récurrence se règle désormais sur cette nouvelle soirée.',
+      'L’occurrence suivante existe déjà : la récurrence se règle désormais sur cette nouvelle soirée.',
     winner_count_locked_finished:
-      'La soirée est terminée : le nombre de films gagnants ne peut plus être modifié.',
+      'La soirée est terminée : le nombre de films gagnants ne peut plus être modifié.',
     winner_count_below_drawn:
       '{{count}} film(s) ont déjà gagné. Retirez-en un du palmarès d’abord.',
     participant_limit_below_current:
       'La limite ({{limit}}) est inférieure au nombre de participants déjà inscrits ({{current}}).',
-    event_template_name_taken: 'Un modèle s’appelle déjà « {{name}} ».',
+    event_template_name_taken: 'Un modèle s’appelle déjà « {{name}} ».',
     favorites_limit_reached:
       'Vous avez déjà {{max}} favoris. Retirez-en un pour en ajouter un autre.',
     event_template_limit_reached:
       'Vous avez atteint la limite de {{max}} modèles. Supprimez-en un pour en enregistrer un nouveau.',
-    invite_event_finished: 'Impossible d’inviter : la soirée est terminée.',
+    invite_event_finished: 'Impossible d’inviter : la soirée est terminée.',
     already_participant: 'Cet utilisateur participe déjà à la soirée.',
     invitation_limit_reached:
       'Vous avez déjà envoyé plusieurs invitations à cette personne aujourd’hui. Réessayez demain.',
@@ -3163,7 +3163,7 @@ export const fr = {
     winners_all_drawn:
       'Les {{count}} film(s) gagnant(s) de la soirée sont déjà désignés. Montez le réglage, ou retirez-en un du palmarès.',
     creator_cannot_be_removed: 'Le créateur de la soirée ne peut pas être retiré.',
-    anonymous_proposals_locked: 'Des films sont déjà proposés : l’anonymat ne peut plus changer.',
+    anonymous_proposals_locked: 'Des films sont déjà proposés : l’anonymat ne peut plus changer.',
     creator_only_co_hosts: 'Seul le créateur de la soirée peut gérer ses co-hôtes.',
     co_host_cannot_remove_co_host: 'Un co-hôte ne peut pas retirer un autre co-hôte.',
     co_host_target_invalid: 'Ce participant ne peut pas devenir co-hôte.',
@@ -3185,7 +3185,7 @@ export const fr = {
     host_or_self_only: 'Action réservée à l’hôte ou au participant lui-même.',
     removed_from_event:
       'L’hôte a retiré votre participation à cette soirée. Pour revenir, demandez-lui de vous inviter de nouveau.',
-    seen_mark_own_only: 'Vous ne pouvez modifier que votre propre marque « déjà vu ».',
+    seen_mark_own_only: 'Vous ne pouvez modifier que votre propre marque « déjà vu ».',
     reaction_own_participation_only: 'Vous ne pouvez réagir que pour votre propre participation.',
     rating_own_participation_only: 'Vous ne pouvez noter que pour votre propre participation.',
     rating_only_once_started: 'Le film se note une fois la soirée commencée.',
@@ -3224,7 +3224,7 @@ export const fr = {
     display_name_required: 'Le pseudo est requis.',
     display_name_too_long: 'Le pseudo ne peut pas dépasser {{max}} caractères.',
     email_invalid:
-      'Adresse e-mail incomplète : vérifiez ce qui suit « @ » (par exemple « exemple.fr »).',
+      'Adresse e-mail incomplète : vérifiez ce qui suit « @ » (par exemple « exemple.fr »).',
     handle_required: 'Le pseudo est requis.',
     handle_too_short: 'Le pseudo doit contenir au moins {{min}} caractères.',
     handle_too_long: 'Le pseudo ne peut pas dépasser {{max}} caractères.',
@@ -3243,11 +3243,11 @@ export const fr = {
     letterboxd_watchlist_incomplete:
       'Watchlist Letterboxd inaccessible. Vérifiez l’orthographe du pseudo et que votre profil Letterboxd est public.',
     letterboxd_export_unreadable:
-      'Ce fichier ne vient pas de l’export Letterboxd : choisissez le .zip téléchargé depuis Letterboxd.',
+      'Ce fichier ne vient pas de l’export Letterboxd : choisissez le .zip téléchargé depuis Letterboxd.',
     letterboxd_watched_incomplete:
       'Films vus sur Letterboxd inaccessibles. Vérifiez l’orthographe du pseudo et que votre profil Letterboxd est public.',
     invalid_date_format: 'date doit être au format YYYY-MM-DD.',
-    event_date_too_early: 'Cette date est trop ancienne : la soirée serait aussitôt terminée.',
+    event_date_too_early: 'Cette date est trop ancienne : la soirée serait aussitôt terminée.',
     event_date_too_far: 'Une soirée se prévoit au plus {{years}} ans à l’avance.',
     invalid_time_format: 'time doit être au format HH:mm.',
     theme_color_out_of_range: 'themeColor doit être une teinte entre 0 et 359.',
@@ -3272,9 +3272,9 @@ export const fr = {
     nothing_left_to_draw:
       'Tous les films proposés ont déjà gagné. Proposez un film de plus, ou retirez-en un du palmarès.',
     too_many_selections: 'Trop d’éléments sélectionnés (maximum {{max}}).',
-    unknown_notification_type: 'Type de notification inconnu : « {{type}} »',
+    unknown_notification_type: 'Type de notification inconnu : « {{type}} »',
     unknown_usage_count: 'Compteur de mesure inconnu.',
-    notification_enabled_required: '« enabled » est requis pour le type « {{type}} »',
+    notification_enabled_required: '« enabled » est requis pour le type « {{type}} »',
     invalid_push_endpoint: 'endpoint doit être une URL https d’un service push public.',
     pitch_note_too_long: 'La note de pitch ne peut pas dépasser {{max}} caractères.',
     config_limit_invalid: '{{field}} doit être 0 (pas de limite) ou un entier positif.',
@@ -3388,47 +3388,47 @@ export const fr = {
     seeMoreGroupOne: 'Voir l’autre',
     seeMoreGroup: 'Voir les {{count}} autres',
     newFollowerText: '{{name}} a commencé à vous suivre.',
-    participantJoinedText: '{{name}} vient de rejoindre **{{eventTitle}}** ! 🎉',
+    participantJoinedText: '{{name}} vient de rejoindre **{{eventTitle}}** ! 🎉',
     movieAddedText: '**{{movie}}** a été ajouté à la soirée **{{eventTitle}}**',
-    moviePickedText: 'Le verdict est tombé pour **{{eventTitle}}** : ce sera **{{movie}}** !',
-    moviePickedManuallyText: 'L’hôte a choisi **{{movie}}** pour **{{eventTitle}}** !',
+    moviePickedText: 'Le verdict est tombé pour **{{eventTitle}}** : ce sera **{{movie}}** !',
+    moviePickedManuallyText: 'L’hôte a choisi **{{movie}}** pour **{{eventTitle}}** !',
     eventDeletedText: '**{{eventTitle}}** a été annulée.',
     eventDateChangedText: '**{{eventTitle}}** a été reprogrammée.',
-    eventReminder1hText: '⏰ **{{eventTitle}}** arrive à grands pas !',
-    eventReminder24hText: 'Demain, c’est **{{eventTitle}}** ! Préparez le canapé et le popcorn 🍿',
-    participantJoinedGroupedText: '{{name}} vient de rejoindre la soirée ! 🎉',
+    eventReminder1hText: '⏰ **{{eventTitle}}** arrive à grands pas !',
+    eventReminder24hText: 'Demain, c’est **{{eventTitle}}** ! Préparez le canapé et le popcorn 🍿',
+    participantJoinedGroupedText: '{{name}} vient de rejoindre la soirée ! 🎉',
     movieAddedGroupedText: '**{{movie}}** a été ajouté à la soirée',
-    moviePickedGroupedText: 'Le verdict est tombé : ce sera **{{movie}}** !',
-    moviePickedManuallyGroupedText: 'L’hôte a choisi **{{movie}}** !',
+    moviePickedGroupedText: 'Le verdict est tombé : ce sera **{{movie}}** !',
+    moviePickedManuallyGroupedText: 'L’hôte a choisi **{{movie}}** !',
     eventDeletedGroupedText: 'La soirée a été annulée.',
     eventDateChangedGroupedText: 'La soirée a été reprogrammée.',
-    eventReminder1hGroupedText: '⏰ La soirée arrive à grands pas !',
-    eventReminder24hGroupedText: 'C’est demain ! Préparez le canapé et le popcorn 🍿',
+    eventReminder1hGroupedText: '⏰ La soirée arrive à grands pas !',
+    eventReminder24hGroupedText: 'C’est demain ! Préparez le canapé et le popcorn 🍿',
     eventPendingGroupedText:
-      'La soirée s’est terminée sans qu’aucun film n’ait été choisi… on se rattrape la prochaine fois ? 😅',
+      'La soirée s’est terminée sans qu’aucun film n’ait été choisi… on se rattrape la prochaine fois ? 😅',
     eventInvitationText: '{{name}} vous invite à rejoindre **{{eventTitle}}**',
-    listInvitationText: '{{name}} vous invite à rejoindre la liste « **{{listName}}** »',
-    groupInvitationText: '{{name}} vous invite à rejoindre le groupe « **{{groupName}}** »',
-    groupNightText: '{{name}} vous attend à **{{eventTitle}}**, dans le groupe « {{groupName}} »',
+    listInvitationText: '{{name}} vous invite à rejoindre la liste « **{{listName}}** »',
+    groupInvitationText: '{{name}} vous invite à rejoindre le groupe « **{{groupName}}** »',
+    groupNightText: '{{name}} vous attend à **{{eventTitle}}**, dans le groupe « {{groupName}} »',
     groupPollText:
-      '{{name}} vous demande quand vous êtes libre, dans le groupe « **{{groupName}}** »',
+      '{{name}} vous demande quand vous êtes libre, dans le groupe « **{{groupName}}** »',
     removedFromEventText: 'L’hôte a retiré votre participation à **{{eventTitle}}**.',
     hostRoleReceivedText:
-      'L’hôte de **{{eventTitle}}** a supprimé son compte : vous organisez désormais la soirée.',
+      'L’hôte de **{{eventTitle}}** a supprimé son compte : vous organisez désormais la soirée.',
     unknownText: 'Nouvelle activité sur Movie Picker.',
-    groupInvitationAcceptAria: 'Accepter l’invitation au groupe « {{groupName}} »',
-    groupInvitationDeclineAria: 'Refuser l’invitation au groupe « {{groupName}} »',
+    groupInvitationAcceptAria: 'Accepter l’invitation au groupe « {{groupName}} »',
+    groupInvitationDeclineAria: 'Refuser l’invitation au groupe « {{groupName}} »',
     listInvitationAccept: 'Accepter',
-    listInvitationAcceptAria: 'Accepter l’invitation à « {{listName}} »',
+    listInvitationAcceptAria: 'Accepter l’invitation à « {{listName}} »',
     listInvitationDecline: 'Refuser',
-    listInvitationDeclineAria: 'Refuser l’invitation à « {{listName}} »',
+    listInvitationDeclineAria: 'Refuser l’invitation à « {{listName}} »',
     listInvitationError: 'Impossible de répondre à cette invitation.',
     eventPendingText:
-      '**{{eventTitle}}** s’est terminée sans qu’aucun film n’ait été choisi… on se rattrape la prochaine fois ? 😅',
+      '**{{eventTitle}}** s’est terminée sans qu’aucun film n’ait été choisi… on se rattrape la prochaine fois ? 😅',
     letterboxdReconciliationPendingText:
       'La synchro Letterboxd n’a pas pu identifier certains films automatiquement. Réglez ça dans vos paramètres.',
-    ratingReminderText: 'Alors, **{{movie}}** ? Donnez-lui votre note pour **{{eventTitle}}** ⭐',
-    ratingReminderGroupedText: 'Alors, **{{movie}}** ? Donnez-lui votre note ⭐',
+    ratingReminderText: 'Alors, **{{movie}}** ? Donnez-lui votre note pour **{{eventTitle}}** ⭐',
+    ratingReminderGroupedText: 'Alors, **{{movie}}** ? Donnez-lui votre note ⭐',
   },
 
   footer: {
@@ -3447,7 +3447,7 @@ export const fr = {
     linkedinLabel: 'Profil LinkedIn (nouvel onglet)',
     tmdbPrefix: 'Données fournies par',
     tmdbSuffix: '. Les notes et disponibilités sont indicatives.',
-    tmdbLinkAria: 'TMDB : ouvrir The Movie Database (nouvel onglet)',
+    tmdbLinkAria: 'TMDB : ouvrir The Movie Database (nouvel onglet)',
     copyright: '© {{year}} Movie Picker v{{version}}',
     tech: 'Dossier technique',
     serviceStatus: 'État du service',
@@ -3458,27 +3458,27 @@ export const fr = {
   },
 
   legal: {
-    updatedAt: 'Dernière mise à jour : {{date}}',
+    updatedAt: 'Dernière mise à jour : {{date}}',
     noticeTitle: 'Mentions légales',
     noticeIntro:
       'Movie Picker est un projet développé et édité à titre personnel par Adrien Morand.',
     noticeEditorTitle: 'Éditeur du site',
     noticeEditorBody:
-      'Adrien Morand, particulier, édite Movie Picker à titre non professionnel. Contact : {{email}}. Comme le permet la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, son adresse personnelle n’est pas publiée : ses coordonnées sont tenues à la disposition de l’hébergeur.',
+      'Adrien Morand, particulier, édite Movie Picker à titre non professionnel. Contact : {{email}}. Comme le permet la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, son adresse personnelle n’est pas publiée : ses coordonnées sont tenues à la disposition de l’hébergeur.',
     noticePublicationTitle: 'Directeur de la publication',
     noticePublicationBody: 'Adrien Morand.',
     noticeHostingTitle: 'Hébergement',
-    noticeHostingBody: 'Le site et ses données sont hébergés par deux prestataires :',
+    noticeHostingBody: 'Le site et ses données sont hébergés par deux prestataires :',
     noticeHostingWeb:
-      'Site et API : Google Cloud Platform (Firebase Hosting, et Cloud Run dans la région europe-west1, en Belgique), service de Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, États-Unis.',
+      'Site et API : Google Cloud Platform (Firebase Hosting, et Cloud Run dans la région europe-west1, en Belgique), service de Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, États-Unis.',
     noticeHostingDatabase:
-      'Base de données : MongoDB Atlas, service de MongoDB, Inc., 1633 Broadway, 38th Floor, New York, NY 10019, États-Unis, sur des serveurs situés en Irlande (Amazon Web Services, région eu-west-1).',
+      'Base de données : MongoDB Atlas, service de MongoDB, Inc., 1633 Broadway, 38th Floor, New York, NY 10019, États-Unis, sur des serveurs situés en Irlande (Amazon Web Services, région eu-west-1).',
     noticeIpTitle: 'Propriété intellectuelle',
     noticeIpBody:
       'Les données de films, séries, affiches et disponibilités proviennent de The Movie Database (TMDB) et restent la propriété de leurs ayants droit respectifs. Movie Picker n’est ni produit ni affilié à TMDB.',
     noticeDonationsTitle: 'Dons',
     noticeDonationsBody:
-      'Les dons versés via Ko-fi sont libres et sans contrepartie : ils ne donnent droit à aucun bien, service ou avantage fonctionnel sur Movie Picker. Movie Picker n’étant pas un organisme d’intérêt général, ces dons n’ouvrent droit à aucune réduction d’impôt et aucun reçu fiscal n’est délivré. Ils sont perçus par Adrien Morand à titre personnel et servent à couvrir les frais d’hébergement et de fonctionnement du service.',
+      'Les dons versés via Ko-fi sont libres et sans contrepartie : ils ne donnent droit à aucun bien, service ou avantage fonctionnel sur Movie Picker. Movie Picker n’étant pas un organisme d’intérêt général, ces dons n’ouvrent droit à aucune réduction d’impôt et aucun reçu fiscal n’est délivré. Ils sont perçus par Adrien Morand à titre personnel et servent à couvrir les frais d’hébergement et de fonctionnement du service.',
     noticeContactTitle: 'Contact',
     noticeContactBody: 'Pour toute question, écrivez à {{email}}.',
     backToApp: '← Retour à Movie Picker',
@@ -3489,69 +3489,69 @@ export const fr = {
     privacyControllerTitle: 'Responsable du traitement',
     privacyControllerBody:
       'Adrien Morand, éditeur de Movie Picker, est responsable du traitement de vos données. Vous pouvez le joindre à {{email}}.',
-    privacyDataBody: 'Movie Picker traite quatre familles de données :',
+    privacyDataBody: 'Movie Picker traite quatre familles de données :',
     privacyDataTechnical:
-      'Données techniques : adresse IP, date, adresse demandée et identifiant de compte de chaque requête reçue par l’API, dans ses journaux, et rapports d’erreur (voir « Suivi des erreurs »). Pour vous prévenir par e-mail d’une connexion depuis un appareil inhabituel, un cookie technique reconnaît chaque navigateur où vous vous connectez : Movie Picker en garde le nom du navigateur et du système, et les dates de première et de dernière connexion, sans adresse IP ni localisation, puis l’oublie 400 jours après la dernière connexion. Pour vous montrer vos appareils connectés, Movie Picker garde aussi, pour chaque appareil connecté à votre compte, le navigateur et le système annoncés par ce navigateur, la date de connexion et la dernière activité, jusqu’à sa déconnexion.',
+      'Données techniques : adresse IP, date, adresse demandée et identifiant de compte de chaque requête reçue par l’API, dans ses journaux, et rapports d’erreur (voir « Suivi des erreurs »). Pour vous prévenir par e-mail d’une connexion depuis un appareil inhabituel, un cookie technique reconnaît chaque navigateur où vous vous connectez : Movie Picker en garde le nom du navigateur et du système, et les dates de première et de dernière connexion, sans adresse IP ni localisation, puis l’oublie 400 jours après la dernière connexion. Pour vous montrer vos appareils connectés, Movie Picker garde aussi, pour chaque appareil connecté à votre compte, le navigateur et le système annoncés par ce navigateur, la date de connexion et la dernière activité, jusqu’à sa déconnexion.',
     privacyDataAccount:
-      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché), identité liée via Google/GitHub, ou passkeys : pour chacune, sa clé publique (jamais la clé privée, qui reste sur votre appareil), le nom que vous lui donnez, le gestionnaire qui la garde, le navigateur et le système où elle a été créée, et ses dates de création et de dernière utilisation.',
+      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché), identité liée via Google/GitHub, ou passkeys : pour chacune, sa clé publique (jamais la clé privée, qui reste sur votre appareil), le nom que vous lui donnez, le gestionnaire qui la garde, le navigateur et le système où elle a été créée, et ses dates de création et de dernière utilisation.',
     privacyDataUsage:
-      'Usage du service : soirées créées, votes, notes de films (visibles sur la soirée et sur sa page recap publique), participations, listes de films et leurs membres, groupes d’amis et leurs membres (visibles des seuls membres), films vus et leur note (repris de Letterboxd si vous activez la synchronisation), films préférés, notifications, abonnements. Les listes que vous rendez publiques et vos films vus s’affichent sur votre profil public, et vous pouvez masquer vos films vus.',
+      'Usage du service : soirées créées, votes, notes de films (visibles sur la soirée et sur sa page recap publique), participations, listes de films et leurs membres, groupes d’amis et leurs membres (visibles des seuls membres), films vus et leur note (repris de Letterboxd si vous activez la synchronisation), films préférés, notifications, abonnements. Les listes que vous rendez publiques et vos films vus s’affichent sur votre profil public, et vous pouvez masquer vos films vus.',
     privacyDataAnalytics:
-      'Mesure d’audience : PostHog, uniquement avec votre consentement. PostHog reçoit un identifiant technique, les pages visitées et les actions (créer une soirée, voter, partager un lien), sans nom affiché, pseudo, e-mail ni localisation précise. Movie Picker tient aussi ses propres totaux par jour de quelques étapes (ouverture du lien d’une soirée, choix entre connexion et inscription sur ce lien, inscription, connexion, arrivée dans une soirée, ouverture d’un recap, pioche, liaison, retrait et synchronisation d’un compte Letterboxd, choix d’import Letterboxd), sans cookie, sans identifiant et sans lien avec votre compte. Pour ne compter chaque étape qu’une fois, l’onglet retient jusqu’à sa fermeture les soirées et recaps déjà comptés, sans rien envoyer de plus. Si vous refusez la mesure d’audience, votre navigateur n’envoie plus les totaux qui partent de lui et ne retient plus rien.',
+      'Mesure d’audience : PostHog, uniquement avec votre consentement. PostHog reçoit un identifiant technique, les pages visitées et les actions (créer une soirée, voter, partager un lien), sans nom affiché, pseudo, e-mail ni localisation précise. Movie Picker tient aussi ses propres totaux par jour de quelques étapes (ouverture du lien d’une soirée, choix entre connexion et inscription sur ce lien, inscription, connexion, arrivée dans une soirée, ouverture d’un recap, pioche, liaison, retrait et synchronisation d’un compte Letterboxd, choix d’import Letterboxd), sans cookie, sans identifiant et sans lien avec votre compte. Pour ne compter chaque étape qu’une fois, l’onglet retient jusqu’à sa fermeture les soirées et recaps déjà comptés, sans rien envoyer de plus. Si vous refusez la mesure d’audience, votre navigateur n’envoie plus les totaux qui partent de lui et ne retient plus rien.',
     privacyOAuthTitle: 'Connexion via Google ou GitHub',
     privacyOAuthBody:
       'Si vous choisissez de vous connecter via Google ou GitHub, Movie Picker reçoit votre identifiant, votre adresse e-mail (si vérifiée par le fournisseur) et votre nom affiché. Un compte créé avec Google reprend aussi votre photo Google comme photo de profil, que vous pouvez remplacer ou supprimer à tout moment. Aucune autre donnée du fournisseur n’est demandée ni stockée. Vous pouvez lier ou délier ces comptes à tout moment depuis la page Paramètres.',
     privacyDonationsTitle: 'Dons via Ko-fi',
     privacyDonationsBody:
-      'Les paiements sont traités intégralement par Ko-fi, qui agit comme responsable de traitement pour les données de paiement : Movie Picker n’y a jamais accès. À chaque don, Ko-fi notifie notre serveur et transmet l’adresse e-mail du donateur. Cette adresse est utilisée uniquement, en mémoire, pour retrouver le compte Movie Picker correspondant et y afficher le badge de soutien ; elle n’est jamais enregistrée. Aucun montant, nom de donateur ni message n’est conservé : seule la date du premier don est stockée sur le compte concerné, ainsi qu’un identifiant technique de notification qui évite de traiter deux fois le même don.',
+      'Les paiements sont traités intégralement par Ko-fi, qui agit comme responsable de traitement pour les données de paiement : Movie Picker n’y a jamais accès. À chaque don, Ko-fi notifie notre serveur et transmet l’adresse e-mail du donateur. Cette adresse est utilisée uniquement, en mémoire, pour retrouver le compte Movie Picker correspondant et y afficher le badge de soutien ; elle n’est jamais enregistrée. Aucun montant, nom de donateur ni message n’est conservé : seule la date du premier don est stockée sur le compte concerné, ainsi qu’un identifiant technique de notification qui évite de traiter deux fois le même don.',
     privacyIdeasTitle: 'Suggestions d’idées',
     privacyIdeasBody:
-      'Une suggestion envoyée depuis le bouton « Proposer une idée » devient un ticket public du dépôt GitHub du projet, lisible par tous : son titre, sa description, le type de page d’où elle part et la version de l’application. Votre nom, votre pseudo et votre e-mail n’y figurent pas, seulement un identifiant technique qui permet de vous recontacter. La suppression de votre compte n’efface pas ce ticket : écrivez à l’adresse de contact pour le faire retirer.',
+      'Une suggestion envoyée depuis le bouton « Proposer une idée » devient un ticket public du dépôt GitHub du projet, lisible par tous : son titre, sa description, le type de page d’où elle part et la version de l’application. Votre nom, votre pseudo et votre e-mail n’y figurent pas, seulement un identifiant technique qui permet de vous recontacter. La suppression de votre compte n’efface pas ce ticket : écrivez à l’adresse de contact pour le faire retirer.',
     privacyPurposesTitle: 'Finalités et bases légales',
-    privacyPurposesBody: 'Chaque traitement repose sur une base légale du RGPD :',
+    privacyPurposesBody: 'Chaque traitement repose sur une base légale du RGPD :',
     privacyPurposeService:
-      'Faire fonctionner le service que vous utilisez (compte, soirées, votes, listes, groupes, notifications, synchronisation Letterboxd) : exécution du service que vous demandez (article 6.1.b).',
+      'Faire fonctionner le service que vous utilisez (compte, soirées, votes, listes, groupes, notifications, synchronisation Letterboxd) : exécution du service que vous demandez (article 6.1.b).',
     privacyPurposeSecurity:
-      'Journaux techniques, protection contre les abus, suivi des erreurs et sauvegardes : intérêt légitime de l’éditeur à offrir un service sûr et fiable (article 6.1.f).',
+      'Journaux techniques, protection contre les abus, suivi des erreurs et sauvegardes : intérêt légitime de l’éditeur à offrir un service sûr et fiable (article 6.1.f).',
     privacyPurposeAnalytics:
-      'Mesure d’audience PostHog : votre consentement (article 6.1.a), que vous pouvez retirer à tout moment par « Gérer les cookies », en bas de chaque page.',
+      'Mesure d’audience PostHog : votre consentement (article 6.1.a), que vous pouvez retirer à tout moment par « Gérer les cookies », en bas de chaque page.',
     privacyPurposeCounts:
-      'Totaux d’usage sans identifiant et badge de soutien : intérêt légitime de l’éditeur à savoir ce qui sert et à remercier les donateurs (article 6.1.f).',
+      'Totaux d’usage sans identifiant et badge de soutien : intérêt légitime de l’éditeur à savoir ce qui sert et à remercier les donateurs (article 6.1.f).',
     privacyErrorsTitle: 'Suivi des erreurs',
     privacyErrorsBody:
-      'Quand une erreur survient, votre navigateur ou le serveur envoie à Sentry un rapport technique : message et pile d’appels de l’erreur, navigateur et système, page concernée (jetons d’invitation masqués). Sur une partie des chargements de page et des requêtes (une sur dix dans le navigateur), Sentry reçoit aussi des mesures de temps de chargement. Ces envois se font sans cookie, sans identifiant de compte, sans en-têtes ni contenu des requêtes, et sans suivi de session. Ils servent seulement à corriger les erreurs et les lenteurs.',
+      'Quand une erreur survient, votre navigateur ou le serveur envoie à Sentry un rapport technique : message et pile d’appels de l’erreur, navigateur et système, page concernée (jetons d’invitation masqués). Sur une partie des chargements de page et des requêtes (une sur dix dans le navigateur), Sentry reçoit aussi des mesures de temps de chargement. Ces envois se font sans cookie, sans identifiant de compte, sans en-têtes ni contenu des requêtes, et sans suivi de session. Ils servent seulement à corriger les erreurs et les lenteurs.',
     privacyProcessorsTitle: 'Sous-traitants et destinataires',
     privacyProcessorsBody:
-      'Vos données ne sont ni vendues ni cédées. Seuls ces prestataires les traitent, pour le compte de Movie Picker :',
+      'Vos données ne sont ni vendues ni cédées. Seuls ces prestataires les traitent, pour le compte de Movie Picker :',
     privacyProcessorGoogleCloud:
-      'Google Cloud (Google LLC, États-Unis) : hébergement du site (Firebase Hosting), de l’API et de ses journaux (Cloud Run, Belgique), sauvegardes de la base (Belgique).',
+      'Google Cloud (Google LLC, États-Unis) : hébergement du site (Firebase Hosting), de l’API et de ses journaux (Cloud Run, Belgique), sauvegardes de la base (Belgique).',
     privacyProcessorAtlas:
-      'MongoDB Atlas (MongoDB, Inc., États-Unis) : base de données, hébergée en Irlande.',
+      'MongoDB Atlas (MongoDB, Inc., États-Unis) : base de données, hébergée en Irlande.',
     privacyProcessorResend:
-      'Resend (États-Unis) : envoi des e-mails liés au compte (confirmation d’adresse, réinitialisation du mot de passe, alerte de nouvelle connexion), depuis l’Irlande.',
+      'Resend (États-Unis) : envoi des e-mails liés au compte (confirmation d’adresse, réinitialisation du mot de passe, alerte de nouvelle connexion), depuis l’Irlande.',
     privacyProcessorSentry:
-      'Sentry (Functional Software, Inc., États-Unis) : suivi des erreurs, données stockées dans l’Union européenne.',
+      'Sentry (Functional Software, Inc., États-Unis) : suivi des erreurs, données stockées dans l’Union européenne.',
     privacyProcessorPostHog:
-      'PostHog (PostHog, Inc., États-Unis) : mesure d’audience, avec votre consentement seulement, données stockées dans l’Union européenne.',
+      'PostHog (PostHog, Inc., États-Unis) : mesure d’audience, avec votre consentement seulement, données stockées dans l’Union européenne.',
     privacyProcessorGitHub:
-      'GitHub (GitHub, Inc., États-Unis) : connexion avec GitHub si vous la choisissez, et tickets publics des suggestions d’idées.',
+      'GitHub (GitHub, Inc., États-Unis) : connexion avec GitHub si vous la choisissez, et tickets publics des suggestions d’idées.',
     privacyProcessorKofi:
-      'Ko-fi (Ko-fi Labs Limited, Royaume-Uni) : dons, en tant que responsable de traitement distinct pour les paiements.',
+      'Ko-fi (Ko-fi Labs Limited, Royaume-Uni) : dons, en tant que responsable de traitement distinct pour les paiements.',
     privacyThirdPartiesTitle: 'Contenus chargés depuis d’autres services',
     privacyThirdPartiesBody:
-      'Pour afficher certaines images, votre navigateur s’adresse directement à d’autres services, qui reçoivent alors votre adresse IP : The Movie Database pour les affiches, DiceBear pour les avatars générés, YouTube (Google) pour les vignettes et les bandes-annonces, qui peut déposer ses propres cookies quand vous lancez une vidéo. Si vous activez les notifications, elles transitent par le service de notification de votre navigateur (Google, Mozilla, Apple ou Microsoft).',
+      'Pour afficher certaines images, votre navigateur s’adresse directement à d’autres services, qui reçoivent alors votre adresse IP : The Movie Database pour les affiches, DiceBear pour les avatars générés, YouTube (Google) pour les vignettes et les bandes-annonces, qui peut déposer ses propres cookies quand vous lancez une vidéo. Si vous activez les notifications, elles transitent par le service de notification de votre navigateur (Google, Mozilla, Apple ou Microsoft).',
     privacyTransfersTitle: 'Transferts hors de l’Union européenne',
     privacyTransfersBody:
       'Google, MongoDB, Resend, Sentry, PostHog et GitHub sont des sociétés établies aux États-Unis. Vos données sont stockées dans l’Union européenne quand le service le permet, mais ces sociétés peuvent y accéder depuis les États-Unis. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne prévues par leurs accords de traitement des données et, pour les sociétés certifiées, par le cadre de protection des données UE-États-Unis (Data Privacy Framework). Ko-fi est établi au Royaume-Uni, que la Commission européenne reconnaît comme offrant un niveau de protection adéquat.',
     privacyRetentionTitle: 'Durée de conservation',
     privacyRetentionBody:
-      'Vos données sont conservées tant que votre compte existe. La suppression de compte, disponible depuis la page Paramètres, efface votre profil et votre photo de la base en service ; les soirées créées, vos votes et vos notes sont conservés mais anonymisés, et les titres que vous avez ajoutés aux listes d’autres membres y restent, sans votre nom.',
+      'Vos données sont conservées tant que votre compte existe. La suppression de compte, disponible depuis la page Paramètres, efface votre profil et votre photo de la base en service ; les soirées créées, vos votes et vos notes sont conservés mais anonymisés, et les titres que vous avez ajoutés aux listes d’autres membres y restent, sans votre nom.',
     privacyRetentionBackups:
-      'Sauvegardes : la base est sauvegardée chaque jour. Les archives quotidiennes sont gardées 30 jours et une archive par mois 400 jours, puis restent 7 jours récupérables avant leur effacement définitif. Une donnée supprimée de la base peut donc subsister dans une sauvegarde jusqu’à 407 jours. Ces sauvegardes ne servent qu’à remettre le service en état après un incident.',
-    privacyRetentionLogs: 'Journaux techniques de l’API : 30 jours.',
+      'Sauvegardes : la base est sauvegardée chaque jour. Les archives quotidiennes sont gardées 30 jours et une archive par mois 400 jours, puis restent 7 jours récupérables avant leur effacement définitif. Une donnée supprimée de la base peut donc subsister dans une sauvegarde jusqu’à 407 jours. Ces sauvegardes ne servent qu’à remettre le service en état après un incident.',
+    privacyRetentionLogs: 'Journaux techniques de l’API : 30 jours.',
     privacyRightsTitle: 'Vos droits',
     privacyRightsBody:
-      'Conformément au RGPD et à la loi Informatique et Libertés, vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et de portabilité de vos données, d’un droit d’opposition, du droit de retirer votre consentement à tout moment et du droit de définir des directives sur le sort de vos données après votre décès. Vous pouvez exporter vos données ou supprimer votre compte depuis la page Paramètres ; pour toute autre demande, écrivez à {{email}}.',
+      'Conformément au RGPD et à la loi Informatique et Libertés, vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et de portabilité de vos données, d’un droit d’opposition, du droit de retirer votre consentement à tout moment et du droit de définir des directives sur le sort de vos données après votre décès. Vous pouvez exporter vos données ou supprimer votre compte depuis la page Paramètres ; pour toute autre demande, écrivez à {{email}}.',
     privacyComplaintTitle: 'Réclamation',
     privacyComplaintBody:
       'Si vous estimez, après avoir écrit à l’éditeur, que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l’informatique et des libertés, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr).',
@@ -3566,12 +3566,12 @@ export const fr = {
     intro:
       'Movie Picker est développé par une seule personne, sur son temps libre. Le service est gratuit, sans publicité, et le restera. Les dons servent uniquement à payer ce qui le fait tourner.',
     kofiTitle: 'Un coup de pouce',
-    kofiBody: 'Tout se passe sur Ko-fi : Movie Picker ne voit jamais vos coordonnées bancaires.',
+    kofiBody: 'Tout se passe sur Ko-fi : Movie Picker ne voit jamais vos coordonnées bancaires.',
     kofiCta: 'Faire un don sur Ko-fi',
     kofiCtaAria: 'Faire un don sur Ko-fi (nouvel onglet)',
     kofiNote: 'Montant libre, ponctuel ou mensuel, sans engagement.',
     costsTitle: 'Où va l’argent',
-    costsIntro: 'Movie Picker a des frais fixes chaque mois :',
+    costsIntro: 'Movie Picker a des frais fixes chaque mois :',
     costsHosting: 'Hébergement du site et de l’API (Google Cloud Platform)',
     costsDatabase: 'Base de données (MongoDB Atlas)',
     costsDomain: 'Nom de domaine movie-picker.fr',
@@ -3583,22 +3583,22 @@ export const fr = {
     badgeBody:
       'Un badge apparaît sur votre profil public quand vous soutenez le projet. Il est purement décoratif et s’ajoute automatiquement si l’adresse e-mail du don est celle de votre compte Movie Picker.',
     badgeMismatch:
-      'Vous avez donné avec une autre adresse, ou vous préférez que le badge n’apparaisse pas ? Écrivez à {{email}}.',
+      'Vous avez donné avec une autre adresse, ou vous préférez que le badge n’apparaisse pas ? Écrivez à {{email}}.',
     back: '← Retour à Movie Picker',
   },
 
   support: {
     mailSubject: '[Movie Picker] Signalement d’un problème',
-    mailDescribe: 'Décrivez le problème rencontré :',
-    mailSteps: 'Étapes pour le reproduire :',
-    mailExpected: 'Ce que vous attendiez :',
-    mailObserved: 'Ce qui s’est passé :',
+    mailDescribe: 'Décrivez le problème rencontré :',
+    mailSteps: 'Étapes pour le reproduire :',
+    mailExpected: 'Ce que vous attendiez :',
+    mailObserved: 'Ce qui s’est passé :',
     mailTechnicalHeader: '--- Informations techniques (à conserver) ---',
-    mailPage: 'Page :',
-    mailVersion: 'Version :',
-    mailBrowser: 'Navigateur :',
-    recipientLabel: 'À :',
-    subjectLabel: 'Objet :',
+    mailPage: 'Page :',
+    mailVersion: 'Version :',
+    mailBrowser: 'Navigateur :',
+    recipientLabel: 'À :',
+    subjectLabel: 'Objet :',
     dialogTitle: 'Signaler un problème',
     dialogIntro:
       'Envoyez-nous le message ci-dessous. Il contient la page, la version et votre navigateur pour nous aider à reproduire le problème.',
@@ -3625,7 +3625,7 @@ export const fr = {
     submit: 'Envoyer',
     submitting: 'Envoi…',
     submitError: 'Impossible d’envoyer votre suggestion pour le moment. Réessayez.',
-    successMessage: 'Merci ! Votre suggestion a bien été envoyée.',
+    successMessage: 'Merci ! Votre suggestion a bien été envoyée.',
   },
 
   profile: {
@@ -3687,11 +3687,11 @@ export const fr = {
       photoTooLarge: 'Cette image dépasse {{max}} Mo. Choisissez-en une plus légère.',
       photoUnsupported:
         'Ce format n’est pas pris en charge. Choisissez une image JPEG, PNG ou WebP.',
-      photoTooSmall: 'Cette image est trop petite : il faut 1280 × 720 px au moins.',
+      photoTooSmall: 'Cette image est trop petite : il faut 1280 × 720 px au moins.',
       photoRateLimited:
         'Vous avez importé plusieurs images d’affilée. Réessayez dans quelques minutes.',
       saveFailed: 'La bannière n’a pas été enregistrée. Vérifiez votre connexion, puis réessayez.',
-      deleteTitle: 'Supprimer votre image ?',
+      deleteTitle: 'Supprimer votre image ?',
       deleteMessageActive:
         'Elle sera effacée de Movie Picker et votre profil n’aura plus de bannière.',
       deleteMessageInactive:
@@ -3708,8 +3708,8 @@ export const fr = {
       moreActions: 'Plus d’actions',
       avatar: 'Signaler la photo de profil',
       banner: 'Signaler la bannière',
-      avatarTitle: 'Signaler la photo de profil ?',
-      bannerTitle: 'Signaler la bannière ?',
+      avatarTitle: 'Signaler la photo de profil ?',
+      bannerTitle: 'Signaler la bannière ?',
       message:
         'L’équipe de Movie Picker reçoit un lien vers ce profil et retire l’image si elle n’a pas sa place ici. {{name}} ne saura pas qui l’a signalée.',
       confirm: 'Signaler',
@@ -3718,14 +3718,14 @@ export const fr = {
       failed: 'Le signalement n’a pas été envoyé. Vérifiez votre connexion, puis réessayez.',
     },
     seoDescription:
-      'Profil de {{name}} (@{{handle}}) sur Movie Picker : statistiques de soirées ciné, films proposés et abonnements.',
+      'Profil de {{name}} (@{{handle}}) sur Movie Picker : statistiques de soirées ciné, films proposés et abonnements.',
     notFoundTitle: 'Profil introuvable',
     notFound: 'Ce profil n’existe pas ou n’est pas public.',
     seoDescriptionElided:
-      'Profil d’{{name}} (@{{handle}}) sur Movie Picker : statistiques de soirées ciné, films proposés et abonnements.',
+      'Profil d’{{name}} (@{{handle}}) sur Movie Picker : statistiques de soirées ciné, films proposés et abonnements.',
     empty: {
       title: 'Ce profil est encore vide',
-      message: '{{name}} n’a encore rien partagé ici : ni soirée, ni film vu, ni liste publique.',
+      message: '{{name}} n’a encore rien partagé ici : ni soirée, ni film vu, ni liste publique.',
     },
     loadError: 'Impossible de charger ce profil.',
     loading: 'Chargement du profil…',
@@ -3754,7 +3754,7 @@ export const fr = {
       unfollowAriaLabel: 'Ne plus suivre @{{handle}}',
       visitorTitle: 'Suivre {{name}}',
       visitorMessage:
-        'Créez un compte pour suivre {{name}} : vous pourrez ensuite l’inviter à vos soirées, à vos listes et à vos groupes.',
+        'Créez un compte pour suivre {{name}} : vous pourrez ensuite l’inviter à vos soirées, à vos listes et à vos groupes.',
       error: 'Action impossible, réessayez.',
       search: {
         tabAriaLabel: 'Rechercher des utilisateurs',
@@ -3807,14 +3807,14 @@ export const fr = {
         total: '{{count}} soirées ces six derniers mois',
         monthsLabel: 'Soirées par mois',
         partialMonth: 'fin {{month}}',
-        countNone: '{{label}} : aucune soirée',
-        countOne: '{{label}} : 1 soirée',
-        count: '{{label}} : {{count}} soirées',
+        countNone: '{{label}} : aucune soirée',
+        countOne: '{{label}} : 1 soirée',
+        count: '{{label}} : {{count}} soirées',
         inProgress: '{{label}}, en cours',
         weekdaysTitle: 'Jours de soirée',
         weekdaysLabel: 'Soirées par jour de la semaine',
         streakIsRecord: ', c’est le record.',
-        streakBest: ', record : {{count}} semaines.',
+        streakBest: ', record : {{count}} semaines.',
         streakHint: 'Une semaine compte quand une soirée s’y termine avec un film gagnant.',
       },
       genres: {
@@ -3824,7 +3824,7 @@ export const fr = {
         waiting: 'Ils s’afficheront à partir de {{min}} films proposés ({{count}} pour l’instant).',
       },
       emptyOwner:
-        'Vos stats apparaîtront après votre première soirée : soirées, films proposés et gagnants, rythme, genres préférés.',
+        'Vos stats apparaîtront après votre première soirée : soirées, films proposés et gagnants, rythme, genres préférés.',
       createEvent: 'Créer une soirée',
       loadError: 'Les statistiques n’ont pas pu être chargées.',
       retry: 'Réessayer',
@@ -3837,18 +3837,18 @@ export const fr = {
       addSlotAria: 'Ajouter un favori',
       ownerOnly: 'Visible par vous seul',
       inviteText:
-        'Aucun favori pour l’instant. Choisissez jusqu’à trois films ou séries : ils s’afficheront ici pour tous vos visiteurs.',
+        'Aucun favori pour l’instant. Choisissez jusqu’à trois films ou séries : ils s’afficheront ici pour tous vos visiteurs.',
       inviteCta: 'Choisir mes favoris',
       settings: {
         title: 'Mes favoris',
         hint: 'Jusqu’à trois films ou séries, affichés sur votre profil public.',
-        privateHint: 'Votre profil est privé : vos favoris restent masqués tant qu’il le restera.',
+        privateHint: 'Votre profil est privé : vos favoris restent masqués tant qu’il le restera.',
         count: '{{count}} sur {{max}}',
         empty: 'Aucun favori pour l’instant.',
         add: 'Ajouter un favori',
         remove: 'Retirer',
         removeAria: 'Retirer {{title}} de mes favoris',
-        full: 'Trois favoris au maximum : retirez-en un pour en choisir un autre.',
+        full: 'Trois favoris au maximum : retirez-en un pour en choisir un autre.',
         searchPlaceholder: 'Rechercher un film ou une série…',
         searchLabel: 'Rechercher un favori',
         alreadyAdded: 'Déjà en favori',
@@ -3885,12 +3885,12 @@ export const fr = {
       title: 'Films vus sur Movie Picker',
       seeAll: 'Tout voir',
       hidden: 'Masqués',
-      ownerRating: 'Note de @{{handle}} : {{value}}',
-      ownRating: 'Votre note : {{value}}',
+      ownerRating: 'Note de @{{handle}} : {{value}}',
+      ownRating: 'Votre note : {{value}}',
       backLink: 'Retour au profil',
       pageTitle: 'Les films vus sur Movie Picker par {{name}}',
       seoDescription:
-        'Films vus par {{name}} (@{{handle}}) sur Movie Picker : soirées ciné gagnées et films tirés au sort.',
+        'Films vus par {{name}} (@{{handle}}) sur Movie Picker : soirées ciné gagnées et films tirés au sort.',
       pageSubtitleOne: '{{count}} film vu',
       pageSubtitle: '{{count}} films vus',
       loadError: 'Impossible de charger les films vus par cet utilisateur.',
@@ -3967,7 +3967,7 @@ export const fr = {
     },
     supporter: {
       label: 'Soutien',
-      tooltip: 'Soutien du projet : cette personne a fait un don pour Movie Picker.',
+      tooltip: 'Soutien du projet : cette personne a fait un don pour Movie Picker.',
     },
   },
   consent: {
@@ -3985,13 +3985,13 @@ export const fr = {
         'Gérez vos préférences par catégorie. Les cookies fonctionnels sont nécessaires au bon fonctionnement du site et ne peuvent pas être désactivés.',
       functional: 'Fonctionnels',
       functionalDesc:
-        'Nécessaires au fonctionnement du site : préférences de thème, langue, authentification.',
+        'Nécessaires au fonctionnement du site : préférences de thème, langue, authentification.',
       analytics: 'Analyse',
       analyticsDesc:
         'Nous aident à comprendre comment vous utilisez l’application pour l’améliorer.',
       errorMonitoring: 'Surveillance des erreurs',
       errorMonitoringDesc:
-        'Nous enregistrons les erreurs techniques, sans donnée directement identifiante (aucune IP conservée, ni e-mail, ni identifiant de compte) et sans cookie, pour assurer la stabilité et la sécurité du service. Base légale : intérêt légitime.',
+        'Nous enregistrons les erreurs techniques, sans donnée directement identifiante (aucune IP conservée, ni e-mail, ni identifiant de compte) et sans cookie, pour assurer la stabilité et la sécurité du service. Base légale : intérêt légitime.',
       required: 'Requis',
       save: 'Enregistrer mes préférences',
       acceptAll: 'Tout accepter',
@@ -4052,7 +4052,7 @@ export const fr = {
       degraded: {
         title: 'Service perturbé',
         message:
-          'La base de données ne répond pas : soirées, listes et connexion peuvent échouer. Le reste du site s’affiche.',
+          'La base de données ne répond pas : soirées, listes et connexion peuvent échouer. Le reste du site s’affiche.',
       },
       down: {
         title: 'Service indisponible',
@@ -4112,9 +4112,9 @@ export const fr = {
       ios: {
         title: 'Ajouter à l’écran d’accueil',
         intro:
-          'Sur iPhone et iPad, Safari n’affiche pas de bouton d’installation. Voici comment faire :',
+          'Sur iPhone et iPad, Safari n’affiche pas de bouton d’installation. Voici comment faire :',
         step1: 'Appuyez sur le bouton Partager (le carré avec la flèche vers le haut).',
-        step2: 'Faites défiler et choisissez « Sur l’écran d’accueil ».',
+        step2: 'Faites défiler et choisissez « Sur l’écran d’accueil ».',
         step3: 'Validez. Movie Picker apparaîtra comme une application.',
       },
       inApp: {
@@ -4122,15 +4122,15 @@ export const fr = {
         intro:
           'Instagram, TikTok ou Snapchat ne permettent pas d’installer l’app. Ouvrez Movie Picker dans Safari ou Chrome.',
         step1: 'Appuyez sur le menu ⋯ de cette application.',
-        step2: 'Choisissez « Ouvrir dans le navigateur » (Safari ou Chrome).',
-        step3: 'Une fois dans le navigateur, revenez ici et appuyez sur « Installer l’app ».',
+        step2: 'Choisissez « Ouvrir dans le navigateur » (Safari ou Chrome).',
+        step3: 'Une fois dans le navigateur, revenez ici et appuyez sur « Installer l’app ».',
       },
       generic: {
         title: 'Installer Movie Picker',
         intro:
           'Votre navigateur n’affiche pas de fenêtre d’installation. Cherchez l’option dans le menu du navigateur.',
         step1: 'Ouvrez le menu du navigateur (⋮ ou ⋯).',
-        step2: 'Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+        step2: 'Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
         step3: 'Validez. Movie Picker s’ouvrira ensuite comme une application.',
       },
     },
@@ -4138,7 +4138,7 @@ export const fr = {
   tech: {
     seoTitle: 'Dossier technique',
     seoDescription:
-      'Comment Movie Picker est construit : architecture, contrat d’API, tests, chaîne de livraison et méthode de travail.',
+      'Comment Movie Picker est construit : architecture, contrat d’API, tests, chaîne de livraison et méthode de travail.',
     ogImageAlt: 'Dossier technique de Movie Picker',
     railTitle: 'Sommaire',
     signature: 'Adrien Morand.',
@@ -4150,9 +4150,9 @@ export const fr = {
       byline: 'Par Adrien Morand, développeur backend .NET',
       sourceLink: 'Code source sur GitHub',
       sourceLinkAria: 'Code source sur GitHub, nouvel onglet',
-      lead: 'Movie Picker aide un groupe à choisir un film sans y passer la soirée : chacun propose, tout le monde vote, une roue tranche. Je l’ai commencé en février 2026 pour un besoin réel dans mon entourage, et ça ne devait pas dépasser le stade du petit outil. C’est devenu une plateforme, puis mon projet de fin de master, et le service est aujourd’hui en ligne, ouvert au public, maintenu par moi seul.',
+      lead: 'Movie Picker aide un groupe à choisir un film sans y passer la soirée : chacun propose, tout le monde vote, une roue tranche. Je l’ai commencé en février 2026 pour un besoin réel dans mon entourage, et ça ne devait pas dépasser le stade du petit outil. C’est devenu une plateforme, puis mon projet de fin de master, et le service est aujourd’hui en ligne, ouvert au public, maintenu par moi seul.',
       leadIntent:
-        'Il me sert aussi de bac à sable : j’y essaie des technologies et des méthodes, j’explore, je lis les documentations. Le but n’est pas d’en faire le projet d’une vie, mais d’y gagner de l’expérience et de prendre plaisir à faire vivre un produit qui évolue avec les retours de ses utilisateurs, en couvrant toute la chaîne, du besoin métier à la mise en production.',
+        'Il me sert aussi de bac à sable : j’y essaie des technologies et des méthodes, j’explore, je lis les documentations. Le but n’est pas d’en faire le projet d’une vie, mais d’y gagner de l’expérience et de prendre plaisir à faire vivre un produit qui évolue avec les retours de ses utilisateurs, en couvrant toute la chaîne, du besoin métier à la mise en production.',
       metricLines: 'lignes de code',
       metricLinesDetail: 'dont {{share}} % de tests',
       metricLinesHint:
@@ -4162,7 +4162,7 @@ export const fr = {
         'Attributs [HttpGet], [HttpPost] et suivants, comptés dans les contrôleurs du serveur.',
       metricTests: 'tests automatisés',
       metricTestsHint:
-        'Cas de test déclarés dans le dépôt, comptés au build : {{web}} côté front, {{api}} côté serveur et {{e2e}} end to end, répartis sur {{files}} fichiers. C’est la somme des trois étages de la pyramide de la section Tests.',
+        'Cas de test déclarés dans le dépôt, comptés au build : {{web}} côté front, {{api}} côté serveur et {{e2e}} end to end, répartis sur {{files}} fichiers. C’est la somme des trois étages de la pyramide de la section Tests.',
       metricCommits: 'commits',
       metricCommitsHint:
         'Commits de la branche principale depuis le premier jour du projet, comptés au build.',
@@ -4185,13 +4185,13 @@ export const fr = {
       item3:
         '{{tests}} tests automatisés, des tests unitaires aux parcours Playwright sur une vraie MongoDB, une couverture minimale qui bloque la livraison et SonarCloud tenu à zéro problème.',
       item4:
-        'Rien ne part sans intégration continue verte : recette puis production, infrastructure décrite en Terraform, identités cloud sans clé, sauvegardes restaurées chaque nuit pour être vérifiées, retour arrière sans reconstruire.',
+        'Rien ne part sans intégration continue verte : recette puis production, infrastructure décrite en Terraform, identités cloud sans clé, sauvegardes restaurées chaque nuit pour être vérifiées, retour arrière sans reconstruire.',
       item5:
-        'Les choix techniques sont donnés avec leur prix quand ils en ont un, et ce qui reste à faire est nommé : la section {{trajectory}} liste les chantiers encore ouverts.',
+        'Les choix techniques sont donnés avec leur prix quand ils en ont un, et ce qui reste à faire est nommé : la section {{trajectory}} liste les chantiers encore ouverts.',
     },
     figure: {
       scrollHint: 'Faites glisser',
-      regionLabel: 'Schéma : {{title}}',
+      regionLabel: 'Schéma : {{title}}',
     },
     nav: {
       architecture: 'Architecture',
@@ -4211,28 +4211,28 @@ export const fr = {
     },
     architecture: {
       title: 'Deux applications, une frontière nette',
-      lead: 'Un front statique sur CDN, une API conteneurisée, une base managée. Ce qui compte : la frontière entre les deux est un contrat, pas une habitude.',
+      lead: 'Un front statique sur CDN, une API conteneurisée, une base managée. Ce qui compte : la frontière entre les deux est un contrat, pas une habitude.',
       caption:
         'Le trait bleu est le seul chemin entre le front et le serveur. Les flèches en pointillés vont dans le sens de l’appel.',
       structureHeading: 'Comment les deux moitiés tiennent ensemble',
       boundary: 'Frontière',
       boundaryValue:
-        'Le serveur expose {{endpoints}} points d’entrée HTTP ; le front ne passe que par ceux de /api/v1, décrits par un contrat que la chaîne rejoue à chaque envoi.',
+        'Le serveur expose {{endpoints}} points d’entrée HTTP ; le front ne passe que par ceux de /api/v1, décrits par un contrat que la chaîne rejoue à chaque envoi.',
       boundaryHint:
-        'Aucun accès direct à la base depuis le navigateur : tout passe par ces routes, et le contrat sert de frontière vérifiable.',
+        'Aucun accès direct à la base depuis le navigateur : tout passe par ces routes, et le contrat sert de frontière vérifiable.',
       stateless: 'Rien qui ne vive qu’en mémoire',
       statelessValue:
-        'L’hébergeur peut lancer jusqu’à cinq instances du serveur, alors rien de ce qui doit durer ne vit dans le processus : ni session, ni minuterie, ni tâche de fond. Ce qui y vit est une copie jetable de la base : les sessions, gardées 30 secondes avant d’être relues, les fiches TMDB, et le flux en direct d’une soirée, qui relit son document chaque seconde tant qu’un participant l’écoute.',
+        'L’hébergeur peut lancer jusqu’à cinq instances du serveur, alors rien de ce qui doit durer ne vit dans le processus : ni session, ni minuterie, ni tâche de fond. Ce qui y vit est une copie jetable de la base : les sessions, gardées 30 secondes avant d’être relues, les fiches TMDB, et le flux en direct d’une soirée, qui relit son document chaque seconde tant qu’un participant l’écoute.',
       statelessHint:
-        'Les clés qui signent les cookies sont rangées en base, ce qui évite de déconnecter tout le monde à chaque déploiement. Le prix de ces copies est connu : une session révoquée reste valable jusqu’à 30 secondes sur les autres instances.',
+        'Les clés qui signent les cookies sont rangées en base, ce qui évite de déconnecter tout le monde à chaque déploiement. Le prix de ces copies est connu : une session révoquée reste valable jusqu’à 30 secondes sur les autres instances.',
       deploys: 'Deux déploiements',
       deploysValue:
-        'Le front part sur le CDN, le serveur en image conteneurisée, et le serveur d’abord : un front publié ne parle jamais à un serveur plus ancien que lui.',
+        'Le front part sur le CDN, le serveur en image conteneurisée, et le serveur d’abord : un front publié ne parle jamais à un serveur plus ancien que lui.',
       deploysHint:
-        'Deux étapes distinctes dans la chaîne : une correction de style ne redéploie pas le serveur, mais une moitié ne part seule que si l’autre n’a pas changé depuis la version servie.',
+        'Deux étapes distinctes dans la chaîne : une correction de style ne redéploie pas le serveur, mais une moitié ne part seule que si l’autre n’a pas changé depuis la version servie.',
       servicesHeading: 'Les services extérieurs branchés au serveur',
       servicesNote:
-        'Aucun n’est indispensable au fonctionnement : chacun a un comportement défini quand sa clé manque ou quand il ne répond pas, et le serveur démarre sans eux.',
+        'Aucun n’est indispensable au fonctionnement : chacun a un comportement défini quand sa clé manque ou quand il ne répond pas, et le serveur démarre sans eux.',
       tmdb: 'TMDB',
       tmdbValue:
         'Métadonnées, genres et affiches. Les fiches et les affiches sont mises en cache, et une panne est retenue quelques minutes plutôt que réessayée à chaque requête.',
@@ -4240,14 +4240,14 @@ export const fr = {
         'The Movie Database, la base ouverte qui fournit titres, résumés, genres et affiches.',
       letterboxd: 'Letterboxd',
       letterboxdValue:
-        'Import de la watchlist et des films vus depuis le profil public. Sans API publique, la page est lue telle quelle, une fois par 24 heures et par compte : la watchlist entière, et pour les films vus la seule page que Letterboxd sert encore, complétée par le journal. L’historique complet arrive par l’import du fichier d’export de Letterboxd, lu côté serveur puis importé par lots de 50.',
+        'Import de la watchlist et des films vus depuis le profil public. Sans API publique, la page est lue telle quelle, une fois par 24 heures et par compte : la watchlist entière, et pour les films vus la seule page que Letterboxd sert encore, complétée par le journal. L’historique complet arrive par l’import du fichier d’export de Letterboxd, lu côté serveur puis importé par lots de 50.',
       letterboxdHint:
-        'Réseau social de cinéphiles : la liste publique d’un profil est lue puis rapprochée du catalogue.',
+        'Réseau social de cinéphiles : la liste publique d’un profil est lue puis rapprochée du catalogue.',
       oauth: 'Google, GitHub',
       oauthValue:
         'Connexion déléguée. Un fournisseur non configuré disparaît de l’écran au lieu d’échouer, et la connexion par mot de passe reste disponible.',
       oauthHint:
-        'Délégation d’identité : le mot de passe reste chez le fournisseur, l’application ne reçoit qu’un jeton.',
+        'Délégation d’identité : le mot de passe reste chez le fournisseur, l’application ne reçoit qu’un jeton.',
       push: 'Web Push',
       pushValue:
         'Notifications navigateur, protocole VAPID. Un abonnement que le navigateur déclare expiré est effacé de la base au premier envoi qui le rencontre.',
@@ -4257,17 +4257,17 @@ export const fr = {
       emailValue:
         'Envoi des courriels de réinitialisation de mot de passe. Sans clé configurée, le message part dans les journaux du serveur au lieu de faire échouer le démarrage.',
       emailHint:
-        'Service d’envoi transactionnel : le courriel part par un appel d’API plutôt que par un serveur de messagerie à administrer.',
+        'Service d’envoi transactionnel : le courriel part par un appel d’API plutôt que par un serveur de messagerie à administrer.',
       kofi: 'Ko-fi',
       kofiValue:
-        'Dons. C’est Ko-fi qui appelle le serveur : l’appel porte un jeton partagé, il est limité en débit, et il est refusé si le jeton ne correspond pas.',
+        'Dons. C’est Ko-fi qui appelle le serveur : l’appel porte un jeton partagé, il est limité en débit, et il est refusé si le jeton ne correspond pas.',
       kofiHint:
-        'Plateforme de dons pour créateurs ; le soutien confirmé apparaît ensuite comme un badge sur le profil.',
+        'Plateforme de dons pour créateurs ; le soutien confirmé apparaît ensuite comme un badge sur le profil.',
       scheduler: 'Cloud Scheduler',
       schedulerValue:
-        'Appelle le serveur à heure fixe : toutes les 30 minutes pour les rappels de soirée, toutes les cinq heures pour recharger le catalogue de l’accueil, chaque nuit pour les soirées récurrentes puis pour les soirées terminées, et chaque matin pour la relance de note. Les routes sont ouvertes sur internet : chaque appel porte un jeton signé par Google pour l’identité du planificateur, que le serveur vérifie, et un appel échoué est retenté trois fois.',
+        'Appelle le serveur à heure fixe : toutes les 30 minutes pour les rappels de soirée, toutes les cinq heures pour recharger le catalogue de l’accueil, chaque nuit pour les soirées récurrentes puis pour les soirées terminées, et chaque matin pour la relance de note. Les routes sont ouvertes sur internet : chaque appel porte un jeton signé par Google pour l’identité du planificateur, que le serveur vérifie, et un appel échoué est retenté trois fois.',
       schedulerHint:
-        'Planificateur de Google Cloud : il appelle une adresse à l’heure dite, ce qui remplace une minuterie vivant dans le serveur.',
+        'Planificateur de Google Cloud : il appelle une adresse à l’heure dite, ce qui remplace une minuterie vivant dans le serveur.',
       issues: 'GitHub Issues',
       issuesValue:
         'Une suggestion envoyée dans l’app ouvre une issue. Sans jeton, l’envoi est ignoré et journalisé plutôt que renvoyé en erreur.',
@@ -4276,7 +4276,7 @@ export const fr = {
     },
     trajectory: {
       title: '{{months}} mois, {{shipped}} étapes livrées',
-      lead: '{{commits}} commits depuis février 2026. Jusqu’à la V1.7, chaque palier est parti en production avant que le suivant ne s’ouvre ; depuis, chaque amélioration part seule. Les {{planned}} derniers repères sont la suite prévue, pas du travail fait.',
+      lead: '{{commits}} commits depuis février 2026. Jusqu’à la V1.7, chaque palier est parti en production avant que le suivant ne s’ouvre ; depuis, chaque amélioration part seule. Les {{planned}} derniers repères sont la suite prévue, pas du travail fait.',
       plannedBadge: 'à venir',
       currentBadge: 'en cours',
       unplannedSpan: 'Le backlog',
@@ -4285,13 +4285,13 @@ export const fr = {
       techHeading: 'Les chantiers techniques ouverts',
       sharedCache: 'Cache partagé entre instances',
       sharedCacheHint:
-        'Les recherches et les fiches TMDB vivent encore dans la mémoire de chaque instance : deux instances refont le même appel, et un redémarrage repart à froid. L’accueil, les collections et l’enrichissement des films passent déjà par un cache commun en base, le modèle à reprendre pour le reste.',
+        'Les recherches et les fiches TMDB vivent encore dans la mémoire de chaque instance : deux instances refont le même appel, et un redémarrage repart à froid. L’accueil, les collections et l’enrichissement des films passent déjà par un cache commun en base, le modèle à reprendre pour le reste.',
       containerTwice: 'Le conteneur décrit à deux endroits',
       containerTwiceHint:
-        'Les secrets montés et les variables du serveur sont décrits dans la chaîne de déploiement et dans Terraform, qui décrit seul les cinq jobs planifiés ; tant que la version voyage en variable plutôt que dans l’image, la chaîne fait foi et la description suit.',
+        'Les secrets montés et les variables du serveur sont décrits dans la chaîne de déploiement et dans Terraform, qui décrit seul les cinq jobs planifiés ; tant que la version voyage en variable plutôt que dans l’image, la chaîne fait foi et la description suit.',
       sentryToken: 'Un jeton de dépôt reste',
       sentryTokenHint:
-        'Tout le reste est sans clé ; le jeton qui envoie les source maps à Sentry est encore un secret de dépôt, à ranger derrière un environnement.',
+        'Tout le reste est sans clé ; le jeton qui envoie les source maps à Sentry est encore un secret de dépôt, à ranger derrière un environnement.',
       scopedAccess: 'Trois accès plus larges que leur usage',
       scopedAccessHint:
         'Le jeton GitHub que le serveur utilise pour ouvrir les issues, l’utilisateur de base que l’API et la sauvegarde partagent, et le droit de publication de la recette, que l’hébergement ne sait pas borner à un site, dépassent ce qu’ils servent. Les trois corrections passent par une console et sont écrites pas à pas.',
@@ -4301,7 +4301,7 @@ export const fr = {
       mvpDetail:
         'Le parcours entier d’une soirée, du lien de partage au film tiré. La chaîne de déploiement existe avant la première fonctionnalité.',
       mvpHint:
-        'L’objectif était de valider le parcours, pas la technique : la production existe dès les premiers jours.',
+        'L’objectif était de valider le parcours, pas la technique : la production existe dès les premiers jours.',
       mvpItem1: 'Créer une soirée',
       mvpItem2: 'Proposer et voter',
       mvpItem3: 'Tirage à la roue',
@@ -4312,7 +4312,7 @@ export const fr = {
       dotnetDetail:
         'Node et Express remplacés par ASP.NET Core sans changer une route ni un champ JSON. Le front sert de témoin et ne bouge pas.',
       dotnetHint:
-        'La bascule est faite à contrat identique : si le front continue de fonctionner sans modification, la migration est réussie.',
+        'La bascule est faite à contrat identique : si le front continue de fonctionner sans modification, la migration est réussie.',
       dotnetItem1: 'ASP.NET Core',
       dotnetItem2: 'Routes identiques',
       dotnetItem3: 'Architecture en couches',
@@ -4320,7 +4320,7 @@ export const fr = {
       v1When: 'Mai 2026',
       v1What: 'V1',
       v1Detail:
-        'Le démonstrateur devient un service : comptes, réglages de soirée, deux langues, et une chaîne qui peut refuser un push.',
+        'Le démonstrateur devient un service : comptes, réglages de soirée, deux langues, et une chaîne qui peut refuser un push.',
       v1Hint:
         'Premier palier où une machine, et non une relecture, décide si le code atteint la production.',
       v1Item1: 'Comptes et mot de passe oublié',
@@ -4335,7 +4335,7 @@ export const fr = {
       v11Detail:
         'Fiches films enrichies, ouverture directe vers les plateformes, et les premières notifications hors de l’onglet.',
       v11Hint:
-        'Palier de confort : peu de structure nouvelle, beaucoup de valeur perçue côté utilisateur.',
+        'Palier de confort : peu de structure nouvelle, beaucoup de valeur perçue côté utilisateur.',
       v11Item1: 'Note, durée, bande-annonce',
       v11Item2: 'Liens streaming directs',
       v11Item3: 'Soirées passées',
@@ -4345,7 +4345,7 @@ export const fr = {
       v12When: 'Juin 2026',
       v12What: 'V1.2',
       v12Detail:
-        'La dimension sociale arrive, et avec elle le consentement : aucun script tiers ne se charge avant un choix explicite.',
+        'La dimension sociale arrive, et avec elle le consentement : aucun script tiers ne se charge avant un choix explicite.',
       v12Hint: 'Le bandeau de consentement est posé avant l’analytics, jamais l’inverse.',
       v12Item1: 'Profils publics',
       v12Item2: 'Abonnements entre membres',
@@ -4358,7 +4358,7 @@ export const fr = {
       v13Detail:
         'La roue devient une vraie roue, le compte devient exportable et supprimable, et l’accessibilité est auditée écran par écran.',
       v13Hint:
-        'Palier réglementaire : le produit devient ouvrable à des tiers sans dette juridique.',
+        'Palier réglementaire : le produit devient ouvrable à des tiers sans dette juridique.',
       v13Item1: 'Roue animée',
       v13Item2: 'Export et suppression RGPD',
       v13Item3: 'Recherche avancée',
@@ -4369,9 +4369,9 @@ export const fr = {
       v14When: 'Août 2026',
       v14What: 'V1.4',
       v14Detail:
-        'Le produit s’ouvre sur l’extérieur : identités déléguées, bibliothèque personnelle et données importées d’un service tiers.',
+        'Le produit s’ouvre sur l’extérieur : identités déléguées, bibliothèque personnelle et données importées d’un service tiers.',
       v14Hint:
-        'Le plus gros palier en volume : cinq surfaces produit nouvelles et trois intégrations externes.',
+        'Le plus gros palier en volume : cinq surfaces produit nouvelles et trois intégrations externes.',
       v14Item1: 'Watchlist personnelle',
       v14Item2: 'Synchronisation Letterboxd',
       v14Item3: 'Connexion Google et GitHub',
@@ -4384,7 +4384,7 @@ export const fr = {
       v15Detail:
         'Les valeurs d’interface deviennent un jeu fermé vérifié par script, et la racine du site redevient une page publique.',
       v15Hint:
-        'Les règles d’interface passent du document au script : une valeur en dur fait échouer la construction.',
+        'Les règles d’interface passent du document au script : une valeur en dur fait échouer la construction.',
       v15Item1: 'Jetons de design fermés',
       v15Item2: 'Contrôle automatique du CSS',
       v15Item3: 'Primitives partagées',
@@ -4393,9 +4393,9 @@ export const fr = {
       v16When: 'Septembre 2026',
       v16What: 'V1.6',
       v16Detail:
-        'La boucle sociale ouverte en V1.2 se referme et la soirée devient un rituel : elle se répète, se rejoue depuis un modèle et peut couronner plusieurs films.',
+        'La boucle sociale ouverte en V1.2 se referme et la soirée devient un rituel : elle se répète, se rejoue depuis un modèle et peut couronner plusieurs films.',
       v16Hint:
-        'Le mode tournoi a quitté ce palier pour le backlog : son coût dépassait à lui seul celui des cinq autres items réunis.',
+        'Le mode tournoi a quitté ce palier pour le backlog : son coût dépassait à lui seul celui des cinq autres items réunis.',
       v16Item1: 'Recherche d’utilisateurs',
       v16Item2: 'Soirées récurrentes',
       v16Item3: 'Modèles de soirée',
@@ -4405,7 +4405,7 @@ export const fr = {
       v17When: 'Novembre 2026',
       v17What: 'V1.7',
       v17Detail:
-        'La boucle se ferme après la soirée : chacun note le film vu, le recap se partage et ramène de nouveaux hôtes, et le profil se personnalise.',
+        'La boucle se ferme après la soirée : chacun note le film vu, le recap se partage et ramène de nouveaux hôtes, et le profil se personnalise.',
       v17Hint:
         'La note et le partage étaient les deux maillons du parcours où l’application ne faisait encore rien, et le partage est le seul qui ramène du monde de l’extérieur.',
       v17Item1: 'Note d’un film vu',
@@ -4418,9 +4418,9 @@ export const fr = {
       since17When: 'Novembre 2026',
       since17What: 'Après la V1.7',
       since17Detail:
-        'Une quarantaine de versions livrées une à une : la soirée se suit en direct, les listes se multiplient et se partagent, les amis se retrouvent en groupes qui ont leur classement, et une seule recherche couvre tout le site.',
+        'Une quarantaine de versions livrées une à une : la soirée se suit en direct, les listes se multiplient et se partagent, les amis se retrouvent en groupes qui ont leur classement, et une seule recherche couvre tout le site.',
       since17Hint:
-        'Livrées en flux continu, chacune avec son numéro de version ; le journal des versions, en pied de page, les détaille une à une.',
+        'Livrées en flux continu, chacune avec son numéro de version ; le journal des versions, en pied de page, les détaille une à une.',
       since17Item1: 'Une page par film',
       since17Item2: 'Soirée en direct',
       since17Item3: 'Mes listes',
@@ -4431,18 +4431,18 @@ export const fr = {
       flowWhen: 'Depuis novembre 2026',
       flowWhat: 'Flux continu',
       flowDetail:
-        'Plus de palier : chaque amélioration part en production le jour où elle est prête, avec son propre numéro de version, calculé à partir du journal des changements.',
+        'Plus de palier : chaque amélioration part en production le jour où elle est prête, avec son propre numéro de version, calculé à partir du journal des changements.',
       flowHint:
-        'La version n’est plus une promesse de contenu mais la trace de ce qui est vraiment en ligne : le tag et la release ne naissent qu’au déploiement en production.',
+        'La version n’est plus une promesse de contenu mais la trace de ce qui est vraiment en ligne : le tag et la release ne naissent qu’au déploiement en production.',
       flowItem1: 'Une version par livraison',
       flowItem2: 'Tag et release à la mise en ligne',
       flowItem3: 'Journal des versions',
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : les avertissements sur les fiches films d’abord, puis la vie des groupes, la page d’un groupe et les paramètres revus, et enfin la soirée elle-même, avec le déjà vu automatique et le thème imposé par l’hôte.',
+        'Les entrées en file, dans l’ordre où elles se prennent : les avertissements sur les fiches films d’abord, puis la vie des groupes, la page d’un groupe et les paramètres revus, et enfin la soirée elle-même, avec le déjà vu automatique et le thème imposé par l’hôte.',
       nextHint:
-        'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
+        'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Trigger warnings',
       nextItem2: 'Bilan de l’année',
       nextItem3: 'Page d’un groupe',
@@ -4454,17 +4454,17 @@ export const fr = {
       v2Detail:
         'Une application mobile native, pleinement intégrée à la plateforme. Le prototype de cours a été archivé plutôt que rafistolé.',
       v2Hint:
-        'Aucune date annoncée : elle se décidera sur l’usage de la version web, pas sur un calendrier.',
+        'Aucune date annoncée : elle se décidera sur l’usage de la version web, pas sur un calendrier.',
       v2Item1: 'Application native',
       v2Item2: 'Notifications système',
       v2Item3: 'Parcours complet hors navigateur',
     },
     ui: {
       title: 'Découpé par usage, pas par type de fichier',
-      lead: '{{features}} domaines dont les dépendances entre eux sont déclarées dans une table, un socle partagé qui n’en connaît aucun, et une couche d’application au-dessus qui assemble les pages. Vérifié mécaniquement : le socle est une feuille du graphe, une arête absente de la table ou un cycle font échouer la construction.',
+      lead: '{{features}} domaines dont les dépendances entre eux sont déclarées dans une table, un socle partagé qui n’en connaît aucun, et une couche d’application au-dessus qui assemble les pages. Vérifié mécaniquement : le socle est une feuille du graphe, une arête absente de la table ou un cycle font échouer la construction.',
       design: 'Design',
       designValue:
-        'Jetons fermés : aucune valeur littérale acceptée en CSS, et tout état de survol confiné aux appareils qui en ont un.',
+        'Jetons fermés : aucune valeur littérale acceptée en CSS, et tout état de survol confiné aux appareils qui en ont un.',
       designHint:
         'Un jeton est une variable CSS unique pour une couleur, un espacement ou une taille de texte. Un survol laissé libre reste collé après un appui sur mobile, d’où la condition.',
       data: 'Données serveur',
@@ -4479,9 +4479,9 @@ export const fr = {
         'Le premier écran n’emporte pas le reste de l’application, et les paquets de dépendances restent en cache du navigateur d’une version à la suivante.',
       offline: 'Hors ligne',
       offlineValue:
-        'Installable, coquille et vitrine en cache ; la dernière soirée ouverte reste lisible et ses votes attendent le réseau.',
+        'Installable, coquille et vitrine en cache ; la dernière soirée ouverte reste lisible et ses votes attendent le réseau.',
       offlineHint:
-        'Le service worker garde la coquille de l’app et la vitrine du catalogue pour démarrer vite ; la dernière soirée ouverte est gardée sur l’appareil, et un vote fait sans réseau part tout seul au retour de la connexion.',
+        'Le service worker garde la coquille de l’app et la vitrine du catalogue pour démarrer vite ; la dernière soirée ouverte est gardée sur l’appareil, et un vote fait sans réseau part tout seul au retour de la connexion.',
       languages: 'Langues',
       languagesValue: 'Français et anglais, bascule sans rechargement.',
       languagesHint:
@@ -4493,18 +4493,18 @@ export const fr = {
     },
     server: {
       title: 'Le métier ne connaît ni la base ni le web',
-      lead: 'Quatre couches, une seule règle : tout pointe vers l’intérieur. Vérifiée à chaque exécution de la CI, pas seulement écrite.',
+      lead: 'Quatre couches, une seule règle : tout pointe vers l’intérieur. Vérifiée à chaque exécution de la CI, pas seulement écrite.',
       caption:
-        '{{ports}} ports, {{repositories}} dépôts implémentés deux fois : en mémoire et sur MongoDB.',
+        '{{ports}} ports, {{repositories}} dépôts implémentés deux fois : en mémoire et sur MongoDB.',
       noteLead: 'Ce qui tient la frontière',
       requestHeading: 'Le trajet d’une requête',
       requestNote:
-        'Les mêmes {{useCases}} cas d’usage servent les tests unitaires et la production : ce qui change, c’est l’implémentation branchée derrière les ports.',
+        'Les mêmes {{useCases}} cas d’usage servent les tests unitaires et la production : ce qui change, c’est l’implémentation branchée derrière les ports.',
       rules: 'Cloisons vérifiées',
       rulesValue:
         'Le domaine ne peut importer que System et lui-même. L’application ignore MongoDB, le framework web et l’infrastructure. Un contrôleur ne touche jamais la persistance.',
       rulesHint:
-        'Ce ne sont pas des consignes : le contrôle lit les using de chaque fichier, repère aussi les types du web que le SDK importe sans using écrit, et fait échouer la construction au premier écart.',
+        'Ce ne sont pas des consignes : le contrôle lit les using de chaque fichier, repère aussi les types du web que le SDK importe sans using écrit, et fait échouer la construction au premier écart.',
       versioning: 'La version en un seul endroit',
       versioningValue:
         'Le préfixe /api/v1 est une constante unique, jamais recopiée dans une route. Le contrat exporté et les types du front en héritent.',
@@ -4521,48 +4521,48 @@ export const fr = {
       lead: 'Le contrat OpenAPI est exporté depuis le serveur à chaque construction et décrit le JSON qu’il écrit vraiment. Le front en tire la liste des routes qu’il peut appeler, garde ses propres types de réponse, et un test au niveau des types vérifie qu’ils ne lisent aucun champ absent du contrat.',
       export: 'Export du contrat',
       exportValue:
-        'Le serveur sérialise son OpenAPI depuis les contrôleurs, avec les règles qu’il applique : une propriété qui n’est jamais nulle est requise, une erreur a la forme de l’enveloppe réellement renvoyée, une chaîne aux valeurs fermées devient une énumération.',
+        'Le serveur sérialise son OpenAPI depuis les contrôleurs, avec les règles qu’il applique : une propriété qui n’est jamais nulle est requise, une erreur a la forme de l’enveloppe réellement renvoyée, une chaîne aux valeurs fermées devient une énumération.',
       exportHint:
-        'Le script openapi:sync démarre l’application, écrit le contrat dans artifacts/openapi-v1.json puis régénère les types du front : les deux fichiers changent dans le même commit que le serveur.',
+        'Le script openapi:sync démarre l’application, écrit le contrat dans artifacts/openapi-v1.json puis régénère les types du front : les deux fichiers changent dans le même commit que le serveur.',
       types: 'Types du front confrontés',
       typesValue:
         'Le front garde ses propres types de réponse, écrits pour son usage. Un test les confronte au contrat et refuse de compiler si l’un d’eux lit un champ que le serveur n’expose pas.',
       typesHint:
-        'openapi-typescript produit openapiSchema.ts. Le code applicatif n’en tire que la liste des routes ; les réponses simulées des tests en tirent leur type, si bien qu’un champ renommé côté serveur casse leur compilation.',
+        'openapi-typescript produit openapiSchema.ts. Le code applicatif n’en tire que la liste des routes ; les réponses simulées des tests en tirent leur type, si bien qu’un champ renommé côté serveur casse leur compilation.',
       drift: 'Détection de dérive',
       driftValue:
         'La CI régénère les types et échoue si le fichier versionné ne correspond plus au contrat exporté.',
       driftHint:
-        'openapi:types:check compare la sortie fraîche au fichier commité. Un second script, joué avant chaque push et en intégration continue, compare le contrat de la dernière version publiée à celui du commit et refuse une route ou une propriété disparue : le front d’avant tourne encore quelques jours dans les navigateurs.',
-      note: 'Deux filets de portée différente. Le premier est complet : toute route que le front appelle doit figurer parmi les {{routes}} chemins du contrat, sinon la compilation échoue. Le second va plus loin mais couvre moins : il confronte champ par champ les {{checked}} types que le front écrit lui-même, réponses et corps de requête, à un contrat qui décrit {{total}} réponses ; les autres, le front les lit sans leur donner de nom, ou ne les lit pas, comme les sondes de santé. Dans l’autre sens, les adresses du front que le serveur écrit dans un courriel ou une notification viennent d’une seule table, qu’un test du front compare à la sienne.',
+        'openapi:types:check compare la sortie fraîche au fichier commité. Un second script, joué avant chaque push et en intégration continue, compare le contrat de la dernière version publiée à celui du commit et refuse une route ou une propriété disparue : le front d’avant tourne encore quelques jours dans les navigateurs.',
+      note: 'Deux filets de portée différente. Le premier est complet : toute route que le front appelle doit figurer parmi les {{routes}} chemins du contrat, sinon la compilation échoue. Le second va plus loin mais couvre moins : il confronte champ par champ les {{checked}} types que le front écrit lui-même, réponses et corps de requête, à un contrat qui décrit {{total}} réponses ; les autres, le front les lit sans leur donner de nom, ou ne les lit pas, comme les sondes de santé. Dans l’autre sens, les adresses du front que le serveur écrit dans un courriel ou une notification viennent d’une seule table, qu’un test du front compare à la sienne.',
     },
     data: {
       title: 'Neuf collections au cœur, et des écritures tout ou rien',
-      lead: 'L’intégrité ne vient pas du moteur : elle vient des index uniques posés au démarrage et des transactions ouvertes pour toute écriture qui touche plusieurs documents.',
+      lead: 'L’intégrité ne vient pas du moteur : elle vient des index uniques posés au démarrage et des transactions ouvertes pour toute écriture qui touche plusieurs documents.',
       modelCaption:
-        'Les traits sont les identifiants qui relient les documents. Users et Events sont encadrés parce que tout le reste s’y rattache : chaque autre document porte l’un ou l’autre.',
+        'Les traits sont les identifiants qui relient les documents. Users et Events sont encadrés parce que tout le reste s’y rattache : chaque autre document porte l’un ou l’autre.',
       caption:
-        'Supprimer un compte touche douze collections dans une seule transaction, dont deux anonymisées plutôt que vidées : aucun état intermédiaire n’est observable. Les sessions du compte sont révoquées juste après.',
+        'Supprimer un compte touche douze collections dans une seule transaction, dont deux anonymisées plutôt que vidées : aucun état intermédiaire n’est observable. Les sessions du compte sont révoquées juste après.',
       atomicity: 'Atomicité',
       atomicityValue:
         'Toute écriture groupée passe par une unité de travail, et ne peut pas s’arrêter à mi-chemin.',
       atomicityHint:
-        'Une transaction regroupe plusieurs écritures : soit toutes aboutissent, soit aucune. Les soirées créées et les participations restent, l’identité en moins, pour ne pas amputer les données des autres participants.',
+        'Une transaction regroupe plusieurs écritures : soit toutes aboutissent, soit aucune. Les soirées créées et les participations restent, l’identité en moins, pour ne pas amputer les données des autres participants.',
       uniqueness: 'Unicité',
       uniquenessValue:
-        '{{unique}} index uniques refusent les doublons dans le moteur : un e-mail, un pseudo, un lien de soirée, un vote par participant et par film.',
+        '{{unique}} index uniques refusent les doublons dans le moteur : un e-mail, un pseudo, un lien de soirée, un vote par participant et par film.',
       uniquenessHint:
-        'Un moteur documentaire ne connaît pas les clés étrangères : ces index sont ce qui empêche deux comptes de partager un e-mail ou un participant de voter deux fois.',
+        'Un moteur documentaire ne connaît pas les clés étrangères : ces index sont ce qui empêche deux comptes de partager un e-mail ou un participant de voter deux fois.',
       expiry: 'Expirations automatiques',
       expiryValue:
-        '{{ttl}} index à expiration font le ménage dans le moteur : sessions, jetons de mot de passe, notifications, marqueurs anti-doublon, compteurs de limitation, présence en soirée, caches du catalogue et des affiches, journal des dons.',
+        '{{ttl}} index à expiration font le ménage dans le moteur : sessions, jetons de mot de passe, notifications, marqueurs anti-doublon, compteurs de limitation, présence en soirée, caches du catalogue et des affiches, journal des dons.',
       expiryHint:
-        'Aucune tâche de fond ne tourne pour ça : le moteur purge seul, et le serveur n’a aucune minuterie à tenir.',
+        'Aucune tâche de fond ne tourne pour ça : le moteur purge seul, et le serveur n’a aucune minuterie à tenir.',
       inventory: 'Inventaire des index',
       inventoryValue:
-        'Un test compare les {{indexes}} index réellement créés à une liste attendue : nom, unicité et expiration. En ajouter un sans le déclarer casse la construction.',
+        'Un test compare les {{indexes}} index réellement créés à une liste attendue : nom, unicité et expiration. En ajouter un sans le déclarer casse la construction.',
       inventoryHint:
-        'Trois garanties ne tiennent qu’à ces index : l’expiration des sessions, celle des jetons de réinitialisation et celle des compteurs de limitation de débit.',
+        'Trois garanties ne tiennent qu’à ces index : l’expiration des sessions, celle des jetons de réinitialisation et celle des compteurs de limitation de débit.',
       migrations: 'Migrations',
       migrationsValue:
         'Datée, idempotente, appliquée une fois au démarrage puis consignée. {{migrations}} en production.',
@@ -4575,15 +4575,15 @@ export const fr = {
         'Le garde-fou compare le nom de la base à l’environnement et refuse de démarrer en cas de mélange.',
       posters: 'Affiches',
       postersValue:
-        'Récupérées une fois puis servies depuis le serveur. Chaque consultation repousse leur expiration ; sans accès pendant {{days}} jours, elles sortent du cache.',
+        'Récupérées une fois puis servies depuis le serveur. Chaque consultation repousse leur expiration ; sans accès pendant {{days}} jours, elles sortent du cache.',
       postersHint:
-        'Les images sont copiées côté serveur : un changement d’URL chez le fournisseur ne casse plus l’affichage.',
+        'Les images sont copiées côté serveur : un changement d’URL chez le fournisseur ne casse plus l’affichage.',
     },
     tests: {
       title: '{{tests}} tests automatisés, et une couverture qui bloque',
-      lead: 'Trois familles, de la plus rapide à la plus lente : le domaine sans dépendances, le serveur contre une vraie base, le produit dans un navigateur. Chacune répond à une question que les autres ne posent pas.',
+      lead: 'Trois familles, de la plus rapide à la plus lente : le domaine sans dépendances, le serveur contre une vraie base, le produit dans un navigateur. Chacune répond à une question que les autres ne posent pas.',
       caption:
-        'Couverture bloquante côté front : {{lines}} % de lignes, {{functions}} % de fonctions, {{branches}} % de branches. Côté serveur aussi : {{apiLines}} % de lignes sur la suite unitaire, et {{mongoLines}} % sur les seuls adaptateurs Mongo, que seule la suite branchée sur une vraie base exécute.',
+        'Couverture bloquante côté front : {{lines}} % de lignes, {{functions}} % de fonctions, {{branches}} % de branches. Côté serveur aussi : {{apiLines}} % de lignes sur la suite unitaire, et {{mongoLines}} % sur les seuls adaptateurs Mongo, que seule la suite branchée sur une vraie base exécute.',
       unit: 'Tests unitaires',
       unitValue: '{{count}} cas, sans base ni réseau, sur les doublures en mémoire.',
       unitHint:
@@ -4591,28 +4591,28 @@ export const fr = {
       integration: 'Tests d’intégration',
       integrationValue: '{{count}} cas rejoués contre une vraie MongoDB, transactions comprises.',
       integrationHint:
-        'C’est le seul chemin qui exécute réellement les adaptateurs Mongo et les transactions ; la CI le joue juste après les tests unitaires du serveur, et la base en mémoire n’y remplace jamais la vraie.',
+        'C’est le seul chemin qui exécute réellement les adaptateurs Mongo et les transactions ; la CI le joue juste après les tests unitaires du serveur, et la base en mémoire n’y remplace jamais la vraie.',
       e2e: 'Tests end to end',
       e2eValue:
         '{{count}} cas Playwright qui pilotent Chromium contre le front compilé et le serveur démarré.',
       e2eHint:
-        'Le serveur y parle à une vraie MongoDB en replica set, comme en production, et seuls les services tiers sont bouchonnés : le parcours est vrai, l’environnement reste déterministe.',
+        'Le serveur y parle à une vraie MongoDB en replica set, comme en production, et seuls les services tiers sont bouchonnés : le parcours est vrai, l’environnement reste déterministe.',
       howHeading: 'Comment ils sont écrits',
       doubles: 'Doublures en mémoire',
       doublesValue:
-        '{{repositories}} dépôts implémentés deux fois : sur MongoDB pour la production, en mémoire pour les tests unitaires.',
+        '{{repositories}} dépôts implémentés deux fois : sur MongoDB pour la production, en mémoire pour les tests unitaires.',
       doublesHint:
-        'Ce n’est pas une bibliothèque de simulacres : ce sont de vraies implémentations, tenues par les mêmes interfaces.',
+        'Ce n’est pas une bibliothèque de simulacres : ce sont de vraies implémentations, tenues par les mêmes interfaces.',
       harness: 'Serveur réel en test',
       harnessValue:
         'La suite d’intégration démarre l’application entière en mémoire et l’interroge en HTTP, contre une MongoDB en conteneur.',
       harnessHint:
-        'WebApplicationFactory monte le vrai pipeline ASP.NET Core ; seule la base et les services tiers sont substitués.',
+        'WebApplicationFactory monte le vrai pipeline ASP.NET Core ; seule la base et les services tiers sont substitués.',
       replica: 'MongoDB en replica set',
       replicaValue:
         'Le conteneur de test est créé à la volée en replica set, sinon les transactions ne pourraient pas être testées.',
       replicaHint:
-        'Chaque classe de test reçoit sa propre base jetable : les tests ne se marchent pas dessus. Un seul script démarre ce replica set, sur le poste, en CI et pour vérifier les sauvegardes.',
+        'Chaque classe de test reçoit sa propre base jetable : les tests ne se marchent pas dessus. Un seul script démarre ce replica set, sur le poste, en CI et pour vérifier les sauvegardes.',
       stubs: 'Services tiers bouchonnés',
       stubsValue:
         'TMDB et Letterboxd sont remplacés par des bouchons que deux variables d’environnement activent.',
@@ -4620,46 +4620,46 @@ export const fr = {
         'Sans cela, la suite dépendrait de la disponibilité et des quotas de deux sites externes. L’envoi d’e-mail et les issues GitHub, eux, tombent sur leur repli faute de clé configurée.',
       first: 'Le test avant le code',
       firstValue:
-        'Fonctionnalité comme correctif : le test qui décrit le comportement attendu est écrit et échoue avant l’implémentation.',
+        'Fonctionnalité comme correctif : le test qui décrit le comportement attendu est écrit et échoue avant l’implémentation.',
       firstHint:
         'Sur un bug, le test doit reproduire le symptôme avant la correction, sinon rien ne prouve que la cause a été traitée.',
       network: 'Réseau simulé côté front',
       networkValue:
         '{{files}} fichiers de test montent un serveur HTTP simulé et répondent aux vraies requêtes des écrans, sans jamais sortir sur le réseau.',
       networkHint:
-        'Les composants appellent l’API normalement : c’est la couche réseau qui est interceptée, pas le code de l’application. Les réponses simulées des nouveaux tests sont typées sur le contrat d’API.',
+        'Les composants appellent l’API normalement : c’est la couche réseau qui est interceptée, pas le code de l’application. Les réponses simulées des nouveaux tests sont typées sur le contrat d’API.',
     },
     ci: {
       title: '{{jobs}} étapes automatisées avant la production',
-      lead: 'Deux chaînes. Les contrôles tournent sur chaque commit de master et de chaque demande de fusion ; le déploiement se lance sur commande, recette d’abord, et ne part que s’ils sont tous verts sur ce commit.',
+      lead: 'Deux chaînes. Les contrôles tournent sur chaque commit de master et de chaque demande de fusion ; le déploiement se lance sur commande, recette d’abord, et ne part que s’ils sont tous verts sur ce commit.',
       caption:
-        'En haut, sur une demande de fusion, le filtre de périmètre décide quelles colonnes tournent ; sur master, toutes tournent, et gitleaks comme lint workflows lui échappent toujours. sonar n’attend que la suite front : il construit et teste lui-même le serveur. En bas, la chaîne de déploiement exige une CI verte sur le commit, refuse de ne livrer qu’une moitié, et la production reprend l’image que la recette sert. Le dernier maillon vérifie que chaque cible est partie, pas seulement que rien n’a échoué.',
+        'En haut, sur une demande de fusion, le filtre de périmètre décide quelles colonnes tournent ; sur master, toutes tournent, et gitleaks comme lint workflows lui échappent toujours. sonar n’attend que la suite front : il construit et teste lui-même le serveur. En bas, la chaîne de déploiement exige une CI verte sur le commit, refuse de ne livrer qu’une moitié, et la production reprend l’image que la recette sert. Le dernier maillon vérifie que chaque cible est partie, pas seulement que rien n’a échoué.',
       pipelineHeading: 'Ce qui tient la chaîne',
       trigger: 'Déclenchement',
       triggerValue:
-        'Toute poussée sur master et toute demande de fusion vers master lancent la chaîne. Le code n’a pas d’autre branche durable : chaque livraison part d’une branche courte, rejoint master le jour où elle est prête et part en production dans la journée, avec sa propre version.',
+        'Toute poussée sur master et toute demande de fusion vers master lancent la chaîne. Le code n’a pas d’autre branche durable : chaque livraison part d’une branche courte, rejoint master le jour où elle est prête et part en production dans la journée, avec sa propre version.',
       triggerHint:
-        'Une poussée ne déclenche la chaîne que sur master : une branche courte n’est jouée que par sa demande de fusion, robot de dépendances compris, pour ne pas lancer deux fois la chaîne sur le même commit.',
+        'Une poussée ne déclenche la chaîne que sur master : une branche courte n’est jouée que par sa demande de fusion, robot de dépendances compris, pour ne pas lancer deux fois la chaîne sur le même commit.',
       scope: 'Périmètre calculé',
       scopeValue:
-        'Sur une demande de fusion, un premier job compare les fichiers modifiés et décide quelles branches du graphe tournent : une correction de style ne rejoue pas la suite serveur. Sur master, tout tourne.',
+        'Sur une demande de fusion, un premier job compare les fichiers modifiés et décide quelles branches du graphe tournent : une correction de style ne rejoue pas la suite serveur. Sur master, tout tourne.',
       scopeHint:
-        'Le filtre garde courtes les demandes de fusion. Sur master il est levé : un commit de documentation posé après un commit rouge donnait une chaîne verte par vacuité, que le déploiement aurait acceptée.',
+        'Le filtre garde courtes les demandes de fusion. Sur master il est levé : un commit de documentation posé après un commit rouge donnait une chaîne verte par vacuité, que le déploiement aurait acceptée.',
       secrets: 'Recherche de secrets',
       secretsValue:
         'Un balayage cherche clés et jetons dans l’arbre de travail à chaque exécution, sans filtre de périmètre. Une correspondance rend la chaîne rouge, donc interdit tout déploiement.',
       secretsHint:
-        'Le même script tourne sur le poste dans la vérification complète ; la plateforme refuse en plus un push qui contiendrait une clé reconnue.',
+        'Le même script tourne sur le poste dans la vérification complète ; la plateforme refuse en plus un push qui contiendrait une clé reconnue.',
       image: 'Image étiquetée',
       imageValue:
-        'Le serveur part en image conteneurisée, étiquetée par l’empreinte du commit et poussée dans le registre par la mise en recette ; la production reprend cette image telle quelle, rescannée mais jamais reconstruite.',
+        'Le serveur part en image conteneurisée, étiquetée par l’empreinte du commit et poussée dans le registre par la mise en recette ; la production reprend cette image telle quelle, rescannée mais jamais reconstruite.',
       imageHint:
-        'Le déploiement pointe une image précise plutôt qu’une étiquette mouvante : revenir en arrière consiste à repointer la précédente.',
+        'Le déploiement pointe une image précise plutôt qu’une étiquette mouvante : revenir en arrière consiste à repointer la précédente.',
       guard: 'Garde-fou de déploiement',
       guardValue:
         'Un premier contrôle refuse de ne livrer qu’une moitié quand l’autre a changé depuis la version servie. Un dernier job compare ce qui a été demandé au résultat de chaque déploiement et échoue si une cible n’est pas partie, en recette comme en production.',
       guardHint:
-        'Les deux existent parce que le cas s’est produit : des jobs sautés ont laissé la chaîne verte alors que la production était à moitié à jour, un job sauté n’étant pas un job en échec, et un front livré seul a servi un matin des fiches sans année ni note, sur un serveur resté en arrière.',
+        'Les deux existent parce que le cas s’est produit : des jobs sautés ont laissé la chaîne verte alors que la production était à moitié à jour, un job sauté n’étant pas un job en échec, et un front livré seul a servi un matin des fiches sans année ni note, sur un serveur resté en arrière.',
       caches: 'Chaîne mise en cache',
       cachesValue:
         'Dépendances npm et NuGet, tâches Turbo et cache de l’analyse Sonar sont conservés d’une exécution à l’autre. La construction de l’image et la base de vulnérabilités, elles, n’y touchent jamais.',
@@ -4668,16 +4668,16 @@ export const fr = {
       otherPipelines: 'Quatre autres chaînes, hors du graphe principal',
       rollback: 'retour arrière',
       rollbackHint:
-        'Déclenchable sur commande, une chaîne pour le serveur et une pour le front : la révision ou la version publiée précédente reprend le trafic, sans rien reconstruire.',
+        'Déclenchable sur commande, une chaîne pour le serveur et une pour le front : la révision ou la version publiée précédente reprend le trafic, sans rien reconstruire.',
       terraform: 'infrastructure',
       terraformHint:
         'Planifie un changement de l’infrastructure sur sa pull request. Sur master, deux plans en lecture seule précèdent l’application, qu’un relecteur doit approuver, et seulement si une ressource change. Chaque lundi, le même plan rejoué passe au rouge si l’infrastructure a bougé hors du dépôt.',
       backup: 'sauvegarde',
       backupHint:
-        'Chaque nuit, un export de la base part dans un bucket privé, relu et restauré sur le runner avant d’être retenu ; trente jours de rétention, 400 pour une copie mensuelle, et une alerte si aucune archive n’est arrivée depuis 36 heures, parce qu’une chaîne planifiée que la plateforme désactive en silence n’échoue jamais.',
+        'Chaque nuit, un export de la base part dans un bucket privé, relu et restauré sur le runner avant d’être retenu ; trente jours de rétention, 400 pour une copie mensuelle, et une alerte si aucune archive n’est arrivée depuis 36 heures, parce qu’une chaîne planifiée que la plateforme désactive en silence n’échoue jamais.',
       securityScan: 'analyse de sécurité',
       securityScanHint:
-        'Chaque lundi, indépendante des envois de code, pour attraper les failles publiées après coup : les verrous de dépendances, l’image de base que la production exécute et la description Terraform.',
+        'Chaque lundi, indépendante des envois de code, pour attraper les failles publiées après coup : les verrous de dépendances, l’image de base que la production exécute et la description Terraform.',
     },
     production: {
       title: 'Ce qui protège la production',
@@ -4689,9 +4689,9 @@ export const fr = {
         'Le sel rend deux mots de passe identiques indiscernables en base, et les itérations rendent une attaque par force brute coûteuse.',
       dependencies: 'Dépendances',
       dependenciesValue:
-        'Audit npm et NuGet à chaque envoi : une faille haute ou critique arrête la chaîne. L’image est scannée avant publication, puis chaque semaine sur les couches de base que la production exécute ; les mises à jour sont automatisées.',
+        'Audit npm et NuGet à chaque envoi : une faille haute ou critique arrête la chaîne. L’image est scannée avant publication, puis chaque semaine sur les couches de base que la production exécute ; les mises à jour sont automatisées.',
       dependenciesHint:
-        'Une CVE est une faille publiée avec un identifiant public ; l’image est scannée avant publication.',
+        'Une CVE est une faille publiée avec un identifiant public ; l’image est scannée avant publication.',
       browser: 'Navigateur',
       browserValue: 'Politique de sécurité du contenu, en-têtes de protection, origines déclarées.',
       browserHint:
@@ -4725,11 +4725,11 @@ export const fr = {
       auditValue:
         'Chaque lecture d’un secret, d’une archive de sauvegarde ou de l’état de l’infrastructure est consignée, avec son auteur, dans un journal à part conservé 400 jours.',
       auditHint:
-        'Les journaux ordinaires vivent trente jours : qui avait lu quel secret devenait illisible au bout d’un mois. Ce journal a son propre compartiment, en europe-west1, alimenté par un routage décrit en code.',
+        'Les journaux ordinaires vivent trente jours : qui avait lu quel secret devenait illisible au bout d’un mois. Ce journal a son propre compartiment, en europe-west1, alimenté par un routage décrit en code.',
     },
     method: {
       title: 'Une exécution assistée, des décisions qui ne le sont pas',
-      lead: 'Ce projet est développé avec un assistant IA. Le principe : je délègue l’exécution et je garde les décisions, à une exception près, une maintenance quotidienne au périmètre fermé et écrit ; et je rends la vérification automatique plutôt que déclarative.',
+      lead: 'Ce projet est développé avec un assistant IA. Le principe : je délègue l’exécution et je garde les décisions, à une exception près, une maintenance quotidienne au périmètre fermé et écrit ; et je rends la vérification automatique plutôt que déclarative.',
       productCaption:
         'Le brainstorming alimente le backlog, la roadmap le priorise. Chaque étape se mène en conversation avec un modèle frontière qui a lu la documentation et le code du dépôt avant de répondre.',
       featureCaption:
@@ -4737,15 +4737,15 @@ export const fr = {
       bugCaption:
         'Le test précède le correctif. Sans lui, rien ne prouve que la cause a été traitée.',
       toolingCaption:
-        'Les {{count}} procédures sont rappelées par leur nom : l’assistant recharge la marche à suivre au lieu que je la redécrive. Les {{project}} marquées du clap sont écrites dans ce dépôt, sous .claude/skills ; les {{external}} autres, au logo d’Anthropic, sont des extensions publiques installées sur mon poste et ne figurent pas dans le dépôt.',
-      mcpNoteLead: 'Les outils branchés :',
+        'Les {{count}} procédures sont rappelées par leur nom : l’assistant recharge la marche à suivre au lieu que je la redécrive. Les {{project}} marquées du clap sont écrites dans ce dépôt, sous .claude/skills ; les {{external}} autres, au logo d’Anthropic, sont des extensions publiques installées sur mon poste et ne figurent pas dans le dépôt.',
+      mcpNoteLead: 'Les outils branchés :',
       mcpNote:
-        '{{tools}} connecteurs donnent à l’assistant une lecture directe de l’état réel, au lieu de ce que je lui en raconte. Ils servent à constater : aucun ne décide, aucun ne court-circuite les quatre points de validation ni la chaîne de contrôle.',
+        '{{tools}} connecteurs donnent à l’assistant une lecture directe de l’état réel, au lieu de ce que je lui en raconte. Ils servent à constater : aucun ne décide, aucun ne court-circuite les quatre points de validation ni la chaîne de contrôle.',
       reliabilityKicker: 'Fiabilité',
       reliabilityTitle: 'Des règles exécutables',
       reliabilityText:
         'Une règle qu’aucun script ne vérifie finit par être contournée, quel que soit l’auteur de la ligne.',
-      reliabilityHint: 'Une convention non outillée dépend de la vigilance ; un script, non.',
+      reliabilityHint: 'Une convention non outillée dépend de la vigilance ; un script, non.',
       memoryKicker: 'Mémoire',
       memoryTitle: 'Les pièges sont versionnés',
       memoryText:
@@ -4768,7 +4768,7 @@ export const fr = {
       autonomyText:
         'Une passe de maintenance planifiée chaque jour (/auto-maintenance) corrige les failles publiées, fusionne les mises à jour mineures des dépendances et les petits correctifs prouvés par un test, déploie en recette puis en production, et revient en arrière seule si la production se dégrade.',
       autonomyHint:
-        'Tout le reste m’attend : une montée majeure, une décision produit, l’authentification, l’infrastructure, le contrat d’API, une migration ou une suppression de données. Une issue marquée maintenance-freeze l’arrête net.',
+        'Tout le reste m’attend : une montée majeure, une décision produit, l’authentification, l’infrastructure, le contrat d’API, une migration ou une suppression de données. Une issue marquée maintenance-freeze l’arrête net.',
     },
     choices: {
       title: 'Ce qui a été arbitré, et ce qui a été hérité',
@@ -4777,133 +4777,133 @@ export const fr = {
       runtimeValue:
         'Le serveur était en Node et Express jusqu’en mars 2026, puis réécrit en ASP.NET Core à contrat identique. Typage à la compilation, injection de dépendances native, xUnit.',
       runtimeHint:
-        'Les routes et les charges utiles n’ont pas changé : dans le commit de migration, les seules lignes touchées côté front sont du reformatage, pas un appel.',
+        'Les routes et les charges utiles n’ont pas changé : dans le commit de migration, les seules lignes touchées côté front sont du reformatage, pas un appel.',
       runtimeTrade: 'Une réécriture complète du serveur, trois semaines après le premier commit.',
       hexagonal: 'Hexagonale, dans un seul projet .NET',
       hexagonalValue:
         'Domain, Application, Infrastructure et Controllers sont quatre dossiers d’un même projet, pas quatre projets qui se référencent. Le sens des dépendances n’est donc pas tenu par le compilateur, mais par des contrôles qui font échouer la construction.',
       hexagonalHint:
-        'Le contrôle d’architecture lit les using de chaque fichier, y compris ceux que le SDK web importe sans qu’ils soient écrits, et refuse qu’une couche intérieure regarde vers l’extérieur ; un test d’architecture de la suite .NET vérifie la même règle sur les types compilés.',
+        'Le contrôle d’architecture lit les using de chaque fichier, y compris ceux que le SDK web importe sans qu’ils soient écrits, et refuse qu’une couche intérieure regarde vers l’extérieur ; un test d’architecture de la suite .NET vérifie la même règle sur les types compilés.',
       hexagonalTrade:
-        'Un projet par couche aurait confié la règle au compilateur, au prix de quatre fichiers de projet et de leurs références pour un seul déployable : la vérification vit dans la chaîne plutôt que dans la forme de la solution.',
+        'Un projet par couche aurait confié la règle au compilateur, au prix de quatre fichiers de projet et de leurs références pour un seul déployable : la vérification vit dans la chaîne plutôt que dans la forme de la solution.',
       database: 'MongoDB plutôt que PostgreSQL',
       databaseValue:
         'Le document d’une soirée est lu en bloc et sa forme change à chaque palier. Un moteur documentaire évite une migration de schéma par fonctionnalité.',
       databaseHint:
-        'Les transactions multi-documents restent disponibles : le cluster tourne en replica set, condition nécessaire pour les ouvrir.',
+        'Les transactions multi-documents restent disponibles : le cluster tourne en replica set, condition nécessaire pour les ouvrir.',
       databaseTrade:
         'L’intégrité référentielle est portée par le code et par des index uniques, pas par le moteur.',
       persistence: 'Driver MongoDB plutôt qu’un ORM',
       persistenceValue:
-        'L’API en Node passait par Mongoose ; la version .NET parle au driver directement. Chaque collection a sa classe de document, aux noms de champs explicites, et la conversion vers le domaine est écrite à la main.',
+        'L’API en Node passait par Mongoose ; la version .NET parle au driver directement. Chaque collection a sa classe de document, aux noms de champs explicites, et la conversion vers le domaine est écrite à la main.',
       persistenceHint:
         'Un ORM documentaire réintroduit un schéma là où le moteur n’en impose pas, et masque la requête réellement envoyée.',
       auth: 'Cookie de session plutôt que JWT',
       authValue:
         'Le navigateur reçoit un cookie signé, marqué HttpOnly et SameSite, jamais un jeton à ranger quelque part. Les clés de signature vivent en base.',
       authHint:
-        'Un jeton gardé en mémoire ou en stockage local se lit depuis JavaScript ; un cookie HttpOnly ne se lit pas, ce qui retire une cible au vol de session.',
+        'Un jeton gardé en mémoire ou en stockage local se lit depuis JavaScript ; un cookie HttpOnly ne se lit pas, ce qui retire une cible au vol de session.',
       authTrade:
         'Le serveur doit répondre sous le même domaine parent que le front, et chaque appel emporte le cookie.',
       front: 'React et Vite plutôt que Next.js',
       frontValue:
-        'Une application entièrement cliente, livrée en fichiers statiques : aucun serveur de rendu à exploiter, à mettre à échelle ni à payer.',
+        'Une application entièrement cliente, livrée en fichiers statiques : aucun serveur de rendu à exploiter, à mettre à échelle ni à payer.',
       frontHint:
-        'Le rendu serveur aurait ajouté une infrastructure à tenir pour un catalogue de pages publiques restreint : l’accueil, les vitrines de films, les profils, le dossier technique et les pages légales.',
+        'Le rendu serveur aurait ajouté une infrastructure à tenir pour un catalogue de pages publiques restreint : l’accueil, les vitrines de films, les profils, le dossier technique et les pages légales.',
       frontTrade:
-        'Neuf pages publiques sont pré-rendues au build, HTML complet et métadonnées compris ; l’accueil et les profils, dynamiques, restent référencés par métadonnées et sitemap, et le serveur rend lui-même l’aperçu de partage d’une soirée, d’un recap ou d’un film.',
+        'Neuf pages publiques sont pré-rendues au build, HTML complet et métadonnées compris ; l’accueil et les profils, dynamiques, restent référencés par métadonnées et sitemap, et le serveur rend lui-même l’aperçu de partage d’une soirée, d’un recap ou d’un film.',
       styling: 'Modules CSS plutôt que Tailwind',
       stylingValue:
-        'Des modules CSS et des jetons maison : espacements, tailles, couleurs et profondeurs forment une échelle fermée que le contrôle refuse de voir contournée.',
+        'Des modules CSS et des jetons maison : espacements, tailles, couleurs et profondeurs forment une échelle fermée que le contrôle refuse de voir contournée.',
       stylingHint:
         'Le contrôle échoue sur une valeur écrite en dur, un z-index nu ou un point de rupture hors échelle. Il tourne avant chaque envoi et dans l’intégration continue.',
       hosting: 'Cloud Run plutôt que Kubernetes',
       hostingValue:
         'Un conteneur, une mise à l’échelle jusqu’à zéro, une facturation à la requête. Aucun système d’exploitation à tenir à jour.',
       hostingHint:
-        'Kubernetes demandait un outillage disproportionné pour un service ; une machine virtuelle demandait un OS à patcher.',
+        'Kubernetes demandait un outillage disproportionné pour un service ; une machine virtuelle demandait un OS à patcher.',
       hostingTrade:
         'Aucun état en mémoire n’est fiable et aucun travail de fond ne peut vivre dans le processus. Les rappels sont déclenchés de l’extérieur, et le flux en direct d’une soirée relit la base plutôt que de passer d’une instance à l’autre.',
       oneCloud: 'Un seul fournisseur de cloud, depuis septembre 2026',
       oneCloudValue:
-        'Le front est né sur AWS avant que le serveur ne parte sur Google Cloud ; il l’y a rejoint sur Firebase Hosting. Une console, un modèle de droits, une facture.',
+        'Le front est né sur AWS avant que le serveur ne parte sur Google Cloud ; il l’y a rejoint sur Firebase Hosting. Une console, un modèle de droits, une facture.',
       oneCloudHint:
-        'Cloud Storage et Cloud CDN, l’équivalent direct de S3 et CloudFront, ont été écartés : leur règle de transfert coûte près de vingt dollars par mois avant le premier octet servi. Firebase Hosting sert les fichiers, les en-têtes et le renvoi de toute adresse vers l’application dans le palier gratuit.',
+        'Cloud Storage et Cloud CDN, l’équivalent direct de S3 et CloudFront, ont été écartés : leur règle de transfert coûte près de vingt dollars par mois avant le premier octet servi. Firebase Hosting sert les fichiers, les en-têtes et le renvoi de toute adresse vers l’application dans le palier gratuit.',
       oneCloudTrade:
-        'Un hébergement moins programmable qu’un CDN : sans fonction devant le site, une adresse inconnue reçoit la page de l’application avec un statut 200 plutôt qu’une erreur 404, et l’aperçu de partage d’une soirée, d’un recap ou d’un film doit être relayé jusqu’au serveur.',
+        'Un hébergement moins programmable qu’un CDN : sans fonction devant le site, une adresse inconnue reçoit la page de l’application avec un statut 200 plutôt qu’une erreur 404, et l’aperçu de partage d’une soirée, d’un recap ou d’un film doit être relayé jusqu’au serveur.',
       mono: 'Monorepo pnpm et Turbo',
       monoValue:
         'Un dépôt, une chaîne de livraison, un seul tag de version pour les deux applications. Le contrat d’API et le client qui le consomme changent dans le même commit, donc une rupture ne compile pas au lieu de se découvrir en production.',
       monoHint:
-        'Turbo met en cache les tâches par graphe de dépendances : seul ce qui a changé est reconstruit.',
+        'Turbo met en cache les tâches par graphe de dépendances : seul ce qui a changé est reconstruit.',
       tradeLabel: 'Le prix',
     },
     feature: {
       title: 'Une fonctionnalité de bout en bout',
-      lead: 'La synchronisation Letterboxd traverse toutes les couches : un navigateur, un service tiers sans API publique, un rapprochement de catalogue, une écriture. Et un cas où la machine refuse de décider seule.',
+      lead: 'La synchronisation Letterboxd traverse toutes les couches : un navigateur, un service tiers sans API publique, un rapprochement de catalogue, une écriture. Et un cas où la machine refuse de décider seule.',
       caption:
         'Un seul chemin d’écriture, et un arbitrage renvoyé à l’utilisateur quand la correspondance n’est pas certaine.',
       trigger: 'Déclenchement',
       triggerValue:
         'Automatique à l’ouverture de l’application, avec un plafond serveur d’une fois par 24 heures. Une synchronisation demandée explicitement, à la connexion du compte ou par le bouton, passe outre ce plafond.',
       triggerHint:
-        'Le plafond régule le déclenchement automatique, pas le geste volontaire de l’utilisateur ; c’est la limitation de débit de la route qui borne les appels répétés.',
+        'Le plafond régule le déclenchement automatique, pas le geste volontaire de l’utilisateur ; c’est la limitation de débit de la route qui borne les appels répétés.',
       read: 'Lecture',
       readValue:
         'Letterboxd ne publie pas d’API. La watchlist publique est parcourue page par page, et une lecture incomplète annule toute la synchronisation.',
       readHint:
-        'Si une page manque, appliquer le résultat viderait la liste de l’utilisateur : le code préfère ne rien écrire.',
+        'Si une page manque, appliquer le résultat viderait la liste de l’utilisateur : le code préfère ne rien écrire.',
       match: 'Rapprochement',
       matchValue:
         'Chaque titre est cherché dans TMDB avec une tolérance d’un an sur l’année, puis comparé au titre original comme au titre traduit du candidat, accents et casse retirés.',
       matchHint:
-        'Jusqu’à cinq candidats sont examinés ; la correspondance n’est retenue que si exactement un titre est identique après normalisation.',
+        'Jusqu’à cinq candidats sont examinés ; la correspondance n’est retenue que si exactement un titre est identique après normalisation.',
       align: 'Alignement',
       alignValue:
-        'La synchronisation aligne les deux listes : elle ajoute les films absents et retire ceux qui ont quitté Letterboxd. La rejouer ne crée aucun doublon, l’index unique et le slug conservé font foi.',
+        'La synchronisation aligne les deux listes : elle ajoute les films absents et retire ceux qui ont quitté Letterboxd. La rejouer ne crée aucun doublon, l’index unique et le slug conservé font foi.',
       alignHint:
-        'Le slug est gardé sur l’élément de watchlist : c’est lui qui permet à la synchronisation suivante de calculer un écart au lieu de tout ré-importer.',
+        'Le slug est gardé sur l’élément de watchlist : c’est lui qui permet à la synchronisation suivante de calculer un écart au lieu de tout ré-importer.',
       human: 'Arbitrage',
       humanValue:
         'Un titre ambigu remonte à l’utilisateur avec ses candidats au lieu d’être deviné. Rien n’est écrit tant qu’il n’a pas tranché.',
       humanHint:
-        'Deux films au même titre, ou un titre traduit différemment : le code sait qu’il ne sait pas, et le dit.',
+        'Deux films au même titre, ou un titre traduit différemment : le code sait qu’il ne sait pas, et le dit.',
       tested: 'Tests',
       testedValue:
         'Le client tiers est doublé par un bouchon en test de bout en bout, sinon la suite dépendrait de la disponibilité d’un site externe.',
       testedHint:
-        'Le bouchon a révélé un vrai défaut : le cache n’était pas invalidé après un arbitrage manuel.',
+        'Le bouchon a révélé un vrai défaut : le cache n’était pas invalidé après un arbitrage manuel.',
     },
     infra: {
       title: 'Où ça tourne, et ce qui a le droit de le changer',
-      lead: 'Aucun déploiement ne part d’un poste : il se lance sur commande, et la chaîne fait le reste. Une image par commit, des secrets hors du dépôt, une recette que chaque livraison traverse, un retour arrière en une exécution, et une infrastructure décrite en code que seule une revue change.',
+      lead: 'Aucun déploiement ne part d’un poste : il se lance sur commande, et la chaîne fait le reste. Une image par commit, des secrets hors du dépôt, une recette que chaque livraison traverse, un retour arrière en une exécution, et une infrastructure décrite en code que seule une revue change.',
       caption:
-        'Le front et le serveur vivent chez le même fournisseur, en europe-west1, reliés par une seule origine autorisée ; la recette est une seconde instance du même cadre, sous staging.movie-picker.fr.',
+        'Le front et le serveur vivent chez le même fournisseur, en europe-west1, reliés par une seule origine autorisée ; la recette est une seconde instance du même cadre, sous staging.movie-picker.fr.',
       smoke: 'Déploiement constaté',
       smokeValue:
         'Après chaque déploiement, la chaîne interroge les deux sondes de santé du serveur, charge le front sur son domaine public, et lit dans chaque réponse la version servie. Un service muet, ou une version qui n’est pas celle attendue, fait échouer le déploiement.',
       smokeHint:
-        'Se terminer sans erreur ne prouve pas qu’un service répond, et une page qui répond peut être l’ancienne ; ces appels prouvent les deux.',
+        'Se terminer sans erreur ne prouve pas qu’un service répond, et une page qui répond peut être l’ancienne ; ces appels prouvent les deux.',
       image: 'Image',
       imageValue:
         'Une image Docker par commit, taguée par son empreinte Git et poussée dans un registre privé.',
       imageHint:
-        'Le tag est le SHA du commit : une version en production est toujours rattachable à une ligne de code exacte.',
+        'Le tag est le SHA du commit : une version en production est toujours rattachable à une ligne de code exacte.',
       secrets: 'Secrets',
       secretsValue:
         '{{secrets}} clés et chaînes de connexion vivent dans Secret Manager, injectées au déploiement, jamais dans une image ni dans le dépôt.',
       secretsHint:
-        'Une origine manquante fait échouer le déploiement ; un secret optionnel absent se signale par un avertissement et désactive la fonctionnalité qui en dépend.',
+        'Une origine manquante fait échouer le déploiement ; un secret optionnel absent se signale par un avertissement et désactive la fonctionnalité qui en dépend.',
       rollback: 'Retour arrière',
       rollbackValue:
-        'Un déclenchement manuel bascule tout le trafic du serveur vers la révision précédente, déjà en ligne : aucune reconstruction, aucun redéploiement. Le front a le sien : l’hébergement garde chaque version publiée, et un déclenchement remet la précédente en service.',
+        'Un déclenchement manuel bascule tout le trafic du serveur vers la révision précédente, déjà en ligne : aucune reconstruction, aucun redéploiement. Le front a le sien : l’hébergement garde chaque version publiée, et un déclenchement remet la précédente en service.',
       rollbackHint:
-        'Les révisions restent disponibles chez l’hébergeur et les anciennes images dans le registre, purgées par sa politique de rétention pour qu’il ne gonfle pas. Le retour arrière vérifie lui aussi la version servie après coup : une page qui répond, la version retirée le fait aussi.',
+        'Les révisions restent disponibles chez l’hébergeur et les anciennes images dans le registre, purgées par sa politique de rétention pour qu’il ne gonfle pas. Le retour arrière vérifie lui aussi la version servie après coup : une page qui répond, la version retirée le fait aussi.',
       scheduler: 'Travail périodique',
       schedulerValue:
         'Aucune tâche de fond ne vit dans le processus. Un planificateur externe appelle le serveur toutes les 30 minutes pour les rappels de soirée, toutes les cinq heures pour recharger le catalogue de l’accueil, et une fois par jour pour faire naître l’occurrence suivante des soirées récurrentes, retirer le film gagnant de la liste à voir des participants une fois la soirée finie, et relancer ceux qui n’ont pas encore noté le film de la veille, sur des routes protégées par jeton.',
       schedulerHint:
-        'Les cinq jobs sont décrits en Terraform avec le reste de la production, et retentent trois fois un appel tombé sur un démarrage à froid ou une erreur ; une tentative en échec remonte en alerte. La recette n’en a aucun.',
+        'Les cinq jobs sont décrits en Terraform avec le reste de la production, et retentent trois fois un appel tombé sur un démarrage à froid ou une erreur ; une tentative en échec remonte en alerte. La recette n’en a aucun.',
       origins: 'Origines',
       originsValue:
         'Le serveur n’accepte que les origines déclarées. Le déploiement échoue si la liste n’est pas renseignée.',
@@ -4918,31 +4918,31 @@ export const fr = {
       iacValue:
         'Registre, secrets, services, sites, identités, fédération, jobs planifiés, alertes et journaux d’audit sont décrits en Terraform, avec un état distant versionné et verrouillé. Un changement se planifie sur sa pull request, et ne s’applique sur master qu’après l’accord d’un relecteur, quand il change une ressource.',
       iacHint:
-        'La production a été importée, jamais recréée : le plan est vide tant que le code et la réalité coïncident. Chaque lundi, le même plan rejoué en lecture seule passe au rouge si l’infrastructure a bougé hors du dépôt : une dérive se lit en revue plutôt qu’en incident.',
+        'La production a été importée, jamais recréée : le plan est vide tant que le code et la réalité coïncident. Chaque lundi, le même plan rejoué en lecture seule passe au rouge si l’infrastructure a bougé hors du dépôt : une dérive se lit en revue plutôt qu’en incident.',
       identities: 'Identités sans clé',
       identitiesValue:
         'Aucune clé de compte de service n’existe. Les chaînes de déploiement et d’infrastructure échangent le jeton de GitHub contre une identité par environnement, et chaque identité n’a que les droits des commandes qu’elle joue, liés à la ressource qu’elles touchent partout où l’hébergeur sait les borner.',
       identitiesHint:
-        'Le serveur tourne sous une identité qui ne sait que lire ses secrets : compromis, il ne pourrait ni se redéployer, ni lire une clé qu’il n’utilise pas.',
+        'Le serveur tourne sous une identité qui ne sait que lire ses secrets : compromis, il ne pourrait ni se redéployer, ni lire une clé qu’il n’utilise pas.',
       legacy: 'Ancienne adresse',
       legacyValue:
         'L’ancienne adresse du site, web.movie-picker.fr, vit sur un second site d’hébergement qui ne sert qu’un service worker de départ et redirige tout le reste vers www, page demandée comprise.',
       legacyHint:
-        'Une redirection ne met jamais à jour un service worker déjà installé, le navigateur refusant de la suivre pour ce fichier : les visiteurs de l’ancienne adresse auraient gardé l’ancienne coquille en cache. Ce dernier worker efface ses caches, envoie chaque onglet ouvert vers la nouvelle adresse, puis l’application installée propose sa réinstallation.',
+        'Une redirection ne met jamais à jour un service worker déjà installé, le navigateur refusant de la suivre pour ce fichier : les visiteurs de l’ancienne adresse auraient gardé l’ancienne coquille en cache. Ce dernier worker efface ses caches, envoie chaque onglet ouvert vers la nouvelle adresse, puis l’application installée propose sa réinstallation.',
     },
     quality: {
       title: 'Ce qui est mesuré, et le seuil qui fait échouer',
-      lead: 'Une métrique sans seuil est une décoration. Les quatre premières arrêtent une livraison ; les trois dernières racontent ce qui se passe une fois en ligne.',
+      lead: 'Une métrique sans seuil est une décoration. Les quatre premières arrêtent une livraison ; les trois dernières racontent ce qui se passe une fois en ligne.',
       blockingHeading: 'Seuils bloquants',
       informativeHeading: 'Ce qui est observé en production',
       coverage: 'Couverture de tests',
       coverageValue:
         '{{lines}} % de lignes, {{functions}} % de fonctions, {{branches}} % de branches côté front. Côté serveur, {{apiLines}} % de lignes sur la suite unitaire et {{mongoLines}} % sur les seuls adaptateurs Mongo. En dessous, la suite échoue.',
       coverageHint:
-        'Les seuils sont montés au fil des paliers ; ils ne descendent jamais, c’est ce qui les rend utiles.',
+        'Les seuils sont montés au fil des paliers ; ils ne descendent jamais, c’est ce qui les rend utiles.',
       lighthouse: 'Lighthouse',
       lighthouseValue:
-        '{{pages}} pages auditées à chaque mise en recette, avec des minimums de {{perf}} en performance, {{a11y}} en accessibilité, {{bp}} en bonnes pratiques et {{seo}} en référencement ; la production ne part que si la recette a servi ce commit, donc si ce contrôle l’a laissé passer.',
+        '{{pages}} pages auditées à chaque mise en recette, avec des minimums de {{perf}} en performance, {{a11y}} en accessibilité, {{bp}} en bonnes pratiques et {{seo}} en référencement ; la production ne part que si la recette a servi ce commit, donc si ce contrôle l’a laissé passer.',
       lighthouseHint:
         'Chaque page est mesurée cinq fois et c’est la médiane qui est retenue, pour lisser la variance du runner. Plus aucune page n’a de plancher à elle depuis que l’état déconnecté d’une route protégée se rend depuis la coquille.',
       axe: 'Accessibilité automatisée',
@@ -4955,24 +4955,24 @@ export const fr = {
       sonarValue:
         'Analyse à chaque envoi, couverture ingérée depuis la CI. La chaîne attend le verdict du portail qualité, puis exige sur toute la branche zéro problème ouvert, la note A partout et aucune duplication.',
       sonarHint:
-        'Les deux déploiements dépendent de ce job : un portail rouge arrête la livraison, il ne se contente pas de l’annoter.',
+        'Les deux déploiements dépendent de ce job : un portail rouge arrête la livraison, il ne se contente pas de l’annoter.',
       monitoring: 'Cloud Monitoring',
       monitoringValue:
-        'Quatre sondes interrogent le service de l’extérieur, depuis trois continents, et douze politiques d’alerte préviennent par courriel : service, base ou recette injoignables, erreurs serveur, latence dégradée, passe planifiée en échec, sauvegarde en retard, nouveau compte créé, compte bloqué par la limitation de débit, stockage des photos de profil ou des bannières plein.',
+        'Quatre sondes interrogent le service de l’extérieur, depuis trois continents, et douze politiques d’alerte préviennent par courriel : service, base ou recette injoignables, erreurs serveur, latence dégradée, passe planifiée en échec, sauvegarde en retard, nouveau compte créé, compte bloqué par la limitation de débit, stockage des photos de profil ou des bannières plein.',
       monitoringHint:
         'Les sondes visent /health, /health/ready et la racine du front, plus /health de la recette. Les seuils sont posés au-dessus du bruit mesuré pour qu’une alerte reste crédible, et un incident se referme seul après trente minutes de retour à la normale. Sondes, politiques, tableau de bord et leur documentation sont décrits en code.',
       sentry: 'Sentry',
       sentryValue:
         'Erreurs du navigateur et du serveur, rattachées à la version déployée par le SHA du commit.',
       sentryHint:
-        'Actif en permanence en production, sans donnée personnelle : c’est de la surveillance de service, pas de la mesure d’audience.',
+        'Actif en permanence en production, sans donnée personnelle : c’est de la surveillance de service, pas de la mesure d’audience.',
       posthog: 'PostHog',
       posthogValue:
         'Événements produit et Web Vitals mesurés chez de vrais visiteurs, uniquement après consentement explicite.',
       posthogHint:
         'Les événements émis avant le choix de consentement sont perdus, et c’est le comportement voulu.',
       noteLead: 'Le contrôle d’architecture',
-      note: 'est un script maison d’environ {{lines}} lignes, un module par famille de règles, chaque règle avec un cas qui doit échouer et un qui doit passer. Joué avant chaque push et en intégration continue, il fait échouer la construction sur six familles de fautes que les linters courants ne couvrent pas tels quels :',
+      note: 'est un script maison d’environ {{lines}} lignes, un module par famille de règles, chaque règle avec un cas qui doit échouer et un qui doit passer. Joué avant chaque push et en intégration continue, il fait échouer la construction sur six familles de fautes que les linters courants ne couvrent pas tels quels :',
       ruleComment: 'un commentaire hors directive fonctionnelle',
       ruleCommentHint:
         'Rejette // et /* */, sauf les directives comme @ts-expect-error, eslint-disable ou un shebang.',
@@ -4981,7 +4981,7 @@ export const fr = {
         'Rejette un espacement ou une couleur écrits en dur dans un module CSS au lieu du jeton correspondant.',
       ruleBreakpoint: 'un point de rupture hors échelle',
       ruleBreakpointHint:
-        'Seule une liste fermée de largeurs est admise ; toute autre valeur fait échouer la construction.',
+        'Seule une liste fermée de largeurs est admise ; toute autre valeur fait échouer la construction.',
       ruleImport: 'un import interdit entre couches',
       ruleImportHint:
         'Rejette un import du socle partagé vers un domaine, une dépendance entre domaines absente de leur table, un domaine qui remonte vers l’assemblage des pages, ou du métier vers la base et le web, using implicites compris.',
@@ -4990,7 +4990,7 @@ export const fr = {
         'Rejette deux modules qui finissent par s’importer l’un l’autre, directement, par un détour ou par un chargement différé.',
       ruleWriteSeq: 'une écriture qui ne prévient pas la soirée',
       ruleWriteSeqHint:
-        'Rejette un cas d’usage qui écrit un film, un vote, un participant ou une note sans faire avancer le compteur de la soirée : sans lui, ni le cache HTTP ni le flux en direct ne verraient le changement.',
+        'Rejette un cas d’usage qui écrit un film, un vote, un participant ou une note sans faire avancer le compteur de la soirée : sans lui, ni le cache HTTP ni le flux en direct ne verraient le changement.',
     },
     diagram: {
       architectureTitle:
@@ -5035,15 +5035,15 @@ export const fr = {
       contractTypesSub: 'openapiSchema.ts',
       contractTest: 'Test de contrat',
       contractTestSub1: 'un type du front lit-il',
-      contractTestSub2: 'un champ inexistant ?',
+      contractTestSub2: 'un champ inexistant ?',
       contractFail: 'Si oui, la CI échoue',
       contractDrift: 'Une vérification régénère les types et échoue s’ils ont dérivé.',
-      testsPyramidTitle: 'Pyramide de tests : unitaires, intégration, end to end',
+      testsPyramidTitle: 'Pyramide de tests : unitaires, intégration, end to end',
       testsE2e: '{{count}} tests, {{files}} fichiers',
       testsE2eLabel: 'END TO END',
       testsIntegration: '{{count}} tests, vraie MongoDB en replica set',
       testsIntegrationLabel: 'INTÉGRATION',
-      testsUnit: '{{total}} tests : {{web}} interface, {{api}} serveur',
+      testsUnit: '{{total}} tests : {{web}} interface, {{api}} serveur',
       testsUnitLabel: 'UNITAIRE',
       ciTitle:
         'Les contrôles joués à chaque push, puis la chaîne de déploiement lancée sur commande, recette puis production',
@@ -5072,7 +5072,7 @@ export const fr = {
       ciManualSub: 'recette, puis prod',
       ciVerify: 'verify ci',
       ciVerifySub1: 'moitié seule refusée',
-      ciVerifySub2: 'prod : la recette',
+      ciVerifySub2: 'prod : la recette',
       ciVerifySub3: 'sert déjà ce commit',
       ciLighthouse: 'lighthouse',
       ciLighthouseSub: 'recette seulement',
@@ -5124,7 +5124,7 @@ export const fr = {
       flowLoopProduct: 'les signaux réels réalimentent le backlog produit',
       flowHandoff: 'un besoin priorisé part ensuite dans le flot de développement',
       productFlowTitle:
-        'Flot produit : les signaux de production alimentent le brainstorming, qui alimente la roadmap',
+        'Flot produit : les signaux de production alimentent le brainstorming, qui alimente la roadmap',
       productFlowLabel: 'FLOT PRODUIT',
       flowNoteDev:
         'Les quatre étapes encadrées attendent ma relecture et mon accord avant de continuer.',
@@ -5149,7 +5149,7 @@ export const fr = {
       mcpMongo: 'base dev',
       mcpResend: 'e-mails',
       frontGraphTitle:
-        'Graphe d’imports du front : {{count}} domaines qui pointent tous vers le socle partagé',
+        'Graphe d’imports du front : {{count}} domaines qui pointent tous vers le socle partagé',
       frontGraphLabel: 'GRAPHE D’IMPORTS DU FRONT',
       stackLabel: 'SOCLE TECHNIQUE',
       domainAuth: 'auth',
@@ -5160,12 +5160,12 @@ export const fr = {
       domainProfiles: 'profils',
       domainLetterboxd: 'Letterboxd',
       domainGroups: 'groupes',
-      sharedCore: 'shared/ : {{components}} composants, hooks, client HTTP',
+      sharedCore: 'shared/ : {{components}} composants, hooks, client HTTP',
       sharedCoreSub: 'ne connaît aucune feature',
       frontGraphNote:
-        'Le socle est une feuille du graphe : aucune flèche n’en repart. Un cycle fait échouer la CI.',
+        'Le socle est une feuille du graphe : aucune flèche n’en repart. Un cycle fait échouer la CI.',
       unitOfWorkTitle:
-        'Suppression de compte : douze collections écrites dans une transaction, validées ou annulées ensemble',
+        'Suppression de compte : douze collections écrites dans une transaction, validées ou annulées ensemble',
       unitOfWorkLabel: 'UNITÉ DE TRAVAIL',
       unitOfWorkEnvelope: 'IUnitOfWork.ExecuteAsync',
       unitOfWorkCollections: 'douze collections touchées',
@@ -5174,7 +5174,7 @@ export const fr = {
       unitOfWorkRollback: 'rollback',
       unitOfWorkRollbackSub: 'aucune des douze',
       unitOfWorkNote:
-        'Transaction MongoDB en production, verrou en mémoire dans les tests unitaires : le même code des deux côtés.',
+        'Transaction MongoDB en production, verrou en mémoire dans les tests unitaires : le même code des deux côtés.',
       bugFlowTitle: 'Traitement d’une anomalie, du signalement à la non-régression',
       bugFlowLabel: 'FLOT D’UNE ANOMALIE',
       bugReproduce: 'reproduire',
@@ -5185,7 +5185,7 @@ export const fr = {
       bugNote: 'note',
       bugNoteSub: 'au dépôt',
       dataModelTitle:
-        'Modèle de données : les collections du cœur métier et les index uniques qui les tiennent',
+        'Modèle de données : les collections du cœur métier et les index uniques qui les tiennent',
       collectionUsers: 'users',
       collectionUsersField1: 'email unique',
       collectionUsersField2: 'handle unique',
@@ -5217,7 +5217,7 @@ export const fr = {
       dataModelNote:
         '{{collections}} collections au total, {{indexes}} index déclarés au démarrage, dont {{ttl}} à expiration automatique.',
       letterboxdTitle:
-        'Synchronisation Letterboxd : du clic à l’écriture, avec le retour vers l’utilisateur quand le titre est ambigu',
+        'Synchronisation Letterboxd : du clic à l’écriture, avec le retour vers l’utilisateur quand le titre est ambigu',
       lbxLanebrowser: 'navigateur',
       lbxLaneapi: 'serveur',
       lbxLaneoutside: 'extérieur',
@@ -5237,9 +5237,9 @@ export const fr = {
       lbxAmbiguous: 'arbitrage',
       lbxAmbiguousSub: 'l’utilisateur tranche',
       lbxNote:
-        'Une lecture incomplète annule toute la synchronisation : mieux vaut ne rien écrire que vider une liste.',
+        'Une lecture incomplète annule toute la synchronisation : mieux vaut ne rien écrire que vider une liste.',
       infraTitle:
-        'Infrastructure : le front et le serveur sur Google Cloud, la base managée à part',
+        'Infrastructure : le front et le serveur sur Google Cloud, la base managée à part',
       infraZoneGcp: 'Google Cloud, europe-west1',
       infraMonitoring: 'Cloud Monitoring',
       infraMonitoringSub: 'sondes front et API',
@@ -5266,9 +5266,9 @@ export const fr = {
       infraSentrySub: 'erreurs front et serveur',
       infraSentryDetail: 'région européenne',
       infraGap:
-        'Tout le cadre est décrit en Terraform, identités, alertes et journaux d’audit compris ; un changement passe par une revue.',
+        'Tout le cadre est décrit en Terraform, identités, alertes et journaux d’audit compris ; un changement passe par une revue.',
       infraNote:
-        'Le pointillé n’est pas un chemin réseau : le navigateur appelle le serveur directement.',
+        'Le pointillé n’est pas un chemin réseau : le navigateur appelle le serveur directement.',
       infraNoteOrigin: 'L’origine du front est la seule que le serveur accepte.',
       requestPathTitle:
         'Le trajet d’une requête à travers les quatre couches, et le sens des dépendances',
@@ -5301,7 +5301,7 @@ export const fr = {
       requestPorts: 'les ports',
       requestPortsSub: '{{ports}} interfaces dans Application, {{useCases}} cas d’usage derrière.',
       requestPathNote:
-        'Une flèche ne pointe jamais vers l’extérieur : le contrôle d’architecture fait échouer la construction si elle le fait.',
+        'Une flèche ne pointe jamais vers l’extérieur : le contrôle d’architecture fait échouer la construction si elle le fait.',
     },
   },
   languageSuggestion: {
@@ -5324,7 +5324,7 @@ export const fr = {
     banner: {
       title: 'Movie Picker a changé d’adresse',
       description:
-        'L’application vit désormais sur www.movie-picker.fr. Si vous l’aviez installée sur votre écran d’accueil, réinstallez-la depuis cette adresse : l’ancienne ne recevra plus les mises à jour.',
+        'L’application vit désormais sur www.movie-picker.fr. Si vous l’aviez installée sur votre écran d’accueil, réinstallez-la depuis cette adresse : l’ancienne ne recevra plus les mises à jour.',
       dismiss: 'Compris',
     },
   },

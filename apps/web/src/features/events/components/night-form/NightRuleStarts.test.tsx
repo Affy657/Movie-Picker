@@ -77,7 +77,9 @@ describe('NightRuleStarts', () => {
     renderStarts({ nights: [{ slug: 'old', title: 'Ciné-club' }] });
 
     expect(screen.getByRole('button', { name: 'Par défaut' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /comme « ciné-club »/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /comme «\u00a0ciné-club\u00a0»/i })
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Soirée horreur' })).toBeInTheDocument();
   });
 
@@ -115,7 +117,7 @@ describe('NightRuleStarts', () => {
 
     await user.click(screen.getByRole('button', { name: 'Gérer' }));
     expect(
-      screen.getByRole('button', { name: 'Renommer le modèle « Soirée horreur »' })
+      screen.getByRole('button', { name: 'Renommer le modèle «\u00a0Soirée horreur\u00a0»' })
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Terminé' }));
@@ -127,7 +129,9 @@ describe('NightRuleStarts', () => {
     const { onRename } = renderStarts();
 
     await user.click(screen.getByRole('button', { name: 'Gérer' }));
-    await user.click(screen.getByRole('button', { name: 'Renommer le modèle « Soirée horreur »' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Renommer le modèle «\u00a0Soirée horreur\u00a0»' })
+    );
     const field = screen.getByRole('textbox', { name: 'Nom du modèle' });
     await user.clear(field);
     await user.type(field, 'Soirée frissons');
@@ -141,14 +145,16 @@ describe('NightRuleStarts', () => {
     const { onRename } = renderStarts();
 
     await user.click(screen.getByRole('button', { name: 'Gérer' }));
-    await user.click(screen.getByRole('button', { name: 'Renommer le modèle « Soirée horreur »' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Renommer le modèle «\u00a0Soirée horreur\u00a0»' })
+    );
     await user.type(screen.getByRole('textbox', { name: 'Nom du modèle' }), ' bis');
     await user.click(screen.getByRole('button', { name: 'Terminé' }));
     await user.click(screen.getByRole('button', { name: 'Gérer' }));
 
     expect(screen.queryByRole('textbox', { name: 'Nom du modèle' })).toBeNull();
     expect(
-      screen.getByRole('button', { name: 'Renommer le modèle « Soirée horreur »' })
+      screen.getByRole('button', { name: 'Renommer le modèle «\u00a0Soirée horreur\u00a0»' })
     ).toBeInTheDocument();
     expect(onRename).not.toHaveBeenCalled();
   });
@@ -158,7 +164,9 @@ describe('NightRuleStarts', () => {
     const { onRename } = renderStarts();
 
     await user.click(screen.getByRole('button', { name: 'Gérer' }));
-    await user.click(screen.getByRole('button', { name: 'Renommer le modèle « Soirée horreur »' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Renommer le modèle «\u00a0Soirée horreur\u00a0»' })
+    );
     await user.clear(screen.getByRole('textbox', { name: 'Nom du modèle' }));
     await user.click(screen.getByRole('button', { name: 'Valider' }));
 
@@ -171,7 +179,7 @@ describe('NightRuleStarts', () => {
 
     await user.click(screen.getByRole('button', { name: 'Gérer' }));
     await user.click(
-      screen.getByRole('button', { name: 'Supprimer le modèle « Soirée horreur »' })
+      screen.getByRole('button', { name: 'Supprimer le modèle «\u00a0Soirée horreur\u00a0»' })
     );
     await user.click(await screen.findByRole('button', { name: 'Supprimer le modèle' }));
 
@@ -184,7 +192,7 @@ describe('NightRuleStarts', () => {
 
     await user.click(screen.getByRole('button', { name: 'Gérer' }));
     await user.click(
-      screen.getByRole('button', { name: 'Supprimer le modèle « Soirée horreur »' })
+      screen.getByRole('button', { name: 'Supprimer le modèle «\u00a0Soirée horreur\u00a0»' })
     );
     await user.click(await screen.findByRole('button', { name: 'Annuler' }));
 

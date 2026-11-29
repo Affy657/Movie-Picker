@@ -98,7 +98,7 @@ const emptyWatchlistHandler = http.get(`${TEST_API_V1}/watchlist`, () =>
 );
 
 const KEBAB_FILM_1 = /plus d.actions.*film 1/i;
-const POSTER_FILM_1 = /voir les détails de « film 1 »/i;
+const POSTER_FILM_1 = /voir les détails de «\u00a0film 1\u00a0»/i;
 
 const lastWatchedInceptionHandler = http.get(`${TEST_API_V1}/users/me/watched-movies`, () =>
   apiJson<'UserWatchedMoviesResponse'>({
@@ -299,7 +299,7 @@ describe('ShowcaseListPage', () => {
     renderPage('search', '/films/recherche?q=dune', '/films/recherche');
 
     expect(
-      screen.getByRole('heading', { name: /résultats pour « dune »/i, level: 1 })
+      screen.getByRole('heading', { name: /résultats pour «\u00a0dune\u00a0»/i, level: 1 })
     ).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Film 9', level: 3 })).toBeInTheDocument();
   });
@@ -547,9 +547,9 @@ describe('ShowcaseListPage', () => {
         .getAllByRole('button')
         .map((button) => button.getAttribute('aria-label'))
     ).toEqual([
-      'Voir les détails de « Film 1 »',
-      'Ajouter « Film 1 » à ma liste',
-      'Proposer « Film 1 » dans une soirée',
+      'Voir les détails de «\u00a0Film 1\u00a0»',
+      'Ajouter «\u00a0Film 1\u00a0» à ma liste',
+      'Proposer «\u00a0Film 1\u00a0» dans une soirée',
     ]);
   });
 
@@ -584,7 +584,9 @@ describe('ShowcaseListPage', () => {
     await screen.findByText('Film 1');
     await user.click(screen.getByRole('button', { name: /titre/i }));
     await user.click(screen.getByRole('button', { name: /charger les 6 films restants/i }));
-    await user.click(screen.getByRole('button', { name: /voir les détails de « film 30 »/i }));
+    await user.click(
+      screen.getByRole('button', { name: /voir les détails de «\u00a0film 30\u00a0»/i })
+    );
     await user.click(await screen.findByRole('button', { name: 'Retour' }));
 
     expect(await screen.findByText('Film 30')).toBeInTheDocument();
@@ -599,7 +601,9 @@ describe('ShowcaseListPage', () => {
 
     await screen.findByText('Film 1');
     await user.type(screen.getByLabelText(/filtrer dans cette liste/i), 'Film 3');
-    await user.click(screen.getByRole('button', { name: /voir les détails de « film 3 »/i }));
+    await user.click(
+      screen.getByRole('button', { name: /voir les détails de «\u00a0film 3\u00a0»/i })
+    );
     await user.click(await screen.findByRole('button', { name: 'Retour' }));
 
     expect(await screen.findByLabelText(/filtrer dans cette liste/i)).toHaveValue('Film 3');

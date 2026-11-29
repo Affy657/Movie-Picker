@@ -669,7 +669,7 @@ describe('EventDetail (MSW)', () => {
     await user.type(within(dialog).getByRole('searchbox', { name: 'Chercher un film' }), 'Test');
     await user.click(within(dialog).getByRole('button', { name: /^rechercher$/i }));
     expect(await within(dialog).findByText(/film test/i)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: /^proposer « /i }));
+    await user.click(within(dialog).getByRole('button', { name: /^proposer «\u00a0/i }));
     expect(
       await within(dialog).findByText('« Film Test » est proposé à la soirée.')
     ).toBeInTheDocument();

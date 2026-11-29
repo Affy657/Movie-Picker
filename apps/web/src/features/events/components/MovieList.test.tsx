@@ -211,7 +211,9 @@ describe('MovieList', () => {
       expect(screen.queryByText('Netflix')).not.toBeInTheDocument();
       expect(screen.getAllByRole('img', { name: /Netflix|Amazon/ })).toHaveLength(2);
       expect(
-        screen.getByRole('button', { name: '+4 : voir les 6 abonnements de « Inception »' })
+        screen.getByRole('button', {
+          name: '+4\u00a0: voir les 6 abonnements de «\u00a0Inception\u00a0»',
+        })
       ).toHaveTextContent('+4');
     });
 
@@ -226,7 +228,9 @@ describe('MovieList', () => {
         />
       );
 
-      const eye = screen.getByRole('button', { name: 'Marquer « déjà vu » pour Inception' });
+      const eye = screen.getByRole('button', {
+        name: 'Marquer «\u00a0déjà vu\u00a0» pour Inception',
+      });
       expect(eye).not.toHaveTextContent(/déjà vu/i);
       expect(screen.getByText(/À voir absolument/)).toBeInTheDocument();
       expect(
@@ -355,7 +359,9 @@ describe('MovieList', () => {
       const upButtons = screen.getAllByRole('button', { name: /^Voter pour / });
       await userEvent.click(upButtons[0]!);
       expect(onVote).toHaveBeenCalledWith('m1', 1);
-      expect(screen.getAllByRole('button', { name: /Marquer « déjà vu »/ })).toHaveLength(2);
+      expect(screen.getAllByRole('button', { name: /Marquer «\u00a0déjà vu\u00a0»/ })).toHaveLength(
+        2
+      );
     });
 
     it.each(['list', 'grid'] as const)(
@@ -538,7 +544,7 @@ describe('MovieList', () => {
         'Ajouter à ma liste',
         'Exclure du tirage',
         'Ouvrir sur Letterboxd',
-        'Retirer « Inception » en tant qu’hôte',
+        'Retirer «\u00a0Inception\u00a0» en tant qu’hôte',
       ]);
       expect(
         screen.queryByRole('menuitem', { name: /imdb|allociné|tmdb/i })
@@ -625,7 +631,7 @@ describe('MovieList', () => {
       );
       await userEvent.click(screen.getByRole('button', { name: /Plus d’actions/ }));
       await userEvent.click(
-        screen.getByRole('menuitem', { name: /Retirer « Inception » en tant qu.hôte/ })
+        screen.getByRole('menuitem', { name: /Retirer «\u00a0Inception\u00a0» en tant qu.hôte/ })
       );
       expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
     });
@@ -896,7 +902,7 @@ describe('MovieList, reactions in the list view', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: 'Drôle : Alice' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Drôle\u00a0: Alice' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Réagir à Inception' })).toBeInTheDocument();
   });
 
@@ -920,7 +926,7 @@ describe('MovieList, reactions in the list view', () => {
   it('shows the reactions frozen to a visitor', () => {
     renderWithLocale(<MovieList movies={[reacted]} {...baseProps()} viewMode="list" />);
 
-    expect(screen.getByRole('img', { name: 'Drôle : Alice' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Drôle\u00a0: Alice' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
   });
 });

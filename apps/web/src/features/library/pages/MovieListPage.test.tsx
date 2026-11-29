@@ -150,7 +150,7 @@ describe('MovieListPage', () => {
     expect(screen.getByRole('link', { name: 'Mes listes' })).toHaveAttribute('href', '/listes');
     expect(screen.getByText('2 films')).toBeInTheDocument();
     expect(screen.getByText('Nos films pour la nuit du 31.')).toBeInTheDocument();
-    const grid = await screen.findByRole('list', { name: 'Films de « Halloween »' });
+    const grid = await screen.findByRole('list', { name: 'Films de «\u00a0Halloween\u00a0»' });
     expect(within(grid).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByRole('searchbox', { name: 'Rechercher dans la liste' })).toHaveAttribute(
       'placeholder',
@@ -224,9 +224,9 @@ describe('MovieListPage', () => {
       ])
     );
     const firstTitle = async (name: string) =>
-      within(await screen.findByRole('list', { name: `Films de « ${name} »` })).getAllByRole(
-        'listitem'
-      )[0]?.textContent;
+      within(
+        await screen.findByRole('list', { name: `Films de «\u00a0${name}\u00a0»` })
+      ).getAllByRole('listitem')[0]?.textContent;
     const user = userEvent.setup();
     const halloween = renderPage('/listes/l1');
     expect(await firstTitle('Halloween')).toContain('Zodiac');
@@ -292,7 +292,9 @@ describe('MovieListPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Actions de la liste' }));
     await user.click(screen.getByRole('menuitem', { name: 'Supprimer la liste' }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Supprimer « Halloween » ?' });
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Supprimer «\u00a0Halloween\u00a0»\u00a0?',
+    });
     expect(
       within(dialog).getByText(
         'La liste et ses 2 films disparaissent de Mes listes. Les films restent dans vos autres listes. Cette action est définitive.'
@@ -339,10 +341,10 @@ describe('MovieListPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Ajouter un film' }));
     expect(
-      await screen.findByRole('heading', { name: 'Ajouter un film à « Halloween »' })
+      await screen.findByRole('heading', { name: 'Ajouter un film à «\u00a0Halloween\u00a0»' })
     ).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText(/rechercher un film à ajouter/i), 'Film Test');
-    await user.click(await screen.findByRole('button', { name: /^ajouter « film test/i }));
+    await user.click(await screen.findByRole('button', { name: /^ajouter «\u00a0film test/i }));
 
     await waitFor(() => expect(added).toMatchObject({ tmdbId: 100, genreIds: [27] }));
   });
@@ -361,9 +363,11 @@ describe('MovieListPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await screen.findByRole('list', { name: 'Films de « Halloween »' });
+    await screen.findByRole('list', { name: 'Films de «\u00a0Halloween\u00a0»' });
     expect(screen.getAllByRole('img', { name: 'Déjà dans votre liste' })).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Ajouter « The Thing » à ma liste' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Ajouter «\u00a0The Thing\u00a0» à ma liste' })
+    );
 
     await waitFor(() => expect(addedToWatchlist).toMatchObject({ tmdbId: 1091 }));
   });
@@ -378,7 +382,9 @@ describe('MovieListPage', () => {
     await user.click(
       await screen.findByRole('button', { name: /plus d.actions pour «\s*scream\s*»/i })
     );
-    await user.click(screen.getByRole('menuitem', { name: 'Retirer « Scream » de la liste' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Retirer «\u00a0Scream\u00a0» de la liste' })
+    );
 
     await waitFor(() => expect(screen.queryByText('Scream')).toBeNull());
     expect(screen.getByText('1 film')).toBeInTheDocument();
@@ -431,16 +437,18 @@ describe('MovieListPage', () => {
     const toggle = await screen.findByRole('switch', { name: 'Griser les vus' });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     expect(
-      screen.getByRole('button', { name: 'Voir les détails de « Scream »' })
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0Scream\u00a0»' })
     ).toBeInTheDocument();
 
     await user.click(toggle);
 
     expect(
-      await screen.findByRole('button', { name: 'Voir les détails de « Scream », déjà vu' })
+      await screen.findByRole('button', {
+        name: 'Voir les détails de «\u00a0Scream\u00a0», déjà vu',
+      })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Voir les détails de « The Thing »' })
+      screen.getByRole('button', { name: 'Voir les détails de «\u00a0The Thing\u00a0»' })
     ).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Griser les vus' })).toHaveAttribute(
       'aria-checked',
@@ -459,7 +467,9 @@ describe('MovieListPage', () => {
     renderPage();
 
     expect(
-      await screen.findByRole('button', { name: 'Voir les détails de « Scream », déjà vu' })
+      await screen.findByRole('button', {
+        name: 'Voir les détails de «\u00a0Scream\u00a0», déjà vu',
+      })
     ).toBeInTheDocument();
   });
 
@@ -484,7 +494,9 @@ describe('MovieListPage', () => {
       'true'
     );
     expect(
-      await screen.findByRole('button', { name: 'Voir les détails de « Scream », déjà vu' })
+      await screen.findByRole('button', {
+        name: 'Voir les détails de «\u00a0Scream\u00a0», déjà vu',
+      })
     ).toBeInTheDocument();
   });
 
@@ -506,7 +518,7 @@ describe('MovieListPage', () => {
       await user.click(await screen.findByRole('button', { name: 'Avec Léa et Tom' }));
 
       expect(
-        await screen.findByRole('dialog', { name: 'Membres de « Halloween »' })
+        await screen.findByRole('dialog', { name: 'Membres de «\u00a0Halloween\u00a0»' })
       ).toBeInTheDocument();
     });
 
@@ -581,7 +593,7 @@ describe('MovieListPage', () => {
       await user.click(screen.getByRole('menuitem', { name: 'Quitter la liste' }));
 
       const dialog = await screen.findByRole('dialog', {
-        name: 'Quitter « Ciné du dimanche » ?',
+        name: 'Quitter «\u00a0Ciné du dimanche\u00a0»\u00a0?',
       });
       expect(
         within(dialog).getByText(
@@ -598,7 +610,7 @@ describe('MovieListPage', () => {
       server.use(...useServer([SHARED_HALLOWEEN]));
       renderPage();
 
-      await screen.findByRole('list', { name: 'Films de « Halloween »' });
+      await screen.findByRole('list', { name: 'Films de «\u00a0Halloween\u00a0»' });
       expect(screen.getByRole('img', { name: 'Ajouté par Léa' })).toBeInTheDocument();
       expect(screen.getByRole('img', { name: 'Ajouté par vous' })).toBeInTheDocument();
     });
@@ -607,7 +619,7 @@ describe('MovieListPage', () => {
       server.use(...useServer([{ ...HALLOWEEN, items: [{ ...THE_THING, addedBy: ALICE }] }]));
       renderPage();
 
-      await screen.findByRole('list', { name: 'Films de « Halloween »' });
+      await screen.findByRole('list', { name: 'Films de «\u00a0Halloween\u00a0»' });
       expect(screen.queryByRole('img', { name: /ajouté par/i })).toBeNull();
     });
 
@@ -616,7 +628,7 @@ describe('MovieListPage', () => {
       server.use(...useServer([SHARED_HALLOWEEN]));
       renderPage();
 
-      const table = await screen.findByRole('list', { name: 'Films de « Halloween »' });
+      const table = await screen.findByRole('list', { name: 'Films de «\u00a0Halloween\u00a0»' });
       expect(screen.getByText('Ajouté par')).toBeInTheDocument();
       expect(within(table).getByText('Ajouté par Léa')).toBeInTheDocument();
       expect(within(table).getByText('Ajouté par vous')).toBeInTheDocument();
@@ -633,7 +645,9 @@ describe('MovieListPage', () => {
       await user.click(
         await screen.findByRole('button', { name: /plus d.actions pour «\s*scream\s*»/i })
       );
-      await user.click(screen.getByRole('menuitem', { name: 'Retirer « Scream » de la liste' }));
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Retirer «\u00a0Scream\u00a0» de la liste' })
+      );
 
       await waitFor(() => expect(screen.queryByText('Scream')).toBeNull());
     });

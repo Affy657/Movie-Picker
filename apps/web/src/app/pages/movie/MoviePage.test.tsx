@@ -281,7 +281,7 @@ describe('MoviePage', () => {
 
     expect(await screen.findByText(LONG_OVERVIEW)).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Lire « Bande-annonce officielle »' })
+      screen.getByRole('button', { name: 'Lire «\u00a0Bande-annonce officielle\u00a0»' })
     ).toBeInTheDocument();
     expect(screen.getByText('Chani')).toBeInTheDocument();
     const crew = screen.getByRole('region', { name: 'Équipe' });
@@ -320,7 +320,7 @@ describe('MoviePage', () => {
     server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
     renderPage();
 
-    const card = await screen.findByRole('region', { name: 'Une soirée ciné à plusieurs ?' });
+    const card = await screen.findByRole('region', { name: 'Une soirée ciné à plusieurs\u00a0?' });
     expect(within(card).getByText(/la roue choisit/i)).toBeInTheDocument();
     expect(within(card).getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
       'href',
@@ -579,7 +579,9 @@ describe('MoviePage', () => {
     expect(night).toHaveAttribute('href', '/e/Ab3x');
     expect(screen.queryByRole('button', { name: /^(vu|je l’ai vu)$/i })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Votre note' })).toBeNull();
-    expect(screen.getByRole('img', { name: 'Votre note de soirée : 8/10' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Votre note de soirée\u00a0: 8/10' })
+    ).toBeInTheDocument();
   });
 
   it('opens the night bar instead of the propose button when coming from a night', async () => {

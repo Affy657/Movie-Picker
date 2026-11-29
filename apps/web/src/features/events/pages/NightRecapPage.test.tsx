@@ -392,7 +392,7 @@ describe('NightRecapPage (MSW)', () => {
 
       expect(share).toHaveBeenCalledWith(
         expect.objectContaining({
-          text: 'Au programme de Soirée du vendredi : Heat !',
+          text: 'Au programme de Soirée du vendredi\u00a0: Heat\u00a0!',
           url: expect.stringMatching(new RegExp(`/r/${slug}$`)),
         })
       );

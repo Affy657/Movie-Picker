@@ -102,7 +102,7 @@ const ITEM_B: MockWatchlistItem = {
 
 const TOOLBAR_STORAGE_KEY = 'moviepicker_watchlist_toolbar_u1';
 const KEBAB_A = /plus d.actions.*ancien mais bien noté/i;
-const POSTER_A = /voir les détails de « ancien mais bien noté »/i;
+const POSTER_A = /voir les détails de «\u00a0ancien mais bien noté\u00a0»/i;
 
 const watchlistHandler = createWatchlistHandlers;
 
@@ -410,7 +410,7 @@ describe('WatchlistPage (MSW)', () => {
     await user.type(screen.getByPlaceholderText(/rechercher un film à ajouter/i), 'Film Test');
     expect(await screen.findByText('Film Test', {}, { timeout: 3000 })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /^ajouter « /i }));
+    await user.click(screen.getByRole('button', { name: /^ajouter «\u00a0/i }));
 
     await waitFor(() => expect(addedBody).not.toBeNull());
     expect(addedBody).toMatchObject({
@@ -440,7 +440,9 @@ describe('WatchlistPage (MSW)', () => {
 
     await screen.findByText('Ancien Mais Bien Noté');
     await user.click(
-      screen.getByRole('button', { name: 'Retirer « Ancien Mais Bien Noté » de ma liste' })
+      screen.getByRole('button', {
+        name: 'Retirer «\u00a0Ancien Mais Bien Noté\u00a0» de ma liste',
+      })
     );
 
     await waitFor(() => expect(removeCalled).toBe(true));
@@ -456,10 +458,12 @@ describe('WatchlistPage (MSW)', () => {
     expect(screen.queryByRole('button', { name: KEBAB_A })).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Déjà dans votre liste' })).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Retirer « Ancien Mais Bien Noté » de ma liste' })
+      screen.getByRole('button', {
+        name: 'Retirer «\u00a0Ancien Mais Bien Noté\u00a0» de ma liste',
+      })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /^proposer « ancien mais bien noté »/i })
+      screen.getByRole('button', { name: /^proposer «\u00a0ancien mais bien noté\u00a0»/i })
     ).toBeInTheDocument();
   });
 
@@ -502,7 +506,9 @@ describe('WatchlistPage (MSW)', () => {
     await screen.findByText('Ancien Mais Bien Noté');
     expect(screen.queryByRole('button', { name: /^proposer$/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /^proposer « ancien mais bien noté »/i }));
+    await user.click(
+      screen.getByRole('button', { name: /^proposer «\u00a0ancien mais bien noté\u00a0»/i })
+    );
 
     await screen.findByText(/proposer «\s*ancien mais bien noté\s*» dans une soirée/i);
     await user.click(screen.getByRole('button', { name: /chez moi/i }));
@@ -926,7 +932,9 @@ describe('WatchlistPage (MSW)', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Proposer dans une soirée' }));
 
       expect(
-        await screen.findByRole('dialog', { name: `Proposer « ${drawn} » dans une soirée` })
+        await screen.findByRole('dialog', {
+          name: `Proposer «\u00a0${drawn}\u00a0» dans une soirée`,
+        })
       ).toBeInTheDocument();
       expect(screen.queryByRole('dialog', { name: 'Piocher un titre' })).not.toBeInTheDocument();
     });
@@ -943,7 +951,7 @@ describe('WatchlistPage (MSW)', () => {
       const drawn = within(dialog).getByRole('heading', { level: 3 }).textContent ?? '';
       await user.click(within(dialog).getByRole('button', { name: 'Proposer dans une soirée' }));
       const propose = await screen.findByRole('dialog', {
-        name: `Proposer « ${drawn} » dans une soirée`,
+        name: `Proposer «\u00a0${drawn}\u00a0» dans une soirée`,
       });
 
       await user.click(within(propose).getByRole('button', { name: 'Fermer' }));
@@ -1039,7 +1047,7 @@ describe('WatchlistPage (MSW)', () => {
       const { user, dialog } = await openPick('Piocher un film');
       await user.click(within(dialog).getByRole('button', { name: 'Fermer' }));
       await user.click(
-        await screen.findByRole('button', { name: /voir les détails de « ancien/i })
+        await screen.findByRole('button', { name: /voir les détails de «\u00a0ancien/i })
       );
       await user.click(await screen.findByRole('button', { name: 'Retour' }));
 

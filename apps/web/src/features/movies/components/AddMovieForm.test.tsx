@@ -86,7 +86,7 @@ describe('AddMovieForm (MSW)', () => {
 
     await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), 'Inception');
     expect(await screen.findByText(/film test/i, {}, { timeout: 3000 })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Ajouter « Film Test »' }));
+    await user.click(screen.getByRole('button', { name: 'Ajouter «\u00a0Film Test\u00a0»' }));
 
     await waitFor(() => expect(onAdded).toHaveBeenCalled());
     expect(onAddItem).toHaveBeenCalledWith(
@@ -488,7 +488,9 @@ describe('AddMovieForm (MSW)', () => {
     renderWithLocale(<AddMovieForm onAddItem={onAddItem} onAdded={onAdded} />);
 
     await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), 'Inception');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Film Test »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Film Test\u00a0»' })
+    );
 
     await waitFor(() => expect(onAdded).toHaveBeenCalled());
     expect(screen.getByRole('searchbox', { name: 'Chercher un film' })).toHaveFocus();
@@ -500,7 +502,9 @@ describe('AddMovieForm (MSW)', () => {
     renderWithLocale(<AddMovieForm onAddItem={onAddItem} onAdded={onAdded} />);
 
     await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), 'Inception');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Film Test »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Film Test\u00a0»' })
+    );
 
     await waitFor(() =>
       expect(screen.getByRole('searchbox', { name: 'Chercher un film' })).toHaveFocus()
@@ -570,7 +574,9 @@ describe('AddMovieForm (MSW)', () => {
     renderWithLocale(<AddMovieForm onAddItem={onAddItem} onAdded={onAdded} />);
     const input = screen.getByRole('searchbox', { name: 'Chercher un film' });
     await user.type(input, 'Inception');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Film Test »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Film Test\u00a0»' })
+    );
 
     await waitFor(() => expect(onAdded).toHaveBeenCalled());
     expect(input).toHaveValue('Inception');
@@ -597,7 +603,9 @@ describe('AddMovieForm (MSW)', () => {
     expect(await screen.findByText('Rien à faire')).toBeInTheDocument();
     expect(screen.getByText('Déjà là')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ajouter « Film Test »' })).not.toBeInTheDocument();
-    const titleButton = screen.getByRole('button', { name: 'Voir la fiche de « Film Test »' });
+    const titleButton = screen.getByRole('button', {
+      name: 'Voir la fiche de «\u00a0Film Test\u00a0»',
+    });
     await user.click(titleButton);
     expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ id: 100 }), titleButton);
   });
@@ -610,10 +618,14 @@ describe('AddMovieForm (MSW)', () => {
     );
     const input = screen.getByRole('searchbox', { name: 'Chercher un film' });
     await user.type(input, 'Inception');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Film Test »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Film Test\u00a0»' })
+    );
 
     await waitFor(() => expect(onAdded).toHaveBeenCalled());
-    expect(screen.getByRole('button', { name: 'Voir la fiche de « Film Test »' })).toHaveFocus();
+    expect(
+      screen.getByRole('button', { name: 'Voir la fiche de «\u00a0Film Test\u00a0»' })
+    ).toHaveFocus();
     expect(input).not.toHaveFocus();
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
     focus.mockRestore();
@@ -629,7 +641,9 @@ describe('AddMovieForm (MSW)', () => {
       <AddMovieForm onAddItem={failingAdd} onAdded={onAdded} onAddError={onAddError} />
     );
     await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), 'Inception');
-    await user.click(await screen.findByRole('button', { name: 'Ajouter « Film Test »' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Film Test\u00a0»' })
+    );
 
     await waitFor(() =>
       expect(onAddError).toHaveBeenLastCalledWith(
@@ -644,7 +658,9 @@ describe('AddMovieForm (MSW)', () => {
     renderWithLocale(<AddMovieForm onAddItem={onAddItem} onAdded={onAdded} addDisabled />);
     await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), 'Inception');
 
-    expect(await screen.findByRole('button', { name: 'Ajouter « Film Test »' })).toBeDisabled();
+    expect(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Film Test\u00a0»' })
+    ).toBeDisabled();
   });
 
   it('says nothing about streaming for a result whose offers were not looked up, and keeps it under the streaming filter', async () => {
@@ -785,7 +801,9 @@ describe('AddMovieForm (MSW)', () => {
     await new Promise((r) => setTimeout(r, 450));
     expect(searches).toEqual([]);
 
-    await user.click(screen.getByRole('button', { name: 'Ajouter « Suggestion Streaming »' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Ajouter «\u00a0Suggestion Streaming\u00a0»' })
+    );
     await waitFor(() => expect(onAddItem).toHaveBeenCalledWith(expect.objectContaining({ id: 7 })));
   });
 
@@ -831,7 +849,7 @@ describe('AddMovieForm (MSW)', () => {
     renderWithLocale(<AddMovieForm onAddItem={onAddItem} onAdded={onAdded} historyChips />);
 
     expect(screen.getByRole('heading', { name: 'Recherches récentes' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Rechercher « matrix »' }));
+    await user.click(screen.getByRole('button', { name: 'Rechercher «\u00a0matrix\u00a0»' }));
 
     expect(screen.getByRole('searchbox', { name: 'Chercher un film' })).toHaveValue('matrix');
     await waitFor(() => expect(searches.map((x) => x.q)).toEqual(['matrix']));

@@ -144,8 +144,8 @@ describe('SavedListPage', () => {
     expect(screen.getByText('Saga')).toBeInTheDocument();
     expect(screen.getByText('3 films, 2 vus')).toBeInTheDocument();
     expect(await screen.findByText(HARRY_POTTER_SUMMARY)).toBeInTheDocument();
-    await screen.findByRole('list', { name: 'Films de « Harry Potter »' });
-    const titles = gridTitles('Films de « Harry Potter »');
+    await screen.findByRole('list', { name: 'Films de «\u00a0Harry Potter\u00a0»' });
+    const titles = gridTitles('Films de «\u00a0Harry Potter\u00a0»');
     expect(titles[0]).toContain('À l’école des sorciers');
     expect(titles[2]).toContain('Le Prisonnier d’Azkaban');
     expect(screen.getByRole('button', { name: 'Enregistrée' })).not.toHaveAttribute('aria-pressed');
@@ -165,7 +165,9 @@ describe('SavedListPage', () => {
 
     await user.click(within(sorts).getByRole('menuitemradio', { name: /année/i }));
 
-    expect(gridTitles('Films de « Harry Potter »')[0]).toContain('Le Prisonnier d’Azkaban');
+    expect(gridTitles('Films de «\u00a0Harry Potter\u00a0»')[0]).toContain(
+      'Le Prisonnier d’Azkaban'
+    );
   });
 
   it('offers no way to take a film out of the saga', async () => {
@@ -303,7 +305,7 @@ describe('SavedListPage', () => {
     await user.click(screen.getByRole('button', { name: 'Réessayer' }));
 
     expect(
-      await screen.findByRole('list', { name: 'Films de « Harry Potter »' })
+      await screen.findByRole('list', { name: 'Films de «\u00a0Harry Potter\u00a0»' })
     ).toBeInTheDocument();
   });
 
