@@ -631,9 +631,9 @@ export const fr = {
       deleted: '{{name}} est supprimée.',
       deleteFailed: '{{name}} n’a pas pu être supprimée. Vérifiez votre connexion, puis réessayez.',
       here: 'Sur cet appareil',
-      addedOn: 'Ajoutée le {{date}}',
-      addedOnUsed: 'Ajoutée le {{date}}, utilisée {{when}}',
-      addedOnNeverUsed: 'Ajoutée le {{date}}, jamais utilisée pour se connecter',
+      addedOn: 'Ajoutée au compte le {{date}}',
+      addedOnUsed: 'Ajoutée au compte le {{date}}, utilisée {{when}}',
+      addedOnNeverUsed: 'Ajoutée au compte le {{date}}, jamais utilisée pour se connecter',
       limitReached:
         'Vous avez 10 passkeys, le maximum. Supprimez-en une pour en ajouter une autre.',
       unsupported:

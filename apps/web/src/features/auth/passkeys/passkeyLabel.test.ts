@@ -31,7 +31,7 @@ describe('passkeyLabel', () => {
 
   it('says when it was added and never used', () => {
     expect(passkeyActivityLabel(passkey(), 'fr', t)).toBe(
-      'Ajoutée le 3 nov. 2026, jamais utilisée pour se connecter'
+      'Ajoutée au compte le 3 nov. 2026, jamais utilisée pour se connecter'
     );
   });
 
@@ -42,6 +42,6 @@ describe('passkeyLabel', () => {
       t
     );
 
-    expect(label).toBe('Ajoutée le 3 nov. 2026, utilisée il y a 2 heures');
+    expect(label).toBe('Ajoutée au compte le 3 nov. 2026, utilisée il y a 2 heures');
   });
 });

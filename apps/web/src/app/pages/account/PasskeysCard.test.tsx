@@ -99,7 +99,7 @@ describe('Passkeys in Compte et sécurité', () => {
     expect(within(card).getByText('Sur cet appareil')).toBeInTheDocument();
     expect(within(card).getByText('Passkey Firefox sur Windows')).toBeInTheDocument();
     expect(
-      within(card).getByText('Ajoutée le 12 oct. 2026, jamais utilisée pour se connecter')
+      within(card).getByText('Ajoutée au compte le 12 oct. 2026, jamais utilisée pour se connecter')
     ).toBeInTheDocument();
     expect(
       within(card).getByRole('button', { name: 'Supprimer Trousseau iCloud' })
