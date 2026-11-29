@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Connexion par passkey depuis le champ e-mail** : après plus de cinq minutes sur la page de connexion, choisir sa passkey dans les suggestions du navigateur échouait une première fois. La proposition se renouvelle maintenant toute seule.
+
 ### Changed
 
 - **La frise du dossier technique annonce deux nouveautés de soirée** : le déjà vu automatique et le thème imposé par l’hôte rejoignent ce qui vient ensuite.
