@@ -128,7 +128,6 @@ export const en: Locale = {
     title: 'Search or act',
     fieldLabel: 'Search a film, an event, a list, a member or an action',
     placeholder: 'Film, event or action',
-    close: 'Close',
     current: 'Current',
     sections: {
       actions: 'Actions',
@@ -138,7 +137,6 @@ export const en: Locale = {
     hints: {
       browse: 'Browse',
       open: 'Open',
-      close: 'Close',
     },
     keys: {
       control: 'Ctrl',
@@ -169,16 +167,9 @@ export const en: Locale = {
       settingNotSaved: 'Setting not saved',
     },
     destinations: {
-      explore: 'Explore',
-      myEvents: 'My events',
-      lists: 'My lists',
-      groups: 'My groups',
       profile: 'My profile',
-      settings: 'Settings',
       notifications: 'Notifications',
-      releaseNotes: 'What’s new',
       status: 'Service status',
-      donate: 'Support the project',
     },
     recentKinds: {
       night: 'Event',
@@ -207,7 +198,6 @@ export const en: Locale = {
       slash: 'Open search, outside a field',
       browse: 'Browse the rows',
       run: 'Run the highlighted row',
-      close: 'Close',
       help: 'Show this help',
     },
   },

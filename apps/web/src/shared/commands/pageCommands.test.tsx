@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { Film } from 'lucide-react';
 import type { PaletteCommand } from './paletteCommand';
@@ -20,6 +20,24 @@ describe('page commands', () => {
 
     unmount();
     expect(readPageCommands()).toBeNull();
+  });
+
+  it('keeps the same commands while only their actions change, and runs the latest action', () => {
+    const before = vi.fn();
+    const after = vi.fn();
+    const { rerender, unmount } = renderHook(
+      ({ run }) => usePageCommands('Dans cette soirée', [{ ...propose, run }]),
+      { initialProps: { run: before } }
+    );
+    const shownFirst = readPageCommands();
+
+    rerender({ run: after });
+    void readPageCommands()?.commands[0]?.run?.();
+
+    expect(readPageCommands()).toBe(shownFirst);
+    expect(after).toHaveBeenCalledOnce();
+    expect(before).not.toHaveBeenCalled();
+    unmount();
   });
 
   it('offers nothing for a page without any command', () => {

@@ -37,13 +37,6 @@
 }
 
 .swatchTile {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--avatar-md);
-  height: var(--avatar-md);
-  border-radius: var(--radius-md);
   background: var(--color-surface-sunken);
 }
 

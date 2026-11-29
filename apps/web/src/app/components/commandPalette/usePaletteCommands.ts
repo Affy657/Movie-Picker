@@ -24,14 +24,26 @@ import { useOpenCreateEvent } from '@/features/events/components/create-event/cr
 import type { PaletteCommand, PaletteNotice } from '@/shared/commands/paletteCommand';
 import { useTheme } from '@/shared/contexts/ThemeContext';
 import { useHasHoverCapability } from '@/shared/hooks/useHasHoverCapability';
-import { LOCALE_LABELS, useLocale, useTranslation, type Translate } from '@/shared/i18n';
+import {
+  LOCALE_LABELS,
+  useLocale,
+  useTranslation,
+  type LocaleCode,
+  type Translate,
+} from '@/shared/i18n';
 import type { RatingScale, UiThemePreference } from '@/shared/types/theme';
 import { returnToOf } from '@/shared/utils/returnTo';
 import { ROUTES, withReturnTo } from '@/app/routes';
-import { ACCENT_LABEL_KEY, PICKER_COLORS, SWATCH_COLORS, toPickerColor } from '../accentColors';
+import {
+  ACCENT_LABEL_KEY,
+  PICKER_COLORS,
+  SWATCH_COLORS,
+  toPickerColor,
+  type PickerColor,
+} from '../accentColors';
 import { THEME_ICON, THEME_LABEL_KEY, THEME_OPTIONS } from '../useUiThemeChoice';
 
-export interface PaletteCommandSet {
+interface PaletteCommandSet {
   suggested: PaletteCommand[];
   searchable: PaletteCommand[];
   destinations: PaletteCommand[];
@@ -43,10 +55,35 @@ const THEME_COMMAND_LABEL = {
   dark: 'commandPalette.commands.themeDark',
 } as const;
 
+const LANGUAGE_COMMAND_LABEL = {
+  en: 'commandPalette.commands.languageEn',
+  fr: 'commandPalette.commands.languageFr',
+} as const;
+
 const latestRequest = { theme: 0, accent: 0 };
 
 function settingRefused(t: Translate, description: string): PaletteNotice {
   return { title: t('commandPalette.commands.settingNotSaved'), description };
+}
+
+interface SettingChange {
+  slot: keyof typeof latestRequest;
+  apply: () => void;
+  save: () => Promise<unknown>;
+  rollBack: () => void;
+  refused: () => string;
+}
+
+async function changeSetting(t: Translate, change: SettingChange): Promise<PaletteNotice | void> {
+  change.apply();
+  const request = ++latestRequest[change.slot];
+  try {
+    await change.save();
+  } catch {
+    if (request !== latestRequest[change.slot]) return;
+    change.rollBack();
+    return settingRefused(t, change.refused());
+  }
 }
 
 function useSettingCommands(): PaletteCommand[] {
@@ -54,49 +91,35 @@ function useSettingCommands(): PaletteCommand[] {
   const { locale, setLocale } = useLocale();
   const { preference, setUiPreference, accent, setAccent } = useTheme();
   const { user, patchProfile } = useAuth();
+  const saveIfChanged = (changed: boolean, save: () => Promise<unknown>) =>
+    user && changed ? save : () => Promise.resolve();
 
-  const applyTheme = async (next: UiThemePreference): Promise<PaletteNotice | void> => {
-    const previous = preference;
-    setUiPreference(next);
-    if (!user || next === previous) return;
-    const request = ++latestRequest.theme;
-    try {
-      await patchProfile({ uiTheme: next });
-    } catch {
-      if (request !== latestRequest.theme) return;
-      setUiPreference(previous);
-      return settingRefused(
-        t,
+  const applyTheme = (next: UiThemePreference) =>
+    changeSetting(t, {
+      slot: 'theme',
+      apply: () => setUiPreference(next),
+      save: saveIfChanged(next !== preference, () => patchProfile({ uiTheme: next })),
+      rollBack: () => setUiPreference(preference),
+      refused: () =>
         t('auth.account.themeSaveError', {
           theme: t(THEME_LABEL_KEY[next]),
-          previous: t(THEME_LABEL_KEY[previous]),
-        })
-      );
-    }
-  };
+          previous: t(THEME_LABEL_KEY[preference]),
+        }),
+    });
 
   const currentAccent = toPickerColor(accent);
-  const applyAccent = async (
-    next: (typeof PICKER_COLORS)[number]
-  ): Promise<PaletteNotice | void> => {
-    const previous = accent;
-    setAccent(next);
-    if (!user || next === currentAccent) return;
-    const request = ++latestRequest.accent;
-    try {
-      await patchProfile({ accentColor: next });
-    } catch {
-      if (request !== latestRequest.accent) return;
-      setAccent(previous);
-      return settingRefused(
-        t,
+  const applyAccent = (next: PickerColor) =>
+    changeSetting(t, {
+      slot: 'accent',
+      apply: () => setAccent(next),
+      save: saveIfChanged(next !== currentAccent, () => patchProfile({ accentColor: next })),
+      rollBack: () => setAccent(accent),
+      refused: () =>
         t('auth.account.accentColorSaveError', {
           color: t(ACCENT_LABEL_KEY[next]),
-          previous: t(ACCENT_LABEL_KEY[toPickerColor(previous)]),
-        })
-      );
-    }
-  };
+          previous: t(ACCENT_LABEL_KEY[currentAccent]),
+        }),
+    });
 
   const otherScale: RatingScale = user?.ratingScale === 'ten' ? 'five' : 'ten';
   const applyScale = async (): Promise<PaletteNotice | void> => {
@@ -125,24 +148,15 @@ function useSettingCommands(): PaletteCommand[] {
     current: color === currentAccent,
     run: () => applyAccent(color),
   }));
-  const language: PaletteCommand =
-    locale === 'fr'
-      ? {
-          id: 'language-en',
-          label: t('commandPalette.commands.languageEn'),
-          detail: LOCALE_LABELS.en,
-          keywords: t('commandPalette.commands.languageKeywords'),
-          icon: Languages,
-          run: () => setLocale('en'),
-        }
-      : {
-          id: 'language-fr',
-          label: t('commandPalette.commands.languageFr'),
-          detail: LOCALE_LABELS.fr,
-          keywords: t('commandPalette.commands.languageKeywords'),
-          icon: Languages,
-          run: () => setLocale('fr'),
-        };
+  const otherLocale: LocaleCode = locale === 'fr' ? 'en' : 'fr';
+  const language: PaletteCommand = {
+    id: `language-${otherLocale}`,
+    label: t(LANGUAGE_COMMAND_LABEL[otherLocale]),
+    detail: LOCALE_LABELS[otherLocale],
+    keywords: t('commandPalette.commands.languageKeywords'),
+    icon: Languages,
+    run: () => setLocale(otherLocale),
+  };
   const scale: PaletteCommand[] = user
     ? [
         {
@@ -172,16 +186,16 @@ function useDestinations(): PaletteCommand[] {
   });
   const forMembers = user
     ? [
-        go('my-events', t('commandPalette.destinations.myEvents'), ROUTES.myEvents, CalendarDays),
-        go('lists', t('commandPalette.destinations.lists'), ROUTES.lists, Bookmark),
-        go('groups', t('commandPalette.destinations.groups'), ROUTES.groups, Users),
+        go('my-events', t('nav.myEvents'), ROUTES.myEvents, CalendarDays),
+        go('lists', t('nav.lists'), ROUTES.lists, Bookmark),
+        go('groups', t('nav.myGroups'), ROUTES.groups, Users),
         go(
           'profile',
           t('commandPalette.destinations.profile'),
           ownProfileDestination(user).path,
           UserRound
         ),
-        go('settings', t('commandPalette.destinations.settings'), ROUTES.account, Settings),
+        go('settings', t('nav.account'), ROUTES.account, Settings),
         go(
           'notifications',
           t('commandPalette.destinations.notifications'),
@@ -191,16 +205,11 @@ function useDestinations(): PaletteCommand[] {
       ]
     : [];
   return [
-    go('explore', t('commandPalette.destinations.explore'), ROUTES.home, Compass),
+    go('explore', t('nav.explore'), ROUTES.home, Compass),
     ...forMembers,
-    go(
-      'release-notes',
-      t('commandPalette.destinations.releaseNotes'),
-      ROUTES.releaseNotes,
-      Sparkles
-    ),
+    go('release-notes', t('nav.whatsNew'), ROUTES.releaseNotes, Sparkles),
     go('status', t('commandPalette.destinations.status'), ROUTES.serviceStatus, Activity),
-    go('donate', t('commandPalette.destinations.donate'), ROUTES.donate, HeartHandshake),
+    go('donate', t('footer.donate'), ROUTES.donate, HeartHandshake),
   ];
 }
 
@@ -213,19 +222,12 @@ export function usePaletteCommands(onOpenHelp: () => void): PaletteCommandSet {
   const settings = useSettingCommands();
   const destinations = useDestinations();
 
-  const createEvent: PaletteCommand = user
-    ? {
-        id: 'create-event',
-        label: t('commandPalette.commands.createEvent'),
-        icon: Plus,
-        run: () => openCreateEvent(),
-      }
-    : {
-        id: 'create-event',
-        label: t('commandPalette.commands.createEvent'),
-        icon: Plus,
-        to: ROUTES.createEvent,
-      };
+  const createEvent: PaletteCommand = {
+    id: 'create-event',
+    label: t('commandPalette.commands.createEvent'),
+    icon: Plus,
+    ...(user ? { run: () => openCreateEvent() } : { to: ROUTES.createEvent }),
+  };
   const returnTo = returnToOf(location);
   const account: PaletteCommand[] = user
     ? []

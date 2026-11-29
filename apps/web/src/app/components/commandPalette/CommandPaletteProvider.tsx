@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
 import Notice from '@/shared/components/Notice';
 import type { PaletteCommand, PaletteNotice } from '@/shared/commands/paletteCommand';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
+import { useCloseOnPageChange } from '@/shared/hooks/useCloseOnPageChange';
 import { useIdlePrefetch } from '@/shared/hooks/useIdlePrefetch';
 import { useTranslation } from '@/shared/i18n';
 import { CommandPaletteContext } from './commandPaletteContext';
@@ -16,7 +16,6 @@ const PALETTE_CHUNKS = [loadCommandPalette];
 const NOTICE_DURATION_MS = 6000;
 
 export default function CommandPaletteProvider({ children }: Readonly<{ children: ReactNode }>) {
-  const { pathname } = useLocation();
   const { t } = useTranslation();
   const { track } = useAnalytics();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -37,9 +36,7 @@ export default function CommandPaletteProvider({ children }: Readonly<{ children
     onOpenHelp: openHelp,
   });
 
-  useEffect(() => {
-    setPaletteOpen(false);
-  }, [pathname]);
+  useCloseOnPageChange(closePalette);
 
   useEffect(() => {
     if (!notice) return;
@@ -47,9 +44,13 @@ export default function CommandPaletteProvider({ children }: Readonly<{ children
     return () => globalThis.clearTimeout(timer);
   }, [notice]);
 
-  const run = (command: PaletteCommand) => {
+  const follow = (command: PaletteCommand) => {
     setPaletteOpen(false);
     track('command_palette_used', { command: command.id });
+  };
+
+  const run = (command: PaletteCommand) => {
+    follow(command);
     const failed = () =>
       setNotice({
         title: t('commandPalette.commands.failed'),
@@ -62,11 +63,6 @@ export default function CommandPaletteProvider({ children }: Readonly<{ children
     } catch {
       failed();
     }
-  };
-
-  const follow = (command: PaletteCommand) => {
-    setPaletteOpen(false);
-    track('command_palette_used', { command: command.id });
   };
 
   return (

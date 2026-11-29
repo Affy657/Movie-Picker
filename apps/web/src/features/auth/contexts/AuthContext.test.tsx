@@ -20,11 +20,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
 import { postTwoFactorVerify } from '@/features/auth/api/twoFactorApi';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
-import {
-  keepRecentPagesOf,
-  readRecentPages,
-  recordRecentPage,
-} from '@/shared/commands/recentPages';
+import { readRecentPages, recordRecentPage } from '@/shared/commands/recentPages';
 
 vi.mock('@/features/auth/api/authApi', () => ({
   fetchAuthMeForSession: vi.fn(async () => ({ userId: 'u1' })),
@@ -484,9 +480,10 @@ describe('AuthProvider session end', () => {
     sessionStorage.clear();
   });
 
-  it('forgets the pages another account opened before its session ended with the app closed', async () => {
-    keepRecentPagesOf('u0');
+  it('forgets what another account left behind when its session ended with the app closed', async () => {
+    localStorage.setItem('mp.account-traces-owner', 'u0');
     recordRecentPage({ to: '/soirees/secrete', label: 'Soirée privée', kind: 'night' });
+    setStoredParticipant('soiree-secrete', 'p0', 'Zoé');
     let auth: ReturnType<typeof useAuth> | undefined;
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -502,6 +499,7 @@ describe('AuthProvider session end', () => {
 
     await waitFor(() => expect(auth?.user?.userId).toBe('u1'));
     await waitFor(() => expect(readRecentPages()).toEqual([]));
+    expect(getStoredParticipant('soiree-secrete')).toBeNull();
   });
 
   it('forgets the account data of this tab once the session check answers signed out', async () => {

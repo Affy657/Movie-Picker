@@ -48,7 +48,7 @@ export default function KeyboardShortcutsDialog({ onClose }: Readonly<{ onClose:
           keys={<Keycap>{t('commandPalette.keys.enter')}</Keycap>}
         />
         <Shortcut
-          labelKey="commandPalette.help.close"
+          labelKey="common.close"
           keys={<Keycap>{t('commandPalette.keys.escape')}</Keycap>}
         />
         <Shortcut labelKey="commandPalette.help.help" keys={<Keycap>?</Keycap>} />

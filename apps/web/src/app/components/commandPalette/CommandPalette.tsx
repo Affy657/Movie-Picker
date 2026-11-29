@@ -35,7 +35,7 @@ import {
 } from '@/shared/commands/recentPages';
 import { useHasHoverCapability } from '@/shared/hooks/useHasHoverCapability';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { useTranslation, type TranslationKey } from '@/shared/i18n';
+import { useTranslation } from '@/shared/i18n';
 import { useRunSearch } from '@/app/pages/home/homeSearch';
 import GlobalSearchResults, { IconTile, PosterThumb } from '../globalSearch/GlobalSearchResults';
 import resultStyles from '../globalSearch/GlobalSearchResults.module.css';
@@ -58,22 +58,13 @@ const RECENT_KIND_ICON: Record<RecentPageKind, LucideIcon> = {
   profile: UserRound,
 };
 
-const RECENT_KIND_LABEL: Record<RecentPageKind, TranslationKey> = {
-  night: 'commandPalette.recentKinds.night',
-  movie: 'commandPalette.recentKinds.movie',
-  show: 'commandPalette.recentKinds.show',
-  list: 'commandPalette.recentKinds.list',
-  group: 'commandPalette.recentKinds.group',
-  profile: 'commandPalette.recentKinds.profile',
-};
-
 interface CommandSection {
   key: string;
   label: string;
   commands: readonly PaletteCommand[];
 }
 
-export interface CommandPaletteProps {
+interface CommandPaletteProps {
   onClose: () => void;
   onOpenHelp: () => void;
   onRun: (command: PaletteCommand) => void;
@@ -108,7 +99,7 @@ function CommandRow({
   const content = (
     <>
       {command.swatch ? (
-        <span className={styles.swatchTile} aria-hidden>
+        <span className={clsx(resultStyles.tile, styles.swatchTile)} aria-hidden>
           <span
             className={styles.swatch}
             style={{ ['--swatch-color' as string]: command.swatch }}
@@ -167,7 +158,7 @@ function RecentRow({
         )}
         <span className={clsx(resultStyles.text, styles.text)}>
           <span className={resultStyles.name}>{page.label}</span>
-          <span className={resultStyles.meta}>{t(RECENT_KIND_LABEL[page.kind])}</span>
+          <span className={resultStyles.meta}>{t(`commandPalette.recentKinds.${page.kind}`)}</span>
         </span>
       </Link>
     </li>
@@ -189,7 +180,7 @@ function KeyHints() {
       </span>
       <span className={styles.hint}>
         <Keycap>{t('commandPalette.keys.escape')}</Keycap>
-        {t('commandPalette.hints.close')}
+        {t('common.close')}
       </span>
     </p>
   );
@@ -200,27 +191,23 @@ function useCommandSections(term: string, onOpenHelp: () => void): CommandSectio
   const { suggested, searchable, destinations } = usePaletteCommands(onOpenHelp);
   const page = useShownPageCommands();
   const pageCommands = page?.commands ?? [];
-  const pageLabel = page?.label ?? '';
-
-  if (term.trim() === '') {
-    return [
-      { key: 'page', label: pageLabel, commands: pageCommands },
-      { key: 'actions', label: t('commandPalette.sections.actions'), commands: suggested },
-    ].filter((section) => section.commands.length > 0);
-  }
-
+  const typed = term.trim() !== '';
   const found = new Set(
     filterCommands([...pageCommands, ...searchable, ...destinations], term, TYPED_COMMANDS_LIMIT)
   );
   const keep = (commands: readonly PaletteCommand[]) =>
-    commands.filter((command) => found.has(command));
+    typed ? commands.filter((command) => found.has(command)) : commands;
   return [
-    { key: 'page', label: pageLabel, commands: keep(pageCommands) },
-    { key: 'actions', label: t('commandPalette.sections.actions'), commands: keep(searchable) },
+    { key: 'page', label: page?.label ?? '', commands: keep(pageCommands) },
+    {
+      key: 'actions',
+      label: t('commandPalette.sections.actions'),
+      commands: typed ? keep(searchable) : suggested,
+    },
     {
       key: 'destinations',
       label: t('commandPalette.sections.destinations'),
-      commands: keep(destinations),
+      commands: typed ? keep(destinations) : [],
     },
   ].filter((section) => section.commands.length > 0);
 }
@@ -295,7 +282,7 @@ export default function CommandPalette({
             ariaLabel={t('commandPalette.fieldLabel')}
             iconSize={ICON_SIZE.md}
           />
-          <IconButton size="lg" ariaLabel={t('commandPalette.close')} onClick={onClose}>
+          <IconButton size="lg" ariaLabel={t('common.close')} onClick={onClose}>
             <X size={ICON_SIZE.lg} aria-hidden />
           </IconButton>
         </form>

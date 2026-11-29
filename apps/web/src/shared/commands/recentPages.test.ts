@@ -3,7 +3,6 @@ import { act, renderHook } from '@testing-library/react';
 import {
   forgetRecentPages,
   isRecentPageAt,
-  keepRecentPagesOf,
   readRecentPages,
   recordRecentPage,
   useRecentPages,
@@ -17,34 +16,6 @@ describe('recent pages', () => {
   afterEach(() => {
     forgetRecentPages();
     localStorage.clear();
-  });
-
-  it('forgets the pages of another account once the session is known', () => {
-    keepRecentPagesOf('a');
-    recordRecentPage(page('/listes/secret'));
-
-    keepRecentPagesOf('b');
-
-    expect(readRecentPages()).toEqual([]);
-  });
-
-  it('forgets the pages of an account when a visitor opens the app', () => {
-    keepRecentPagesOf('a');
-    recordRecentPage(page('/listes/secret'));
-
-    keepRecentPagesOf(null);
-
-    expect(readRecentPages()).toEqual([]);
-  });
-
-  it('keeps the pages a visitor opened once they sign in, and the pages of the same account', () => {
-    keepRecentPagesOf(null);
-    recordRecentPage(page('/a'));
-
-    keepRecentPagesOf('a');
-    keepRecentPagesOf('a');
-
-    expect(readRecentPages()).toEqual([page('/a')]);
   });
 
   it('knows the page shown, whatever the title slug of its address', () => {

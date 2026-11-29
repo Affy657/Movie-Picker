@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import type { PaletteCommand } from './paletteCommand';
 
-export interface PageCommands {
+interface PageCommands {
   label: string;
   commands: readonly PaletteCommand[];
 }
 
-let shown: { owner: object; group: PageCommands } | null = null;
+let shown: { owner: object; signature: string; group: PageCommands } | null = null;
 const listeners = new Set<() => void>();
 
 function show(next: typeof shown): void {
@@ -27,10 +27,40 @@ export function useShownPageCommands(): PageCommands | null {
   return useSyncExternalStore(subscribe, readPageCommands, () => null);
 }
 
+function signatureOf(label: string, commands: readonly PaletteCommand[]): string {
+  return JSON.stringify([
+    label,
+    commands.map(({ id, label: name, keywords, detail, current, swatch, to }) => [
+      id,
+      name,
+      keywords,
+      detail,
+      current,
+      swatch,
+      to,
+    ]),
+  ]);
+}
+
 export function usePageCommands(label: string, commands: readonly PaletteCommand[]): void {
   const owner = useRef({}).current;
+  const latest = useRef(commands);
   useLayoutEffect(() => {
-    show({ owner, group: { label, commands } });
+    latest.current = commands;
+    const signature = signatureOf(label, commands);
+    if (shown?.owner === owner && shown.signature === signature) return;
+    const runLatest = (id: string) => () =>
+      latest.current.find((command) => command.id === id)?.run?.();
+    show({
+      owner,
+      signature,
+      group: {
+        label,
+        commands: commands.map((command) =>
+          command.run ? { ...command, run: runLatest(command.id) } : command
+        ),
+      },
+    });
   });
   useLayoutEffect(
     () => () => {

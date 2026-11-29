@@ -126,7 +126,6 @@ export const fr = {
     title: 'Rechercher ou agir',
     fieldLabel: 'Rechercher un film, une soirée, une liste, un membre ou une action',
     placeholder: 'Film, soirée ou action',
-    close: 'Fermer',
     current: 'Actuel',
     sections: {
       actions: 'Actions',
@@ -136,7 +135,6 @@ export const fr = {
     hints: {
       browse: 'Parcourir',
       open: 'Ouvrir',
-      close: 'Fermer',
     },
     keys: {
       control: 'Ctrl',
@@ -167,16 +165,9 @@ export const fr = {
       settingNotSaved: 'Réglage non enregistré',
     },
     destinations: {
-      explore: 'Explorer',
-      myEvents: 'Mes soirées',
-      lists: 'Mes listes',
-      groups: 'Mes groupes',
       profile: 'Mon profil',
-      settings: 'Paramètres',
       notifications: 'Notifications',
-      releaseNotes: 'Nouveautés',
       status: 'Statut du service',
-      donate: 'Soutenir le projet',
     },
     recentKinds: {
       night: 'Soirée',
@@ -206,7 +197,6 @@ export const fr = {
       slash: 'Ouvrir la recherche, hors d’un champ',
       browse: 'Parcourir les lignes',
       run: 'Lancer la ligne en surbrillance',
-      close: 'Fermer',
       help: 'Afficher cette aide',
     },
   },
