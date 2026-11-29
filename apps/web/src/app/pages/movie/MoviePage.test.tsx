@@ -24,6 +24,7 @@ import {
 } from '@/mocks/handlers';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import MoviePage from '@/app/pages/movie/MoviePage';
+import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 
 vi.mock('@/features/events/components/MovieNightBar', () => ({
   default: ({ slug, onRemoved }: { slug: string; onRemoved: () => void }) => (
@@ -223,6 +224,20 @@ describe('MoviePage', () => {
       'https://www.themoviedb.org/movie/438631/watch?locale=FR'
     );
     expect(screen.getByRole('link', { name: 'Location et achat' })).toBeInTheDocument();
+  });
+
+  it('remembers the film among the pages opened recently', async () => {
+    forgetRecentPages();
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Dune' });
+
+    expect(readRecentPages()[0]).toMatchObject({
+      to: '/film/438631-dune',
+      label: 'Dune',
+      kind: 'movie',
+    });
   });
 
   it('lays out the synopsis, videos, cast, crew and details', async () => {

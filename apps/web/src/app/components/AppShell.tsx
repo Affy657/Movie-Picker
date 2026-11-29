@@ -15,6 +15,7 @@ import InboxBell from '@/features/notifications/components/InboxBell';
 import Footer from './Footer';
 import PageFallback from './PageFallback';
 import HeaderSearch from './HeaderSearch';
+import CommandPaletteProvider from './commandPalette/CommandPaletteProvider';
 import PwaAutoUpdate from './PwaAutoUpdate';
 import ConsentBanner from './ConsentBanner';
 import InAppBrowserBanner from './InAppBrowserBanner';
@@ -322,69 +323,71 @@ export default function AppShell() {
 
   return (
     <CreateEventDialogProvider>
-      <div className={styles.root}>
-        <a href="#main-content" className={styles.skipLink}>
-          {t('nav.skipToMain')}
-        </a>
-        <header className={styles.header}>
-          <div className={styles.headerInner}>
-            <HeaderBrand label={t('nav.brandLabel')} />
-            <nav
-              className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
-              aria-label={t('nav.navLabel')}
-            >
-              {isLandingRoute
-                ? LANDING_NAV_ITEMS.map((item) => (
-                    <LandingNavItem
-                      key={item.anchor}
-                      anchor={item.anchor}
-                      label={t(item.labelKey)}
-                    />
-                  ))
-                : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
-            </nav>
-            {isLandingRoute ? null : <HeaderSearch />}
-            <HeaderNavActions
-              isLoading={isLoading}
-              isAuthenticated={isAuthenticated}
-              isOnAuthRoute={isOnAuthRoute}
-              user={user}
-              returnTo={returnTo}
-              t={t}
-            />
+      <CommandPaletteProvider>
+        <div className={styles.root}>
+          <a href="#main-content" className={styles.skipLink}>
+            {t('nav.skipToMain')}
+          </a>
+          <header className={styles.header}>
+            <div className={styles.headerInner}>
+              <HeaderBrand label={t('nav.brandLabel')} />
+              <nav
+                className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
+                aria-label={t('nav.navLabel')}
+              >
+                {isLandingRoute
+                  ? LANDING_NAV_ITEMS.map((item) => (
+                      <LandingNavItem
+                        key={item.anchor}
+                        anchor={item.anchor}
+                        label={t(item.labelKey)}
+                      />
+                    ))
+                  : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
+              </nav>
+              {isLandingRoute ? null : <HeaderSearch />}
+              <HeaderNavActions
+                isLoading={isLoading}
+                isAuthenticated={isAuthenticated}
+                isOnAuthRoute={isOnAuthRoute}
+                user={user}
+                returnTo={returnTo}
+                t={t}
+              />
+            </div>
+          </header>
+          <div className={styles.content}>
+            <ErrorBoundary key={location.pathname}>
+              <Suspense fallback={<PageFallback />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
           </div>
-        </header>
-        <div className={styles.content}>
-          <ErrorBoundary key={location.pathname}>
-            <Suspense fallback={<PageFallback />}>
-              <Outlet />
-            </Suspense>
-          </ErrorBoundary>
+          <Footer clearMobileNav={!isLandingRoute} />
+          {isLandingRoute ? null : (
+            <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
+              {mobileItemsBeforeCreate.map((item) => (
+                <MobileNavItem key={item.to} {...item} />
+              ))}
+              <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
+              {mobileItemsAfterCreate.map((item) => (
+                <MobileNavItem key={item.to} {...item} />
+              ))}
+            </nav>
+          )}
+          <PwaAutoUpdate />
+          <ConsentBanner />
+          <TopNoticeQueueProvider>
+            <InAppBrowserBanner />
+            <MovedOriginBanner />
+            <LanguageSuggestion />
+            <SignOutPendingNotice />
+            <SessionExpiredNotice />
+            <AccountDeletedNotice />
+          </TopNoticeQueueProvider>
+          {user ? <CreateEventDialogIdlePrefetch /> : null}
         </div>
-        <Footer clearMobileNav={!isLandingRoute} />
-        {isLandingRoute ? null : (
-          <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
-            {mobileItemsBeforeCreate.map((item) => (
-              <MobileNavItem key={item.to} {...item} />
-            ))}
-            <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
-            {mobileItemsAfterCreate.map((item) => (
-              <MobileNavItem key={item.to} {...item} />
-            ))}
-          </nav>
-        )}
-        <PwaAutoUpdate />
-        <ConsentBanner />
-        <TopNoticeQueueProvider>
-          <InAppBrowserBanner />
-          <MovedOriginBanner />
-          <LanguageSuggestion />
-          <SignOutPendingNotice />
-          <SessionExpiredNotice />
-          <AccountDeletedNotice />
-        </TopNoticeQueueProvider>
-        {user ? <CreateEventDialogIdlePrefetch /> : null}
-      </div>
+      </CommandPaletteProvider>
     </CreateEventDialogProvider>
   );
 }

@@ -1,0 +1,17 @@
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-6);
+  padding: calc(var(--space-1) + var(--text-optical-nudge)) var(--space-1-5)
+    calc(var(--space-1) - var(--text-optical-nudge));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  font-family: inherit;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-none);
+  color: var(--color-text-muted);
+  background: var(--color-surface-sunken);
+  white-space: nowrap;
+}

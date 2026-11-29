@@ -20,6 +20,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
 import { postTwoFactorVerify } from '@/features/auth/api/twoFactorApi';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
+import { readRecentPages, recordRecentPage } from '@/shared/commands/recentPages';
 
 vi.mock('@/features/auth/api/authApi', () => ({
   fetchAuthMeForSession: vi.fn(async () => ({ userId: 'u1' })),
@@ -471,6 +472,7 @@ describe('AuthProvider session end', () => {
     await waitFor(() => expect(auth?.user?.userId).toBe('u1'));
     client.setQueryData(accountDataKey, [{ tmdbId: 603 }]);
     setStoredParticipant('soiree-u1', 'p1', 'Alice');
+    recordRecentPage({ to: '/listes/l1', label: 'À voir', kind: 'list' });
     return () => auth!;
   }
 
@@ -489,6 +491,7 @@ describe('AuthProvider session end', () => {
 
     await waitFor(() => expect(client.getQueryData(accountDataKey)).toBeUndefined());
     expect(getStoredParticipant('soiree-u1')).toBeNull();
+    expect(readRecentPages()).toEqual([]);
   });
 
   it('forgets the account data of this tab when another screen drops the session', async () => {
@@ -501,6 +504,7 @@ describe('AuthProvider session end', () => {
 
     await waitFor(() => expect(client.getQueryData(accountDataKey)).toBeUndefined());
     expect(getStoredParticipant('soiree-u1')).toBeNull();
+    expect(readRecentPages()).toEqual([]);
   });
 
   it('does not hand the account data of this tab over to the next account', async () => {
@@ -515,6 +519,7 @@ describe('AuthProvider session end', () => {
     await waitFor(() => expect(auth().user?.userId).toBe('u2'));
     await waitFor(() => expect(client.getQueryData(accountDataKey)).toBeUndefined());
     expect(getStoredParticipant('soiree-u1')).toBeNull();
+    expect(readRecentPages()).toEqual([]);
   });
 
   it('ends the session through one call that signs out and forgets the account data', async () => {
@@ -528,6 +533,7 @@ describe('AuthProvider session end', () => {
     expect(auth().user).toBeNull();
     expect(client.getQueryData(accountDataKey)).toBeUndefined();
     expect(getStoredParticipant('soiree-u1')).toBeNull();
+    expect(readRecentPages()).toEqual([]);
   });
 });
 

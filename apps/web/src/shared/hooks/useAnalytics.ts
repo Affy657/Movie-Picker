@@ -43,6 +43,7 @@ export type AnalyticsEvent =
   | 'watchlist_added'
   | 'random_pick_opened'
   | 'global_search_result_opened'
+  | 'command_palette_used'
   | 'letterboxd_connected'
   | 'letterboxd_disconnected'
   | 'letterboxd_synced'

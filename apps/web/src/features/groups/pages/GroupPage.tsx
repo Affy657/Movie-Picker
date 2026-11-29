@@ -42,6 +42,7 @@ import { useDeleteGroup, useGroup, useLeaveGroup } from '@/features/groups/hooks
 import { peoplePhrase, personName, viewerFirst } from '@/features/groups/utils/groupLabels';
 import { splitUpcomingNights } from '@/features/groups/utils/groupNights';
 import styles from './GroupPage.module.css';
+import { useRecordRecentPage } from '@/shared/commands/recentPages';
 
 const ARRIVAL_FLAG = 'openMembers';
 const NAMED_MEMBERS = 6;
@@ -357,6 +358,9 @@ export default function GroupPage() {
   const query = useGroup(groupId, { enabled: !!user });
   const group = query.data;
   useNoindexPage(pageTitle(group?.name ?? t('groups.title')), ROUTES.group(groupId));
+  useRecordRecentPage(
+    group ? { to: ROUTES.group(group.id), label: group.name, kind: 'group' } : null
+  );
 
   if (query.isError && isNotFoundError(query.error)) return <GroupNotFound />;
 
