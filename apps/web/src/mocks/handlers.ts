@@ -1107,6 +1107,7 @@ export interface MockGroup {
   ranking?: Schemas['FriendGroupRankingResponse'];
   stats?: Schemas['FriendGroupStatsResponse'];
   cover?: Schemas['FriendGroupCoverResponse'] | null;
+  availabilityPoll?: Schemas['GroupAvailabilityPollResponse'] | null;
 }
 
 type StoredGroup = Required<MockGroup>;
@@ -1137,6 +1138,7 @@ function withGroupDefaults(group: MockGroup): StoredGroup {
       usualWeekday: null,
     },
     cover: null,
+    availabilityPoll: null,
     ...group,
     owner,
     members: group.members ?? [{ ...owner, role: 'owner' }],
@@ -1187,6 +1189,7 @@ function mockGroupDetail(group: StoredGroup): Schemas['FriendGroupDetailResponse
     pastNights: group.pastNights,
     stats: group.stats,
     cover: group.cover,
+    availabilityPoll: group.availabilityPoll,
   };
 }
 
@@ -1204,9 +1207,98 @@ function mockGroupInvitation(
   };
 }
 
+function answeredPoll(
+  poll: Schemas['GroupAvailabilityPollResponse'],
+  slotId: unknown,
+  viewerId: string,
+  choice: Schemas['AvailabilityChoice'] | null
+): Schemas['GroupAvailabilityPollResponse'] {
+  return {
+    ...poll,
+    slots: poll.slots.map((slot) => {
+      if (slot.id !== slotId) return slot;
+      const others = slot.answers.filter((answer) => answer.userId !== viewerId);
+      return { ...slot, answers: choice ? [...others, { userId: viewerId, choice }] : others };
+    }),
+  };
+}
+
+function createGroupPollHandlers(
+  route: string,
+  find: (id: unknown) => StoredGroup | undefined,
+  viewerId: string
+) {
+  const pollOf = (params: Record<string, unknown>) => {
+    const group = find(params.id);
+    const poll = group?.availabilityPoll;
+    if (!group || !poll || poll.id !== params.pollId) return null;
+    return { group, poll };
+  };
+  const closed = () => apiErrorJson(404, 'availability_poll_not_found');
+  const answer = (
+    params: Record<string, unknown>,
+    choice: Schemas['AvailabilityChoice'] | null
+  ) => {
+    const found = pollOf(params);
+    if (!found) return closed();
+    found.group.availabilityPoll = answeredPoll(found.poll, params.slotId, viewerId, choice);
+    return apiJson<'GroupAvailabilityPollResponse'>(found.group.availabilityPoll);
+  };
+
+  return [
+    http.post(`${route}/:id/availability-poll`, async ({ params, request }) => {
+      const group = find(params.id);
+      if (!group) return apiErrorJson(404, 'group_not_found');
+      if (group.availabilityPoll) return apiErrorJson(409, 'availability_poll_already_open');
+      const body = (await request.json()) as Schemas['OpenGroupAvailabilityPollRequest'];
+      group.availabilityPoll = {
+        id: `p-${group.id}`,
+        authorId: viewerId,
+        title: body.title?.trim() || null,
+        canDecide: true,
+        createdAt: MOCK_DATE,
+        closesAt: MOCK_DATE,
+        slots: body.slots.map((slot, index) => ({
+          id: `s${index + 1}`,
+          date: slot.date,
+          time: slot.time,
+          note: slot.note?.trim() || null,
+          hasStarted: false,
+          answers: [],
+        })),
+      };
+      return apiJson<'GroupAvailabilityPollResponse'>(group.availabilityPoll, { status: 201 });
+    }),
+    http.put(
+      `${route}/:id/availability-poll/:pollId/answers/:slotId`,
+      async ({ params, request }) => {
+        const { choice } = (await request.json()) as { choice: Schemas['AvailabilityChoice'] };
+        return answer(params, choice);
+      }
+    ),
+    http.delete(`${route}/:id/availability-poll/:pollId/answers/:slotId`, ({ params }) =>
+      answer(params, null)
+    ),
+    http.patch(`${route}/:id/availability-poll/:pollId`, async ({ params, request }) => {
+      const found = pollOf(params);
+      if (!found) return closed();
+      const { title } = (await request.json()) as Schemas['UpdateGroupAvailabilityPollRequest'];
+      found.group.availabilityPoll = { ...found.poll, title: title?.trim() || null };
+      return apiJson<'GroupAvailabilityPollResponse'>(found.group.availabilityPoll);
+    }),
+    http.delete(`${route}/:id/availability-poll/:pollId`, ({ params }) => {
+      const found = pollOf(params);
+      if (!found) return closed();
+      found.group.availabilityPoll = null;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ];
+}
+
 export function createGroupsHandlers(
   initial: MockGroup[] = [],
-  initialInvitations: MockGroupInvitation[] = []
+  initialInvitations: MockGroupInvitation[] = [],
+  { viewerId = 'u1' }: { viewerId?: string } = {}
 ) {
   let groups = initial.map(withGroupDefaults);
   let invitations = [...initialInvitations];
@@ -1273,6 +1365,7 @@ export function createGroupsHandlers(
       invitations = invitations.filter((candidate) => candidate.groupId !== params.id);
       return new HttpResponse(null, { status: 204 });
     }),
+    ...createGroupPollHandlers(route, find, viewerId),
   ];
 }
 

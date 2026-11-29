@@ -38,10 +38,9 @@ Rien pour l'instant.
 2. `M` **Trigger warnings sur les fiches films** : avertissements précis (violence sexuelle, mort d'un animal, lumières clignotantes, suicide) tirés d'une base communautaire, sur la fiche et sur la carte du film tiré, masquables par compte. Prolonge les avertissements de contenu.
 3. `M` **Une liste pour chaque groupe** : chaque groupe a sa liste « À voir ensemble », que tous ses membres remplissent. Dans une soirée du groupe, proposer un film et la pioche partent d'abord de cette liste.
 4. `M` **Réactions rapides sur les films** : emojis (❤️ 🔥 😴…) posés sur une carte de film en complément des votes up/down, plus expressif, moins binaire.
-5. `L` **Sondage de disponibilité dans un groupe** : sur la page d'un groupe, un membre propose plusieurs créneaux et chacun coche ceux où il est libre. Le créneau retenu devient une soirée du groupe, annoncée à tous ses membres.
-6. `L` **Bilan de l'année** : en décembre, chaque membre et chaque groupe reçoit une page à partager qui résume son année : films vus ensemble, meilleure et pire note, qui a gagné le plus de tirages, le film qui a le plus divisé.
-7. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer. Se fait après les entrées qui ajoutent des éléments à cette page : Une liste pour chaque groupe, Sondage de disponibilité dans un groupe.
-8. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments aux paramètres : Trigger warnings sur les fiches films.
+5. `L` **Bilan de l'année** : en décembre, chaque membre et chaque groupe reçoit une page à partager qui résume son année : films vus ensemble, meilleure et pire note, qui a gagné le plus de tirages, le film qui a le plus divisé.
+6. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments à cette page : Une liste pour chaque groupe.
+7. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments aux paramètres : Trigger warnings sur les fiches films.
 
 ---
 

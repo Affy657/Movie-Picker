@@ -171,10 +171,35 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
                 .Where(group => group.RoleOf(userId) == FriendGroupRole.Member || group.HoldsInvitationOf(userId))
                 .ToList();
             foreach (var group in holding)
-                _groups[group.Id] = Dismissed(Uninvited(group, userId), userId);
+                _groups[group.Id] = WithoutPollTracesOf(Dismissed(Uninvited(group, userId), userId), userId);
             return Task.FromResult((long)holding.Count);
         }
     }
+
+    public Task<bool> OpenAvailabilityPollAsync(string groupId, AvailabilityPoll poll, DateTimeOffset now, CancellationToken ct = default) =>
+        Update(groupId, group => group.OpenPoll(now) is null, group => group with { AvailabilityPoll = poll });
+
+    public Task<bool> AnswerAvailabilityPollAsync(
+        string groupId,
+        string pollId,
+        string userId,
+        string slotId,
+        AvailabilityChoice? choice,
+        CancellationToken ct = default) =>
+        UpdatePoll(groupId, pollId, poll =>
+        {
+            var others = poll.Answers.Where(answer => answer.UserId != userId || answer.SlotId != slotId);
+            return poll with
+            {
+                Answers = choice is { } chosen ? [.. others, new AvailabilityAnswer(userId, slotId, chosen)] : [.. others]
+            };
+        });
+
+    public Task<bool> RetitleAvailabilityPollAsync(string groupId, string pollId, string? title, CancellationToken ct = default) =>
+        UpdatePoll(groupId, pollId, poll => poll with { Title = title });
+
+    public Task<bool> CloseAvailabilityPollAsync(string groupId, string pollId, CancellationToken ct = default) =>
+        UpdatePoll(groupId, pollId, _ => null);
 
     private Task<IReadOnlyList<FriendGroup>> Where(Func<FriendGroup, bool> predicate)
     {
@@ -197,6 +222,12 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
         }
     }
 
+    private Task<bool> UpdatePoll(string groupId, string pollId, Func<AvailabilityPoll, AvailabilityPoll?> change) =>
+        Update(
+            groupId,
+            group => group.AvailabilityPoll?.Id == pollId,
+            group => group with { AvailabilityPoll = change(group.AvailabilityPoll!) });
+
     private FriendGroup? HolderOf(string token) =>
         _groups.Values.FirstOrDefault(group => group.InviteLink is { } link && string.Equals(link.Token, token, StringComparison.Ordinal));
 
@@ -211,6 +242,15 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
 
     private static FriendGroup Admitted(FriendGroup group, FriendGroupMember member) =>
         Uninvited(group, member.UserId) with { Members = [.. group.Members, member] };
+
+    private static FriendGroup WithoutPollTracesOf(FriendGroup group, string userId)
+    {
+        if (group.AvailabilityPoll is not { } poll)
+            return group;
+        if (poll.AuthorUserId == userId)
+            return group with { AvailabilityPoll = null };
+        return group with { AvailabilityPoll = poll with { Answers = [.. poll.Answers.Where(answer => answer.UserId != userId)] } };
+    }
 
     private static FriendGroup Dismissed(FriendGroup group, string userId) =>
         group with { Members = [.. group.Members.Where(member => member.UserId != userId)] };

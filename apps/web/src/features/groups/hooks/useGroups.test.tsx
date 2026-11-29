@@ -15,6 +15,7 @@ import {
   TEST_API_V1,
 } from '@/mocks/handlers';
 import { getStoredParticipant } from '@/shared/utils/eventIdentityStorage';
+import type { GroupPoll } from '@/features/groups/api/groupsApi';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import {
@@ -24,6 +25,7 @@ import {
   useGroup,
   useGroupMemberActions,
   useGroupMembers,
+  useGroupPollActions,
   useJoinGroupByLink,
   useJoinGroupNight,
   useLeaveGroup,
@@ -276,5 +278,156 @@ describe('group hooks', () => {
     expect(getStoredParticipant('jeudi')).toEqual({ participantId: 'p9', pseudo: 'Léa Moreau' });
     expect(isStale(client, queryKeys.groups.detail('g1'))).toBe(true);
     expect(isStale(client, queryKeys.myEvents.active)).toBe(true);
+  });
+
+  describe('the availability poll', () => {
+    const slots = [
+      { date: '2030-12-05', time: '20:30', note: null },
+      { date: '2030-12-06', time: '18:00', note: 'chez Léa' },
+    ];
+
+    async function openedPoll(client: QueryClient) {
+      const group = renderHook(() => useGroup('g1'), { wrapper: wrapperFor(client) });
+      await waitFor(() => expect(group.result.current.data).toBeDefined());
+      const actions = renderHook(() => useGroupPollActions('g1'), { wrapper: wrapperFor(client) });
+      await act(async () => {
+        await actions.result.current.open.mutateAsync({ title: 'Soirée Nolan', slots });
+      });
+      return { group, actions };
+    }
+
+    it('opens a poll, which the group page then shows', async () => {
+      server.use(...createGroupsHandlers([{ id: 'g1', name: 'Les jeudis ciné' }]));
+      const client = createTestQueryClient();
+
+      const { group } = await openedPoll(client);
+
+      await waitFor(() =>
+        expect(group.result.current.data?.availabilityPoll?.title).toBe('Soirée Nolan')
+      );
+    });
+
+    it('keeps the latest answers when an earlier one comes back last', async () => {
+      server.use(
+        http.get(`${TEST_API_V1}/auth/me`, () =>
+          apiJson<'UserProfileResponse'>(buildUserProfile())
+        ),
+        ...createGroupsHandlers([{ id: 'g1', name: 'Les jeudis ciné' }])
+      );
+      const client = createTestQueryClient();
+      const { group, actions } = await openedPoll(client);
+      await waitFor(() => expect(group.result.current.data?.availabilityPoll).toBeTruthy());
+      const poll = group.result.current.data!.availabilityPoll!;
+      const answered = (slotIds: readonly string[]): GroupPoll => ({
+        ...poll,
+        slots: poll.slots.map((slot) => ({
+          ...slot,
+          answers: slotIds.includes(slot.id)
+            ? [{ userId: 'u1', choice: 'available' as const }]
+            : [],
+        })),
+      });
+      let releaseFirst = () => {};
+      const firstHeld = new Promise<void>((resolve) => {
+        releaseFirst = resolve;
+      });
+      server.use(
+        http.put(
+          `${TEST_API_V1}/groups/g1/availability-poll/:pollId/answers/:slotId`,
+          async ({ params }) => {
+            if (params.slotId === 's1') {
+              await firstHeld;
+              return apiJson<'GroupAvailabilityPollResponse'>(answered(['s1']));
+            }
+            return apiJson<'GroupAvailabilityPollResponse'>(answered(['s1', 's2']));
+          }
+        )
+      );
+
+      let first: Promise<unknown> = Promise.resolve();
+      await act(async () => {
+        first = actions.result.current.answer.mutateAsync({
+          pollId: poll.id,
+          slotId: 's1',
+          choice: 'available',
+        });
+        await actions.result.current.answer.mutateAsync({
+          pollId: poll.id,
+          slotId: 's2',
+          choice: 'available',
+        });
+        releaseFirst();
+        await first;
+      });
+
+      await waitFor(() =>
+        expect(
+          group.result.current.data?.availabilityPoll?.slots.map((slot) => slot.answers.length)
+        ).toEqual([1, 1])
+      );
+    });
+
+    it('shows an answer at once, and takes it back on a failure', async () => {
+      server.use(
+        http.get(`${TEST_API_V1}/auth/me`, () =>
+          apiJson<'UserProfileResponse'>(buildUserProfile())
+        ),
+        ...createGroupsHandlers([{ id: 'g1', name: 'Les jeudis ciné' }])
+      );
+      const client = createTestQueryClient();
+      const { group, actions } = await openedPoll(client);
+      await waitFor(() => expect(group.result.current.data?.availabilityPoll).toBeTruthy());
+      const poll = group.result.current.data!.availabilityPoll!;
+
+      await act(async () => {
+        await actions.result.current.answer.mutateAsync({
+          pollId: poll.id,
+          slotId: 's1',
+          choice: 'maybe',
+        });
+      });
+      await waitFor(() =>
+        expect(group.result.current.data?.availabilityPoll?.slots[0]?.answers).toEqual([
+          { userId: 'u1', choice: 'maybe' },
+        ])
+      );
+
+      server.use(
+        http.put(`${TEST_API_V1}/groups/g1/availability-poll/:pollId/answers/:slotId`, () =>
+          apiJson<'ApiErrorResponse'>(
+            { error: 'boom', code: 500, reason: 'internal_error' },
+            { status: 500 }
+          )
+        )
+      );
+      await act(async () => {
+        await actions.result.current.answer
+          .mutateAsync({ pollId: poll.id, slotId: 's2', choice: 'available' })
+          .catch(() => undefined);
+      });
+      await waitFor(() =>
+        expect(group.result.current.data?.availabilityPoll?.slots[1]?.answers).toEqual([])
+      );
+    });
+
+    it('renames, then cancels the poll', async () => {
+      server.use(...createGroupsHandlers([{ id: 'g1', name: 'Les jeudis ciné' }]));
+      const client = createTestQueryClient();
+      const { group, actions } = await openedPoll(client);
+      await waitFor(() => expect(group.result.current.data?.availabilityPoll).toBeTruthy());
+      const pollId = group.result.current.data!.availabilityPoll!.id;
+
+      await act(async () => {
+        await actions.result.current.retitle.mutateAsync({ pollId, title: 'Soirée Ghibli' });
+      });
+      await waitFor(() =>
+        expect(group.result.current.data?.availabilityPoll?.title).toBe('Soirée Ghibli')
+      );
+
+      await act(async () => {
+        await actions.result.current.close.mutateAsync(pollId);
+      });
+      await waitFor(() => expect(group.result.current.data?.availabilityPoll).toBeNull());
+    });
   });
 });

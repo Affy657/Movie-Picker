@@ -22,4 +22,7 @@ public sealed class CreateEventRequest
 
     [MaxLength(64)]
     public string? GroupId { get; init; }
+
+    [MaxLength(64)]
+    public string? AvailabilityPollId { get; init; }
 }

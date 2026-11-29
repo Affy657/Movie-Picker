@@ -65,6 +65,7 @@ function notifDestination(item: UserNotificationItem): string | null {
     return item.actorHandle ? ROUTES.profile(item.actorHandle) : null;
   if (item.type === 'listinvitation') return ROUTES.lists;
   if (item.type === 'groupinvitation') return ROUTES.groups;
+  if (item.type === 'grouppoll') return item.groupId ? ROUTES.group(item.groupId) : ROUTES.groups;
   if (item.type === 'eventdeleted') return null;
   if (item.type === 'letterboxdreconciliationpending') return ROUTES.accountIntegrations;
   if (!item.eventSlug) return null;
@@ -110,6 +111,7 @@ const NOTIFICATION_TEXT_KEYS = {
   listinvitation: { plain: 'notifications.listInvitationText' },
   groupinvitation: { plain: 'notifications.groupInvitationText' },
   groupnight: { plain: 'notifications.groupNightText' },
+  grouppoll: { plain: 'notifications.groupPollText' },
   removedfromevent: { plain: 'notifications.removedFromEventText' },
   hostrolereceived: { plain: 'notifications.hostRoleReceivedText' },
   eventpending: {

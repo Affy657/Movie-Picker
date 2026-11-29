@@ -39,6 +39,14 @@ describe('ReleaseNotesPage', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).at(-1)).toHaveTextContent('Février 2026');
   });
 
+  it('goes straight from its title to the versions, without an introduction', () => {
+    renderPage();
+
+    const title = screen.getByRole('heading', { name: 'Journal des versions', level: 1 });
+    expect(title.nextElementSibling?.tagName).not.toBe('P');
+    expect(screen.queryByText(/^Chaque mise en ligne/)).not.toBeInTheDocument();
+  });
+
   it('never shows what is not published yet', () => {
     renderPage();
 

@@ -117,12 +117,23 @@
   }
 
   .actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-2);
   }
 
-  .actionsWithInvite {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  .mainAction {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .actionsStacked {
+    flex-wrap: wrap;
+  }
+
+  .actionsStacked .mainAction {
+    flex-basis: 60%;
+  }
+
+  .actionsStacked .sideAction {
+    flex: 1 1 40%;
   }
 }

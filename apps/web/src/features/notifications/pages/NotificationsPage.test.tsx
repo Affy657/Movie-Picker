@@ -57,6 +57,16 @@ const GROUP_NIGHT = inboxItem({
   groupName: 'Les jeudis ciné',
 });
 
+const GROUP_POLL = inboxItem({
+  ...base,
+  id: 'gp',
+  type: 'grouppoll',
+  actorHandle: 'sam',
+  actorDisplayName: 'Sam',
+  groupId: 'g9',
+  groupName: 'Les jeudis ciné',
+});
+
 function inboxItem(
   item: Partial<ApiSchemas['UserNotificationItem']> &
     Pick<ApiSchemas['UserNotificationItem'], 'id' | 'type'>
@@ -736,6 +746,20 @@ describe('NotificationsPage (MSW)', () => {
 
       await waitFor(() => expect(declined).toBe(true));
       expect(screen.getByTestId('location')).toHaveTextContent('/notifications');
+    });
+
+    it('asks when the reader is free and opens the group, on its poll', async () => {
+      server.use(authedUserHandler, serveTypedInbox([GROUP_POLL]), ignoreRead);
+      const user = userEvent.setup();
+      renderInbox();
+
+      const link = await screen.findByRole('link', {
+        name: /Sam vous demande quand vous êtes libre, dans le groupe « Les jeudis ciné »/,
+      });
+      await user.click(link);
+
+      expect(await screen.findByText('Page du groupe')).toBeInTheDocument();
+      expect(screen.getByTestId('location')).toHaveTextContent('/groupes/g9');
     });
 
     it('announces a night of a group and opens it', async () => {

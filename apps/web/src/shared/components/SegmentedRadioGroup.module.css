@@ -88,6 +88,38 @@
   gap: var(--space-1-5);
 }
 
+.toneSuccess {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.toneWarning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.toneError {
+  background: var(--color-error-bg);
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+@media (hover: hover) {
+  .toneSuccess:hover {
+    color: var(--color-success);
+  }
+
+  .toneWarning:hover {
+    color: var(--color-warning);
+  }
+
+  .toneError:hover {
+    color: var(--color-error);
+  }
+}
+
 .optionIcon.optionSelected {
   color: var(--color-primary-text);
 }

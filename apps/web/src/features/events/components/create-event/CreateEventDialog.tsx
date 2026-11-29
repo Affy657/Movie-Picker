@@ -71,15 +71,24 @@ import {
   readCreateEventDraft,
   saveCreateEventDraft,
   startingCreateEventDraft,
+  startingDraftFromPoll,
 } from './createEventDraftStorage';
 
 export type CreateEventReuse = { slug: string; title: string };
+
+export type CreateEventFromPoll = {
+  pollId: string;
+  title: string | null;
+  date: string;
+  time: string;
+};
 
 type CreateEventDialogProps = {
   open: boolean;
   onClose: () => void;
   reuse?: CreateEventReuse | null;
   groupId?: string | null;
+  fromPoll?: CreateEventFromPoll | null;
 };
 
 type Step = 'form' | 'invitation';
@@ -217,11 +226,31 @@ function GroupNote({ group, t }: Readonly<{ group: FriendGroupSummary; t: Transl
   );
 }
 
+function openingDraft(
+  fromPoll: CreateEventFromPoll | null,
+  reusing: boolean,
+  presetGroupId: string | null
+) {
+  const now = Date.now();
+  if (fromPoll) return startingDraftFromPoll(fromPoll, presetGroupId, now);
+  return startingCreateEventDraft(readCreateEventDraft(), reusing, presetGroupId, now);
+}
+
+function pollKeptIn(
+  fromPoll: CreateEventFromPoll | null,
+  groupIdToSend: string | null,
+  presetGroupId: string | null
+): string | null {
+  if (!fromPoll || groupIdToSend === null || groupIdToSend !== presetGroupId) return null;
+  return fromPoll.pollId;
+}
+
 export default function CreateEventDialog({
   open,
   onClose,
   reuse = null,
   groupId: presetGroupId = null,
+  fromPoll = null,
 }: Readonly<CreateEventDialogProps>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -237,9 +266,7 @@ export default function CreateEventDialog({
     const now = new Date();
     return { min: earliestOpenStartLocal(now).slice(0, 10), max: latestEventDate(now) };
   });
-  const [initial] = useState(() =>
-    startingCreateEventDraft(readCreateEventDraft(), reuse !== null, presetGroupId, Date.now())
-  );
+  const [initial] = useState(() => openingDraft(fromPoll, reuse !== null, presetGroupId));
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.time);
   const [typedTitle, setTypedTitle] = useState<string | null>(initial.typedTitle);
@@ -252,6 +279,7 @@ export default function CreateEventDialog({
   const myGroups = myGroupsQuery.data?.groups ?? [];
   const chosenGroup = myGroups.find((group) => group.id === pickedGroupId) ?? null;
   const groupIdToSend = myGroupsQuery.isSuccess ? (chosenGroup?.id ?? null) : pickedGroupId;
+  const keptPollId = pollKeptIn(fromPoll, groupIdToSend, presetGroupId);
   const [step, setStep] = useState<Step>('form');
   const [rulesOpen, setRulesOpen] = useState(false);
   const [managing, setManaging] = useState(false);
@@ -365,6 +393,7 @@ export default function CreateEventDialog({
       time,
       clientRequestId: creationRequest.current.id,
       groupId: groupIdToSend,
+      ...(keptPollId ? { availabilityPollId: keptPollId } : {}),
     });
     track('event_created');
     forgetCreateEventDraft();
@@ -394,7 +423,7 @@ export default function CreateEventDialog({
         : null,
     });
     setStep('invitation');
-  }, [title, date, time, chosenGroup, groupIdToSend, configPatch, queryClient, track]);
+  }, [title, date, time, chosenGroup, groupIdToSend, keptPollId, configPatch, queryClient, track]);
 
   const {
     run: submit,
@@ -492,7 +521,7 @@ export default function CreateEventDialog({
         max={dateBounds.max}
         today={today}
         error={dateError ?? fieldErrors.time}
-        notice={pastDateHint}
+        notice={pastDateHint ?? (keptPollId ? t('events.create.fromPoll') : undefined)}
       />
       <div className={nightStyles.block}>
         <Field

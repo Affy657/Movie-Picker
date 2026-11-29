@@ -109,6 +109,19 @@ export function startingCreateEventDraft(
   };
 }
 
+export function startingDraftFromPoll(
+  slot: { title: string | null; date: string; time: string },
+  presetGroupId: string | null,
+  nowMs: number
+): CreateEventDraftSnapshot {
+  return {
+    ...startingCreateEventDraft(null, false, presetGroupId, nowMs),
+    typedTitle: slot.title,
+    date: slot.date,
+    time: slot.time,
+  };
+}
+
 export function saveCreateEventDraft(draft: CreateEventDraftSnapshot): void {
   safeSessionStorageSet(CREATE_EVENT_DRAFT_KEY, JSON.stringify(draft));
 }

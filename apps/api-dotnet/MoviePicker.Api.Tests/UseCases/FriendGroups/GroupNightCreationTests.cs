@@ -76,4 +76,65 @@ public sealed class GroupNightCreationTests : FriendGroupTestBase
         Assert.Null((await _events.GetBySlugAsync(created.Slug))!.GroupId);
         _announcer.VerifyNoOtherCalls();
     }
+
+    private async Task<(string GroupId, string PollId)> PollAsync()
+    {
+        var group = await SharedGroupAsync(FriendGroupTestKit.Member, FriendGroupTestKit.Invitee);
+        var poll = await Kit.OpenPollHandler().HandleAsync(
+            FriendGroupTestKit.Member,
+            group.Id,
+            new OpenGroupAvailabilityPollRequest
+            {
+                Slots = [new() { Date = "2026-11-26", Time = "21:00" }, new() { Date = "2026-11-27", Time = "21:00" }]
+            });
+        return (group.Id, poll.Id);
+    }
+
+    private static CreateEventRequest Kept(string? groupId, string pollId) => new()
+    {
+        Title = "Jeudi ciné",
+        Date = "2026-11-26",
+        Time = "21:00",
+        GroupId = groupId,
+        AvailabilityPollId = pollId
+    };
+
+    [Fact]
+    public async Task TheAuthorKeepingASlot_CreatesTheNight_AndClosesThePoll()
+    {
+        var (groupId, pollId) = await PollAsync();
+
+        var created = await Handler().HandleAsync(Kept(groupId, pollId), FriendGroupTestKit.Member);
+
+        Assert.Equal(groupId, (await _events.GetBySlugAsync(created.Slug))!.GroupId);
+        Assert.Null((await Kit.Groups.FindAsync(groupId))!.AvailabilityPoll);
+    }
+
+    [Fact]
+    public async Task SomeoneWhoDoesNotDecideThePoll_CannotKeepASlot_AndNothingIsCreated()
+    {
+        var (groupId, pollId) = await PollAsync();
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(
+            () => Handler().HandleAsync(Kept(groupId, pollId), FriendGroupTestKit.Invitee));
+
+        Assert.Equal(ErrorCodes.AvailabilityPollDecisionReserved, ex.Reason);
+        Assert.Empty(await _events.ListAllByCreatorUserIdAsync(FriendGroupTestKit.Invitee));
+        Assert.NotNull((await Kit.Groups.FindAsync(groupId))!.AvailabilityPoll);
+    }
+
+    [Fact]
+    public async Task KeepingASlotOfAPollThatClosed_IsRefused()
+    {
+        var (groupId, pollId) = await PollAsync();
+        await Kit.ClosePollHandler().HandleAsync(FriendGroupTestKit.Member, groupId, pollId);
+
+        var closed = await Assert.ThrowsAsync<NotFoundException>(
+            () => Handler().HandleAsync(Kept(groupId, pollId), FriendGroupTestKit.Member));
+        var groupless = await Assert.ThrowsAsync<NotFoundException>(
+            () => Handler().HandleAsync(Kept(null, pollId), FriendGroupTestKit.Member));
+
+        Assert.Equal(ErrorCodes.AvailabilityPollNotFound, closed.Reason);
+        Assert.Equal(ErrorCodes.AvailabilityPollNotFound, groupless.Reason);
+    }
 }

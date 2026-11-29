@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 
@@ -26,6 +27,10 @@ public sealed class FriendGroupDocument
     [BsonElement("inviteLink")]
     [BsonIgnoreIfNull]
     public FriendGroupInviteLinkDocument? InviteLink { get; set; }
+
+    [BsonElement("availabilityPoll")]
+    [BsonIgnoreIfNull]
+    public AvailabilityPollDocument? AvailabilityPoll { get; set; }
 
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; }
@@ -67,4 +72,63 @@ public sealed class FriendGroupInviteLinkDocument
 
     [BsonElement("disabled")]
     public bool Disabled { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class AvailabilityPollDocument
+{
+    [BsonElement("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [BsonElement("authorUserId")]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string AuthorUserId { get; set; } = string.Empty;
+
+    [BsonElement("title")]
+    [BsonIgnoreIfNull]
+    public string? Title { get; set; }
+
+    [BsonElement("slots")]
+    public List<AvailabilitySlotDocument> Slots { get; set; } = [];
+
+    [BsonElement("answers")]
+    public List<AvailabilityAnswerDocument> Answers { get; set; } = [];
+
+    [BsonElement("createdAt")]
+    public DateTime CreatedAt { get; set; }
+
+    [BsonElement("closesAt")]
+    public DateTime ClosesAt { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class AvailabilitySlotDocument
+{
+    [BsonElement("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [BsonElement("date")]
+    public string Date { get; set; } = string.Empty;
+
+    [BsonElement("time")]
+    public string Time { get; set; } = string.Empty;
+
+    [BsonElement("note")]
+    [BsonIgnoreIfNull]
+    public string? Note { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class AvailabilityAnswerDocument
+{
+    [BsonElement("userId")]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string UserId { get; set; } = string.Empty;
+
+    [BsonElement("slotId")]
+    public string SlotId { get; set; } = string.Empty;
+
+    [BsonElement("choice")]
+    [BsonRepresentation(BsonType.String)]
+    public AvailabilityChoice Choice { get; set; }
 }

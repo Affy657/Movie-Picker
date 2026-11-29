@@ -590,6 +590,33 @@ public static class Errors
     public static ServiceUnavailableException SuggestionUnavailable() =>
         new("The suggestion cannot be created right now, please retry in a moment", ErrorCodes.SuggestionUnavailable);
 
+    public static ConflictException AvailabilityPollAlreadyOpen() =>
+        new("This group already has an open availability poll", ErrorCodes.AvailabilityPollAlreadyOpen);
+
+    public static NotFoundException AvailabilityPollNotFound() =>
+        new("This availability poll is closed", ErrorCodes.AvailabilityPollNotFound);
+
+    public static NotFoundException AvailabilityPollSlotNotFound() =>
+        new("This time slot is not part of the poll", ErrorCodes.AvailabilityPollSlotNotFound);
+
+    public static BadRequestException AvailabilityPollSlotCount(int min, int max) =>
+        new($"An availability poll offers between {min} and {max} time slots", ErrorCodes.AvailabilityPollSlotCount, Params(("min", min), ("max", max)));
+
+    public static BadRequestException AvailabilityPollSlotDuplicate() =>
+        new("The same time slot is offered twice", ErrorCodes.AvailabilityPollSlotDuplicate);
+
+    public static BadRequestException AvailabilityPollSlotStarted() =>
+        new("This time slot has already started", ErrorCodes.AvailabilityPollSlotStarted);
+
+    public static BadRequestException AvailabilityPollTitleTooLong(int max) =>
+        new($"A poll title cannot exceed {max} characters", ErrorCodes.AvailabilityPollTitleTooLong, Params(("max", max)));
+
+    public static BadRequestException AvailabilityPollNoteTooLong(int max) =>
+        new($"A time slot note cannot exceed {max} characters", ErrorCodes.AvailabilityPollNoteTooLong, Params(("max", max)));
+
+    public static ForbiddenException AvailabilityPollDecisionReserved() =>
+        new("Reserved to whoever opened the poll, or to the creator of the group once they left", ErrorCodes.AvailabilityPollDecisionReserved);
+
     private static Dictionary<string, object?> Params(params (string Key, object? Value)[] entries)
     {
         var dictionary = new Dictionary<string, object?>(entries.Length);

@@ -212,7 +212,6 @@ export default function ReleaseTimeline({
             className={styles.empty}
             icon={<History aria-hidden="true" />}
             title={t('releaseNotes.empty.title')}
-            message={t('releaseNotes.empty.body')}
             actions={
               <Button variant="secondary" onClick={() => setFilter('all')}>
                 {t('releaseNotes.empty.action')}

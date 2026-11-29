@@ -31,6 +31,8 @@ public sealed class PersistedReferenceInventoryTests
 
     private const string ExpiresWithinEightDays = "expires by TTL eight days after the push it deduplicates (push_dedup_markers_createdAt_ttl_8d)";
 
+    private const string AvailabilityIsShortLived = "a scheduling hint shown to the group while its poll is open, gone once the poll closes";
+
     private static readonly Dictionary<string, Handling> EventScoped = new(StringComparer.Ordinal)
     {
         ["MovieDocument.EventId"] = Handling.Through<IMovieRepository>(),
@@ -62,6 +64,12 @@ public sealed class PersistedReferenceInventoryTests
         ["AuthSessionDocument.UserId"] = new(
             Handling.Through<IAuthSessionInvalidator>(),
             Handling.Exempt("a session only repeats claims of the profile, which the export already carries")),
+        ["AvailabilityAnswerDocument.UserId"] = new(
+            Handling.Through<IFriendGroupRepository>(),
+            Handling.Exempt(AvailabilityIsShortLived)),
+        ["AvailabilityPollDocument.AuthorUserId"] = new(
+            Handling.Through<IFriendGroupRepository>(),
+            Handling.Exempt(AvailabilityIsShortLived)),
         ["AvatarPhotoBlobDocument.UserId"] = new(
             Handling.Through<IAvatarPhotoRepository>(),
             Handling.Through<IAvatarPhotoRepository>()),

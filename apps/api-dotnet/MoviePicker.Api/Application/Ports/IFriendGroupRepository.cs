@@ -67,4 +67,18 @@ public interface IFriendGroupRepository
     Task<bool> DisableInviteLinkAsync(string ownerId, string groupId, CancellationToken ct = default);
 
     Task<long> RemoveFromOthersGroupsAsync(string userId, CancellationToken ct = default);
+
+    Task<bool> OpenAvailabilityPollAsync(string groupId, AvailabilityPoll poll, DateTimeOffset now, CancellationToken ct = default);
+
+    Task<bool> AnswerAvailabilityPollAsync(
+        string groupId,
+        string pollId,
+        string userId,
+        string slotId,
+        AvailabilityChoice? choice,
+        CancellationToken ct = default);
+
+    Task<bool> RetitleAvailabilityPollAsync(string groupId, string pollId, string? title, CancellationToken ct = default);
+
+    Task<bool> CloseAvailabilityPollAsync(string groupId, string pollId, CancellationToken ct = default);
 }
