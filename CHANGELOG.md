@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.43.0] - 2026-11-29
+
 ### Added
 
 - **Avertissements de contenu sur les films** : des badges 18+, Violence et Horreur s’affichent sur la fiche d’un film, dans son aperçu quand on le propose et sur sa carte en soirée. L’hôte peut aussi « Masquer les films 18+ » pour une soirée en famille : ces films ne peuvent plus être proposés, et ceux déjà proposés passent hors tirage tant que l’option reste active.
@@ -1312,7 +1314,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.42.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.43.0...HEAD
+[1.43.0]: https://github.com/Affy657/Movie-Picker/compare/v1.42.0...v1.43.0
 [1.42.0]: https://github.com/Affy657/Movie-Picker/compare/v1.41.1...v1.42.0
 [1.41.1]: https://github.com/Affy657/Movie-Picker/compare/v1.41.0...v1.41.1
 [1.41.0]: https://github.com/Affy657/Movie-Picker/compare/v1.40.0...v1.41.0
