@@ -13,7 +13,7 @@ public sealed record ImposedTheme
         28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 10770, 53, 10752, 37
     };
 
-    private static readonly IReadOnlyDictionary<int, int[]> FilmGenresOfSeriesGenre = new Dictionary<int, int[]>
+    private static readonly Dictionary<int, int[]> FilmGenresOfSeriesGenre = new()
     {
         [10759] = [28, 12],
         [10765] = [878, 14],

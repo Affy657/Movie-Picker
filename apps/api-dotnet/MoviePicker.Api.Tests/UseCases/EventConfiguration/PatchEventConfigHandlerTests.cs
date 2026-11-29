@@ -211,6 +211,20 @@ public sealed class PatchEventConfigHandlerTests
         Assert.Equal([27, 53], res.ImposedTheme!.GenreIds);
     }
 
+    [Fact]
+    public async Task HandleAsync_ImposedThemeWithNullGenres_ImposesOnlyThePeriod()
+    {
+        GivenAnOpenNight(Evt());
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest
+        {
+            ImposedTheme = new ImposedThemeRequest { GenreIds = null!, YearFrom = 1995 }
+        });
+
+        Assert.Empty(res.ImposedTheme!.GenreIds);
+        Assert.Equal(1995, res.ImposedTheme.YearFrom);
+    }
+
     public static TheoryData<ImposedThemeRequest> InvalidImposedThemes => new()
     {
         new ImposedThemeRequest { GenreIds = [27, 53, 35, 18] },

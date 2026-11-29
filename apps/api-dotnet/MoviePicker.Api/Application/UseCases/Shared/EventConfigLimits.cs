@@ -32,7 +32,7 @@ public static class EventConfigLimits
 
         var theme = new ImposedTheme
         {
-            GenreIds = [.. requested.GenreIds.Distinct()],
+            GenreIds = [.. (requested.GenreIds ?? []).Distinct()],
             YearFrom = requested.YearFrom,
             YearTo = requested.YearTo
         };
