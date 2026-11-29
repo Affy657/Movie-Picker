@@ -10,6 +10,7 @@ import styles from './MovieDetailsPanel.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import LinkButton, { linkButtonClass } from '@/shared/components/LinkButton';
 import { buttonLabelClass } from '@/shared/components/Button';
+import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
 
 const MAX_CAST = 6;
 
@@ -23,6 +24,7 @@ export type MovieDetailsFacts = Pick<
   | 'releaseDate'
   | 'trailerUrl'
   | 'episodeCount'
+  | 'contentWarnings'
 >;
 
 export interface MovieDetailsQueryState {
@@ -109,13 +111,15 @@ function MovieDetailsBody({
       formatReleaseDate(data.releaseDate, locale),
     ]);
 
-  const hasContent = !!data.overview || !!data.tagline || facts.length > 0;
+  const hasContent =
+    !!data.overview || !!data.tagline || facts.length > 0 || data.contentWarnings.length > 0;
   if (!hasContent) {
     return <p className={styles.status}>{t('movies.details.empty')}</p>;
   }
 
   return (
     <>
+      <ContentWarningChips warnings={data.contentWarnings} />
       {data.tagline && <p className={styles.tagline}>« {data.tagline} »</p>}
       {data.overview && <p className={styles.overview}>{data.overview}</p>}
       {facts.length > 0 && (

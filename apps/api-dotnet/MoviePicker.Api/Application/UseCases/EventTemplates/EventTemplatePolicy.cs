@@ -61,6 +61,7 @@ public static class EventTemplatePolicy
         RichSharePreview = request.RichSharePreview ?? true,
         AllowSeries = request.AllowSeries ?? false,
         AnonymousProposals = request.AnonymousProposals ?? false,
+        HideAdultTitles = request.HideAdultTitles ?? false,
         WinnerCount = EventConfigLimits.ResolveWinnerCount(request.WinnerCount ?? EventConfig.DefaultWinnerCount)
     };
 }

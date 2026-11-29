@@ -91,6 +91,7 @@ function renderSection(
     participant?: { participantId: string; pseudo: string } | null;
     onAddMovieOpenChange?: (open: boolean) => void;
     withLocation?: boolean;
+    addMovieOpen?: boolean;
   } = {}
 ) {
   return render(
@@ -121,7 +122,7 @@ function renderSection(
           refreshAll={props.refreshAll ?? (() => undefined)}
           onRequestRemove={props.onRequestRemove ?? (() => undefined)}
           viewMode={props.viewMode ?? 'grid'}
-          addMovieOpen={false}
+          addMovieOpen={props.addMovieOpen ?? false}
           onAddMovieOpenChange={props.onAddMovieOpenChange ?? (() => undefined)}
           addMovieTriggerRef={{ current: null }}
           winnerMovieIds={props.winnerMovieIds}
@@ -577,6 +578,16 @@ describe('EventMoviesSection (MSW)', () => {
       'Matrix',
       'Whiplash',
     ]);
+  });
+
+  it('tells who proposes that the host hid the 18+ titles of the night', async () => {
+    server.use(authedUserHandler, watchlistHandler([]));
+    renderSection({
+      event: { ...EVENT, config: { ...EVENT.config!, hideAdultTitles: true } },
+      addMovieOpen: true,
+    });
+
+    expect(await screen.findByText('Films 18+ masqués par l’hôte.')).toBeInTheDocument();
   });
 
   describe('night that hides who proposed what', () => {

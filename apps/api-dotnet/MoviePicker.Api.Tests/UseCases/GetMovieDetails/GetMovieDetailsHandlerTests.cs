@@ -3,6 +3,7 @@ using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieDetails;
 using MoviePicker.Api.Configuration;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
@@ -131,7 +132,8 @@ public sealed class GetMovieDetailsHandlerTests
             DirectorId: 525,
             CastMembers: [new TmdbCastMember("Leonardo DiCaprio", "Cobb", "https://image.tmdb.org/t/p/w185/leo.jpg"), new TmdbCastMember("Elliot Page", null, null)],
             Crew: [new TmdbCrewCredit(TmdbCrewJobs.Director, "Christopher Nolan"), new TmdbCrewCredit(TmdbCrewJobs.Composer, "Hans Zimmer")],
-            Videos: [new TmdbVideo("abc", "Bande-annonce VF", "Trailer", "fr"), new TmdbVideo("def", "Clip", "Clip", null)]));
+            Videos: [new TmdbVideo("abc", "Bande-annonce VF", "Trailer", "fr"), new TmdbVideo("def", "Clip", "Clip", null)],
+            ContentWarnings: [ContentWarning.Adult, ContentWarning.Horror]));
 
         var result = await Build(tmdb).HandleAsync(27205, MovieMediaType.Movie, CatalogLanguage.French);
 
@@ -159,6 +161,7 @@ public sealed class GetMovieDetailsHandlerTests
         Assert.Equal(2, result.Videos.Count);
         Assert.Equal(("abc", "Bande-annonce VF", "Trailer", "fr"), (result.Videos[0].Key, result.Videos[0].Name, result.Videos[0].Type, result.Videos[0].Language));
         Assert.Null(result.Videos[1].Language);
+        Assert.Equal([ContentWarning.Adult, ContentWarning.Horror], result.ContentWarnings);
     }
 
     [Fact]
@@ -178,5 +181,6 @@ public sealed class GetMovieDetailsHandlerTests
         Assert.Empty(result.CastMembers);
         Assert.Empty(result.Crew);
         Assert.Empty(result.Videos);
+        Assert.Empty(result.ContentWarnings);
     }
 }

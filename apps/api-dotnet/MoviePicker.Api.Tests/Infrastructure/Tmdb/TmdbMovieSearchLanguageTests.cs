@@ -76,7 +76,7 @@ public sealed class TmdbMovieSearchLanguageTests
 
         Assert.Equal(EnglishTitle, english?.Title);
         Assert.Equal(FrenchTitle, french?.Title);
-        Assert.Contains(_tmdb.Urls, url => url.EndsWith("/movie/129?language=en-US", StringComparison.Ordinal));
+        Assert.Contains(_tmdb.Urls, url => url.Contains("/movie/129?language=en-US&", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -84,23 +84,23 @@ public sealed class TmdbMovieSearchLanguageTests
     {
         await CreateSut().GetEnrichmentAsync(129, MovieMediaType.Movie, "FR", CatalogLanguage.English);
 
-        var shared = await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v3:movie:FR:en-US:129");
+        var shared = await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:en-US:129");
         Assert.Equal(EnglishTitle, shared?.Value.Title);
-        Assert.Null(await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v3:movie:FR:fr-FR:129"));
+        Assert.Null(await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:129"));
     }
 
     [Fact]
     public async Task GetEnrichmentsAsync_ReadsTheSharedEntriesOfTheRequestedLanguageOnly()
     {
         await _shared.SetAsync(
-            "tmdb-enrich-v3:movie:FR:fr-FR:129",
+            "tmdb-enrich-v4:movie:FR:fr-FR:129",
             new TmdbMovieEnrichment(8.5, [], null, 125, Title: FrenchTitle),
             TimeSpan.FromHours(1));
 
         var english = await CreateSut().GetEnrichmentsAsync([(129, MovieMediaType.Movie)], "FR", CatalogLanguage.English);
 
         Assert.Equal(EnglishTitle, english[(129, MovieMediaType.Movie)]?.Title);
-        Assert.Contains(_tmdb.Urls, url => url.EndsWith("/movie/129?language=en-US", StringComparison.Ordinal));
+        Assert.Contains(_tmdb.Urls, url => url.Contains("/movie/129?language=en-US&", StringComparison.Ordinal));
     }
 
     [Fact]

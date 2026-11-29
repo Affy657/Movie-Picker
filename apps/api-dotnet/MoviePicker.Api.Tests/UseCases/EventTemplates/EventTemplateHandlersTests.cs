@@ -196,6 +196,21 @@ public sealed class CreateEventTemplateHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_KeepsTheHideAdultTitlesRule()
+    {
+        HasUser(new User { Id = "u1" });
+
+        var created = await _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = "Soirée en famille",
+            HideAdultTitles = true
+        });
+
+        Assert.True(_added!.Config.HideAdultTitles);
+        Assert.True(created.HideAdultTitles);
+    }
+
+    [Fact]
     public async Task HandleAsync_CapReached_Throws()
     {
         HasUser(new User { Id = "u1" });

@@ -20,6 +20,7 @@ export function buildEventConfig(overrides: Partial<EventConfig> = {}): EventCon
     richSharePreview: false,
     allowSeries: false,
     anonymousProposals: false,
+    hideAdultTitles: false,
     winnerCount: 1,
     recurrence: null,
     hasNextOccurrence: false,

@@ -163,6 +163,32 @@ describe('useEventDetailPage', () => {
     expect(result.current.movies[0]?.pendingVote).toBeUndefined();
   });
 
+  it('leaves out of the draw the 18+ titles of a night that hides them', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/events/slug/${slug}`, () =>
+        apiJson<'EventDetailResponse'>(
+          buildEventDetail({ slug, config: { hideAdultTitles: true } })
+        )
+      ),
+      http.get(`${TEST_API_V1}/events/${slug}/movies`, () =>
+        apiJson<'MovieWithScoreResponse[]'>([
+          buildEventMovie({ _id: 'm-adult', title: 'Irréversible', contentWarnings: ['adult'] }),
+          buildEventMovie({ _id: 'm-family', title: 'Paddington' }),
+        ])
+      )
+    );
+    const { result } = renderHook(() => useEventDetailPage(slug), { wrapper });
+
+    await waitFor(() =>
+      expect(result.current.movies[0]).toMatchObject({
+        excludedFromWheel: true,
+        hiddenAsAdult: true,
+      })
+    );
+    expect(result.current.movies[1]).toMatchObject({ excludedFromWheel: false });
+    expect(result.current.movies[1]?.hiddenAsAdult).toBeUndefined();
+  });
+
   it('marks my movie nights stale when it refreshes the movie night after a draw', async () => {
     serveEventNever();
     const client = createTestQueryClient();

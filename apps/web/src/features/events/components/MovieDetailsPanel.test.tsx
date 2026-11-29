@@ -32,6 +32,7 @@ const fullData: MovieDetailsFacts = {
   releaseDate: '2010-07-16',
   trailerUrl: 'https://www.youtube.com/watch?v=YoHD9XEInc0',
   episodeCount: null,
+  contentWarnings: [],
 };
 
 describe('MovieDetailsContent', () => {
@@ -60,6 +61,19 @@ describe('MovieDetailsContent', () => {
     expect(screen.queryByText('movies.details.episodesLabel')).not.toBeInTheDocument();
     expect(screen.getByText(/Un rêve dans un rêve/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'movies.details.regionLabel' })).toBeInTheDocument();
+  });
+
+  it('lists the content warnings of the title', () => {
+    render(
+      <MovieDetailsContent
+        query={state({ data: { ...fullData, contentWarnings: ['horror', 'adult'] } })}
+        panelId="p"
+      />
+    );
+
+    const list = screen.getByRole('list', { name: 'movies.contentWarnings.label' });
+    expect(list).toHaveTextContent('movies.contentWarnings.adult');
+    expect(list).toHaveTextContent('movies.contentWarnings.horror');
   });
 
   it('a series names its creators, its episodes and its first air date', () => {
@@ -159,6 +173,7 @@ describe('MovieDetailsContent', () => {
             runtimeMinutes: null,
             releaseDate: null,
             trailerUrl: null,
+            contentWarnings: [],
             episodeCount: null,
           },
         })}

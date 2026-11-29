@@ -8,6 +8,7 @@ using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -106,7 +107,8 @@ public sealed class AddMovieHandler : IAddMovieHandler
             UpdatedAt = now
         };
 
-        var (created, night) = await InsertWithinProposalLimitAsync(slug, evt.Id, participant, movie, ct);
+        var isAdult = lookup.Details?.Extras?.ContentWarnings?.Contains(ContentWarning.Adult) == true;
+        var (created, night) = await InsertWithinProposalLimitAsync(slug, evt.Id, participant, movie, isAdult, ct);
 
         await _audience.NotifyParticipantsAsync(MovieAddedMessage(night, created.Title, proposer), participant.UserId, CancellationToken.None);
 
@@ -125,6 +127,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
         string eventId,
         Participant participant,
         Movie movie,
+        bool isAdult,
         CancellationToken ct)
     {
         Movie created = movie;
@@ -134,6 +137,8 @@ public sealed class AddMovieHandler : IAddMovieHandler
             {
                 await _eventRepository.LockForWriteAsync(eventId, token);
                 night = await _eventRepository.GetRequiredBySlugAsync(slug, token);
+                if (isAdult && night.HidesAdultTitles)
+                    throw Errors.AdultTitlesHidden();
                 if (await _participantRepository.FindByIdAndEventIdAsync(participant.Id, eventId, token) is null)
                     throw Errors.InvalidParticipant();
                 if (await _movieRepository.CountByEventIdAsync(eventId, token) >= EventConfig.MaxMoviesPerEventCap)

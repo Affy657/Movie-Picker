@@ -18,7 +18,9 @@ import {
   isSelectable,
   useMovieCardState,
   type MovieCardCommonProps,
+  OutOfTheDrawNote,
 } from '@/features/events/components/eventMovieCardParts';
+import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
 import SeenButton from '@/features/events/components/SeenButton';
 import AvatarStack from '@/shared/components/AvatarStack';
 import Card from '@/shared/components/Card';
@@ -170,7 +172,7 @@ export const EventMovieCard = memo(function EventMovieCard({
         selecting && cardPartsStyles.selectable
       )}
     >
-      {excluded && <span className="visually-hidden">{t('movies.list.excludedFromWheelSr')}</span>}
+      <OutOfTheDrawNote m={m} t={t} />
       {selecting && selection ? (
         <CardSelectionOverlay movie={m} selection={selection} t={t} />
       ) : null}
@@ -191,6 +193,7 @@ export const EventMovieCard = memo(function EventMovieCard({
             {m.title}
           </h3>
           <CardFacts m={m} s={s} t={t} />
+          <ContentWarningChips warnings={m.contentWarnings} size="sm" />
           <div className={styles.offers}>
             <span className={styles.fieldLabel}>{t('movies.watchProviders.columnLabel')}</span>
             <EventProviderLogos

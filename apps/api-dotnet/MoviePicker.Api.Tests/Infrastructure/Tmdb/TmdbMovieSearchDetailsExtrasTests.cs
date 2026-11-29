@@ -7,6 +7,7 @@ using Moq.Protected;
 using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Configuration;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Infrastructure.Tmdb;
@@ -296,8 +297,8 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
     }
 
     [Theory]
-    [InlineData(MovieMediaType.Movie, "/3/movie/42", "credits,videos,release_dates")]
-    [InlineData(MovieMediaType.Tv, "/3/tv/42", "credits,videos,content_ratings")]
+    [InlineData(MovieMediaType.Movie, "/3/movie/42", "credits,videos,release_dates,keywords")]
+    [InlineData(MovieMediaType.Tv, "/3/tv/42", "credits,videos,content_ratings,keywords")]
     public async Task GetDetailsAsync_AsksTmdbForTheFrenchRatingOfThatMediaType(
         MovieMediaType mediaType,
         string path,
@@ -311,6 +312,57 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
         var url = new Uri(Assert.Single(requested));
         Assert.Equal(path, url.AbsolutePath);
         Assert.Equal(appended, System.Web.HttpUtility.ParseQueryString(url.Query)["append_to_response"]);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_Film_ReadsItsContentWarningsFromRatingGenresAndKeywords()
+    {
+        var json = """
+            {"id":3,"title":"T","genres":[{"id":27,"name":"Horreur"}],
+             "keywords":{"keywords":[{"id":1,"name":"dream"},{"id":2,"name":"gore"}]},
+             "release_dates":{"results":[{"iso_3166_1":"FR","release_dates":[{"certification":"18","type":3}]}]}}
+            """;
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Movie);
+
+        Assert.Equal([ContentWarning.Adult, ContentWarning.Violence, ContentWarning.Horror], extras.ContentWarnings);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_FilmWithoutFrenchRating_TakesTheBritishAdultRating()
+    {
+        var json = """
+            {"id":4,"title":"T","release_dates":{"results":[
+              {"iso_3166_1":"GB","release_dates":[{"certification":"","type":1},{"certification":"18","type":3}]},
+              {"iso_3166_1":"US","release_dates":[{"certification":"R","type":3}]}
+            ]}}
+            """;
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Movie);
+
+        Assert.Equal([ContentWarning.Adult], extras.ContentWarnings);
+        Assert.Null(extras.Certification);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_Series_ReadsItsKeywordsAndFrenchRating()
+    {
+        var json = """
+            {"id":5,"name":"S","keywords":{"results":[{"id":9,"name":"Torture"}]},
+             "content_ratings":{"results":[{"iso_3166_1":"FR","rating":"18"}]}}
+            """;
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Tv);
+
+        Assert.Equal([ContentWarning.Adult, ContentWarning.Violence], extras.ContentWarnings);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_FilmWithoutAnySignal_HasNoContentWarning()
+    {
+        var extras = await ExtrasOfAsync(InceptionJson, MovieMediaType.Movie);
+
+        Assert.Empty(extras.ContentWarnings!);
     }
 
     [Fact]

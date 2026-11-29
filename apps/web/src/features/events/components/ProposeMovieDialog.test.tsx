@@ -366,6 +366,22 @@ describe('ProposeMovieDialog', () => {
     expect(await screen.findByRole('list', { name: 'Résultats de la recherche' })).toBeVisible();
   });
 
+  it('tells in the header and in the preview that the host hid the 18+ titles of a family night', async () => {
+    api.fetchMovieDetails.mockResolvedValue({ ...DUNE_DETAILS, contentWarnings: ['adult'] });
+    const user = userEvent.setup();
+    renderDialog({ hideAdultTitles: true });
+
+    expect(screen.getByText('Films 18+ masqués par l’hôte.')).toBeInTheDocument();
+    await search(user, 'dune');
+    await user.click(await screen.findByRole('button', { name: 'Voir la fiche de « Dune »' }));
+
+    expect(
+      await screen.findByText('L’hôte a masqué les films 18+ pour cette soirée.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Proposer à la soirée' })).not.toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Avertissements' })).toHaveTextContent('18+');
+  });
+
   it('closes from the bottom button', async () => {
     const user = userEvent.setup();
     const props = renderDialog();

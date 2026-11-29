@@ -36,6 +36,7 @@ const HORROR_TEMPLATE = {
   richSharePreview: true,
   allowSeries: true,
   anonymousProposals: false,
+  hideAdultTitles: false,
   winnerCount: 1,
 };
 

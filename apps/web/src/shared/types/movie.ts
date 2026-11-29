@@ -52,6 +52,7 @@ export type MovieData = Pick<
       | 'tmdbWatchPageUrl'
       | 'runtimeMinutes'
       | 'releaseDate'
+      | 'contentWarnings'
       | 'createdAt'
       | 'seenCount'
       | 'seenByPseudos'
@@ -62,6 +63,7 @@ export type MovieData = Pick<
   > & {
     id: string;
     pendingVote?: boolean;
+    hiddenAsAdult?: boolean;
   };
 
 export type ParticipantData = Pick<ApiSchemas['ParticipantResponse'], 'eventId' | 'pseudo'> & {

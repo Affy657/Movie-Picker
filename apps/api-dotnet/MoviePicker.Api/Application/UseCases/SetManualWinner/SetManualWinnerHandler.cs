@@ -15,6 +15,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
     private readonly IPosterImageStore _posterImageStore;
     private readonly IWinnerAnnouncer _winnerAnnouncer;
     private readonly IWinnerRuntimes _winnerRuntimes;
+    private readonly IHiddenAdultTitles _hiddenAdultTitles;
     private readonly ILogger<SetManualWinnerHandler> _logger;
     private readonly TimeProvider _clock;
 
@@ -25,6 +26,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         IPosterImageStore posterImageStore,
         IWinnerAnnouncer winnerAnnouncer,
         IWinnerRuntimes winnerRuntimes,
+        IHiddenAdultTitles hiddenAdultTitles,
         ILogger<SetManualWinnerHandler> logger,
         TimeProvider clock)
     {
@@ -34,6 +36,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         _posterImageStore = posterImageStore;
         _winnerAnnouncer = winnerAnnouncer;
         _winnerRuntimes = winnerRuntimes;
+        _hiddenAdultTitles = hiddenAdultTitles;
         _logger = logger;
         _clock = clock;
     }
@@ -57,6 +60,9 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
 
         if (winner.ExcludedFromWheel)
             throw Errors.MovieExcludedFromWheel();
+
+        if (await _hiddenAdultTitles.IsHiddenAsync(evt, winner, ct))
+            throw Errors.AdultTitlesHidden();
 
         if (evt.GetWinnerMovieIds().Contains(winner.Id))
             throw Errors.MovieAlreadyAWinner();

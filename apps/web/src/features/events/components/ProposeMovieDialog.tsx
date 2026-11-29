@@ -60,6 +60,7 @@ type Props = {
   allowSeries?: boolean;
   maxProposals?: number | null;
   anonymous?: boolean;
+  hideAdultTitles?: boolean;
 };
 
 function keyOf(tmdbId: number, mediaType?: MovieMediaType | null): string {
@@ -149,6 +150,7 @@ export default function ProposeMovieDialog({
   allowSeries = false,
   maxProposals = null,
   anonymous = false,
+  hideAdultTitles = false,
 }: Readonly<Props>) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -293,6 +295,12 @@ export default function ProposeMovieDialog({
           <span>{t('events.propose.anonymousNotice')}</span>
         </>
       ) : null}
+      {hideAdultTitles ? (
+        <>
+          <span className={styles.sep} aria-hidden="true" />
+          <span>{t('events.propose.adultHiddenNotice')}</span>
+        </>
+      ) : null}
     </p>
   );
 
@@ -303,6 +311,7 @@ export default function ProposeMovieDialog({
           item={preview}
           aside={asideFor(preview)}
           canPropose={!limitReached}
+          hideAdultTitles={hideAdultTitles}
           headingRef={headingRef}
           onBack={closePreview}
           onPropose={async (pitchNote) => {
@@ -463,6 +472,7 @@ type PreviewProps = {
   item: MovieSearchItem;
   aside: MovieSearchItemAside | undefined;
   canPropose: boolean;
+  hideAdultTitles: boolean;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
   onPropose: (pitchNote: string | undefined) => Promise<void>;
@@ -472,6 +482,7 @@ function MoviePreview({
   item,
   aside,
   canPropose,
+  hideAdultTitles,
   headingRef,
   onBack,
   onPropose,
@@ -501,8 +512,12 @@ function MoviePreview({
     }
   };
 
+  const hiddenAsAdult = hideAdultTitles && !!details.data?.contentWarnings.includes('adult');
+
   let outcome: ReactNode;
-  if (aside) {
+  if (hiddenAsAdult) {
+    outcome = <p className={styles.adultHidden}>{t('events.propose.adultHidden')}</p>;
+  } else if (aside) {
     outcome = (
       <div className={styles.previewOutcome}>
         {aside.status}

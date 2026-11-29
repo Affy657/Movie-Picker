@@ -101,6 +101,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
   const [wheelMode, setWheelMode] = useState<WheelMode>(initialFields.wheelMode);
   const [allowSeries, setAllowSeries] = useState(initialFields.allowSeries);
   const [anonymousProposals, setAnonymousProposals] = useState(initialFields.anonymousProposals);
+  const [hideAdultTitles, setHideAdultTitles] = useState(initialFields.hideAdultTitles);
   const [richSharePreview, setRichSharePreview] = useState(initialFields.richSharePreview);
   const [recurrence, setRecurrence] = useState<EventRecurrence | null>(cfg.recurrence ?? null);
   const [groupId, setGroupId] = useState<string | null>(cfg.groupId ?? null);
@@ -136,6 +137,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     richSharePreview,
     allowSeries,
     anonymousProposals: anonymousRule,
+    hideAdultTitles,
     winnerCount,
   };
   const templateDraft = buildTemplateDraft(ruleFields);
@@ -153,6 +155,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     setWheelMode(next.wheelMode);
     setAllowSeries(next.allowSeries);
     setAnonymousProposals(next.anonymousProposals);
+    setHideAdultTitles(next.hideAdultTitles);
     setRichSharePreview(next.richSharePreview);
     setWinnerCount(next.winnerCount);
   }, []);
@@ -203,6 +206,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     if (patch.wheelMode !== undefined) setWheelMode(patch.wheelMode);
     if (patch.allowSeries !== undefined) setAllowSeries(patch.allowSeries);
     if (patch.anonymousProposals !== undefined) setAnonymousProposals(patch.anonymousProposals);
+    if (patch.hideAdultTitles !== undefined) setHideAdultTitles(patch.hideAdultTitles);
     if (patch.richSharePreview !== undefined) setRichSharePreview(patch.richSharePreview);
     if (patch.winnerCount !== undefined) setWinnerCount(patch.winnerCount);
     if (patch.themeEmoji !== undefined) setThemeEmoji(patch.themeEmoji);
@@ -334,6 +338,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
       wheelMode,
       allowSeries,
       anonymousProposals: anonymousRule,
+      hideAdultTitles,
       richSharePreview,
       winnerCount: winnerCountValue ?? savedRef.current.winnerCount,
       recurrence,
