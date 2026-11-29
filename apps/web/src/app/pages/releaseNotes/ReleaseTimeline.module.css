@@ -71,7 +71,7 @@
 
 @media (min-width: 64rem) {
   .layout {
-    grid-template-columns: 12rem minmax(0, var(--container-lg));
+    grid-template-columns: 12rem minmax(0, 1fr);
     gap: var(--space-12);
     justify-content: center;
   }

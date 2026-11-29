@@ -207,6 +207,7 @@ describe('ReleaseTimeline', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Sécurité/ }));
 
     expect(screen.getByText('Aucune version de ce type pour l’instant')).toBeInTheDocument();
+    expect(screen.queryByText('Les autres changements sont dans le journal complet.')).toBeNull();
     expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
     await userEvent.click(screen.getByRole('button', { name: 'Voir tout le journal' }));
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3);

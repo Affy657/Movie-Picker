@@ -21,7 +21,7 @@ export default function ReleaseNotesPage() {
   const [seenVersion] = useState(lastSeenReleaseNotes);
   usePageSeo({
     title: pageTitle(t('releaseNotes.title')),
-    description: t('releaseNotes.intro'),
+    description: t('releaseNotes.description'),
     canonical: absoluteUrl(ROUTES.releaseNotes),
   });
   useEffect(() => markReleaseNotesSeen(), []);
@@ -35,7 +35,6 @@ export default function ReleaseNotesPage() {
         header={
           <>
             <h1 className={content.title}>{t('releaseNotes.title')}</h1>
-            <p className={styles.intro}>{t('releaseNotes.intro')}</p>
             {locale === 'fr' ? null : <p className={styles.note}>{t('releaseNotes.frenchOnly')}</p>}
           </>
         }

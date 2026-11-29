@@ -3939,8 +3939,7 @@ export const fr = {
   },
   releaseNotes: {
     title: 'Journal des versions',
-    intro:
-      'Chaque mise en ligne qui change quelque chose pour vous porte son numéro de version. Voici ce qui a changé, de la plus récente à la plus ancienne.',
+    description: 'Les versions de Movie Picker, de la plus récente à la plus ancienne.',
     frenchOnly: 'Ce journal est tenu en français.',
     filters: {
       all: 'Tout',
@@ -3976,7 +3975,6 @@ export const fr = {
     monthIndex: 'Par mois',
     empty: {
       title: 'Aucune version de ce type pour l’instant',
-      body: 'Les autres changements sont dans le journal complet.',
       action: 'Voir tout le journal',
     },
   },
