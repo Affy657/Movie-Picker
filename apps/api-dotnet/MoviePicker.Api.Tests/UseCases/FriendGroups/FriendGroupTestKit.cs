@@ -1,9 +1,11 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.FriendGroupMembers;
 using MoviePicker.Api.Application.UseCases.FriendGroups;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
+using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
@@ -70,7 +72,25 @@ internal sealed class FriendGroupTestKit
 
     public CreateFriendGroupHandler CreateHandler() => new(Groups, Users, Clock);
 
-    public GetFriendGroupHandler GetHandler(IEventRepository? events = null) => new(Groups, Users, NightsReader(events));
+    public GetFriendGroupHandler GetHandler(IEventRepository? events = null) => new(Groups, Users, NightsReader(events), Clock);
+
+    public EventAudienceNotifier Notifier() => new(
+        new InMemoryParticipantRepository(),
+        Users,
+        PushSubscriptions,
+        Push.Object,
+        Notifications,
+        NullLogger<EventAudienceNotifier>.Instance,
+        Clock);
+
+    public OpenGroupAvailabilityPollHandler OpenPollHandler() =>
+        new(Groups, Users, Notifier(), Quota, NullLogger<OpenGroupAvailabilityPollHandler>.Instance, Clock);
+
+    public AnswerGroupAvailabilityPollHandler AnswerPollHandler() => new(Groups, Users, Clock);
+
+    public UpdateGroupAvailabilityPollHandler UpdatePollHandler() => new(Groups, Clock);
+
+    public CloseGroupAvailabilityPollHandler ClosePollHandler() => new(Groups, Clock);
 
     public GetFriendGroupRankingHandler RankingHandler() =>
         new(Groups, Events, Participants, Movies, Votes, SeenMarks, Ratings, Clock);

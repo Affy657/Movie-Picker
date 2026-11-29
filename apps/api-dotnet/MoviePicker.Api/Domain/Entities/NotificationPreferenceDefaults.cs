@@ -23,6 +23,7 @@ public static class NotificationPreferenceDefaults
             [UserNotificationType.GroupNight] = true,
             [UserNotificationType.RemovedFromEvent] = true,
             [UserNotificationType.HostRoleReceived] = true,
+            [UserNotificationType.GroupPoll] = true,
         };
 
     public static bool For(UserNotificationType type)

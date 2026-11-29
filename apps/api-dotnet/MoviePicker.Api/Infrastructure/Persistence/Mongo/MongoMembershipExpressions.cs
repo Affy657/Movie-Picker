@@ -69,6 +69,27 @@ internal static class MongoMembershipExpressions
         return [new("$set", set)];
     }
 
+    public static BsonDocument[] ReplacingPollAnswer(ObjectId user, string slotId, BsonDocument? answer)
+    {
+        var sameAnswer = new BsonDocument("$and", new BsonArray
+        {
+            new BsonDocument("$eq", new BsonArray { "$$answer.userId", user }),
+            new BsonDocument("$eq", new BsonArray { "$$answer.slotId", slotId })
+        });
+        var otherAnswers = new BsonDocument(FilterOperator, new BsonDocument
+        {
+            { InputField, new BsonDocument(IfNullOperator, new BsonArray { "$availabilityPoll.answers", new BsonArray() }) },
+            { "as", "answer" },
+            { "cond", new BsonDocument("$not", new BsonArray { sameAnswer }) }
+        });
+        var answers = new BsonDocument("$concatArrays", new BsonArray
+        {
+            otherAnswers,
+            answer is null ? new BsonArray() : new BsonArray { answer }
+        });
+        return [new("$set", new BsonDocument("availabilityPoll.answers", answers))];
+    }
+
     public static BsonDocument SizeOf(string field) =>
         new("$size", new BsonDocument(IfNullOperator, new BsonArray { "$" + field, new BsonArray() }));
 }

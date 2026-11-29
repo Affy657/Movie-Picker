@@ -44,6 +44,9 @@ public static class ServerCopy
         public static PushText GroupNight(string? hostName, string nightTitle, string groupName) =>
             new($"{groupName} 🍿", $"{hostName} vous attend à « {nightTitle} » : proposez vos films !");
 
+        public static PushText GroupPoll(string? authorName, string groupName, int slotCount) =>
+            new($"{groupName} 🗓️", $"{authorName} propose {slotCount} créneaux : indiquez ceux qui vous vont.");
+
         public static PushText ParticipantJoined(string pseudo, string eventTitle) =>
             new("Ça s'anime !", $"{pseudo} vient de rejoindre {eventTitle} ! 🎉");
 

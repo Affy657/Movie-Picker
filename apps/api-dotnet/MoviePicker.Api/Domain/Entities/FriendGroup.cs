@@ -20,6 +20,7 @@ public sealed record FriendGroup
     public IReadOnlyList<FriendGroupMember> Members { get; init; } = [];
     public IReadOnlyList<FriendGroupInvitation> Invitations { get; init; } = [];
     public FriendGroupInviteLink? InviteLink { get; init; }
+    public AvailabilityPoll? AvailabilityPoll { get; init; }
 
     public int MemberCount => Members.Count + 1;
 
@@ -54,6 +55,15 @@ public sealed record FriendGroup
 
     public IReadOnlyList<string> PreviewMemberIds() =>
         [OwnerId, .. Members.Take(MemberPreviewCount - 1).Select(member => member.UserId)];
+
+    public AvailabilityPoll? OpenPoll(DateTimeOffset now) =>
+        AvailabilityPoll is { } poll && poll.IsOpen(now) ? poll : null;
+
+    public bool DecidesPoll(AvailabilityPoll poll, string userId) =>
+        RoleOf(poll.AuthorUserId) is not null ? poll.AuthorUserId == userId : OwnerId == userId;
+
+    public IReadOnlyList<AvailabilityAnswer> AnswersOf(AvailabilityPoll poll) =>
+        [.. poll.Answers.Where(answer => RoleOf(answer.UserId) is not null)];
 
     public bool AcceptsInviteToken(string token, DateTimeOffset now) =>
         InviteLink is { } link && string.Equals(link.Token, token, StringComparison.Ordinal) && link.IsActive(now);

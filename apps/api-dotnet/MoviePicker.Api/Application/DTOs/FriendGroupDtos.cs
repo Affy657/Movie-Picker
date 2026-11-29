@@ -148,11 +148,15 @@ public sealed class FriendGroupDetailResponse : FriendGroupSummaryResponse
     [JsonPropertyOrder(6)]
     public FriendGroupCoverResponse? Cover { get; init; }
 
+    [JsonPropertyOrder(7)]
+    public GroupAvailabilityPollResponse? AvailabilityPoll { get; init; }
+
     public static FriendGroupDetailResponse From(
         FriendGroup group,
         FriendGroupAudience audience,
         IReadOnlyList<FriendGroupMemberResponse> members,
-        FriendGroupNightsView nights) => new()
+        FriendGroupNightsView nights,
+        GroupAvailabilityPollResponse? availabilityPoll) => new()
         {
             Id = group.Id,
             Name = group.Name,
@@ -168,7 +172,8 @@ public sealed class FriendGroupDetailResponse : FriendGroupSummaryResponse
             NextNightParticipantIds = nights.NextNightParticipantIds,
             PastNights = nights.Past,
             Stats = nights.Stats,
-            Cover = nights.Cover
+            Cover = nights.Cover,
+            AvailabilityPoll = availabilityPoll
         };
 }
 

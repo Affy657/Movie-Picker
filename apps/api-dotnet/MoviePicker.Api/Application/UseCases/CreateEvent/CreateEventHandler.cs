@@ -62,6 +62,7 @@ public sealed class CreateEventHandler : ICreateEventHandler
         var group = string.IsNullOrWhiteSpace(request.GroupId)
             ? null
             : await FriendGroupPolicy.RequireAsync(_groups, ownerId, request.GroupId.Trim(), ct);
+        var keptPollId = KeptPollOf(request, group, ownerId, now);
 
         var slug = SlugGenerator.NewSlug();
 
@@ -124,9 +125,34 @@ public sealed class CreateEventHandler : ICreateEventHandler
         _logger.LogInformation("Event created: {EventId} by user {UserId}", created.Id, LogText.SingleLine(ownerId));
 
         if (group is not null)
+        {
+            if (keptPollId is not null)
+                await CloseKeptPollAsync(group.Id, keptPollId);
             await _groupNightAnnouncer.AnnounceAsync(created, group, ownerId, CancellationToken.None);
+        }
 
         return ToResponse(created, createdParticipant);
+    }
+
+    private static string? KeptPollOf(CreateEventRequest request, FriendGroup? group, string ownerId, DateTimeOffset now)
+    {
+        if (string.IsNullOrWhiteSpace(request.AvailabilityPollId))
+            return null;
+        if (group is null)
+            throw Errors.AvailabilityPollNotFound();
+        return GroupAvailabilityPollPolicy.RequireDecider(group, request.AvailabilityPollId.Trim(), ownerId, now).Id;
+    }
+
+    private async Task CloseKeptPollAsync(string groupId, string pollId)
+    {
+        try
+        {
+            await _groups.CloseAvailabilityPollAsync(groupId, pollId, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Availability poll {PollId} of group {GroupId} stayed open after its night was created", pollId, groupId);
+        }
     }
 
     private async Task<CreateEventResponse?> FindReplayAsync(string ownerId, string requestId, CancellationToken ct)
