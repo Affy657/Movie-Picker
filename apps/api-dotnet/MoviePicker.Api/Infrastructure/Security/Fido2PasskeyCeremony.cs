@@ -26,6 +26,8 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
         [AuthenticatorTransport.Internal] = "internal"
     };
 
+    private static readonly string DefaultSite = new MoviePickerOptions().ResolvedWebBaseUrl();
+
     private static readonly string[] LocalDevelopmentOrigins = ["http://localhost:5173", "http://localhost:4173"];
 
     private readonly Fido2 _fido2;
@@ -38,7 +40,7 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
     {
         _logger = logger;
         var webBase = options.Value.ResolvedWebBaseUrl();
-        var (rpId, origins) = environment.IsDevelopment() && webBase == MoviePickerOptions.ProductionWebBaseUrl
+        var (rpId, origins) = environment.IsDevelopment() && webBase == DefaultSite
             ? ("localhost", new HashSet<string>(LocalDevelopmentOrigins, StringComparer.Ordinal))
             : SiteRelyingParty(new Uri(webBase));
         _fido2 = new Fido2(

@@ -49,13 +49,11 @@ public sealed class MoviePickerOptions
 
     public int BannerPhotoMaxEntries { get; set; } = 300;
 
-    public const string ProductionWebBaseUrl = "https://www.movie-picker.fr";
-
-    public string PublicWebBaseUrl { get; set; } = ProductionWebBaseUrl;
+    public string PublicWebBaseUrl { get; set; } = "https://www.movie-picker.fr";
 
     public string ResolvedWebBaseUrl() =>
         string.IsNullOrWhiteSpace(PublicWebBaseUrl)
-            ? ProductionWebBaseUrl
+            ? "https://www.movie-picker.fr"
             : PublicWebBaseUrl.Trim().TrimEnd('/');
 
     public string PublicApiBaseUrl { get; set; } = "https://api.movie-picker.fr";
