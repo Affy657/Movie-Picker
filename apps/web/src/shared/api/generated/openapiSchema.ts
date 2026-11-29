@@ -15888,6 +15888,7 @@ export interface components {
         MovieReactionKind: "love" | "fire" | "laugh" | "scared" | "bored" | "unsure";
         MovieReactionRequest: {
             participantId: string;
+            /** Format: Enumeration */
             reaction: components["schemas"]["MovieReactionKind"];
         };
         MovieReactionSummaryResponse: {

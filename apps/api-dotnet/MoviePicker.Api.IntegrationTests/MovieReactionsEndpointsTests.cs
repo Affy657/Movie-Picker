@@ -91,6 +91,19 @@ public sealed class MovieReactionsEndpointsTests : IClassFixture<MoviePickerAppl
     }
 
     [Fact]
+    public async Task AReactionGivenAsANumberOutsideThePalette_IsRefused()
+    {
+        var host = await IntegrationTestAuth.NewRegisteredClientAsync(_factory);
+        var night = await NightWithAMovieAsync(host);
+
+        var response = await ReactAsync(host, night, new { participantId = night.HostParticipantId, reaction = 99 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var (reactions, _) = await ReadReactionsAsync(host, night);
+        Assert.Empty(reactions.EnumerateArray());
+    }
+
+    [Fact]
     public async Task AGuest_CannotReactWithTheParticipationOfAnotherAccount()
     {
         var host = await IntegrationTestAuth.NewRegisteredClientAsync(_factory);

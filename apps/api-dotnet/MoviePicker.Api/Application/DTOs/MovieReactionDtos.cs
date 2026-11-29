@@ -10,6 +10,7 @@ public sealed class MovieReactionRequest
     public string ParticipantId { get; init; } = string.Empty;
 
     [Required]
+    [EnumDataType(typeof(MovieReactionKind))]
     public MovieReactionKind? Reaction { get; init; }
 }
 

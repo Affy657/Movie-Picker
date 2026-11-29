@@ -71,6 +71,16 @@ describe('useLongPress', () => {
     expect(onLongPress).not.toHaveBeenCalled();
   });
 
+  it('lets a mouse click through after a long press that ended without a click', () => {
+    fireEvent.pointerDown(button(), { pointerType: 'touch' });
+    vi.advanceTimersByTime(500);
+    fireEvent.pointerUp(button(), { pointerType: 'touch' });
+    fireEvent.pointerDown(button(), { pointerType: 'mouse' });
+    fireEvent.click(button());
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
   it('keeps the system menu away during a long press', () => {
     fireEvent.pointerDown(button(), { pointerType: 'touch' });
     vi.advanceTimersByTime(500);

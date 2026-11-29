@@ -16,9 +16,9 @@ export function useLongPress(onLongPress: () => void, delayMs = LONG_PRESS_MS) {
 
   const onPointerDown = useCallback(
     (event: PointerEvent) => {
-      if (event.pointerType === 'mouse') return;
       fired.current = false;
       cancel();
+      if (event.pointerType === 'mouse') return;
       timer.current = globalThis.setTimeout(() => {
         timer.current = undefined;
         fired.current = true;
