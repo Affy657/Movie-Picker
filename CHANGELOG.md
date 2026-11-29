@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.44.1] - 2026-11-29
+
 ### Fixed
 
 - **Connexion par passkey depuis le champ e-mail** : après plus de cinq minutes sur la page de connexion, choisir sa passkey dans les suggestions du navigateur échouait une première fois. La proposition se renouvelle maintenant toute seule.
@@ -1330,7 +1332,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.44.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.44.1...HEAD
+[1.44.1]: https://github.com/Affy657/Movie-Picker/compare/v1.44.0...v1.44.1
 [1.44.0]: https://github.com/Affy657/Movie-Picker/compare/v1.43.0...v1.44.0
 [1.43.0]: https://github.com/Affy657/Movie-Picker/compare/v1.42.0...v1.43.0
 [1.42.0]: https://github.com/Affy657/Movie-Picker/compare/v1.41.1...v1.42.0
