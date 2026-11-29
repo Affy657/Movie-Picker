@@ -34,13 +34,8 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.picker {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-}
-
 .pickerTrigger {
+  flex-shrink: 0;
   min-width: var(--tap-target-min);
   min-height: var(--tap-target-min);
   padding-inline: 0;

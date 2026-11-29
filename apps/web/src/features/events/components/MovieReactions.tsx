@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { SmilePlus } from 'lucide-react';
-import Button from '@/shared/components/Button';
+import clsx from 'clsx';
+import { buttonClass } from '@/shared/components/Button';
 import Chip from '@/shared/components/Chip';
-import { MenuPanel } from '@/shared/components/Menu';
+import FixedMenu from '@/shared/components/FixedMenu';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import Tooltip from '@/shared/components/Tooltip';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useLongPress } from '@/shared/hooks/useLongPress';
-import { useMenuState } from '@/shared/hooks/useMenuState';
 import { useLocale, type Translate } from '@/shared/i18n';
 import type { MovieReactionKind, MovieReactionSummary } from '@/shared/types/movie';
 import {
@@ -168,50 +168,45 @@ export function MovieReactionPicker({
   compact?: boolean;
   t: Translate;
 }>) {
-  const menu = useMenuState({ align: 'left' });
   const mine = new Set((reactions ?? []).filter((r) => r.mine).map((r) => r.reaction));
   return (
-    <div ref={menu.containerRef} className={styles.picker}>
-      <Button
-        {...menu.triggerProps}
-        variant={menu.open ? 'soft' : compactVariant(compact)}
-        size="sm"
-        className={compact ? styles.pickerTriggerCompact : styles.pickerTrigger}
-        aria-label={t('movies.reactions.addAria', { title })}
-        title={t('movies.reactions.addTitle')}
-      >
-        <SmilePlus aria-hidden size={ICON_SIZE.md} />
-      </Button>
-      {menu.open ? (
-        <MenuPanel
-          {...menu.panelProps}
-          ariaLabel={t('movies.reactions.paletteAria')}
-          orientation="horizontal"
-          className={styles.palette}
-        >
-          {MOVIE_REACTIONS.map(({ kind, emoji }) => {
-            const name = reactionName(kind, t);
-            return (
-              <button
-                key={kind}
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={mine.has(kind)}
-                aria-label={name}
-                title={name}
-                className={styles.paletteItem}
-                onClick={() => {
-                  onToggle(kind);
-                  menu.close();
-                }}
-              >
-                <span aria-hidden>{emoji}</span>
-              </button>
-            );
-          })}
-        </MenuPanel>
-      ) : null}
-    </div>
+    <FixedMenu
+      ariaLabel={t('movies.reactions.paletteAria')}
+      triggerAriaLabel={t('movies.reactions.addAria', { title })}
+      triggerTitle={t('movies.reactions.addTitle')}
+      triggerContent={<SmilePlus aria-hidden size={ICON_SIZE.md} />}
+      triggerClassName={(open) =>
+        clsx(
+          buttonClass({ variant: open ? 'soft' : compactVariant(compact), size: 'sm' }),
+          compact ? styles.pickerTriggerCompact : styles.pickerTrigger
+        )
+      }
+      orientation="horizontal"
+      panelClassName={styles.palette}
+    >
+      {(close) =>
+        MOVIE_REACTIONS.map(({ kind, emoji }) => {
+          const name = reactionName(kind, t);
+          return (
+            <button
+              key={kind}
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={mine.has(kind)}
+              aria-label={name}
+              title={name}
+              className={styles.paletteItem}
+              onClick={() => {
+                onToggle(kind);
+                close();
+              }}
+            >
+              <span aria-hidden>{emoji}</span>
+            </button>
+          );
+        })
+      }
+    </FixedMenu>
   );
 }
 

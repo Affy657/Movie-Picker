@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import MovieList from '@/features/events/components/MovieList';
@@ -218,6 +218,30 @@ describe('EventMovieCard, the reactions', () => {
       within(card).getByRole('img', { name: 'Trop envie : Alice et vous' })
     ).toBeInTheDocument();
     expect(within(card).queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
+  });
+
+  it('moves the react button next to the reactions when the bar is too narrow for it', () => {
+    const notify: ((entries: { contentRect: { width: number } }[]) => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: (entries: { contentRect: { width: number } }[]) => void) {
+          notify.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    try {
+      const { card } = renderCard(reacted);
+      act(() => notify.forEach((n) => n([{ contentRect: { width: 250 } }])));
+
+      const react = within(card).getByRole('button', { name: 'Réagir à Inception' });
+      const pill = within(card).getByRole('button', { name: 'Trop envie : Alice et vous' });
+      expect(react.parentElement).toBe(pill.closest('ul')?.parentElement);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('says on the card when a reaction was not saved, and retries it', async () => {
