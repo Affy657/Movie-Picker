@@ -174,14 +174,7 @@ function RemovedPeopleList({
                   key={person.id}
                   data-testid={`removed-person-${person.id}`}
                   muted
-                  avatar={
-                    <Avatar
-                      avatarId={person.avatarId}
-                      pseudo={name}
-                      size="md"
-                      accent={person.accentColor}
-                    />
-                  }
+                  avatar={<Avatar avatarId={person.avatarId} pseudo={name} size="md" />}
                   name={name}
                   to={person.handle ? ROUTES.profile(person.handle) : undefined}
                   linkAriaLabel={person.handle ? profileLinkLabelOf(name, [], t) : undefined}
@@ -271,15 +264,7 @@ function ParticipantRows({
             data-testid={`participant-${p.id}`}
             rowRef={focus.targetRef(p.id)}
             tabIndex={-1}
-            avatar={
-              <Avatar
-                avatarId={p.avatarId}
-                pseudo={p.pseudo}
-                size="md"
-                accent={p.accentColor}
-                halo={isProposing}
-              />
-            }
+            avatar={<Avatar avatarId={p.avatarId} pseudo={p.pseudo} size="md" halo={isProposing} />}
             name={p.pseudo}
             badges={
               <ParticipantBadges

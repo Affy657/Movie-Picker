@@ -62,12 +62,6 @@
   box-shadow: 0 0 0 4px var(--color-bg);
 }
 
-.avatarAccent {
-  box-shadow:
-    0 0 0 3px var(--color-primary),
-    0 0 0 7px var(--color-bg);
-}
-
 .avatarEdit {
   position: absolute;
   right: calc(var(--space-1) * -1);

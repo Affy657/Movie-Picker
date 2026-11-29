@@ -28,11 +28,10 @@ import type { NightMovieRules } from '@/features/events/lib/nightRules';
 import type { CardKebabRemoveAction } from '@/features/movies/components/MovieCardKebab';
 import { othersAlreadySeenHint } from '@/features/events/utils/seenHint';
 import { MovieNote } from '@/features/events/components/MovieNote';
-import type { AccentColor, RatingScale } from '@/shared/types/theme';
+import type { RatingScale } from '@/shared/types/theme';
 import { useLocale, type Translate } from '@/shared/i18n';
 import { withElision } from '@/shared/i18n/withElision';
 import styles from './eventMovieCardParts.module.css';
-import { useParticipantAccent } from '@/features/events/hooks/useParticipantAccent';
 
 export interface MovieCardSelection {
   active: boolean;
@@ -178,7 +177,6 @@ export function useMovieCardState({
     onError: onActionError,
   });
   const proposerAvatarId = participantAvatars?.[getParticipantId(m)] ?? '';
-  const proposerAccent = useParticipantAccent(getParticipantId(m));
   const votingAvailable = canVote ?? actions.canAct;
   const others = (m.seenByPseudos ?? []).filter((p) => p !== participantPseudo);
   const othersHint = othersAlreadySeenHint(m.seenByPseudos, participantPseudo, t);
@@ -200,7 +198,6 @@ export function useMovieCardState({
   return {
     isMine: actions.isMine,
     proposerAvatarId,
-    proposerAccent,
     canRemove: actions.canRemove,
     canAct: actions.canAct,
     canEditNote: actions.canEditNote,
@@ -360,13 +357,11 @@ export function ProposerBadge({
   avatarId,
   pseudo,
   handle,
-  accent,
   t,
 }: Readonly<{
   avatarId: string;
   pseudo: string;
   handle?: string | null;
-  accent?: AccentColor;
   t: Translate;
 }>) {
   if (!pseudo) {
@@ -379,7 +374,7 @@ export function ProposerBadge({
   }
   const content = (
     <>
-      <Avatar avatarId={avatarId} pseudo={pseudo} size="xs" accent={accent} />
+      <Avatar avatarId={avatarId} pseudo={pseudo} size="xs" />
       <span className={styles.proposerName}>{pseudo}</span>
     </>
   );
@@ -419,7 +414,6 @@ export function CardProposerFooter({
         avatarId={s.proposerAvatarId}
         pseudo={m.proposerPseudo}
         handle={m.proposerHandle}
-        accent={s.proposerAccent}
         t={t}
       />
       {s.showAddNote && (

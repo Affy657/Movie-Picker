@@ -909,7 +909,7 @@ describe('ProfilePage (MSW)', () => {
   });
 
   describe('member colour', () => {
-    it('shows any visitor the profile in the colour its member picked, avatar ringed', async () => {
+    it('shows any visitor the profile in the colour its member picked, avatar left unringed', async () => {
       server.use(
         authMeGuestHandler,
         http.get(`${TEST_API_V1}/users/alice`, () =>
@@ -921,7 +921,7 @@ describe('ProfilePage (MSW)', () => {
 
       const heading = await screen.findByRole('heading', { name: 'Alice' });
       expect(heading.closest('.accent-pink')).not.toBeNull();
-      expect(container.querySelector('img.accent-pink')).toHaveClass(headerStyles.avatarAccent!);
+      expect(container.querySelector('img[class*="accent-"]')).toBeNull();
     });
 
     it('shows a profile without a chosen colour in the app colour, whatever the visitor picked', async () => {

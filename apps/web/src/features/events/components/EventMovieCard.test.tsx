@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import MovieList from '@/features/events/components/MovieList';
+import { ICON_SIZE } from '@/shared/components/iconSize';
 import { LocaleProvider } from '@/shared/i18n';
 import type { MovieData } from '@/shared/types/movie';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
@@ -129,6 +130,13 @@ describe('EventMovieCard, the film sheet', () => {
     expect(within(card).getByTestId('movie-card-note')).toHaveTextContent(
       'Un casse dans les rêves'
     );
+  });
+
+  it('sets the quote of the note at the size of its text', () => {
+    const { card } = renderCard({ pitchNote: 'Un casse dans les rêves' });
+
+    const quote = within(card).getByTestId('movie-card-note').querySelector('svg');
+    expect(quote).toHaveAttribute('width', String(ICON_SIZE.xs));
   });
 
   it('shows the vote error in place of the note, with a retry', async () => {
