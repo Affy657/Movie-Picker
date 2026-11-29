@@ -6,6 +6,8 @@ import {
   validateSettingsDraft,
   type SettingsDraft,
   groupPatch,
+  settingsPatch,
+  type SavedSettings,
 } from './hostEventSettingsDraft';
 
 const draft: SettingsDraft = {
@@ -185,5 +187,43 @@ describe('groupPatch', () => {
 
   it('asks to take the night out of its group', () => {
     expect(groupPatch(null, 'g1')).toEqual({ clearGroup: true });
+  });
+});
+
+describe('hideAdultTitles', () => {
+  const saved: SavedSettings = {
+    title: 'Soirée',
+    theme: '',
+    maxProposalsPerParticipant: null,
+    maxParticipants: null,
+    maxVotesPerParticipant: null,
+    wheelMode: 'weightedByVotes',
+    allowSeries: false,
+    anonymousProposals: false,
+    hideAdultTitles: false,
+    richSharePreview: true,
+    winnerCount: 1,
+    recurrence: null,
+    groupId: null,
+    dateLocal: '2030-01-01T20:00',
+  };
+
+  it('sends the rule only when the host changes it', () => {
+    expect(settingsPatch(saved, saved, false)).toEqual({});
+    expect(settingsPatch({ ...saved, hideAdultTitles: true }, saved, false)).toEqual({
+      hideAdultTitles: true,
+    });
+  });
+
+  it('reads a night saved before the rule as showing every title', () => {
+    expect(
+      normalizeConfig({
+        theme: null,
+        maxProposalsPerParticipant: null,
+        maxParticipants: null,
+        wheelMode: 'weightedByVotes',
+        winnerCount: 1,
+      }).hideAdultTitles
+    ).toBe(false);
   });
 });

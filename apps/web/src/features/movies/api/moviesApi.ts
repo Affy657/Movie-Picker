@@ -91,6 +91,7 @@ function mapPageFields(raw: RawMovieDetailsResponse) {
     castMembers: listOrEmpty(raw.castMembers),
     crew: listOrEmpty(raw.crew),
     videos: listOrEmpty(raw.videos),
+    contentWarnings: listOrEmpty(raw.contentWarnings),
   };
 }
 

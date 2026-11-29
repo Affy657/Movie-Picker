@@ -15,6 +15,7 @@ const draft: TemplateConfigDraft = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  hideAdultTitles: false,
   winnerCount: 1,
 };
 
@@ -30,6 +31,7 @@ function makeTemplate(overrides: Partial<EventTemplateData> = {}): EventTemplate
     richSharePreview: true,
     allowSeries: false,
     anonymousProposals: false,
+    hideAdultTitles: false,
     winnerCount: 1,
     ...overrides,
   };

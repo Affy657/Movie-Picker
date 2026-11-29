@@ -81,6 +81,7 @@ public sealed class GetMovieDetailsHandler : IGetMovieDetailsHandler
             CastMembers = extras is null ? [] : extras.CastMembers.Select(ToCastMemberResponse).ToList(),
             Crew = extras is null ? [] : extras.Crew.Select(ToCrewMemberResponse).ToList(),
             Videos = extras is null ? [] : extras.Videos.Select(ToVideoResponse).ToList(),
+            ContentWarnings = extras?.ContentWarnings ?? [],
         };
     }
 

@@ -118,6 +118,8 @@ public sealed record Event
 
     public bool HasAnonymousProposals => Config?.AnonymousProposals == true;
 
+    public bool HidesAdultTitles => Config?.HideAdultTitles == true;
+
     public bool ConcealsProposer(string? proposerUserId, string? viewerUserId) =>
         HasAnonymousProposals && (string.IsNullOrEmpty(viewerUserId) || proposerUserId != viewerUserId);
 
@@ -176,6 +178,8 @@ public sealed record EventConfig
     public bool AllowSeries { get; init; }
 
     public bool AnonymousProposals { get; init; }
+
+    public bool HideAdultTitles { get; init; }
 
     public const int DefaultWinnerCount = 1;
 

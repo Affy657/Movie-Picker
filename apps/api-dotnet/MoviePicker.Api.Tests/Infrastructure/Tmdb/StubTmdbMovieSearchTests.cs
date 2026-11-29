@@ -1,5 +1,6 @@
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Tmdb;
 using Xunit;
@@ -29,6 +30,18 @@ public sealed class StubTmdbMovieSearchTests
         Assert.Equal(999_001, result[0].Id);
         Assert.Equal("Film E2E Stub", result[0].Title);
         Assert.Equal(MovieMediaType.Movie, result[0].MediaType);
+    }
+
+    [Fact]
+    public async Task OtherStubFilm_IsAnAdultViolentFilm_SoTheFamilyNightRuleCanBeTried()
+    {
+        var details = await _sut.GetDetailsAsync(999_002, MovieMediaType.Movie, CatalogLanguage.French);
+        var enrichments = await _sut.GetEnrichmentsAsync([(999_002, MovieMediaType.Movie), (999_001, MovieMediaType.Movie)], "FR", CatalogLanguage.French);
+
+        Assert.Equal([ContentWarning.Adult, ContentWarning.Violence], details!.Extras!.ContentWarnings);
+        Assert.Equal("18", details.Extras.Certification);
+        Assert.Equal([ContentWarning.Adult, ContentWarning.Violence], enrichments[(999_002, MovieMediaType.Movie)]!.ContentWarnings);
+        Assert.Empty(enrichments[(999_001, MovieMediaType.Movie)]!.ContentWarnings!);
     }
 
     [Fact]

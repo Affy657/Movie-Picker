@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.AddMovie;
 using MoviePicker.Api.Configuration;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Tests.Builders;
@@ -133,6 +134,89 @@ public sealed class AddMovieHandlerTests
 
         var ex = await Assert.ThrowsAsync<ConflictException>(() => _sut.HandleAsync(OwnerUserId, "evt1", Request()));
         Assert.Equal(ErrorCodes.EventFinished, ex.Reason);
+    }
+
+    private static Event FamilyNight() => ActiveEvent(allowSeries: true) with
+    {
+        Config = new EventConfig { AllowSeries = true, HideAdultTitles = true }
+    };
+
+    private void GivenTmdbRates(MovieMediaType mediaType, params ContentWarning[] warnings) =>
+        _tmdb
+            .Setup(t => t.GetDetailsAsync(27205, mediaType, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TmdbMovieDetails(
+                27205, "Inception", null, null, null, [], 148, [], [], "2010-07-16",
+                Extras: new TmdbMovieDetailsExtras(null, null, [], null, null, null, null, null, [], [], [], warnings)));
+
+    [Theory]
+    [InlineData(MovieMediaType.Movie)]
+    [InlineData(MovieMediaType.Tv)]
+    public async Task HandleAsync_AdultTitleInAFamilyNight_IsRefusedAndNotStored(MovieMediaType mediaType)
+    {
+        var participant = ProposingParticipant(FamilyNight());
+        GivenTmdbRates(mediaType, ContentWarning.Adult, ContentWarning.Violence);
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(
+            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id, mediaType)));
+
+        Assert.Equal(ErrorCodes.AdultTitlesHidden, ex.Reason);
+        _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_UnratedOrViolentTitleInAFamilyNight_IsAdded()
+    {
+        var participant = ProposingParticipant(FamilyNight());
+        var inserted = CaptureInsertedMovie();
+        GivenTmdbRates(MovieMediaType.Movie, ContentWarning.Violence, ContentWarning.Horror);
+
+        await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
+
+        Assert.NotNull(inserted());
+    }
+
+    [Fact]
+    public async Task HandleAsync_TmdbDownInAFamilyNight_AddsTheTitleAsUnrated()
+    {
+        var participant = ProposingParticipant(FamilyNight());
+        var inserted = CaptureInsertedMovie();
+        _tmdb
+            .Setup(t => t.GetDetailsAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("TMDB unavailable"));
+
+        await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
+
+        Assert.NotNull(inserted());
+    }
+
+    [Fact]
+    public async Task HandleAsync_AdultTitle_IsRefusedWhenTheHostHidAdultTitlesWhileItWasProposed()
+    {
+        var participant = ProposingParticipant(ActiveEvent());
+        CaptureInsertedMovie();
+        GivenTmdbRates(MovieMediaType.Movie, ContentWarning.Adult);
+        _eventRepo
+            .SetupSequence(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ActiveEvent())
+            .ReturnsAsync(FamilyNight());
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(
+            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id)));
+
+        Assert.Equal(ErrorCodes.AdultTitlesHidden, ex.Reason);
+        _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AdultTitleInAnOrdinaryNight_IsAdded()
+    {
+        var participant = ProposingParticipant(ActiveEvent());
+        var inserted = CaptureInsertedMovie();
+        GivenTmdbRates(MovieMediaType.Movie, ContentWarning.Adult);
+
+        await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
+
+        Assert.NotNull(inserted());
     }
 
     [Fact]

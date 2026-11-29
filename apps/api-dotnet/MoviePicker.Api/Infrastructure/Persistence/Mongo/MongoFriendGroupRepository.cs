@@ -263,7 +263,7 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
         var room = group
             & Filter.Exists($"{WatchlistField}.{maxItems - 1}", false)
             & Filter.Not(Filter.ElemMatch(WatchlistField, SameTitle(item.TmdbId, item.MediaType)));
-        return ModifyAsync(room, Update.Push(WatchlistField, ToDocument(item)), ct);
+        return ModifyAsync(room, Update.Push(WatchlistField, AddedTitleDocument.From<FriendGroupWatchItemDocument>(item)), ct);
     }
 
     public Task<bool> RemoveWatchlistItemAsync(string groupId, MovieListTitle title, CancellationToken ct = default)
@@ -416,34 +416,6 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
         ClosesAt = poll.ClosesAt.UtcDateTime
     };
 
-    private static FriendGroupWatchItemDocument ToDocument(MovieListItem item) => new()
-    {
-        Title = item.Title,
-        Year = item.Year,
-        TmdbId = item.TmdbId,
-        MediaType = MovieMapper.MediaTypeToString(item.MediaType),
-        AddedAt = item.AddedAt.UtcDateTime,
-        PosterPath = item.PosterPath,
-        GenreIds = item.GenreIds.Count > 0 ? [.. item.GenreIds] : null,
-        RuntimeMinutes = item.RuntimeMinutes,
-        VoteAverage = item.VoteAverage,
-        AddedByUserId = string.IsNullOrEmpty(item.AddedByUserId) ? null : item.AddedByUserId
-    };
-
-    private static MovieListItem ToDomain(FriendGroupWatchItemDocument entry) => new()
-    {
-        TmdbId = entry.TmdbId,
-        MediaType = MovieMapper.ParseMediaType(entry.MediaType),
-        Title = entry.Title,
-        Year = entry.Year,
-        PosterPath = entry.PosterPath,
-        VoteAverage = entry.VoteAverage,
-        RuntimeMinutes = entry.RuntimeMinutes,
-        GenreIds = entry.GenreIds is { Count: > 0 } ? [.. entry.GenreIds] : [],
-        AddedAt = AsUtc(entry.AddedAt),
-        AddedByUserId = entry.AddedByUserId
-    };
-
     private static AvailabilityPoll ToDomain(AvailabilityPollDocument doc) => new()
     {
         Id = doc.Id,
@@ -467,7 +439,7 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
             ? new FriendGroupInviteLink(link.Token, AsUtc(link.ExpiresAt), link.Disabled)
             : null,
         AvailabilityPoll = doc.AvailabilityPoll is { } poll ? ToDomain(poll) : null,
-        Watchlist = (doc.Watchlist ?? []).ConvertAll(ToDomain),
+        Watchlist = (doc.Watchlist ?? []).ConvertAll(entry => entry.ToDomain()),
         CreatedAt = AsUtc(doc.CreatedAt),
         UpdatedAt = AsUtc(doc.UpdatedAt)
     };

@@ -1,7 +1,7 @@
 import type { EventData, EventParticipantSummary } from '@/shared/types/event';
 import type { MovieData, ParticipantData } from '@/shared/types/movie';
 
-type RawMovieData = Omit<MovieData, 'id' | 'participantId' | 'pendingVote'> & {
+type RawMovieData = Omit<MovieData, 'id' | 'participantId' | 'pendingVote' | 'hiddenAsAdult'> & {
   _id: string;
   participantId: string;
 };

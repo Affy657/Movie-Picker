@@ -140,6 +140,10 @@ public sealed class EventConfigDocument
     [BsonIgnoreIfDefault]
     public bool AnonymousProposals { get; set; }
 
+    [BsonElement("hideAdultTitles")]
+    [BsonIgnoreIfDefault]
+    public bool HideAdultTitles { get; set; }
+
     [BsonElement("winnerCount")]
     [BsonIgnoreIfNull]
     public int? WinnerCount { get; set; }

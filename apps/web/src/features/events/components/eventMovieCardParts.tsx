@@ -42,6 +42,15 @@ export interface MovieCardSelection {
   onSelect: (movie: MovieData) => void;
 }
 
+export function OutOfTheDrawNote({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
+  if (!m.excludedFromWheel) return null;
+  return (
+    <span className="visually-hidden">
+      {t(m.hiddenAsAdult ? 'movies.list.hiddenAsAdultSr' : 'movies.list.excludedFromWheelSr')}
+    </span>
+  );
+}
+
 export function isSelectable(movie: MovieData, selection?: MovieCardSelection): boolean {
   if (!selection?.active) return false;
   return !selection.selectableIds || selection.selectableIds.includes(movie.id);

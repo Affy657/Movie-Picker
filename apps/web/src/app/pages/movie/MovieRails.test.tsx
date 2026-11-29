@@ -58,6 +58,7 @@ const handlers = [
       directorId: null,
       castMembers: [],
       crew: [],
+      contentWarnings: [],
       videos: [],
     })
   ),

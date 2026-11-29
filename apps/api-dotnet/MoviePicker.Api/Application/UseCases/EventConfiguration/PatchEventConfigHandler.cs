@@ -84,6 +84,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
             RichSharePreview = request.RichSharePreview ?? current.RichSharePreview,
             AllowSeries = request.AllowSeries ?? current.AllowSeries,
             AnonymousProposals = request.AnonymousProposals ?? current.AnonymousProposals,
+            HideAdultTitles = request.HideAdultTitles ?? current.HideAdultTitles,
             WinnerCount = request.WinnerCount ?? current.WinnerCount
         };
 
@@ -154,7 +155,8 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         || request.WheelMode.HasValue
         || request.RichSharePreview.HasValue
         || request.AllowSeries.HasValue
-        || request.AnonymousProposals.HasValue;
+        || request.AnonymousProposals.HasValue
+        || request.HideAdultTitles.HasValue;
 
     private static RecurrenceFrequency? ResolveRecurrence(PatchEventConfigRequest request, RecurrenceFrequency? current)
     {

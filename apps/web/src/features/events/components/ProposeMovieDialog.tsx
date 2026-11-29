@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useId,
   useLayoutEffect,
@@ -33,6 +34,7 @@ import { posterImageSrc, tmdbPosterSrcForListDisplay } from '@/shared/utils/post
 import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import { randomIndex } from '@/shared/utils/random';
 import type { MovieData, MovieMediaType } from '@/shared/types/movie';
+import type { ContentWarning } from '@/features/movies/utils/contentWarnings';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
@@ -64,8 +66,26 @@ type Props = {
   allowSeries?: boolean;
   maxProposals?: number | null;
   anonymous?: boolean;
+  hideAdultTitles?: boolean;
   groupId?: string | null;
 };
+
+function nightNotices(rules: {
+  anonymous: boolean;
+  hideAdultTitles: boolean;
+}): Array<'events.propose.anonymousNotice' | 'events.propose.adultHiddenNotice'> {
+  const notices: Array<'events.propose.anonymousNotice' | 'events.propose.adultHiddenNotice'> = [];
+  if (rules.anonymous) notices.push('events.propose.anonymousNotice');
+  if (rules.hideAdultTitles) notices.push('events.propose.adultHiddenNotice');
+  return notices;
+}
+
+function hidesAsAdult(
+  hideAdultTitles: boolean,
+  warnings: readonly ContentWarning[] | undefined
+): boolean {
+  return hideAdultTitles && !!warnings?.includes('adult');
+}
 
 function keyOf(tmdbId: number, mediaType?: MovieMediaType | null): string {
   return `${mediaType ?? 'movie'}-${tmdbId}`;
@@ -206,6 +226,7 @@ export default function ProposeMovieDialog({
   allowSeries = false,
   maxProposals = null,
   anonymous = false,
+  hideAdultTitles = false,
   groupId = null,
 }: Readonly<Props>) {
   const { t } = useTranslation();
@@ -426,12 +447,12 @@ export default function ProposeMovieDialog({
           t
         )}
       </span>
-      {anonymous ? (
-        <>
+      {nightNotices({ anonymous, hideAdultTitles }).map((notice) => (
+        <Fragment key={notice}>
           <span className={styles.sep} aria-hidden="true" />
-          <span>{t('events.propose.anonymousNotice')}</span>
-        </>
-      ) : null}
+          <span>{t(notice)}</span>
+        </Fragment>
+      ))}
     </p>
   );
 
@@ -443,6 +464,7 @@ export default function ProposeMovieDialog({
           item={preview}
           aside={asideFor(preview)}
           canPropose={!limitReached}
+          hideAdultTitles={hideAdultTitles}
           headingRef={headingRef}
           onDrawAnother={drawn && drawPool.length > 1 ? drawAnother : undefined}
           onBack={closePreview}
@@ -586,6 +608,7 @@ type PreviewProps = {
   item: MovieSearchItem;
   aside: MovieSearchItemAside | undefined;
   canPropose: boolean;
+  hideAdultTitles: boolean;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onDrawAnother?: () => void;
   onBack: () => void;
@@ -596,6 +619,7 @@ function MoviePreview({
   item,
   aside,
   canPropose,
+  hideAdultTitles,
   headingRef,
   onDrawAnother,
   onBack,
@@ -626,8 +650,12 @@ function MoviePreview({
     }
   };
 
+  const hiddenAsAdult = hidesAsAdult(hideAdultTitles, details.data?.contentWarnings);
+
   let outcome: ReactNode;
-  if (aside?.action) {
+  if (hiddenAsAdult) {
+    outcome = <p className={styles.adultHidden}>{t('events.propose.adultHidden')}</p>;
+  } else if (aside?.action) {
     outcome = (
       <div className={styles.previewOutcome}>
         {aside.status}

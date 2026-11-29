@@ -83,44 +83,7 @@ public sealed class MovieListInviteLinkDocument
 }
 
 [BsonIgnoreExtraElements]
-public sealed class MovieListItemDocument
-{
-    [BsonElement("title")]
-    public string Title { get; set; } = string.Empty;
-
-    [BsonElement("year")]
-    public string Year { get; set; } = string.Empty;
-
-    [BsonElement("tmdbId")]
-    public int TmdbId { get; set; }
-
-    [BsonElement("mediaType")]
-    public string MediaType { get; set; } = MovieMapper.StoredMovieMediaType;
-
-    [BsonElement("addedAt")]
-    public DateTime AddedAt { get; set; }
-
-    [BsonElement("posterPath")]
-    [BsonIgnoreIfNull]
-    public string? PosterPath { get; set; }
-
-    [BsonElement("genreIds")]
-    [BsonIgnoreIfNull]
-    public List<int>? GenreIds { get; set; }
-
-    [BsonElement("runtimeMinutes")]
-    [BsonIgnoreIfNull]
-    public int? RuntimeMinutes { get; set; }
-
-    [BsonElement("voteAverage")]
-    [BsonIgnoreIfNull]
-    public double? VoteAverage { get; set; }
-
-    [BsonElement("addedByUserId")]
-    [BsonRepresentation(BsonType.ObjectId)]
-    [BsonIgnoreIfNull]
-    public string? AddedByUserId { get; set; }
-}
+public sealed class MovieListItemDocument : AddedTitleDocument;
 
 [BsonIgnoreExtraElements]
 internal sealed class MovieListSummaryRow

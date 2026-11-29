@@ -21,6 +21,8 @@ public sealed class EventTemplateResponse
 
     public bool AnonymousProposals { get; init; }
 
+    public bool HideAdultTitles { get; init; }
+
     public int WinnerCount { get; init; }
 
     public static EventTemplateResponse FromTemplate(EventTemplate template)
@@ -38,6 +40,7 @@ public sealed class EventTemplateResponse
             RichSharePreview = config.RichSharePreview,
             AllowSeries = config.AllowSeries,
             AnonymousProposals = config.AnonymousProposals,
+            HideAdultTitles = config.HideAdultTitles,
             WinnerCount = config.WinnerCount
         };
     }
@@ -65,6 +68,8 @@ public sealed class SaveEventTemplateRequest
     public bool? AllowSeries { get; init; }
 
     public bool? AnonymousProposals { get; init; }
+
+    public bool? HideAdultTitles { get; init; }
 
     public int? WinnerCount { get; init; }
 }

@@ -140,6 +140,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: false,
             anonymousProposals: false,
+            hideAdultTitles: false,
           })
         );
       })
@@ -177,6 +178,31 @@ describe('HostEventSettingsPanel', () => {
 
     await waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies).toEqual([{ allowSeries: true }, { allowSeries: false }]);
+  });
+
+  it('hides the adult titles of a family night and saves it', async () => {
+    const user = userEvent.setup();
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.patch(`${TEST_API_V1}/events/${slug}/config`, async ({ request }) => {
+        bodies.push((await request.json()) as Record<string, unknown>);
+        return apiJson<'EventConfigResponse'>(
+          buildEventConfig({ ...baseEvent.config, hideAdultTitles: true })
+        );
+      })
+    );
+
+    renderWithRouter(
+      <HostEventSettingsPanel slug={slug} event={baseEvent} open onClose={() => {}} />
+    );
+    const hideAdult = screen.getByRole('switch', { name: 'Masquer les films 18+' });
+
+    expect(hideAdult).toHaveAccessibleDescription(
+      'Les films interdits aux moins de 18 ans ne peuvent être ni proposés ni tirés.'
+    );
+    await user.click(hideAdult);
+
+    await waitFor(() => expect(bodies).toEqual([{ hideAdultTitles: true }]));
   });
 
   it('turns anonymous proposals on and saves it', async () => {
@@ -1095,6 +1121,7 @@ describe('HostEventSettingsPanel', () => {
     richSharePreview: false,
     allowSeries: true,
     anonymousProposals: false,
+    hideAdultTitles: false,
     winnerCount: 1,
   };
 
@@ -1138,6 +1165,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: true,
             anonymousProposals: false,
+            hideAdultTitles: false,
           })
         );
       })
@@ -1177,6 +1205,7 @@ describe('HostEventSettingsPanel', () => {
             wheelMode: templateFixture.wheelMode,
             allowSeries: templateFixture.allowSeries,
             anonymousProposals: true,
+            hideAdultTitles: false,
           })
         );
       })
@@ -1342,6 +1371,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: true,
             anonymousProposals: false,
+            hideAdultTitles: false,
           })
         )
       ),
@@ -1373,6 +1403,7 @@ describe('HostEventSettingsPanel', () => {
       richSharePreview: false,
       allowSeries: true,
       anonymousProposals: false,
+      hideAdultTitles: false,
     });
   });
 
@@ -1397,6 +1428,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: true,
             anonymousProposals: false,
+            hideAdultTitles: false,
           })
         )
       )

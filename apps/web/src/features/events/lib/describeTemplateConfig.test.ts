@@ -12,6 +12,7 @@ const defaults: TemplateConfigDraft = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  hideAdultTitles: false,
   winnerCount: 1,
 };
 
@@ -30,6 +31,7 @@ describe('describeTemplateConfig', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
+      hideAdultTitles: false,
       winnerCount: 3,
     };
 

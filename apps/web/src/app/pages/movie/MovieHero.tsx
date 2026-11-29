@@ -11,6 +11,8 @@ import type { WatchProviderOffer } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
+import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
+import type { ContentWarning } from '@/features/movies/utils/contentWarnings';
 import { countLabel, scoreParts, type Audience } from '@/app/pages/movie/moviePageFacts';
 import { HERO_POSTER_SIZES } from '@/app/pages/movie/heroPoster';
 import styles from './MovieHero.module.css';
@@ -21,6 +23,7 @@ export interface MovieHeroView {
   facts: string[];
   genres: string[];
   audience: Audience | null;
+  contentWarnings: ContentWarning[];
   posterSrc: string | undefined;
   posterSrcSet: string | undefined;
   backdropSrc: string | null;
@@ -234,13 +237,14 @@ export default function MovieHero({
               {view.facts.map((fact) => (
                 <span key={fact}>{fact}</span>
               ))}
-              {view.audience ? (
+              {view.audience && !view.contentWarnings.includes('adult') ? (
                 <span className={styles.audience}>{audienceShort(view.audience, t)}</span>
               ) : null}
             </p>
           </div>
           <div className={styles.details}>
             <Genres view={view} />
+            <ContentWarningChips warnings={view.contentWarnings} />
             <Scores
               view={view}
               nights={nights}

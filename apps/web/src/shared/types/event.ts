@@ -21,6 +21,7 @@ export type EventConfigData = Pick<
       | 'richSharePreview'
       | 'allowSeries'
       | 'anonymousProposals'
+      | 'hideAdultTitles'
       | 'recurrence'
       | 'hasNextOccurrence'
       | 'themeColor'

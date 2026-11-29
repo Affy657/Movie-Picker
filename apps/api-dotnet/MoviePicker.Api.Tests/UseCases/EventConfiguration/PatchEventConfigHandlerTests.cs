@@ -114,6 +114,46 @@ public sealed class PatchEventConfigHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_HideAdultTitles_TurnsOnAndKeepsTheOtherRules()
+    {
+        var evt = Evt() with { Config = new EventConfig { AllowSeries = true, Theme = "Famille" } };
+        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Event e, CancellationToken _) => e);
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { HideAdultTitles = true });
+
+        Assert.True(res.HideAdultTitles);
+        Assert.True(res.AllowSeries);
+        Assert.Equal("Famille", res.Theme);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OtherRule_KeepsTheAdultTitlesHidden()
+    {
+        var evt = Evt() with { Config = new EventConfig { HideAdultTitles = true } };
+        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Event e, CancellationToken _) => e);
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { Theme = "Polars" });
+
+        Assert.True(res.HideAdultTitles);
+    }
+
+    [Fact]
+    public async Task HandleAsync_HideAdultTitles_IsLockedOnceAWinnerIsDrawn()
+    {
+        var evt = Evt() with { Winners = TestWinners.Won("m1") };
+        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(() =>
+            _sut.HandleAsync("s", new PatchEventConfigRequest { HideAdultTitles = true }));
+
+        Assert.Equal(ErrorCodes.EventConfigLockedWheel, ex.Reason);
+    }
+
+    [Fact]
     public async Task HandleAsync_AnonymousProposals_TurnsOn()
     {
         _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(Evt());

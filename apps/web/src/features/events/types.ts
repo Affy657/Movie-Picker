@@ -20,6 +20,7 @@ export const DEFAULT_EVENT_CONFIG: EventConfigData = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  hideAdultTitles: false,
   recurrence: null,
   winnerCount: 1,
 };
@@ -44,6 +45,7 @@ export type EventConfigPatchPayload = {
   richSharePreview?: boolean;
   allowSeries?: boolean;
   anonymousProposals?: boolean;
+  hideAdultTitles?: boolean;
   winnerCount?: number;
   recurrence?: EventRecurrence;
   clearRecurrence?: boolean;

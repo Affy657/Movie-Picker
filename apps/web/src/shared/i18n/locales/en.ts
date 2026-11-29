@@ -1171,6 +1171,8 @@ export const en: Locale = {
         series: 'TV series',
         anonymous: 'Anonymous proposals',
         anonymousLocked: 'Movies have already been suggested: anonymity can no longer change.',
+        hideAdultTitles: 'Hide 18+ titles',
+        hideAdultTitlesHint: 'Titles rated 18 and over can be neither suggested nor drawn.',
         unlimited: 'No limit',
         done: 'Done',
       },
@@ -1462,6 +1464,7 @@ export const en: Locale = {
         strictRandom: 'strict random',
         series: 'series allowed',
         anonymous: 'anonymous proposals',
+        hideAdultTitles: '18+ titles hidden',
       },
       maxProposalsInvalid: 'Movies per person: whole number between 1 and {{max}}.',
       maxProposalsNotWhole: 'Movies per person: whole number of 1 or more.',
@@ -1587,6 +1590,8 @@ export const en: Locale = {
       byOther: 'Suggested by {{name}}',
       byAnonymous: 'Already suggested',
       anonymousNotice: 'Your suggestion stays anonymous.',
+      adultHiddenNotice: '18+ titles hidden by the host.',
+      adultHidden: 'The host has hidden 18+ titles for this movie night.',
       vote: 'Vote for',
       voted: 'Voted',
       voteAria: 'Vote for “{{title}}”',
@@ -1714,6 +1719,12 @@ export const en: Locale = {
   },
 
   movies: {
+    contentWarnings: {
+      label: 'Content warnings',
+      adult: '18+',
+      violence: 'Violence',
+      horror: 'Horror',
+    },
     search: {
       label: 'Suggest a movie',
       placeholder: 'Movie title\u2026',
@@ -1803,6 +1814,7 @@ export const en: Locale = {
       excludeFromWheelError: 'Could not exclude the movie',
       includeInWheelError: 'Could not put the movie back',
       excludedFromWheelSr: 'Movie excluded from the draw',
+      hiddenAsAdultSr: 'Out of the draw: 18+ title hidden by the host',
       excludedGroupLabel: 'Not in the draw',
       tmdbVoteTitle: 'TMDB average rating (indicative)',
       runtimeTitle: 'Movie runtime',
@@ -3072,6 +3084,7 @@ export const en: Locale = {
     participants_locked_wheel:
       'The wheel has already been spun: the participant list can no longer be changed.',
     tv_shows_not_allowed: 'This movie night does not allow TV shows.',
+    adult_titles_hidden: 'The host has hidden 18+ titles for this movie night.',
     movie_already_proposed: 'This movie has already been proposed (same TMDB id)',
     movie_title_already_proposed: 'A movie with this title has already been proposed',
     event_movie_limit_reached: 'This movie night has reached the limit of {{max}} proposed movies.',
@@ -4370,11 +4383,10 @@ export const en: Locale = {
         'The queued entries, in the order they will be taken: warnings on movie pages first, then group life, and finally a reworked group page and settings.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
-      nextItem1: 'Content warnings',
-      nextItem2: 'Trigger warnings',
-      nextItem3: 'Year in review',
-      nextItem4: 'Group page',
-      nextItem5: 'Reworked settings',
+      nextItem1: 'Trigger warnings',
+      nextItem2: 'Year in review',
+      nextItem3: 'Group page',
+      nextItem4: 'Reworked settings',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:

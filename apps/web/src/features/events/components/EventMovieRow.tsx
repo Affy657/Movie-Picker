@@ -24,7 +24,9 @@ import {
   useMovieCardState,
   VoteBar,
   winnerBadgeLabel,
+  OutOfTheDrawNote,
 } from '@/features/events/components/eventMovieCardParts';
+import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
 import {
   MovieTableHeader,
   MovieTablePoster,
@@ -218,9 +220,7 @@ function EventMovieRowDesktop({
           selecting && cardPartsStyles.selectable
         )}
       >
-        {excluded && (
-          <span className="visually-hidden">{t('movies.list.excludedFromWheelSr')}</span>
-        )}
+        <OutOfTheDrawNote m={m} t={t} />
         {selecting && selection ? (
           <CardSelectionOverlay movie={m} selection={selection} t={t} />
         ) : null}
@@ -251,6 +251,11 @@ function EventMovieRowDesktop({
             <h3 className={table.title} title={m.title}>
               {m.title}
             </h3>
+            <ContentWarningChips
+              warnings={m.contentWarnings}
+              size="sm"
+              className={styles.warnings}
+            />
           </div>
           <div className={table.metaRow}>
             <CardProposerFooter s={s} m={m} t={t} />

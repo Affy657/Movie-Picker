@@ -52,6 +52,7 @@ function readFields(raw: unknown): TemplateFormFields {
     richSharePreview: pick(raw, fields, 'richSharePreview'),
     allowSeries: pick(raw, fields, 'allowSeries'),
     anonymousProposals: pick(raw, fields, 'anonymousProposals'),
+    hideAdultTitles: pick(raw, fields, 'hideAdultTitles'),
     winnerCount: pick(raw, fields, 'winnerCount'),
   };
 }

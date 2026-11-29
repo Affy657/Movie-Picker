@@ -35,6 +35,7 @@ export function buildEventMovie(
     tmdbWatchPageUrl: null,
     runtimeMinutes: null,
     releaseDate: null,
+    contentWarnings: [],
     ...movie,
   };
 }

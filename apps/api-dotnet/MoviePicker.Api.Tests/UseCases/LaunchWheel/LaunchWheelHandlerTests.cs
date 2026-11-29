@@ -52,6 +52,7 @@ public sealed class LaunchWheelHandlerTests
             _currentUserAccessor.Object,
             _posterStore.Object,
             _runtimes.Object,
+            new NoHiddenAdultTitles(),
             NullLogger<LaunchWheelHandler>.Instance,
             TimeProvider.System);
     }
@@ -115,6 +116,40 @@ public sealed class LaunchWheelHandlerTests
 
         var ex = await Assert.ThrowsAsync<BadRequestException>(() => _sut.HandleAsync("evt1"));
         Assert.Equal(ErrorCodes.NoMovieProposed, ex.Reason);
+    }
+
+    [Fact]
+    public async Task HandleAsync_FamilyNight_NeverDrawsAHiddenAdultTitle()
+    {
+        var evt = ActiveEvent() with { Config = new EventConfig { HideAdultTitles = true } };
+        var movies = new List<Movie>
+        {
+            new() { Id = "adult", EventId = evt.Id, ParticipantId = "p1", TmdbId = 1, Title = "A", Year = "2020", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            new() { Id = "family", EventId = evt.Id, ParticipantId = "p2", TmdbId = 2, Title = "B", Year = "2021", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
+        };
+        var hidden = new Mock<IHiddenAdultTitles>();
+        hidden
+            .Setup(h => h.LeaveOutOfTheDrawAsync(evt, movies, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([movies[0] with { ExcludedFromWheel = true }, movies[1]]);
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _eventRepo.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>())).ReturnsAsync((Event e, CancellationToken _) => e);
+        _movieRepo.Setup(r => r.ListByEventIdAsync(evt.Id, It.IsAny<CancellationToken>())).ReturnsAsync(movies);
+        var sut = new LaunchWheelHandler(
+            _eventRepo.Object,
+            _movieRepo.Object,
+            _voteRepo.Object,
+            _currentUserAccessor.Object,
+            _posterStore.Object,
+            _runtimes.Object,
+            hidden.Object,
+            NullLogger<LaunchWheelHandler>.Instance,
+            TimeProvider.System);
+
+        for (var draw = 0; draw < 20; draw++)
+        {
+            var result = await sut.HandleAsync("evt1");
+            Assert.Equal("family", result.Winner.Id);
+        }
     }
 
     [Fact]
@@ -307,6 +342,7 @@ public sealed class LaunchWheelHandlerTests
             _currentUserAccessor.Object,
             _posterStore.Object,
             _runtimes.Object,
+            new NoHiddenAdultTitles(),
             NullLogger<LaunchWheelHandler>.Instance,
             new FixedClock(threeHoursAfterTheStart));
 

@@ -1,3 +1,4 @@
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -34,6 +35,7 @@ public sealed class MovieDetailsResponse
     public IReadOnlyList<MovieCastMemberResponse> CastMembers { get; init; } = Array.Empty<MovieCastMemberResponse>();
     public IReadOnlyList<MovieCrewMemberResponse> Crew { get; init; } = Array.Empty<MovieCrewMemberResponse>();
     public IReadOnlyList<MovieVideoResponse> Videos { get; init; } = Array.Empty<MovieVideoResponse>();
+    public IReadOnlyList<ContentWarning> ContentWarnings { get; init; } = Array.Empty<ContentWarning>();
 }
 
 public sealed class MovieDetailsCollectionResponse

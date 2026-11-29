@@ -1,4 +1,5 @@
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Infrastructure.Tmdb;
@@ -36,13 +37,21 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
         CancellationToken ct = default) =>
         SearchAsync(query, allowSeries, language, ct: ct);
 
-    private static TmdbMovieEnrichment StubEnrichment()
+    private static readonly ContentWarning[] AdultViolentWarnings = [ContentWarning.Adult, ContentWarning.Violence];
+
+    private static ContentWarning[] WarningsOf(int tmdbId) =>
+        tmdbId == OtherStubFilmId ? AdultViolentWarnings : [];
+
+    private static string CertificationOf(int tmdbId) =>
+        tmdbId == OtherStubFilmId ? "18" : "12";
+
+    private static TmdbMovieEnrichment StubEnrichment(int tmdbId)
     {
         var offers = new[]
         {
             new TmdbWatchProviderOffer(8, "Netflix Stub", null, "flatrate"),
         };
-        return new TmdbMovieEnrichment(8.0, offers, null, 120);
+        return new TmdbMovieEnrichment(8.0, offers, null, 120, ContentWarnings: WarningsOf(tmdbId));
     }
 
     public Task<TmdbMovieEnrichment?> GetEnrichmentAsync(
@@ -51,7 +60,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
         string region,
         CatalogLanguage language,
         CancellationToken ct = default)
-        => Task.FromResult<TmdbMovieEnrichment?>(StubEnrichment());
+        => Task.FromResult<TmdbMovieEnrichment?>(StubEnrichment(tmdbId));
 
     public Task<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>> GetEnrichmentsAsync(
         IReadOnlyCollection<(int TmdbId, MovieMediaType MediaType)> keys,
@@ -59,7 +68,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
         CatalogLanguage language,
         CancellationToken ct = default)
         => Task.FromResult<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>>(
-            keys.Distinct().ToDictionary(key => key, _ => (TmdbMovieEnrichment?)StubEnrichment()));
+            keys.Distinct().ToDictionary(key => key, key => (TmdbMovieEnrichment?)StubEnrichment(key.TmdbId)));
 
     private static readonly string[] Cast = new[] { "Actrice Stub", "Acteur Stub" };
     private static readonly string[] Genres = new[] { "Science-fiction", "Drame" };
@@ -76,7 +85,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
         new("Acteur Stub", null, null),
     ];
 
-    private static TmdbMovieDetailsExtras StubExtras(MovieMediaType mediaType) =>
+    private static TmdbMovieDetailsExtras StubExtras(MovieMediaType mediaType, int tmdbId) =>
         mediaType == MovieMediaType.Tv
             ? new TmdbMovieDetailsExtras(
                 "Stub E2E Series",
@@ -89,6 +98,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
                 null,
                 CastMembers,
                 [new TmdbCrewCredit(TmdbCrewJobs.Creator, "Réalisateur Stub"), new TmdbCrewCredit(TmdbCrewJobs.Composer, "Compositeur Stub")],
+                [],
                 [])
             : new TmdbMovieDetailsExtras(
                 "Stub E2E Film",
@@ -96,7 +106,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
                 FilmCountries,
                 42_000_000,
                 1_280,
-                "12",
+                CertificationOf(tmdbId),
                 new TmdbCollectionReference(StubCollectionId, $"Saga stub {StubCollectionId}"),
                 StubDirectorId,
                 CastMembers,
@@ -106,7 +116,8 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
                     new TmdbCrewCredit(TmdbCrewJobs.Composer, "Compositeur Stub"),
                     new TmdbCrewCredit(TmdbCrewJobs.Photography, "Chef opérateur Stub"),
                 ],
-                []);
+                [],
+                WarningsOf(tmdbId));
 
     public static string TitleOf(int tmdbId) => tmdbId switch
     {
@@ -138,7 +149,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
             null,
             mediaType == MovieMediaType.Tv ? 2 : null,
             mediaType == MovieMediaType.Tv ? 16 : null,
-            StubExtras(mediaType));
+            StubExtras(mediaType, tmdbId));
         return Task.FromResult<TmdbMovieDetails?>(details);
     }
 

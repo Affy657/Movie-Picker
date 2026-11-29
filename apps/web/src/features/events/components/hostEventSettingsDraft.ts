@@ -81,6 +81,7 @@ export function normalizeConfig(c: EventConfigData | undefined): EventConfigData
     richSharePreview: c?.richSharePreview ?? DEFAULT_EVENT_CONFIG.richSharePreview,
     allowSeries: c?.allowSeries ?? DEFAULT_EVENT_CONFIG.allowSeries,
     anonymousProposals: c?.anonymousProposals ?? DEFAULT_EVENT_CONFIG.anonymousProposals,
+    hideAdultTitles: c?.hideAdultTitles ?? DEFAULT_EVENT_CONFIG.hideAdultTitles,
     recurrence: c?.recurrence ?? null,
     hasNextOccurrence: c?.hasNextOccurrence ?? false,
     groupId: c?.groupId ?? null,
@@ -97,6 +98,7 @@ export type SavedSettings = {
   wheelMode: WheelMode;
   allowSeries: boolean;
   anonymousProposals: boolean;
+  hideAdultTitles: boolean;
   richSharePreview: boolean;
   winnerCount: number;
   recurrence: EventRecurrence | null;
@@ -115,6 +117,7 @@ export function savedSettingsOf(event: EventData): SavedSettings {
     wheelMode: cfg.wheelMode,
     allowSeries: cfg.allowSeries ?? false,
     anonymousProposals: cfg.anonymousProposals ?? false,
+    hideAdultTitles: cfg.hideAdultTitles ?? false,
     richSharePreview: cfg.richSharePreview ?? true,
     winnerCount: cfg.winnerCount,
     recurrence: cfg.recurrence ?? null,
@@ -137,6 +140,7 @@ function valuePatch(
     | 'wheelMode'
     | 'allowSeries'
     | 'anonymousProposals'
+    | 'hideAdultTitles'
     | 'richSharePreview'
     | 'winnerCount',
   next: SavedSettings,
@@ -159,6 +163,7 @@ export function settingsPatch(
     ...valuePatch('wheelMode', next, saved),
     ...valuePatch('allowSeries', next, saved),
     ...valuePatch('anonymousProposals', next, saved),
+    ...valuePatch('hideAdultTitles', next, saved),
     ...valuePatch('richSharePreview', next, saved),
     ...valuePatch('winnerCount', next, saved),
     ...recurrencePatch(next.recurrence, saved.recurrence),

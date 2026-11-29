@@ -387,6 +387,7 @@ function movieDetails(tmdbId, mediaType) {
       { job: 'photography', name: 'Chef opérateur Test' },
     ],
     videos: [],
+    contentWarnings: [],
   };
 }
 
@@ -408,6 +409,7 @@ function event(slug) {
       richSharePreview: false,
       allowSeries: false,
       anonymousProposals: false,
+      hideAdultTitles: false,
       winnerCount: 1,
       recurrence: null,
       hasNextOccurrence: false,

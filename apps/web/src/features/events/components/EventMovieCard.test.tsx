@@ -167,6 +167,35 @@ describe('EventMovieCard, the film sheet', () => {
     expect(within(card).getByRole('img', { name: /3.*1/ })).toBeInTheDocument();
   });
 
+  it('shows the content warnings of the film on its card', () => {
+    const { card } = renderCard({ contentWarnings: ['violence', 'adult'] });
+
+    const warnings = within(card).getByRole('list', { name: 'Avertissements' });
+    expect(
+      within(warnings)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual(['18+', 'Violence']);
+  });
+
+  it('shows the content warnings in a row of the list view', () => {
+    const { card } = renderCard({ contentWarnings: ['horror'] }, { viewMode: 'list' });
+
+    expect(within(card).getByRole('list', { name: 'Avertissements' })).toHaveTextContent('Horreur');
+  });
+
+  it('says that the family rule keeps an 18+ film out of the draw', () => {
+    const hidden = {
+      contentWarnings: ['adult' as const],
+      excludedFromWheel: true,
+      hiddenAsAdult: true,
+    };
+    const { card } = renderCard(hidden);
+
+    expect(within(card).getByText('Hors tirage : film 18+ masqué par l’hôte')).toBeInTheDocument();
+    expect(within(card).queryByText('Film exclu du tirage')).not.toBeInTheDocument();
+  });
+
   it('keeps its menu on a touch screen, where the poster alone opens the film', () => {
     const { card } = renderCard();
 

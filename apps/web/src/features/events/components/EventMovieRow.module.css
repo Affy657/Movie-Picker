@@ -99,3 +99,7 @@ li.rowGrid:has([data-note-expanded]) {
   justify-self: end;
   text-align: right;
 }
+
+.warnings {
+  flex-shrink: 0;
+}
