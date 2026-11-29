@@ -3882,8 +3882,7 @@ export const en: Locale = {
   },
   releaseNotes: {
     title: 'Release notes',
-    intro:
-      'Every release that changes something for you carries its own version number. Here is what changed, newest first.',
+    description: 'Movie Picker releases, newest first.',
     frenchOnly: 'This log is written in French.',
     filters: {
       all: 'All',
@@ -3919,7 +3918,6 @@ export const en: Locale = {
     monthIndex: 'By month',
     empty: {
       title: 'No release of this kind yet',
-      body: 'The other changes are in the full log.',
       action: 'Show the full log',
     },
   },

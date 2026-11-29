@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Le journal des versions prend plus de largeur sur ordinateur** et commence directement par les versions.
+
 ## [1.41.0] - 2026-11-29
 
 ### Added

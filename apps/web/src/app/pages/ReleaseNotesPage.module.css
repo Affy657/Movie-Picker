@@ -1,15 +1,5 @@
 .layout {
-  --page-max-width: var(--container-lg);
-}
-
-@media (min-width: 64rem) {
-  .layout {
-    --page-max-width: var(--container-xl);
-  }
-}
-
-.intro {
-  margin: 0 0 var(--space-4);
+  --page-max-width: var(--container-3xl);
 }
 
 .note {
