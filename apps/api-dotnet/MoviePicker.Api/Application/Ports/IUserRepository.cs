@@ -36,6 +36,7 @@ public interface IUserRepository
     Task<User?> GetByEmailAsync(string email, CancellationToken ct = default);
     Task<User?> GetByHandleAsync(string handle, CancellationToken ct = default);
     Task<User?> GetByIdentityAsync(string provider, string subject, CancellationToken ct = default);
+    Task<User?> GetByPasskeyCredentialIdAsync(string credentialId, CancellationToken ct = default);
     Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default);
     Task<IReadOnlyList<User>> ListUnconfirmedPasswordlessAsync(CancellationToken ct = default);
     Task<IReadOnlyList<User>> SearchPublicAsync(string query, int limit, CancellationToken ct = default);

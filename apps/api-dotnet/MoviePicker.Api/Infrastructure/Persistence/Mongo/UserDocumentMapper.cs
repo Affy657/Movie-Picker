@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Passkeys;
 
 namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 
@@ -16,6 +17,11 @@ public static class UserDocumentMapper
             Identities = (doc.Identities ?? []).ConvertAll(ToIdentityDomain),
             UnlinkedIdentities = (doc.UnlinkedIdentities ?? []).ConvertAll(ToUnlinkedIdentityDomain),
             TwoFactor = ToTwoFactorDomain(doc.TwoFactor),
+            Passkeys = (doc.Passkeys ?? []).ConvertAll(ToPasskeyDomain),
+            PasskeyUserHandle = doc.PasskeyUserHandle,
+            PasskeyPromptSnoozedUntil = doc.PasskeyPromptSnoozedUntil is { } snoozedUntil
+                ? new DateTimeOffset(DateTime.SpecifyKind(snoozedUntil, DateTimeKind.Utc))
+                : null,
             Handle = doc.Handle ?? string.Empty,
             Bio = doc.Bio,
             IsProfilePublic = doc.IsProfilePublic ?? true,
@@ -67,6 +73,9 @@ public static class UserDocumentMapper
                 ? null
                 : user.UnlinkedIdentities.Select(ToUnlinkedIdentityDocument).ToList(),
             TwoFactor = ToTwoFactorDocument(user.TwoFactor),
+            Passkeys = user.Passkeys.Count == 0 ? null : user.Passkeys.Select(ToPasskeyDocument).ToList(),
+            PasskeyUserHandle = user.PasskeyUserHandle,
+            PasskeyPromptSnoozedUntil = user.PasskeyPromptSnoozedUntil?.UtcDateTime,
             Handle = string.IsNullOrEmpty(user.Handle) ? null : user.Handle,
             Bio = string.IsNullOrEmpty(user.Bio) ? null : user.Bio,
             IsProfilePublic = user.IsProfilePublic,
@@ -230,6 +239,41 @@ public static class UserDocumentMapper
         Provider = identity.Provider,
         Subject = identity.Subject,
         UnlinkedAt = identity.UnlinkedAt.UtcDateTime
+    };
+
+    private static Passkey ToPasskeyDomain(PasskeyDocument doc)
+    {
+        var aaguid = Guid.TryParse(doc.Aaguid, out var parsed) ? parsed : Guid.Empty;
+        return new Passkey
+        {
+            Id = doc.Id,
+            CredentialId = doc.CredentialId,
+            PublicKey = doc.PublicKey,
+            SignCount = (uint)doc.SignCount,
+            Aaguid = aaguid,
+            Authenticator = PasskeyAuthenticators.FromAaguid(aaguid),
+            Name = doc.Name,
+            Browser = doc.Browser,
+            OperatingSystem = doc.OperatingSystem,
+            Transports = doc.Transports,
+            CreatedAt = new DateTimeOffset(DateTime.SpecifyKind(doc.CreatedAt, DateTimeKind.Utc)),
+            LastUsedAt = doc.LastUsedAt is { } lastUsedAt ? new DateTimeOffset(DateTime.SpecifyKind(lastUsedAt, DateTimeKind.Utc)) : null
+        };
+    }
+
+    private static PasskeyDocument ToPasskeyDocument(Passkey passkey) => new()
+    {
+        Id = passkey.Id,
+        CredentialId = passkey.CredentialId,
+        PublicKey = passkey.PublicKey,
+        SignCount = passkey.SignCount,
+        Aaguid = passkey.Aaguid.ToString("D"),
+        Name = passkey.Name,
+        Browser = passkey.Browser,
+        OperatingSystem = passkey.OperatingSystem,
+        Transports = [.. passkey.Transports],
+        CreatedAt = passkey.CreatedAt.UtcDateTime,
+        LastUsedAt = passkey.LastUsedAt?.UtcDateTime
     };
 
     private static TwoFactorSettings? ToTwoFactorDomain(TwoFactorDocument? doc) => doc is null

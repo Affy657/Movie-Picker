@@ -60,6 +60,14 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult(_handleToId.TryGetValue(n, out var id) && _byId.TryGetValue(id, out var u) ? u : null);
     }
 
+    public Task<User?> GetByPasskeyCredentialIdAsync(string credentialId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(credentialId))
+            return Task.FromResult<User?>(null);
+        return Task.FromResult(_byId.Values.FirstOrDefault(u =>
+            u.Passkeys.Any(p => string.Equals(p.CredentialId, credentialId, StringComparison.Ordinal))));
+    }
+
     public Task<User?> GetByIdentityAsync(string provider, string subject, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(subject))
@@ -367,6 +375,9 @@ public sealed class InMemoryUserRepository : IUserRepository
             Identities = user.Identities,
             UnlinkedIdentities = user.UnlinkedIdentities,
             TwoFactor = user.TwoFactor,
+            Passkeys = user.Passkeys,
+            PasskeyUserHandle = user.PasskeyUserHandle,
+            PasskeyPromptSnoozedUntil = user.PasskeyPromptSnoozedUntil,
             Handle = handle ?? string.Empty,
             Bio = user.Bio,
             IsProfilePublic = user.IsProfilePublic,

@@ -86,6 +86,17 @@ public sealed class MongoUserRepository : IUserRepository
         return doc is null ? null : UserDocumentMapper.ToDomain(doc);
     }
 
+    public async Task<User?> GetByPasskeyCredentialIdAsync(string credentialId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(credentialId))
+            return null;
+        var filter = Builders<UserDocument>.Filter.ElemMatch(
+            x => x.Passkeys,
+            Builders<PasskeyDocument>.Filter.Eq(p => p.CredentialId, credentialId));
+        var doc = await _collection.Find(filter).FirstOrDefaultAsync(ct);
+        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+    }
+
     public async Task<User?> GetByIdentityAsync(string provider, string subject, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(subject))
@@ -446,6 +457,8 @@ public sealed class MongoUserRepository : IUserRepository
         return result.IsAcknowledged && result.DeletedCount > 0;
     }
 
+    public const string PasskeyCredentialIndexName = "users_passkeys_credentialId_unique";
+
     private static void ThrowTypedDuplicateKey(MongoWriteException ex)
     {
         var msg = ex.WriteError?.Message ?? string.Empty;
@@ -453,6 +466,8 @@ public sealed class MongoUserRepository : IUserRepository
             throw Errors.HandleTaken();
         if (msg.Contains("users_identities_provider_subject_unique", StringComparison.OrdinalIgnoreCase))
             throw Errors.IdentityConflict();
+        if (msg.Contains(PasskeyCredentialIndexName, StringComparison.OrdinalIgnoreCase))
+            throw Errors.PasskeyAlreadyRegistered();
         throw Errors.EmailTaken();
     }
 
