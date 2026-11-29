@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.TriggerWarnings;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using Xunit;
 
@@ -252,6 +253,54 @@ public sealed class PatchUserProfileHandlerTests
 
         Assert.True(res.LetterboxdSyncWatchlist);
         Assert.True(res.LetterboxdSyncWatched);
+    }
+
+    [Fact]
+    public async Task HandleAsync_HiddenTriggerWarnings_AreSavedAndAnswered()
+    {
+        var (handler, users) = HandlerFor(User());
+
+        var res = await handler.HandleAsync("u1", new PatchUserProfileRequest
+        {
+            HiddenTriggerWarnings = [TriggerWarning.Vomiting, TriggerWarning.Suicide, TriggerWarning.Vomiting]
+        });
+
+        Assert.Equal([TriggerWarning.Suicide, TriggerWarning.Vomiting], res.HiddenTriggerWarnings);
+        users.Verify(
+            x => x.UpdateAsync(
+                It.Is<User>(y => y.HiddenTriggerWarnings.SequenceEqual(new[] { TriggerWarning.Suicide, TriggerWarning.Vomiting })),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_EmptyHiddenTriggerWarnings_ShowsThemAllAgain()
+    {
+        var (handler, _) = HandlerFor(User() with { HiddenTriggerWarnings = [TriggerWarning.Suicide] });
+
+        var res = await handler.HandleAsync("u1", new PatchUserProfileRequest { HiddenTriggerWarnings = [] });
+
+        Assert.Empty(res.HiddenTriggerWarnings);
+    }
+
+    [Fact]
+    public async Task HandleAsync_PatchWithoutHiddenTriggerWarnings_KeepsThem()
+    {
+        var (handler, _) = HandlerFor(User() with { HiddenTriggerWarnings = [TriggerWarning.AnimalDeath] });
+
+        var res = await handler.HandleAsync("u1", new PatchUserProfileRequest { Bio = "Cinéphile" });
+
+        Assert.Equal([TriggerWarning.AnimalDeath], res.HiddenTriggerWarnings);
+    }
+
+    [Fact]
+    public async Task HandleAsync_NewUser_HidesNoTriggerWarning()
+    {
+        var (handler, _) = HandlerFor(User());
+
+        var res = await handler.HandleAsync("u1", new PatchUserProfileRequest { Bio = "Cinéphile" });
+
+        Assert.Empty(res.HiddenTriggerWarnings);
     }
 
     [Fact]

@@ -1,6 +1,8 @@
 using System.Text.Json;
+using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Passkeys;
+using MoviePicker.Api.Domain.TriggerWarnings;
 
 namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 
@@ -31,6 +33,7 @@ public static class UserDocumentMapper
             AccentColor = ParseAccent(doc.AccentColor),
             RatingScale = ParseRatingScale(doc.RatingScale),
             DimWatched = doc.DimWatched,
+            HiddenTriggerWarnings = ParseHiddenTriggerWarnings(doc.HiddenTriggerWarnings),
             AvatarId = doc.AvatarId ?? string.Empty,
             AvatarPhoto = ToAvatarPhotoDomain(doc.AvatarPhoto),
             Banner = ToBannerDomain(doc.Banner),
@@ -85,6 +88,9 @@ public static class UserDocumentMapper
             AccentColor = AccentToString(user.AccentColor),
             RatingScale = RatingScaleToString(user.RatingScale),
             DimWatched = user.DimWatched,
+            HiddenTriggerWarnings = user.HiddenTriggerWarnings.Count == 0
+                ? null
+                : user.HiddenTriggerWarnings.Select(TriggerWarningToString).ToList(),
             AvatarId = string.IsNullOrEmpty(user.AvatarId) ? null : user.AvatarId,
             AvatarPhoto = user.AvatarPhoto is null ? null : ToAvatarPhotoDocument(user.AvatarPhoto),
             Banner = user.Banner is null ? null : ToBannerDocument(user.Banner),
@@ -327,6 +333,17 @@ public static class UserDocumentMapper
             AccentColor.Gold => "gold",
             _ => null
         };
+
+    private static List<TriggerWarning> ParseHiddenTriggerWarnings(List<string>? stored) =>
+        stored is null
+            ? []
+            : stored
+                .Select(name => EnumNames.TryParse<TriggerWarning>(name, out var warning) ? warning : (TriggerWarning?)null)
+                .OfType<TriggerWarning>()
+                .Distinct()
+                .ToList();
+
+    private static string TriggerWarningToString(TriggerWarning warning) => JsonNamingPolicy.CamelCase.ConvertName(warning.ToString());
 
     internal static RatingScale ParseRatingScale(string? s) =>
         s?.ToLowerInvariant() switch

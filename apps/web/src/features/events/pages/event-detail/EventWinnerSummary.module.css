@@ -175,6 +175,10 @@
   margin-top: var(--space-1);
 }
 
+.triggerWarnings {
+  align-items: center;
+}
+
 .score {
   display: inline-flex;
   align-items: center;
@@ -262,6 +266,10 @@
     width: auto;
     padding-top: var(--space-1);
     text-align: left;
+  }
+
+  .triggerWarnings {
+    align-items: flex-start;
   }
 
   .title {

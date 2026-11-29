@@ -48,6 +48,7 @@ interface MovieHeroProps {
   personalScore?: PersonalScore | null;
   topLink: ReactNode;
   actions: ReactNode;
+  triggerWarnings?: ReactNode;
 }
 
 export function audienceShort(audience: Audience, t: Translate): string {
@@ -204,6 +205,7 @@ export default function MovieHero({
   personalScore,
   topLink,
   actions,
+  triggerWarnings,
 }: Readonly<MovieHeroProps>) {
   const { t, locale } = useTranslation();
   const [backdropLoaded, setBackdropLoaded] = useState(false);
@@ -245,6 +247,7 @@ export default function MovieHero({
           <div className={styles.details}>
             <Genres view={view} />
             <ContentWarningChips warnings={view.contentWarnings} />
+            {triggerWarnings}
             <Scores
               view={view}
               nights={nights}

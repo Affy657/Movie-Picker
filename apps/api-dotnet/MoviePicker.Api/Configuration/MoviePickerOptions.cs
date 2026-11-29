@@ -91,9 +91,13 @@ public sealed class MoviePickerOptions
 
     public string? GitHubToken { get; set; }
 
+    public string? DoesTheDogDieApiKey { get; set; }
+
     public string GitHubRepoOwner { get; set; } = "Affy657";
 
     public string GitHubRepoName { get; set; } = "Movie-Picker";
 
     public string GitHubApiBaseUrl { get; set; } = "https://api.github.com/";
+
+    public string DoesTheDogDieApiBaseUrl { get; set; } = "https://www.doesthedogdie.com/";
 }

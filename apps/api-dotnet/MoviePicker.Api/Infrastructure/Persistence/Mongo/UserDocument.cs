@@ -83,6 +83,10 @@ public sealed class UserDocument
     [BsonIgnoreIfDefault]
     public bool DimWatched { get; set; }
 
+    [BsonElement("hiddenTriggerWarnings")]
+    [BsonIgnoreIfNull]
+    public List<string>? HiddenTriggerWarnings { get; set; }
+
     [BsonElement("avatarId")]
     [BsonIgnoreIfNull]
     public string? AvatarId { get; set; }

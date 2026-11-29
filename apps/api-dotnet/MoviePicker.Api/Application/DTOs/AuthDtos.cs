@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using MoviePicker.Api.Application.Avatars;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.TriggerWarnings;
 
 namespace MoviePicker.Api.Application.DTOs;
 
@@ -67,6 +68,7 @@ public sealed class UserProfileResponse
     public AccentColor AccentColor { get; init; }
     public RatingScale RatingScale { get; init; }
     public bool DimWatched { get; init; }
+    public IReadOnlyList<TriggerWarning> HiddenTriggerWarnings { get; init; } = [];
     public string AvatarId { get; init; } = string.Empty;
     public string? AvatarPhotoId { get; init; }
     public string GeneratedAvatarId { get; init; } = string.Empty;
@@ -112,6 +114,8 @@ public sealed class PatchUserProfileRequest
     public string? RatingScale { get; init; }
 
     public bool? DimWatched { get; init; }
+
+    public IReadOnlyList<TriggerWarning>? HiddenTriggerWarnings { get; init; }
 
     [RegularExpression(
         "^(alpha|beta|bolt|byte|crux|delta|flux|forge|gamma|jolt|kilo|laser|dex|sigma|droid|theta|chip|vibe|cute|wink|hero|halo|grin|cool|keen|jazz|fizz|zest|bold|epic|bask|nod|glow|zoom|snap|luxe)$",

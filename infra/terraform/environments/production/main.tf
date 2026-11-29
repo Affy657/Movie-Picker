@@ -13,6 +13,7 @@ locals {
   scheduled_pass_uri                = "${module.api.uri}/api/v1/scheduler"
 
   api_secret_names = toset([
+    "DOES_THE_DOG_DIE_API_KEY",
     "GITHUB_TOKEN",
     "KOFI_WEBHOOK_TOKEN",
     "MONGODB_URI",

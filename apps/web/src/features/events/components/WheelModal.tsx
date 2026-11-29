@@ -5,6 +5,7 @@ import type { MovieData } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
 import MovieFacts from '@/features/movies/components/MovieFacts';
+import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import { keepPunctuationAttached } from '@/shared/utils/keepPunctuationAttached';
 import { posterImageSrc } from '@/shared/utils/posterUrl';
 import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
@@ -297,6 +298,12 @@ export default function WheelModal({
               <div className={styles.info}>
                 <p className={styles.winnerTitle}>{keepPunctuationAttached(winner.title)}</p>
                 <MovieFacts movie={winner} scale={ratingScale} className={styles.winnerFacts} />
+                <TriggerWarnings
+                  tmdbId={winner.tmdbId}
+                  mediaType={winner.mediaType ?? 'movie'}
+                  size="sm"
+                  className={styles.triggerWarnings}
+                />
                 {providers.length > 0 && (
                   <div className={styles.providers}>
                     <WatchProviderChips

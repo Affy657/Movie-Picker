@@ -42,6 +42,14 @@ vi.mock('@/features/movies/components/WatchProviderChips', () => ({
   ),
 }));
 
+vi.mock('@/features/movies/components/TriggerWarnings', () => ({
+  default: ({ tmdbId, mediaType }: { tmdbId: number; mediaType: string }) => (
+    <div data-testid="trigger-warnings">
+      {tmdbId} {mediaType}
+    </div>
+  ),
+}));
+
 const baseMovie: MovieData = {
   id: 'm1',
   eventId: 'e1',
@@ -333,6 +341,25 @@ describe('WheelModal', () => {
     fireEvent.click(screen.getByTestId('spin-done-trigger'));
     fireEvent.click(screen.getByRole('button', { name: /c’est parti/i }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('shows the trigger warnings of the winner once it is revealed', () => {
+    const series: MovieData = { ...alien, mediaType: 'tv' };
+    wrap(
+      <WheelModal
+        open
+        movies={[baseMovie, series]}
+        winnerIndex={1}
+        winner={series}
+        wheelKey={1}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.queryByTestId('trigger-warnings')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('spin-done-trigger'));
+
+    expect(screen.getByTestId('trigger-warnings')).toHaveTextContent('2 tv');
   });
 
   it('affiche les plateformes streaming si watchProviders present', () => {

@@ -87,6 +87,7 @@ describe('AccountPage — zone de danger (MSW)', () => {
             avatarId: 'bolt',
             hasPassword: true,
             linkedProviders: [],
+            hiddenTriggerWarnings: [],
             notificationPreferences: {},
             ratingScale: 'five',
             dimWatched: false,

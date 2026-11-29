@@ -1,4 +1,5 @@
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.TriggerWarnings;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
 using Xunit;
 
@@ -82,6 +83,43 @@ public sealed class UserDocumentMapperMappingTests
         Assert.Equal(RatingScale.Ten, back.RatingScale);
     }
 
+    [Fact]
+    public void HiddenTriggerWarnings_RoundTripThroughDocument()
+    {
+        var user = new User
+        {
+            Id = "507f1f77bcf86cd799439011",
+            Email = "a@b.c",
+            PasswordHash = "x",
+            DisplayName = "n",
+            HiddenTriggerWarnings = [TriggerWarning.AnimalDeath, TriggerWarning.Suicide],
+            CreatedAt = new DateTimeOffset(Utc),
+            UpdatedAt = new DateTimeOffset(Utc)
+        };
+
+        var doc = UserDocumentMapper.ToDocument(user);
+
+        Assert.Equal(["animalDeath", "suicide"], doc.HiddenTriggerWarnings);
+        Assert.Equal([TriggerWarning.AnimalDeath, TriggerWarning.Suicide], UserDocumentMapper.ToDomain(doc).HiddenTriggerWarnings);
+    }
+
+    [Fact]
+    public void HiddenTriggerWarnings_UnknownStoredName_IsDropped()
+    {
+        var doc = new UserDocument
+        {
+            Email = "a@b.c",
+            PasswordHash = "x",
+            DisplayName = "n",
+            UiTheme = "system",
+            HiddenTriggerWarnings = ["suicide", "somethingRemoved"],
+            CreatedAt = Utc,
+            UpdatedAt = Utc
+        };
+
+        Assert.Equal([TriggerWarning.Suicide], UserDocumentMapper.ToDomain(doc).HiddenTriggerWarnings);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -156,6 +194,7 @@ public sealed class UserDocumentMapperMappingTests
         Assert.Equal(AccentColor.Default, user.AccentColor);
         Assert.Equal(RatingScale.Five, user.RatingScale);
         Assert.False(user.DimWatched);
+        Assert.Empty(user.HiddenTriggerWarnings);
         Assert.True(user.LetterboxdSyncWatchlist);
         Assert.False(user.LetterboxdSyncWatched);
         Assert.Equal((0, 0), (user.LetterboxdWatchlistCount, user.LetterboxdWatchedCount));

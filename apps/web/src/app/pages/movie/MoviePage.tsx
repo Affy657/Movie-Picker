@@ -15,6 +15,7 @@ import type {
   MovieLibraryActions,
 } from '@/features/movies/components/MovieBrowseCard';
 import TrailerModal from '@/features/movies/components/TrailerModal';
+import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
 import { useMovieNights } from '@/features/movies/hooks/useMovieNights';
 import {
@@ -522,6 +523,7 @@ function MoviePageContent({
               : null
           }
           topLink={nightSlug ? null : <BackLink onClick={goBack}>{t('moviePage.back')}</BackLink>}
+          triggerWarnings={<TriggerWarnings tmdbId={tmdbId} mediaType={mediaType} />}
           actions={
             <HeroActions
               view={view}

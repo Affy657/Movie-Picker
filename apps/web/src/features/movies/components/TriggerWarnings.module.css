@@ -1,0 +1,34 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credit {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.compact .credit {
+  font-size: var(--font-size-2xs);
+}
+
+@media (hover: hover) {
+  .credit:hover {
+    color: var(--color-text);
+  }
+}

@@ -16,6 +16,7 @@ public static class UserProfileMapping
         AccentColor = user.AccentColor,
         RatingScale = user.RatingScale,
         DimWatched = user.DimWatched,
+        HiddenTriggerWarnings = user.HiddenTriggerWarnings,
         AvatarId = user.DisplayedAvatarId,
         AvatarPhotoId = user.AvatarPhoto?.AvatarId,
         GeneratedAvatarId = user.AvatarId,
