@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Une fenêtre pour tout chercher et tout faire au clavier** : Ctrl+K (⌘K sur Mac), la touche / ou la loupe ouvrent une seule fenêtre qui cherche films, soirées, listes et membres, change le thème, la couleur ou la langue, mène aux pages du site et rouvre vos pages récentes. Dans une soirée, elle propose aussi d’ajouter un film, d’inviter, de copier le lien ou de lancer la roue, et la touche ? affiche tous les raccourcis.
+
 ### Changed
 
 - **Le dossier technique annonce trois pages revues** : la frise de ce qui vient ensuite ajoute le journal des versions, la page d’un groupe et les paramètres.
