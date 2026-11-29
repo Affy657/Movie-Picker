@@ -2,6 +2,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -24,20 +25,22 @@ import IconButton from '@/shared/components/IconButton';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import SearchField from '@/shared/components/SearchField';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import { readPageCommands } from '@/shared/commands/pageCommands';
+import { useShownPageCommands } from '@/shared/commands/pageCommands';
 import type { PaletteCommand } from '@/shared/commands/paletteCommand';
 import {
+  isRecentPageAt,
   useRecentPages,
   type RecentPage,
   type RecentPageKind,
 } from '@/shared/commands/recentPages';
 import { useHasHoverCapability } from '@/shared/hooks/useHasHoverCapability';
+import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation, type TranslationKey } from '@/shared/i18n';
 import { useRunSearch } from '@/app/pages/home/homeSearch';
 import GlobalSearchResults, { IconTile, PosterThumb } from '../globalSearch/GlobalSearchResults';
 import resultStyles from '../globalSearch/GlobalSearchResults.module.css';
 import { SEARCH_RESULT_ATTRIBUTE, useResultsKeyboard } from '../globalSearch/resultsKeyboard';
-import { filterCommands } from './commandMatching';
+import { filterCommands, isStrongMatch } from './commandMatching';
 import Keycap from './Keycap';
 import { usePaletteCommands } from './usePaletteCommands';
 import styles from './CommandPalette.module.css';
@@ -140,7 +143,10 @@ function CommandRow({
   );
 }
 
-function RecentRow({ page, onFollow }: Readonly<{ page: RecentPage; onFollow: () => void }>) {
+function RecentRow({
+  page,
+  onFollow,
+}: Readonly<{ page: RecentPage; onFollow: (command: PaletteCommand) => void }>) {
   const { t } = useTranslation();
   const Icon = RECENT_KIND_ICON[page.kind];
   const shownAsPoster = page.kind === 'movie' || page.kind === 'show';
@@ -149,7 +155,9 @@ function RecentRow({ page, onFollow }: Readonly<{ page: RecentPage; onFollow: ()
       <Link
         to={page.to}
         className={clsx(resultStyles.row, styles.row)}
-        onClick={onFollow}
+        onClick={() =>
+          onFollow({ id: `recent-${page.kind}`, label: page.label, icon: Icon, to: page.to })
+        }
         {...resultMarker}
       >
         {shownAsPoster ? (
@@ -190,7 +198,7 @@ function KeyHints() {
 function useCommandSections(term: string, onOpenHelp: () => void): CommandSection[] {
   const { t } = useTranslation();
   const { suggested, searchable, destinations } = usePaletteCommands(onOpenHelp);
-  const page = readPageCommands();
+  const page = useShownPageCommands();
   const pageCommands = page?.commands ?? [];
   const pageLabel = page?.label ?? '';
 
@@ -230,20 +238,25 @@ export default function CommandPalette({
   const hasKeyboard = useHasHoverCapability();
   const [term, setTerm] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const boxRef = useRef<HTMLElement | null>(null);
+  const isMobile = useIsMobile();
+  const [box, setBox] = useState<HTMLElement | null>(null);
+  const boxRef = useMemo(() => ({ current: box }), [box]);
   const sections = useCommandSections(term, onOpenHelp);
-  const recentPages = useRecentPages().filter((page) => page.to !== pathname);
+  const recentPages = useRecentPages().filter((page) => !isRecentPageAt(page, pathname));
   const typed = term.trim() !== '';
-  const firstCommand = sections[0]?.commands[0];
+  const shownCommands = sections.flatMap((section) => section.commands);
+  const firstCommand = typed
+    ? shownCommands.find((command) => isStrongMatch(command, term))
+    : shownCommands[0];
 
   useLayoutEffect(() => {
-    boxRef.current = inputRef.current?.closest('dialog') ?? null;
-  }, []);
+    setBox(inputRef.current?.closest('dialog') ?? null);
+  }, [isMobile]);
   useResultsKeyboard(boxRef, true);
 
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [isMobile]);
 
   const follow = (command: PaletteCommand) => {
     if (command.to) void navigate(command.to);
@@ -306,7 +319,7 @@ export default function CommandPalette({
         {!typed && recentPages.length > 0 ? (
           <PaletteSection label={t('commandPalette.sections.recent')}>
             {recentPages.map((page) => (
-              <RecentRow key={page.to} page={page} onFollow={onClose} />
+              <RecentRow key={page.to} page={page} onFollow={onFollow} />
             ))}
           </PaletteSection>
         ) : null}

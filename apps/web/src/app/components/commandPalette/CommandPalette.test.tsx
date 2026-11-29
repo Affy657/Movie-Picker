@@ -46,6 +46,7 @@ afterEach(() => {
   forgetRecentPages();
   vi.unstubAllGlobals();
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.accent;
   localStorage.clear();
 });
 afterAll(() => server.close());
@@ -69,11 +70,11 @@ function PageWithCommands({ commands }: Readonly<{ commands: PaletteCommand[] }>
   return <button type="button">Page</button>;
 }
 
-function renderPalette({
+function paletteTree({
   path = '/watchlist',
   pageCommands,
 }: { path?: string; pageCommands?: PaletteCommand[] } = {}) {
-  return render(
+  return (
     <AppTestProviders>
       <MemoryRouter initialEntries={[path]}>
         <CommandPaletteProvider>
@@ -90,6 +91,30 @@ function renderPalette({
       </MemoryRouter>
     </AppTestProviders>
   );
+}
+
+function renderPalette(options: { path?: string; pageCommands?: PaletteCommand[] } = {}) {
+  return render(paletteTree(options));
+}
+
+function stubResizableScreen(mobile: boolean) {
+  const screenSize = { mobile, listeners: new Set<() => void>() };
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      get matches() {
+        return query.includes('max-width') && screenSize.mobile;
+      },
+      media: query,
+      addEventListener: (_type: string, listener: () => void) => screenSize.listeners.add(listener),
+      removeEventListener: (_type: string, listener: () => void) =>
+        screenSize.listeners.delete(listener),
+    }))
+  );
+  return (next: boolean) => {
+    screenSize.mobile = next;
+    for (const listener of [...screenSize.listeners]) listener();
+  };
 }
 
 const palette = () => screen.queryByRole('dialog', { name: 'Rechercher ou agir' });
@@ -358,6 +383,130 @@ describe('CommandPalette', () => {
 
     const help = await screen.findByRole('dialog', { name: 'Raccourcis clavier' });
     expect(within(help).getByText('Ouvrir la recherche et les actions')).toBeInTheDocument();
+  });
+
+  it('searches a short title on Enter rather than an action that only contains it', async () => {
+    stubMatchMedia(false);
+    signIn();
+    renderPalette();
+    await accountLoaded();
+    await openWithShortcut();
+
+    await userEvent.keyboard('up');
+    expect(within(section('Aller à')).getByRole('link', { name: 'Mes groupes' })).toBeVisible();
+    await userEvent.keyboard('{Enter}');
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/films/recherche?q=up');
+  });
+
+  it('keeps the commands of the page current while it is open', async () => {
+    stubMatchMedia(false);
+    const launch = vi.fn();
+    const view = renderPalette({
+      pageCommands: [{ id: 'draw', label: 'Lancer la roue', icon: Film, run: vi.fn() }],
+    });
+    await openWithShortcut();
+
+    act(() => {
+      view.rerender(
+        paletteTree({
+          pageCommands: [{ id: 'draw', label: 'Relancer la roue', icon: Film, run: launch }],
+        })
+      );
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Relancer la roue' }));
+
+    expect(launch).toHaveBeenCalledOnce();
+  });
+
+  it('says so when an action fails', async () => {
+    stubMatchMedia(false);
+    renderPalette({
+      pageCommands: [
+        {
+          id: 'copy',
+          label: 'Copier le lien',
+          icon: CalendarDays,
+          run: () => Promise.reject(new Error('refused')),
+        },
+        {
+          id: 'invite',
+          label: 'Inviter des amis',
+          icon: CalendarDays,
+          run: () => {
+            throw new Error('broken');
+          },
+        },
+      ],
+    });
+    await openWithShortcut();
+
+    await userEvent.keyboard('copier{Enter}');
+    expect(await screen.findByText('Action impossible')).toBeInTheDocument();
+
+    await openWithShortcut();
+    await userEvent.keyboard('inviter{Enter}');
+    await waitFor(() => expect(palette()).not.toBeInTheDocument());
+    expect(screen.getByText('Action impossible')).toBeInTheDocument();
+  });
+
+  it('keeps the accent chosen last when an earlier choice fails late', async () => {
+    stubMatchMedia(false);
+    signIn();
+    let refuseOrange = () => {};
+    server.use(
+      http.patch(`${TEST_API_V1}/auth/me`, async ({ request }) => {
+        const body = (await request.json()) as { accentColor: 'orange' | 'pink' };
+        if (body.accentColor === 'orange') {
+          await new Promise<void>((resolve) => {
+            refuseOrange = resolve;
+          });
+          return new HttpResponse(null, { status: 500 });
+        }
+        return apiJson<'UserProfileResponse'>({ ...signedInUser, accentColor: body.accentColor });
+      })
+    );
+    renderPalette();
+    await accountLoaded();
+    await openWithShortcut();
+    await userEvent.keyboard('orange{Enter}');
+    await waitFor(() => expect(palette()).not.toBeInTheDocument());
+    await openWithShortcut();
+    await userEvent.keyboard('rose{Enter}');
+    await waitFor(() => expect(document.documentElement.dataset.accent).toBe('pink'));
+
+    await act(async () => {
+      refuseOrange();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(document.documentElement.dataset.accent).toBe('pink');
+    expect(screen.queryByText('Réglage non enregistré')).not.toBeInTheDocument();
+  });
+
+  it('keeps the arrow keys and the field once the window turns into a sheet', async () => {
+    const resize = stubResizableScreen(false);
+    renderPalette();
+    await openWithShortcut();
+    await userEvent.keyboard('thème');
+
+    act(() => resize(true));
+
+    await waitFor(() => expect(field()).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('button', { name: /Thème du système/ })).toHaveFocus();
+  });
+
+  it('leaves the page shown out of the pages opened recently, whatever its title slug', async () => {
+    stubMatchMedia(false);
+    recordRecentPage({ to: '/film/438631', label: 'Dune', kind: 'movie' });
+    recordRecentPage({ to: '/listes/l1', label: 'À voir avec Léa', kind: 'list' });
+    renderPalette({ path: '/film/438631-dune' });
+    await openWithShortcut();
+
+    const recent = within(section('Récemment ouvert'));
+    expect(recent.getByRole('link', { name: /À voir avec Léa/ })).toBeInTheDocument();
+    expect(recent.queryByRole('link', { name: /Dune/ })).not.toBeInTheDocument();
   });
 
   it('closes when another page opens', async () => {

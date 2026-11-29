@@ -139,6 +139,7 @@ export const fr = {
       close: 'Fermer',
     },
     keys: {
+      control: 'Ctrl',
       enter: 'Entrée',
       escape: 'Échap',
     },
@@ -161,6 +162,8 @@ export const fr = {
       ratingFive: 'Noter sur 5',
       ratingTen: 'Noter sur 10',
       ratingKeywords: 'notes échelle étoiles',
+      failed: 'Action impossible',
+      failedDetail: 'Cette action n’a pas abouti. Réessayez.',
       settingNotSaved: 'Réglage non enregistré',
     },
     destinations: {

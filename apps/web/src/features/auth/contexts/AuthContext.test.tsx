@@ -20,7 +20,11 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
 import { postTwoFactorVerify } from '@/features/auth/api/twoFactorApi';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
-import { readRecentPages, recordRecentPage } from '@/shared/commands/recentPages';
+import {
+  keepRecentPagesOf,
+  readRecentPages,
+  recordRecentPage,
+} from '@/shared/commands/recentPages';
 
 vi.mock('@/features/auth/api/authApi', () => ({
   fetchAuthMeForSession: vi.fn(async () => ({ userId: 'u1' })),
@@ -478,6 +482,26 @@ describe('AuthProvider session end', () => {
 
   afterEach(() => {
     sessionStorage.clear();
+  });
+
+  it('forgets the pages another account opened before its session ended with the app closed', async () => {
+    keepRecentPagesOf('u0');
+    recordRecentPage({ to: '/soirees/secrete', label: 'Soirée privée', kind: 'night' });
+    let auth: ReturnType<typeof useAuth> | undefined;
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider>
+          <ExposeAuth
+            onAuth={(value) => {
+              auth = value;
+            }}
+          />
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(auth?.user?.userId).toBe('u1'));
+    await waitFor(() => expect(readRecentPages()).toEqual([]));
   });
 
   it('forgets the account data of this tab once the session check answers signed out', async () => {

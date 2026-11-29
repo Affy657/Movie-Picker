@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 
 const STORAGE_KEY = 'mp.recent-pages';
+const OWNER_KEY = 'mp.recent-pages-owner';
 const RECENT_PAGES_LIMIT = 5;
 const RECENT_PAGE_KINDS = ['night', 'movie', 'show', 'list', 'group', 'profile'] as const;
 
@@ -64,6 +65,17 @@ export function recordRecentPage(page: RecentPage): void {
 
 export function forgetRecentPages(): void {
   store(NO_PAGE);
+}
+
+export function keepRecentPagesOf(ownerId: string | null): void {
+  const owner = safeLocalStorageGet(OWNER_KEY) || null;
+  if (owner === ownerId) return;
+  if (owner !== null) forgetRecentPages();
+  safeLocalStorageSet(OWNER_KEY, ownerId ?? '');
+}
+
+export function isRecentPageAt(page: RecentPage, pathname: string): boolean {
+  return pathname === page.to || pathname.startsWith(`${page.to}-`);
 }
 
 function subscribe(listener: () => void): () => void {

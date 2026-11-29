@@ -4,6 +4,7 @@ import Notice from '@/shared/components/Notice';
 import type { PaletteCommand, PaletteNotice } from '@/shared/commands/paletteCommand';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useIdlePrefetch } from '@/shared/hooks/useIdlePrefetch';
+import { useTranslation } from '@/shared/i18n';
 import { CommandPaletteContext } from './commandPaletteContext';
 import { useGlobalShortcuts } from './useGlobalShortcuts';
 
@@ -16,6 +17,7 @@ const NOTICE_DURATION_MS = 6000;
 
 export default function CommandPaletteProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { pathname } = useLocation();
+  const { t } = useTranslation();
   const { track } = useAnalytics();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -48,10 +50,18 @@ export default function CommandPaletteProvider({ children }: Readonly<{ children
   const run = (command: PaletteCommand) => {
     setPaletteOpen(false);
     track('command_palette_used', { command: command.id });
-    const outcome = command.run?.();
-    void Promise.resolve(outcome).then((reported) => {
-      if (reported) setNotice(reported);
-    });
+    const failed = () =>
+      setNotice({
+        title: t('commandPalette.commands.failed'),
+        description: t('commandPalette.commands.failedDetail'),
+      });
+    try {
+      void Promise.resolve(command.run?.()).then((reported) => {
+        if (reported) setNotice(reported);
+      }, failed);
+    } catch {
+      failed();
+    }
   };
 
   const follow = (command: PaletteCommand) => {

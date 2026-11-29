@@ -455,7 +455,7 @@ function MoviePageContent({
   useRecordRecentPage(
     details && title
       ? {
-          to: canonicalPath,
+          to: ROUTES.moviePage({ tmdbId, mediaType }),
           label: title,
           kind: mediaType === 'tv' ? 'show' : 'movie',
           posterPath: item.posterPath,

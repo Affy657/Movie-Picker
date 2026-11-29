@@ -23,6 +23,13 @@ function rankOf(command: PaletteCommand, words: readonly string[]): number | nul
   return haystack.split(WORD_SEPARATOR).some((word) => word.startsWith(first)) ? 1 : 2;
 }
 
+const STRONGEST_RANK_RUN_BY_ENTER = 1;
+
+export function isStrongMatch(command: PaletteCommand, query: string): boolean {
+  const rank = rankOf(command, queryWords(query));
+  return rank !== null && rank <= STRONGEST_RANK_RUN_BY_ENTER;
+}
+
 export function filterCommands(
   commands: readonly PaletteCommand[],
   query: string,

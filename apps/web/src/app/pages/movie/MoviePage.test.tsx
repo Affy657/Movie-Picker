@@ -226,7 +226,7 @@ describe('MoviePage', () => {
     expect(screen.getByRole('link', { name: 'Location et achat' })).toBeInTheDocument();
   });
 
-  it('remembers the film among the pages opened recently', async () => {
+  it('remembers the film among the pages opened recently, once whatever its title language', async () => {
     forgetRecentPages();
     server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
     renderPage();
@@ -234,7 +234,7 @@ describe('MoviePage', () => {
     await screen.findByRole('heading', { level: 1, name: 'Dune' });
 
     expect(readRecentPages()[0]).toMatchObject({
-      to: '/film/438631-dune',
+      to: '/film/438631',
       label: 'Dune',
       kind: 'movie',
     });

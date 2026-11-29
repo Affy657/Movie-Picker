@@ -141,6 +141,7 @@ export const en: Locale = {
       close: 'Close',
     },
     keys: {
+      control: 'Ctrl',
       enter: 'Enter',
       escape: 'Esc',
     },
@@ -163,6 +164,8 @@ export const en: Locale = {
       ratingFive: 'Rate out of 5',
       ratingTen: 'Rate out of 10',
       ratingKeywords: 'ratings scale stars',
+      failed: 'Action failed',
+      failedDetail: 'This action did not go through. Try again.',
       settingNotSaved: 'Setting not saved',
     },
     destinations: {

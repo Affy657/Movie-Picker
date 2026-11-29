@@ -28,7 +28,7 @@ import {
 import { ApiError } from '@/shared/api/apiError';
 import { onUnauthorizedResponse } from '@/shared/api/client';
 import { clearStoredEventIdentities } from '@/shared/utils/eventIdentityStorage';
-import { forgetRecentPages } from '@/shared/commands/recentPages';
+import { forgetRecentPages, keepRecentPagesOf } from '@/shared/commands/recentPages';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
@@ -141,6 +141,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   useEffect(() => {
     const previousUserId = lastSessionUserIdRef.current;
     lastSessionUserIdRef.current = sessionUserId;
+    if (sessionUserId !== undefined) keepRecentPagesOf(sessionUserId);
     const sessionStillUnknown = previousUserId === undefined || sessionUserId === undefined;
     if (sessionStillUnknown || previousUserId === sessionUserId) return;
     if (previousUserId !== null) forgetAccountTraces();

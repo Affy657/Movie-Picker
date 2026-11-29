@@ -24,7 +24,7 @@ import { useOpenCreateEvent } from '@/features/events/components/create-event/cr
 import type { PaletteCommand, PaletteNotice } from '@/shared/commands/paletteCommand';
 import { useTheme } from '@/shared/contexts/ThemeContext';
 import { useHasHoverCapability } from '@/shared/hooks/useHasHoverCapability';
-import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
+import { LOCALE_LABELS, useLocale, useTranslation, type Translate } from '@/shared/i18n';
 import type { RatingScale, UiThemePreference } from '@/shared/types/theme';
 import { returnToOf } from '@/shared/utils/returnTo';
 import { ROUTES, withReturnTo } from '@/app/routes';
@@ -43,6 +43,8 @@ const THEME_COMMAND_LABEL = {
   dark: 'commandPalette.commands.themeDark',
 } as const;
 
+const latestRequest = { theme: 0, accent: 0 };
+
 function settingRefused(t: Translate, description: string): PaletteNotice {
   return { title: t('commandPalette.commands.settingNotSaved'), description };
 }
@@ -57,9 +59,11 @@ function useSettingCommands(): PaletteCommand[] {
     const previous = preference;
     setUiPreference(next);
     if (!user || next === previous) return;
+    const request = ++latestRequest.theme;
     try {
       await patchProfile({ uiTheme: next });
     } catch {
+      if (request !== latestRequest.theme) return;
       setUiPreference(previous);
       return settingRefused(
         t,
@@ -78,9 +82,11 @@ function useSettingCommands(): PaletteCommand[] {
     const previous = accent;
     setAccent(next);
     if (!user || next === currentAccent) return;
+    const request = ++latestRequest.accent;
     try {
       await patchProfile({ accentColor: next });
     } catch {
+      if (request !== latestRequest.accent) return;
       setAccent(previous);
       return settingRefused(
         t,
@@ -124,7 +130,7 @@ function useSettingCommands(): PaletteCommand[] {
       ? {
           id: 'language-en',
           label: t('commandPalette.commands.languageEn'),
-          detail: 'English',
+          detail: LOCALE_LABELS.en,
           keywords: t('commandPalette.commands.languageKeywords'),
           icon: Languages,
           run: () => setLocale('en'),
@@ -132,7 +138,7 @@ function useSettingCommands(): PaletteCommand[] {
       : {
           id: 'language-fr',
           label: t('commandPalette.commands.languageFr'),
-          detail: 'Français',
+          detail: LOCALE_LABELS.fr,
           keywords: t('commandPalette.commands.languageKeywords'),
           icon: Languages,
           run: () => setLocale('fr'),

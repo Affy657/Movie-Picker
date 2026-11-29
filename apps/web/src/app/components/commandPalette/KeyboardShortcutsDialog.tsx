@@ -20,7 +20,7 @@ function Shortcut({ labelKey, keys }: Readonly<{ labelKey: TranslationKey; keys:
 
 export default function KeyboardShortcutsDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const { t } = useTranslation();
-  const modifier = isApplePlatform() ? '⌘' : 'Ctrl';
+  const modifier = isApplePlatform() ? '⌘' : t('commandPalette.keys.control');
   return (
     <ResponsiveDialog open title={t('commandPalette.help.title')} onClose={onClose} size="sm">
       <dl className={styles.list}>
