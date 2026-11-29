@@ -448,6 +448,19 @@ const STUB_MEMBERS = {
   },
 };
 
+function passkeySignInOptions() {
+  return {
+    options: JSON.stringify({
+      challenge: 'bGlnaHRob3VzZS1jaGFsbGVuZ2U',
+      timeout: 60000,
+      rpId: 'localhost',
+      allowCredentials: [],
+      userVerification: 'required',
+    }),
+    token: 'lighthouse-passkey-token',
+  };
+}
+
 function member(part) {
   return (request) => STUB_MEMBERS[request.params.handle]?.[part](request);
 }
@@ -459,6 +472,7 @@ function member(part) {
  */
 export const STUB_JSON_ROUTES = [
   { path: '/api/v1/auth/oauth/providers', respond: () => ({ providers: [] }) },
+  { method: 'POST', path: '/api/v1/auth/passkeys/sign-in/options', respond: passkeySignInOptions },
   {
     path: '/api/v1/movies/showcase',
     respond: ({ query }) => showcase(query.get('section') ?? 'trending'),
@@ -478,18 +492,19 @@ export const STUB_JSON_ROUTES = [
   { path: '/api/v1/events/slug/{slug}', respond: ({ params }) => event(params.slug) },
   { path: '/api/v1/events/{slug}/movies', respond: () => [] },
 ].map((route) => ({
+  method: 'GET',
   ...route,
   pattern: new RegExp(`^${route.path.replaceAll(/\{(\w+)\}/g, (_, name) => `(?<${name}>[^/]+)`)}$`),
 }));
 
-export function stubJsonRouteFor(pathname) {
-  return STUB_JSON_ROUTES.find((route) => route.pattern.test(pathname));
+export function stubJsonRouteFor(pathname, method = 'GET') {
+  return STUB_JSON_ROUTES.find((route) => route.method === method && route.pattern.test(pathname));
 }
 
 const POSTER_PATH = /^\/api\/v1\/posters\/tmdb\/(w\d+)\/([\w.-]+)$/;
 
-function jsonRoutes(url) {
-  const route = stubJsonRouteFor(url.pathname);
+function jsonRoutes(method, url) {
+  const route = stubJsonRouteFor(url.pathname, method);
   if (!route) return undefined;
   const params = route.pattern.exec(url.pathname).groups ?? {};
   return route.respond({ params, query: url.searchParams });
@@ -538,7 +553,7 @@ export function startApiStub({ port, webOrigin, onUnknownRequest = () => {} }) {
       res.writeHead(200, { 'Content-Type': 'application/json' }).end('{}');
       return;
     }
-    const body = jsonRoutes(url);
+    const body = jsonRoutes(req.method, url);
     if (body !== undefined) {
       res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
       return;
