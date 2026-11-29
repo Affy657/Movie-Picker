@@ -19,3 +19,7 @@ export function hasUnseenReleaseNotes(currentVersion: string = APP_VERSION): boo
 export function markReleaseNotesSeen(currentVersion: string = APP_VERSION): void {
   safeLocalStorageSet(STORAGE_KEY, currentVersion);
 }
+
+export function lastSeenReleaseNotes(): string | null {
+  return safeLocalStorageGet(STORAGE_KEY);
+}

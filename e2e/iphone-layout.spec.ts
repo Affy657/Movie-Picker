@@ -2,7 +2,7 @@ import { devices, expect, test, type Page } from '@playwright/test';
 import { createEvent, registerAccount } from './helpers';
 
 const IPHONES = ['iPhone SE', 'iPhone 12 Mini', 'iPhone 11', 'iPhone X landscape'] as const;
-const PUBLIC_PAGES = ['/', '/decouvrir', '/login', '/register', '/statut'] as const;
+const PUBLIC_PAGES = ['/', '/decouvrir', '/login', '/register', '/statut', '/nouveautes'] as const;
 const IOS_ZOOM_FREE_FONT_SIZE_PX = 16;
 
 test.beforeEach(async ({ context }) => {

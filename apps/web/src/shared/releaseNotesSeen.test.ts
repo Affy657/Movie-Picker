@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { hasUnseenReleaseNotes, markReleaseNotesSeen } from './releaseNotesSeen';
+import {
+  hasUnseenReleaseNotes,
+  lastSeenReleaseNotes,
+  markReleaseNotesSeen,
+} from './releaseNotesSeen';
 
 const KEY = 'mp.release-notes-seen';
 
@@ -25,5 +29,13 @@ describe('releaseNotesSeen', () => {
     localStorage.setItem(KEY, '1.7.2');
     markReleaseNotesSeen('1.8.0');
     expect(hasUnseenReleaseNotes('1.8.0')).toBe(false);
+  });
+
+  it('tells which version the release notes were last read at, without recording a visit', () => {
+    expect(lastSeenReleaseNotes()).toBeNull();
+    expect(localStorage.getItem(KEY)).toBeNull();
+
+    localStorage.setItem(KEY, '1.7.2');
+    expect(lastSeenReleaseNotes()).toBe('1.7.2');
   });
 });

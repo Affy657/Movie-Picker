@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Le journal des versions se lit mois par mois** : chaque nouveauté a sa carte, chaque correctif tient sur une ligne qui dit ce qu’il corrige, et les longues versions s’ouvrent à la demande. Un filtre garde les nouveautés, les changements, les corrections ou la sécurité, un repère signale ce qui est sorti depuis votre dernière visite, et sur ordinateur un sommaire mène à chaque mois.
+
+### Changed
+
+- **La frise du dossier technique suit la roadmap** : le journal des versions, livré, quitte ce qui vient ensuite.
+
 ## [1.39.0] - 2026-11-29
 
 ### Added
