@@ -4156,7 +4156,7 @@ export const fr = {
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : la palette de commandes et les passkeys d’abord, puis les avertissements sur les fiches films et la vie des groupes, et enfin le journal des versions, la page d’un groupe et les paramètres revus.',
+        'Les entrées en file, dans l’ordre où elles se prennent : les passkeys d’abord, puis les avertissements sur les fiches films et la vie des groupes, et enfin le journal des versions, la page d’un groupe et les paramètres revus.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Passkeys',
