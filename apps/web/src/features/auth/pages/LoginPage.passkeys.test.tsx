@@ -6,6 +6,7 @@ import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
+import { buildPasskey } from '@/test-utils/passkey';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -49,10 +50,17 @@ describe('LoginPage with passkeys', () => {
       ),
       http.post(`${TEST_API_V1}/auth/login`, () => {
         sessionActive = true;
-        return apiJson<'LoginResponse'>({ userId: 'u1', displayName: 'Léa', twoFactorRequired: false });
+        return apiJson<'LoginResponse'>({
+          userId: 'u1',
+          displayName: 'Léa',
+          twoFactorRequired: false,
+        });
       }),
       http.post(`${TEST_API_V1}/auth/passkeys/sign-in/options`, () =>
-        apiJson<'PasskeyOptionsResponse'>({ options: PASSKEY_REQUEST_OPTIONS, token: 'sign-in-token' })
+        apiJson<'PasskeyOptionsResponse'>({
+          options: PASSKEY_REQUEST_OPTIONS,
+          token: 'sign-in-token',
+        })
       ),
       http.post(`${TEST_API_V1}/auth/me/passkeys/prompt-snooze`, () => {
         snoozed++;
@@ -64,11 +72,7 @@ describe('LoginPage with passkeys', () => {
       http.post(`${TEST_API_V1}/auth/me/passkeys`, () => {
         passkeyCount = 1;
         return apiJson<'PasskeyResponse'>(
-          {
-            id: 'pk-new',
-            authenticator: 'iCloudKeychain',
-            createdAt: '2026-11-29T12:00:00Z',
-          },
+          buildPasskey({ id: 'pk-new', authenticator: 'iCloudKeychain' }),
           { status: 201 }
         );
       })
@@ -83,7 +87,7 @@ describe('LoginPage with passkeys', () => {
     return user;
   }
 
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     sessionActive = false;
     passkeyCount = 0;
@@ -105,7 +109,11 @@ describe('LoginPage with passkeys', () => {
       http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, async ({ request }) => {
         sent = await request.json();
         sessionActive = true;
-        return apiJson<'PasskeySignInResponse'>({ userId: 'u1', displayName: 'Léa', passkeyId: 'pk1' });
+        return apiJson<'PasskeySignInResponse'>({
+          userId: 'u1',
+          displayName: 'Léa',
+          passkeyId: 'pk1',
+        });
       })
     );
     webAuthn.get.mockResolvedValue(fakeAssertion());
@@ -132,9 +140,7 @@ describe('LoginPage with passkeys', () => {
 
   it('explains that a deleted passkey belongs to no account any more', async () => {
     server.use(
-      http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, () =>
-        apiErrorJson(400, 'passkey_unknown')
-      )
+      http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, () => apiErrorJson(400, 'passkey_unknown'))
     );
     webAuthn.get.mockResolvedValue(fakeAssertion());
     const user = userEvent.setup();
@@ -149,9 +155,7 @@ describe('LoginPage with passkeys', () => {
 
   it('says the sign-in did not work when the server refuses the passkey', async () => {
     server.use(
-      http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, () =>
-        apiErrorJson(400, 'passkey_rejected')
-      )
+      http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, () => apiErrorJson(400, 'passkey_rejected'))
     );
     webAuthn.get.mockResolvedValue(fakeAssertion());
     const user = userEvent.setup();
@@ -166,11 +170,17 @@ describe('LoginPage with passkeys', () => {
 
   it('lets the browser offer the passkey from the e-mail field', async () => {
     webAuthn.restore();
-    webAuthn = installFakeWebAuthn({ isConditionalMediationAvailable: () => Promise.resolve(true) });
+    webAuthn = installFakeWebAuthn({
+      isConditionalMediationAvailable: () => Promise.resolve(true),
+    });
     server.use(
       http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, () => {
         sessionActive = true;
-        return apiJson<'PasskeySignInResponse'>({ userId: 'u1', displayName: 'Léa', passkeyId: 'pk1' });
+        return apiJson<'PasskeySignInResponse'>({
+          userId: 'u1',
+          displayName: 'Léa',
+          passkeyId: 'pk1',
+        });
       })
     );
     webAuthn.get.mockResolvedValue(fakeAssertion());
@@ -186,7 +196,9 @@ describe('LoginPage with passkeys', () => {
     renderLogin('/login?returnTo=%2F');
     const user = await signInWithPassword();
 
-    expect(await screen.findByRole('heading', { name: 'Connexion plus rapide' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Connexion plus rapide' })
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Plus tard' }));
 
     expect(await screen.findByRole('heading', { name: 'Accueil test' })).toBeInTheDocument();
