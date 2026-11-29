@@ -66,9 +66,8 @@ export default function ProfileEditPreview({ user, displayName, bio, onSaved }: 
             avatarId={user.avatarId}
             pseudo={shownName}
             size="xl"
-            accent={accent}
             priority
-            className={clsx(styles.avatar, isChosenAccent(accent) && styles.avatarAccent)}
+            className={styles.avatar}
           />
           <IconButton
             ariaLabel={t('profile.edit.avatar')}

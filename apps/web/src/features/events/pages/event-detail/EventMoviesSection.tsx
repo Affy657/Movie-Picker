@@ -35,10 +35,6 @@ import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { useEventMovieVoting } from './useEventMovieVoting';
 import { useEventWatchlistToggle } from './useEventWatchlistToggle';
 import styles from './EventMoviesSection.module.css';
-import {
-  ParticipantAccentsContext,
-  useAccentsByParticipant,
-} from '@/features/events/hooks/useParticipantAccent';
 import Chip from '@/shared/components/Chip';
 
 const loadProposeMovieDialog = () => import('@/features/events/components/ProposeMovieDialog');
@@ -323,7 +319,6 @@ export default function EventMoviesSection({
       ),
     [event.participants]
   );
-  const participantAccents = useAccentsByParticipant(event.participants);
   const participantAvatarsByPseudo = useMemo(
     () =>
       Object.fromEntries(
@@ -398,85 +393,80 @@ export default function EventMoviesSection({
   };
 
   return (
-    <ParticipantAccentsContext.Provider value={participantAccents}>
-      <section className="section section-movies" aria-labelledby={MOVIES_HEADING_ID}>
-        <h2 id={MOVIES_HEADING_ID} className="visually-hidden" tabIndex={-1}>
-          {t('movies.list.sectionLabel')}
-        </h2>
-        {!isFinished && participant && addMovieOpen && (
-          <Suspense fallback={null}>
-            <ProposeMovieDialog
-              open
-              onClose={closeAddMovie}
-              slug={slug}
-              eventName={event.title}
-              participant={participant}
-              movies={movies}
-              onChanged={refreshAll}
-              onVote={submitVote}
-              allowSeries={!!event.config?.allowSeries}
-              maxProposals={event.config?.maxProposalsPerParticipant ?? null}
-              anonymous={!!event.config?.anonymousProposals}
-            />
-          </Suspense>
-        )}
-        {actionError && (
-          <EventActionErrorBanner message={actionError} onDismiss={onDismissActionError} />
-        )}
-        {hostAlone ? <EventInviteCard slug={slug} title={event.title} /> : null}
+    <section className="section section-movies" aria-labelledby={MOVIES_HEADING_ID}>
+      <h2 id={MOVIES_HEADING_ID} className="visually-hidden" tabIndex={-1}>
+        {t('movies.list.sectionLabel')}
+      </h2>
+      {!isFinished && participant && addMovieOpen && (
+        <Suspense fallback={null}>
+          <ProposeMovieDialog
+            open
+            onClose={closeAddMovie}
+            slug={slug}
+            eventName={event.title}
+            participant={participant}
+            movies={movies}
+            onChanged={refreshAll}
+            onVote={submitVote}
+            allowSeries={!!event.config?.allowSeries}
+            maxProposals={event.config?.maxProposalsPerParticipant ?? null}
+            anonymous={!!event.config?.anonymousProposals}
+          />
+        </Suspense>
+      )}
+      {actionError && (
+        <EventActionErrorBanner message={actionError} onDismiss={onDismissActionError} />
+      )}
+      {hostAlone ? <EventInviteCard slug={slug} title={event.title} /> : null}
 
-        {moviesQuery.isPending && !moviesQuery.isError && (
-          <SkeletonScreen
-            label={t('movies.list.loadingPlaceholder')}
-            className={styles.loadingState}
-          >
-            <Skeleton variant="block" height={48} className={styles.skeletonHeader} />
-            <Skeleton variant="block" height={90} className={styles.skeletonRow} />
-            <Skeleton variant="block" height={90} className={styles.skeletonRow} />
-            <Skeleton variant="block" height={90} className={styles.skeletonRow} />
-          </SkeletonScreen>
-        )}
+      {moviesQuery.isPending && !moviesQuery.isError && (
+        <SkeletonScreen label={t('movies.list.loadingPlaceholder')} className={styles.loadingState}>
+          <Skeleton variant="block" height={48} className={styles.skeletonHeader} />
+          <Skeleton variant="block" height={90} className={styles.skeletonRow} />
+          <Skeleton variant="block" height={90} className={styles.skeletonRow} />
+          <Skeleton variant="block" height={90} className={styles.skeletonRow} />
+        </SkeletonScreen>
+      )}
 
-        {showSortControl && (
-          <div className={styles.sectionHeader}>
-            <SortControl
-              sortOptions={sortOptions}
-              sortBy={sortBy}
-              sortDir={sortDir}
-              onSetSort={handleSetSort}
-              sortLabel={t('movies.list.sortLabel')}
-              sortMenuAriaLabel={t('movies.list.sortLabel')}
-              sortDirectionAscLabel={t('events.myEvents.sortDirectionAsc')}
-              sortDirectionDescLabel={t('events.myEvents.sortDirectionDesc')}
-              isMobile={isMobile}
-            />
-          </div>
-        )}
-
-        {moviesLoaded && voteQuota ? (
-          <output className={styles.voteQuota}>
-            <Chip tone={voteQuotaLockedHint ? 'primary' : 'default'} data-testid="vote-quota">
-              {t('movies.list.voteQuota', { used: voteQuota.used, max: voteQuota.max })}
-            </Chip>
-          </output>
-        ) : null}
-
-        {moviesLoaded && (
-          <EventMovieLists
-            inWheelMovies={inWheelMovies}
-            excludedMovies={excludedMovies}
-            listProps={sharedListProps}
-            emptyState={emptyState}
-            showRank={sortBy === 'score' && sortDir === 'desc' && !isFinished}
+      {showSortControl && (
+        <div className={styles.sectionHeader}>
+          <SortControl
+            sortOptions={sortOptions}
             sortBy={sortBy}
             sortDir={sortDir}
             onSetSort={handleSetSort}
+            sortLabel={t('movies.list.sortLabel')}
+            sortMenuAriaLabel={t('movies.list.sortLabel')}
+            sortDirectionAscLabel={t('events.myEvents.sortDirectionAsc')}
+            sortDirectionDescLabel={t('events.myEvents.sortDirectionDesc')}
+            isMobile={isMobile}
           />
-        )}
+        </div>
+      )}
 
-        <VoteLimitDialog open={voteLimitReached} maxVotes={maxVotes} onClose={dismissVoteLimit} />
-      </section>
-    </ParticipantAccentsContext.Provider>
+      {moviesLoaded && voteQuota ? (
+        <output className={styles.voteQuota}>
+          <Chip tone={voteQuotaLockedHint ? 'primary' : 'default'} data-testid="vote-quota">
+            {t('movies.list.voteQuota', { used: voteQuota.used, max: voteQuota.max })}
+          </Chip>
+        </output>
+      ) : null}
+
+      {moviesLoaded && (
+        <EventMovieLists
+          inWheelMovies={inWheelMovies}
+          excludedMovies={excludedMovies}
+          listProps={sharedListProps}
+          emptyState={emptyState}
+          showRank={sortBy === 'score' && sortDir === 'desc' && !isFinished}
+          sortBy={sortBy}
+          sortDir={sortDir}
+          onSetSort={handleSetSort}
+        />
+      )}
+
+      <VoteLimitDialog open={voteLimitReached} maxVotes={maxVotes} onClose={dismissVoteLimit} />
+    </section>
   );
 }
 

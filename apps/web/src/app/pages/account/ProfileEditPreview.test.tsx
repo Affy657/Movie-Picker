@@ -60,12 +60,12 @@ describe('ProfileEditPreview (MSW)', () => {
     server.use(http.get(`${TEST_API_V1}/auth/me`, () => apiJson<'UserProfileResponse'>(me)));
   });
 
-  it('previews the profile in my colour, avatar ringed', async () => {
+  it('previews the profile in my colour, avatar left unringed', async () => {
     const { container } = renderPage();
 
     const preview = await screen.findByRole('region', { name: 'Aperçu de votre profil' });
     expect(preview.closest('.accent-pink')).not.toBeNull();
-    expect(container.querySelector('img.accent-pink')).not.toBeNull();
+    expect(container.querySelector('img[class*="accent-"]')).toBeNull();
   });
 
   it('offers to add a banner when there is none, which opens its choice', async () => {

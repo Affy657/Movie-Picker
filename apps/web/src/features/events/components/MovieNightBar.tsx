@@ -233,12 +233,7 @@ function NightIdentity({ night, t }: Readonly<{ night: Night; t: Translate }>) {
       <span className={styles.nightTitle}>{event.title}</span>
       {movie ? (
         <span className={styles.proposer}>
-          <Avatar
-            avatarId={proposer?.avatarId}
-            pseudo={movie.proposerPseudo}
-            size="xs"
-            accent={proposer?.accentColor}
-          />
+          <Avatar avatarId={proposer?.avatarId} pseudo={movie.proposerPseudo} size="xs" />
           {movie.proposerPseudo
             ? t('moviePage.night.proposedBy', { pseudo: movie.proposerPseudo })
             : t('moviePage.night.anonymous')}

@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import type { AccentColor } from '@/shared/types/theme';
-import { accentZoneClass, isChosenAccent } from '@/shared/utils/accentColor';
 import { avatarPaletteIndex, avatarUrl } from '@/shared/utils/avatar';
 import { initialsOf } from '@/shared/utils/initials';
 import styles from './Avatar.module.css';
@@ -12,12 +10,7 @@ interface AvatarProps {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   priority?: boolean;
-  accent?: AccentColor | null;
   halo?: boolean;
-}
-
-function accentRingClass(accent: AccentColor | null | undefined): string | undefined {
-  return isChosenAccent(accent) ? clsx(accentZoneClass(accent), styles.accentRing) : undefined;
 }
 
 const SIZE_PX: Record<NonNullable<AvatarProps['size']>, number> = {
@@ -34,12 +27,11 @@ export default function Avatar({
   size = 'md',
   className,
   priority = false,
-  accent,
   halo = false,
 }: Readonly<AvatarProps>) {
   const px = SIZE_PX[size];
   const [failedAvatarId, setFailedAvatarId] = useState<string | null>(null);
-  const ring = halo ? styles.halo : accentRingClass(accent);
+  const ring = halo ? styles.halo : undefined;
 
   if (!avatarId || failedAvatarId === avatarId) {
     if (pseudo) {

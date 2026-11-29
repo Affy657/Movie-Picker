@@ -1,13 +1,17 @@
 .note {
+  --note-line-height: calc(var(--font-size-2xs) * var(--leading-snug));
   display: flex;
   align-items: flex-start;
   gap: var(--space-1-5);
   min-width: 0;
+  font-size: var(--font-size-2xs);
 }
 
 .noteQuote {
   flex-shrink: 0;
-  margin-top: var(--space-0-5);
+  width: var(--avatar-xs);
+  height: var(--icon-xs);
+  margin-top: calc((var(--note-line-height) - var(--icon-xs)) / 2 - var(--text-optical-nudge-caps));
   color: var(--mc-fg-subtle, var(--color-on-poster-fg-subtle));
 }
 
@@ -51,6 +55,7 @@
   justify-content: center;
   min-width: var(--space-6);
   min-height: var(--space-6);
+  margin-block: calc((var(--note-line-height) - var(--space-6)) / 2);
   padding: 0;
   background: none;
   border: none;

@@ -246,14 +246,14 @@ describe('EventMoviesSection (MSW)', () => {
   });
 
   it.each(['grid', 'list'] as const)(
-    'rings the avatar of who proposed a film in the colour they picked (%s)',
+    'draws no coloured ring around the avatar of who proposed a film (%s)',
     (viewMode) => {
       const { container } = renderSection({
         viewMode,
         event: { ...EVENT, participants: [{ id: 'p1', pseudo: 'Alice', accentColor: 'pink' }] },
       });
 
-      expect(container.querySelector('.accent-pink')).not.toBeNull();
+      expect(container.querySelector('.accent-pink')).toBeNull();
     }
   );
 

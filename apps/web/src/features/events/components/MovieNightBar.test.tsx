@@ -86,7 +86,7 @@ describe('MovieNightBar', () => {
     vi.mocked(useIsMobile).mockReturnValue(false);
   });
 
-  it('rings the avatar of the proposer in the colour they picked', () => {
+  it('draws no coloured ring around the avatar of the proposer', () => {
     vi.mocked(useMovieNight).mockReturnValue(
       night({
         event: {
@@ -98,7 +98,7 @@ describe('MovieNightBar', () => {
 
     const { container } = renderBar();
 
-    expect(container.querySelector('.accent-teal')).not.toBeNull();
+    expect(container.querySelector('.accent-teal')).toBeNull();
   });
 
   it('names nobody when the film was proposed anonymously', () => {

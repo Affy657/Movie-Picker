@@ -6,8 +6,6 @@ import { useTranslation } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import SupporterBadge from '@/features/profile/components/SupporterBadge';
 import type { PublicProfile } from '@/features/profile/api/profileApi';
-import type { AccentColor } from '@/shared/types/theme';
-import { isChosenAccent } from '@/shared/utils/accentColor';
 import styles from './ProfileHeader.module.css';
 
 type FollowTab = 'following' | 'followers';
@@ -23,7 +21,6 @@ interface Props {
   lists?: PublicLists | null;
   summary?: ReactNode;
   onOpenFollowModal: (tab: FollowTab) => void;
-  accent?: AccentColor;
   overBanner?: boolean;
   tools?: ReactNode;
   children?: ReactNode;
@@ -35,7 +32,6 @@ export default function ProfileHeader({
   lists,
   summary,
   onOpenFollowModal,
-  accent,
   overBanner = false,
   tools,
   children,
@@ -48,12 +44,7 @@ export default function ProfileHeader({
         avatarId={profile.avatarId}
         pseudo={profile.displayName}
         size="xl"
-        accent={accent}
-        className={clsx(
-          styles.avatar,
-          overBanner && styles.avatarOverBanner,
-          isChosenAccent(accent) && styles.avatarAccent
-        )}
+        className={clsx(styles.avatar, overBanner && styles.avatarOverBanner)}
         priority
       />
 

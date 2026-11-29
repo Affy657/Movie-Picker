@@ -21,8 +21,11 @@ li.rowGrid:has([data-note-expanded]) {
   min-height: var(--space-24);
 }
 
-.rowWithNote .note {
+.note:not(:empty) {
   margin-top: var(--space-1);
+}
+
+.rowWithNote .note {
   padding-bottom: var(--space-1);
 }
 

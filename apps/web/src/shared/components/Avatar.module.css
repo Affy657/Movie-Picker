@@ -9,10 +9,6 @@
   background: var(--color-border-subtle);
 }
 
-.accentRing {
-  box-shadow: 0 0 0 2px var(--color-primary);
-}
-
 .halo {
   box-shadow:
     0 0 0 3px var(--color-surface-raised),
