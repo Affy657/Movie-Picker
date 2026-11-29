@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.42.0] - 2026-11-29
+
 ### Added
 
 - **Une liste « À voir ensemble » pour chaque groupe** : sur la page d’un groupe, tous les membres y ajoutent les films et séries qu’ils veulent voir ensemble, aussi depuis « Ajouter à une liste » sur la fiche d’un film. Dans une soirée du groupe, « Proposer un film » montre d’abord cette liste et peut y piocher un film au hasard. Un film gagnant d’une soirée du groupe quitte la liste tout seul.
@@ -1306,7 +1308,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.41.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.42.0...HEAD
+[1.42.0]: https://github.com/Affy657/Movie-Picker/compare/v1.41.1...v1.42.0
 [1.41.1]: https://github.com/Affy657/Movie-Picker/compare/v1.41.0...v1.41.1
 [1.41.0]: https://github.com/Affy657/Movie-Picker/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/Affy657/Movie-Picker/compare/v1.39.0...v1.40.0
