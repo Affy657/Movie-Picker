@@ -2,11 +2,20 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
 import styles from './SegmentedRadioGroup.module.css';
 
+export type SegmentedTone = 'success' | 'warning' | 'error';
+
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
   icon?: ReactNode;
+  tone?: SegmentedTone;
 }
+
+const TONE_CLASS: Record<SegmentedTone, string | undefined> = {
+  success: styles.toneSuccess,
+  warning: styles.toneWarning,
+  error: styles.toneError,
+};
 
 export type SegmentedSize = 'md' | 'sm';
 
@@ -43,7 +52,7 @@ export default function SegmentedRadioGroup<T extends string>({
 }: Readonly<
   {
     options: readonly SegmentedOption<T>[];
-    value: T;
+    value: T | null;
     onChange: (value: T) => void;
     onSelect?: (value: T) => void;
     ariaDescribedBy?: string;
@@ -68,6 +77,10 @@ export default function SegmentedRadioGroup<T extends string>({
   };
 
   const compact = size === 'sm';
+  const tabbable = Math.max(
+    0,
+    options.findIndex((opt) => opt.value === value)
+  );
 
   return (
     <div
@@ -91,14 +104,15 @@ export default function SegmentedRadioGroup<T extends string>({
             role="radio"
             aria-checked={selected}
             aria-label={showIconAlone ? opt.label : undefined}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={idx === tabbable ? 0 : -1}
             disabled={disabled}
             className={clsx(
               styles.option,
               compact && styles.optionSm,
               showIconAlone && styles.optionIcon,
               opt.icon && !showIconAlone && styles.optionWithIcon,
-              selected && styles.optionSelected
+              selected && styles.optionSelected,
+              selected && opt.tone && TONE_CLASS[opt.tone]
             )}
             onClick={() => {
               onChange(opt.value);

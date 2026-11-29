@@ -535,6 +535,49 @@ describe('CreateEventDialog', () => {
     });
   });
 
+  describe('slot picked in a group poll', () => {
+    const SLOT = { pollId: 'p1', title: 'Soirée Nolan', date: '2026-11-20', time: '21:30' };
+
+    it('opens on the title, the date and the group of the slot, and closes the poll it came from', async () => {
+      const user = userEvent.setup();
+      routeApi({ groups: [THURSDAY_GROUP] });
+      renderDialog({ groupId: 'g1', fromPoll: SLOT });
+
+      expect(screen.getByLabelText('Nom')).toHaveValue('Soirée Nolan');
+      expect(
+        screen.getByText(
+          'Créneau retenu dans le sondage du groupe. À la création, le sondage se ferme et tout le groupe est prévenu.'
+        )
+      ).toBeInTheDocument();
+      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+
+      await waitFor(() =>
+        expect(createBodies()[0]).toMatchObject({
+          title: 'Soirée Nolan',
+          date: '2026-11-20',
+          time: '21:30',
+          groupId: 'g1',
+          availabilityPollId: 'p1',
+        })
+      );
+    });
+
+    it('leaves the poll open once the night goes out of its group', async () => {
+      const user = userEvent.setup();
+      routeApi({ groups: [THURSDAY_GROUP] });
+      renderDialog({ groupId: 'g1', fromPoll: { ...SLOT, title: null } });
+
+      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
+      await user.click(screen.getByRole('button', { name: 'Aucun' }));
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+
+      await waitFor(() => expect(createBodies()).toHaveLength(1));
+      expect(createBodies()[0]).toMatchObject({ date: '2026-11-20', groupId: null });
+      expect(createBodies()[0]).not.toHaveProperty('availabilityPollId');
+    });
+  });
+
   describe('page change', () => {
     it('closes the form when the page changes behind it', async () => {
       renderDialog();

@@ -314,10 +314,10 @@ Choix exclusif entre deux à cinq options courtes, `role="radiogroup"`, flèches
 
 | Prop | Type | Rôle |
 |---|---|---|
-| `value`, `onChange` | | requis |
+| `value`, `onChange` | | requis ; `value` à `null` ne coche rien et laisse la première option tabulable (une réponse pas encore donnée) |
 | `onSelect` | `(value) => void` | facultatif, appelé quand une option est activée, au clic ou par Entrée et Espace, jamais lors d'un déplacement par flèche : c'est là qu'on déplace le focus vers un champ que l'option révèle, comme `onSelect` de `ChoiceGroup` |
 | `id` | `string` | préfixe des identifiants des options |
-| `options` | `{ value, label, icon? }[]` | |
+| `options` | `{ value, label, icon?, tone? }[]` | `tone` (`success`, `warning`, `error`) teinte l'option cochée de la couleur de son rôle, comme les réponses libre, peut-être et pas libre d'un sondage de disponibilité |
 | `ariaLabel` ou `ariaLabelledBy` | `string` | au moins l'un des deux, le typage refuse un groupe sans nom |
 | `ariaDescribedBy` | `string` | facultatif, l'identifiant de la phrase qui dit ce que change l'option cochée (la visibilité d'une liste) |
 | `size` | `md` / `sm` | |

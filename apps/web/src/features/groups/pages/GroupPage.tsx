@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import clsx from 'clsx';
-import { CalendarPlus, Plus, UserPlus, Users } from 'lucide-react';
+import { CalendarClock, CalendarPlus, Plus, UserPlus, Users } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
 import FadedBanner from '@/shared/components/FadedBanner';
 import BackLink from '@/shared/components/BackLink';
@@ -23,13 +23,19 @@ import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useOpenCreateEvent } from '@/features/events/components/create-event/createEventDialogContext';
 import { firstName } from '@/features/library/utils/listMembers';
-import type { FriendGroupCover, FriendGroupDetail } from '@/features/groups/api/groupsApi';
+import type {
+  FriendGroupCover,
+  FriendGroupDetail,
+  GroupPollSlot,
+} from '@/features/groups/api/groupsApi';
 import GroupFigures from '@/features/groups/components/GroupFigures';
 import GroupFilms from '@/features/groups/components/GroupFilms';
 import GroupFormDialog from '@/features/groups/components/GroupFormDialog';
 import GroupMembersPanel from '@/features/groups/components/GroupMembers';
 import GroupMembersDialog from '@/features/groups/components/GroupMembersDialog';
 import GroupNextNight from '@/features/groups/components/GroupNextNight';
+import GroupPollCard from '@/features/groups/components/GroupPollCard';
+import GroupPollDialog from '@/features/groups/components/GroupPollDialog';
 import GroupRanking from '@/features/groups/components/GroupRanking';
 import GroupSection from '@/features/groups/components/GroupSection';
 import GroupSettingsMenu, {
@@ -220,17 +226,20 @@ function GroupHeader({
   group,
   viewerId,
   onNewNight,
+  onProposeDates,
   onOpen,
 }: Readonly<{
   group: FriendGroupDetail;
   viewerId: string | undefined;
   onNewNight: () => void;
+  onProposeDates: () => void;
   onOpen: (dialog: GroupDialog) => void;
 }>) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const isOwner = group.role === 'owner';
   const size = isMobile ? 'sm' : 'md';
+  const canPropose = !group.availabilityPoll;
   return (
     <header className={styles.header}>
       <div className={styles.identity}>
@@ -238,14 +247,25 @@ function GroupHeader({
         <h1 className={styles.title}>{group.name}</h1>
         <GroupPeople group={group} viewerId={viewerId} />
       </div>
-      <div className={clsx(styles.actions, isOwner && styles.actionsWithInvite)}>
+      <div className={styles.actions}>
         {isOwner ? (
           <Button variant="secondary" size={size} onClick={() => onOpen('members')}>
             <UserPlus size={ICON_SIZE.md} aria-hidden />
             {t('groups.page.invite')}
           </Button>
         ) : null}
-        <Button variant="primary" size={size} onClick={onNewNight}>
+        {canPropose ? (
+          <Button
+            variant="secondary"
+            size={size}
+            aria-label={isMobile ? t('groups.poll.propose') : undefined}
+            onClick={onProposeDates}
+          >
+            <CalendarClock size={ICON_SIZE.md} aria-hidden />
+            {isMobile ? t('groups.poll.proposeShort') : t('groups.poll.propose')}
+          </Button>
+        ) : null}
+        <Button variant="primary" size={size} className={styles.mainAction} onClick={onNewNight}>
           <Plus size={ICON_SIZE.md} aria-hidden />
           {t('groups.page.groupNight')}
         </Button>
@@ -259,26 +279,43 @@ function GroupUpcoming({
   group,
   viewerId,
   onNewNight,
-}: Readonly<{ group: FriendGroupDetail; viewerId: string | undefined; onNewNight: () => void }>) {
+  onProposeDates,
+  onKeepSlot,
+}: Readonly<{
+  group: FriendGroupDetail;
+  viewerId: string | undefined;
+  onNewNight: () => void;
+  onProposeDates: () => void;
+  onKeepSlot: (slot: GroupPollSlot) => void;
+}>) {
   const { t } = useTranslation();
   const { next, later, onHold } = splitUpcomingNights(group.upcomingNights);
+  const poll = group.availabilityPoll;
   return (
     <GroupSection title={t('groups.page.upcoming')}>
-      {next ? (
-        <GroupNextNight night={next} group={group} viewerId={viewerId} />
-      ) : (
+      {poll ? (
+        <GroupPollCard group={group} poll={poll} viewerId={viewerId} onKeep={onKeepSlot} />
+      ) : null}
+      {next ? <GroupNextNight night={next} group={group} viewerId={viewerId} /> : null}
+      {!next && !poll ? (
         <EmptyState
           compact
           icon={<CalendarPlus size={ICON_SIZE['2xl']} />}
           message={t('groups.page.noNight')}
           actions={
-            <Button variant="primary" onClick={onNewNight}>
-              <Plus size={ICON_SIZE.md} aria-hidden />
-              {t('groups.page.newNight')}
-            </Button>
+            <>
+              <Button variant="primary" onClick={onNewNight}>
+                <Plus size={ICON_SIZE.md} aria-hidden />
+                {t('groups.page.newNight')}
+              </Button>
+              <Button variant="secondary" onClick={onProposeDates}>
+                <CalendarClock size={ICON_SIZE.md} aria-hidden />
+                {t('groups.poll.emptyPropose')}
+              </Button>
+            </>
           }
         />
-      )}
+      ) : null}
       {later.length > 0 ? <GroupUpcomingNights nights={later} /> : null}
       {onHold.length > 0 ? <GroupOnHoldNights nights={onHold} /> : null}
     </GroupSection>
@@ -354,6 +391,7 @@ export default function GroupPage() {
   const openMembersOnArrival = useOpenMembersOnArrival();
   const [dialog, setDialog] = useState<GroupDialog | null>(openMembersOnArrival ? 'members' : null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [proposing, setProposing] = useState(false);
   const query = useGroup(groupId, { enabled: !!user });
   const group = query.data;
   useNoindexPage(pageTitle(group?.name ?? t('groups.title')), ROUTES.group(groupId));
@@ -377,6 +415,17 @@ export default function GroupPage() {
 
   const isOwner = group.role === 'owner';
   const newNight = () => openCreateEvent({ groupId: group.id });
+  const proposeDates = () => setProposing(true);
+  const keepSlot = (slot: GroupPollSlot) =>
+    openCreateEvent({
+      groupId: group.id,
+      fromPoll: {
+        pollId: group.availabilityPoll?.id ?? '',
+        title: group.availabilityPoll?.title ?? null,
+        date: slot.date,
+        time: slot.time,
+      },
+    });
   const { cover } = group;
 
   return (
@@ -387,6 +436,7 @@ export default function GroupPage() {
           group={group}
           viewerId={user?.userId}
           onNewNight={newNight}
+          onProposeDates={proposeDates}
           onOpen={setDialog}
         />
         <GroupFigures stats={group.stats} />
@@ -397,7 +447,13 @@ export default function GroupPage() {
           </p>
         ) : null}
 
-        <GroupUpcoming group={group} viewerId={user?.userId} onNewNight={newNight} />
+        <GroupUpcoming
+          group={group}
+          viewerId={user?.userId}
+          onNewNight={newNight}
+          onProposeDates={proposeDates}
+          onKeepSlot={keepSlot}
+        />
         <GroupTabs
           group={group}
           viewerId={user?.userId}
@@ -412,6 +468,9 @@ export default function GroupPage() {
         onClose={() => setDialog(null)}
         onError={setActionError}
       />
+      {proposing ? (
+        <GroupPollDialog groupId={group.id} onClose={() => setProposing(false)} />
+      ) : null}
     </PageLayout>
   );
 }

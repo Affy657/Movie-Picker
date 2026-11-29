@@ -31,6 +31,22 @@ export type FriendGroupCover = ApiSchemas['FriendGroupCoverResponse'];
 
 export type FriendGroupShowcase = ApiSchemas['FriendGroupShowcaseResponse'];
 
+export type GroupPoll = ApiSchemas['GroupAvailabilityPollResponse'];
+
+export type GroupPollSlot = ApiSchemas['GroupAvailabilitySlotResponse'];
+
+export type GroupPollChoice = ApiSchemas['AvailabilityChoice'];
+
+export type GroupPollRequest = ApiSchemas['OpenGroupAvailabilityPollRequest'];
+
+export const GROUP_POLL_TITLE_MAX_LENGTH = 60;
+
+export const GROUP_POLL_NOTE_MAX_LENGTH = 60;
+
+export const GROUP_POLL_MIN_SLOTS = 2;
+
+export const GROUP_POLL_MAX_SLOTS = 6;
+
 type FriendGroupMembersResponse = ApiSchemas['FriendGroupMembersResponse'];
 
 type FriendGroupInvitableUsersResponse = ApiSchemas['FriendGroupInvitableUsersResponse'];
@@ -145,6 +161,40 @@ export function fetchGroupInvitePreview(
 
 export function joinGroupByLink(token: string): Promise<FriendGroupJoin> {
   return fetchApi<FriendGroupJoin>(apiPath('groups', 'join', token), { method: 'POST' });
+}
+
+export function openGroupPoll(groupId: string, request: GroupPollRequest): Promise<GroupPoll> {
+  return fetchApi<GroupPoll>(apiPath('groups', groupId, 'availability-poll'), {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export function answerGroupPoll(
+  groupId: string,
+  pollId: string,
+  slotId: string,
+  choice: GroupPollChoice | null
+): Promise<GroupPoll> {
+  const path = apiPath('groups', groupId, 'availability-poll', pollId, 'answers', slotId);
+  return choice === null
+    ? fetchApi<GroupPoll>(path, { method: 'DELETE' })
+    : fetchApi<GroupPoll>(path, { method: 'PUT', body: JSON.stringify({ choice }) });
+}
+
+export function retitleGroupPoll(
+  groupId: string,
+  pollId: string,
+  title: string | null
+): Promise<GroupPoll> {
+  return fetchApi<GroupPoll>(apiPath('groups', groupId, 'availability-poll', pollId), {
+    method: 'PATCH',
+    body: JSON.stringify({ title }),
+  });
+}
+
+export async function closeGroupPoll(groupId: string, pollId: string): Promise<void> {
+  await fetchApi(apiPath('groups', groupId, 'availability-poll', pollId), { method: 'DELETE' });
 }
 
 export function groupJoinFrontendUrl(token: string): string {

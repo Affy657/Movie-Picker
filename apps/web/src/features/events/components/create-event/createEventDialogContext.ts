@@ -1,11 +1,12 @@
 import { createContext, useContext } from 'react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/app/routes';
-import type { CreateEventReuse } from './CreateEventDialog';
+import type { CreateEventFromPoll, CreateEventReuse } from './CreateEventDialog';
 
 export type OpenCreateEventOptions = {
   reuse?: CreateEventReuse | null;
   groupId?: string | null;
+  fromPoll?: CreateEventFromPoll | null;
   onClosed?: () => void;
 };
 
