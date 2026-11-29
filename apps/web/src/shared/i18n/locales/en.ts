@@ -737,7 +737,7 @@ export const en: Locale = {
         protonPass: 'Proton Pass',
         keePassXc: 'KeePassXC',
       },
-      signUpSwitch: 'Create my account with a passkey, without a password',
+      signUpSwitch: 'Sign up with a passkey, without a password',
       signUpSubmit: 'Create my account with a passkey',
       signUpUsePassword: 'Use a password',
       signUpInfo: 'No password: your device will create a passkey, which you will use to sign in.',

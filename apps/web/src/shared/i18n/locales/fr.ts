@@ -743,7 +743,7 @@ export const fr = {
         protonPass: 'Proton Pass',
         keePassXc: 'KeePassXC',
       },
-      signUpSwitch: 'Créer mon compte avec une passkey, sans mot de passe',
+      signUpSwitch: 'S’inscrire avec une passkey, sans mot de passe',
       signUpSubmit: 'Créer mon compte avec une passkey',
       signUpUsePassword: 'Utiliser un mot de passe',
       signUpInfo:

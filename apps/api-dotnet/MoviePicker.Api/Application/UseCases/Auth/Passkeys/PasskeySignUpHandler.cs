@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Profile;
+using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -94,7 +95,7 @@ public sealed class PasskeySignUpHandler : IPasskeySignUpHandler
             },
             ct);
 
-        _logger.LogInformation("User registered with a passkey: {UserId}", created.Id);
+        _logger.LogInformation("User registered with a passkey: {UserId}", LogText.SingleLine(created.Id));
         await SendConfirmationEmailAsync(created, request.Locale, ct);
         return new RegisterResponse { UserId = created.Id, DisplayName = created.DisplayName };
     }
@@ -107,7 +108,7 @@ public sealed class PasskeySignUpHandler : IPasskeySignUpHandler
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError(ex, "Confirmation email not issued for {UserId}, the account stays open", created.Id);
+            _logger.LogError(ex, "Confirmation email not issued for {UserId}, the account stays open", LogText.SingleLine(created.Id));
         }
     }
 }

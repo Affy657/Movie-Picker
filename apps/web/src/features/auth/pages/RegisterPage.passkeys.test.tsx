@@ -81,7 +81,7 @@ describe('RegisterPage with a passkey', () => {
   async function fillWithPasskey() {
     const user = userEvent.setup();
     await user.click(
-      screen.getByRole('button', { name: 'Créer mon compte avec une passkey, sans mot de passe' })
+      screen.getByRole('button', { name: 'S’inscrire avec une passkey, sans mot de passe' })
     );
     await user.type(screen.getByLabelText(/^nom affiché$/i), 'Sam');
     await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
@@ -147,7 +147,7 @@ describe('RegisterPage with a passkey', () => {
     const user = userEvent.setup();
 
     await user.click(
-      screen.getByRole('button', { name: 'Créer mon compte avec une passkey, sans mot de passe' })
+      screen.getByRole('button', { name: 'S’inscrire avec une passkey, sans mot de passe' })
     );
     await user.click(screen.getByRole('button', { name: 'Créer mon compte avec une passkey' }));
 
