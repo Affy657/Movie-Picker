@@ -8,7 +8,9 @@ import {
   deleteMoviePitchNote,
   fetchEventMovies,
   markMovieAsSeen,
+  reactToMovie,
   removeMovieFromEvent,
+  removeMovieReaction,
   setMovieRating,
   setMoviePitchNote,
   setMovieWheelExclusion,
@@ -127,6 +129,20 @@ describe('movie mutations', () => {
     expect(mockFetchApi).toHaveBeenCalledWith('/events/soiree/movies/m1/seen', {
       method: 'DELETE',
       body: JSON.stringify({ participantId: 'p1' }),
+    });
+  });
+
+  it('reactToMovie puts the reaction, removeMovieReaction deletes it', async () => {
+    await reactToMovie('soiree', 'm1', 'p1', 'fire');
+    expect(mockFetchApi).toHaveBeenCalledWith('/events/soiree/movies/m1/reactions', {
+      method: 'PUT',
+      body: JSON.stringify({ participantId: 'p1', reaction: 'fire' }),
+    });
+
+    await removeMovieReaction('soiree', 'm1', 'p1', 'fire');
+    expect(mockFetchApi).toHaveBeenCalledWith('/events/soiree/movies/m1/reactions', {
+      method: 'DELETE',
+      body: JSON.stringify({ participantId: 'p1', reaction: 'fire' }),
     });
   });
 

@@ -2100,6 +2100,200 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{slug}/movies/{movieId}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    movieId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MovieReactionRequest"];
+                    "text/json": components["schemas"]["MovieReactionRequest"];
+                    "application/*+json": components["schemas"]["MovieReactionRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    movieId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MovieReactionRequest"];
+                    "text/json": components["schemas"]["MovieReactionRequest"];
+                    "application/*+json": components["schemas"]["MovieReactionRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{slug}/movies/{movieId}/note": {
         parameters: {
             query?: never;
@@ -14764,6 +14958,12 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
         };
+        ExportedMovieReaction: {
+            movieId: string;
+            reaction: components["schemas"]["MovieReactionKind"];
+            /** Format: date-time */
+            createdAt: string;
+        };
         ExportedNotification: {
             /** @enum {string} */
             type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll";
@@ -14785,6 +14985,7 @@ export interface components {
             joinedAt: string;
             votes: components["schemas"]["ExportedVote"][];
             seenMarks: components["schemas"]["ExportedSeenMark"][];
+            reactions: components["schemas"]["ExportedMovieReaction"][];
             ratings: components["schemas"]["ExportedRating"][];
             proposedMovies: components["schemas"]["ExportedProposedMovie"][];
         };
@@ -15683,6 +15884,19 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @enum {string} */
+        MovieReactionKind: "love" | "fire" | "laugh" | "scared" | "bored" | "unsure";
+        MovieReactionRequest: {
+            participantId: string;
+            reaction: components["schemas"]["MovieReactionKind"];
+        };
+        MovieReactionSummaryResponse: {
+            reaction: components["schemas"]["MovieReactionKind"];
+            /** Format: int32 */
+            count: number;
+            pseudos: string[];
+            mine: boolean;
+        };
         MovieSearchItemResponse: {
             /** Format: int32 */
             id: number;
@@ -15778,6 +15992,7 @@ export interface components {
             seenByPseudos: string[];
             votersUpPseudos: string[];
             ratings: components["schemas"]["MovieRatingResponse"][];
+            reactions: components["schemas"]["MovieReactionSummaryResponse"][];
             /** Format: double */
             voteAverage: number | null;
             watchProviders: components["schemas"]["WatchProviderOfferResponse"][];

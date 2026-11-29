@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Réagir aux films d’une soirée** : en plus des votes, chacun pose un ou plusieurs emojis sur un film (❤️ 🔥 😂 😱 😴 🤔). Les réactions s’affichent sur la carte avec leur compteur, un survol ou un appui long montre qui a réagi, et elles ne changent ni le score ni le tirage. Elles restent ouvertes jusqu’à la fin de la soirée.
+
 ## [1.41.1] - 2026-11-29
 
 ### Changed

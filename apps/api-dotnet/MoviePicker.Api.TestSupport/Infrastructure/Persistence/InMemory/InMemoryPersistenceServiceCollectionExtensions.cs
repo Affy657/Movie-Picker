@@ -20,6 +20,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IMovieRepository, InMemoryMovieRepository>(services);
         Replace<IVoteRepository, InMemoryVoteRepository>(services);
         Replace<ISeenMarkRepository, InMemorySeenMarkRepository>(services);
+        Replace<IMovieReactionRepository, InMemoryMovieReactionRepository>(services);
         Replace<IMovieRatingRepository, InMemoryMovieRatingRepository>(services);
         Replace<IAuthSessionInvalidator, InMemoryAuthSessionInvalidator>(services);
         Replace<IAuthSessionDirectory, InMemoryAuthSessionDirectory>(services);

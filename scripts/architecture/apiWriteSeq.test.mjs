@@ -31,6 +31,15 @@ describe('writeSeq', () => {
     ]);
   });
 
+  it('refuses a movie reaction written without moving the event', () => {
+    const text = handler(
+      ['await reactions.AddAsync(reaction, ct);'],
+      'IEventRepository eventRepository, IMovieReactionRepository reactions'
+    );
+
+    assert.equal(check(text).length, 1);
+  });
+
   it('refuses a write through a field when the event is only read', () => {
     const text = [
       'public sealed class ProbeHandler',

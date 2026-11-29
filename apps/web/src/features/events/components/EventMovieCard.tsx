@@ -20,6 +20,11 @@ import {
   type MovieCardCommonProps,
 } from '@/features/events/components/eventMovieCardParts';
 import SeenButton from '@/features/events/components/SeenButton';
+import {
+  MovieReactionErrorNotice,
+  MovieReactionPicker,
+  MovieReactionPills,
+} from '@/features/events/components/MovieReactions';
 import AvatarStack from '@/shared/components/AvatarStack';
 import Card from '@/shared/components/Card';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -102,6 +107,36 @@ function CardSeenPeople({
         <span className={styles.nobody}>{t('movies.card.nobody')}</span>
       )}
     </>
+  );
+}
+
+function CardReactions({
+  m,
+  s,
+  participantPseudo,
+  inert,
+  t,
+}: Readonly<{
+  m: MovieData;
+  s: CardState;
+  participantPseudo: string | null;
+  inert: boolean;
+  t: Translate;
+}>) {
+  if (!m.reactions?.length && !s.reactions.failed) return null;
+  return (
+    <div className={styles.reactions} inert={inert}>
+      <MovieReactionPills
+        title={m.title}
+        reactions={m.reactions}
+        viewerPseudo={participantPseudo}
+        onToggle={s.canAct ? (kind) => void s.reactions.toggle(kind) : undefined}
+        t={t}
+      />
+      {s.reactions.failed ? (
+        <MovieReactionErrorNotice title={m.title} onRetry={() => void s.reactions.retry()} t={t} />
+      ) : null}
+    </div>
   );
 }
 
@@ -225,6 +260,8 @@ export const EventMovieCard = memo(function EventMovieCard({
         </div>
       </dl>
 
+      <CardReactions m={m} s={s} participantPseudo={participantPseudo} inert={selecting} t={t} />
+
       {voteError || m.pitchNote || s.noteEditing ? (
         <div className={styles.note} inert={selecting} data-testid="movie-card-note">
           {voteError && !s.noteEditing ? (
@@ -257,6 +294,14 @@ export const EventMovieCard = memo(function EventMovieCard({
         ) : (
           <VoteCounts m={m} t={t} />
         )}
+        {s.canAct ? (
+          <MovieReactionPicker
+            title={m.title}
+            reactions={m.reactions}
+            onToggle={(kind) => void s.reactions.toggle(kind)}
+            t={t}
+          />
+        ) : null}
         <span className={styles.spacer} />
         {s.canAct ? (
           <SeenButton

@@ -1,4 +1,9 @@
 import SeenButton from '@/features/events/components/SeenButton';
+import {
+  MovieReactionErrorNotice,
+  MovieReactionPicker,
+  MovieReactionPills,
+} from '@/features/events/components/MovieReactions';
 import { Fragment, memo } from 'react';
 import clsx from 'clsx';
 import { Trophy } from 'lucide-react';
@@ -32,6 +37,7 @@ import table from '@/features/movies/components/MovieTable.module.css';
 import styles from './EventMovieRow.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { Translate } from '@/shared/i18n';
+import type { MovieData, MovieReactionKind } from '@/shared/types/movie';
 
 type RowSortKey =
   | 'title'
@@ -118,6 +124,47 @@ function VoteErrorBanner({
   );
 }
 
+type RowState = ReturnType<typeof useMovieCardState>;
+
+function RowReactions({
+  m,
+  s,
+  participantPseudo,
+  t,
+}: Readonly<{ m: MovieData; s: RowState; participantPseudo: string | null; t: Translate }>) {
+  if (!s.canAct && !m.reactions?.length) return null;
+  const toggle = s.canAct ? (kind: MovieReactionKind) => void s.reactions.toggle(kind) : undefined;
+  return (
+    <div className={styles.reactions}>
+      <MovieReactionPills
+        title={m.title}
+        reactions={m.reactions}
+        viewerPseudo={participantPseudo}
+        onToggle={toggle}
+        t={t}
+      />
+      {toggle ? (
+        <MovieReactionPicker
+          title={m.title}
+          reactions={m.reactions}
+          onToggle={toggle}
+          compact
+          t={t}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function RowReactionError({ m, s, t }: Readonly<{ m: MovieData; s: RowState; t: Translate }>) {
+  if (!s.reactions.failed) return null;
+  return (
+    <li className={styles.errorBanner}>
+      <MovieReactionErrorNotice title={m.title} onRetry={() => void s.reactions.retry()} t={t} />
+    </li>
+  );
+}
+
 type EventMovieRowView = EventMovieRowProps & {
   s: ReturnType<typeof useMovieCardState>;
   posterSrc: string | undefined;
@@ -138,6 +185,7 @@ function EventMovieRowDesktop({
   m,
   slug,
   participantId,
+  participantPseudo,
   onVote,
   onRemoveNote,
   refresh,
@@ -205,6 +253,7 @@ function EventMovieRowDesktop({
           <div className={table.metaRow}>
             <CardProposerFooter s={s} m={m} t={t} />
           </div>
+          <RowReactions m={m} s={s} participantPseudo={participantPseudo} t={t} />
           <div className={styles.note}>
             <CardNote
               s={s}
@@ -269,6 +318,7 @@ function EventMovieRowDesktop({
         />
       </li>
       {voteError ? <VoteErrorBanner voteError={voteError} title={m.title} t={t} /> : null}
+      <RowReactionError m={m} s={s} t={t} />
     </Fragment>
   );
 }

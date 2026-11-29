@@ -1143,6 +1143,45 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task MovieReactions_AreOnePerKindAndPerson_AndPurgeByMovieParticipantOrNight()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var reactions = scope.ServiceProvider.GetRequiredService<IMovieReactionRepository>();
+        var night = ObjectId.GenerateNewId().ToString();
+        var otherNight = ObjectId.GenerateNewId().ToString();
+        var film = ObjectId.GenerateNewId().ToString();
+        var otherFilm = ObjectId.GenerateNewId().ToString();
+        var lea = ObjectId.GenerateNewId().ToString();
+        var hugo = ObjectId.GenerateNewId().ToString();
+        MovieReaction Reaction(string evt, string movie, string participant, MovieReactionKind kind) =>
+            new() { EventId = evt, MovieId = movie, ParticipantId = participant, Reaction = kind };
+
+        var first = await reactions.AddAsync(Reaction(night, film, lea, MovieReactionKind.Fire));
+        var again = await reactions.AddAsync(Reaction(night, film, lea, MovieReactionKind.Fire));
+        await reactions.AddAsync(Reaction(night, film, lea, MovieReactionKind.Scared));
+        await reactions.AddAsync(Reaction(night, film, hugo, MovieReactionKind.Fire));
+        await reactions.AddAsync(Reaction(night, otherFilm, hugo, MovieReactionKind.Bored));
+        await reactions.AddAsync(Reaction(otherNight, film, lea, MovieReactionKind.Love));
+
+        Assert.Equal(first.Id, again.Id);
+        var onFilm = await reactions.ListByEventAndMovieIdsAsync(night, [film]);
+        Assert.Equal(
+            ["Fire", "Fire", "Scared"],
+            onFilm.Select(r => r.Reaction.ToString()).Order(StringComparer.Ordinal));
+        Assert.Equal(3, (await reactions.ListByParticipantIdsAsync([lea])).Count);
+
+        Assert.True(await reactions.DeleteAsync(night, film, lea, MovieReactionKind.Scared));
+        Assert.False(await reactions.DeleteAsync(night, film, lea, MovieReactionKind.Scared));
+        Assert.Equal(1, await reactions.DeleteByMovieIdsAsync(night, [otherFilm]));
+        await reactions.DeleteByEventAndParticipantAsync(night, hugo);
+        Assert.Equal([lea], (await reactions.ListByEventAndMovieIdsAsync(night, [film, otherFilm])).Select(r => r.ParticipantId));
+        Assert.Equal(1, await reactions.DeleteByEventIdAsync(night));
+        Assert.Empty(await reactions.ListByEventAndMovieIdsAsync(night, [film, otherFilm]));
+        Assert.Single(await reactions.ListByEventAndMovieIdsAsync(otherNight, [film]));
+        Assert.Empty(await reactions.ListByEventAndMovieIdsAsync(night, []));
+    }
+
+    [Fact]
     public async Task MarkRatingPrompted_IsReadBackWithTheParticipationOnly()
     {
         using var scope = _factory.Services.CreateScope();

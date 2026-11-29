@@ -354,6 +354,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMovieRepository, MongoMovieRepository>();
         services.AddScoped<IVoteRepository, MongoVoteRepository>();
         services.AddScoped<ISeenMarkRepository, MongoSeenMarkRepository>();
+        services.AddScoped<IMovieReactionRepository, MongoMovieReactionRepository>();
         services.AddScoped<IMovieRatingRepository, MongoMovieRatingRepository>();
         services.AddScoped<IAuthSessionInvalidator, MongoAuthSessionInvalidator>();
         services.AddScoped<IAuthSessionDirectory, MongoAuthSessionDirectory>();

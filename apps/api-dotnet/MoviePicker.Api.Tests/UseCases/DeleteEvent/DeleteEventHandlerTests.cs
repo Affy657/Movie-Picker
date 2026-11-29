@@ -55,6 +55,7 @@ public sealed class DeleteEventHandlerTests
             _voteRepo.Object,
             _seenMarkRepo.Object,
             _ratingRepo.Object,
+            new Mock<IMovieReactionRepository>().Object,
             Mock.Of<IUserNotificationRepository>(),
             TestAudienceNotifier.Over(_participantRepo.Object, _userRepo.Object, _pushSubRepo.Object, _pushSender.Object, Mock.Of<IUserNotificationRepository>()),
             new InMemoryUnitOfWork(),

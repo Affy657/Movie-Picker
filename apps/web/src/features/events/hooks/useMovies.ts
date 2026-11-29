@@ -19,7 +19,7 @@ export function useMovies(slug: string | undefined, options?: UseMoviesOptions) 
   const participantId = options?.participantId ?? null;
 
   return useQuery({
-    queryKey: [...queryKeys.movies.list(slug), participantId ?? '$anon'] as const,
+    queryKey: queryKeys.movies.listFor(slug, participantId),
     queryFn: () => fetchEventMovies(slug!, participantId),
     enabled,
     initialData: options?.offlineCopy?.movies,

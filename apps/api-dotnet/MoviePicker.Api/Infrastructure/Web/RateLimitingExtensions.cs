@@ -31,6 +31,7 @@ public static class RateLimitingExtensions
     public const string PatchEventConfigPolicy = "patch-event-config";
     public const string VoteMutationPolicy = "vote-mutation";
     public const string SeenMarksMutationPolicy = "seen-marks-mutation";
+    public const string ReactionMutationPolicy = "reaction-mutation";
     public const string NoteMutationPolicy = "note-mutation";
     public const string RatingMutationPolicy = "rating-mutation";
     public const string RemoveParticipantPolicy = "remove-participant";
@@ -113,6 +114,7 @@ public static class RateLimitingExtensions
         new(PatchEventConfigPolicy, 40, 1),
         new(VoteMutationPolicy, 120, 1),
         new(SeenMarksMutationPolicy, 120, 1),
+        new(ReactionMutationPolicy, 120, 1),
         new(NoteMutationPolicy, 60, 1),
         new(RemoveParticipantPolicy, 40, 1),
         new(DeleteEventPolicy, 10, 1),

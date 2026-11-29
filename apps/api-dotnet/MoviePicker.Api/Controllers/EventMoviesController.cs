@@ -9,6 +9,7 @@ using MoviePicker.Api.Application.UseCases.DeleteMoviePitchNote;
 using MoviePicker.Api.Application.UseCases.EventViewTag;
 using MoviePicker.Api.Application.UseCases.ListMovies;
 using MoviePicker.Api.Application.UseCases.MovieRatings;
+using MoviePicker.Api.Application.UseCases.MovieReactions;
 using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Application.UseCases.SetMoviePitchNote;
 using MoviePicker.Api.Application.UseCases.SetMovieWheelExclusion;
@@ -142,6 +143,46 @@ public sealed class EventMoviesController : ControllerBase
     {
         var res = await handler.HandleAsync(userId, slug, movieId, request, ct);
         return Ok(res);
+    }
+
+    [HttpPut("{movieId}/reactions")]
+    [EnableRateLimiting(RateLimitingExtensions.ReactionMutationPolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> React(
+        string slug,
+        string movieId,
+        [FromBody] MovieReactionRequest request,
+        [FromServices] IReactToMovieHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        await handler.HandleAsync(userId, slug, movieId, request, ct);
+        return NoContent();
+    }
+
+    [HttpDelete("{movieId}/reactions")]
+    [EnableRateLimiting(RateLimitingExtensions.ReactionMutationPolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> RemoveReaction(
+        string slug,
+        string movieId,
+        [FromBody] MovieReactionRequest request,
+        [FromServices] IRemoveMovieReactionHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        await handler.HandleAsync(userId, slug, movieId, request, ct);
+        return NoContent();
     }
 
     [HttpPut("{movieId}/note")]

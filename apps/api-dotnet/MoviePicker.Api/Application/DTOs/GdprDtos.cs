@@ -146,6 +146,7 @@ public sealed record ExportedParticipation
     public DateTimeOffset JoinedAt { get; init; }
     public IReadOnlyList<ExportedVote> Votes { get; init; } = Array.Empty<ExportedVote>();
     public IReadOnlyList<ExportedSeenMark> SeenMarks { get; init; } = Array.Empty<ExportedSeenMark>();
+    public IReadOnlyList<ExportedMovieReaction> Reactions { get; init; } = Array.Empty<ExportedMovieReaction>();
     public IReadOnlyList<ExportedRating> Ratings { get; init; } = Array.Empty<ExportedRating>();
     public IReadOnlyList<ExportedProposedMovie> ProposedMovies { get; init; } = Array.Empty<ExportedProposedMovie>();
 }
@@ -171,6 +172,13 @@ public sealed record ExportedVote
 public sealed record ExportedSeenMark
 {
     public string MovieId { get; init; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; init; }
+}
+
+public sealed record ExportedMovieReaction
+{
+    public string MovieId { get; init; } = string.Empty;
+    public MovieReactionKind Reaction { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
 }
 

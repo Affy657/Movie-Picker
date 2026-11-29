@@ -11,6 +11,7 @@ public sealed class DeleteMovieHandler : IDeleteMovieHandler
     private readonly IVoteRepository _voteRepository;
     private readonly ISeenMarkRepository _seenMarkRepository;
     private readonly IMovieRatingRepository _ratingRepository;
+    private readonly IMovieReactionRepository _reactionRepository;
     private readonly IParticipantRepository _participantRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _clock;
@@ -21,6 +22,7 @@ public sealed class DeleteMovieHandler : IDeleteMovieHandler
         IVoteRepository voteRepository,
         ISeenMarkRepository seenMarkRepository,
         IMovieRatingRepository ratingRepository,
+        IMovieReactionRepository reactionRepository,
         IParticipantRepository participantRepository,
         IUnitOfWork unitOfWork,
         TimeProvider clock)
@@ -30,6 +32,7 @@ public sealed class DeleteMovieHandler : IDeleteMovieHandler
         _voteRepository = voteRepository;
         _seenMarkRepository = seenMarkRepository;
         _ratingRepository = ratingRepository;
+        _reactionRepository = reactionRepository;
         _participantRepository = participantRepository;
         _unitOfWork = unitOfWork;
         _clock = clock;
@@ -77,6 +80,7 @@ public sealed class DeleteMovieHandler : IDeleteMovieHandler
                     _voteRepository,
                     _seenMarkRepository,
                     _ratingRepository,
+                    _reactionRepository,
                     _movieRepository,
                     evt.Id,
                     [movieId],

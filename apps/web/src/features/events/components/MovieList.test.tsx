@@ -878,3 +878,32 @@ describe('MovieList', () => {
     });
   });
 });
+
+describe('MovieList, reactions in the list view', () => {
+  const reacted: MovieData = {
+    ...movies[0]!,
+    reactions: [{ reaction: 'laugh', count: 1, pseudos: ['Alice'], mine: false }],
+  };
+
+  it('lets a participant react from the row, next to the reactions already there', () => {
+    renderWithLocale(
+      <MovieList
+        movies={[reacted]}
+        {...baseProps()}
+        participantId="p2"
+        participantPseudo="Bob"
+        viewMode="list"
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Drôle : Alice' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Réagir à Inception' })).toBeInTheDocument();
+  });
+
+  it('shows the reactions frozen to a visitor', () => {
+    renderWithLocale(<MovieList movies={[reacted]} {...baseProps()} viewMode="list" />);
+
+    expect(screen.getByRole('img', { name: 'Drôle : Alice' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
+  });
+});

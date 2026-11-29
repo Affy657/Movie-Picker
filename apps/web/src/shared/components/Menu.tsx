@@ -13,11 +13,24 @@ const ENABLED_ITEM_SELECTOR = [
   '[role="menuitemradio"]:not([disabled])',
   '[role="menuitemcheckbox"]:not([disabled])',
 ].join(', ');
-function nextItemIndex(key: string, current: number, count: number): number | null {
+type MenuOrientation = 'vertical' | 'horizontal';
+
+const STEP_KEYS: Record<MenuOrientation, { next: string; previous: string }> = {
+  vertical: { next: 'ArrowDown', previous: 'ArrowUp' },
+  horizontal: { next: 'ArrowRight', previous: 'ArrowLeft' },
+};
+
+function nextItemIndex(
+  key: string,
+  current: number,
+  count: number,
+  orientation: MenuOrientation
+): number | null {
+  const steps = STEP_KEYS[orientation];
   switch (key) {
-    case 'ArrowDown':
+    case steps.next:
       return (current + 1) % count;
-    case 'ArrowUp':
+    case steps.previous:
       return current < 0 ? count - 1 : (current - 1 + count) % count;
     case 'Home':
       return 0;
@@ -28,13 +41,18 @@ function nextItemIndex(key: string, current: number, count: number): number | nu
   }
 }
 
-function moveMenuFocus(panel: HTMLElement, event: KeyboardEvent<HTMLElement>): void {
+function moveMenuFocus(
+  panel: HTMLElement,
+  event: KeyboardEvent<HTMLElement>,
+  orientation: MenuOrientation
+): void {
   const items = Array.from(panel.querySelectorAll<HTMLElement>(ENABLED_ITEM_SELECTOR));
   if (items.length === 0) return;
   const next = nextItemIndex(
     event.key,
     items.indexOf(document.activeElement as HTMLElement),
-    items.length
+    items.length,
+    orientation
   );
   if (next === null) return;
   event.preventDefault();
@@ -45,11 +63,21 @@ type MenuPanelProps = Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'aria-label'
   ariaLabel: string;
   anchored?: boolean;
   embedded?: boolean;
+  orientation?: MenuOrientation;
   children: React.ReactNode;
 };
 
 export const MenuPanel = forwardRef<HTMLDivElement, MenuPanelProps>(function MenuPanel(
-  { ariaLabel, anchored = true, embedded = false, className, onKeyDown, children, ...rest },
+  {
+    ariaLabel,
+    anchored = true,
+    embedded = false,
+    orientation = 'vertical',
+    className,
+    onKeyDown,
+    children,
+    ...rest
+  },
   ref
 ) {
   return (
@@ -58,6 +86,7 @@ export const MenuPanel = forwardRef<HTMLDivElement, MenuPanelProps>(function Men
       ref={ref}
       role="menu"
       aria-label={ariaLabel}
+      aria-orientation={orientation === 'horizontal' ? orientation : undefined}
       tabIndex={-1}
       className={clsx(
         styles.panel,
@@ -67,7 +96,7 @@ export const MenuPanel = forwardRef<HTMLDivElement, MenuPanelProps>(function Men
       )}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        moveMenuFocus(event.currentTarget, event);
+        moveMenuFocus(event.currentTarget, event, orientation);
       }}
     >
       {children}

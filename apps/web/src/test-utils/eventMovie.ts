@@ -29,6 +29,7 @@ export function buildEventMovie(
     seenByPseudos: [],
     votersUpPseudos: [],
     ratings: [],
+    reactions: [],
     voteAverage: null,
     watchProviders: [],
     tmdbWatchPageUrl: null,

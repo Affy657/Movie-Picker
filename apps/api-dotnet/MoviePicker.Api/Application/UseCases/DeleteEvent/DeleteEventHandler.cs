@@ -15,6 +15,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
     private readonly IVoteRepository _voteRepository;
     private readonly ISeenMarkRepository _seenMarkRepository;
     private readonly IMovieRatingRepository _ratingRepository;
+    private readonly IMovieReactionRepository _reactionRepository;
     private readonly IUserNotificationRepository _notifications;
     private readonly EventAudienceNotifier _audience;
     private readonly IUnitOfWork _unitOfWork;
@@ -28,6 +29,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
         IVoteRepository voteRepository,
         ISeenMarkRepository seenMarkRepository,
         IMovieRatingRepository ratingRepository,
+        IMovieReactionRepository reactionRepository,
         IUserNotificationRepository notifications,
         EventAudienceNotifier audience,
         IUnitOfWork unitOfWork,
@@ -40,6 +42,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
         _voteRepository = voteRepository;
         _seenMarkRepository = seenMarkRepository;
         _ratingRepository = ratingRepository;
+        _reactionRepository = reactionRepository;
         _notifications = notifications;
         _audience = audience;
         _unitOfWork = unitOfWork;
@@ -69,6 +72,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
                     _voteRepository,
                     _seenMarkRepository,
                     _ratingRepository,
+                    _reactionRepository,
                     _movieRepository,
                     _participantRepository,
                     _notifications,

@@ -47,7 +47,7 @@ public sealed class DeleteEventHandlerNotificationTests
 
         _sut = new DeleteEventHandler(
             _eventRepo.Object, _participantRepo.Object, _movieRepo.Object, _voteRepo.Object,
-            _seenMarkRepo.Object, ratingRepo.Object, _notifications.Object,
+            _seenMarkRepo.Object, ratingRepo.Object, new Mock<IMovieReactionRepository>().Object, _notifications.Object,
             TestAudienceNotifier.Over(_participantRepo.Object, _userRepo.Object, _pushSubRepo.Object, _pushSender.Object, _notifications.Object),
             new InMemoryUnitOfWork(),
             NullLogger<DeleteEventHandler>.Instance,

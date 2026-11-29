@@ -45,6 +45,7 @@ public sealed class RemoveParticipantHandlerTests
             _voteRepo.Object,
             _seenMarkRepo.Object,
             _ratingRepo.Object,
+            new Mock<IMovieReactionRepository>().Object,
             _currentUser.Object,
             TestAudienceNotifier.Over(
                 _participantRepo.Object, _users.Object, _pushSubscriptions.Object, _pushSender.Object, _notifications.Object),
