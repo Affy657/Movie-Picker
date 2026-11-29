@@ -39,14 +39,14 @@ export function usePasskeySignIn(
         const result = await signInWithPasskey(options.token, credential, returnTo);
         rememberPasskeyHere(result.passkeyId);
         onSignedIn();
-      } catch (failure) {
-        if (ApiError.is(failure) && failure.reason === 'passkey_unknown') {
+      } catch (error_) {
+        if (ApiError.is(error_) && error_.reason === 'passkey_unknown') {
           void forgetUnknownPasskey(options.options, credential);
           setError(t('auth.passkeys.signInUnknown'));
         } else {
           setError(t('auth.passkeys.signInFailed'));
         }
-        throw failure;
+        throw error_;
       }
     },
     [onSignedIn, returnTo, signInWithPasskey, t]
@@ -93,9 +93,9 @@ export function usePasskeySignIn(
       options = await postPasskeySignInOptions();
       const credential = await getPasskey(options.options);
       await complete(options, credential);
-    } catch (failure) {
-      if (!options) setError(getErrorMessage(failure, t('auth.passkeys.signInFailed')));
-      else if (PasskeyCeremonyError.is(failure) && failure.failure !== 'cancelled')
+    } catch (error_) {
+      if (!options) setError(getErrorMessage(error_, t('auth.passkeys.signInFailed')));
+      else if (PasskeyCeremonyError.is(error_) && error_.failure !== 'cancelled')
         setError(t('auth.passkeys.signInFailed'));
       setAutofillRound((round) => round + 1);
     } finally {

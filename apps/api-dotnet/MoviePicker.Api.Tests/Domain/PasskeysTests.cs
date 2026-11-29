@@ -30,7 +30,7 @@ public sealed class PasskeysTests
 
     [Theory]
     [InlineData("  Mon   téléphone ", "Mon téléphone")]
-    [InlineData("Clé‮ USB", "Clé USB")]
+    [InlineData("Clé\u202E USB", "Clé USB")]
     [InlineData("Line\nbreak", "Line break")]
     public void CleanName_TrimsAndFoldsWhitespace(string raw, string expected) =>
         Assert.Equal(expected, PasskeyRules.CleanName(raw));

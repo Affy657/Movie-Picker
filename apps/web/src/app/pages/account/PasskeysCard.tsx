@@ -215,11 +215,11 @@ function AddPasskeyFooter({
       setStep('idle');
       setPassword('');
       onAdded(added);
-    } catch (failure) {
-      const reason = ApiError.is(failure) ? failure.reason : undefined;
+    } catch (error_) {
+      const reason = ApiError.is(error_) ? error_.reason : undefined;
       if (reason === 'current_password_incorrect' && step === 'idle') setStep('password');
       else if (reason === 'reauthentication_required') setStep('reauthenticate');
-      else setError(addPasskeyFailureMessage(failure, t));
+      else setError(addPasskeyFailureMessage(error_, t));
     } finally {
       setBusy(false);
     }
