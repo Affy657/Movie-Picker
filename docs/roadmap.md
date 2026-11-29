@@ -34,13 +34,12 @@ Rien pour l'instant.
 
 ## ⏭️ Prochainement
 
-1. `M` **Avertissements de contenu** : badges violence, horreur et 18+ sur les fiches films ; option hôte « masquer les films 18+ » pour les soirées en famille.
-2. `M` **Trigger warnings sur les fiches films** : avertissements précis (violence sexuelle, mort d'un animal, lumières clignotantes, suicide) tirés d'une base communautaire, sur la fiche et sur la carte du film tiré, masquables par compte. Prolonge les avertissements de contenu.
-3. `M` **Une liste pour chaque groupe** : chaque groupe a sa liste « À voir ensemble », que tous ses membres remplissent. Dans une soirée du groupe, proposer un film et la pioche partent d'abord de cette liste.
-4. `M` **Réactions rapides sur les films** : emojis (❤️ 🔥 😴…) posés sur une carte de film en complément des votes up/down, plus expressif, moins binaire.
-5. `L` **Bilan de l'année** : en décembre, chaque membre et chaque groupe reçoit une page à partager qui résume son année : films vus ensemble, meilleure et pire note, qui a gagné le plus de tirages, le film qui a le plus divisé.
-6. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments à cette page : Une liste pour chaque groupe.
-7. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments aux paramètres : Trigger warnings sur les fiches films.
+1. `M` **Trigger warnings sur les fiches films** : avertissements précis (violence sexuelle, mort d'un animal, lumières clignotantes, suicide) tirés d'une base communautaire, sur la fiche et sur la carte du film tiré, masquables par compte. Prolonge les avertissements de contenu.
+2. `M` **Une liste pour chaque groupe** : chaque groupe a sa liste « À voir ensemble », que tous ses membres remplissent. Dans une soirée du groupe, proposer un film et la pioche partent d'abord de cette liste.
+3. `M` **Réactions rapides sur les films** : emojis (❤️ 🔥 😴…) posés sur une carte de film en complément des votes up/down, plus expressif, moins binaire.
+4. `L` **Bilan de l'année** : en décembre, chaque membre et chaque groupe reçoit une page à partager qui résume son année : films vus ensemble, meilleure et pire note, qui a gagné le plus de tirages, le film qui a le plus divisé.
+5. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments à cette page : Une liste pour chaque groupe.
+6. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer. Se fait après l'entrée qui ajoute encore des éléments aux paramètres : Trigger warnings sur les fiches films.
 
 ---
 

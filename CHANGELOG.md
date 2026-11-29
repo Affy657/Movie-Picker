@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Avertissements de contenu sur les films** : des badges 18+, Violence et Horreur s’affichent sur la fiche d’un film, dans son aperçu quand on le propose et sur sa carte en soirée. L’hôte peut aussi « Masquer les films 18+ » pour une soirée en famille : ces films ne peuvent plus être proposés, et ceux déjà proposés passent hors tirage tant que l’option reste active.
+
 ## [1.41.1] - 2026-11-29
 
 ### Changed
