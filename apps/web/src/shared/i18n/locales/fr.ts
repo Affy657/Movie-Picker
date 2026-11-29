@@ -4078,7 +4078,7 @@ export const fr = {
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : la palette de commandes et les passkeys d’abord, puis les avertissements sur les fiches films et la vie des groupes.',
+        'Les entrées en file, dans l’ordre où elles se prennent : la palette de commandes et les passkeys d’abord, puis les avertissements sur les fiches films et la vie des groupes, et enfin le journal des versions, la page d’un groupe et les paramètres revus.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Palette de commandes',
@@ -4089,6 +4089,9 @@ export const fr = {
       nextItem6: 'Réactions rapides',
       nextItem7: 'Sondage de disponibilité',
       nextItem8: 'Bilan de l’année',
+      nextItem9: 'Journal des versions',
+      nextItem10: 'Page d’un groupe',
+      nextItem11: 'Paramètres revus',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:
