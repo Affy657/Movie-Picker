@@ -9,20 +9,24 @@ public static class EventStartPolicy
 {
     public static void EnsureSchedulable(Event scheduled, DateTimeOffset utcNow)
     {
-        if (!DateOnly.TryParseExact(scheduled.Date, EventSchedule.DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+        StartOf(scheduled.Date, scheduled.Time, utcNow);
+
+        if (scheduled.IsFinished(utcNow))
+            throw Errors.EventDateTooEarly();
+    }
+
+    public static DateTimeOffset StartOf(string date, string time, DateTimeOffset utcNow)
+    {
+        if (!DateOnly.TryParseExact(date, EventSchedule.DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
             throw Errors.InvalidDateFormat();
 
-        if (!EventSchedule.IsWellFormedTime(scheduled.Time))
+        if (!EventSchedule.IsWellFormedTime(time))
             throw Errors.InvalidTimeFormat();
 
         if (day > EventRecurrence.TodayInParis(utcNow).AddYears(EventSchedule.MaxYearsAhead))
             throw Errors.EventDateTooFar(EventSchedule.MaxYearsAhead);
 
-        if (!EventSchedule.TryGetStartUtc(scheduled.Date, scheduled.Time, out _))
-            throw Errors.InvalidDateFormat();
-
-        if (scheduled.IsFinished(utcNow))
-            throw Errors.EventDateTooEarly();
+        return EventSchedule.TryGetStartUtc(date, time, out var start) ? start : throw Errors.InvalidDateFormat();
     }
 
     public static string CleanTitle(string? raw)

@@ -48,6 +48,7 @@ export type CreateEventBody = {
   time: string;
   clientRequestId?: string;
   groupId?: string | null;
+  availabilityPollId?: string;
 };
 
 type RawCreateEventResponse = ApiSchemas['CreateEventResponse'];

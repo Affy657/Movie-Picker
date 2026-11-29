@@ -21,6 +21,12 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
     private const string MemberUserIdField = "members.userId";
     private const string InvitationUserIdField = "invitations.userId";
     private const string InviteTokenField = "inviteLink.token";
+    private const string PollField = "availabilityPoll";
+    private const string PollIdField = "availabilityPoll.id";
+    private const string PollTitleField = "availabilityPoll.title";
+    private const string PollClosesAtField = "availabilityPoll.closesAt";
+    private const string PollAuthorField = "availabilityPoll.authorUserId";
+    private const string PollAnswersField = "availabilityPoll.answers";
 
     private static readonly FilterDefinitionBuilder<FriendGroupDocument> Filter = Builders<FriendGroupDocument>.Filter;
     private static readonly UpdateDefinitionBuilder<FriendGroupDocument> Update = Builders<FriendGroupDocument>.Update;
@@ -229,10 +235,54 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
         var holding = Filter.Eq(MemberUserIdField, person) | Filter.Eq(InvitationUserIdField, person);
         var forgetting = Update.Combine(
             Update.PullFilter(x => x.Members, member => member.UserId == userId),
-            PullInvitation(userId));
+            PullInvitation(userId),
+            Update.PullFilter(PollAnswersField, Builders<AvailabilityAnswerDocument>.Filter.Eq(answer => answer.UserId, userId)));
         var result = await _collection.UpdateManyAsync(holding, forgetting, cancellationToken: ct);
+        await _collection.UpdateManyAsync(Filter.Eq(PollAuthorField, person), Update.Unset(PollField), cancellationToken: ct);
         return result.ModifiedCount;
     }
+
+    public Task<bool> OpenAvailabilityPollAsync(string groupId, AvailabilityPoll poll, DateTimeOffset now, CancellationToken ct = default)
+    {
+        if (ById(groupId) is not { } group)
+            return Task.FromResult(false);
+
+        var withoutOpenPoll = Filter.Not(Filter.Exists(PollField)) | Filter.Lte(PollClosesAtField, now.UtcDateTime);
+        return MatchAsync(group & withoutOpenPoll, Update.Set(x => x.AvailabilityPoll, ToDocument(poll)), ct);
+    }
+
+    public Task<bool> AnswerAvailabilityPollAsync(
+        string groupId,
+        string pollId,
+        string userId,
+        string slotId,
+        AvailabilityChoice? choice,
+        CancellationToken ct = default)
+    {
+        if (PollOf(groupId, pollId) is not { } poll || !MongoObjectIds.IsValid(userId))
+            return Task.FromResult(false);
+
+        var answer = choice is { } chosen
+            ? new AvailabilityAnswerDocument { UserId = userId, SlotId = slotId, Choice = chosen }.ToBsonDocument()
+            : null;
+        var answering = Update.Pipeline(PipelineDefinition<FriendGroupDocument, FriendGroupDocument>.Create(
+            MongoMembershipExpressions.ReplacingPollAnswer(ObjectId.Parse(userId), slotId, answer)));
+        return MatchAsync(poll, answering, ct);
+    }
+
+    public Task<bool> RetitleAvailabilityPollAsync(string groupId, string pollId, string? title, CancellationToken ct = default)
+    {
+        if (PollOf(groupId, pollId) is not { } poll)
+            return Task.FromResult(false);
+
+        var retitling = title is null ? Update.Unset(PollTitleField) : Update.Set(PollTitleField, title);
+        return MatchAsync(poll, retitling, ct);
+    }
+
+    public Task<bool> CloseAvailabilityPollAsync(string groupId, string pollId, CancellationToken ct = default) =>
+        PollOf(groupId, pollId) is { } poll
+            ? MatchAsync(poll, Update.Unset(PollField), ct)
+            : Task.FromResult(false);
 
     private async Task<IReadOnlyList<FriendGroup>> ListAsync(FilterDefinition<FriendGroupDocument> filter, CancellationToken ct)
     {
@@ -257,6 +307,18 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
         var result = await _collection.UpdateOneAsync(filter, update, cancellationToken: ct);
         return result.ModifiedCount > 0;
     }
+
+    private async Task<bool> MatchAsync(
+        FilterDefinition<FriendGroupDocument> filter,
+        UpdateDefinition<FriendGroupDocument> update,
+        CancellationToken ct)
+    {
+        var result = await _collection.UpdateOneAsync(filter, update, cancellationToken: ct);
+        return result.MatchedCount > 0;
+    }
+
+    private static FilterDefinition<FriendGroupDocument>? PollOf(string groupId, string pollId) =>
+        ById(groupId) is { } group ? group & Filter.Eq(PollIdField, pollId) : null;
 
     private static FilterDefinition<FriendGroupDocument>? ById(string groupId) =>
         MongoObjectIds.IsValid(groupId) ? Filter.Eq(x => x.Id, groupId) : null;
@@ -306,6 +368,28 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
     private static FriendGroupInviteLinkDocument ToDocument(FriendGroupInviteLink link) =>
         new() { Token = link.Token, ExpiresAt = link.ExpiresAt.UtcDateTime, Disabled = link.Disabled };
 
+    private static AvailabilityPollDocument ToDocument(AvailabilityPoll poll) => new()
+    {
+        Id = poll.Id,
+        AuthorUserId = poll.AuthorUserId,
+        Title = poll.Title,
+        Slots = [.. poll.Slots.Select(slot => new AvailabilitySlotDocument { Id = slot.Id, Date = slot.Date, Time = slot.Time, Note = slot.Note })],
+        Answers = [.. poll.Answers.Select(answer => new AvailabilityAnswerDocument { UserId = answer.UserId, SlotId = answer.SlotId, Choice = answer.Choice })],
+        CreatedAt = poll.CreatedAt.UtcDateTime,
+        ClosesAt = poll.ClosesAt.UtcDateTime
+    };
+
+    private static AvailabilityPoll ToDomain(AvailabilityPollDocument doc) => new()
+    {
+        Id = doc.Id,
+        AuthorUserId = doc.AuthorUserId,
+        Title = doc.Title,
+        Slots = (doc.Slots ?? []).ConvertAll(slot => new AvailabilitySlot(slot.Id, slot.Date, slot.Time, slot.Note)),
+        Answers = (doc.Answers ?? []).ConvertAll(answer => new AvailabilityAnswer(answer.UserId, answer.SlotId, answer.Choice)),
+        CreatedAt = AsUtc(doc.CreatedAt),
+        ClosesAt = AsUtc(doc.ClosesAt)
+    };
+
     private static FriendGroup ToDomain(FriendGroupDocument doc) => new()
     {
         Id = doc.Id,
@@ -317,6 +401,7 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
         InviteLink = doc.InviteLink is { } link
             ? new FriendGroupInviteLink(link.Token, AsUtc(link.ExpiresAt), link.Disabled)
             : null,
+        AvailabilityPoll = doc.AvailabilityPoll is { } poll ? ToDomain(poll) : null,
         CreatedAt = AsUtc(doc.CreatedAt),
         UpdatedAt = AsUtc(doc.UpdatedAt)
     };

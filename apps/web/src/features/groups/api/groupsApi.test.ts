@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchApi } from '@/shared/api/client';
 import {
   acceptGroupInvitation,
+  answerGroupPoll,
   cancelGroupInvitation,
+  closeGroupPoll,
   createGroup,
   createGroupInviteLink,
   declineGroupInvitation,
@@ -17,8 +19,10 @@ import {
   inviteToGroup,
   joinGroupByLink,
   leaveGroup,
+  openGroupPoll,
   removeGroupMember,
   renameGroup,
+  retitleGroupPoll,
 } from '@/features/groups/api/groupsApi';
 
 vi.mock('@/shared/api/client', async (importOriginal) => ({
@@ -183,5 +187,53 @@ describe('joining a group by link', () => {
 
   it('builds the address a creator shares to invite people', () => {
     expect(groupJoinFrontendUrl('7hq2xm')).toBe(`${globalThis.location.origin}/g/7hq2xm/rejoindre`);
+  });
+});
+
+describe('the availability poll of a group', () => {
+  it('opens a poll with its slots', async () => {
+    mockFetchApi.mockResolvedValue({ id: 'p1' });
+    const slots = [
+      { date: '2026-12-05', time: '20:30', note: 'chez Léa' },
+      { date: '2026-12-06', time: '18:00', note: null },
+    ];
+
+    const poll = await openGroupPoll('g1', { title: 'Soirée Nolan', slots });
+
+    expect(poll).toEqual({ id: 'p1' });
+    expect(mockFetchApi).toHaveBeenCalledWith('/groups/g1/availability-poll', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'Soirée Nolan', slots }),
+    });
+  });
+
+  it('answers a slot, and takes the answer back', async () => {
+    mockFetchApi.mockResolvedValue({ id: 'p1' });
+
+    await answerGroupPoll('g1', 'p1', 's1', 'maybe');
+    await answerGroupPoll('g1', 'p1', 's1', null);
+
+    expect(mockFetchApi).toHaveBeenNthCalledWith(1, '/groups/g1/availability-poll/p1/answers/s1', {
+      method: 'PUT',
+      body: JSON.stringify({ choice: 'maybe' }),
+    });
+    expect(mockFetchApi).toHaveBeenNthCalledWith(2, '/groups/g1/availability-poll/p1/answers/s1', {
+      method: 'DELETE',
+    });
+  });
+
+  it('renames and cancels the poll', async () => {
+    mockFetchApi.mockResolvedValue(undefined);
+
+    await retitleGroupPoll('g1', 'p1', 'Soirée Ghibli');
+    await closeGroupPoll('g1', 'p1');
+
+    expect(mockFetchApi).toHaveBeenNthCalledWith(1, '/groups/g1/availability-poll/p1', {
+      method: 'PATCH',
+      body: JSON.stringify({ title: 'Soirée Ghibli' }),
+    });
+    expect(mockFetchApi).toHaveBeenNthCalledWith(2, '/groups/g1/availability-poll/p1', {
+      method: 'DELETE',
+    });
   });
 });

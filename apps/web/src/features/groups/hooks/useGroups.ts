@@ -1,9 +1,12 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { joinEvent } from '@/features/events/api/eventsApi';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import {
   acceptGroupInvitation,
+  answerGroupPoll,
   cancelGroupInvitation,
+  closeGroupPoll,
   createGroup,
   createGroupInviteLink,
   declineGroupInvitation,
@@ -17,8 +20,14 @@ import {
   inviteToGroup,
   joinGroupByLink,
   leaveGroup,
+  openGroupPoll,
   removeGroupMember,
   renameGroup,
+  retitleGroupPoll,
+  type FriendGroupDetail,
+  type GroupPoll,
+  type GroupPollChoice,
+  type GroupPollRequest,
 } from '@/features/groups/api/groupsApi';
 import { invalidateAllExcept } from '@/shared/api/invalidateAllExcept';
 import { invalidateMyNights } from '@/shared/api/invalidateMyNights';
@@ -185,4 +194,72 @@ export function useJoinGroupNight() {
       ]).then(() => undefined);
     },
   });
+}
+
+type PollAnswer = { pollId: string; slotId: string; choice: GroupPollChoice | null };
+
+function withAnswer(
+  poll: GroupPoll,
+  slotId: string,
+  userId: string,
+  choice: GroupPollChoice | null
+) {
+  return {
+    ...poll,
+    slots: poll.slots.map((slot) => {
+      if (slot.id !== slotId) return slot;
+      const others = slot.answers.filter((answer) => answer.userId !== userId);
+      return { ...slot, answers: choice ? [...others, { userId, choice }] : others };
+    }),
+  };
+}
+
+export function useGroupPollActions(groupId: string) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const key = queryKeys.groups.detail(groupId);
+  const setPoll = (update: (poll: GroupPoll | null) => GroupPoll | null) =>
+    queryClient.setQueryData<FriendGroupDetail>(key, (group) =>
+      group ? { ...group, availabilityPoll: update(group.availabilityPoll) } : group
+    );
+  const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+
+  const open = useMutation({
+    mutationFn: (request: GroupPollRequest) => openGroupPoll(groupId, request),
+    onSuccess: (poll) => setPoll(() => poll),
+    onSettled: refresh,
+  });
+  const answerSeq = useRef(0);
+  const isLatest = (seq: number | undefined) => seq === answerSeq.current;
+  const answer = useMutation({
+    mutationFn: ({ pollId, slotId, choice }: PollAnswer) =>
+      answerGroupPoll(groupId, pollId, slotId, choice),
+    onMutate: async ({ slotId, choice }: PollAnswer) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const before = queryClient.getQueryData<FriendGroupDetail>(key)?.availabilityPoll ?? null;
+      const userId = user?.userId;
+      if (userId) setPoll((poll) => (poll ? withAnswer(poll, slotId, userId, choice) : poll));
+      answerSeq.current += 1;
+      return { before, seq: answerSeq.current };
+    },
+    onError: (_error, _answer, context) => {
+      if (context && isLatest(context.seq)) setPoll(() => context.before);
+      void refresh();
+    },
+    onSuccess: (poll, _answer, context) => {
+      if (isLatest(context.seq)) setPoll(() => poll);
+    },
+  });
+  const retitle = useMutation({
+    mutationFn: ({ pollId, title }: { pollId: string; title: string | null }) =>
+      retitleGroupPoll(groupId, pollId, title),
+    onSuccess: (poll) => setPoll(() => poll),
+    onSettled: refresh,
+  });
+  const close = useMutation({
+    mutationFn: (pollId: string) => closeGroupPoll(groupId, pollId),
+    onSuccess: () => setPoll(() => null),
+    onSettled: refresh,
+  });
+  return { open, answer, retitle, close };
 }

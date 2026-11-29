@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Bell,
   CalendarClock,
+  CalendarCheck,
   CalendarPlus,
   CalendarSync,
   Clock,
@@ -49,6 +50,8 @@ export function notifIcon(type: string, size = ICON_SIZE.lg): ReactNode {
       return <Users size={size} aria-hidden />;
     case 'groupnight':
       return <CalendarPlus size={size} aria-hidden />;
+    case 'grouppoll':
+      return <CalendarCheck size={size} aria-hidden />;
     case 'removedfromevent':
       return <UserX size={size} aria-hidden />;
     case 'hostrolereceived':

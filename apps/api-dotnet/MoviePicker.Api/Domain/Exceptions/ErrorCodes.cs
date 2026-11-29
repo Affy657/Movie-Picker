@@ -205,4 +205,14 @@ public static class ErrorCodes
     public const string ListSourceUnavailable = "list_source_unavailable";
     public const string SearchUnavailable = "search_unavailable";
     public const string SuggestionUnavailable = "suggestion_unavailable";
+
+    public const string AvailabilityPollAlreadyOpen = "availability_poll_already_open";
+    public const string AvailabilityPollNotFound = "availability_poll_not_found";
+    public const string AvailabilityPollSlotNotFound = "availability_poll_slot_not_found";
+    public const string AvailabilityPollSlotCount = "availability_poll_slot_count";
+    public const string AvailabilityPollSlotDuplicate = "availability_poll_slot_duplicate";
+    public const string AvailabilityPollSlotStarted = "availability_poll_slot_started";
+    public const string AvailabilityPollTitleTooLong = "availability_poll_title_too_long";
+    public const string AvailabilityPollNoteTooLong = "availability_poll_note_too_long";
+    public const string AvailabilityPollDecisionReserved = "availability_poll_decision_reserved";
 }

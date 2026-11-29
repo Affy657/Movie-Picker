@@ -79,6 +79,8 @@ public static class FrontRoutes
 
     public static string NightRecap(string recapSlug) => Fill(NightRecapPattern, recapSlug);
 
+    public static string Group(string groupId) => Fill(GroupPattern, Uri.EscapeDataString(groupId));
+
     public static string Profile(string handle) => Fill(ProfilePattern, Uri.EscapeDataString(handle));
 
     public static string MoviePage(MovieMediaType mediaType, string movieRef) =>

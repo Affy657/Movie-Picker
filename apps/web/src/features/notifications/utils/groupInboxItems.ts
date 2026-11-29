@@ -6,6 +6,7 @@ const UNGROUPABLE_TYPES = new Set([
   'listinvitation',
   'groupinvitation',
   'groupnight',
+  'grouppoll',
 ]);
 
 const STANDING_TASK_TYPES = new Set(['letterboxdreconciliationpending']);

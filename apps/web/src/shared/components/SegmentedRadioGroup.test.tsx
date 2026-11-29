@@ -153,6 +153,36 @@ describe('SegmentedRadioGroup', () => {
     expect(screen.getByRole('radio', { name: 'Grille' }).className).toContain(styles.optionSm);
   });
 
+  it('checks nothing while no value is chosen, and keeps the first option tabbable', () => {
+    setup({ value: null });
+
+    const radios = screen.getAllByRole('radio');
+    radios.forEach((radio) => expect(radio).toHaveAttribute('aria-checked', 'false'));
+    expect(radios.map((radio) => radio.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+  });
+
+  it('colours a chosen option with the tone it carries', () => {
+    render(
+      <SegmentedRadioGroup
+        options={[
+          { value: 'yes', label: 'Libre', tone: 'success' },
+          { value: 'maybe', label: 'Peut-être', tone: 'warning' },
+          { value: 'no', label: 'Pas libre', tone: 'error' },
+        ]}
+        value="maybe"
+        onChange={vi.fn()}
+        ariaLabel="Réponse"
+      />
+    );
+
+    expect(screen.getByRole('radio', { name: 'Peut-être' }).className).toContain(
+      styles.toneWarning
+    );
+    expect(screen.getByRole('radio', { name: 'Libre' }).className).not.toContain(
+      styles.toneSuccess
+    );
+  });
+
   it('refuses a group without any accessible name at compile time', () => {
     render(
       // @ts-expect-error a radiogroup is named by ariaLabel or ariaLabelledBy

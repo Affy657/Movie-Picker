@@ -104,6 +104,11 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
     [InlineData("POST", "/" + UnknownObjectId + "/invite-link")]
     [InlineData("DELETE", "/" + UnknownObjectId + "/invite-link")]
     [InlineData("POST", "/join/some-token")]
+    [InlineData("POST", "/" + UnknownObjectId + "/availability-poll")]
+    [InlineData("PATCH", "/" + UnknownObjectId + "/availability-poll/poll")]
+    [InlineData("DELETE", "/" + UnknownObjectId + "/availability-poll/poll")]
+    [InlineData("PUT", "/" + UnknownObjectId + "/availability-poll/poll/answers/slot")]
+    [InlineData("DELETE", "/" + UnknownObjectId + "/availability-poll/poll/answers/slot")]
     public async Task EveryRoute_ButThePreview_WithoutASession_IsUnauthorized(string method, string suffix)
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), $"{Route}{suffix}")
@@ -141,7 +146,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
         var showcase = mine.GetProperty("showcases").EnumerateArray().Single();
         Assert.Equal(["groupId", "nightCount", "cover"], FieldsOf(showcase));
         Assert.Equal((groupId, 0, JsonValueKind.Null), (showcase.GetProperty("groupId").GetString(), showcase.GetProperty("nightCount").GetInt32(), showcase.GetProperty("cover").ValueKind));
-        Assert.Equal([.. SummaryFields, "members", "upcomingNights", "nextNightParticipantIds", "pastNights", "stats", "cover"], FieldsOf(detail));
+        Assert.Equal([.. SummaryFields, "members", "upcomingNights", "nextNightParticipantIds", "pastNights", "stats", "cover", "availabilityPoll"], FieldsOf(detail));
         Assert.Equal(["nightCount", "filmCount", "firstNightDate", "averageRating", "usualWeekday"], FieldsOf(detail.GetProperty("stats")));
         Assert.Equal(JsonValueKind.Null, detail.GetProperty("cover").ValueKind);
         var member = detail.GetProperty("members").EnumerateArray().Single();
@@ -609,5 +614,84 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
 
         Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
         Assert.Equal(ErrorCodes.GroupNotFound, await ReasonOfAsync(refused));
+    }
+
+    private static object PollOf(params string[] days) => new
+    {
+        title = "Soirée Nolan",
+        slots = days.Select(day => new { date = day, time = "21:00", note = (string?)null }).ToArray()
+    };
+
+    private static string PollRoute(string groupId) => $"{Route}/{groupId}/availability-poll";
+
+    [Fact]
+    public async Task AnAvailabilityPoll_IsOpenedAnsweredRenamedAndCancelled_ThroughItsRoutes()
+    {
+        var (owner, member, groupId) = await SharedGroupAsync("Sondage");
+
+        var opened = await member.Client.PostAsJsonAsync(PollRoute(groupId), PollOf(TestDates.UpcomingPlusDays(1), TestDates.Upcoming));
+        Assert.Equal(HttpStatusCode.Created, opened.StatusCode);
+        var poll = await BodyOfAsync(opened);
+        Assert.Equal(["id", "authorId", "title", "canDecide", "createdAt", "closesAt", "slots"], FieldsOf(poll));
+        var slot = poll.GetProperty("slots")[0];
+        Assert.Equal(["id", "date", "time", "note", "hasStarted", "answers"], FieldsOf(slot));
+        Assert.Equal(TestDates.Upcoming, slot.GetProperty("date").GetString());
+        var pollId = poll.GetProperty("id").GetString();
+        var slotRoute = $"{PollRoute(groupId)}/{pollId}/answers/{slot.GetProperty("id").GetString()}";
+
+        var again = await owner.Client.PostAsJsonAsync(PollRoute(groupId), PollOf(TestDates.UpcomingPlusDays(3), TestDates.UpcomingPlusDays(4)));
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal(ErrorCodes.AvailabilityPollAlreadyOpen, await ReasonOfAsync(again));
+
+        var answered = await owner.Client.PutAsJsonAsync(slotRoute, new { choice = "maybe" });
+        Assert.Equal(HttpStatusCode.OK, answered.StatusCode);
+        var answer = (await BodyOfAsync(answered)).GetProperty("slots")[0].GetProperty("answers").EnumerateArray().Single();
+        Assert.Equal((owner.Id, "maybe"), (answer.GetProperty("userId").GetString(), answer.GetProperty("choice").GetString()));
+        var seen = (await owner.Client.GetFromJsonAsync<JsonElement>($"{Route}/{groupId}", Json)).GetProperty("availabilityPoll");
+        Assert.False(seen.GetProperty("canDecide").GetBoolean());
+        Assert.Single(seen.GetProperty("slots")[0].GetProperty("answers").EnumerateArray());
+        var cleared = await owner.Client.DeleteAsync(slotRoute);
+        Assert.Empty((await BodyOfAsync(cleared)).GetProperty("slots")[0].GetProperty("answers").EnumerateArray());
+
+        var refused = await owner.Client.PatchAsJsonAsync($"{PollRoute(groupId)}/{pollId}", new { title = "Ghibli" });
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(ErrorCodes.AvailabilityPollDecisionReserved, await ReasonOfAsync(refused));
+        var renamed = await member.Client.PatchAsJsonAsync($"{PollRoute(groupId)}/{pollId}", new { title = "Soirée Ghibli" });
+        Assert.Equal("Soirée Ghibli", (await BodyOfAsync(renamed)).GetProperty("title").GetString());
+
+        Assert.Equal(HttpStatusCode.NoContent, (await member.Client.DeleteAsync($"{PollRoute(groupId)}/{pollId}")).StatusCode);
+        var after = await owner.Client.GetFromJsonAsync<JsonElement>($"{Route}/{groupId}", Json);
+        Assert.Equal(JsonValueKind.Null, after.GetProperty("availabilityPoll").ValueKind);
+        var gone = await owner.Client.PutAsJsonAsync(slotRoute, new { choice = "available" });
+        Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+        Assert.Equal(ErrorCodes.AvailabilityPollNotFound, await ReasonOfAsync(gone));
+    }
+
+    [Fact]
+    public async Task AnOpenedPoll_ReachesTheOtherMember_AndKeepingASlotTurnsItIntoAGroupNight()
+    {
+        var (owner, member, groupId) = await SharedGroupAsync("Retenu");
+        var opened = await member.Client.PostAsJsonAsync(PollRoute(groupId), PollOf(TestDates.Upcoming, TestDates.UpcomingPlusDays(2)));
+        var pollId = (await BodyOfAsync(opened)).GetProperty("id").GetString();
+
+        var inbox = await owner.Client.GetFromJsonAsync<JsonElement>("/api/v1/notifications/inbox", Json);
+        var notice = inbox.GetProperty("items").EnumerateArray().Single(item => item.GetProperty("type").GetString() == "grouppoll");
+        Assert.Equal(groupId, notice.GetProperty("groupId").GetString());
+        Assert.Equal("Les cinéphiles", notice.GetProperty("groupName").GetString());
+
+        var refused = await owner.Client.PostAsJsonAsync(
+            "/api/v1/events",
+            new { title = "Soirée Nolan", date = TestDates.Upcoming, time = "21:00", groupId, availabilityPollId = pollId });
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+
+        var created = await member.Client.PostAsJsonAsync(
+            "/api/v1/events",
+            new { title = "Soirée Nolan", date = TestDates.Upcoming, time = "21:00", groupId, availabilityPollId = pollId });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var page = await owner.Client.GetFromJsonAsync<JsonElement>($"{Route}/{groupId}", Json);
+        Assert.Equal(JsonValueKind.Null, page.GetProperty("availabilityPoll").ValueKind);
+        Assert.Equal(
+            (await BodyOfAsync(created)).GetProperty("slug").GetString(),
+            page.GetProperty("upcomingNights")[0].GetProperty("slug").GetString());
     }
 }
