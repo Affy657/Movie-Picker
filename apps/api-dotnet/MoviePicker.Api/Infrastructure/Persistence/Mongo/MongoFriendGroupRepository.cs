@@ -27,6 +27,9 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
     private const string PollClosesAtField = "availabilityPoll.closesAt";
     private const string PollAuthorField = "availabilityPoll.authorUserId";
     private const string PollAnswersField = "availabilityPoll.answers";
+    private const string WatchlistField = "watchlist";
+    private const string WatchlistAuthorField = "watchlist.addedByUserId";
+    private const string AuthoredItem = "authored";
 
     private static readonly FilterDefinitionBuilder<FriendGroupDocument> Filter = Builders<FriendGroupDocument>.Filter;
     private static readonly UpdateDefinitionBuilder<FriendGroupDocument> Update = Builders<FriendGroupDocument>.Update;
@@ -56,6 +59,11 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
     public Task<IReadOnlyList<FriendGroup>> ListInvitingAsync(string userId, CancellationToken ct = default) =>
         MongoObjectIds.IsValid(userId)
             ? ListAsync(Filter.Eq(InvitationUserIdField, ObjectId.Parse(userId)), ct)
+            : Task.FromResult<IReadOnlyList<FriendGroup>>([]);
+
+    public Task<IReadOnlyList<FriendGroup>> ListWithWatchlistItemsAddedByAsync(string userId, CancellationToken ct = default) =>
+        MongoObjectIds.IsValid(userId)
+            ? ListAsync(Filter.Eq(WatchlistAuthorField, ObjectId.Parse(userId)), ct)
             : Task.FromResult<IReadOnlyList<FriendGroup>>([]);
 
     public async Task<IReadOnlySet<string>> ListPendingInvitationIdsAsync(
@@ -239,7 +247,32 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
             Update.PullFilter(PollAnswersField, Builders<AvailabilityAnswerDocument>.Filter.Eq(answer => answer.UserId, userId)));
         var result = await _collection.UpdateManyAsync(holding, forgetting, cancellationToken: ct);
         await _collection.UpdateManyAsync(Filter.Eq(PollAuthorField, person), Update.Unset(PollField), cancellationToken: ct);
+        await _collection.UpdateManyAsync(
+            Filter.Eq(WatchlistAuthorField, person),
+            Update.Unset($"{WatchlistField}.$[{AuthoredItem}].addedByUserId"),
+            new UpdateOptions { ArrayFilters = [new BsonDocumentArrayFilterDefinition<BsonDocument>(new BsonDocument(AuthoredItem + ".addedByUserId", person))] },
+            ct);
         return result.ModifiedCount;
+    }
+
+    public Task<bool> AddWatchlistItemAsync(string groupId, MovieListItem item, int maxItems, CancellationToken ct = default)
+    {
+        if (ById(groupId) is not { } group)
+            return Task.FromResult(false);
+
+        var room = group
+            & Filter.Exists($"{WatchlistField}.{maxItems - 1}", false)
+            & Filter.Not(Filter.ElemMatch(WatchlistField, SameTitle(item.TmdbId, item.MediaType)));
+        return ModifyAsync(room, Update.Push(WatchlistField, ToDocument(item)), ct);
+    }
+
+    public Task<bool> RemoveWatchlistItemAsync(string groupId, MovieListTitle title, CancellationToken ct = default)
+    {
+        if (ById(groupId) is not { } group)
+            return Task.FromResult(false);
+
+        var sameTitle = SameTitle(title.TmdbId, title.MediaType);
+        return ModifyAsync(group & Filter.ElemMatch(WatchlistField, sameTitle), Update.PullFilter(WatchlistField, sameTitle), ct);
     }
 
     public Task<bool> OpenAvailabilityPollAsync(string groupId, AvailabilityPoll poll, DateTimeOffset now, CancellationToken ct = default)
@@ -317,6 +350,10 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
         return result.MatchedCount > 0;
     }
 
+    private static FilterDefinition<FriendGroupWatchItemDocument> SameTitle(int tmdbId, MovieMediaType mediaType) =>
+        Builders<FriendGroupWatchItemDocument>.Filter.Eq(entry => entry.TmdbId, tmdbId)
+        & Builders<FriendGroupWatchItemDocument>.Filter.Eq(entry => entry.MediaType, MovieMapper.MediaTypeToString(mediaType));
+
     private static FilterDefinition<FriendGroupDocument>? PollOf(string groupId, string pollId) =>
         ById(groupId) is { } group ? group & Filter.Eq(PollIdField, pollId) : null;
 
@@ -379,6 +416,34 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
         ClosesAt = poll.ClosesAt.UtcDateTime
     };
 
+    private static FriendGroupWatchItemDocument ToDocument(MovieListItem item) => new()
+    {
+        Title = item.Title,
+        Year = item.Year,
+        TmdbId = item.TmdbId,
+        MediaType = MovieMapper.MediaTypeToString(item.MediaType),
+        AddedAt = item.AddedAt.UtcDateTime,
+        PosterPath = item.PosterPath,
+        GenreIds = item.GenreIds.Count > 0 ? [.. item.GenreIds] : null,
+        RuntimeMinutes = item.RuntimeMinutes,
+        VoteAverage = item.VoteAverage,
+        AddedByUserId = string.IsNullOrEmpty(item.AddedByUserId) ? null : item.AddedByUserId
+    };
+
+    private static MovieListItem ToDomain(FriendGroupWatchItemDocument entry) => new()
+    {
+        TmdbId = entry.TmdbId,
+        MediaType = MovieMapper.ParseMediaType(entry.MediaType),
+        Title = entry.Title,
+        Year = entry.Year,
+        PosterPath = entry.PosterPath,
+        VoteAverage = entry.VoteAverage,
+        RuntimeMinutes = entry.RuntimeMinutes,
+        GenreIds = entry.GenreIds is { Count: > 0 } ? [.. entry.GenreIds] : [],
+        AddedAt = AsUtc(entry.AddedAt),
+        AddedByUserId = entry.AddedByUserId
+    };
+
     private static AvailabilityPoll ToDomain(AvailabilityPollDocument doc) => new()
     {
         Id = doc.Id,
@@ -402,6 +467,7 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
             ? new FriendGroupInviteLink(link.Token, AsUtc(link.ExpiresAt), link.Disabled)
             : null,
         AvailabilityPoll = doc.AvailabilityPoll is { } poll ? ToDomain(poll) : null,
+        Watchlist = (doc.Watchlist ?? []).ConvertAll(ToDomain),
         CreatedAt = AsUtc(doc.CreatedAt),
         UpdatedAt = AsUtc(doc.UpdatedAt)
     };

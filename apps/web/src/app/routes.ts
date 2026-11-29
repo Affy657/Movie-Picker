@@ -75,6 +75,8 @@ export const ROUTES = {
   groups: '/groupes',
   groupPattern: '/groupes/:groupId',
   group: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}`,
+  groupWatchlistPattern: '/groupes/:groupId/a-voir-ensemble',
+  groupWatchlist: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}/a-voir-ensemble`,
   groupJoinPattern: '/g/:token/rejoindre',
   groupJoin: (token: string) => `/g/${encodeURIComponent(token)}/rejoindre`,
   legalNotice: '/mentions-legales',

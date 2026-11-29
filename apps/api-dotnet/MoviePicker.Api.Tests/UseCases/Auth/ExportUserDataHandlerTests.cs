@@ -533,6 +533,29 @@ public sealed class ExportUserDataHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_ExportsTheTitlesAddedToGroupLists_EvenGroupsLeftSince()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(new User { Email = "neo@example.com", DisplayName = "Neo", Handle = "neo" });
+        var lea = await f.Users.AddAsync(new User { Email = "lea@example.com", DisplayName = "Léa", Handle = "lea" });
+        var left = await f.Groups.AddAsync(new FriendGroup { OwnerId = lea.Id, Name = "Le club du jeudi" });
+        await f.Groups.AddInvitationAsync(left.Id, new FriendGroupInvitation(user.Id, TestEpoch.AddDays(-6)), FriendGroup.MaxMembers);
+        await f.Groups.AcceptInvitationAsync(left.Id, new FriendGroupMember(user.Id, TestEpoch.AddDays(-5)));
+        await f.Groups.AddWatchlistItemAsync(left.Id, new MovieListItem { TmdbId = 1920, MediaType = MovieMediaType.Tv, Title = "Twin Peaks", Year = "1990", AddedAt = TestEpoch.AddDays(-4), AddedByUserId = user.Id }, FriendGroup.MaxWatchlistItems);
+        await f.Groups.AddWatchlistItemAsync(left.Id, new MovieListItem { TmdbId = 680, Title = "Pulp Fiction", Year = "1994", AddedAt = TestEpoch.AddDays(-3), AddedByUserId = lea.Id }, FriendGroup.MaxWatchlistItems);
+        await f.Groups.RemoveMemberAsync(left.Id, user.Id, disableInviteLink: false);
+        await f.Groups.AddAsync(new FriendGroup { OwnerId = lea.Id, Name = "Sans Neo", Watchlist = [new MovieListItem { TmdbId = 13, Title = "Forrest Gump", AddedAt = TestEpoch, AddedByUserId = lea.Id }] });
+
+        var export = await f.CreateHandler().HandleAsync(user.Id);
+
+        var contribution = Assert.Single(export.TitlesAddedToGroupLists);
+        Assert.Equal((left.Id, "Le club du jeudi", "Léa"), (contribution.GroupId, contribution.Name, contribution.OwnerDisplayName));
+        Assert.Equal(
+            [(1920, MovieMediaType.Tv, "Twin Peaks", "1990", TestEpoch.AddDays(-4))],
+            contribution.Items.Select(x => (x.TmdbId, x.MediaType, x.Title, x.Year, x.AddedAt)));
+    }
+
+    [Fact]
     public async Task HandleAsync_ExportsTheGroupOfAGroupInvitationNotice()
     {
         var f = new Fixture();

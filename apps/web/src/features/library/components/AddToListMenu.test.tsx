@@ -9,6 +9,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import {
   authMeGuestHandler,
+  createGroupWatchlistHandlers,
   createListsHandlers,
   TEST_API_V1,
   type MockList,
@@ -30,6 +31,18 @@ const LISTS: MockList[] = [
   { id: 'l2', name: 'Science-fiction', items: [dune, scream] },
   { id: 'l3', name: 'Ghibli' },
 ];
+
+const signedInHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
+  apiJson<'UserProfileResponse'>(
+    buildUserProfile({
+      userId: 'u1',
+      displayName: 'Alice',
+      emailMasked: 'a***@test.local',
+      uiTheme: 'system',
+      accentColor: 'default',
+    })
+  )
+);
 
 function renderMenu() {
   return render(
@@ -149,6 +162,52 @@ describe('AddToListMenu', () => {
     expect(within(menu).getByRole('menuitemcheckbox', { name: /ghibli/i })).toHaveTextContent(
       /^GhibliVide$/
     );
+  });
+
+  it('offers the list of each of my groups under its own heading, and counts it in the button', async () => {
+    server.use(
+      signedInHandler,
+      ...createListsHandlers(LISTS),
+      ...createGroupWatchlistHandlers([
+        { groupId: 'g1', groupName: 'Les jeudis ciné', items: [dune, scream] },
+        { groupId: 'g2', groupName: 'Famille' },
+      ])
+    );
+    const user = userEvent.setup();
+    renderMenu();
+
+    await user.click(await screen.findByRole('button', { name: /dans 2 listes/i }));
+    const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
+
+    expect(within(menu).getByText('Mes groupes')).toBeInTheDocument();
+    const thursdays = within(menu).getByRole('menuitemcheckbox', { name: /les jeudis ciné/i });
+    expect(thursdays).toHaveAttribute('aria-checked', 'true');
+    expect(thursdays).toHaveTextContent('À voir ensemble, 2 films');
+    const family = within(menu).getByRole('menuitemcheckbox', { name: /famille/i });
+    expect(family).toHaveTextContent('À voir ensemble, vide');
+
+    await user.click(family);
+
+    await waitFor(() => expect(family).toHaveAttribute('aria-checked', 'true'));
+    expect(await screen.findByRole('button', { name: /dans 3 listes/i })).toBeInTheDocument();
+  });
+
+  it('shows the lists of my groups even before I created a list of my own', async () => {
+    server.use(
+      signedInHandler,
+      ...createListsHandlers(),
+      ...createGroupWatchlistHandlers([{ groupId: 'g1', groupName: 'Les jeudis ciné' }])
+    );
+    const user = userEvent.setup();
+    renderMenu();
+
+    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
+
+    expect(
+      await within(menu).findByRole('menuitemcheckbox', { name: /les jeudis ciné/i })
+    ).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Nouvelle liste' })).toBeInTheDocument();
   });
 
   it('creates a new list with the film in it', async () => {

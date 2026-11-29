@@ -278,6 +278,9 @@ public static class Errors
     public static ForbiddenException FriendGroupOwnerOnly() =>
         new("Reserved to the creator of the group", ErrorCodes.GroupOwnerOnly);
 
+    public static ForbiddenException GroupWatchlistNotYours() =>
+        new("Only who added this title or the creator of the group can remove it", ErrorCodes.GroupWatchlistNotYours);
+
     public static ForbiddenException HostOrSelfOnly() =>
         new("Reserved to the host or to the participant themselves", ErrorCodes.HostOrSelfOnly);
 

@@ -18,6 +18,7 @@ using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
 using MoviePicker.Api.Application.UseCases.EventLive;
 using MoviePicker.Api.Application.UseCases.FinishedEvents;
 using MoviePicker.Api.Application.UseCases.FriendGroups;
+using MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.GlobalSearch;
 using MoviePicker.Api.Application.UseCases.LetterboxdImport;
@@ -461,6 +462,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<MySpaceSearch>();
         services.AddScoped<PublicListSearch>();
         services.AddScoped<FriendGroupNightsReader>();
+        services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();
         services.AddScoped<IWinnerRuntimes, TmdbWinnerRuntimes>();

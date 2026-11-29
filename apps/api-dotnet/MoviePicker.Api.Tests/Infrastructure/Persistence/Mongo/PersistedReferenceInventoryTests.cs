@@ -106,6 +106,9 @@ public sealed class PersistedReferenceInventoryTests
         ["FriendGroupInvitationDocument.UserId"] = new(
             Handling.Through<IFriendGroupRepository>(),
             Handling.Through<IFriendGroupRepository>()),
+        ["FriendGroupWatchItemDocument.AddedByUserId"] = new(
+            Handling.Through<IFriendGroupRepository>(),
+            Handling.Through<IFriendGroupRepository>()),
         ["MovieListDocument.OwnerId"] = new(
             Handling.Through<IMovieListRepository>(),
             Handling.Through<IMovieListRepository>()),

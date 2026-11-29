@@ -1568,6 +1568,12 @@ export const en: Locale = {
       hostYourOwn: 'Host your own',
     },
     propose: {
+      groupList: 'Watch together, {{name}}',
+      draw: 'Draw',
+      drawAnother: 'Draw another',
+      drawnFrom: 'Drawn from Watch together',
+      drawExhausted: 'All already proposed',
+      addedBy: 'Added by {{name}}',
       title: 'Suggest a movie',
       moviesCountOne: '1 movie suggested',
       moviesCountMany: '{{count}} movies suggested',
@@ -2470,6 +2476,23 @@ export const en: Locale = {
   },
 
   groups: {
+    watchlist: {
+      emptyTitle: 'The list is empty',
+      tileBy: '{{title}}, added by {{name}}',
+      tileByYou: '{{title}}, added by you',
+      add: 'Add a film',
+      addShort: 'Add',
+      pick: 'Draw',
+      seeAll: 'See all, {{count}}',
+      seeAllShort: 'See all',
+      emptyMessage:
+        'Note here the films you want to watch together. The whole group can fill it in.',
+      loadError: 'Could not load the group’s list.',
+      loading: 'Loading the group’s list…',
+      name: 'Watch together',
+      menuHeading: 'My groups',
+      menuEmpty: 'Watch together, empty',
+    },
     title: 'My groups',
     signedOutTitle: 'Plan your events with friends',
     signedOutMessage:
@@ -2554,7 +2577,7 @@ export const en: Locale = {
       onHold: 'is pending, with no film chosen.',
       organizedByYou: 'Organised by you',
       sectionsAria: 'The group',
-      films: 'Films',
+      films: 'Films seen',
       ranking: 'Ranking',
       noFilms: 'The group’s winning films will show up here after its first event.',
       averageRating: 'Group average rating: {{value}}',
@@ -3015,6 +3038,8 @@ export const en: Locale = {
     group_not_found: 'This group no longer exists.',
     group_limit_reached: 'You already created {{max}} groups. Delete one to create another.',
     group_owner_only: 'Only the creator of the group can do this.',
+    group_watchlist_not_yours:
+      'Only the person who added this film and the creator of the group can take it out.',
     group_members_limit_reached:
       'This group already gathers {{max}} people, pending invitations included.',
     group_already_member: 'This person already belongs to the group.',
@@ -4347,10 +4372,9 @@ export const en: Locale = {
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
       nextItem1: 'Content warnings',
       nextItem2: 'Trigger warnings',
-      nextItem3: 'A list per group',
-      nextItem4: 'Year in review',
-      nextItem5: 'Group page',
-      nextItem6: 'Reworked settings',
+      nextItem3: 'Year in review',
+      nextItem4: 'Group page',
+      nextItem5: 'Reworked settings',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:

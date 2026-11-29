@@ -12,6 +12,8 @@ public interface IFriendGroupRepository
 
     Task<IReadOnlyList<FriendGroup>> ListInvitingAsync(string userId, CancellationToken ct = default);
 
+    Task<IReadOnlyList<FriendGroup>> ListWithWatchlistItemsAddedByAsync(string userId, CancellationToken ct = default);
+
     Task<IReadOnlySet<string>> ListPendingInvitationIdsAsync(
         string userId,
         IReadOnlyCollection<string> groupIds,
@@ -81,4 +83,8 @@ public interface IFriendGroupRepository
     Task<bool> RetitleAvailabilityPollAsync(string groupId, string pollId, string? title, CancellationToken ct = default);
 
     Task<bool> CloseAvailabilityPollAsync(string groupId, string pollId, CancellationToken ct = default);
+
+    Task<bool> AddWatchlistItemAsync(string groupId, MovieListItem item, int maxItems, CancellationToken ct = default);
+
+    Task<bool> RemoveWatchlistItemAsync(string groupId, MovieListTitle title, CancellationToken ct = default);
 }
