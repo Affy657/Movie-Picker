@@ -141,6 +141,7 @@ function RowReactions({
         reactions={m.reactions}
         viewerPseudo={participantPseudo}
         onToggle={toggle}
+        compact
         t={t}
       />
       {toggle ? (
@@ -210,6 +211,7 @@ function EventMovieRowDesktop({
           table.row,
           styles.rowGrid,
           s.noteEditing && styles.rowWithNote,
+          (s.canAct || !!m.reactions?.length) && styles.rowWithReactions,
           isWinner && styles.rowWinner,
           !!voteError && styles.rowError,
           excluded && cardPartsStyles.excluded,

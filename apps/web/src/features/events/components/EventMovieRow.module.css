@@ -21,6 +21,12 @@ li.rowGrid:has([data-note-expanded]) {
   min-height: var(--space-24);
 }
 
+.rowGrid.rowWithReactions {
+  height: auto;
+  min-height: var(--space-24);
+  padding-block: var(--space-2);
+}
+
 .note:not(:empty) {
   margin-top: var(--space-1);
 }

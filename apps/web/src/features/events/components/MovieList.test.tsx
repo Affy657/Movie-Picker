@@ -900,6 +900,23 @@ describe('MovieList, reactions in the list view', () => {
     expect(screen.getByRole('button', { name: 'Réagir à Inception' })).toBeInTheDocument();
   });
 
+  it('lets the row grow to hold its reactions instead of cutting them', () => {
+    renderWithLocale(<MovieList movies={[reacted]} {...baseProps()} viewMode="list" />);
+
+    const pills = screen.getByRole('list', { name: 'Réactions à Inception' });
+    expect(pills.closest('ul')?.parentElement?.closest('li')?.className).toMatch(
+      /rowWithReactions/
+    );
+  });
+
+  it('packs the reaction pills tighter in the narrow title column of a row', () => {
+    renderWithLocale(<MovieList movies={[reacted]} {...baseProps()} viewMode="list" />);
+
+    expect(screen.getByRole('list', { name: 'Réactions à Inception' }).className).toMatch(
+      /pillsCompact/
+    );
+  });
+
   it('shows the reactions frozen to a visitor', () => {
     renderWithLocale(<MovieList movies={[reacted]} {...baseProps()} viewMode="list" />);
 

@@ -109,12 +109,14 @@ export function MovieReactionPills({
   reactions,
   viewerPseudo,
   onToggle,
+  compact = false,
   t,
 }: Readonly<{
   title: string;
   reactions: readonly MovieReactionSummary[] | undefined;
   viewerPseudo: string | null;
   onToggle?: (kind: MovieReactionKind) => void;
+  compact?: boolean;
   t: Translate;
 }>) {
   const { locale } = useLocale();
@@ -125,7 +127,7 @@ export function MovieReactionPills({
   return (
     <>
       <ul
-        className={styles.pills}
+        className={clsx(styles.pills, compact && styles.pillsCompact)}
         aria-label={t('movies.reactions.groupAria', { title })}
         {...press}
       >

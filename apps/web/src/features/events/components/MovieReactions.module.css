@@ -9,6 +9,15 @@
   user-select: none;
 }
 
+.pillsCompact {
+  gap: var(--space-1);
+}
+
+.pillsCompact .pill {
+  gap: var(--space-0-5);
+  padding-inline: var(--space-1-5);
+}
+
 .pillItem {
   display: inline-flex;
 }
