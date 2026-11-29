@@ -3616,14 +3616,42 @@ export const en: Locale = {
     intro:
       'Every release that changes something for you carries its own version number. Here is what changed, newest first.',
     frenchOnly: 'This log is written in French.',
-    version: 'Version {{version}}',
-    sections: {
+    filters: {
+      all: 'All',
       added: 'New',
-      changed: 'Changed',
+      changed: 'Changes',
+      fixed: 'Fixes',
+      security: 'Security',
+    },
+    kinds: {
+      added: 'New',
+      changed: 'Change',
       deprecated: 'Going away',
       removed: 'Removed',
-      fixed: 'Fixed',
+      fixed: 'Fix',
       security: 'Security',
+    },
+    counts: {
+      addedOne: '1 new feature',
+      added: '{{count}} new features',
+      changedOne: '1 change',
+      changed: '{{count}} changes',
+      fixedOne: '1 fix',
+      fixed: '{{count}} fixes',
+      securityOne: '1 security fix',
+      security: '{{count}} security fixes',
+    },
+    monthVersionsOne: '1 release',
+    monthVersions: '{{count}} releases',
+    showMoreOne: 'Show the other line',
+    showMore: 'Show {{count}} more lines',
+    showLess: 'Show less',
+    new: 'New',
+    monthIndex: 'By month',
+    empty: {
+      title: 'No release of this kind yet',
+      body: 'The other changes are in the full log.',
+      action: 'Show the full log',
     },
   },
   serviceStatus: {
@@ -4025,7 +4053,7 @@ export const en: Locale = {
       nextWhen: 'Next',
       nextWhat: 'Coming up',
       nextDetail:
-        'The queued entries, in the order they will be taken: the command palette and passkeys first, then warnings on movie pages and group life, and finally reworked release notes, group page and settings.',
+        'The queued entries, in the order they will be taken: the command palette and passkeys first, then warnings on movie pages and group life, and finally a reworked group page and settings.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
       nextItem1: 'Command palette',
@@ -4036,9 +4064,8 @@ export const en: Locale = {
       nextItem6: 'Quick reactions',
       nextItem7: 'Availability poll',
       nextItem8: 'Year in review',
-      nextItem9: 'Release notes',
-      nextItem10: 'Group page',
-      nextItem11: 'Reworked settings',
+      nextItem9: 'Group page',
+      nextItem10: 'Reworked settings',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:

@@ -8,9 +8,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Le journal des versions se lit mois par mois** : chaque nouveauté a sa carte, chaque correctif tient sur une ligne qui dit ce qu’il corrige, et les longues versions s’ouvrent à la demande. Un filtre garde les nouveautés, les changements, les corrections ou la sécurité, un repère signale ce qui est sorti depuis votre dernière visite, et sur ordinateur un sommaire mène à chaque mois.
+
 ### Changed
 
-- **Le dossier technique annonce trois pages revues** : la frise de ce qui vient ensuite ajoute le journal des versions, la page d’un groupe et les paramètres.
+- **Le dossier technique annonce deux pages revues** : la frise de ce qui vient ensuite ajoute la page d’un groupe et les paramètres.
 - **Plus de cercle de couleur autour des avatars** : la couleur choisie dans vos préférences teinte toujours votre profil, mais n’entoure plus votre avatar, ni en soirée ni sur le profil.
 
 ### Fixed

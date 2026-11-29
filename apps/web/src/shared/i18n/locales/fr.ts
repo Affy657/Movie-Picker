@@ -3667,14 +3667,42 @@ export const fr = {
     intro:
       'Chaque mise en ligne qui change quelque chose pour vous porte son numéro de version. Voici ce qui a changé, de la plus récente à la plus ancienne.',
     frenchOnly: 'Ce journal est tenu en français.',
-    version: 'Version {{version}}',
-    sections: {
+    filters: {
+      all: 'Tout',
       added: 'Nouveautés',
       changed: 'Changements',
-      deprecated: 'Bientôt retiré',
-      removed: 'Retraits',
       fixed: 'Corrections',
       security: 'Sécurité',
+    },
+    kinds: {
+      added: 'Nouveauté',
+      changed: 'Changement',
+      deprecated: 'Bientôt retiré',
+      removed: 'Retrait',
+      fixed: 'Correction',
+      security: 'Sécurité',
+    },
+    counts: {
+      addedOne: '1 nouveauté',
+      added: '{{count}} nouveautés',
+      changedOne: '1 changement',
+      changed: '{{count}} changements',
+      fixedOne: '1 correction',
+      fixed: '{{count}} corrections',
+      securityOne: '1 correctif de sécurité',
+      security: '{{count}} correctifs de sécurité',
+    },
+    monthVersionsOne: '1 version',
+    monthVersions: '{{count}} versions',
+    showMoreOne: 'Voir l’autre ligne',
+    showMore: 'Voir les {{count}} autres lignes',
+    showLess: 'Réduire',
+    new: 'Nouveau',
+    monthIndex: 'Par mois',
+    empty: {
+      title: 'Aucune version de ce type pour l’instant',
+      body: 'Les autres changements sont dans le journal complet.',
+      action: 'Voir tout le journal',
     },
   },
   serviceStatus: {
@@ -4078,7 +4106,7 @@ export const fr = {
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : la palette de commandes et les passkeys d’abord, puis les avertissements sur les fiches films et la vie des groupes, et enfin le journal des versions, la page d’un groupe et les paramètres revus.',
+        'Les entrées en file, dans l’ordre où elles se prennent : la palette de commandes et les passkeys d’abord, puis les avertissements sur les fiches films et la vie des groupes, et enfin la page d’un groupe et les paramètres revus.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Palette de commandes',
@@ -4089,9 +4117,8 @@ export const fr = {
       nextItem6: 'Réactions rapides',
       nextItem7: 'Sondage de disponibilité',
       nextItem8: 'Bilan de l’année',
-      nextItem9: 'Journal des versions',
-      nextItem10: 'Page d’un groupe',
-      nextItem11: 'Paramètres revus',
+      nextItem9: 'Page d’un groupe',
+      nextItem10: 'Paramètres revus',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:
