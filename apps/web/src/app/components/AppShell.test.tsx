@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { setupServer } from 'msw/node';
@@ -140,6 +140,20 @@ describe('AppShell', () => {
     expect(
       within(desktopNav!).queryByRole('link', { name: 'Comment ça marche' })
     ).not.toBeInTheDocument();
+  });
+
+  it('opens the search and actions window with Cmd+K and from the loupe', async () => {
+    server.use(authMeGuestHandler);
+    renderShell('/films/tendances');
+    const loupe = await screen.findByRole('button', { name: 'Rechercher' }, { timeout: 20000 });
+
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    expect(await screen.findByRole('dialog', { name: 'Rechercher ou agir' })).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true });
+    expect(screen.queryByRole('dialog', { name: 'Rechercher ou agir' })).not.toBeInTheDocument();
+
+    await userEvent.click(loupe);
+    expect(await screen.findByRole('dialog', { name: 'Rechercher ou agir' })).toBeInTheDocument();
   });
 
   it('signs in the local dev account in one click from the header, in development', async () => {

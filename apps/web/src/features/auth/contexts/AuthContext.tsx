@@ -28,6 +28,8 @@ import {
 import { ApiError } from '@/shared/api/apiError';
 import { onUnauthorizedResponse } from '@/shared/api/client';
 import { clearStoredEventIdentities } from '@/shared/utils/eventIdentityStorage';
+import { forgetRecentPages } from '@/shared/commands/recentPages';
+import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
@@ -73,6 +75,20 @@ interface EmailSignUp extends EmailSignIn {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+const ACCOUNT_TRACES_OWNER_KEY = 'mp.account-traces-owner';
+
+function forgetAccountTraces(): void {
+  clearStoredEventIdentities();
+  forgetRecentPages();
+}
+
+function keepAccountTracesOf(ownerId: string | null): void {
+  const owner = safeLocalStorageGet(ACCOUNT_TRACES_OWNER_KEY) || null;
+  if (owner === ownerId) return;
+  if (owner !== null) forgetAccountTraces();
+  safeLocalStorageSet(ACCOUNT_TRACES_OWNER_KEY, ownerId ?? '');
+}
 
 function signedOutStateRendered(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -135,9 +151,10 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   useEffect(() => {
     const previousUserId = lastSessionUserIdRef.current;
     lastSessionUserIdRef.current = sessionUserId;
+    if (sessionUserId !== undefined) keepAccountTracesOf(sessionUserId);
     const sessionStillUnknown = previousUserId === undefined || sessionUserId === undefined;
     if (sessionStillUnknown || previousUserId === sessionUserId) return;
-    if (previousUserId !== null) clearStoredEventIdentities();
+    if (previousUserId !== null) forgetAccountTraces();
     const endedOnPurpose = sessionEndedOnPurposeRef.current;
     sessionEndedOnPurposeRef.current = false;
     setSessionExpired(previousUserId !== null && sessionUserId === null && !endedOnPurpose);
@@ -163,7 +180,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     lastSessionUserIdRef.current = null;
     setSessionExpired(false);
     await queryClient.cancelQueries({ queryKey: queryKeys.auth.me });
-    clearStoredEventIdentities();
+    forgetAccountTraces();
     queryClient.setQueryData(queryKeys.auth.me, null);
     await signedOutStateRendered();
     await resetAccountQueries();

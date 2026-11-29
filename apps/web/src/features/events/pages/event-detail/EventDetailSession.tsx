@@ -46,6 +46,8 @@ import type {
 } from './eventDetailSessionTypes';
 import { useEventLinkOpenedCount } from '@/features/events/hooks/useEventLinkOpenedCount';
 import { isNightHost } from '@/features/events/lib/nightRules';
+import { isRatingOpen, ratingLinkTarget } from '@/features/events/hooks/useRatingLink';
+import { useNightPaletteCommands } from './useNightPaletteCommands';
 
 type EventDetailSessionProps = {
   slug: string;
@@ -276,6 +278,31 @@ export default function EventDetailSession({
   useProposingPresence({
     slug,
     active: addMovieOpen && !!participant && !event.isFinished,
+  });
+
+  const ratingParticipantId = isConnectedSelf ? (participant?.participantId ?? null) : null;
+  const unratedWinnerId = ratingLinkTarget(winnerMovies, ratingParticipantId, isRatingOpen(event));
+  const unratedWinner = winnerMovies.find((movie) => movie.id === unratedWinnerId);
+  useNightPaletteCommands({
+    slug,
+    title: event.title,
+    finished: !!event.isFinished,
+    offline,
+    canAddMovie,
+    canConfigure,
+    wheel: {
+      canSpin: wheel.canSpin,
+      spinDisabled: wheel.spinDisabled,
+      loading: wheel.loading,
+      hasWinner: wheel.winnerIds.length > 0,
+      launch: wheel.launch,
+    },
+    unratedWinner: unratedWinner ? { id: unratedWinner.id, title: unratedWinner.title } : null,
+    canShareRecap: recap !== null,
+    onPropose: () => setAddMovieOpen(true),
+    onInvite: () => openShare('friends'),
+    onOpenSettings: () => setSettingsOpen(true),
+    onShareRecap: () => openShare(),
   });
 
   return (
