@@ -87,9 +87,9 @@ export default function LoginPage() {
           return;
         }
         finishSignIn();
-      } catch (failure) {
+      } catch (error_) {
         setHoldRedirect(false);
-        throw failure;
+        throw error_;
       }
     },
     [email, password, login, returnTo, finishSignIn]

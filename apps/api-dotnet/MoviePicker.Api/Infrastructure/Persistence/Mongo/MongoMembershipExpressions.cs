@@ -82,11 +82,8 @@ internal static class MongoMembershipExpressions
             { "as", "answer" },
             { "cond", new BsonDocument("$not", new BsonArray { sameAnswer }) }
         });
-        var answers = new BsonDocument("$concatArrays", new BsonArray
-        {
-            otherAnswers,
-            answer is null ? new BsonArray() : new BsonArray { answer }
-        });
+        BsonArray added = answer is null ? [] : [answer];
+        var answers = new BsonDocument("$concatArrays", new BsonArray { otherAnswers, added });
         return [new("$set", new BsonDocument("availabilityPoll.answers", answers))];
     }
 

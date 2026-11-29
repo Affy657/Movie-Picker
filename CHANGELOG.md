@@ -8,6 +8,28 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.41.1] - 2026-11-29
+
+### Changed
+
+- **Le journal des versions prend plus de largeur sur ordinateur** et commence directement par les versions.
+
+## [1.41.0] - 2026-11-29
+
+### Added
+
+- **Trouver une date avec son groupe** : sur la page d’un groupe, « Proposer des dates » soumet de 2 à 6 créneaux à tous les membres, prévenus dans leurs notifications. Chacun répond libre, peut-être ou pas libre, le créneau qui réunit le plus de monde est signalé, et celui qui a lancé le sondage retient un créneau pour en faire une soirée du groupe.
+
+## [1.40.0] - 2026-11-29
+
+### Added
+
+- **Le journal des versions se lit mois par mois** : chaque nouveauté a sa carte, chaque correctif tient sur une ligne qui dit ce qu’il corrige, et les longues versions s’ouvrent à la demande. Un filtre garde les nouveautés, les changements, les corrections ou la sécurité, un repère signale ce qui est sorti depuis votre dernière visite, et sur ordinateur un sommaire mène à chaque mois.
+
+### Changed
+
+- **La frise du dossier technique suit la roadmap** : le journal des versions, livré, quitte ce qui vient ensuite.
+
 ## [1.39.0] - 2026-11-29
 
 ### Added
@@ -1276,7 +1298,10 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.39.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.41.1...HEAD
+[1.41.1]: https://github.com/Affy657/Movie-Picker/compare/v1.41.0...v1.41.1
+[1.41.0]: https://github.com/Affy657/Movie-Picker/compare/v1.40.0...v1.41.0
+[1.40.0]: https://github.com/Affy657/Movie-Picker/compare/v1.39.0...v1.40.0
 [1.39.0]: https://github.com/Affy657/Movie-Picker/compare/v1.38.0...v1.39.0
 [1.38.0]: https://github.com/Affy657/Movie-Picker/compare/v1.37.0...v1.38.0
 [1.37.0]: https://github.com/Affy657/Movie-Picker/compare/v1.36.0...v1.37.0

@@ -28,8 +28,8 @@ export default function PasskeyPromptStep({ onDone }: Readonly<PasskeyPromptStep
       await addPasskey();
       setCreated(true);
       void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
-    } catch (failure) {
-      setError(addPasskeyFailureMessage(failure, t));
+    } catch (error_) {
+      setError(addPasskeyFailureMessage(error_, t));
     } finally {
       setCreating(false);
     }

@@ -260,10 +260,14 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
     private static FriendGroup Admitted(FriendGroup group, FriendGroupMember member) =>
         Uninvited(group, member.UserId) with { Members = [.. group.Members, member] };
 
-    private static FriendGroup WithoutPollTracesOf(FriendGroup group, string userId) =>
-        group.AvailabilityPoll is not { } poll ? group
-        : poll.AuthorUserId == userId ? group with { AvailabilityPoll = null }
-        : group with { AvailabilityPoll = poll with { Answers = [.. poll.Answers.Where(answer => answer.UserId != userId)] } };
+    private static FriendGroup WithoutPollTracesOf(FriendGroup group, string userId)
+    {
+        if (group.AvailabilityPoll is not { } poll)
+            return group;
+        if (poll.AuthorUserId == userId)
+            return group with { AvailabilityPoll = null };
+        return group with { AvailabilityPoll = poll with { Answers = [.. poll.Answers.Where(answer => answer.UserId != userId)] } };
+    }
 
     private static bool IsTitle(MovieListItem entry, int tmdbId, MovieMediaType mediaType) =>
         entry.TmdbId == tmdbId && entry.MediaType == mediaType;

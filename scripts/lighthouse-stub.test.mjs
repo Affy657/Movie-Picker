@@ -110,6 +110,7 @@ test('the gated profile is the one a member with nothing to show receives', asyn
 
 const PAGE_REQUESTS = [
   '/api/v1/auth/oauth/providers',
+  'POST /api/v1/auth/passkeys/sign-in/options',
   '/api/v1/movies/showcase?section=trending',
   '/api/v1/movies/showcase?section=most-proposed',
   '/api/v1/movies/showcase?section=now-playing',
@@ -135,11 +136,12 @@ test('every JSON payload of the stub is the response the contract declares', asy
   const checked = new Set();
   await withStub(async (base, unknown) => {
     for (const request of PAGE_REQUESTS) {
-      const response = await fetch(`${base}${request}`);
+      const [method, path] = request.includes(' ') ? request.split(' ') : ['GET', request];
+      const response = await fetch(`${base}${path}`, { method });
       assert.equal(response.status, 200, request);
-      const route = stubJsonRouteFor(new URL(request, base).pathname);
+      const route = stubJsonRouteFor(new URL(path, base).pathname, method);
       checked.add(route.path);
-      const type = responseType(contract, 'GET', route.path);
+      const type = responseType(contract, method, route.path);
       assert.deepEqual(findPayloadMismatches(contract, type, await response.json()), [], request);
     }
     assert.deepEqual(unknown, []);
