@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { ROUTES } from '@/app/routes';
 import { ACCOUNT_DELETED_STATE } from './accountDeletedState';
 import ActiveSessionsCard from './ActiveSessionsCard';
+import PasskeysCard from './PasskeysCard';
 import {
   deleteAccount,
   downloadMyDataExport,
@@ -39,6 +40,18 @@ function passwordSubmitLabel(
     );
   }
   return t(hasPassword ? 'auth.account.changePasswordSubmit' : 'auth.account.setPasswordSubmit');
+}
+
+function passwordRowHint(
+  user: UserProfile,
+  t: (key: TranslationKey, params?: Record<string, string>) => string
+) {
+  if (user.hasPassword) return t('auth.account.passwordSetHint');
+  const firstProvider = user.linkedProviders[0];
+  if (!firstProvider) return t('auth.account.passwordPasskeyHint');
+  return t('auth.account.passwordNotSetHint', {
+    provider: PROVIDER_LABELS[firstProvider] ?? firstProvider,
+  });
 }
 
 function PasswordRow({ user }: Readonly<{ user: UserProfile }>) {
@@ -119,8 +132,6 @@ function PasswordRow({ user }: Readonly<{ user: UserProfile }>) {
   };
 
   const errorMsg = validationError ?? apiError;
-  const firstProvider = user.linkedProviders[0];
-
   if (succeeded) {
     return (
       <div className={sharedStyles.row}>
@@ -145,13 +156,7 @@ function PasswordRow({ user }: Readonly<{ user: UserProfile }>) {
         <KeyRound size={ICON_SIZE.xl} aria-hidden className={sharedStyles.rowIcon} />
         <div className={sharedStyles.rowMain}>
           <p className={sharedStyles.rowLabel}>{t('auth.account.passwordRowLabel')}</p>
-          <p className={sharedStyles.rowSub}>
-            {user.hasPassword
-              ? t('auth.account.passwordSetHint')
-              : t('auth.account.passwordNotSetHint', {
-                  provider: PROVIDER_LABELS[firstProvider ?? ''] ?? firstProvider ?? '',
-                })}
-          </p>
+          <p className={sharedStyles.rowSub}>{passwordRowHint(user, t)}</p>
         </div>
         <Button type="button" onClick={() => setExpanded(true)}>
           {t(
@@ -469,6 +474,8 @@ export default function AccountSecurityPage({ user }: Readonly<{ user: UserProfi
         <TwoFactorRow user={user} />
         <DataExportRow />
       </Card>
+
+      <PasskeysCard user={user} />
 
       <ActiveSessionsCard />
 

@@ -155,6 +155,21 @@ public sealed class OAuthUnlinkHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_NoPasswordButAPasskey_RemovesTheLastIdentity()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(Passwordless("google") with
+        {
+            Passkeys = [new Passkey { Id = "pk1", CredentialId = "c1", PublicKey = [1], Aaguid = Guid.Empty, CreatedAt = TestEpoch }],
+            PasskeyUserHandle = "handle"
+        });
+
+        await f.CreateHandler().HandleAsync(user.Id, "google", "session-1", recentlyAuthenticated: true);
+
+        Assert.Empty((await f.Users.GetByIdAsync(user.Id))!.Identities);
+    }
+
+    [Fact]
     public async Task HandleAsync_NoPasswordAndLastIdentity_ThrowsBadRequest()
     {
         var f = new Fixture();

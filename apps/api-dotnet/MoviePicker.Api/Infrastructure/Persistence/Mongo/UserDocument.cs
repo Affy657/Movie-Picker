@@ -37,6 +37,18 @@ public sealed class UserDocument
     [BsonIgnoreIfNull]
     public TwoFactorDocument? TwoFactor { get; set; }
 
+    [BsonElement("passkeys")]
+    [BsonIgnoreIfNull]
+    public List<PasskeyDocument>? Passkeys { get; set; }
+
+    [BsonElement("passkeyUserHandle")]
+    [BsonIgnoreIfNull]
+    public string? PasskeyUserHandle { get; set; }
+
+    [BsonElement("passkeyPromptSnoozedUntil")]
+    [BsonIgnoreIfNull]
+    public DateTime? PasskeyPromptSnoozedUntil { get; set; }
+
     [BsonElement("handle")]
     [BsonIgnoreIfNull]
     public string? Handle { get; set; }
@@ -322,4 +334,45 @@ public sealed class TwoFactorDocument
 
     [BsonElement("backupCodeHashes")]
     public List<string> BackupCodeHashes { get; set; } = [];
+}
+
+[BsonIgnoreExtraElements]
+public sealed class PasskeyDocument
+{
+    [BsonElement("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [BsonElement("credentialId")]
+    public string CredentialId { get; set; } = string.Empty;
+
+    [BsonElement("publicKey")]
+    public byte[] PublicKey { get; set; } = [];
+
+    [BsonElement("signCount")]
+    public long SignCount { get; set; }
+
+    [BsonElement("aaguid")]
+    public string Aaguid { get; set; } = string.Empty;
+
+    [BsonElement("name")]
+    [BsonIgnoreIfNull]
+    public string? Name { get; set; }
+
+    [BsonElement("browser")]
+    [BsonIgnoreIfNull]
+    public string? Browser { get; set; }
+
+    [BsonElement("operatingSystem")]
+    [BsonIgnoreIfNull]
+    public string? OperatingSystem { get; set; }
+
+    [BsonElement("transports")]
+    public List<string> Transports { get; set; } = [];
+
+    [BsonElement("createdAt")]
+    public DateTime CreatedAt { get; set; }
+
+    [BsonElement("lastUsedAt")]
+    [BsonIgnoreIfNull]
+    public DateTime? LastUsedAt { get; set; }
 }

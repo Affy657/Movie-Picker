@@ -49,6 +49,7 @@ public sealed class NewSignInEmailFactoryTests
     [Theory]
     [InlineData("google", "avec Google")]
     [InlineData("github", "avec GitHub")]
+    [InlineData("passkey", "avec une passkey")]
     public void French_NamesTheProvider(string method, string expected)
     {
         Assert.Contains(expected, Build(method: method).TextBody);
@@ -93,6 +94,14 @@ public sealed class NewSignInEmailFactoryTests
         Assert.Contains("Friday, November 27, 2026 at 1:40 PM (Paris time)", message.TextBody);
         Assert.Contains("with GitHub", message.TextBody);
         Assert.Contains("lang=\"en\"", message.HtmlBody);
+    }
+
+    [Fact]
+    public void English_NamesThePasskey()
+    {
+        var message = Build(method: "passkey", language: CatalogLanguage.English);
+
+        Assert.Contains("with a passkey", message.TextBody);
     }
 
     [Fact]

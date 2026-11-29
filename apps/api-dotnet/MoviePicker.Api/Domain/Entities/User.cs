@@ -79,6 +79,9 @@ public sealed record User
     public IReadOnlyList<LinkedIdentity> Identities { get; init; } = Array.Empty<LinkedIdentity>();
     public IReadOnlyList<UnlinkedIdentity> UnlinkedIdentities { get; init; } = Array.Empty<UnlinkedIdentity>();
     public TwoFactorSettings? TwoFactor { get; init; }
+    public IReadOnlyList<Passkey> Passkeys { get; init; } = Array.Empty<Passkey>();
+    public string? PasskeyUserHandle { get; init; }
+    public DateTimeOffset? PasskeyPromptSnoozedUntil { get; init; }
     public string Handle { get; init; } = string.Empty;
     public string? Bio { get; init; }
     public bool IsProfilePublic { get; init; } = true;

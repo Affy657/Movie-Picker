@@ -35,6 +35,8 @@ public static class UserProfileMapping
         HasPassword = !string.IsNullOrEmpty(user.PasswordHash),
         TwoFactorEnabled = user.TwoFactor is not null,
         BackupCodesRemaining = user.TwoFactor?.BackupCodeHashes.Count ?? 0,
+        PasskeyCount = user.Passkeys.Count,
+        PasskeyPromptSnoozedUntil = user.PasskeyPromptSnoozedUntil,
         LinkedProviders = user.Identities.Select(i => i.Provider).ToList(),
         Favorites = FavoriteTitleResponse.ListFrom(user.Favorites),
         Banner = ProfileBannerResponse.From(user),

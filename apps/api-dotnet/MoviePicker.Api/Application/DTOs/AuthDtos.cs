@@ -86,6 +86,8 @@ public sealed class UserProfileResponse
     public bool HasPassword { get; init; } = true;
     public bool TwoFactorEnabled { get; init; }
     public int BackupCodesRemaining { get; init; }
+    public int PasskeyCount { get; init; }
+    public DateTimeOffset? PasskeyPromptSnoozedUntil { get; init; }
     public IReadOnlyList<string> LinkedProviders { get; init; } = Array.Empty<string>();
     public IReadOnlyList<FavoriteTitleResponse> Favorites { get; init; } = [];
     public ProfileBannerResponse? Banner { get; init; }

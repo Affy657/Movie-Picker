@@ -30,6 +30,8 @@ export function buildUserProfile(overrides: Partial<UserProfile> = {}): UserProf
     hasPassword: true,
     twoFactorEnabled: false,
     backupCodesRemaining: 0,
+    passkeyCount: 0,
+    passkeyPromptSnoozedUntil: null,
     linkedProviders: [],
     favorites: [],
     banner: null,

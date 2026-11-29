@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { oauthStartUrl } from '@/features/auth/api/authApi';
 import { useOAuthProviders } from '@/features/auth/hooks/useOAuthProviders';
 import { useTranslation } from '@/shared/i18n';
@@ -55,16 +56,18 @@ const PROVIDER_LABELS: Record<string, string> = {
 type OAuthProviderButtonsProps = {
   returnTo: string;
   placement?: 'before' | 'after';
+  leading?: ReactNode;
 };
 
 export default function OAuthProviderButtons({
   returnTo,
   placement = 'after',
+  leading,
 }: Readonly<OAuthProviderButtonsProps>) {
   const { t } = useTranslation();
   const providers = useOAuthProviders();
 
-  if (providers.length === 0) return null;
+  if (providers.length === 0 && !leading) return null;
 
   const divider = (
     <div className={styles.divider}>
@@ -76,6 +79,7 @@ export default function OAuthProviderButtons({
     <div className={placement === 'before' ? styles.wrapperBefore : styles.wrapper}>
       {placement === 'after' ? divider : null}
       <div className={styles.buttons}>
+        {leading}
         {providers.map((provider) => {
           const Icon = PROVIDER_ICONS[provider];
           return (

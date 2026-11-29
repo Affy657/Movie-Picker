@@ -23,7 +23,11 @@ public sealed class AnonymousMutatingEndpointsTests
         "AuthController.Register",
         "AuthController.RequestPasswordReset",
         "AuthController.VerifyPasswordReset",
-        "AuthController.VerifyTwoFactor"
+        "AuthController.VerifyTwoFactor",
+        "PasskeyAuthController.SignIn",
+        "PasskeyAuthController.SignUp",
+        "PasskeyAuthController.StartSignIn",
+        "PasskeyAuthController.StartSignUp"
     ];
 
     private static readonly string[] HostOnlyActions =

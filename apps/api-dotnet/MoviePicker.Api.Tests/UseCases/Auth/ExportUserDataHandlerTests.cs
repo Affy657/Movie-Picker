@@ -1,9 +1,11 @@
 using Moq;
+using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Passkeys;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
@@ -157,6 +159,47 @@ public sealed class ExportUserDataHandlerTests
         var profile = (await f.CreateHandler().HandleAsync(user.Id)).Profile;
 
         Assert.Equal(TestEpoch, profile.TwoFactorEnabledAt);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ExportsThePasskeysWithoutTheirKeys()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(new User
+        {
+            Email = "pk@example.com",
+            Handle = "pk",
+            Passkeys =
+            [
+                new Passkey
+                {
+                    Id = "pk1",
+                    CredentialId = "secret-credential",
+                    PublicKey = [9, 9, 9],
+                    Aaguid = Guid.Empty,
+                    Authenticator = PasskeyAuthenticator.WindowsHello,
+                    Name = "Bureau",
+                    Browser = "Edge",
+                    OperatingSystem = "Windows",
+                    CreatedAt = TestEpoch,
+                    LastUsedAt = TestEpoch.AddDays(1)
+                }
+            ]
+        });
+
+        var passkey = Assert.Single((await f.CreateHandler().HandleAsync(user.Id)).Passkeys);
+
+        Assert.Equal(
+            new ExportedPasskey
+            {
+                Name = "Bureau",
+                Authenticator = PasskeyAuthenticator.WindowsHello,
+                Browser = "Edge",
+                OperatingSystem = "Windows",
+                CreatedAt = TestEpoch,
+                LastUsedAt = TestEpoch.AddDays(1)
+            },
+            passkey);
     }
 
     [Fact]

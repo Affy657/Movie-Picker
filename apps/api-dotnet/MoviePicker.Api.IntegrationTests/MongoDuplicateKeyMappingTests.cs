@@ -165,6 +165,7 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
         public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default) => Task.FromResult(readByEmail);
 
         public Task<User?> GetByIdAsync(string id, CancellationToken ct = default) => inner.GetByIdAsync(id, ct);
+        public Task<User?> GetByPasskeyCredentialIdAsync(string credentialId, CancellationToken ct = default) => inner.GetByPasskeyCredentialIdAsync(credentialId, ct);
         public Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default) => inner.ListByIdsAsync(ids, ct);
         public Task<IReadOnlyList<UserCard>> ListCardsByIdsAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default) => inner.ListCardsByIdsAsync(ids, ct);
         public Task<IReadOnlyList<UserCard>> ListCardsByHandlesAsync(IReadOnlyCollection<string> handles, CancellationToken ct = default) =>

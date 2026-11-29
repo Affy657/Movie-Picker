@@ -108,7 +108,15 @@ public sealed class MongoIndexInitializer : IHostedService
                 .Ascending("identities.provider")
                 .Ascending("identities.subject"),
             new CreateIndexOptions { Name = "users_identities_provider_subject_unique", Unique = true, Sparse = true });
-        plan.Create("users", email, handle, updatedAt, identity);
+        var passkeyCredential = new CreateIndexModel<UserDocument>(
+            Builders<UserDocument>.IndexKeys.Ascending("passkeys.credentialId"),
+            new CreateIndexOptions<UserDocument>
+            {
+                Name = MongoUserRepository.PasskeyCredentialIndexName,
+                Unique = true,
+                PartialFilterExpression = Builders<UserDocument>.Filter.Exists("passkeys.credentialId", true)
+            });
+        plan.Create("users", email, handle, updatedAt, identity, passkeyCredential);
     }
 
     private static void EnsureEventIndexes(MongoIndexPlan plan)

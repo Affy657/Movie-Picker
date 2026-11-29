@@ -26,6 +26,7 @@ public static class NewSignInEmailFactory
             SignInMethods.Password => copy.Labels.Email,
             SignInMethods.Google => copy.Labels.Google,
             SignInMethods.GitHub => copy.Labels.GitHub,
+            SignInMethods.Passkey => copy.Labels.Passkey,
             _ => null
         };
         var facts = new ServerCopy.SignInAlertFacts(
