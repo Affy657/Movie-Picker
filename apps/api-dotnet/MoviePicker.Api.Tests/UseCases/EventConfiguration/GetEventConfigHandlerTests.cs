@@ -36,6 +36,7 @@ public sealed class GetEventConfigHandlerTests
         Assert.Equal(WheelMode.StrictRandom, result.WheelMode);
         Assert.True(result.RichSharePreview);
         Assert.False(result.AllowSeries);
+        Assert.False(result.HideAdultTitles);
         Assert.Null(result.Theme);
     }
 
@@ -52,7 +53,8 @@ public sealed class GetEventConfigHandlerTests
                     MaxProposalsPerParticipant = 3,
                     MaxParticipants = 10,
                     WheelMode = WheelMode.WeightedByVotes,
-                    AllowSeries = true
+                    AllowSeries = true,
+                    HideAdultTitles = true
                 }
             });
 
@@ -63,5 +65,6 @@ public sealed class GetEventConfigHandlerTests
         Assert.Equal(10, result.MaxParticipants);
         Assert.Equal(WheelMode.WeightedByVotes, result.WheelMode);
         Assert.True(result.AllowSeries);
+        Assert.True(result.HideAdultTitles);
     }
 }

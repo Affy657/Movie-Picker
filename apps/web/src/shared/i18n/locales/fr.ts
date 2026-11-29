@@ -1190,6 +1190,9 @@ export const fr = {
         series: 'Séries TV',
         anonymous: 'Propositions anonymes',
         anonymousLocked: 'Des films sont déjà proposés : l’anonymat ne change plus.',
+        hideAdultTitles: 'Masquer les films 18+',
+        hideAdultTitlesHint:
+          'Les films interdits aux moins de 18 ans ne peuvent être ni proposés ni tirés.',
         unlimited: 'Sans limite',
         done: 'Terminé',
       },
@@ -1483,6 +1486,7 @@ export const fr = {
         strictRandom: 'aléatoire strict',
         series: 'séries autorisées',
         anonymous: 'propositions anonymes',
+        hideAdultTitles: 'films 18+ masqués',
       },
       maxProposalsInvalid: 'Films par personne : nombre entier entre 1 et {{max}}.',
       maxProposalsNotWhole: 'Films par personne : nombre entier à partir de 1.',
@@ -1608,6 +1612,8 @@ export const fr = {
       byOther: 'Proposé par {{name}}',
       byAnonymous: 'Déjà proposé',
       anonymousNotice: 'Votre proposition restera anonyme.',
+      adultHiddenNotice: 'Films 18+ masqués par l’hôte.',
+      adultHidden: 'L’hôte a masqué les films 18+ pour cette soirée.',
       vote: 'Voter pour',
       voted: 'Voté',
       voteAria: 'Voter pour « {{title}} »',
@@ -1736,6 +1742,12 @@ export const fr = {
   },
 
   movies: {
+    contentWarnings: {
+      label: 'Avertissements',
+      adult: '18+',
+      violence: 'Violence',
+      horror: 'Horreur',
+    },
     search: {
       label: 'Proposer un film',
       placeholder: 'Titre d’un film\u2026',
@@ -1825,6 +1837,7 @@ export const fr = {
       excludeFromWheelError: 'Exclusion impossible',
       includeInWheelError: 'Réintégration impossible',
       excludedFromWheelSr: 'Film exclu du tirage',
+      hiddenAsAdultSr: 'Hors tirage : film 18+ masqué par l’hôte',
       excludedGroupLabel: 'Hors tirage',
       moreActionsAria: 'Plus d’actions pour « {{title}} »',
       tmdbVoteTitle: 'Note moyenne TMDB (indicatif)',
@@ -3091,6 +3104,7 @@ export const fr = {
     participants_locked_wheel:
       'La roue a déjà été lancée : la liste des participants ne peut plus être modifiée.',
     tv_shows_not_allowed: 'Cette soirée n’autorise pas les séries TV.',
+    adult_titles_hidden: 'L’hôte a masqué les films 18+ pour cette soirée.',
     movie_already_proposed: 'Ce film a déjà été proposé (même id TMDB)',
     movie_title_already_proposed: 'Un film avec ce titre a déjà été proposé',
     event_movie_limit_reached: 'Cette soirée a atteint la limite de {{max}} films proposés.',
@@ -4407,12 +4421,11 @@ export const fr = {
         'Les entrées en file, dans l’ordre où elles se prennent : les avertissements sur les fiches films d’abord, puis la vie des groupes, et enfin la page d’un groupe et les paramètres revus.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
-      nextItem1: 'Avertissements de contenu',
-      nextItem2: 'Trigger warnings',
-      nextItem3: 'Réactions rapides',
-      nextItem4: 'Bilan de l’année',
-      nextItem5: 'Page d’un groupe',
-      nextItem6: 'Paramètres revus',
+      nextItem1: 'Trigger warnings',
+      nextItem2: 'Réactions rapides',
+      nextItem3: 'Bilan de l’année',
+      nextItem4: 'Page d’un groupe',
+      nextItem5: 'Paramètres revus',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:

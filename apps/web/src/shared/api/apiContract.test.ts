@@ -19,7 +19,10 @@ const frontTypesMatchTheOpenApiContract: [
   ServedBy<Omit<EventData, 'id'>, ApiSchemas['EventDetailResponse']>,
   ServedBy<EventConfigData, ApiSchemas['EventConfigResponse']>,
   ServedBy<RawMovieData, ApiSchemas['MovieWithScoreResponse']>,
-  ServedBy<Omit<MovieData, 'id' | 'pendingVote'>, ApiSchemas['MovieWithScoreResponse']>,
+  ServedBy<
+    Omit<MovieData, 'id' | 'pendingVote' | 'hiddenAsAdult'>,
+    ApiSchemas['MovieWithScoreResponse']
+  >,
   ServedBy<RawParticipantData, ApiSchemas['ParticipantResponse']>,
   ServedBy<MarkWatchedBody, ApiSchemas['MarkWatchedRequest']>,
   ServedBy<LetterboxdWatchedSelection, ApiSchemas['LetterboxdWatchedSelectionRequest']>,

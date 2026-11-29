@@ -30,6 +30,7 @@ const baseFields = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  hideAdultTitles: false,
   winnerCount: '1',
 };
 
@@ -42,6 +43,7 @@ const baseDraft: TemplateConfigDraft = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  hideAdultTitles: false,
   winnerCount: 1,
 };
 
@@ -130,6 +132,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: false,
       allowSeries: true,
       anonymousProposals: false,
+      hideAdultTitles: false,
       winnerCount: '3',
     });
     expect(buildTemplateDraft(fields).maxProposalsPerParticipant).toBeNull();
@@ -177,6 +180,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: true,
       allowSeries: false,
       anonymousProposals: false,
+      hideAdultTitles: false,
       winnerCount: 1,
     });
   });
@@ -208,6 +212,22 @@ describe('buildTemplateDraft', () => {
   });
 });
 
+describe('hideAdultTitles', () => {
+  it('goes from the form fields to the draft and onto the config patch', () => {
+    const draft = buildTemplateDraft({ ...baseFields, hideAdultTitles: true });
+
+    expect(draft.hideAdultTitles).toBe(true);
+    expect(draftToConfigPatch(draft).hideAdultTitles).toBe(true);
+  });
+
+  it('reads a config without the rule as showing every title', () => {
+    expect(configToFields({ ...baseDraft, hideAdultTitles: undefined }).hideAdultTitles).toBe(
+      false
+    );
+    expect(configToFields({ ...baseDraft, hideAdultTitles: true }).hideAdultTitles).toBe(true);
+  });
+});
+
 describe('templateToDraft', () => {
   it('drops the identity and keeps the configuration', () => {
     const template: EventTemplateData = {
@@ -221,6 +241,7 @@ describe('templateToDraft', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
+      hideAdultTitles: true,
       winnerCount: 2,
     };
 
@@ -233,6 +254,7 @@ describe('templateToDraft', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
+      hideAdultTitles: true,
       winnerCount: 2,
     });
   });
@@ -262,6 +284,7 @@ describe('isSameTemplateConfig', () => {
     ['wheelMode', { wheelMode: 'strictRandom' as const }],
     ['richSharePreview', { richSharePreview: false }],
     ['allowSeries', { allowSeries: true }],
+    ['hideAdultTitles', { hideAdultTitles: true }],
   ])('is false when %s differs', (_field, patch) => {
     expect(isSameTemplateConfig(baseDraft, { ...baseDraft, ...patch })).toBe(false);
   });

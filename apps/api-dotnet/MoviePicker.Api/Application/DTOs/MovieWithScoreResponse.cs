@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -59,6 +60,7 @@ public sealed class MovieWithScoreResponse
 
     public int? RuntimeMinutes { get; init; }
     public string? ReleaseDate { get; init; }
+    public IReadOnlyList<ContentWarning> ContentWarnings { get; init; } = Array.Empty<ContentWarning>();
 
     public static MovieWithScoreResponse From(
         Movie movie,
@@ -94,6 +96,7 @@ public sealed class MovieWithScoreResponse
             WatchProviders = enrichment is null ? [] : WatchProviderMapping.ToDto(enrichment.WatchProviders),
             TmdbWatchPageUrl = enrichment?.TmdbWatchPageUrl,
             RuntimeMinutes = enrichment?.RuntimeMinutes,
-            ReleaseDate = enrichment?.ReleaseDate
+            ReleaseDate = enrichment?.ReleaseDate,
+            ContentWarnings = enrichment?.ContentWarnings ?? []
         };
 }

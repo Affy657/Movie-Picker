@@ -21,6 +21,7 @@ export interface TemplateConfigDraft {
   richSharePreview: boolean;
   allowSeries: boolean;
   anonymousProposals: boolean;
+  hideAdultTitles: boolean;
   winnerCount: number;
 }
 
@@ -34,6 +35,7 @@ export type ApplicableConfig = Pick<
   | 'richSharePreview'
   | 'allowSeries'
   | 'anonymousProposals'
+  | 'hideAdultTitles'
   | 'winnerCount'
 >;
 
@@ -50,6 +52,7 @@ export interface TemplateFormFields {
   richSharePreview: boolean;
   allowSeries: boolean;
   anonymousProposals: boolean;
+  hideAdultTitles: boolean;
   winnerCount: string;
 }
 
@@ -96,6 +99,7 @@ export function buildTemplateDraft(fields: TemplateFormFields): TemplateConfigDr
     richSharePreview: fields.richSharePreview,
     allowSeries: fields.allowSeries,
     anonymousProposals: fields.anonymousProposals,
+    hideAdultTitles: fields.hideAdultTitles,
     winnerCount: parseWinnerCount(fields.winnerCount),
   };
 }
@@ -117,6 +121,7 @@ export function configToFields(config: ApplicableConfig): TemplateFormFields {
     richSharePreview: config.richSharePreview ?? true,
     allowSeries: config.allowSeries ?? false,
     anonymousProposals: config.anonymousProposals ?? false,
+    hideAdultTitles: config.hideAdultTitles ?? false,
     winnerCount: String(config.winnerCount),
   };
 }
@@ -139,6 +144,7 @@ export function draftToConfigPatch(draft: TemplateConfigDraft): EventConfigPatch
     richSharePreview: draft.richSharePreview,
     allowSeries: draft.allowSeries,
     anonymousProposals: draft.anonymousProposals,
+    hideAdultTitles: draft.hideAdultTitles,
     winnerCount: draft.winnerCount,
   };
 }
@@ -153,6 +159,7 @@ export function templateToDraft(template: EventTemplateData): TemplateConfigDraf
     richSharePreview: template.richSharePreview,
     allowSeries: template.allowSeries,
     anonymousProposals: template.anonymousProposals,
+    hideAdultTitles: template.hideAdultTitles,
     winnerCount: template.winnerCount,
   };
 }
@@ -167,6 +174,7 @@ export function isSameTemplateConfig(a: TemplateConfigDraft, b: TemplateConfigDr
     a.richSharePreview === b.richSharePreview &&
     a.allowSeries === b.allowSeries &&
     a.anonymousProposals === b.anonymousProposals &&
+    a.hideAdultTitles === b.hideAdultTitles &&
     a.winnerCount === b.winnerCount
   );
 }

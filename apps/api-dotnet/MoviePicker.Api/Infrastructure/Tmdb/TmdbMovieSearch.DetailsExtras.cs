@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Infrastructure.Tmdb;
@@ -39,7 +40,7 @@ public sealed partial class TmdbMovieSearch
     private static readonly string[] KeptVideoTypes = ["Trailer", "Teaser", "Clip", "Featurette"];
 
     private static string AppendedResponses(MovieMediaType mediaType) =>
-        mediaType == MovieMediaType.Tv ? "credits,videos,content_ratings" : "credits,videos,release_dates";
+        mediaType == MovieMediaType.Tv ? "credits,videos,content_ratings,keywords" : "credits,videos,release_dates,keywords";
 
     private static TmdbMovieDetailsExtras ReadDetailsExtras(JsonElement root, MovieMediaType mediaType, CatalogLanguage language)
     {
@@ -54,13 +55,45 @@ public sealed partial class TmdbMovieSearch
             isFilm ? ReadProductionCountries(root) : ReadTextArray(root, "origin_country"),
             isFilm ? ReadBudget(root) : null,
             ReadVoteCount(root),
-            isFilm ? ReadFilmCertification(root) : ReadSeriesCertification(root),
+            ReadCertification(root, mediaType, CertificationRegion),
             isFilm ? ReadCollectionReference(root) : null,
             isFilm && credits is { } filmCredits ? ReadDirectorId(filmCredits) : null,
             credits is { } castCredits ? ReadCastMembers(castCredits) : [],
             ReadCrew(root, credits, mediaType),
-            ReadVideos(root, language));
+            ReadVideos(root, language),
+            ReadContentWarnings(root, mediaType));
     }
+
+    private static IReadOnlyList<ContentWarning> ReadContentWarnings(JsonElement root, MovieMediaType mediaType)
+    {
+        var ratings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var region in ContentWarningClassifier.RatedRegions)
+        {
+            if (ReadCertification(root, mediaType, region) is { } rating)
+                ratings[region] = rating;
+        }
+        return ContentWarningClassifier.Classify(new ContentSignals(ratings, ReadGenreIds(root), ReadKeywords(root, mediaType)));
+    }
+
+    private static List<int> ReadGenreIds(JsonElement root) =>
+        ReadArray(root, "genres") is { } genres
+            ? genres.EnumerateArray().Select(ReadId).OfType<int>().ToList()
+            : [];
+
+    private static List<string> ReadKeywords(JsonElement root, MovieMediaType mediaType)
+    {
+        if (!root.TryGetProperty("keywords", out var container) || container.ValueKind != JsonValueKind.Object
+            || ReadArray(container, mediaType == MovieMediaType.Tv ? ResultsProperty : "keywords") is not { } keywords)
+            return [];
+        return keywords.EnumerateArray()
+            .Where(keyword => keyword.ValueKind == JsonValueKind.Object)
+            .Select(keyword => ReadText(keyword, "name"))
+            .OfType<string>()
+            .ToList();
+    }
+
+    private static string? ReadCertification(JsonElement root, MovieMediaType mediaType, string region) =>
+        mediaType == MovieMediaType.Movie ? ReadFilmCertification(root, region) : ReadSeriesCertification(root, region);
 
     private static string? ReadText(JsonElement el, string name) =>
         el.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
@@ -114,7 +147,7 @@ public sealed partial class TmdbMovieSearch
             ? value
             : null;
 
-    private static JsonElement? ReadFrenchEntry(JsonElement root, string property)
+    private static JsonElement? ReadRegionEntry(JsonElement root, string property, string region)
     {
         if (!root.TryGetProperty(property, out var container) || container.ValueKind != JsonValueKind.Object
             || ReadArray(container, ResultsProperty) is not { } results)
@@ -123,16 +156,16 @@ public sealed partial class TmdbMovieSearch
         foreach (var entry in results.EnumerateArray())
         {
             if (entry.ValueKind == JsonValueKind.Object
-                && string.Equals(ReadText(entry, "iso_3166_1"), CertificationRegion, StringComparison.OrdinalIgnoreCase))
+                && string.Equals(ReadText(entry, "iso_3166_1"), region, StringComparison.OrdinalIgnoreCase))
                 return entry;
         }
         return null;
     }
 
-    private static string? ReadFilmCertification(JsonElement root)
+    private static string? ReadFilmCertification(JsonElement root, string region)
     {
-        if (ReadFrenchEntry(root, "release_dates") is not { } france
-            || ReadArray(france, "release_dates") is not { } releases)
+        if (ReadRegionEntry(root, "release_dates", region) is not { } regional
+            || ReadArray(regional, "release_dates") is not { } releases)
             return null;
 
         string? firstRated = null;
@@ -148,8 +181,8 @@ public sealed partial class TmdbMovieSearch
         return firstRated;
     }
 
-    private static string? ReadSeriesCertification(JsonElement root) =>
-        ReadFrenchEntry(root, "content_ratings") is { } france ? ReadText(france, "rating") : null;
+    private static string? ReadSeriesCertification(JsonElement root, string region) =>
+        ReadRegionEntry(root, "content_ratings", region) is { } regional ? ReadText(regional, "rating") : null;
 
     private static TmdbCollectionReference? ReadCollectionReference(JsonElement root)
     {

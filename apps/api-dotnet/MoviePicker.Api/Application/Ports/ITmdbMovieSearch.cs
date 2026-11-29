@@ -1,3 +1,4 @@
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.Ports;
@@ -20,7 +21,8 @@ public sealed record TmdbMovieEnrichment(
     string? TmdbWatchPageUrl,
     int? RuntimeMinutes,
     string? ReleaseDate = null,
-    string? Title = null);
+    string? Title = null,
+    IReadOnlyList<ContentWarning>? ContentWarnings = null);
 
 public sealed record TmdbMovieDetails(
     int Id,
@@ -52,7 +54,8 @@ public sealed record TmdbMovieDetailsExtras(
     int? DirectorId,
     IReadOnlyList<TmdbCastMember> CastMembers,
     IReadOnlyList<TmdbCrewCredit> Crew,
-    IReadOnlyList<TmdbVideo> Videos);
+    IReadOnlyList<TmdbVideo> Videos,
+    IReadOnlyList<ContentWarning>? ContentWarnings = null);
 
 public sealed record TmdbCollectionReference(int Id, string Name);
 

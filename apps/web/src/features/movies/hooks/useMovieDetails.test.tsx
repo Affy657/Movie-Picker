@@ -70,6 +70,7 @@ describe('useMovieDetails', () => {
       directorId: null,
       castMembers: [],
       crew: [],
+      contentWarnings: [],
       videos: [],
     });
 

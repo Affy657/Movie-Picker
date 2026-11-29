@@ -14782,6 +14782,8 @@ export interface components {
             updatedAt: string;
             message: string;
         };
+        /** @enum {string} */
+        ContentWarning: "adult" | "violence" | "horror";
         CopySavedListRequest: {
             name: string;
         };
@@ -14896,6 +14898,7 @@ export interface components {
             richSharePreview: boolean;
             allowSeries: boolean;
             anonymousProposals: boolean;
+            hideAdultTitles: boolean;
             /** Format: int32 */
             winnerCount: number;
             recurrence: components["schemas"]["RecurrenceFrequency"] | null;
@@ -14979,6 +14982,7 @@ export interface components {
             richSharePreview: boolean;
             allowSeries: boolean;
             anonymousProposals: boolean;
+            hideAdultTitles: boolean;
             /** Format: int32 */
             winnerCount: number;
         };
@@ -15881,6 +15885,7 @@ export interface components {
             castMembers: components["schemas"]["MovieCastMemberResponse"][];
             crew: components["schemas"]["MovieCrewMemberResponse"][];
             videos: components["schemas"]["MovieVideoResponse"][];
+            contentWarnings: components["schemas"]["ContentWarning"][];
         };
         MovieListInvitableUserResponse: {
             userId: string;
@@ -16142,6 +16147,7 @@ export interface components {
             /** Format: int32 */
             runtimeMinutes: number | null;
             releaseDate: string | null;
+            contentWarnings: components["schemas"]["ContentWarning"][];
         };
         MyEventMoviePreviewDto: {
             title: string;
@@ -16346,6 +16352,7 @@ export interface components {
             richSharePreview?: boolean | null;
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
+            hideAdultTitles?: boolean | null;
             /** Format: int32 */
             winnerCount?: number | null;
             recurrence?: components["schemas"]["RecurrenceFrequency"] | null;
@@ -16526,6 +16533,7 @@ export interface components {
             richSharePreview?: boolean | null;
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
+            hideAdultTitles?: boolean | null;
             /** Format: int32 */
             winnerCount?: number | null;
         };

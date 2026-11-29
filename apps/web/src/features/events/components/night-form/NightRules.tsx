@@ -62,6 +62,8 @@ export default function NightRules({
   const seriesLabelId = useId();
   const anonymousLabelId = useId();
   const anonymousHintId = useId();
+  const hideAdultLabelId = useId();
+  const hideAdultHintId = useId();
   const unlimitedLabel = t('events.create.rules.unlimited');
   const lockedRow = locked && styles.lockedRow;
 
@@ -186,6 +188,21 @@ export default function NightRules({
               {t('events.create.rules.anonymousLocked')}
             </p>
           ) : null}
+        </div>
+        <div className={clsx(styles.ruleRow, lockedRow)}>
+          <span id={hideAdultLabelId} className={styles.ruleLabel}>
+            {t('events.create.rules.hideAdultTitles')}
+          </span>
+          <Toggle
+            checked={fields.hideAdultTitles}
+            onChange={(hideAdultTitles) => onChange({ hideAdultTitles })}
+            disabled={locked}
+            ariaLabelledBy={hideAdultLabelId}
+            ariaDescribedBy={hideAdultHintId}
+          />
+          <p id={hideAdultHintId} className={clsx('hint', styles.ruleHint)}>
+            {t('events.create.rules.hideAdultTitlesHint')}
+          </p>
         </div>
       </div>
       {end ? <div className={styles.rulesEnd}>{end}</div> : null}

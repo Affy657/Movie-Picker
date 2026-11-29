@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Configuration;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Infrastructure.Tmdb;
@@ -101,7 +102,7 @@ public sealed partial class TmdbMovieSearch
     private sealed record EnrichmentCatalog(string Region, CatalogLanguage Language);
 
     private static string EnrichmentCacheKey(int tmdbId, MovieMediaType mediaType, EnrichmentCatalog catalog) =>
-        $"tmdb-enrich-v3:{MediaTypeSegment(mediaType)}:{catalog.Region}:{catalog.Language.TmdbCode()}:{tmdbId}";
+        $"tmdb-enrich-v4:{MediaTypeSegment(mediaType)}:{catalog.Region}:{catalog.Language.TmdbCode()}:{tmdbId}";
 
     private bool TryGetEnrichmentFromMemory(string cacheKey, out TmdbMovieEnrichment? enrichment)
     {
@@ -174,7 +175,7 @@ public sealed partial class TmdbMovieSearch
         CancellationToken ct)
     {
         var typeSegment = MediaTypeSegment(mediaType);
-        var detailUrl = $"{ApiBase}/{typeSegment}/{tmdbId}?language={catalog.Language.TmdbCode()}";
+        var detailUrl = $"{ApiBase}/{typeSegment}/{tmdbId}?language={catalog.Language.TmdbCode()}&append_to_response={EnrichmentAppendedResponses(mediaType)}";
         var watchUrl = $"{ApiBase}/{typeSegment}/{tmdbId}/watch/providers";
 
         var detailTask = _http.GetAsync(detailUrl, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -197,12 +198,21 @@ public sealed partial class TmdbMovieSearch
             watch.PageUrl,
             detail.RuntimeMinutes,
             detail.ReleaseDate,
-            detail.Title);
+            detail.Title,
+            detail.ContentWarnings);
     }
 
-    private sealed record EnrichmentDetail(double? VoteAverage, int? RuntimeMinutes, string? ReleaseDate, string? Title)
+    private static string EnrichmentAppendedResponses(MovieMediaType mediaType) =>
+        mediaType == MovieMediaType.Tv ? "content_ratings,keywords" : "release_dates,keywords";
+
+    private sealed record EnrichmentDetail(
+        double? VoteAverage,
+        int? RuntimeMinutes,
+        string? ReleaseDate,
+        string? Title,
+        IReadOnlyList<ContentWarning> ContentWarnings)
     {
-        public static readonly EnrichmentDetail Unknown = new(null, null, null, null);
+        public static readonly EnrichmentDetail Unknown = new(null, null, null, null, []);
     }
 
     private sealed record WatchProviders(string? PageUrl, List<TmdbWatchProviderOffer> Offers)
@@ -222,7 +232,8 @@ public sealed partial class TmdbMovieSearch
             root.TryGetProperty("vote_average", out var va) && va.ValueKind == JsonValueKind.Number ? va.GetDouble() : null,
             ReadRuntimeMinutes(root, mediaType),
             ReadStringProp(root, mediaType == MovieMediaType.Tv ? "first_air_date" : "release_date"),
-            ReadTitle(root, mediaType) is { Length: > 0 } title ? title : null);
+            ReadTitle(root, mediaType) is { Length: > 0 } title ? title : null,
+            ReadContentWarnings(root, mediaType));
     }
 
     private static async Task<WatchProviders> ReadWatchProvidersAsync(

@@ -46,7 +46,8 @@ public sealed class UserDocumentMapperEventTemplatesTests
                 MaxProposalsPerParticipant = 3,
                 MaxParticipants = 8,
                 WheelMode = WheelMode.StrictRandom,
-                AllowSeries = true
+                AllowSeries = true,
+                HideAdultTitles = true
             }
         });
 
@@ -61,6 +62,7 @@ public sealed class UserDocumentMapperEventTemplatesTests
         Assert.Equal(8, template.Config.MaxParticipants);
         Assert.Equal(WheelMode.StrictRandom, template.Config.WheelMode);
         Assert.True(template.Config.AllowSeries);
+        Assert.True(template.Config.HideAdultTitles);
     }
 
     [Fact]

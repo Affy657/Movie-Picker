@@ -89,6 +89,9 @@ public static class Errors
     public static ConflictException TvShowsNotAllowed() =>
         new("This movie night does not allow TV shows", ErrorCodes.TvShowsNotAllowed);
 
+    public static ConflictException AdultTitlesHidden() =>
+        new("This movie night hides titles rated 18 and over", ErrorCodes.AdultTitlesHidden);
+
     public static ConflictException MovieAlreadyProposed() =>
         new("This movie has already been proposed (same TMDB id)", ErrorCodes.MovieAlreadyProposed);
 

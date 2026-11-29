@@ -97,6 +97,7 @@ public static class EventDocumentMapper
         RichSharePreview = doc.RichSharePreview,
         AllowSeries = doc.AllowSeries,
         AnonymousProposals = doc.AnonymousProposals,
+        HideAdultTitles = doc.HideAdultTitles,
         WinnerCount = doc.WinnerCount ?? EventConfig.DefaultWinnerCount
     };
 
@@ -111,6 +112,7 @@ public static class EventDocumentMapper
         RichSharePreview = config.RichSharePreview,
         AllowSeries = config.AllowSeries,
         AnonymousProposals = config.AnonymousProposals,
+        HideAdultTitles = config.HideAdultTitles,
         WinnerCount = config.WinnerCount
     };
 

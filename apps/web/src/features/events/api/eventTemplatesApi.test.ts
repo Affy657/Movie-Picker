@@ -26,6 +26,7 @@ const body: SaveEventTemplateBody = {
   richSharePreview: false,
   allowSeries: false,
   anonymousProposals: false,
+  hideAdultTitles: false,
   winnerCount: 1,
 };
 

@@ -69,6 +69,7 @@ export function buildHeroView(input: ViewInput, detailsPending: boolean): MovieH
     facts: [yearOf(details, seed), lengthLabel(input)].filter((fact): fact is string => !!fact),
     genres: genresOf(input),
     audience: audienceOf(details?.certification ?? null),
+    contentWarnings: details?.contentWarnings ?? [],
     posterSrc: poster.src,
     posterSrcSet: poster.srcSet,
     backdropSrc: details?.backdropPath ?? null,

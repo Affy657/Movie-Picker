@@ -78,6 +78,7 @@ const dune: ApiSchemas['MovieDetailsResponse'] = {
     { job: 'director', name: 'Denis Villeneuve' },
     { job: 'composer', name: 'Hans Zimmer' },
   ],
+  contentWarnings: [],
   videos: [
     { key: 'n9xhJrPXop4', name: 'Bande-annonce officielle', type: 'Trailer', language: 'fr' },
   ],
@@ -224,6 +225,40 @@ describe('MoviePage', () => {
       'https://www.themoviedb.org/movie/438631/watch?locale=FR'
     );
     expect(screen.getByRole('link', { name: 'Location et achat' })).toBeInTheDocument();
+  });
+
+  it('warns about an adult, violent film in its hero, the badge standing for the rating', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({
+          ...dune,
+          certification: '18',
+          contentWarnings: ['violence', 'adult'],
+        })
+      ),
+      showcaseHandler
+    );
+    renderPage();
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    const hero = title.closest('header')!;
+    const warnings = await within(hero).findByRole('list', { name: 'Avertissements' });
+    expect(
+      within(warnings)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual(['18+', 'Violence']);
+    expect(within(hero).queryByText('-18')).not.toBeInTheDocument();
+    expect(screen.getByText('Interdit aux moins de 18 ans')).toBeInTheDocument();
+  });
+
+  it('shows no warning for a film without any', async () => {
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    expect(screen.queryByRole('list', { name: 'Avertissements' })).not.toBeInTheDocument();
   });
 
   it('remembers the film among the pages opened recently, once whatever its title language', async () => {

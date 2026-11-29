@@ -301,6 +301,12 @@
   color: var(--color-text-subtle);
 }
 
+.adultHidden {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
 .previewOutcome {
   display: flex;
   align-items: center;

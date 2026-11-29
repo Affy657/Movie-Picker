@@ -288,10 +288,12 @@ function EventHarness({
   movie = eventMovie,
   hasDetails = true,
   onToggleWatchlist,
+  onToggleWheelExclusion,
 }: Readonly<{
   movie?: MovieData;
   hasDetails?: boolean;
   onToggleWatchlist?: (movie: MovieData) => void;
+  onToggleWheelExclusion?: (movie: MovieData) => void;
 }>) {
   const { t } = useTranslation();
   return (
@@ -306,6 +308,7 @@ function EventHarness({
         onSelect: () => {},
       }}
       onToggleWatchlist={onToggleWatchlist}
+      onToggleWheelExclusion={onToggleWheelExclusion}
       t={t}
     />
   );
@@ -337,6 +340,23 @@ describe('MovieCardKebab (event adapter, hover gate)', () => {
       'aria-haspopup',
       'dialog'
     );
+  });
+
+  it('offers no way back into the draw for a title the family rule hides', async () => {
+    stubHoverCapability();
+    render(
+      <LocaleProvider>
+        <EventHarness
+          movie={{ ...eventMovie, excludedFromWheel: true, hiddenAsAdult: true }}
+          onToggleWheelExclusion={() => {}}
+        />
+      </LocaleProvider>
+    );
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /plus d’actions/i }));
+
+    expect(screen.queryByRole('menuitem', { name: 'Réintégrer au tirage' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Exclure du tirage' })).toBeNull();
   });
 
   it('mounts the kebab on a hover-capable device', () => {
