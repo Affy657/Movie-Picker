@@ -42,6 +42,10 @@ export function activeSessionsHandler(
   return http.get(`${V1}/users/me/sessions`, () => apiJson<'ActiveSessionListResponse'>({ items }));
 }
 
+export function passkeysHandler(items: Schemas['PasskeyResponse'][] = []) {
+  return http.get(`${V1}/auth/me/passkeys`, () => apiJson<'PasskeyListResponse'>({ items }));
+}
+
 type MockTitle<T extends { tmdbId: number; title: string }> = Pick<T, 'tmdbId' | 'title'> &
   Partial<T>;
 

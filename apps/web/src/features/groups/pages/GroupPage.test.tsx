@@ -20,6 +20,7 @@ import {
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
 import type { FriendGroupMemberStats } from '@/features/groups/api/groupsApi';
 import GroupPage from './GroupPage';
+import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
@@ -261,6 +262,18 @@ describe('GroupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Soirée du groupe' }));
 
     expect(openCreateEvent).toHaveBeenCalledWith({ groupId: 'g1' });
+  });
+
+  it('remembers the group among the pages opened recently', async () => {
+    forgetRecentPages();
+    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Les jeudis ciné' });
+
+    expect(readRecentPages()).toEqual([
+      { to: '/groupes/g1', label: 'Les jeudis ciné', kind: 'group' },
+    ]);
   });
 
   it('shows the last film of the group as a banner, then the group in figures', async () => {

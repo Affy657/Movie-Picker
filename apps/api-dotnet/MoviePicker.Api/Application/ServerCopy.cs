@@ -287,12 +287,13 @@ public static class ServerCopy
         public const string EmailMethod = "avec votre mot de passe";
         public const string GoogleMethod = "avec Google";
         public const string GitHubMethod = "avec GitHub";
+        public const string PasskeyMethod = "avec une passkey";
 
         internal static readonly SignInAlertEmail Copy = new(
             AccountEmailVoice.InFrench,
             [Subject, Heading, Lead, Warning, ButtonLabel, IfItWasYou, SecurityPrompt],
             new SignInAlertCaptions(DeviceCaption, DateCaption, MethodCaption, " : "),
-            new SignInAlertLabels(BrowserOnSystem, SystemOnly, UnrecognisedDevice, ParisDate, EmailMethod, GoogleMethod, GitHubMethod));
+            new SignInAlertLabels(BrowserOnSystem, SystemOnly, UnrecognisedDevice, ParisDate, EmailMethod, GoogleMethod, GitHubMethod, PasskeyMethod));
     }
 
     public static class English
@@ -348,7 +349,7 @@ public static class ServerCopy
                     "You can also manage your sign-ins in Settings, Security:"
                 ],
                 new SignInAlertCaptions("Device", "Date", "Sign-in", ": "),
-                new SignInAlertLabels("{0} on {1}", "Browser on {0}", "Unrecognised device", "{0} at {1} (Paris time)", "with your password", "with Google", "with GitHub"));
+                new SignInAlertLabels("{0} on {1}", "Browser on {0}", "Unrecognised device", "{0} at {1} (Paris time)", "with your password", "with Google", "with GitHub", "with a passkey"));
         }
     }
 
@@ -414,7 +415,8 @@ public static class ServerCopy
         string ParisDate,
         string Email,
         string Google,
-        string GitHub);
+        string GitHub,
+        string Passkey);
 
     internal sealed class SignInAlertEmail
     {

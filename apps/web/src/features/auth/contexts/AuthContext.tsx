@@ -20,6 +20,11 @@ import {
 } from '@/features/auth/api/authApi';
 import { postTwoFactorVerify, type TwoFactorSignIn } from '@/features/auth/api/twoFactorApi';
 import {
+  postPasskeySignIn,
+  postPasskeySignUp,
+  type PasskeySignIn,
+} from '@/features/auth/api/passkeysApi';
+import {
   clearPendingSignOut,
   hasPendingSignOut,
   markSignOutPending,
@@ -28,6 +33,8 @@ import {
 import { ApiError } from '@/shared/api/apiError';
 import { onUnauthorizedResponse } from '@/shared/api/client';
 import { clearStoredEventIdentities } from '@/shared/utils/eventIdentityStorage';
+import { forgetRecentPages } from '@/shared/commands/recentPages';
+import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
@@ -46,6 +53,12 @@ type AuthContextValue = {
   retryAuthCheck: () => void;
   login: (email: string, password: string, returnTo?: string) => Promise<LoginResult>;
   verifyTwoFactor: (code: string, returnTo?: string) => Promise<TwoFactorSignIn>;
+  signInWithPasskey: (
+    token: string,
+    credential: string,
+    returnTo?: string
+  ) => Promise<PasskeySignIn>;
+  signUpWithPasskey: (token: string, credential: string, returnTo?: string) => Promise<void>;
   register: (
     email: string,
     password: string,
@@ -72,13 +85,33 @@ interface EmailSignUp extends EmailSignIn {
   displayName: string;
 }
 
+interface PasskeyCeremony {
+  token: string;
+  credential: string;
+  returnTo?: string;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+const ACCOUNT_TRACES_OWNER_KEY = 'mp.account-traces-owner';
+
+function forgetAccountTraces(): void {
+  clearStoredEventIdentities();
+  forgetRecentPages();
+}
+
+function keepAccountTracesOf(ownerId: string | null): void {
+  const owner = safeLocalStorageGet(ACCOUNT_TRACES_OWNER_KEY) || null;
+  if (owner === ownerId) return;
+  if (owner !== null) forgetAccountTraces();
+  safeLocalStorageSet(ACCOUNT_TRACES_OWNER_KEY, ownerId ?? '');
+}
 
 function signedOutStateRendered(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-const ANSWERS_A_SIGN_IN_FORM = /\/auth\/(login|register|logout|password-reset)(\/|$)/;
+const ANSWERS_A_SIGN_IN_FORM = /\/auth\/(login|register|logout|password-reset|passkeys)(\/|$)/;
 
 function sessionIsGone(error: unknown): boolean {
   return ApiError.is(error) && error.code === 401;
@@ -135,9 +168,10 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   useEffect(() => {
     const previousUserId = lastSessionUserIdRef.current;
     lastSessionUserIdRef.current = sessionUserId;
+    if (sessionUserId !== undefined) keepAccountTracesOf(sessionUserId);
     const sessionStillUnknown = previousUserId === undefined || sessionUserId === undefined;
     if (sessionStillUnknown || previousUserId === sessionUserId) return;
-    if (previousUserId !== null) clearStoredEventIdentities();
+    if (previousUserId !== null) forgetAccountTraces();
     const endedOnPurpose = sessionEndedOnPurposeRef.current;
     sessionEndedOnPurposeRef.current = false;
     setSessionExpired(previousUserId !== null && sessionUserId === null && !endedOnPurpose);
@@ -163,7 +197,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     lastSessionUserIdRef.current = null;
     setSessionExpired(false);
     await queryClient.cancelQueries({ queryKey: queryKeys.auth.me });
-    clearStoredEventIdentities();
+    forgetAccountTraces();
     queryClient.setQueryData(queryKeys.auth.me, null);
     await signedOutStateRendered();
     await resetAccountQueries();
@@ -194,6 +228,30 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
         method: result.method,
         origin: entryOriginOf(returnTo),
       });
+    },
+  });
+
+  const passkeySignInMutation = useMutation({
+    mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
+      const result = await postPasskeySignIn(token, credential, returnTo);
+      await invalidateSession();
+      return result;
+    },
+    onSuccess: (_result, { returnTo }) => {
+      setSignOutPending(false);
+      track('user_logged_in', { method: 'passkey', origin: entryOriginOf(returnTo) });
+    },
+  });
+
+  const passkeySignUpMutation = useMutation({
+    mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
+      await postPasskeySignUp(token, credential, returnTo);
+      await invalidateSession();
+    },
+    onSuccess: (_result, { returnTo }) => {
+      setSignOutPending(false);
+      markWelcomePending();
+      track('user_signed_up', { method: 'passkey', origin: entryOriginOf(returnTo) });
     },
   });
 
@@ -276,6 +334,18 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     [twoFactorMutation]
   );
 
+  const signInWithPasskey = useCallback(
+    (token: string, credential: string, returnTo?: string) =>
+      passkeySignInMutation.mutateAsync({ token, credential, returnTo }),
+    [passkeySignInMutation]
+  );
+
+  const signUpWithPasskey = useCallback(
+    (token: string, credential: string, returnTo?: string) =>
+      passkeySignUpMutation.mutateAsync({ token, credential, returnTo }),
+    [passkeySignUpMutation]
+  );
+
   const register = useCallback(
     (email: string, password: string, displayName: string, returnTo?: string) =>
       registerMutation.mutateAsync({ email, password, displayName, returnTo }),
@@ -300,6 +370,8 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       retryAuthCheck,
       login,
       verifyTwoFactor,
+      signInWithPasskey,
+      signUpWithPasskey,
       register,
       logout,
       endSession,
@@ -315,6 +387,8 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       retryAuthCheck,
       login,
       verifyTwoFactor,
+      signInWithPasskey,
+      signUpWithPasskey,
       register,
       logout,
       endSession,

@@ -124,6 +124,13 @@ public static class ErrorCodes
     public const string TwoFactorAlreadyEnabled = "two_factor_already_enabled";
     public const string TwoFactorNotEnabled = "two_factor_not_enabled";
     public const string TwoFactorSetupExpired = "two_factor_setup_expired";
+    public const string PasskeyCeremonyExpired = "passkey_ceremony_expired";
+    public const string PasskeyRejected = "passkey_rejected";
+    public const string PasskeyUnknown = "passkey_unknown";
+    public const string PasskeyAlreadyRegistered = "passkey_already_registered";
+    public const string PasskeyLimitReached = "passkey_limit_reached";
+    public const string PasskeyNotFound = "passkey_not_found";
+    public const string PasskeyNameInvalid = "passkey_name_invalid";
 
     public const string InvalidParticipant = "invalid_participant";
     public const string ParticipantRequired = "participant_required";

@@ -11,6 +11,7 @@ import { apiJson } from '@/mocks/apiJson';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { setHomeSearchHidden } from '@/app/pages/home/homeSearchVisibility';
 import HeaderSearch from './HeaderSearch';
+import CommandPaletteProvider from './commandPalette/CommandPaletteProvider';
 
 const server = setupServer(
   authMeGuestHandler,
@@ -53,10 +54,12 @@ function renderHeaderSearch(path = '/') {
   return render(
     <Providers>
       <MemoryRouter initialEntries={[path]}>
-        <HeaderSearch />
-        <Routes>
-          <Route path="*" element={<LocationProbe />} />
-        </Routes>
+        <CommandPaletteProvider>
+          <HeaderSearch />
+          <Routes>
+            <Route path="*" element={<LocationProbe />} />
+          </Routes>
+        </CommandPaletteProvider>
       </MemoryRouter>
     </Providers>
   );
@@ -64,7 +67,9 @@ function renderHeaderSearch(path = '/') {
 
 const loupe = () => screen.queryByRole('button', { name: 'Rechercher' });
 const field = () =>
-  screen.getByRole('searchbox', { name: 'Rechercher un film, une soirée, une liste ou un membre' });
+  screen.getByRole('searchbox', {
+    name: 'Rechercher un film, une soirée, une liste, un membre ou une action',
+  });
 
 describe('HeaderSearch', () => {
   afterEach(() => {
@@ -99,157 +104,21 @@ describe('HeaderSearch', () => {
     expect(loupe()).toBeInTheDocument();
   });
 
-  it('shows the results while typing and closes on the one opened', async () => {
+  it('opens the search and actions window, field ready', async () => {
     stubMatchMedia(false);
     renderHeaderSearch('/watchlist');
 
     await userEvent.click(loupe() as HTMLElement);
-    await userEvent.keyboard('dune');
-    await userEvent.click(await screen.findByRole('link', { name: /Nuit Dune/ }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/e/dune-night');
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Rechercher ou agir' })).toBeInTheDocument();
+    await waitFor(() => expect(field()).toHaveFocus());
   });
 
-  it('moves between the field and the results with the arrow keys', async () => {
+  it('tells assistive technologies about the keyboard shortcut', () => {
     stubMatchMedia(false);
     renderHeaderSearch('/watchlist');
 
-    await userEvent.click(loupe() as HTMLElement);
-    await userEvent.keyboard('dune');
-    const first = await screen.findByRole('link', { name: /Dune 2021/ });
-
-    await userEvent.keyboard('{ArrowDown}');
-    expect(first).toHaveFocus();
-    await userEvent.keyboard('{ArrowDown}');
-    expect(screen.getByRole('link', { name: 'Voir tous les films et séries' })).toHaveFocus();
-    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
-    expect(field()).toHaveFocus();
-  });
-
-  it('closes when another page opens', async () => {
-    stubMatchMedia(false);
-    renderHeaderSearch('/watchlist');
-    await userEvent.click(loupe() as HTMLElement);
-
-    await userEvent.keyboard('Dune{Enter}');
-
-    await waitFor(() => expect(screen.queryByRole('searchbox')).not.toBeInTheDocument());
-  });
-
-  it('opens the search with the field ready, without scrolling the page', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    const scrollTo = vi.fn();
-    vi.stubGlobal('scrollTo', scrollTo);
-    renderHeaderSearch('/');
-    act(() => setHomeSearchHidden(true));
-
-    await userEvent.click(loupe() as HTMLElement);
-
-    expect(field()).toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Dune' })).toBeInTheDocument();
-    expect(scrollTo).not.toHaveBeenCalled();
-  });
-
-  it('ties the loupe to the search panel it opens', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    renderHeaderSearch('/');
-    act(() => setHomeSearchHidden(true));
-    const button = loupe() as HTMLElement;
-    expect(button).not.toHaveAttribute('aria-controls');
-
-    await userEvent.click(button);
-
-    const panel = screen.getByRole('search');
-    expect(panel.id).not.toBe('');
-    expect(button).toHaveAttribute('aria-controls', panel.id);
-  });
-
-  it('leads a typed search to the results page', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    renderHeaderSearch('/');
-    act(() => setHomeSearchHidden(true));
-
-    await userEvent.click(loupe() as HTMLElement);
-    await userEvent.keyboard('Dune{Enter}');
-
-    expect(screen.getByTestId('location')).toHaveTextContent('/films/recherche?q=Dune');
-  });
-
-  it('closes with its button or Escape and gives the loupe back', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    renderHeaderSearch('/');
-    act(() => setHomeSearchHidden(true));
-
-    await userEvent.click(loupe() as HTMLElement);
-    await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }));
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-    expect(loupe()).toHaveFocus();
-
-    await userEvent.click(loupe() as HTMLElement);
-    await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-  });
-
-  it('closes when its loupe is pressed again', async () => {
-    stubMatchMedia(false);
-    renderHeaderSearch('/watchlist');
-
-    await userEvent.click(loupe() as HTMLElement);
-    expect(field()).toBeInTheDocument();
-    await userEvent.click(loupe() as HTMLElement);
-
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-  });
-
-  it('closes when the page search comes back into view, and stays closed', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    renderHeaderSearch('/');
-    act(() => setHomeSearchHidden(true));
-    await userEvent.click(loupe() as HTMLElement);
-
-    act(() => setHomeSearchHidden(false));
-    act(() => setHomeSearchHidden(true));
-
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-  });
-
-  it('keeps the covered loupe out of the tab order while the search is open', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    render(
-      <Providers>
-        <MemoryRouter initialEntries={['/']}>
-          <button type="button">Logo</button>
-          <HeaderSearch />
-        </MemoryRouter>
-      </Providers>
-    );
-    act(() => setHomeSearchHidden(true));
-    await userEvent.click(loupe() as HTMLElement);
-    expect(field()).toHaveFocus();
-
-    await userEvent.tab({ shift: true });
-
-    expect(screen.getByRole('button', { name: 'Logo' })).toHaveFocus();
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-    expect(loupe()).not.toHaveAttribute('tabindex');
-  });
-
-  it('closes when the focus leaves the search', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    render(
-      <Providers>
-        <MemoryRouter initialEntries={['/']}>
-          <HeaderSearch />
-          <button type="button">Ailleurs</button>
-        </MemoryRouter>
-      </Providers>
-    );
-    act(() => setHomeSearchHidden(true));
-    await userEvent.click(loupe() as HTMLElement);
-
-    act(() => screen.getByRole('button', { name: 'Ailleurs' }).focus());
-
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(loupe()).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K');
+    expect(loupe()).toHaveAttribute('aria-haspopup', 'dialog');
   });
 });

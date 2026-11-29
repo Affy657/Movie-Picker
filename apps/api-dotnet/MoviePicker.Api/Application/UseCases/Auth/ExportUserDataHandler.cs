@@ -161,6 +161,17 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
                     LastSignInAt = d.LastSeenAt
                 })
                 .ToList(),
+            Passkeys = user.Passkeys
+                .Select(p => new ExportedPasskey
+                {
+                    Name = p.Name,
+                    Authenticator = p.Authenticator,
+                    Browser = p.Browser,
+                    OperatingSystem = p.OperatingSystem,
+                    CreatedAt = p.CreatedAt,
+                    LastUsedAt = p.LastUsedAt
+                })
+                .ToList(),
             SignedInDevices = sessions.Select(MapSignedInDevice).ToList(),
             Watchlist = watchlist.Select(MapWatchlistItem).ToList(),
             MovieLists = movieLists.Select(MapMovieList).ToList(),

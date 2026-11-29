@@ -8,6 +8,18 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.39.0] - 2026-11-29
+
+### Added
+
+- **Passkeys** : connectez-vous avec l’empreinte, le visage ou le code de votre appareil, sans mot de passe. Après une connexion par e-mail, Movie Picker propose d’en créer une ; vous les retrouvez dans Réglages, Compte et sécurité, où vous pouvez les renommer ou les supprimer. Le champ e-mail de la page de connexion propose directement votre passkey, et vous pouvez même créer votre compte sans aucun mot de passe.
+
+## [1.38.0] - 2026-11-29
+
+### Added
+
+- **Une fenêtre pour tout chercher et tout faire au clavier** : Ctrl+K (⌘K sur Mac), la touche / ou la loupe ouvrent une seule fenêtre qui cherche films, soirées, listes et membres, change le thème, la couleur ou la langue, mène aux pages du site et rouvre vos pages récentes. Dans une soirée, elle propose aussi d’ajouter un film, d’inviter, de copier le lien ou de lancer la roue, et la touche ? affiche tous les raccourcis.
+
 ### Changed
 
 - **Le dossier technique annonce trois pages revues** : la frise de ce qui vient ensuite ajoute le journal des versions, la page d’un groupe et les paramètres.
@@ -1264,7 +1276,9 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.37.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.39.0...HEAD
+[1.39.0]: https://github.com/Affy657/Movie-Picker/compare/v1.38.0...v1.39.0
+[1.38.0]: https://github.com/Affy657/Movie-Picker/compare/v1.37.0...v1.38.0
 [1.37.0]: https://github.com/Affy657/Movie-Picker/compare/v1.36.0...v1.37.0
 [1.36.0]: https://github.com/Affy657/Movie-Picker/compare/v1.35.0...v1.36.0
 [1.35.0]: https://github.com/Affy657/Movie-Picker/compare/v1.34.0...v1.35.0

@@ -68,6 +68,8 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
         {
             PasswordHash = newPasswordHash,
             Identities = [],
+            Passkeys = [],
+            PasskeyUserHandle = null,
             EmailVerifiedAt = user.EmailVerifiedAt ?? now,
             UpdatedAt = now
         };
@@ -80,8 +82,8 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
             stored.UserId, _sessionInvalidator, _pushSubscriptions, _logger, ct);
 
         _logger.LogInformation(
-            "PasswordReset.Confirm: success for {EmailMasked} (userId={UserId}, tokenId={TokenId}, invalidatedSessions={Sessions}, unlinkedIdentities={Identities}, revokedPushSubscriptions={PushSubscriptions})",
-            EmailMasking.Mask(user.Email), user.Id, stored.Id, revoked.Sessions, user.Identities.Count, revoked.PushSubscriptions);
+            "PasswordReset.Confirm: success for {EmailMasked} (userId={UserId}, tokenId={TokenId}, invalidatedSessions={Sessions}, unlinkedIdentities={Identities}, removedPasskeys={Passkeys}, revokedPushSubscriptions={PushSubscriptions})",
+            EmailMasking.Mask(user.Email), user.Id, stored.Id, revoked.Sessions, user.Identities.Count, user.Passkeys.Count, revoked.PushSubscriptions);
 
         return new PasswordResetConfirmResponse { Message = SuccessMessage };
     }

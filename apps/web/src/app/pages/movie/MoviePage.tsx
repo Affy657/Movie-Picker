@@ -71,6 +71,7 @@ import {
   youtubeWatchUrl,
 } from '@/app/pages/movie/movieView';
 import styles from './MoviePage.module.css';
+import { useRecordRecentPage } from '@/shared/commands/recentPages';
 
 interface MoviePageCopy {
   loading: TranslationKey;
@@ -451,6 +452,16 @@ function MoviePageContent({
   const watched = useWatchedTitle(item, signedIn);
   const favorite = useFavoriteToggle(item);
   const failedWithoutSeed = detailsQuery.isError && !seed;
+  useRecordRecentPage(
+    details && title
+      ? {
+          to: ROUTES.moviePage({ tmdbId, mediaType }),
+          label: title,
+          kind: mediaType === 'tv' ? 'show' : 'movie',
+          posterPath: item.posterPath,
+        }
+      : null
+  );
   const returnTo = `${location.pathname}${location.search}`;
 
   usePageSeo({

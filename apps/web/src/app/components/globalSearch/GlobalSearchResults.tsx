@@ -60,7 +60,7 @@ function countOf(found: GlobalSearchResponse): number {
   );
 }
 
-function PosterThumb({
+export function PosterThumb({
   posterPath,
   Icon,
 }: Readonly<{ posterPath: string | null; Icon: LucideIcon }>) {
@@ -76,7 +76,7 @@ function PosterThumb({
   );
 }
 
-function IconTile({ Icon }: Readonly<{ Icon: LucideIcon }>) {
+export function IconTile({ Icon }: Readonly<{ Icon: LucideIcon }>) {
   return (
     <span className={styles.tile} aria-hidden>
       <Icon size={ICON_SIZE.md} />
@@ -239,10 +239,17 @@ function foundSections(
 function FoundResults({
   query,
   found,
+  quietWhenEmpty,
   onPick,
-}: Readonly<{ query: string; found: GlobalSearchResponse; onPick: Pick }>) {
+}: Readonly<{
+  query: string;
+  found: GlobalSearchResponse;
+  quietWhenEmpty: boolean;
+  onPick: Pick;
+}>) {
   const { t, locale } = useTranslation();
   if (countOf(found) === 0) {
+    if (quietWhenEmpty) return null;
     return (
       <EmptyState
         compact
@@ -287,11 +294,13 @@ export default function GlobalSearchResults({
   source,
   onPick,
   className,
+  quietWhenEmpty = false,
 }: Readonly<{
   term: string;
   source: GlobalSearchSource;
   onPick: Pick;
   className?: string;
+  quietWhenEmpty?: boolean;
 }>) {
   const { t } = useTranslation();
   const { track } = useAnalytics();
@@ -311,7 +320,9 @@ export default function GlobalSearchResults({
 
   let body: ReactNode;
   if (found) {
-    body = <FoundResults query={query} found={found} onPick={pick} />;
+    body = (
+      <FoundResults query={query} found={found} quietWhenEmpty={quietWhenEmpty} onPick={pick} />
+    );
   } else if (results.isError) {
     body = (
       <InlineError

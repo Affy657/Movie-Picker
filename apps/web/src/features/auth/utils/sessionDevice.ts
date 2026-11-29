@@ -18,7 +18,7 @@ export function sessionDeviceLabel(
   return browser ?? operatingSystem ?? t('auth.account.activeSessionsUnknownDevice');
 }
 
-function formatSignInDate(iso: string, locale: LocaleCode): string {
+export function formatSignInDate(iso: string, locale: LocaleCode): string {
   return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
     day: 'numeric',
     month: 'short',

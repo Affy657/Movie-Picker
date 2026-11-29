@@ -71,6 +71,16 @@ for (const iphone of IPHONES) {
       await expect(dialog.getByRole('link', { name: /ouvrir ma messagerie/i })).toBeInViewport();
       await expect.poll(() => boxOutsideViewport(page, 'dialog[open]')).toBeLessThanOrEqual(1);
     });
+
+    test('the search and actions window fits the screen without zooming', async ({ page }) => {
+      await page.goto('/statut');
+      await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
+      const palette = page.getByRole('dialog', { name: 'Rechercher ou agir' });
+      await expect(palette.getByRole('link', { name: 'Se connecter' })).toBeInViewport();
+      await expect.poll(() => boxOutsideViewport(page, 'dialog[open]')).toBeLessThanOrEqual(1);
+      expect(await smallestFieldFontSize(page)).toBeGreaterThanOrEqual(IOS_ZOOM_FREE_FONT_SIZE_PX);
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    });
   });
 }
 

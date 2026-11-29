@@ -41,6 +41,7 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { UserStats } from '@/features/events/api/userStatsApi';
 import { accentZoneClass, isChosenAccent } from '@/shared/utils/accentColor';
 import { withElision } from '@/shared/i18n/withElision';
+import { useRecordRecentPage, type RecentPage } from '@/shared/commands/recentPages';
 
 const FollowListModal = lazy(() => import('@/features/profile/components/FollowListModal'));
 const BannerPicker = lazy(() => import('@/features/profile/components/BannerPicker'));
@@ -152,6 +153,14 @@ function useProfileBanner(profile: PublicProfile | undefined, isOwnProfile: bool
   };
 }
 
+function visitedProfile(
+  profile: PublicProfile | undefined,
+  isOwnProfile: boolean
+): RecentPage | null {
+  if (!profile || isOwnProfile) return null;
+  return { to: ROUTES.profile(profile.handle), label: profile.displayName, kind: 'profile' };
+}
+
 export default function ProfilePage() {
   const { handle } = useParams<{ handle: string }>();
   const { t } = useTranslation();
@@ -173,6 +182,7 @@ export default function ProfilePage() {
 
   const profile = profileQuery.data;
   const isOwnProfile = !!user && !!profile && user.handle === profile.handle;
+  useRecordRecentPage(visitedProfile(profile, isOwnProfile));
   const bannerView = useProfileBanner(profile, isOwnProfile);
   const watchedHiddenFromVisitor = !!profile && !isOwnProfile && profile.isWatchedPublic === false;
   const watchedVisible = !!profile && !watchedHiddenFromVisitor;

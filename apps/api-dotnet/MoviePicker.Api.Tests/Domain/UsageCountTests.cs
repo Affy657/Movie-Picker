@@ -66,6 +66,7 @@ public sealed class UsageCountTests
     [InlineData("email", "event", "email.event")]
     [InlineData("google", "recap", "google.recap")]
     [InlineData("github", "other", "github.other")]
+    [InlineData("passkey", "event", "passkey.event")]
     [InlineData("twitter", "event", "other.event")]
     [InlineData("email", "elsewhere", "email.other")]
     public void SignedUp_CombinesTheMethodAndTheOrigin(string method, string entryOrigin, string variant)

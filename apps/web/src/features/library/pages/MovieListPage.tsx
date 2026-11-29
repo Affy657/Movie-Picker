@@ -46,6 +46,7 @@ import {
   isSharedList,
 } from '@/features/library/utils/listMembers';
 import { listPageLabels } from '@/features/library/utils/listPageLabels';
+import { useRecordRecentPage } from '@/shared/commands/recentPages';
 
 type ListDialog = 'edit' | 'delete' | 'leave' | 'members' | null;
 
@@ -249,6 +250,7 @@ export default function MovieListPage() {
   const listQuery = useList(listId, { enabled: !!user });
   const list = listQuery.data;
   useNoindexPage(pageTitle(list?.name ?? t('lists.title')), ROUTES.list(listId ?? ''));
+  useRecordRecentPage(list ? { to: ROUTES.list(list.id), label: list.name, kind: 'list' } : null);
 
   const watchlistToggle = useWatchlistToggle(!!user);
   const addItem = useAddListItem();

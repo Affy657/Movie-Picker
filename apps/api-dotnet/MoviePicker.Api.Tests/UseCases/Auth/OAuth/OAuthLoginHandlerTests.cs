@@ -242,6 +242,48 @@ public sealed class OAuthLoginHandlerTests
         Assert.Empty(await f.Push.ListByUserIdAsync(occupied.Id));
     }
 
+    private static User UnconfirmedPasskeyAccountOfASquatter() => new()
+    {
+        Email = "neo@example.com",
+        DisplayName = "Squatter",
+        Handle = "squatter",
+        PasswordHash = string.Empty,
+        Passkeys = [new Passkey { Id = "pk1", CredentialId = "squatter-key", PublicKey = [1], Aaguid = Guid.Empty, CreatedAt = TestEpoch.AddDays(-10) }],
+        PasskeyUserHandle = "squatter-handle",
+        CreatedAt = TestEpoch.AddDays(-10),
+        UpdatedAt = TestEpoch.AddDays(-10)
+    };
+
+    [Fact]
+    public async Task HandleAsync_VerifiedEmailMatchesUnconfirmedPasskeyAccount_TakesThePasskeysAwayFromTheOccupant()
+    {
+        var f = new Fixture();
+        var occupied = await f.Users.AddAsync(UnconfirmedPasskeyAccountOfASquatter());
+
+        var outcome = await f.CreateHandler().HandleAsync(GoogleSignInOfTheAddressOwner());
+
+        Assert.Equal(OAuthOutcomeKind.SignedIn, outcome.Kind);
+        var reloaded = await f.Users.GetByIdAsync(occupied.Id);
+        Assert.Empty(reloaded!.Passkeys);
+        Assert.Null(reloaded.PasskeyUserHandle);
+        Assert.Null(await f.Users.GetByPasskeyCredentialIdAsync("squatter-key"));
+        f.Sessions.Verify(s => s.InvalidateAllForUserAsync(occupied.Id, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_VerifiedEmailMatchesConfirmedPasskeyAccount_AsksForAManualLinkAndKeepsThePasskeys()
+    {
+        var f = new Fixture();
+        var occupied = await f.Users.AddAsync(UnconfirmedPasskeyAccountOfASquatter() with { EmailVerifiedAt = TestEpoch.AddDays(-9) });
+
+        var outcome = await f.CreateHandler().HandleAsync(GoogleSignInOfTheAddressOwner());
+
+        Assert.Equal(OAuthOutcomeKind.PasswordAccountRequiresManualLink, outcome.Kind);
+        var reloaded = await f.Users.GetByIdAsync(occupied.Id);
+        Assert.Single(reloaded!.Passkeys);
+        Assert.Empty(reloaded.Identities);
+    }
+
     [Fact]
     public async Task HandleAsync_VerifiedEmailMatchesUnconfirmedPasswordAccount_ConfirmsTheAddress()
     {

@@ -239,7 +239,7 @@ public sealed class ConfirmPasswordResetHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_HappyPath_DropsIdentitiesLinkedBeforeTheReset()
+    public async Task HandleAsync_HappyPath_DropsIdentitiesAndPasskeysAddedBeforeTheReset()
     {
         var clock = new FakeTimeProvider(TestEpoch);
         var user = SampleUser() with
@@ -248,7 +248,9 @@ public sealed class ConfirmPasswordResetHandlerTests
             [
                 new LinkedIdentity { Provider = "github", Subject = "gh-attacker", Email = "neo@example.com", LinkedAt = TestEpoch.AddDays(-1) },
                 new LinkedIdentity { Provider = "google", Subject = "g-1", Email = "neo@example.com", LinkedAt = TestEpoch.AddDays(-1) }
-            ]
+            ],
+            Passkeys = [new Passkey { Id = "pk1", CredentialId = "attacker", PublicKey = [1], Aaguid = Guid.Empty, CreatedAt = TestEpoch }],
+            PasskeyUserHandle = "handle"
         };
         var hash = PasswordResetTokenFactory.Hash(PlainToken);
         var stored = new PasswordResetToken
@@ -287,6 +289,8 @@ public sealed class ConfirmPasswordResetHandlerTests
 
         Assert.NotNull(capturedUpdate);
         Assert.Empty(capturedUpdate!.Identities);
+        Assert.Empty(capturedUpdate.Passkeys);
+        Assert.Null(capturedUpdate.PasskeyUserHandle);
     }
 
     [Theory]

@@ -15,6 +15,7 @@ import { authMeGuestHandler, TEST_API_V1, createUserStatsHandler } from '@/mocks
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import type { QueryClient } from '@tanstack/react-query';
+import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 
 const EMPTY_STATS: ApiSchemas['UserStatsResponse'] = {
   eventsCreated: 0,
@@ -104,6 +105,19 @@ describe('ProfilePage (MSW)', () => {
     expect(screen.getByText('Grande cinéphile')).toBeInTheDocument();
     expect(screen.getByText(/membre depuis/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^partager$/i })).toBeInTheDocument();
+  });
+
+  it('remembers the member among the pages opened recently', async () => {
+    forgetRecentPages();
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/users/alice`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE))
+    );
+    renderProfile('alice');
+
+    await screen.findByRole('heading', { name: 'Alice' });
+
+    expect(readRecentPages()).toEqual([{ to: '/u/alice', label: 'Alice', kind: 'profile' }]);
   });
 
   it('describes a member without a bio, eliding before a vowel', async () => {

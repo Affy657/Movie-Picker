@@ -344,6 +344,27 @@ public static class Errors
     public static BadRequestException TwoFactorSetupExpired() =>
         new("The setup key expired, start again", ErrorCodes.TwoFactorSetupExpired);
 
+    public static BadRequestException PasskeyCeremonyExpired() =>
+        new("The passkey request expired, start again", ErrorCodes.PasskeyCeremonyExpired);
+
+    public static BadRequestException PasskeyRejected() =>
+        new("The passkey could not be verified", ErrorCodes.PasskeyRejected);
+
+    public static BadRequestException PasskeyUnknown() =>
+        new("This passkey does not belong to any account", ErrorCodes.PasskeyUnknown);
+
+    public static ConflictException PasskeyAlreadyRegistered() =>
+        new("This passkey is already registered", ErrorCodes.PasskeyAlreadyRegistered);
+
+    public static ConflictException PasskeyLimitReached() =>
+        new("The account already has the maximum number of passkeys", ErrorCodes.PasskeyLimitReached);
+
+    public static NotFoundException PasskeyNotFound() =>
+        new("Passkey not found", ErrorCodes.PasskeyNotFound);
+
+    public static BadRequestException PasskeyNameInvalid() =>
+        new("The passkey name is empty or too long", ErrorCodes.PasskeyNameInvalid);
+
     public static BadRequestException InvalidParticipant() =>
         new("Invalid participant for this movie night", ErrorCodes.InvalidParticipant);
 

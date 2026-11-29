@@ -22,6 +22,7 @@ import {
   watchlistItemFrom,
 } from '@/mocks/handlers';
 import MovieListPage from './MovieListPage';
+import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 
 const PROFILE = buildUserProfile({
   userId: 'u1',
@@ -156,6 +157,16 @@ describe('MovieListPage', () => {
       'Rechercher dans Halloween…'
     );
     expect(screen.getByRole('button', { name: 'Piocher un film' })).toBeInTheDocument();
+  });
+
+  it('remembers the list among the pages opened recently', async () => {
+    forgetRecentPages();
+    server.use(...useServer());
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Halloween' });
+
+    expect(readRecentPages()).toEqual([{ to: '/listes/l1', label: 'Halloween', kind: 'list' }]);
   });
 
   it('tags a public list discreetly', async () => {
