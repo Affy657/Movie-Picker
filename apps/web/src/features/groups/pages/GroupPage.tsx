@@ -397,6 +397,34 @@ function GroupTabs({
   );
 }
 
+function GroupLoadError({ error, onRetry }: Readonly<{ error: unknown; onRetry: () => void }>) {
+  const { t } = useTranslation();
+  if (isNotFoundError(error)) return <GroupNotFound />;
+  return (
+    <PageLayout className={styles.layout}>
+      <h1 className="visually-hidden">{t('groups.title')}</h1>
+      <InlineError
+        message={t('groups.page.loadError')}
+        retryLabel={t('groups.page.retry')}
+        onRetry={onRetry}
+      />
+    </PageLayout>
+  );
+}
+
+function nightFromSlot(group: FriendGroupDetail, slot: GroupPollSlot) {
+  const poll = group.availabilityPoll;
+  return {
+    groupId: group.id,
+    fromPoll: {
+      pollId: poll?.id ?? '',
+      title: poll?.title ?? null,
+      date: slot.date,
+      time: slot.time,
+    },
+  };
+}
+
 export default function GroupPage() {
   const { t } = useTranslation();
   const { groupId = '' } = useParams();
@@ -413,19 +441,8 @@ export default function GroupPage() {
     group ? { to: ROUTES.group(group.id), label: group.name, kind: 'group' } : null
   );
 
-  if (query.isError && isNotFoundError(query.error)) return <GroupNotFound />;
-
   if (query.isError) {
-    return (
-      <PageLayout className={styles.layout}>
-        <h1 className="visually-hidden">{t('groups.title')}</h1>
-        <InlineError
-          message={t('groups.page.loadError')}
-          retryLabel={t('groups.page.retry')}
-          onRetry={() => void query.refetch()}
-        />
-      </PageLayout>
-    );
+    return <GroupLoadError error={query.error} onRetry={() => void query.refetch()} />;
   }
 
   if (!group) return <GroupLoading />;
@@ -433,16 +450,7 @@ export default function GroupPage() {
   const isOwner = group.role === 'owner';
   const newNight = () => openCreateEvent({ groupId: group.id });
   const proposeDates = () => setProposing(true);
-  const keepSlot = (slot: GroupPollSlot) =>
-    openCreateEvent({
-      groupId: group.id,
-      fromPoll: {
-        pollId: group.availabilityPoll?.id ?? '',
-        title: group.availabilityPoll?.title ?? null,
-        date: slot.date,
-        time: slot.time,
-      },
-    });
+  const keepSlot = (slot: GroupPollSlot) => openCreateEvent(nightFromSlot(group, slot));
   const { cover } = group;
 
   return (
