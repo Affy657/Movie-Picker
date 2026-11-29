@@ -79,6 +79,12 @@
     gap: var(--space-3) var(--space-2);
   }
 
+  .more {
+    padding: var(--space-1);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+  }
+
   .skeleton {
     aspect-ratio: 5 / 1.9;
   }
