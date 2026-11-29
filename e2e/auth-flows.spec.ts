@@ -27,6 +27,7 @@ test.describe('Authentication journey', () => {
     await page.getByLabel('E-mail', { exact: true }).fill(email);
     await page.getByLabel('Mot de passe', { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole('button', { name: 'Se connecter' }).click();
+    await page.getByRole('button', { name: 'Plus tard', exact: true }).click();
     await expect(page).toHaveURL(/\/new$/, { timeout: 15_000 });
   });
 

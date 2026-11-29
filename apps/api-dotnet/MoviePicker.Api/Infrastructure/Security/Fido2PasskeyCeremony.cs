@@ -80,6 +80,7 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
 
     public async Task<RegisteredPasskey> FinishRegistrationAsync(string state, string credential, CancellationToken ct = default)
     {
+        string reason;
         try
         {
             var registered = await _fido2.MakeNewCredentialAsync(
@@ -99,9 +100,10 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
         }
         catch (Exception ex) when (IsRejection(ex))
         {
-            _logger.LogInformation(ex, "Passkey registration rejected: {Reason}", Describe(ex));
-            throw Errors.PasskeyRejected();
+            reason = Describe(ex);
         }
+        _logger.LogInformation("Passkey registration rejected: {Reason}", reason);
+        throw Errors.PasskeyRejected();
     }
 
     public PasskeyCeremonyStart StartAssertion()
@@ -147,6 +149,7 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
         string userHandle,
         CancellationToken ct = default)
     {
+        string reason;
         try
         {
             var expectedHandle = Base64Url.DecodeFromChars(userHandle);
@@ -165,9 +168,10 @@ public sealed class Fido2PasskeyCeremony : IPasskeyCeremony
         }
         catch (Exception ex) when (IsRejection(ex))
         {
-            _logger.LogInformation(ex, "Passkey assertion rejected: {Reason}", Describe(ex));
-            throw Errors.PasskeyRejected();
+            reason = Describe(ex);
         }
+        _logger.LogInformation("Passkey assertion rejected: {Reason}", reason);
+        throw Errors.PasskeyRejected();
     }
 
     private static (string RpId, HashSet<string> Origins) SiteRelyingParty(Uri site)

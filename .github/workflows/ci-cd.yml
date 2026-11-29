@@ -683,6 +683,24 @@ jobs:
             );
           }
 
+          const issuesUrl =
+            "https://sonarcloud.io/api/issues/search" +
+            "?componentKeys=Affy657_Movie-Picker" + scope +
+            "&resolved=false&inNewCodePeriod=true&ps=50";
+          const issuesResponse = await fetch(issuesUrl, { headers: auth });
+          const issuesBody = await issuesResponse.text();
+          try {
+            const issues = JSON.parse(issuesBody).issues || [];
+            for (const i of issues) {
+              console.log(
+                "::error::" + i.rule + " " + (i.type ?? "") + " " + (i.severity ?? "") + " " +
+                  i.component + ":" + (i.line ?? "?") + " " + i.message
+              );
+            }
+          } catch {
+            console.log("Unreadable issues: " + issuesBody.slice(0, 500));
+          }
+
           if (!failing.some((c) => c.metricKey.includes("duplicated"))) process.exit(0);
 
           const treeUrl =
