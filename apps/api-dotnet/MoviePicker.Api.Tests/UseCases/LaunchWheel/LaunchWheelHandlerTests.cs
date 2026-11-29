@@ -153,6 +153,29 @@ public sealed class LaunchWheelHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_ThemedNight_NeverDrawsATitleOutsideTheTheme()
+    {
+        var evt = ActiveEvent() with
+        {
+            Config = new EventConfig { ImposedTheme = new ImposedTheme { GenreIds = [27], YearFrom = 1980, YearTo = 1989 } }
+        };
+        var movies = new List<Movie>
+        {
+            new() { Id = "off-theme", EventId = evt.Id, ParticipantId = "p1", TmdbId = 1, Title = "Le Parrain", Year = "1972", GenreIds = [18, 80], CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            new() { Id = "on-theme", EventId = evt.Id, ParticipantId = "p2", TmdbId = 2, Title = "The Thing", Year = "1982", GenreIds = [27], CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
+        };
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _eventRepo.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>())).ReturnsAsync((Event e, CancellationToken _) => e);
+        _movieRepo.Setup(r => r.ListByEventIdAsync(evt.Id, It.IsAny<CancellationToken>())).ReturnsAsync(movies);
+
+        for (var draw = 0; draw < 20; draw++)
+        {
+            var result = await _sut.HandleAsync("evt1");
+            Assert.Equal("on-theme", result.Winner.Id);
+        }
+    }
+
+    [Fact]
     public async Task HandleAsync_AllMoviesExcludedFromWheel_ThrowsBadRequestException()
     {
         var evt = ActiveEvent();

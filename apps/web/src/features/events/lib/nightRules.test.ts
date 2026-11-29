@@ -155,6 +155,12 @@ describe('nightMovieRules', () => {
 
     expect(nightMovieRules(hidden, { ...open, isHost: true }, guest).canToggleWheel).toBe(false);
   });
+
+  it('keeps the host from putting back into the draw a title outside the imposed theme', () => {
+    const offTheme = { ...film, excludedFromWheel: true, offTheme: true };
+
+    expect(nightMovieRules(offTheme, { ...open, isHost: true }, guest).canToggleWheel).toBe(false);
+  });
 });
 
 describe('wheelExclusionErrorKey', () => {

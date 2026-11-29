@@ -433,6 +433,40 @@ describe('ProposeMovieDialog', () => {
     expect(screen.getByRole('list', { name: 'Avertissements' })).toHaveTextContent('18+');
   });
 
+  it('applies the imposed theme to the search and the suggestions, as filters nobody can remove', async () => {
+    const user = userEvent.setup();
+    const recentDrama = { genreIds: [18], yearFrom: 2023, yearTo: 2029 };
+    renderDialog({ imposedTheme: recentDrama });
+
+    expect(screen.getByText('Drame')).toBeInTheDocument();
+    expect(screen.getByText('De 2023 à 2029')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /retirer.*drame/i })).not.toBeInTheDocument();
+    const rows = within(screen.getByRole('list', { name: 'Dans ma liste' })).getAllByRole(
+      'listitem'
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent('Past Lives');
+
+    api.searchMovies.mockResolvedValue(
+      searchResponse([
+        { ...DUNE, genreIds: [878], year: '2024' },
+        { ...JAWS, title: 'Anatomie d’une chute', genreIds: [18, 53], year: '2023' },
+      ])
+    );
+    await search(user, 'chute');
+
+    await waitFor(() =>
+      expect(api.searchMovies).toHaveBeenCalledWith(
+        'chute',
+        expect.objectContaining({
+          filters: expect.objectContaining({ genreIds: [18], yearFrom: 2023, yearTo: 2029 }),
+        })
+      )
+    );
+    expect(await screen.findByText('Anatomie d’une chute')).toBeInTheDocument();
+    expect(screen.queryByText('Dune')).not.toBeInTheDocument();
+  });
+
   it('closes from the bottom button', async () => {
     const user = userEvent.setup();
     const props = renderDialog();

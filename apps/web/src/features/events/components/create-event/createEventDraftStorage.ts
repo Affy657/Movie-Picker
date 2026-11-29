@@ -8,6 +8,7 @@ import {
   type TemplateFormFields,
 } from '@/features/events/lib/eventTemplateDraft';
 import type { WheelMode } from '@/features/events/types';
+import type { ImposedTheme } from '@/features/events/lib/imposedTheme';
 import { defaultEventStart, todayInEventZone } from '@/features/events/lib/eventStartShortcuts';
 
 export const CREATE_EVENT_DRAFT_KEY = 'mp.create-event-draft';
@@ -36,6 +37,18 @@ function pick<K extends keyof TemplateFormFields>(
   return typeof value === typeof fallback[key] ? (value as TemplateFormFields[K]) : fallback[key];
 }
 
+function isYear(value: unknown): value is number | null {
+  return value === null || Number.isInteger(value);
+}
+
+function readImposedTheme(raw: unknown): ImposedTheme | null {
+  if (!isRecord(raw)) return null;
+  const { genreIds, yearFrom = null, yearTo = null } = raw;
+  const validGenres = Array.isArray(genreIds) && genreIds.every((id) => Number.isInteger(id));
+  if (!validGenres || !isYear(yearFrom) || !isYear(yearTo)) return null;
+  return { genreIds, yearFrom, yearTo };
+}
+
 function readFields(raw: unknown): TemplateFormFields {
   const fields = defaultTemplateFields();
   if (!isRecord(raw)) return fields;
@@ -53,6 +66,7 @@ function readFields(raw: unknown): TemplateFormFields {
     allowSeries: pick(raw, fields, 'allowSeries'),
     anonymousProposals: pick(raw, fields, 'anonymousProposals'),
     hideAdultTitles: pick(raw, fields, 'hideAdultTitles'),
+    imposedTheme: readImposedTheme(raw.imposedTheme),
     winnerCount: pick(raw, fields, 'winnerCount'),
   };
 }

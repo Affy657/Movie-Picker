@@ -10,6 +10,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import Button from '@/shared/components/Button';
+import Chip from '@/shared/components/Chip';
 import { ROUTES } from '@/app/routes';
 import Avatar from '@/shared/components/Avatar';
 import Tooltip from '@/shared/components/Tooltip';
@@ -42,11 +43,24 @@ export interface MovieCardSelection {
   onSelect: (movie: MovieData) => void;
 }
 
+function outOfTheDrawKey(m: MovieData) {
+  if (m.hiddenAsAdult) return 'movies.list.hiddenAsAdultSr';
+  if (m.offTheme) return 'events.imposedTheme.offThemeSr';
+  return 'movies.list.excludedFromWheelSr';
+}
+
 export function OutOfTheDrawNote({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
   if (!m.excludedFromWheel) return null;
+  return <span className="visually-hidden">{t(outOfTheDrawKey(m))}</span>;
+}
+
+export function OffThemeChip({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
+  if (!m.offTheme) return null;
   return (
-    <span className="visually-hidden">
-      {t(m.hiddenAsAdult ? 'movies.list.hiddenAsAdultSr' : 'movies.list.excludedFromWheelSr')}
+    <span aria-hidden className={styles.offTheme}>
+      <Chip tone="muted" size="sm">
+        {t('events.imposedTheme.offTheme')}
+      </Chip>
     </span>
   );
 }

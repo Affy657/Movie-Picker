@@ -1,3 +1,5 @@
+using MoviePicker.Api.Domain.Entities;
+
 namespace MoviePicker.Api.Domain.Exceptions;
 
 public static class Errors
@@ -91,6 +93,12 @@ public static class Errors
 
     public static ConflictException AdultTitlesHidden() =>
         new("This movie night hides titles rated 18 and over", ErrorCodes.AdultTitlesHidden);
+
+    public static ConflictException OffTheme() =>
+        new("This title does not match the theme the host imposed on this movie night", ErrorCodes.OffTheme);
+
+    public static BadRequestException ImposedThemeInvalid() =>
+        new($"An imposed theme holds at most {ImposedTheme.MaxGenres} film genres and a period between {ImposedTheme.EarliestYear} and {ImposedTheme.LatestYear}", ErrorCodes.ImposedThemeInvalid);
 
     public static ConflictException MovieAlreadyProposed() =>
         new("This movie has already been proposed (same TMDB id)", ErrorCodes.MovieAlreadyProposed);

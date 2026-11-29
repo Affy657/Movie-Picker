@@ -203,6 +203,7 @@ describe('hideAdultTitles', () => {
     allowSeries: false,
     anonymousProposals: false,
     hideAdultTitles: false,
+    imposedTheme: null,
     richSharePreview: true,
     winnerCount: 1,
     recurrence: null,
@@ -227,5 +228,60 @@ describe('hideAdultTitles', () => {
         winnerCount: 1,
       }).hideAdultTitles
     ).toBe(false);
+  });
+});
+
+describe('imposedTheme', () => {
+  const saved: SavedSettings = {
+    title: 'Soirée',
+    theme: '',
+    maxProposalsPerParticipant: null,
+    maxParticipants: null,
+    maxVotesPerParticipant: null,
+    wheelMode: 'weightedByVotes',
+    allowSeries: false,
+    anonymousProposals: false,
+    hideAdultTitles: false,
+    imposedTheme: { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989 },
+    richSharePreview: true,
+    winnerCount: 1,
+    recurrence: null,
+    groupId: null,
+    dateLocal: '2030-01-01T20:00',
+  };
+
+  it('sends the theme only when the host changes what it imposes', () => {
+    expect(
+      settingsPatch(
+        { ...saved, imposedTheme: { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989 } },
+        saved,
+        false
+      )
+    ).toEqual({});
+    expect(
+      settingsPatch(
+        { ...saved, imposedTheme: { genreIds: [27], yearFrom: 1980, yearTo: 1989 } },
+        saved,
+        false
+      )
+    ).toEqual({ imposedTheme: { genreIds: [27], yearFrom: 1980, yearTo: 1989 } });
+  });
+
+  it('sends an empty theme to lift the constraint', () => {
+    expect(settingsPatch({ ...saved, imposedTheme: null }, saved, false)).toEqual({
+      imposedTheme: { genreIds: [] },
+    });
+  });
+
+  it('reads a night saved before the rule as imposing nothing', () => {
+    expect(
+      normalizeConfig({
+        theme: null,
+        maxProposalsPerParticipant: null,
+        maxParticipants: null,
+        wheelMode: 'weightedByVotes',
+        winnerCount: 1,
+      }).imposedTheme
+    ).toBeNull();
   });
 });

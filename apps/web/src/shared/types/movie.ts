@@ -70,6 +70,7 @@ export type MovieData = Pick<
     id: string;
     pendingVote?: boolean;
     hiddenAsAdult?: boolean;
+    offTheme?: boolean;
   };
 
 export type ParticipantData = Pick<ApiSchemas['ParticipantResponse'], 'eventId' | 'pseudo'> & {

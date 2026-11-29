@@ -62,6 +62,7 @@ public static class EventTemplatePolicy
         AllowSeries = request.AllowSeries ?? false,
         AnonymousProposals = request.AnonymousProposals ?? false,
         HideAdultTitles = request.HideAdultTitles ?? false,
+        ImposedTheme = EventConfigLimits.ResolveImposedTheme(request.ImposedTheme),
         WinnerCount = EventConfigLimits.ResolveWinnerCount(request.WinnerCount ?? EventConfig.DefaultWinnerCount)
     };
 }

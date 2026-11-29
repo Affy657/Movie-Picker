@@ -22,6 +22,7 @@ export type EventConfigData = Pick<
       | 'allowSeries'
       | 'anonymousProposals'
       | 'hideAdultTitles'
+      | 'imposedTheme'
       | 'recurrence'
       | 'hasNextOccurrence'
       | 'themeColor'

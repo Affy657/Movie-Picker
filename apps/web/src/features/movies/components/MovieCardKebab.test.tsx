@@ -359,6 +359,22 @@ describe('MovieCardKebab (event adapter, hover gate)', () => {
     expect(screen.queryByRole('menuitem', { name: 'Exclure du tirage' })).toBeNull();
   });
 
+  it('offers no way back into the draw for a title outside the imposed theme', async () => {
+    stubHoverCapability();
+    render(
+      <LocaleProvider>
+        <EventHarness
+          movie={{ ...eventMovie, excludedFromWheel: true, offTheme: true }}
+          onToggleWheelExclusion={() => {}}
+        />
+      </LocaleProvider>
+    );
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /plus d’actions/i }));
+
+    expect(screen.queryByRole('menuitem', { name: 'Réintégrer au tirage' })).toBeNull();
+  });
+
   it('mounts the kebab on a hover-capable device', () => {
     stubHoverCapability();
     render(

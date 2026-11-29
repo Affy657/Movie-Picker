@@ -36,6 +36,7 @@ import { useEventMovieVoting } from './useEventMovieVoting';
 import { useEventWatchlistToggle } from './useEventWatchlistToggle';
 import styles from './EventMoviesSection.module.css';
 import Chip from '@/shared/components/Chip';
+import { imposedThemeOf } from '@/features/events/lib/imposedTheme';
 
 const loadProposeMovieDialog = () => import('@/features/events/components/ProposeMovieDialog');
 const ProposeMovieDialog = lazy(loadProposeMovieDialog);
@@ -412,6 +413,7 @@ export default function EventMoviesSection({
             maxProposals={event.config?.maxProposalsPerParticipant ?? null}
             anonymous={!!event.config?.anonymousProposals}
             hideAdultTitles={!!event.config?.hideAdultTitles}
+            imposedTheme={imposedThemeOf(event.config)}
             groupId={event.config?.groupId ?? null}
           />
         </Suspense>

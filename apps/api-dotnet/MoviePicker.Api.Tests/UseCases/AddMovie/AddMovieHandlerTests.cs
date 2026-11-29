@@ -227,6 +227,74 @@ public sealed class AddMovieHandlerTests
         _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    private static Event HorrorNightOfThe80s() => ActiveEvent() with
+    {
+        Config = new EventConfig { ImposedTheme = new ImposedTheme { GenreIds = [27, 53], YearFrom = 1980, YearTo = 1989 } }
+    };
+
+    private void GivenTmdbDescribes(int[] genreIds, string releaseDate) =>
+        _tmdb
+            .Setup(t => t.GetDetailsAsync(27205, MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TmdbMovieDetails(27205, "The Thing", null, null, null, [], 109, [], genreIds, releaseDate));
+
+    [Fact]
+    public async Task HandleAsync_TitleOutsideTheImposedTheme_IsRefusedAndNotStored()
+    {
+        var participant = ProposingParticipant(HorrorNightOfThe80s());
+        GivenTmdbDescribes([18, 80], "1972-03-14");
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(
+            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id)));
+
+        Assert.Equal(ErrorCodes.OffTheme, ex.Reason);
+        _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TitleWithinTheImposedTheme_IsAdded()
+    {
+        var participant = ProposingParticipant(HorrorNightOfThe80s());
+        var inserted = CaptureInsertedMovie();
+        GivenTmdbDescribes([27, 878], "1982-06-25");
+
+        await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
+
+        Assert.NotNull(inserted());
+    }
+
+    [Fact]
+    public async Task HandleAsync_TmdbDownInAThemedNight_JudgesTheGenresAndYearSentByTheBrowser()
+    {
+        var participant = ProposingParticipant(HorrorNightOfThe80s());
+        CaptureInsertedMovie();
+        _tmdb
+            .Setup(t => t.GetDetailsAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("TMDB unavailable"));
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(
+            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id, genreIds: [35], year: "1985")));
+
+        Assert.Equal(ErrorCodes.OffTheme, ex.Reason);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TitleIsRefusedWhenTheHostImposedAThemeWhileItWasProposed()
+    {
+        var participant = ProposingParticipant(ActiveEvent());
+        CaptureInsertedMovie();
+        GivenTmdbDescribes([35], "2010-07-16");
+        _eventRepo
+            .SetupSequence(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ActiveEvent())
+            .ReturnsAsync(HorrorNightOfThe80s());
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(
+            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id)));
+
+        Assert.Equal(ErrorCodes.OffTheme, ex.Reason);
+        _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     public async Task HandleAsync_AdultTitleInAnOrdinaryNight_IsAdded()
     {

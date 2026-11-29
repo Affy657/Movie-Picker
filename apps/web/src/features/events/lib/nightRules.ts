@@ -71,7 +71,7 @@ export function nightMovieRules(
     canAct: canAct(night, viewer),
     canRemove: canRemove(movie, night, viewer),
     canEditNote: canEditNote(movie, night, viewer),
-    canToggleWheel: canToggleWheel(night) && !movie.hiddenAsAdult,
+    canToggleWheel: canToggleWheel(night) && !movie.hiddenAsAdult && !movie.offTheme,
     iMarkedSeen: iMarkedSeen(movie, viewer),
     seenAutomatically: seenAutomatically(movie, viewer),
   };

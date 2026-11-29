@@ -410,6 +410,7 @@ function event(slug) {
       allowSeries: false,
       anonymousProposals: false,
       hideAdultTitles: false,
+      imposedTheme: null,
       winnerCount: 1,
       recurrence: null,
       hasNextOccurrence: false,

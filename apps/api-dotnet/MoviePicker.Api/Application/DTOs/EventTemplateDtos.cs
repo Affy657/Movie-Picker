@@ -23,6 +23,8 @@ public sealed class EventTemplateResponse
 
     public bool HideAdultTitles { get; init; }
 
+    public ImposedThemeResponse? ImposedTheme { get; init; }
+
     public int WinnerCount { get; init; }
 
     public static EventTemplateResponse FromTemplate(EventTemplate template)
@@ -41,6 +43,7 @@ public sealed class EventTemplateResponse
             AllowSeries = config.AllowSeries,
             AnonymousProposals = config.AnonymousProposals,
             HideAdultTitles = config.HideAdultTitles,
+            ImposedTheme = ImposedThemeResponse.From(config.ImposedTheme),
             WinnerCount = config.WinnerCount
         };
     }
@@ -70,6 +73,8 @@ public sealed class SaveEventTemplateRequest
     public bool? AnonymousProposals { get; init; }
 
     public bool? HideAdultTitles { get; init; }
+
+    public ImposedThemeRequest? ImposedTheme { get; init; }
 
     public int? WinnerCount { get; init; }
 }

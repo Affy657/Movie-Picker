@@ -61,6 +61,9 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         if (winner.ExcludedFromWheel)
             throw Errors.MovieExcludedFromWheel();
 
+        if (evt.IsOffTheme(winner))
+            throw Errors.OffTheme();
+
         if (await _hiddenAdultTitles.IsHiddenAsync(evt, winner, ct))
             throw Errors.AdultTitlesHidden();
 

@@ -13,6 +13,7 @@ const defaults: TemplateConfigDraft = {
   allowSeries: false,
   anonymousProposals: false,
   hideAdultTitles: false,
+  imposedTheme: null,
   winnerCount: 1,
 };
 
@@ -32,6 +33,7 @@ describe('describeTemplateConfig', () => {
       allowSeries: true,
       anonymousProposals: false,
       hideAdultTitles: false,
+      imposedTheme: null,
       winnerCount: 3,
     };
 

@@ -82,6 +82,8 @@ public static class ErrorCodes
     public const string CreatorCannotBeRemoved = "creator_cannot_be_removed";
     public const string AnonymousProposalsLocked = "anonymous_proposals_locked";
     public const string AdultTitlesHidden = "adult_titles_hidden";
+    public const string OffTheme = "off_theme";
+    public const string ImposedThemeInvalid = "imposed_theme_invalid";
     public const string CreatorOnlyCoHosts = "creator_only_co_hosts";
     public const string CoHostCannotRemoveCoHost = "co_host_cannot_remove_co_host";
     public const string CoHostTargetInvalid = "co_host_target_invalid";

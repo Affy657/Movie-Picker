@@ -144,6 +144,8 @@ public sealed class AddMovieHandler : IAddMovieHandler
                 night = await _eventRepository.GetRequiredBySlugAsync(slug, token);
                 if (isAdult && night.HidesAdultTitles)
                     throw Errors.AdultTitlesHidden();
+                if (night.IsOffTheme(movie))
+                    throw Errors.OffTheme();
                 if (await _participantRepository.FindByIdAndEventIdAsync(participant.Id, eventId, token) is null)
                     throw Errors.InvalidParticipant();
                 if (await _movieRepository.CountByEventIdAsync(eventId, token) >= EventConfig.MaxMoviesPerEventCap)

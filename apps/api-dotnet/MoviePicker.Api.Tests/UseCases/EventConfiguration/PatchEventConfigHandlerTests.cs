@@ -153,6 +153,99 @@ public sealed class PatchEventConfigHandlerTests
         Assert.Equal(ErrorCodes.EventConfigLockedWheel, ex.Reason);
     }
 
+    private void GivenAnOpenNight(Event evt)
+    {
+        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Event e, CancellationToken _) => e);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ImposedTheme_IsSetAndKeepsTheOtherRules()
+    {
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { HideAdultTitles = true, Theme = "Horreur" } });
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest
+        {
+            ImposedTheme = new ImposedThemeRequest { GenreIds = [53, 27], YearFrom = 1980, YearTo = 1989 }
+        });
+
+        Assert.Equal([53, 27], res.ImposedTheme!.GenreIds);
+        Assert.Equal(1980, res.ImposedTheme.YearFrom);
+        Assert.Equal(1989, res.ImposedTheme.YearTo);
+        Assert.True(res.HideAdultTitles);
+        Assert.Equal("Horreur", res.Theme);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OtherRule_KeepsTheImposedTheme()
+    {
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { ImposedTheme = new ImposedTheme { GenreIds = [27] } } });
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { AllowSeries = true });
+
+        Assert.Equal([27], res.ImposedTheme!.GenreIds);
+    }
+
+    [Fact]
+    public async Task HandleAsync_EmptyImposedTheme_RemovesTheTheme()
+    {
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { ImposedTheme = new ImposedTheme { GenreIds = [27] } } });
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { ImposedTheme = new ImposedThemeRequest() });
+
+        Assert.Null(res.ImposedTheme);
+        _events.Verify(r => r.UpdateAsync(It.Is<Event>(e => e.Config!.ImposedTheme == null), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ImposedTheme_DropsRepeatedGenres()
+    {
+        GivenAnOpenNight(Evt());
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest
+        {
+            ImposedTheme = new ImposedThemeRequest { GenreIds = [27, 27, 53] }
+        });
+
+        Assert.Equal([27, 53], res.ImposedTheme!.GenreIds);
+    }
+
+    public static TheoryData<ImposedThemeRequest> InvalidImposedThemes => new()
+    {
+        new ImposedThemeRequest { GenreIds = [27, 53, 35, 18] },
+        new ImposedThemeRequest { GenreIds = [10765] },
+        new ImposedThemeRequest { GenreIds = [12345] },
+        new ImposedThemeRequest { YearFrom = 1990, YearTo = 1980 },
+        new ImposedThemeRequest { YearFrom = 1200 },
+        new ImposedThemeRequest { YearTo = 3000 }
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidImposedThemes))]
+    public async Task HandleAsync_InvalidImposedTheme_IsRefused(ImposedThemeRequest theme)
+    {
+        GivenAnOpenNight(Evt());
+
+        var ex = await Assert.ThrowsAsync<BadRequestException>(() =>
+            _sut.HandleAsync("s", new PatchEventConfigRequest { ImposedTheme = theme }));
+
+        Assert.Equal(ErrorCodes.ImposedThemeInvalid, ex.Reason);
+        _events.Verify(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ImposedTheme_IsLockedOnceAWinnerIsDrawn()
+    {
+        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Evt() with { Winners = TestWinners.Won("m1") });
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(() =>
+            _sut.HandleAsync("s", new PatchEventConfigRequest { ImposedTheme = new ImposedThemeRequest { GenreIds = [27] } }));
+
+        Assert.Equal(ErrorCodes.EventConfigLockedWheel, ex.Reason);
+    }
+
     [Fact]
     public async Task HandleAsync_AnonymousProposals_TurnsOn()
     {

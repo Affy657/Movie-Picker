@@ -131,6 +131,23 @@ public sealed class SetManualWinnerHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_TitleOutsideTheImposedTheme_IsRefusedAsTheWinner()
+    {
+        var night = ActiveEvent() with
+        {
+            Config = new EventConfig { ImposedTheme = new ImposedTheme { GenreIds = [27] } }
+        };
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(night);
+        _movieRepo.Setup(r => r.GetByIdAsync("mov1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(MovieOf("mov1", "evt1") with { GenreIds = [35] });
+
+        var ex = await Assert.ThrowsAsync<ConflictException>(() => _sut.HandleAsync("evt1", Request("mov1")));
+
+        Assert.Equal(ErrorCodes.OffTheme, ex.Reason);
+        _eventRepo.Verify(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task HandleAsync_MovieExcludedFromWheel_ThrowsConflictException()
     {
         _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(ActiveEvent());

@@ -21,6 +21,7 @@ export const DEFAULT_EVENT_CONFIG: EventConfigData = {
   allowSeries: false,
   anonymousProposals: false,
   hideAdultTitles: false,
+  imposedTheme: null,
   recurrence: null,
   winnerCount: 1,
 };
@@ -46,6 +47,7 @@ export type EventConfigPatchPayload = {
   allowSeries?: boolean;
   anonymousProposals?: boolean;
   hideAdultTitles?: boolean;
+  imposedTheme?: ApiSchemas['ImposedThemeRequest'];
   winnerCount?: number;
   recurrence?: EventRecurrence;
   clearRecurrence?: boolean;

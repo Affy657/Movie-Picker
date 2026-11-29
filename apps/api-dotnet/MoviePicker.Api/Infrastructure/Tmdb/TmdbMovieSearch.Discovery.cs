@@ -19,7 +19,7 @@ public sealed partial class TmdbMovieSearch
         var url = $"{ApiBase}/discover/movie?language={language.TmdbCode()}"
             + $"&sort_by={Uri.EscapeDataString(sortBy)}&page={page}";
         if (criteria.GenreIds?.Count > 0)
-            url += $"&with_genres={string.Join(",", criteria.GenreIds)}";
+            url += $"&with_genres={string.Join(criteria.AnyOfTheGenres ? "|" : ",", criteria.GenreIds)}";
         if (criteria.YearFrom.HasValue)
             url += $"&primary_release_date.gte={criteria.YearFrom.Value}-01-01";
         if (criteria.YearTo.HasValue)

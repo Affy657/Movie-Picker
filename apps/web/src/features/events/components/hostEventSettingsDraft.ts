@@ -10,6 +10,12 @@ import type {
 import { DEFAULT_EVENT_CONFIG, MAX_WINNERS_PER_EVENT } from '@/features/events/types';
 import { positiveLimit } from '@/features/events/lib/eventTemplateDraft';
 import {
+  imposedThemeOf,
+  imposedThemeRequest,
+  isSameImposedTheme,
+  type ImposedTheme,
+} from '@/features/events/lib/imposedTheme';
+import {
   validateEventLimits,
   type EventLimitDraft,
   type EventLimitErrors,
@@ -82,6 +88,7 @@ export function normalizeConfig(c: EventConfigData | undefined): EventConfigData
     allowSeries: c?.allowSeries ?? DEFAULT_EVENT_CONFIG.allowSeries,
     anonymousProposals: c?.anonymousProposals ?? DEFAULT_EVENT_CONFIG.anonymousProposals,
     hideAdultTitles: c?.hideAdultTitles ?? DEFAULT_EVENT_CONFIG.hideAdultTitles,
+    imposedTheme: imposedThemeOf(c),
     recurrence: c?.recurrence ?? null,
     hasNextOccurrence: c?.hasNextOccurrence ?? false,
     groupId: c?.groupId ?? null,
@@ -99,6 +106,7 @@ export type SavedSettings = {
   allowSeries: boolean;
   anonymousProposals: boolean;
   hideAdultTitles: boolean;
+  imposedTheme: ImposedTheme | null;
   richSharePreview: boolean;
   winnerCount: number;
   recurrence: EventRecurrence | null;
@@ -118,6 +126,7 @@ export function savedSettingsOf(event: EventData): SavedSettings {
     allowSeries: cfg.allowSeries ?? false,
     anonymousProposals: cfg.anonymousProposals ?? false,
     hideAdultTitles: cfg.hideAdultTitles ?? false,
+    imposedTheme: cfg.imposedTheme ?? null,
     richSharePreview: cfg.richSharePreview ?? true,
     winnerCount: cfg.winnerCount,
     recurrence: cfg.recurrence ?? null,
@@ -149,6 +158,13 @@ function valuePatch(
   return next[key] === saved[key] ? {} : { [key]: next[key] };
 }
 
+function imposedThemePatch(
+  next: ImposedTheme | null,
+  saved: ImposedTheme | null
+): Partial<EventConfigPatchPayload> {
+  return isSameImposedTheme(next, saved) ? {} : { imposedTheme: imposedThemeRequest(next) };
+}
+
 export function settingsPatch(
   next: SavedSettings,
   saved: SavedSettings,
@@ -164,6 +180,7 @@ export function settingsPatch(
     ...valuePatch('allowSeries', next, saved),
     ...valuePatch('anonymousProposals', next, saved),
     ...valuePatch('hideAdultTitles', next, saved),
+    ...imposedThemePatch(next.imposedTheme, saved.imposedTheme),
     ...valuePatch('richSharePreview', next, saved),
     ...valuePatch('winnerCount', next, saved),
     ...recurrencePatch(next.recurrence, saved.recurrence),

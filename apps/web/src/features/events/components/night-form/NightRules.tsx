@@ -21,6 +21,7 @@ import {
   type EventLimitCaps,
   type WheelMode,
 } from '@/features/events/types';
+import ImposedThemeField from './ImposedThemeField';
 import styles from './NightForm.module.css';
 
 export type NightRuleErrors = RuleErrors;
@@ -148,6 +149,12 @@ export default function NightRules({
             />
           )}
         </Field>
+        <ImposedThemeField
+          value={fields.imposedTheme}
+          onChange={(imposedTheme) => onChange({ imposedTheme })}
+          disabled={locked}
+          className={lockedRow || undefined}
+        />
         <div className={clsx(styles.ruleRow, lockedRow)}>
           <span id={drawLabelId} className={styles.ruleLabel}>
             {t('events.create.rules.draw')}

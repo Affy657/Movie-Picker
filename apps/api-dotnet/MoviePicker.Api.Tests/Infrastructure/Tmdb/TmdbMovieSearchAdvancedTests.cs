@@ -159,7 +159,7 @@ public sealed class TmdbMovieSearchAdvancedTests
         Assert.Equal([28, 12], item.GenreIds);
         Assert.NotNull(capturedUrl);
         Assert.Contains("discover/movie", capturedUrl);
-        Assert.Contains("with_genres=28,12", capturedUrl);
+        Assert.Contains("with_genres=28|12", capturedUrl);
         Assert.Contains("primary_release_date.gte=2000-01-01", capturedUrl);
         Assert.Contains("primary_release_date.lte=2025-12-31", capturedUrl);
         Assert.Contains("vote_average.gte=5.0", capturedUrl);

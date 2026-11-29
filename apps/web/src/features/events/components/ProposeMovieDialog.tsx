@@ -21,6 +21,12 @@ import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useWatchlist, useWatchlistAvailability } from '@/features/movies/hooks/useWatchlist';
 import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
+import type { LockedSearchFilters } from '@/features/movies/utils/lockedSearchFilters';
+import {
+  admitsTitle,
+  imposedThemeChips,
+  type ImposedTheme,
+} from '@/features/events/lib/imposedTheme';
 import AddMovieForm, { type MovieSearchItemAside } from '@/features/movies/components/AddMovieForm';
 import { MovieDetailsContent } from '@/features/events/components/MovieDetailsPanel';
 import MovieFacts from '@/features/movies/components/MovieFacts';
@@ -67,6 +73,7 @@ type Props = {
   maxProposals?: number | null;
   anonymous?: boolean;
   hideAdultTitles?: boolean;
+  imposedTheme?: ImposedTheme | null;
   groupId?: string | null;
 };
 
@@ -227,9 +234,10 @@ export default function ProposeMovieDialog({
   maxProposals = null,
   anonymous = false,
   hideAdultTitles = false,
+  imposedTheme = null,
   groupId = null,
 }: Readonly<Props>) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { user } = useAuth();
   const { track } = useAnalytics();
   const [proposed, setProposed] = useState<Proposal[]>([]);
@@ -261,13 +269,26 @@ export default function ProposeMovieDialog({
     () => ownSuggestions.filter((item) => !groupKeys.has(keyOf(item.id, item.mediaType))),
     [ownSuggestions, groupKeys]
   );
+  const lockedFilters = useMemo<LockedSearchFilters | undefined>(
+    () =>
+      imposedTheme
+        ? {
+            label: t('events.imposedTheme.lockedFilters'),
+            chips: imposedThemeChips(imposedTheme, t, locale),
+            filters: imposedTheme,
+            admits: (item) => admitsTitle(imposedTheme, item),
+          }
+        : undefined,
+    [imposedTheme, t, locale]
+  );
   const drawPool = useMemo(
     () =>
       (group?.items ?? []).filter((item) => {
         const key = keyOf(item.id, item.mediaType);
-        return !moviesByKey.has(key) && !proposedKeys.has(key);
+        const admitted = imposedTheme ? admitsTitle(imposedTheme, item) : true;
+        return admitted && !moviesByKey.has(key) && !proposedKeys.has(key);
       }),
-    [group, moviesByKey, proposedKeys]
+    [group, moviesByKey, proposedKeys, imposedTheme]
   );
 
   const showPreview = (item: MovieSearchItem, trigger: HTMLElement, fromDraw: boolean) => {
@@ -492,6 +513,7 @@ export default function ProposeMovieDialog({
           suggestions={suggestionGroups.length > 0 ? suggestionGroups : undefined}
           renderItemAside={asideFor}
           onOpenItem={(item, trigger) => showPreview(item, trigger, false)}
+          lockedFilters={lockedFilters}
         />
       </div>
     </>

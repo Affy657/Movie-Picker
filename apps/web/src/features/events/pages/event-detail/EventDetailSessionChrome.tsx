@@ -6,6 +6,7 @@ import EventDetailHeader from '@/features/events/pages/event-detail/EventDetailH
 import EventMoviesLoadError from '@/features/events/pages/event-detail/EventMoviesLoadError';
 import EventPendingBanner from '@/features/events/components/EventPendingBanner';
 import EventConnectionBanner from '@/features/events/components/EventConnectionBanner';
+import EventImposedThemeBanner from '@/features/events/components/EventImposedThemeBanner';
 import EventProposingNotice from '@/features/events/pages/event-detail/EventProposingNotice';
 import EventRemovedBanner from '@/features/events/pages/event-detail/EventRemovedBanner';
 import EventWheelActions from '@/features/events/components/EventWheelActions';
@@ -35,6 +36,19 @@ function EventConnectionBanners({
   if (offline) return <EventConnectionBanner variant="offline" />;
   if (unstable) return <EventConnectionBanner onRetry={onRetry} />;
   return null;
+}
+
+function EventImposedTheme({
+  event,
+  settings,
+}: Readonly<{ event: EventData; settings: SettingsOverlay }>) {
+  if (event.isFinished) return null;
+  return (
+    <EventImposedThemeBanner
+      config={event.config}
+      onEdit={settings.canConfigure ? settings.onOpen : undefined}
+    />
+  );
 }
 
 function EventDetailSessionOverlays({
@@ -222,6 +236,7 @@ export default function EventDetailSessionChrome({
         unstable={connectionUnstable}
         onRetry={onRetryConnection}
       />
+      <EventImposedTheme event={event} settings={settings} />
       <EventProposingNotice names={proposerNames} />
       {pendingWithoutFilm ? <EventPendingBanner isHost={isNightHost(event)} /> : null}
       <EventDetailSessionOverlays

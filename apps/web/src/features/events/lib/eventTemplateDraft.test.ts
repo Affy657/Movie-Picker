@@ -31,6 +31,7 @@ const baseFields = {
   allowSeries: false,
   anonymousProposals: false,
   hideAdultTitles: false,
+  imposedTheme: null,
   winnerCount: '1',
 };
 
@@ -44,8 +45,11 @@ const baseDraft: TemplateConfigDraft = {
   allowSeries: false,
   anonymousProposals: false,
   hideAdultTitles: false,
+  imposedTheme: null,
   winnerCount: 1,
 };
+
+const horrorOfThe80s = { genreIds: [27], yearFrom: 1980, yearTo: 1989 };
 
 describe('buildTemplateDraft', () => {
   it('joins emoji and text into a single theme', () => {
@@ -133,6 +137,7 @@ describe('buildTemplateDraft', () => {
       allowSeries: true,
       anonymousProposals: false,
       hideAdultTitles: false,
+      imposedTheme: null,
       winnerCount: '3',
     });
     expect(buildTemplateDraft(fields).maxProposalsPerParticipant).toBeNull();
@@ -181,6 +186,7 @@ describe('buildTemplateDraft', () => {
       allowSeries: false,
       anonymousProposals: false,
       hideAdultTitles: false,
+      imposedTheme: { genreIds: [] },
       winnerCount: 1,
     });
   });
@@ -228,6 +234,32 @@ describe('hideAdultTitles', () => {
   });
 });
 
+describe('imposedTheme', () => {
+  it('goes from the form fields to the draft and onto the config patch', () => {
+    const draft = buildTemplateDraft({ ...baseFields, imposedTheme: horrorOfThe80s });
+
+    expect(draft.imposedTheme).toEqual(horrorOfThe80s);
+    expect(draftToConfigPatch(draft).imposedTheme).toEqual(horrorOfThe80s);
+  });
+
+  it('reads a config without a theme as imposing nothing', () => {
+    expect(configToFields({ ...baseDraft, imposedTheme: undefined }).imposedTheme).toBeNull();
+    expect(
+      configToFields({ ...baseDraft, imposedTheme: { genreIds: [], yearFrom: null, yearTo: null } })
+        .imposedTheme
+    ).toBeNull();
+  });
+
+  it('compares two themes by what they impose', () => {
+    expect(
+      isSameTemplateConfig(
+        { ...baseDraft, imposedTheme: horrorOfThe80s },
+        { ...baseDraft, imposedTheme: { ...horrorOfThe80s, genreIds: [27] } }
+      )
+    ).toBe(true);
+  });
+});
+
 describe('templateToDraft', () => {
   it('drops the identity and keeps the configuration', () => {
     const template: EventTemplateData = {
@@ -242,6 +274,7 @@ describe('templateToDraft', () => {
       allowSeries: true,
       anonymousProposals: false,
       hideAdultTitles: true,
+      imposedTheme: horrorOfThe80s,
       winnerCount: 2,
     };
 
@@ -255,6 +288,7 @@ describe('templateToDraft', () => {
       allowSeries: true,
       anonymousProposals: false,
       hideAdultTitles: true,
+      imposedTheme: horrorOfThe80s,
       winnerCount: 2,
     });
   });
@@ -285,6 +319,7 @@ describe('isSameTemplateConfig', () => {
     ['richSharePreview', { richSharePreview: false }],
     ['allowSeries', { allowSeries: true }],
     ['hideAdultTitles', { hideAdultTitles: true }],
+    ['imposedTheme', { imposedTheme: horrorOfThe80s }],
   ])('is false when %s differs', (_field, patch) => {
     expect(isSameTemplateConfig(baseDraft, { ...baseDraft, ...patch })).toBe(false);
   });

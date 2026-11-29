@@ -27,6 +27,7 @@ const body: SaveEventTemplateBody = {
   allowSeries: false,
   anonymousProposals: false,
   hideAdultTitles: false,
+  imposedTheme: null,
   winnerCount: 1,
 };
 
