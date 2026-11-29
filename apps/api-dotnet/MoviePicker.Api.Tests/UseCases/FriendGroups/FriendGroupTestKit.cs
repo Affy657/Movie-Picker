@@ -4,8 +4,11 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.FriendGroupMembers;
 using MoviePicker.Api.Application.UseCases.FriendGroups;
+using MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
+using MoviePicker.Api.Application.UseCases.MovieLists;
 using MoviePicker.Api.Application.UseCases.Shared;
+using MoviePicker.Api.Application.UseCases.UserMovies;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
@@ -26,6 +29,7 @@ internal sealed class FriendGroupTestKit
     {
         Events = new InMemoryEventRepository(Ratings);
         Movies = new InMemoryMovieRepository(Votes);
+        Posters.Setup(p => p.ToPublicPosterPath(It.IsAny<string?>())).Returns((string? path) => path);
     }
 
     public InMemoryFriendGroupRepository Groups { get; } = new();
@@ -53,6 +57,10 @@ internal sealed class FriendGroupTestKit
     public Mock<IPushNotificationSender> Push { get; } = new();
 
     public Mock<ITmdbMovieSearch> Tmdb { get; } = new();
+
+    public Mock<IPosterImageStore> Posters { get; } = new();
+
+    public InMemoryWatchedTitleRepository WatchedTitles { get; } = new();
 
     public RecordingSharedQuota Quota { get; } = new();
 
@@ -94,6 +102,24 @@ internal sealed class FriendGroupTestKit
 
     public GetFriendGroupRankingHandler RankingHandler() =>
         new(Groups, Events, Participants, Movies, Votes, SeenMarks, Ratings, Clock);
+
+    public GroupWatchlistReader WatchlistReader() => new(Events, Movies, Clock);
+
+    public WatchedHistoryReader History() => new(Participants, Events, Movies, Ratings, WatchedTitles, Clock);
+
+    public AddGroupWatchlistItemHandler AddWatchlistItemHandler() => new(
+        Groups,
+        WatchlistReader(),
+        new MovieListItemFactory(Posters.Object, Tmdb.Object, NullLogger<MovieListItemFactory>.Instance),
+        History(),
+        Users,
+        Clock);
+
+    public GetGroupWatchlistHandler GetWatchlistHandler() => new(Groups, WatchlistReader(), History(), Users);
+
+    public RemoveGroupWatchlistItemHandler RemoveWatchlistItemHandler() => new(Groups);
+
+    public ListGroupWatchlistsHandler ListWatchlistsHandler() => new(Groups, WatchlistReader());
 
     public UpdateFriendGroupHandler UpdateHandler() => new(Groups, Users, Clock);
 

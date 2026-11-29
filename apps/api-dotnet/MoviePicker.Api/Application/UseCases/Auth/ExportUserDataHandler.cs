@@ -110,8 +110,9 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         var ownedGroups = await _groups.ListByOwnerAsync(userId, ct);
         var joinedGroups = await _groups.ListJoinedAsync(userId, ct);
         var invitingGroups = await _groups.ListInvitingAsync(userId, ct);
+        var contributedGroups = await _groups.ListWithWatchlistItemsAddedByAsync(userId, ct);
         var groupOwnerNames = await DisplayNamesAsync(
-            joinedGroups.Concat(invitingGroups).Select(group => group.OwnerId),
+            joinedGroups.Concat(invitingGroups).Concat(contributedGroups).Select(group => group.OwnerId),
             ct);
         var watchedTitles = await _watchedTitles.ListByOwnerAsync(userId, ct);
         var savedLists = await _savedLists.ListByOwnerAsync(userId, ct);
@@ -224,6 +225,18 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
                     Name = group.Name,
                     OwnerDisplayName = groupOwnerNames.GetValueOrDefault(group.OwnerId, string.Empty),
                     InvitedAt = group.Invitations.First(invitation => invitation.UserId == userId).InvitedAt
+                })
+                .ToList(),
+            TitlesAddedToGroupLists = contributedGroups
+                .Select(group => new ExportedGroupListContribution
+                {
+                    GroupId = group.Id,
+                    Name = group.Name,
+                    OwnerDisplayName = groupOwnerNames.GetValueOrDefault(group.OwnerId, string.Empty),
+                    Items = group.Watchlist
+                        .Where(item => item.AddedByUserId == userId)
+                        .Select(MapMovieListItem)
+                        .ToList()
                 })
                 .ToList(),
             SavedLists = savedLists.Select(MapSavedList).ToList(),

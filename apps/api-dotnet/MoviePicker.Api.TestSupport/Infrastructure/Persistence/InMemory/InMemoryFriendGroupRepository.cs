@@ -20,6 +20,9 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
     public Task<IReadOnlyList<FriendGroup>> ListInvitingAsync(string userId, CancellationToken ct = default) =>
         Where(group => group.HoldsInvitationOf(userId));
 
+    public Task<IReadOnlyList<FriendGroup>> ListWithWatchlistItemsAddedByAsync(string userId, CancellationToken ct = default) =>
+        Where(group => group.Watchlist.Any(item => item.AddedByUserId == userId));
+
     public Task<IReadOnlySet<string>> ListPendingInvitationIdsAsync(
         string userId,
         IReadOnlyCollection<string> groupIds,
@@ -172,9 +175,23 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
                 .ToList();
             foreach (var group in holding)
                 _groups[group.Id] = WithoutPollTracesOf(Dismissed(Uninvited(group, userId), userId), userId);
+            foreach (var group in _groups.Values.Where(group => group.Watchlist.Any(entry => entry.AddedByUserId == userId)).ToList())
+                _groups[group.Id] = WithoutWatchlistAuthor(group, userId);
             return Task.FromResult((long)holding.Count);
         }
     }
+
+    public Task<bool> AddWatchlistItemAsync(string groupId, MovieListItem item, int maxItems, CancellationToken ct = default) =>
+        Update(
+            groupId,
+            group => group.Watchlist.Count < maxItems && !group.Watchlist.Any(entry => IsTitle(entry, item.TmdbId, item.MediaType)),
+            group => group with { Watchlist = [.. group.Watchlist, item] });
+
+    public Task<bool> RemoveWatchlistItemAsync(string groupId, MovieListTitle title, CancellationToken ct = default) =>
+        Update(
+            groupId,
+            group => group.Watchlist.Any(entry => IsTitle(entry, title.TmdbId, title.MediaType)),
+            group => group with { Watchlist = [.. group.Watchlist.Where(entry => !IsTitle(entry, title.TmdbId, title.MediaType))] });
 
     public Task<bool> OpenAvailabilityPollAsync(string groupId, AvailabilityPoll poll, DateTimeOffset now, CancellationToken ct = default) =>
         Update(groupId, group => group.OpenPoll(now) is null, group => group with { AvailabilityPoll = poll });
@@ -247,6 +264,12 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
         group.AvailabilityPoll is not { } poll ? group
         : poll.AuthorUserId == userId ? group with { AvailabilityPoll = null }
         : group with { AvailabilityPoll = poll with { Answers = [.. poll.Answers.Where(answer => answer.UserId != userId)] } };
+
+    private static bool IsTitle(MovieListItem entry, int tmdbId, MovieMediaType mediaType) =>
+        entry.TmdbId == tmdbId && entry.MediaType == mediaType;
+
+    private static FriendGroup WithoutWatchlistAuthor(FriendGroup group, string userId) =>
+        group with { Watchlist = [.. group.Watchlist.Select(entry => entry.AddedByUserId == userId ? entry with { AddedByUserId = null } : entry)] };
 
     private static FriendGroup Dismissed(FriendGroup group, string userId) =>
         group with { Members = [.. group.Members.Where(member => member.UserId != userId)] };
