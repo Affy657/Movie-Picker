@@ -28,6 +28,21 @@ vi.mock('@/features/events/api/eventMoviesApi', async (importOriginal) => ({
   removeMovieFromEvent: api.removeMovieFromEvent,
 }));
 
+const groupList = vi.hoisted(() => ({
+  current: null as null | {
+    groupId: string;
+    groupName: string;
+    role: 'owner' | 'member';
+    items: Array<Record<string, unknown>>;
+  },
+}));
+
+vi.mock('@/features/events/hooks/useGroupWatchlist', () => ({
+  useGroupWatchlist: (groupId: string | undefined, { enabled = true } = {}) => ({
+    data: enabled && groupId ? (groupList.current ?? undefined) : undefined,
+  }),
+}));
+
 vi.mock('@/features/auth/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { userId: 'u1', ratingScale: 'ten' }, isLoading: false }),
 }));
@@ -205,9 +220,37 @@ async function search(user: ReturnType<typeof userEvent.setup>, term: string) {
   await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), term);
 }
 
+function groupItem(tmdbId: number, title: string, addedBy: string, mediaType = 'movie') {
+  return {
+    tmdbId,
+    mediaType,
+    title,
+    year: '2023',
+    posterPath: null,
+    voteAverage: 7.5,
+    runtimeMinutes: 110,
+    genreIds: [],
+    isWatched: false,
+    createdAt: '2026-11-20T10:00:00Z',
+    addedBy: { userId: `id-${addedBy}`, handle: null, displayName: addedBy, avatarId: '' },
+  };
+}
+
+const JEUDIS_LIST = {
+  groupId: 'g1',
+  groupName: 'Les jeudis ciné',
+  role: 'member' as const,
+  items: [
+    groupItem(976573, 'Perfect Days', 'Sam'),
+    groupItem(501, 'Past Lives', 'Léa'),
+    groupItem(578, 'Les Dents de la mer', 'Léa'),
+  ],
+};
+
 describe('ProposeMovieDialog', () => {
   beforeEach(() => {
     localStorage.clear();
+    groupList.current = null;
     api.searchMovies.mockReset();
     api.addMovieToEvent.mockReset();
     api.removeMovieFromEvent.mockReset();
@@ -548,5 +591,67 @@ describe('ProposeMovieDialog', () => {
 
     expect(scroller.scrollTop).toBe(240);
     expect(opener).toHaveFocus();
+  });
+
+  describe('in a night of a group', () => {
+    it('shows the list of the group first, with who added each film, and leaves it out of mine', () => {
+      groupList.current = JEUDIS_LIST;
+      renderDialog({ groupId: 'g1' });
+
+      const lists = screen.getAllByRole('list');
+      expect(lists[0]).toHaveAccessibleName('À voir ensemble, Les jeudis ciné');
+      const group = within(lists[0]!);
+      expect(group.getByText('Perfect Days').closest('li')).toHaveTextContent('Ajouté par Sam');
+      expect(group.getByText('Les Dents de la mer').closest('li')).toHaveTextContent(
+        'Proposé par Léa'
+      );
+      expect(
+        within(screen.getByRole('list', { name: 'Dans ma liste' })).queryByText('Past Lives')
+      ).toBeNull();
+    });
+
+    it('draws a film not proposed yet, draws another from its preview, and proposes it', async () => {
+      groupList.current = JEUDIS_LIST;
+      const user = userEvent.setup();
+      const props = renderDialog({ groupId: 'g1' });
+
+      await user.click(screen.getByRole('button', { name: 'Piocher' }));
+      const first = await screen.findByRole('heading', { level: 3 });
+      expect(['Perfect Days', 'Past Lives']).toContain(first.textContent);
+      expect(screen.getByText('Pioché dans À voir ensemble')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Piocher un autre' }));
+      const second = await screen.findByRole('heading', { level: 3 });
+      await waitFor(() => expect(second.textContent).not.toBe(first.textContent));
+      expect(['Perfect Days', 'Past Lives']).toContain(second.textContent);
+
+      await user.click(screen.getByRole('button', { name: 'Proposer à la soirée' }));
+
+      await waitFor(() => expect(api.addMovieToEvent).toHaveBeenCalledTimes(1));
+      expect(props.onChanged).toHaveBeenCalled();
+    });
+
+    it('says there is nothing left to draw once every film of the list is in the night', () => {
+      groupList.current = {
+        ...JEUDIS_LIST,
+        items: [
+          groupItem(578, 'Les Dents de la mer', 'Léa'),
+          groupItem(1399, 'Game of Thrones', 'Sam', 'tv'),
+        ],
+      };
+      renderDialog({ groupId: 'g1' });
+
+      expect(screen.queryByRole('button', { name: 'Piocher' })).toBeNull();
+      expect(screen.getByText('Tout est déjà proposé')).toBeInTheDocument();
+      expect(screen.queryByText('Game of Thrones')).toBeNull();
+    });
+
+    it('shows no group list in a night outside any group', () => {
+      groupList.current = JEUDIS_LIST;
+      renderDialog();
+
+      expect(screen.queryByRole('list', { name: /à voir ensemble/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Piocher' })).toBeNull();
+    });
   });
 });

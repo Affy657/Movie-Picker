@@ -1108,6 +1108,7 @@ export interface MockGroup {
   stats?: Schemas['FriendGroupStatsResponse'];
   cover?: Schemas['FriendGroupCoverResponse'] | null;
   availabilityPoll?: Schemas['GroupAvailabilityPollResponse'] | null;
+  watchlist?: MockListItem[];
 }
 
 type StoredGroup = Required<MockGroup>;
@@ -1139,6 +1140,7 @@ function withGroupDefaults(group: MockGroup): StoredGroup {
     },
     cover: null,
     availabilityPoll: null,
+    watchlist: [],
     ...group,
     owner,
     members: group.members ?? [{ ...owner, role: 'owner' }],
@@ -1295,6 +1297,15 @@ function createGroupPollHandlers(
   ];
 }
 
+function viewerOf(groups: StoredGroup[], viewerId: string): MockListPerson {
+  const member = groups
+    .flatMap((group) => group.members)
+    .find((candidate) => candidate.userId === viewerId);
+  if (!member) return { ...MOCK_LIST_OWNER, userId: viewerId };
+  const { userId, handle, displayName, avatarId } = member;
+  return { userId, handle, displayName, avatarId };
+}
+
 export function createGroupsHandlers(
   initial: MockGroup[] = [],
   initialInvitations: MockGroupInvitation[] = [],
@@ -1307,6 +1318,15 @@ export function createGroupsHandlers(
   const notFound = () => apiErrorJson(404, 'group_not_found');
 
   return [
+    ...createGroupWatchlistHandlers(
+      groups.map((group) => ({
+        groupId: group.id,
+        groupName: group.name,
+        role: group.role,
+        items: group.watchlist,
+      })),
+      { viewer: viewerOf(groups, viewerId) }
+    ),
     http.get(route, () =>
       apiJson<'MyGroupsResponse'>({
         groups: groups.map(mockGroupSummary),
@@ -1474,5 +1494,73 @@ export function createGroupJoinHandlers(
           )
         : apiErrorJson(404, 'group_invite_link_invalid')
     ),
+  ];
+}
+
+export interface MockGroupWatchlist {
+  groupId: string;
+  groupName: string;
+  role?: Schemas['FriendGroupRole'];
+  items?: MockListItem[];
+}
+
+export function createGroupWatchlistHandlers(
+  initial: MockGroupWatchlist[] = [],
+  { viewer = MOCK_LIST_OWNER }: { viewer?: MockListPerson } = {}
+) {
+  const watchlists = initial.map((list) => ({
+    role: 'member' as Schemas['FriendGroupRole'],
+    ...list,
+    items: [...(list.items ?? [])],
+  }));
+  const find = (id: unknown) => watchlists.find((list) => list.groupId === id);
+  const route = `${V1}/groups`;
+
+  return [
+    http.get(`${route}/watchlists`, ({ request }) => {
+      const tmdbId = Number(new URL(request.url).searchParams.get('tmdbId'));
+      const containing = tmdbId ? { tmdbId, mediaType: mediaTypeOf(request) } : null;
+      return apiJson<'FriendGroupWatchlistsResponse'>({
+        items: watchlists.map((list) => ({
+          groupId: list.groupId,
+          groupName: list.groupName,
+          itemCount: list.items.length,
+          containsMovie: !!containing && list.items.some((item) => sameMockItem(containing, item)),
+        })),
+      });
+    }),
+    http.get(`${route}/:id/watchlist`, ({ params }) => {
+      const list = find(params.id);
+      if (!list) return apiErrorJson(404, 'group_not_found');
+      return apiJson<'FriendGroupWatchlistResponse'>({
+        groupId: list.groupId,
+        groupName: list.groupName,
+        role: list.role,
+        items: list.items.map((item) => mockListItem(item)),
+      });
+    }),
+    http.post(`${route}/:id/watchlist/items`, async ({ params, request }) => {
+      const list = find(params.id);
+      if (!list) return apiErrorJson(404, 'group_not_found');
+      const item = {
+        ...storedItem((await request.json()) as Schemas['AddWatchlistItemRequest']),
+        addedBy: viewer,
+      };
+      const existing = list.items.find((stored) => sameMockItem(item, stored));
+      if (existing) return apiJson<'MovieListItemResponse'>(mockListItem(existing));
+      list.items.unshift(item);
+      return apiJson<'MovieListItemResponse'>(mockListItem(item), { status: 201 });
+    }),
+    http.delete(`${route}/:id/watchlist/items/:tmdbId`, ({ params, request }) => {
+      const list = find(params.id);
+      if (!list) return apiErrorJson(404, 'group_not_found');
+      const target = { tmdbId: Number(params.tmdbId), mediaType: mediaTypeOf(request) };
+      const item = list.items.find((stored) => sameMockItem(target, stored));
+      if (item && list.role !== 'owner' && item.addedBy?.userId !== viewer.userId) {
+        return apiErrorJson(403, 'group_watchlist_not_yours');
+      }
+      list.items = list.items.filter((stored) => !sameMockItem(target, stored));
+      return new HttpResponse(null, { status: 204 });
+    }),
   ];
 }

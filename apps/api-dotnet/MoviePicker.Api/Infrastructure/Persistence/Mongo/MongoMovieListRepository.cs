@@ -209,7 +209,7 @@ public sealed class MongoMovieListRepository : IMovieListRepository
             NormalizedName = list.NameKey,
             Description = list.Description,
             IsPublic = list.IsPublic,
-            Items = [.. list.Items.Select(ToDocument)],
+            Items = [.. list.Items.Select(AddedTitleDocument.From<MovieListItemDocument>)],
             Members = [.. list.Members.Select(ToDocument)],
             Invitations = [.. list.Invitations.Select(ToDocument)],
             InviteLink = list.InviteLink is { } link ? ToDocument(link) : null,
@@ -284,7 +284,7 @@ public sealed class MongoMovieListRepository : IMovieListRepository
             & Filter.Exists($"items.{maxItems - 1}", false)
             & Filter.Not(Filter.ElemMatch(x => x.Items, SameTitle(item.TmdbId, item.MediaType)));
         var update = Update
-            .Push(x => x.Items, ToDocument(item))
+            .Push(x => x.Items, AddedTitleDocument.From<MovieListItemDocument>(item))
             .Set(x => x.UpdatedAt, item.AddedAt.UtcDateTime);
         var result = await _collection.UpdateOneAsync(filter, update, cancellationToken: ct);
         return result.ModifiedCount > 0;
@@ -563,20 +563,6 @@ public sealed class MongoMovieListRepository : IMovieListRepository
 
     private static DateTimeOffset AsUtc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
 
-    private static MovieListItemDocument ToDocument(MovieListItem item) => new()
-    {
-        Title = item.Title,
-        Year = item.Year,
-        TmdbId = item.TmdbId,
-        MediaType = MovieMapper.MediaTypeToString(item.MediaType),
-        AddedAt = item.AddedAt.UtcDateTime,
-        PosterPath = item.PosterPath,
-        GenreIds = item.GenreIds.Count > 0 ? [.. item.GenreIds] : null,
-        RuntimeMinutes = item.RuntimeMinutes,
-        VoteAverage = item.VoteAverage,
-        AddedByUserId = string.IsNullOrEmpty(item.AddedByUserId) ? null : item.AddedByUserId
-    };
-
     private static MovieListMemberDocument ToDocument(MovieListMember member) =>
         new() { UserId = member.UserId, JoinedAt = member.JoinedAt.UtcDateTime };
 
@@ -593,19 +579,7 @@ public sealed class MongoMovieListRepository : IMovieListRepository
         Name = doc.Name,
         Description = doc.Description,
         IsPublic = doc.IsPublic,
-        Items = doc.Items.ConvertAll(entry => new MovieListItem
-        {
-            TmdbId = entry.TmdbId,
-            MediaType = MovieMapper.ParseMediaType(entry.MediaType),
-            Title = entry.Title,
-            Year = entry.Year,
-            PosterPath = entry.PosterPath,
-            VoteAverage = entry.VoteAverage,
-            RuntimeMinutes = entry.RuntimeMinutes,
-            GenreIds = entry.GenreIds is { Count: > 0 } ? [.. entry.GenreIds] : [],
-            AddedAt = AsUtc(entry.AddedAt),
-            AddedByUserId = entry.AddedByUserId
-        }),
+        Items = doc.Items.ConvertAll(entry => entry.ToDomain()),
         Members = (doc.Members ?? []).ConvertAll(member => new MovieListMember(member.UserId, AsUtc(member.JoinedAt))),
         Invitations = (doc.Invitations ?? []).ConvertAll(invitation =>
             new MovieListInvitation(invitation.UserId, AsUtc(invitation.InvitedAt))),

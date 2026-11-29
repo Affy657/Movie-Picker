@@ -334,7 +334,17 @@
   resize: vertical;
 }
 
+.previewActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
 .previewAdd {
   align-self: flex-start;
-  margin-top: var(--space-2);
+}
+
+.drawnChip {
+  align-self: flex-start;
 }

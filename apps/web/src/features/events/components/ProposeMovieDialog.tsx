@@ -11,8 +11,10 @@ import {
 } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { AlertCircle, ArrowLeft, Check, Film, Plus, ThumbsUp } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Check, Dices, Film, Plus, ThumbsUp } from 'lucide-react';
 import { removeMovieFromEvent } from '@/features/events/api/eventMoviesApi';
+import type { GroupWatchlistItem } from '@/features/events/api/groupWatchlistApi';
+import { useGroupWatchlist } from '@/features/events/hooks/useGroupWatchlist';
 import { addProposalToEvent } from '@/features/events/hooks/useProposeMovieToEvent';
 import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
@@ -29,11 +31,13 @@ import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { posterImageSrc, tmdbPosterSrcForListDisplay } from '@/shared/utils/posterUrl';
 import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
+import { randomIndex } from '@/shared/utils/random';
 import type { MovieData, MovieMediaType } from '@/shared/types/movie';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import Button from '@/shared/components/Button';
+import Chip from '@/shared/components/Chip';
 import Field from '@/shared/components/Field';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ROUTES } from '@/app/routes';
@@ -61,6 +65,7 @@ type Props = {
   maxProposals?: number | null;
   anonymous?: boolean;
   hideAdultTitles?: boolean;
+  groupId?: string | null;
 };
 
 function keyOf(tmdbId: number, mediaType?: MovieMediaType | null): string {
@@ -76,6 +81,38 @@ function positiveLimit(limit: number | null | undefined): number | null {
   return limit != null && limit > 0 ? limit : null;
 }
 
+type SuggestedTitle = Pick<
+  GroupWatchlistItem,
+  | 'tmdbId'
+  | 'mediaType'
+  | 'title'
+  | 'year'
+  | 'posterPath'
+  | 'voteAverage'
+  | 'runtimeMinutes'
+  | 'genreIds'
+>;
+
+type TitleOffer = Pick<
+  MovieSearchItem,
+  'voteAverage' | 'runtimeMinutes' | 'watchProviders' | 'tmdbWatchPageUrl'
+>;
+
+function toSuggestion(item: SuggestedTitle, offer?: Partial<TitleOffer>): MovieSearchItem {
+  return {
+    id: item.tmdbId,
+    mediaType: item.mediaType,
+    title: item.title,
+    year: item.year,
+    posterPath: item.posterPath,
+    voteAverage: item.voteAverage ?? offer?.voteAverage ?? null,
+    runtimeMinutes: item.runtimeMinutes ?? offer?.runtimeMinutes ?? null,
+    genreIds: item.genreIds,
+    watchProviders: offer?.watchProviders ?? null,
+    tmdbWatchPageUrl: offer?.tmdbWatchPageUrl ?? null,
+  };
+}
+
 function useWatchlistSuggestions(enabled: boolean, allowSeries: boolean): MovieSearchItem[] {
   const watchlist = useWatchlist({ enabled });
   const availability = useWatchlistAvailability({ enabled });
@@ -87,22 +124,42 @@ function useWatchlistSuggestions(enabled: boolean, allowSeries: boolean): MovieS
       .filter((item) => allowSeries || item.mediaType !== 'tv')
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, MAX_SUGGESTIONS)
-      .map((item) => {
-        const offer = offers.get(keyOf(item.tmdbId, item.mediaType));
-        return {
-          id: item.tmdbId,
-          mediaType: item.mediaType,
-          title: item.title,
-          year: item.year,
-          posterPath: item.posterPath,
-          voteAverage: item.voteAverage ?? offer?.voteAverage ?? null,
-          runtimeMinutes: item.runtimeMinutes ?? offer?.runtimeMinutes ?? null,
-          genreIds: item.genreIds,
-          watchProviders: offer?.watchProviders ?? null,
-          tmdbWatchPageUrl: offer?.tmdbWatchPageUrl ?? null,
-        };
-      });
+      .map((item) => toSuggestion(item, offers.get(keyOf(item.tmdbId, item.mediaType))));
   }, [watchlist.data, availability.data, allowSeries]);
+}
+
+interface GroupSuggestions {
+  groupName: string;
+  items: MovieSearchItem[];
+  authors: Map<string, string>;
+}
+
+function useGroupSuggestions(
+  groupId: string | null,
+  enabled: boolean,
+  allowSeries: boolean
+): GroupSuggestions | null {
+  const list = useGroupWatchlist(groupId ?? undefined, { enabled: enabled && !!groupId });
+  return useMemo(() => {
+    if (!list.data) return null;
+    const items = list.data.items.filter((item) => allowSeries || item.mediaType !== 'tv');
+    return {
+      groupName: list.data.groupName,
+      items: items.map((item) => toSuggestion(item)),
+      authors: new Map(
+        items.flatMap((item) =>
+          item.addedBy ? [[keyOf(item.tmdbId, item.mediaType), item.addedBy.displayName]] : []
+        )
+      ),
+    };
+  }, [list.data, allowSeries]);
+}
+
+function drawFrom(pool: readonly MovieSearchItem[], current: MovieSearchItem | null) {
+  const others = current
+    ? pool.filter((item) => keyOf(item.id, item.mediaType) !== keyOf(current.id, current.mediaType))
+    : pool;
+  return others.length > 0 ? others[randomIndex(others.length)] : undefined;
 }
 
 function usePreviewNavigation() {
@@ -135,7 +192,7 @@ function usePreviewNavigation() {
 
   const closePreview = useCallback(() => setPreview(null), []);
 
-  return { preview, openPreview, closePreview, bodyRef, headingRef };
+  return { preview, openPreview, replacePreview: setPreview, closePreview, bodyRef, headingRef };
 }
 
 export default function ProposeMovieDialog({
@@ -151,6 +208,7 @@ export default function ProposeMovieDialog({
   maxProposals = null,
   anonymous = false,
   hideAdultTitles = false,
+  groupId = null,
 }: Readonly<Props>) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -159,8 +217,11 @@ export default function ProposeMovieDialog({
   const [toast, setToast] = useState<Proposal | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [votingId, setVotingId] = useState<string | null>(null);
-  const { preview, openPreview, closePreview, bodyRef, headingRef } = usePreviewNavigation();
-  const suggestions = useWatchlistSuggestions(open && !!user, allowSeries);
+  const { preview, openPreview, replacePreview, closePreview, bodyRef, headingRef } =
+    usePreviewNavigation();
+  const [drawn, setDrawn] = useState(false);
+  const ownSuggestions = useWatchlistSuggestions(open && !!user, allowSeries);
+  const group = useGroupSuggestions(groupId, open && !!user, allowSeries);
 
   const moviesByKey = useMemo(
     () => new Map(movies.map((m) => [keyOf(m.tmdbId, m.mediaType), m])),
@@ -173,6 +234,37 @@ export default function ProposeMovieDialog({
     [movies, participant.participantId]
   );
   const limitReached = proposalLimit !== null && myProposals >= proposalLimit;
+  const groupKeys = useMemo(
+    () => new Set((group?.items ?? []).map((item) => keyOf(item.id, item.mediaType))),
+    [group]
+  );
+  const suggestions = useMemo(
+    () => ownSuggestions.filter((item) => !groupKeys.has(keyOf(item.id, item.mediaType))),
+    [ownSuggestions, groupKeys]
+  );
+  const drawPool = useMemo(
+    () =>
+      (group?.items ?? []).filter((item) => {
+        const key = keyOf(item.id, item.mediaType);
+        return !moviesByKey.has(key) && !proposedKeys.has(key);
+      }),
+    [group, moviesByKey, proposedKeys]
+  );
+
+  const showPreview = (item: MovieSearchItem, trigger: HTMLElement, fromDraw: boolean) => {
+    setToast(null);
+    setError(null);
+    setDrawn(fromDraw);
+    openPreview(item, trigger);
+  };
+  const draw = (trigger: HTMLElement) => {
+    const item = drawFrom(drawPool, null);
+    if (item) showPreview(item, trigger, true);
+  };
+  const drawAnother = () => {
+    const item = drawFrom(drawPool, preview);
+    if (item) replacePreview(item);
+  };
 
   const showError = useCallback((message: string | null) => {
     if (message) setToast(null);
@@ -236,7 +328,16 @@ export default function ProposeMovieDialog({
       };
     }
     const movie = moviesByKey.get(key);
-    if (!movie) return undefined;
+    if (!movie) {
+      const author = group?.authors.get(key);
+      return author
+        ? {
+            status: (
+              <span className={styles.by}>{t('events.propose.addedBy', { name: author })}</span>
+            ),
+          }
+        : undefined;
+    }
     if (getParticipantId(movie) === participant.participantId) {
       return {
         status: <span className={styles.by}>{t('events.propose.byYou')}</span>,
@@ -276,6 +377,44 @@ export default function ProposeMovieDialog({
     };
   };
 
+  const suggestionGroups = [
+    ...(group && group.items.length > 0
+      ? [
+          {
+            title: t('events.propose.groupList', { name: group.groupName }),
+            items: group.items.slice(0, MAX_SUGGESTIONS),
+            action:
+              drawPool.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={(event) => draw(event.currentTarget)}
+                >
+                  <Dices size={ICON_SIZE.md} aria-hidden />
+                  {t('events.propose.draw')}
+                </Button>
+              ) : (
+                <span className={styles.by}>{t('events.propose.drawExhausted')}</span>
+              ),
+          },
+        ]
+      : []),
+    ...(suggestions.length > 0
+      ? [
+          {
+            title: t('events.propose.myList'),
+            items: suggestions,
+            action: (
+              <Link to={ROUTES.watchlist} className={styles.seeAll}>
+                {t('events.propose.myListSeeAll')}
+              </Link>
+            ),
+          },
+        ]
+      : []),
+  ];
+
   const title = t('events.propose.title');
   const detail = (
     <p className={styles.detail}>
@@ -308,11 +447,13 @@ export default function ProposeMovieDialog({
     <>
       {preview ? (
         <MoviePreview
+          key={keyOf(preview.id, preview.mediaType)}
           item={preview}
           aside={asideFor(preview)}
           canPropose={!limitReached}
           hideAdultTitles={hideAdultTitles}
           headingRef={headingRef}
+          onDrawAnother={drawn && drawPool.length > 1 ? drawAnother : undefined}
           onBack={closePreview}
           onPropose={async (pitchNote) => {
             await propose(preview, pitchNote);
@@ -335,27 +476,9 @@ export default function ProposeMovieDialog({
           historyChips
           flatResults
           hideAttribution
-          suggestions={
-            suggestions.length > 0
-              ? [
-                  {
-                    title: t('events.propose.myList'),
-                    items: suggestions,
-                    action: (
-                      <Link to={ROUTES.watchlist} className={styles.seeAll}>
-                        {t('events.propose.myListSeeAll')}
-                      </Link>
-                    ),
-                  },
-                ]
-              : undefined
-          }
+          suggestions={suggestionGroups.length > 0 ? suggestionGroups : undefined}
           renderItemAside={asideFor}
-          onOpenItem={(item, trigger) => {
-            setToast(null);
-            setError(null);
-            openPreview(item, trigger);
-          }}
+          onOpenItem={(item, trigger) => showPreview(item, trigger, false)}
         />
       </div>
     </>
@@ -474,6 +597,7 @@ type PreviewProps = {
   canPropose: boolean;
   hideAdultTitles: boolean;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  onDrawAnother?: () => void;
   onBack: () => void;
   onPropose: (pitchNote: string | undefined) => Promise<void>;
 };
@@ -484,6 +608,7 @@ function MoviePreview({
   canPropose,
   hideAdultTitles,
   headingRef,
+  onDrawAnother,
   onBack,
   onPropose,
 }: Readonly<PreviewProps>) {
@@ -517,7 +642,7 @@ function MoviePreview({
   let outcome: ReactNode;
   if (hiddenAsAdult) {
     outcome = <p className={styles.adultHidden}>{t('events.propose.adultHidden')}</p>;
-  } else if (aside) {
+  } else if (aside?.action) {
     outcome = (
       <div className={styles.previewOutcome}>
         {aside.status}
@@ -527,6 +652,7 @@ function MoviePreview({
   } else {
     outcome = (
       <form className={styles.pitchForm} onSubmit={submit}>
+        {aside?.status}
         <Field
           label={
             <>
@@ -549,15 +675,23 @@ function MoviePreview({
             />
           )}
         </Field>
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={busy || !canPropose}
-          className={styles.previewAdd}
-        >
-          <Plus size={ICON_SIZE.md} aria-hidden />
-          {t('events.propose.previewAdd')}
-        </Button>
+        <div className={styles.previewActions}>
+          {onDrawAnother ? (
+            <Button type="button" variant="secondary" onClick={onDrawAnother}>
+              <Dices size={ICON_SIZE.md} aria-hidden />
+              {t('events.propose.drawAnother')}
+            </Button>
+          ) : null}
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy || !canPropose}
+            className={styles.previewAdd}
+          >
+            <Plus size={ICON_SIZE.md} aria-hidden />
+            {t('events.propose.previewAdd')}
+          </Button>
+        </div>
         {error ? (
           <p className="error" role="alert">
             {error}
@@ -584,6 +718,11 @@ function MoviePreview({
           )}
         </div>
         <div className={styles.previewInfo}>
+          {onDrawAnother ? (
+            <Chip size="sm" tone="primary" icon={Dices} className={styles.drawnChip}>
+              {t('events.propose.drawnFrom')}
+            </Chip>
+          ) : null}
           <h3 ref={headingRef} tabIndex={-1} className={styles.previewTitle}>
             {item.title}
           </h3>

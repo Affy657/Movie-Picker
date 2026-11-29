@@ -10,6 +10,8 @@ public sealed record FriendGroup
 
     public const int MemberPreviewCount = 4;
 
+    public const int MaxWatchlistItems = 500;
+
     public static readonly TimeSpan InviteLinkLifetime = TimeSpan.FromDays(7);
 
     public string Id { get; init; } = string.Empty;
@@ -20,6 +22,7 @@ public sealed record FriendGroup
     public IReadOnlyList<FriendGroupMember> Members { get; init; } = [];
     public IReadOnlyList<FriendGroupInvitation> Invitations { get; init; } = [];
     public FriendGroupInviteLink? InviteLink { get; init; }
+    public IReadOnlyList<MovieListItem> Watchlist { get; init; } = [];
     public AvailabilityPoll? AvailabilityPoll { get; init; }
 
     public int MemberCount => Members.Count + 1;

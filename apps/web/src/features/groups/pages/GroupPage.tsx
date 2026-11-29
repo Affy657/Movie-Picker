@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { useId, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
 import clsx from 'clsx';
 import { CalendarClock, CalendarPlus, Plus, UserPlus, Users } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
@@ -41,9 +41,11 @@ import GroupSection from '@/features/groups/components/GroupSection';
 import GroupSettingsMenu, {
   type GroupDialog,
 } from '@/features/groups/components/GroupSettingsMenu';
+import GroupWatchlist from '@/features/groups/components/GroupWatchlist';
 import GroupUpcomingNights, {
   GroupOnHoldNights,
 } from '@/features/groups/components/GroupUpcomingNights';
+import { useArrivalFlag } from '@/features/groups/hooks/useArrivalFlag';
 import { useDeleteGroup, useGroup, useLeaveGroup } from '@/features/groups/hooks/useGroups';
 import { peoplePhrase, personName, viewerFirst } from '@/features/groups/utils/groupLabels';
 import { splitUpcomingNights } from '@/features/groups/utils/groupNights';
@@ -56,26 +58,6 @@ const NAMED_MEMBERS_ON_PHONE = 4;
 const STACKED_FACES = 6;
 
 type GroupTab = 'films' | 'ranking' | 'members';
-
-function useOpenMembersOnArrival(): boolean {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { pathname, search, hash, state } = location;
-  const [arrival] = useState(
-    () => typeof state === 'object' && state !== null && ARRIVAL_FLAG in state
-  );
-
-  useEffect(() => {
-    if (typeof state !== 'object' || state === null || !(ARRIVAL_FLAG in state)) return;
-    const kept = Object.entries(state).filter(([key]) => key !== ARRIVAL_FLAG);
-    void navigate(
-      { pathname, search, hash },
-      { replace: true, state: kept.length > 0 ? Object.fromEntries(kept) : null }
-    );
-  }, [pathname, search, hash, state, navigate]);
-
-  return arrival;
-}
 
 function GroupBanner({ cover }: Readonly<{ cover: FriendGroupCover }>) {
   const { t } = useTranslation();
@@ -430,7 +412,7 @@ export default function GroupPage() {
   const { groupId = '' } = useParams();
   const { user } = useAuth();
   const openCreateEvent = useOpenCreateEvent();
-  const openMembersOnArrival = useOpenMembersOnArrival();
+  const openMembersOnArrival = useArrivalFlag(ARRIVAL_FLAG);
   const [dialog, setDialog] = useState<GroupDialog | null>(openMembersOnArrival ? 'members' : null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [proposing, setProposing] = useState(false);
@@ -479,6 +461,7 @@ export default function GroupPage() {
           onProposeDates={proposeDates}
           onKeepSlot={keepSlot}
         />
+        <GroupWatchlist groupId={group.id} viewerId={user?.userId} />
         <GroupTabs
           group={group}
           viewerId={user?.userId}

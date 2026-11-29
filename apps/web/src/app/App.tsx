@@ -61,6 +61,7 @@ const SavedListPage = routeLazy('savedList');
 const JoinListPage = routeLazy('joinList');
 const MyGroupsPage = routeLazy('groups');
 const GroupPage = routeLazy('group');
+const GroupWatchlistPage = routeLazy('groupWatchlist');
 const JoinGroupPage = routeLazy('joinGroup');
 const MemberListsPage = routeLazy('memberLists');
 const PublicListPage = routeLazy('publicList');
@@ -277,6 +278,14 @@ export function AppRoutes() {
           element={
             <GroupRoute>
               <GroupPage />
+            </GroupRoute>
+          }
+        />
+        <Route
+          path={ROUTES.groupWatchlistPattern}
+          element={
+            <GroupRoute>
+              <GroupWatchlistPage />
             </GroupRoute>
           }
         />

@@ -412,6 +412,7 @@ export default function EventMoviesSection({
             maxProposals={event.config?.maxProposalsPerParticipant ?? null}
             anonymous={!!event.config?.anonymousProposals}
             hideAdultTitles={!!event.config?.hideAdultTitles}
+            groupId={event.config?.groupId ?? null}
           />
         </Suspense>
       )}

@@ -1593,6 +1593,12 @@ export const fr = {
       hostYourOwn: 'Organisez la vôtre',
     },
     propose: {
+      groupList: 'À voir ensemble, {{name}}',
+      draw: 'Piocher',
+      drawAnother: 'Piocher un autre',
+      drawnFrom: 'Pioché dans À voir ensemble',
+      drawExhausted: 'Tout est déjà proposé',
+      addedBy: 'Ajouté par {{name}}',
       title: 'Proposer un film',
       moviesCountOne: '1 film proposé',
       moviesCountMany: '{{count}} films proposés',
@@ -2493,6 +2499,23 @@ export const fr = {
   },
 
   groups: {
+    watchlist: {
+      emptyTitle: 'La liste est vide',
+      tileBy: '{{title}}, ajouté par {{name}}',
+      tileByYou: '{{title}}, ajouté par vous',
+      add: 'Ajouter un film',
+      addShort: 'Ajouter',
+      pick: 'Piocher',
+      seeAll: 'Tout voir, {{count}}',
+      seeAllShort: 'Tout voir',
+      emptyMessage:
+        'Notez ici les films que vous voulez voir ensemble. Tout le groupe peut la remplir.',
+      loadError: 'Impossible de charger la liste du groupe.',
+      loading: 'Chargement de la liste du groupe…',
+      name: 'À voir ensemble',
+      menuHeading: 'Mes groupes',
+      menuEmpty: 'À voir ensemble, vide',
+    },
     title: 'Mes groupes',
     signedOutTitle: 'Faites vos soirées entre amis',
     signedOutMessage:
@@ -2577,7 +2600,7 @@ export const fr = {
       onHold: 'en suspens, sans film choisi.',
       organizedByYou: 'Organisée par vous',
       sectionsAria: 'Le groupe',
-      films: 'Films',
+      films: 'Films vus',
       ranking: 'Classement',
       noFilms: 'Les films gagnants du groupe arriveront ici après sa première soirée.',
       averageRating: 'Note moyenne du groupe : {{value}}',
@@ -3045,6 +3068,8 @@ export const fr = {
     group_limit_reached:
       'Vous avez déjà créé {{max}} groupes. Supprimez-en un pour en créer un autre.',
     group_owner_only: 'Seul le créateur du groupe peut faire cela.',
+    group_watchlist_not_yours:
+      'Ce film ne peut être retiré que par la personne qui l’a ajouté ou par le créateur du groupe.',
     group_members_limit_reached:
       'Ce groupe réunit déjà {{max}} personnes, invitations en attente comprises.',
     group_already_member: 'Cette personne fait déjà partie du groupe.',
@@ -4397,11 +4422,10 @@ export const fr = {
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Trigger warnings',
-      nextItem2: 'Une liste par groupe',
-      nextItem3: 'Réactions rapides',
-      nextItem4: 'Bilan de l’année',
-      nextItem5: 'Page d’un groupe',
-      nextItem6: 'Paramètres revus',
+      nextItem2: 'Réactions rapides',
+      nextItem3: 'Bilan de l’année',
+      nextItem4: 'Page d’un groupe',
+      nextItem5: 'Paramètres revus',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:

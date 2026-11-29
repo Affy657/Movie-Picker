@@ -91,6 +91,7 @@ describe('routeChunkForPath', () => {
       '/l/token/rejoindre': 'joinList',
       '/groupes': 'groups',
       '/groupes/abc': 'group',
+      '/groupes/abc/a-voir-ensemble': 'groupWatchlist',
       '/g/token/rejoindre': 'joinGroup',
       '/notifications': 'notifications',
       [ROUTES.eventDetail('soiree')]: 'eventDetail',

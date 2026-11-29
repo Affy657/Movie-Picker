@@ -32,12 +32,19 @@ public sealed class FriendGroupDocument
     [BsonIgnoreIfNull]
     public AvailabilityPollDocument? AvailabilityPoll { get; set; }
 
+    [BsonElement("watchlist")]
+    [BsonIgnoreIfNull]
+    public List<FriendGroupWatchItemDocument>? Watchlist { get; set; }
+
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; }
 
     [BsonElement("updatedAt")]
     public DateTime UpdatedAt { get; set; }
 }
+
+[BsonIgnoreExtraElements]
+public sealed class FriendGroupWatchItemDocument : AddedTitleDocument;
 
 [BsonIgnoreExtraElements]
 public sealed class FriendGroupMemberDocument
