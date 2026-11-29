@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.41.0] - 2026-11-29
+
 ### Added
 
 - **Trouver une date avec son groupe** : sur la page d’un groupe, « Proposer des dates » soumet de 2 à 6 créneaux à tous les membres, prévenus dans leurs notifications. Chacun répond libre, peut-être ou pas libre, le créneau qui réunit le plus de monde est signalé, et celui qui a lancé le sondage retient un créneau pour en faire une soirée du groupe.
@@ -1290,7 +1292,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.40.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.41.0...HEAD
+[1.41.0]: https://github.com/Affy657/Movie-Picker/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/Affy657/Movie-Picker/compare/v1.39.0...v1.40.0
 [1.39.0]: https://github.com/Affy657/Movie-Picker/compare/v1.38.0...v1.39.0
 [1.38.0]: https://github.com/Affy657/Movie-Picker/compare/v1.37.0...v1.38.0
