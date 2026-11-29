@@ -112,6 +112,19 @@ describe('useMovieReactions', () => {
     expect(result.current.failed).toBe(true);
   });
 
+  it('leaves the night as the server sent it when a refresh lands before the save fails', async () => {
+    let reject: (error: unknown) => void = () => undefined;
+    vi.mocked(reactToMovie).mockReturnValue(new Promise<void>((_, r) => (reject = r)));
+    const { result } = render();
+
+    act(() => void result.current.toggle('love'));
+    act(() => client.setQueryData(listKey, [film]));
+    await act(async () => reject(new ApiError('offline', { code: 0 })));
+
+    expect(cachedReactions()).toEqual(film.reactions);
+    expect(result.current.failed).toBe(true);
+  });
+
   it('retries the failed reaction', async () => {
     vi.mocked(reactToMovie)
       .mockRejectedValueOnce(new ApiError('offline', { code: 0 }))

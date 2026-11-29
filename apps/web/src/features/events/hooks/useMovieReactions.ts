@@ -14,6 +14,18 @@ export interface MovieReactionsInput {
   refresh: () => void;
 }
 
+function toggledFor(
+  movie: MovieData,
+  kind: MovieReactionKind,
+  pseudo: string,
+  onlyIfMine: boolean | undefined
+): MovieData {
+  const current = movie.reactions ?? [];
+  const isMine = current.some((r) => r.reaction === kind && r.mine);
+  if (onlyIfMine !== undefined && isMine !== onlyIfMine) return movie;
+  return { ...movie, reactions: toggleMovieReaction(current, kind, pseudo) };
+}
+
 export function useMovieReactions({
   slug,
   movieId,
@@ -31,12 +43,10 @@ export function useMovieReactions({
       if (!participantId || !participantPseudo || saving.current.has(kind)) return;
       const key = queryKeys.movies.listFor(slug, participantId);
       const mine = reactions?.some((r) => r.reaction === kind && r.mine) ?? false;
-      const flip = () =>
+      const flip = (onlyIfMine?: boolean) =>
         queryClient.setQueryData<MovieData[]>(key, (movies) =>
           movies?.map((m) =>
-            m.id === movieId
-              ? { ...m, reactions: toggleMovieReaction(m.reactions ?? [], kind, participantPseudo) }
-              : m
+            m.id === movieId ? toggledFor(m, kind, participantPseudo, onlyIfMine) : m
           )
         );
       saving.current.add(kind);
@@ -48,7 +58,7 @@ export function useMovieReactions({
         else await reactToMovie(slug, movieId, participantId, kind);
         refresh();
       } catch {
-        flip();
+        flip(!mine);
         setFailure(kind);
       } finally {
         saving.current.delete(kind);
