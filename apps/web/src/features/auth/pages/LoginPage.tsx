@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import AuthPageShell, { authPageShellStyles } from '@/features/auth/components/AuthPageShell';
 import PageLayout from '@/shared/components/PageLayout';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
@@ -10,6 +11,12 @@ import {
 import OAuthProviderButtons from '@/features/auth/components/OAuthProviderButtons';
 import TwoFactorLoginStep from '@/features/auth/components/TwoFactorLoginStep';
 import TwoFactorSignedInNotice from '@/features/auth/components/TwoFactorSignedInNotice';
+import PasskeyPromptStep from '@/features/auth/components/PasskeyPromptStep';
+import PasskeySignInButton from '@/features/auth/components/PasskeySignInButton';
+import { usePasskeySignIn } from '@/features/auth/passkeys/usePasskeySignIn';
+import { passkeyPromptDue } from '@/features/auth/passkeys/passkeyPrompt';
+import type { UserProfile } from '@/features/auth/types';
+import { queryKeys } from '@/shared/hooks/queryKeys';
 import { resolveOAuthErrorKey } from '@/features/auth/utils/oauthErrors';
 import {
   OAUTH_ERROR_QUERY_PARAM,
@@ -31,7 +38,7 @@ import { looksLikeEmail } from '@/features/auth/utils/authFormValidation';
 
 type LoginSubmitMode = 'form' | 'devQuick';
 
-type LoginStep = 'password' | 'code';
+type LoginStep = 'password' | 'code' | 'passkey';
 
 type LoginFieldErrors = { email?: string; password?: string };
 
@@ -39,12 +46,13 @@ export default function LoginPage() {
   const { t } = useTranslation();
   useNoindexPage(pageTitle(t('auth.login.title')), ROUTES.login, t('auth.login.seoDescription'));
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const returnTo = safeReturnTo(params.get('returnTo'));
   const [step, setStep] = useState<LoginStep>(() =>
     params.get(TWO_FACTOR_QUERY_PARAM) === TWO_FACTOR_REQUIRED_VALUE ? 'code' : 'password'
   );
-  const [verifyingCode, setVerifyingCode] = useState(false);
+  const [holdRedirect, setHoldRedirect] = useState(false);
   const [backupCodesLeft, setBackupCodesLeft] = useState<number | null>(null);
 
   const { login, user } = useAuth();
@@ -53,19 +61,38 @@ export default function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const oauthErrorKey = resolveOAuthErrorKey(params.get(OAUTH_ERROR_QUERY_PARAM));
 
+  const goToDestination = useCallback(
+    () => void navigate(returnTo, { replace: true }),
+    [navigate, returnTo]
+  );
+
+  const finishSignIn = useCallback(() => {
+    const profile = queryClient.getQueryData<UserProfile | null>(queryKeys.auth.me);
+    if (passkeyPromptDue(profile)) setStep('passkey');
+    else goToDestination();
+  }, [goToDestination, queryClient]);
+
+  const passkey = usePasskeySignIn(returnTo, step === 'password', goToDestination);
+
   const loginAction = useCallback(
     async (mode: LoginSubmitMode) => {
-      const result =
-        mode === 'devQuick'
-          ? await login(DEV_QUICK_LOGIN_EMAIL, DEV_QUICK_LOGIN_PASSWORD, returnTo)
-          : await login(email.trim(), password, returnTo);
-      if (result.twoFactorRequired) {
-        setStep('code');
-        return;
+      setHoldRedirect(true);
+      try {
+        const result =
+          mode === 'devQuick'
+            ? await login(DEV_QUICK_LOGIN_EMAIL, DEV_QUICK_LOGIN_PASSWORD, returnTo)
+            : await login(email.trim(), password, returnTo);
+        if (result.twoFactorRequired) {
+          setStep('code');
+          return;
+        }
+        finishSignIn();
+      } catch (failure) {
+        setHoldRedirect(false);
+        throw failure;
       }
-      void navigate(returnTo, { replace: true });
     },
-    [email, password, login, navigate, returnTo]
+    [email, password, login, returnTo, finishSignIn]
   );
 
   const {
@@ -76,6 +103,7 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    passkey.clearError();
     const errors: LoginFieldErrors = {
       email: looksLikeEmail(email) ? undefined : t('auth.register.emailInvalid'),
       password: password ? undefined : t('auth.login.passwordRequired'),
@@ -93,7 +121,7 @@ export default function LoginPage() {
 
   const backToPassword = () => {
     setStep('password');
-    setVerifyingCode(false);
+    setHoldRedirect(false);
     setPassword('');
     if (params.has(TWO_FACTOR_QUERY_PARAM)) {
       const next = new URLSearchParams(params);
@@ -102,14 +130,24 @@ export default function LoginPage() {
     }
   };
 
-  const finishSignIn = () => void navigate(returnTo, { replace: true });
-
   const handleCodeAccepted = (codesLeft: number | null) => {
     if (codesLeft === null) finishSignIn();
     else setBackupCodesLeft(codesLeft);
   };
 
-  if (user && !verifyingCode) return <Navigate to={returnTo} replace />;
+  const formError = error || passkey.error || (oauthErrorKey ? t(oauthErrorKey) : null);
+
+  if (user && !holdRedirect) return <Navigate to={returnTo} replace />;
+
+  if (step === 'passkey') {
+    return (
+      <PageLayout className={authPageShellStyles.layout}>
+        <AuthPageShell title={t('auth.passkeys.promptTitle')} returnTo={returnTo}>
+          <PasskeyPromptStep onDone={goToDestination} />
+        </AuthPageShell>
+      </PageLayout>
+    );
+  }
 
   if (step === 'code') {
     return (
@@ -118,7 +156,7 @@ export default function LoginPage() {
           {backupCodesLeft === null ? (
             <TwoFactorLoginStep
               returnTo={returnTo}
-              onVerifying={() => setVerifyingCode(true)}
+              onVerifying={() => setHoldRedirect(true)}
               onSignedIn={handleCodeAccepted}
               onBack={backToPassword}
             />
@@ -143,11 +181,11 @@ export default function LoginPage() {
           onSubmit={handleSubmit}
           className="form"
           noValidate
-          aria-describedby={error ? 'login-form-error' : undefined}
+          aria-describedby={formError ? 'login-form-error' : undefined}
         >
-          {(error || oauthErrorKey) && (
+          {formError && (
             <p id="login-form-error" className="error" role="alert">
-              {error || (oauthErrorKey ? t(oauthErrorKey) : null)}
+              {formError}
             </p>
           )}
           <Field label={t('auth.login.emailLabel')} htmlFor="login-email" error={fieldErrors.email}>
@@ -156,7 +194,7 @@ export default function LoginPage() {
                 id={id}
                 type="email"
                 className="input"
-                autoComplete="email"
+                autoComplete={passkey.supported ? 'username webauthn' : 'email'}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -206,7 +244,14 @@ export default function LoginPage() {
             </div>
           ) : null}
         </form>
-        <OAuthProviderButtons returnTo={returnTo} />
+        <OAuthProviderButtons
+          returnTo={returnTo}
+          leading={
+            passkey.supported ? (
+              <PasskeySignInButton busy={passkey.busy} onClick={() => void passkey.signIn()} />
+            ) : null
+          }
+        />
         <p className="muted">
           <Link to={withReturnTo(ROUTES.forgotPassword, returnTo)}>
             {t('auth.login.forgotPasswordLink')}

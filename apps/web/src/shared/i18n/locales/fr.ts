@@ -535,9 +535,11 @@ export const fr = {
       offHint:
         'Demandez un code à six chiffres, généré par une application d’authentification, à chaque nouvelle connexion.',
       onHint:
-        'Un code est demandé à chaque nouvelle connexion. {{count}} codes de secours restants.',
-      onHintOne: 'Un code est demandé à chaque nouvelle connexion. 1 code de secours restant.',
-      onHintNone: 'Un code est demandé à chaque nouvelle connexion. Plus aucun code de secours.',
+        'Un code est demandé à chaque nouvelle connexion, sauf avec une passkey. {{count}} codes de secours restants.',
+      onHintOne:
+        'Un code est demandé à chaque nouvelle connexion, sauf avec une passkey. 1 code de secours restant.',
+      onHintNone:
+        'Un code est demandé à chaque nouvelle connexion, sauf avec une passkey. Plus aucun code de secours.',
       lowCodes: 'Créez de nouveaux codes de secours avant d’en manquer.',
       enable: 'Activer',
       disable: 'Désactiver',
@@ -590,6 +592,85 @@ export const fr = {
       regenerateSubmit: 'Générer les codes',
       regenerating: 'Génération\u2026',
       regenerateFallbackError: 'Impossible de générer de nouveaux codes.',
+    },
+    passkeys: {
+      continue: 'Continuer avec une passkey',
+      signInUnknown:
+        'Cette passkey ne correspond plus à aucun compte : elle a sans doute été supprimée. Connectez-vous avec votre e-mail, puis retirez-la de votre gestionnaire.',
+      signInFailed:
+        'La connexion par passkey n’a pas abouti. Réessayez, ou connectez-vous avec votre e-mail.',
+      promptTitle: 'Connexion plus rapide',
+      promptText:
+        'Créez une passkey pour vous connecter la prochaine fois avec votre empreinte, votre visage ou le code de cet appareil, sans mot de passe.',
+      promptCreate: 'Créer une passkey',
+      promptLater: 'Plus tard',
+      createdTitle: 'Passkey créée',
+      createdText:
+        'La prochaine fois, touchez le champ e-mail de la page de connexion et choisissez votre passkey. Vous la retrouverez dans Réglages, Compte et sécurité.',
+      continueAfter: 'Continuer',
+      addFailed: 'La passkey n’a pas pu être ajoutée. Vérifiez votre connexion, puis réessayez.',
+      alreadyRegistered: 'Cette passkey est déjà enregistrée sur votre compte.',
+      cardTitle: 'Passkeys',
+      cardIntro:
+        'Connectez-vous avec l’empreinte, le visage ou le code de vos appareils, sans mot de passe.',
+      empty: 'Aucune passkey pour l’instant.',
+      onePerDevice: 'Une passkey par appareil ou par gestionnaire de mots de passe.',
+      add: 'Ajouter une passkey',
+      adding: 'Ajout\u2026',
+      added: 'Passkey ajoutée.',
+      rename: 'Renommer',
+      renameAriaLabel: 'Renommer {{name}}',
+      nameLabel: 'Nom de la passkey',
+      nameInvalid: 'Donnez-lui un nom de 40 caractères au plus.',
+      save: 'Enregistrer',
+      renameFailed: 'Le nom n’a pas pu être enregistré. Réessayez.',
+      delete: 'Supprimer',
+      deleteAriaLabel: 'Supprimer {{name}}',
+      deleteConfirm: 'Supprimer « {{name}} » ?',
+      deleteHint: 'Retirez-la aussi de votre gestionnaire, sinon il continuera de la proposer.',
+      deleted: '{{name}} est supprimée.',
+      deleteFailed: '{{name}} n’a pas pu être supprimée. Vérifiez votre connexion, puis réessayez.',
+      here: 'Sur cet appareil',
+      addedOn: 'Ajoutée le {{date}}',
+      addedOnUsed: 'Ajoutée le {{date}}, utilisée {{when}}',
+      addedOnNeverUsed: 'Ajoutée le {{date}}, jamais utilisée pour se connecter',
+      limitReached: 'Vous avez 10 passkeys, le maximum. Supprimez-en une pour en ajouter une autre.',
+      unsupported:
+        'Ce navigateur ne permet pas de créer de passkey. Ouvrez cette page sur un appareil récent pour en ajouter une.',
+      lastOnly:
+        'C’est votre seul moyen de vous connecter. Définissez un mot de passe ou liez Google ou GitHub avant de la supprimer.',
+      loadError: 'La liste de vos passkeys n’a pas pu être chargée.',
+      confirmTitle: 'Ajouter une passkey',
+      confirmPassword:
+        'Confirmez votre mot de passe : votre dernière connexion date de plus de 10 minutes.',
+      confirmPasswordLabel: 'Mot de passe actuel',
+      confirmSubmit: 'Continuer',
+      reauthenticate:
+        'Pour votre sécurité, reconnectez-vous avant d’ajouter une passkey : votre dernière connexion date de plus de 10 minutes.',
+      reauthenticateAction: 'Se reconnecter',
+      deviceName: 'Passkey {{browser}} sur {{os}}',
+      browserName: 'Passkey {{browser}}',
+      plainName: 'Passkey',
+      authenticators: {
+        iCloudKeychain: 'Trousseau iCloud',
+        googlePasswordManager: 'Gestionnaire de mots de passe Google',
+        chromeOnMac: 'Chrome sur Mac',
+        windowsHello: 'Windows Hello',
+        microsoftPasswordManager: 'Gestionnaire de mots de passe Microsoft',
+        onePassword: '1Password',
+        bitwarden: 'Bitwarden',
+        dashlane: 'Dashlane',
+        samsungPass: 'Samsung Pass',
+        protonPass: 'Proton Pass',
+        keePassXc: 'KeePassXC',
+      },
+      signUpSwitch: 'Créer mon compte avec une passkey, sans mot de passe',
+      signUpSubmit: 'Créer mon compte avec une passkey',
+      signUpUsePassword: 'Utiliser un mot de passe',
+      signUpInfo:
+        'Pas de mot de passe : votre appareil va créer une passkey, que vous utiliserez pour vous connecter.',
+      signUpFailed:
+        'La passkey n’a pas pu être créée, et votre compte non plus. Réessayez, ou utilisez un mot de passe.',
     },
     oauth: {
       divider: 'ou',
@@ -707,6 +788,7 @@ export const fr = {
       passwordRowLabel: 'Mot de passe',
       passwordSetHint: 'Défini',
       passwordNotSetHint: 'Aucun, vous vous connectez avec {{provider}}',
+      passwordPasskeyHint: 'Aucun : vous vous connectez avec une passkey.',
       passwordChangeLogoutWarning: 'Changer votre mot de passe vous déconnectera de cet appareil.',
       changePasswordRowButton: 'Changer',
       setPasswordRowButton: 'Définir',
@@ -822,7 +904,7 @@ export const fr = {
         'L’avatar n’a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.',
       exportDataTitle: 'Exporter mes données',
       exportDataDescription:
-        'Profil, notifications, abonnements, soirées et votes, au format JSON.',
+        'Profil, notifications, abonnements, soirées, votes et passkeys, au format JSON.',
       exportDataButton: 'Télécharger mes données',
       exportDataSubmitting: 'Préparation…',
       exportDataError: 'Export impossible. Réessayez dans un instant.',
@@ -2715,6 +2797,15 @@ export const fr = {
   },
 
   apiErrors: {
+    passkey_ceremony_expired: 'Le délai est dépassé. Recommencez depuis le début.',
+    passkey_rejected: 'La passkey n’a pas pu être vérifiée. Réessayez.',
+    passkey_unknown:
+      'Cette passkey ne correspond plus à aucun compte : elle a sans doute été supprimée. Connectez-vous avec votre e-mail, puis retirez-la de votre gestionnaire.',
+    passkey_already_registered: 'Cette passkey est déjà enregistrée sur un compte.',
+    passkey_limit_reached:
+      'Vous avez 10 passkeys, le maximum. Supprimez-en une pour en ajouter une autre.',
+    passkey_not_found: 'Cette passkey n’existe plus sur votre compte.',
+    passkey_name_invalid: 'Donnez-lui un nom de 40 caractères au plus.',
     profile_banner_invalid: 'Cette image n’appartient pas à ce film. Choisissez-en une autre.',
     banner_photo_invalid:
       'Cette image ne peut pas servir de bannière : il faut une image JPEG, PNG ou WebP en format paysage.',

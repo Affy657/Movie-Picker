@@ -20,6 +20,11 @@ import {
 } from '@/features/auth/api/authApi';
 import { postTwoFactorVerify, type TwoFactorSignIn } from '@/features/auth/api/twoFactorApi';
 import {
+  postPasskeySignIn,
+  postPasskeySignUp,
+  type PasskeySignIn,
+} from '@/features/auth/api/passkeysApi';
+import {
   clearPendingSignOut,
   hasPendingSignOut,
   markSignOutPending,
@@ -46,6 +51,12 @@ type AuthContextValue = {
   retryAuthCheck: () => void;
   login: (email: string, password: string, returnTo?: string) => Promise<LoginResult>;
   verifyTwoFactor: (code: string, returnTo?: string) => Promise<TwoFactorSignIn>;
+  signInWithPasskey: (
+    token: string,
+    credential: string,
+    returnTo?: string
+  ) => Promise<PasskeySignIn>;
+  signUpWithPasskey: (token: string, credential: string, returnTo?: string) => Promise<void>;
   register: (
     email: string,
     password: string,
@@ -72,13 +83,19 @@ interface EmailSignUp extends EmailSignIn {
   displayName: string;
 }
 
+interface PasskeyCeremony {
+  token: string;
+  credential: string;
+  returnTo?: string;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 function signedOutStateRendered(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-const ANSWERS_A_SIGN_IN_FORM = /\/auth\/(login|register|logout|password-reset)(\/|$)/;
+const ANSWERS_A_SIGN_IN_FORM = /\/auth\/(login|register|logout|password-reset|passkeys)(\/|$)/;
 
 function sessionIsGone(error: unknown): boolean {
   return ApiError.is(error) && error.code === 401;
@@ -197,6 +214,30 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     },
   });
 
+  const passkeySignInMutation = useMutation({
+    mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
+      const result = await postPasskeySignIn(token, credential, returnTo);
+      await invalidateSession();
+      return result;
+    },
+    onSuccess: (_result, { returnTo }) => {
+      setSignOutPending(false);
+      track('user_logged_in', { method: 'passkey', origin: entryOriginOf(returnTo) });
+    },
+  });
+
+  const passkeySignUpMutation = useMutation({
+    mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
+      await postPasskeySignUp(token, credential, returnTo);
+      await invalidateSession();
+    },
+    onSuccess: (_result, { returnTo }) => {
+      setSignOutPending(false);
+      markWelcomePending();
+      track('user_signed_up', { method: 'passkey', origin: entryOriginOf(returnTo) });
+    },
+  });
+
   const registerMutation = useMutation({
     mutationFn: async ({ email, password, displayName, returnTo }: EmailSignUp) => {
       await postAuthRegister(email, password, displayName, returnTo);
@@ -276,6 +317,18 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     [twoFactorMutation]
   );
 
+  const signInWithPasskey = useCallback(
+    (token: string, credential: string, returnTo?: string) =>
+      passkeySignInMutation.mutateAsync({ token, credential, returnTo }),
+    [passkeySignInMutation]
+  );
+
+  const signUpWithPasskey = useCallback(
+    (token: string, credential: string, returnTo?: string) =>
+      passkeySignUpMutation.mutateAsync({ token, credential, returnTo }),
+    [passkeySignUpMutation]
+  );
+
   const register = useCallback(
     (email: string, password: string, displayName: string, returnTo?: string) =>
       registerMutation.mutateAsync({ email, password, displayName, returnTo }),
@@ -300,6 +353,8 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       retryAuthCheck,
       login,
       verifyTwoFactor,
+      signInWithPasskey,
+      signUpWithPasskey,
       register,
       logout,
       endSession,
@@ -315,6 +370,8 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       retryAuthCheck,
       login,
       verifyTwoFactor,
+      signInWithPasskey,
+      signUpWithPasskey,
       register,
       logout,
       endSession,
