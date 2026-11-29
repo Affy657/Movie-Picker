@@ -124,4 +124,16 @@
     flex: 1 1 0;
     min-width: 0;
   }
+
+  .actionsStacked {
+    flex-wrap: wrap;
+  }
+
+  .actionsStacked .mainAction {
+    flex-basis: 60%;
+  }
+
+  .actionsStacked .sideAction {
+    flex: 1 1 40%;
+  }
 }

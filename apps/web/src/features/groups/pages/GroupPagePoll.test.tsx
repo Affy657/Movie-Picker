@@ -124,6 +124,29 @@ describe('the availability poll of a group', () => {
   });
   afterAll(() => server.close());
 
+  it('names the viewer in lower case among those who have not answered yet', async () => {
+    const unanswered: GroupPoll = {
+      ...POLL,
+      slots: POLL.slots.map((slot) => ({
+        ...slot,
+        answers: slot.answers.filter((answer) => answer.userId !== 'u1'),
+      })),
+    };
+    server.use(
+      signedInAs(ALICE),
+      ...createGroupsHandlers([{ ...JEUDIS, availabilityPoll: unanswered }])
+    );
+    renderPage();
+
+    const card = await pollCard();
+
+    expect(
+      within(card).getByText(
+        'Proposé par Léa pour « Soirée Nolan ». 2 sur 4 ont répondu, vous et Hugo pas encore.'
+      )
+    ).toBeInTheDocument();
+  });
+
   it('heads the upcoming nights, says who asked and who is still to answer', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([{ ...JEUDIS, availabilityPoll: POLL }]));
     renderPage();
@@ -356,6 +379,24 @@ describe('the availability poll of a group', () => {
     ).toBeInTheDocument();
     expect(within(card).getByText('chez Léa')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Proposer des dates' })).toBeNull();
+  });
+
+  it('puts the group night first on a phone when the owner can also invite and suggest dates', async () => {
+    stubMatchMedia(true);
+    server.use(
+      signedInAs(LEA),
+      ...createGroupsHandlers([{ ...JEUDIS, role: 'owner' }], [], { viewerId: 'u2' })
+    );
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Les jeudis ciné' });
+
+    const header = screen.getByRole('heading', { level: 1 }).closest('header')!;
+    const names = within(header)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label') ?? button.textContent);
+
+    expect(names.indexOf('Soirée du groupe')).toBeLessThan(names.indexOf('Inviter'));
+    expect(names.indexOf('Inviter')).toBeLessThan(names.indexOf('Proposer des dates'));
   });
 
   it('refuses to send fewer than two slots, or twice the same one', async () => {

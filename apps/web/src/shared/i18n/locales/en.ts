@@ -2499,6 +2499,7 @@ export const en: Locale = {
       answered: '{{count}} of {{total}} have answered.',
       answeredWaitingOne: '1 of {{total}} has answered, {{names}} not yet.',
       answeredWaiting: '{{count}} of {{total}} have answered, {{names}} not yet.',
+      youWaiting: 'you',
       available: 'Free',
       maybe: 'Maybe',
       unavailable: 'Not free',

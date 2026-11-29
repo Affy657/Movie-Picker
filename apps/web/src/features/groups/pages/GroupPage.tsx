@@ -240,6 +240,34 @@ function GroupHeader({
   const isOwner = group.role === 'owner';
   const size = isMobile ? 'sm' : 'md';
   const canPropose = !group.availabilityPoll;
+  const stacked = isMobile && isOwner && canPropose;
+  const secondary = (
+    <>
+      {isOwner ? (
+        <Button
+          variant="secondary"
+          size={size}
+          className={styles.sideAction}
+          onClick={() => onOpen('members')}
+        >
+          <UserPlus size={ICON_SIZE.md} aria-hidden />
+          {t('groups.page.invite')}
+        </Button>
+      ) : null}
+      {canPropose ? (
+        <Button
+          variant="secondary"
+          size={size}
+          className={styles.sideAction}
+          aria-label={isMobile ? t('groups.poll.propose') : undefined}
+          onClick={onProposeDates}
+        >
+          <CalendarClock size={ICON_SIZE.md} aria-hidden />
+          {isMobile ? t('groups.poll.proposeShort') : t('groups.poll.propose')}
+        </Button>
+      ) : null}
+    </>
+  );
   return (
     <header className={styles.header}>
       <div className={styles.identity}>
@@ -247,29 +275,14 @@ function GroupHeader({
         <h1 className={styles.title}>{group.name}</h1>
         <GroupPeople group={group} viewerId={viewerId} />
       </div>
-      <div className={styles.actions}>
-        {isOwner ? (
-          <Button variant="secondary" size={size} onClick={() => onOpen('members')}>
-            <UserPlus size={ICON_SIZE.md} aria-hidden />
-            {t('groups.page.invite')}
-          </Button>
-        ) : null}
-        {canPropose ? (
-          <Button
-            variant="secondary"
-            size={size}
-            aria-label={isMobile ? t('groups.poll.propose') : undefined}
-            onClick={onProposeDates}
-          >
-            <CalendarClock size={ICON_SIZE.md} aria-hidden />
-            {isMobile ? t('groups.poll.proposeShort') : t('groups.poll.propose')}
-          </Button>
-        ) : null}
+      <div className={clsx(styles.actions, stacked && styles.actionsStacked)}>
+        {stacked ? null : secondary}
         <Button variant="primary" size={size} className={styles.mainAction} onClick={onNewNight}>
           <Plus size={ICON_SIZE.md} aria-hidden />
           {t('groups.page.groupNight')}
         </Button>
         <GroupSettingsMenu isOwner={isOwner} onOpen={onOpen} />
+        {stacked ? secondary : null}
       </div>
     </header>
   );

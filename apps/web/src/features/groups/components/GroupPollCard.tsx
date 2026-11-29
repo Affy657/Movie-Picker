@@ -72,7 +72,9 @@ function progressLine(
   }
   const waiting = group.members
     .filter((member) => !answered.has(member.userId))
-    .map((member) => personName(member, viewerId, t));
+    .map((member) =>
+      member.userId === viewerId ? t('groups.poll.youWaiting') : personName(member, viewerId, t)
+    );
   return pluralizeCount(count, 'groups.poll.answeredWaitingOne', 'groups.poll.answeredWaiting', t, {
     total,
     names: peoplePhrase(waiting, waiting.length, NAMED_WAITING, locale, t),
