@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.47.0] - 2026-11-30
+
 ### Added
 
 - **Trigger warnings sur les fiches films** : la fiche d’un film ou d’une série signale désormais la violence sexuelle, la mort d’un animal, les lumières clignotantes, le suicide, l’automutilation, la maltraitance d’enfant, la violence conjugale et le vomissement, d’après les votes de la communauté DoesTheDogDie. Ils apparaissent aussi sur le film tiré au sort, dans la roue et en haut de la soirée. Chaque type se masque dans Paramètres, Préférences.
@@ -1356,7 +1358,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.46.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.47.0...HEAD
+[1.47.0]: https://github.com/Affy657/Movie-Picker/compare/v1.46.0...v1.47.0
 [1.46.0]: https://github.com/Affy657/Movie-Picker/compare/v1.45.0...v1.46.0
 [1.45.0]: https://github.com/Affy657/Movie-Picker/compare/v1.44.1...v1.45.0
 [1.44.1]: https://github.com/Affy657/Movie-Picker/compare/v1.44.0...v1.44.1
