@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.46.0] - 2026-11-30
+
 ### Added
 
 - **Thème imposé par l’hôte** : dans les règles de la soirée, l’hôte peut imposer jusqu’à trois genres et une période, une décennie ou des années au choix. Le thème s’affiche en bannière sur la page de la soirée, et la recherche de « Proposer un film » s’y limite d’office. Un film hors thème est refusé, et un film déjà proposé qui n’y entre plus passe « Hors thème », hors du tirage.
@@ -1346,7 +1348,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.45.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.46.0...HEAD
+[1.46.0]: https://github.com/Affy657/Movie-Picker/compare/v1.45.0...v1.46.0
 [1.45.0]: https://github.com/Affy657/Movie-Picker/compare/v1.44.1...v1.45.0
 [1.44.1]: https://github.com/Affy657/Movie-Picker/compare/v1.44.0...v1.44.1
 [1.44.0]: https://github.com/Affy657/Movie-Picker/compare/v1.43.0...v1.44.0
