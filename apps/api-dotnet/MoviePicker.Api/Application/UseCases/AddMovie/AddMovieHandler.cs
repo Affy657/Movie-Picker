@@ -142,10 +142,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
             {
                 await _eventRepository.LockForWriteAsync(eventId, token);
                 night = await _eventRepository.GetRequiredBySlugAsync(slug, token);
-                if (isAdult && night.HidesAdultTitles)
-                    throw Errors.AdultTitlesHidden();
-                if (night.IsOffTheme(movie))
-                    throw Errors.OffTheme();
+                EnsureAllowedByTheHost(night, movie, isAdult);
                 if (await _participantRepository.FindByIdAndEventIdAsync(participant.Id, eventId, token) is null)
                     throw Errors.InvalidParticipant();
                 if (await _movieRepository.CountByEventIdAsync(eventId, token) >= EventConfig.MaxMoviesPerEventCap)
@@ -162,6 +159,14 @@ public sealed class AddMovieHandler : IAddMovieHandler
             },
             ct);
         return (created, night!);
+    }
+
+    private static void EnsureAllowedByTheHost(Event night, Movie movie, bool isAdult)
+    {
+        if (isAdult && night.HidesAdultTitles)
+            throw Errors.AdultTitlesHidden();
+        if (night.IsOffTheme(movie))
+            throw Errors.OffTheme();
     }
 
     private async Task<TmdbLookup> LookUpOnTmdbAsync(int tmdbId, MovieMediaType mediaType, CancellationToken ct)
