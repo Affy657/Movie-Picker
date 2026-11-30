@@ -3,24 +3,25 @@ import clsx from 'clsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import IconButton from '@/shared/components/IconButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import type { StorySlide } from './storySlides';
 import styles from './Story.module.css';
 
 const SWIPE_THRESHOLD = 40;
 
-type Props = {
-  slides: readonly StorySlide[];
+export type CarouselSlide = { key: string; index: number };
+
+type Props<S extends CarouselSlide> = {
+  slides: readonly S[];
   index: number;
   onIndexChange: (index: number) => void;
   label: string;
   roleDescription: string;
-  renderSlideLabel: (slide: StorySlide) => ReactNode;
-  renderSlide: (slide: StorySlide, current: boolean) => ReactNode;
+  renderSlideLabel: (slide: S) => ReactNode;
+  renderSlide: (slide: S, current: boolean) => ReactNode;
   previousLabel: string;
   nextLabel: string;
 };
 
-export default function StoryCarousel({
+export default function StoryCarousel<S extends CarouselSlide>({
   slides,
   index,
   onIndexChange,
@@ -30,7 +31,7 @@ export default function StoryCarousel({
   renderSlide,
   previousLabel,
   nextLabel,
-}: Readonly<Props>) {
+}: Readonly<Props<S>>) {
   const startX = useRef<number | null>(null);
   const current = slides[index];
   const alone = slides.length <= 1;

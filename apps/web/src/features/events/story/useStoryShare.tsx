@@ -1,19 +1,19 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { CircleAlert, Download, Film, RotateCcw, Share2, Star } from 'lucide-react';
-import Button from '@/shared/components/Button';
-import EmptyState from '@/shared/components/EmptyState';
+import { Film, Star } from 'lucide-react';
 import SegmentedRadioGroup from '@/shared/components/SegmentedRadioGroup';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useTranslation } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { EventData } from '@/features/events/types';
 import type { MovieData } from '@/shared/types/movie';
-import { copyTextToClipboard } from '@/shared/utils/copyTextToClipboard';
-import { downloadBlob } from '@/shared/utils/downloadBlob';
 import { posterImageSrc } from '@/shared/utils/posterUrl';
 import StoryCarousel from './StoryCarousel';
-import { canShareStoryFile, shareStoryImage } from './shareStoryImage';
+import {
+  StoryImageError,
+  StoryPreview,
+  StoryShareActions,
+  useStoryFileShare,
+} from './storySharePanel';
 import {
   storyFamilies,
   storyFileName,
@@ -46,11 +46,9 @@ export type StoryShare = {
 export function useStoryShare({ event, winners, recapUrl, active }: StoryShareInput): StoryShare {
   const { t, locale } = useTranslation();
   const { user } = useAuth();
-  const { track } = useAnalytics();
   const families = useMemo(() => storyFamilies(winners), [winners]);
   const [family, setFamily] = useState<StoryFamilyKey>(() => families[0]?.key ?? 'film');
   const [index, setIndex] = useState(0);
-  const [linkCopied, setLinkCopied] = useState(false);
 
   const slides = useMemo(() => storySlides(family, winners), [family, winners]);
   const scale = user?.ratingScale ?? 'five';
@@ -63,29 +61,12 @@ export function useStoryShare({ event, winners, recapUrl, active }: StoryShareIn
 
   const image = useStoryImage(`${slide?.key ?? 'none'}-${locale}-${scale}`, spec);
   const fileName = slide ? storyFileName(event.recapSlug ?? '', slide) : '';
-  const canShareFile = useMemo(
-    () => image.blob !== null && canShareStoryFile(image.blob, fileName),
-    [image.blob, fileName]
-  );
+  const fileShare = useStoryFileShare({ image, fileName, url: recapUrl, surface: 'event' });
+  const { linkCopied } = fileShare;
 
   const pickFamily = (next: StoryFamilyKey) => {
     setFamily(next);
     setIndex(0);
-  };
-
-  const download = () => {
-    if (!image.blob) return;
-    downloadBlob(image.blob, fileName);
-    track('link_shared', { method: 'story_download', surface: 'event' });
-  };
-
-  const share = async () => {
-    if (!image.blob) return;
-    const copied = copyTextToClipboard(recapUrl);
-    const outcome = await shareStoryImage({ blob: image.blob, fileName });
-    if (outcome === 'cancelled') return;
-    track('link_shared', { method: 'story', surface: 'event' });
-    setLinkCopied(await copied);
   };
 
   const renderSlide = (item: StorySlide, current: boolean) => {
@@ -100,17 +81,9 @@ export function useStoryShare({ event, winners, recapUrl, active }: StoryShareIn
         </span>
       );
     }
-    if (image.status === 'ready' && image.url) {
-      return (
-        <img
-          className={styles.preview}
-          src={image.url}
-          alt={t('events.recap.story.preview', { title: event.title })}
-          draggable={false}
-        />
-      );
-    }
-    return <output className={styles.placeholder}>{t('events.recap.story.preparing')}</output>;
+    return (
+      <StoryPreview image={image} alt={t('events.recap.story.preview', { title: event.title })} />
+    );
   };
 
   const slideLabel = (item: StorySlide) =>
@@ -137,19 +110,7 @@ export function useStoryShare({ event, winners, recapUrl, active }: StoryShareIn
       />
 
       {failed ? (
-        <EmptyState
-          className={styles.error}
-          compact
-          icon={<CircleAlert size={ICON_SIZE.lg} aria-hidden />}
-          title={t('events.recap.story.errorTitle')}
-          message={t('events.recap.story.errorText')}
-          actions={
-            <Button type="button" variant="primary" onClick={image.retry}>
-              <RotateCcw size={ICON_SIZE.md} aria-hidden />
-              {t('common.retry')}
-            </Button>
-          }
-        />
+        <StoryImageError image={image} message={t('events.recap.story.errorText')} />
       ) : (
         <>
           <StoryCarousel
@@ -184,25 +145,7 @@ export function useStoryShare({ event, winners, recapUrl, active }: StoryShareIn
     </div>
   );
 
-  const actions = failed ? null : (
-    <>
-      <Button
-        type="button"
-        variant={canShareFile ? 'secondary' : 'primary'}
-        disabled={image.status !== 'ready'}
-        onClick={download}
-      >
-        <Download size={ICON_SIZE.md} aria-hidden />
-        {t('events.recap.story.download')}
-      </Button>
-      {canShareFile ? (
-        <Button type="button" variant="primary" onClick={() => void share()}>
-          <Share2 size={ICON_SIZE.md} aria-hidden />
-          {t('events.recap.story.share')}
-        </Button>
-      ) : null}
-    </>
-  );
+  const actions = <StoryShareActions image={image} fileShare={fileShare} />;
 
   return { body, actions };
 }
