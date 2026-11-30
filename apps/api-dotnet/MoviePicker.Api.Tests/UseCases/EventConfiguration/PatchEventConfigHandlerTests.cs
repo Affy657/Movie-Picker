@@ -225,21 +225,22 @@ public sealed class PatchEventConfigHandlerTests
         Assert.Equal(1995, res.ImposedTheme.YearFrom);
     }
 
-    public static TheoryData<ImposedThemeRequest> InvalidImposedThemes => new()
+    public static TheoryData<int[], int?, int?> InvalidImposedThemes => new()
     {
-        new ImposedThemeRequest { GenreIds = [27, 53, 35, 18] },
-        new ImposedThemeRequest { GenreIds = [10765] },
-        new ImposedThemeRequest { GenreIds = [12345] },
-        new ImposedThemeRequest { YearFrom = 1990, YearTo = 1980 },
-        new ImposedThemeRequest { YearFrom = 1200 },
-        new ImposedThemeRequest { YearTo = 3000 }
+        { [27, 53, 35, 18], null, null },
+        { [10765], null, null },
+        { [12345], null, null },
+        { [], 1990, 1980 },
+        { [], 1200, null },
+        { [], null, 3000 }
     };
 
     [Theory]
     [MemberData(nameof(InvalidImposedThemes))]
-    public async Task HandleAsync_InvalidImposedTheme_IsRefused(ImposedThemeRequest theme)
+    public async Task HandleAsync_InvalidImposedTheme_IsRefused(int[] genreIds, int? yearFrom, int? yearTo)
     {
         GivenAnOpenNight(Evt());
+        var theme = new ImposedThemeRequest { GenreIds = genreIds, YearFrom = yearFrom, YearTo = yearTo };
 
         var ex = await Assert.ThrowsAsync<BadRequestException>(() =>
             _sut.HandleAsync("s", new PatchEventConfigRequest { ImposedTheme = theme }));
