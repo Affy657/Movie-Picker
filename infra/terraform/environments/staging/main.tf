@@ -91,6 +91,13 @@ resource "google_secret_manager_secret_iam_member" "shared" {
   depends_on = [google_service_account.api_runtime]
 }
 
+resource "google_secret_manager_secret_iam_member" "ci_sees_optional_versions" {
+  project   = var.project_id
+  secret_id = "DOES_THE_DOG_DIE_API_KEY"
+  role      = "roles/secretmanager.viewer"
+  member    = "serviceAccount:${module.ci.email}"
+}
+
 module "api" {
   source = "../../modules/cloud-run-api"
 
