@@ -23,7 +23,9 @@ public static class GroupYearReview
     public const int MinRatingGapForASplit = 3;
 
     public static bool IsOpen(int year, DateTimeOffset now) =>
-        now.UtcDateTime >= new DateTime(year, OpeningMonth, 1, 0, 0, 0, DateTimeKind.Utc);
+        year >= DateTime.MinValue.Year
+        && year <= now.UtcDateTime.Year
+        && now.UtcDateTime >= new DateTime(year, OpeningMonth, 1, 0, 0, 0, DateTimeKind.Utc);
 
     public static IReadOnlyList<string> MemberIdsOf(FriendGroup group) =>
         [group.OwnerId, .. group.Members.Select(member => member.UserId)];

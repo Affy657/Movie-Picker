@@ -86,6 +86,14 @@ public sealed class GroupYearReviewTests
         Assert.False(GroupYearReview.IsOpen(2027, Now));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(10000)]
+    [InlineData(int.MaxValue)]
+    public void IsOpen_IsClosedForAYearOutsideTheCalendar(int year) =>
+        Assert.False(GroupYearReview.IsOpen(year, Now));
+
     [Fact]
     public void Build_CountsTheNightsOfTheYearHeldByTheGroupOrByTwoMembers()
     {
