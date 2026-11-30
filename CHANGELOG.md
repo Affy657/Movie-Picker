@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Le bilan de l’année de chaque groupe, en story** : dès le 1er décembre, chaque groupe a son bilan en sept cartes : films vus ensemble, meilleure et pire note, qui a fait gagner le plus de films, le film qui a le plus divisé et l’année en bref. Chaque carte se partage en image de story, et le bilan entier par un lien que n’importe quel membre peut couper. Il s’ouvre depuis la page du groupe et se met à jour jusqu’au 31 décembre.
+
 ## [1.45.0] - 2026-11-29
 
 ### Added
