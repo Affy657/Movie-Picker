@@ -11,6 +11,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Fixed
 
 - **Référencement Google** : les pages des profils (films vus, propositions, watchlist, listes) annoncent leur adresse de référence dès le chargement, et les pages privées ou techniques, comme l’état du service, demandent à ne pas être indexées. Google ne les classe plus en « page en double ».
+- **Thème imposé quand le catalogue ne répond pas** : si TMDB ne répond pas au moment de proposer un film dans une soirée à thème, la proposition est refusée avec un message qui invite à réessayer, au lieu de laisser entrer un film que le thème n’aurait pas admis.
+- **Proposer un film dans une soirée nombreuse** : la recherche des participants qui ont déjà vu le film se fait pour tous en même temps, la proposition répond plus vite.
 
 ## [1.48.0] - 2026-11-30
 

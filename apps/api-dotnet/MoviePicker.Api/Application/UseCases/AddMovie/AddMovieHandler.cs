@@ -111,8 +111,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
             UpdatedAt = now
         };
 
-        var isAdult = lookup.Details?.Extras?.ContentWarnings?.Contains(ContentWarning.Adult) == true;
-        var (created, night) = await InsertWithinProposalLimitAsync(slug, evt.Id, participant, movie, isAdult, ct);
+        var (created, night) = await InsertWithinProposalLimitAsync(slug, evt.Id, participant, movie, lookup.Details, ct);
         await _seenMarks.MarkProposalAsync(night, created, CancellationToken.None);
 
         await _audience.NotifyParticipantsAsync(MovieAddedMessage(night, created.Title, proposer), participant.UserId, CancellationToken.None);
@@ -132,7 +131,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
         string eventId,
         Participant participant,
         Movie movie,
-        bool isAdult,
+        TmdbMovieDetails? details,
         CancellationToken ct)
     {
         Movie created = movie;
@@ -142,7 +141,7 @@ public sealed class AddMovieHandler : IAddMovieHandler
             {
                 await _eventRepository.LockForWriteAsync(eventId, token);
                 night = await _eventRepository.GetRequiredBySlugAsync(slug, token);
-                EnsureAllowedByTheHost(night, movie, isAdult);
+                EnsureAllowedByTheHost(night, movie, details);
                 if (await _participantRepository.FindByIdAndEventIdAsync(participant.Id, eventId, token) is null)
                     throw Errors.InvalidParticipant();
                 if (await _movieRepository.CountByEventIdAsync(eventId, token) >= EventConfig.MaxMoviesPerEventCap)
@@ -161,10 +160,12 @@ public sealed class AddMovieHandler : IAddMovieHandler
         return (created, night!);
     }
 
-    private static void EnsureAllowedByTheHost(Event night, Movie movie, bool isAdult)
+    private static void EnsureAllowedByTheHost(Event night, Movie movie, TmdbMovieDetails? details)
     {
-        if (isAdult && night.HidesAdultTitles)
+        if (night.HidesAdultTitles && details?.Extras?.ContentWarnings?.Contains(ContentWarning.Adult) == true)
             throw Errors.AdultTitlesHidden();
+        if (details is null && night.ImposesATheme)
+            throw Errors.ImposedThemeUnchecked();
         if (night.IsOffTheme(movie))
             throw Errors.OffTheme();
     }
