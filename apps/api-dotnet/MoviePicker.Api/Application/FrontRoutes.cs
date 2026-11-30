@@ -63,6 +63,15 @@ public static class FrontRoutes
     public const string ProfileListsPattern = "/u/:handle/listes";
     public const string PublicListPattern = "/u/:handle/listes/:listId";
 
+    public static readonly IReadOnlyList<string> ProfileSections =
+    [
+        SectionOf(ProfileMoviesPattern),
+        SectionOf(ProfileProposalsPattern),
+        SectionOf(ProfileWinningProposalsPattern),
+        SectionOf(ProfileWatchlistPattern),
+        SectionOf(ProfileListsPattern)
+    ];
+
     public const string RateQueryParam = "rate";
     public const string ReturnToQueryParam = "returnTo";
     public const string TokenQueryParam = "token";
@@ -86,6 +95,8 @@ public static class FrontRoutes
 
     public static string Profile(string handle) => Fill(ProfilePattern, Uri.EscapeDataString(handle));
 
+    public static string ProfileSection(string handle, string section) => $"{Profile(handle)}/{section}";
+
     public static string MoviePage(MovieMediaType mediaType, string movieRef) =>
         Fill(mediaType == MovieMediaType.Tv ? ShowPagePattern : MoviePagePattern, Uri.EscapeDataString(movieRef));
 
@@ -100,6 +111,8 @@ public static class FrontRoutes
 
     private static string WithToken(string path, string token) =>
         $"{path}?{TokenQueryParam}={Uri.EscapeDataString(token)}";
+
+    private static string SectionOf(string pattern) => pattern[(pattern.LastIndexOf('/') + 1)..];
 
     private static string Fill(string pattern, string value) => pattern[..pattern.LastIndexOf(':')] + value;
 }

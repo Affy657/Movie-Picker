@@ -40,3 +40,77 @@ describe('firebase-hosting.json headers', () => {
     }
   });
 });
+
+describe('firebase-hosting.json indexing headers', () => {
+  const noindexPaths = [
+    '/statut',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/reset',
+    '/verify-email',
+    '/auth/callback',
+    '/new',
+    '/my-events',
+    '/watchlist',
+    '/notifications',
+    '/settings',
+    '/settings/profil',
+    '/listes',
+    '/listes/probe-list',
+    '/listes/enregistrees/probe-list',
+    '/listes/films-vus',
+    '/groupes',
+    '/groupes/probe-group',
+    '/groupes/probe-group/a-voir-ensemble',
+    '/films/recherche',
+    '/films/similaires/27205',
+    '/films/streaming/8',
+    '/films/theme/annees-80',
+    '/films/collection/328',
+  ];
+
+  const indexablePaths = [
+    '/',
+    '/decouvrir',
+    '/nouveautes',
+    '/tech',
+    '/soutenir',
+    '/films/tendances',
+    '/films/au-cinema',
+    '/films/les-plus-proposes',
+    '/films/collections',
+    '/u/probe-handle',
+    '/u/probe-handle/watchlist',
+    '/u/probe-handle/listes/probe-list',
+    '/film/27205-inception',
+  ];
+
+  it('keeps out of the index, from the response itself, every shell page the app marks noindex', () => {
+    for (const path of noindexPaths) {
+      assert.equal(servedHeader(path, 'X-Robots-Tag'), 'noindex, nofollow', path);
+    }
+  });
+
+  it('never sends noindex on a page meant for search engines', () => {
+    for (const path of indexablePaths) {
+      assert.equal(servedHeader(path, 'X-Robots-Tag'), undefined, path);
+    }
+  });
+
+  it('declares the canonical URL of the indexable pages served by the bare shell', () => {
+    assert.equal(servedHeader('/', 'Link'), '<https://www.movie-picker.fr/>; rel="canonical"');
+    assert.equal(
+      servedHeader('/nouveautes', 'Link'),
+      '<https://www.movie-picker.fr/nouveautes>; rel="canonical"'
+    );
+  });
+
+  it('leaves the canonical of every other page to its own document', () => {
+    for (const path of [...noindexPaths, ...indexablePaths].filter(
+      (path) => path !== '/' && path !== '/nouveautes'
+    )) {
+      assert.equal(servedHeader(path, 'Link'), undefined, path);
+    }
+  });
+});

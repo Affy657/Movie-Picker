@@ -67,6 +67,16 @@ describe('firebase-hosting.json routes', () => {
     assert.deepEqual(served('/film/27205-inception').status, 'api');
     assert.deepEqual(served('/serie/1399-game-of-thrones').status, 'api');
     assert.deepEqual(served('/u/probe-handle').status, 'api');
+    for (const section of [
+      'films',
+      'propositions',
+      'propositions-gagnantes',
+      'watchlist',
+      'listes',
+    ]) {
+      assert.deepEqual(served(`/u/probe-handle/${section}`).status, 'api', section);
+    }
+    assert.equal(served('/u/probe-handle/listes/probe-list').served, '/index.html');
     assert.equal(served('/l/probe-token/rejoindre').served, '/invitations/list.html');
     assert.equal(served('/g/probe-token/rejoindre').served, '/invitations/group.html');
   });

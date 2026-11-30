@@ -36,7 +36,7 @@ public sealed class ProfileShareDocumentControllerTests
         _handler.Setup(h => h.HandleAsync("lea", "https://api.example", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ShareDocument(status, "<html><div id=\"root\"></div>lea</html>"));
 
-        var result = await _sut.GetProfile("lea", _handler.Object, PublicApi, CancellationToken.None);
+        var result = await _sut.GetProfile("lea", null, _handler.Object, PublicApi, CancellationToken.None);
 
         var content = Assert.IsType<ContentResult>(result);
         Assert.Equal(status, content.StatusCode);
@@ -61,5 +61,21 @@ public sealed class ProfileShareDocumentControllerTests
         var spec = RateLimitingExtensions.FindPolicy(RateLimitingExtensions.ProfileDocumentPolicy)!.Value;
         var ceiling = RateLimitingExtensions.FindPolicy(RateLimitingExtensions.ProfileDocumentCeilingPolicy)!.Value;
         Assert.True(ceiling.PermitLimit > spec.PermitLimit);
+    }
+
+    [Fact]
+    public async Task GetProfile_WithASection_ServesTheSectionDocumentOfTheHandler()
+    {
+        _handler.Setup(h => h.HandleSectionAsync("lea", "watchlist", "https://api.example", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ShareDocument(200, "<html><div id=\"root\"></div>lea watchlist</html>"));
+
+        var result = await _sut.GetProfile("lea", "watchlist", _handler.Object, PublicApi, CancellationToken.None);
+
+        var content = Assert.IsType<ContentResult>(result);
+        Assert.Equal(200, content.StatusCode);
+        Assert.Equal("text/html; charset=utf-8", content.ContentType);
+        Assert.Contains("lea watchlist", content.Content);
+        Assert.Equal("public, max-age=60", _sut.Response.Headers.CacheControl.ToString());
+        _handler.Verify(h => h.HandleAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }
