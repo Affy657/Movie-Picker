@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.48.0] - 2026-11-30
+
 ### Added
 
 - **Le bilan de l’année de chaque groupe, en story** : dès le 1er décembre, chaque groupe a son bilan en sept cartes : films vus ensemble, meilleure et pire note, qui a fait gagner le plus de films, le film qui a le plus divisé et l’année en bref. Chaque carte se partage en image de story, et le bilan des soirées du groupe par un lien que n’importe quel membre peut couper. Il s’ouvre depuis la page du groupe et se met à jour jusqu’au 31 décembre.
@@ -1362,7 +1364,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.47.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.48.0...HEAD
+[1.48.0]: https://github.com/Affy657/Movie-Picker/compare/v1.47.0...v1.48.0
 [1.47.0]: https://github.com/Affy657/Movie-Picker/compare/v1.46.0...v1.47.0
 [1.46.0]: https://github.com/Affy657/Movie-Picker/compare/v1.45.0...v1.46.0
 [1.45.0]: https://github.com/Affy657/Movie-Picker/compare/v1.44.1...v1.45.0
