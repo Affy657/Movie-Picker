@@ -2,6 +2,7 @@ import type { MovieMediaType } from '@/shared/types/movie';
 
 const EVENT_PREFIX = '/e';
 const RECAP_PREFIX = '/r';
+const YEAR_REVIEW_PREFIX = '/b';
 
 export const NIGHT_QUERY_PARAM = 'soiree';
 
@@ -77,6 +78,9 @@ export const ROUTES = {
   group: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}`,
   groupWatchlistPattern: '/groupes/:groupId/a-voir-ensemble',
   groupWatchlist: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}/a-voir-ensemble`,
+  groupYearReviewPattern: '/groupes/:groupId/bilan/:year',
+  groupYearReview: (groupId: string, year: number) =>
+    `/groupes/${encodeURIComponent(groupId)}/bilan/${year}`,
   groupJoinPattern: '/g/:token/rejoindre',
   groupJoin: (token: string) => `/g/${encodeURIComponent(token)}/rejoindre`,
   legalNotice: '/mentions-legales',
@@ -136,6 +140,10 @@ export const ROUTES = {
   nightRecapPattern: `${RECAP_PREFIX}/:slug`,
 
   nightRecap: (slug: string) => `${RECAP_PREFIX}/${slug}`,
+
+  yearReviewPattern: `${YEAR_REVIEW_PREFIX}/:slug`,
+
+  yearReview: (slug: string) => `${YEAR_REVIEW_PREFIX}/${encodeURIComponent(slug)}`,
 
   profilePattern: '/u/:handle',
 

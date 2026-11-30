@@ -137,6 +137,19 @@ public static class ServerCopy
         public static string RecapRated(string film, string average, string raters, string day) =>
             $"On a vu {film}, noté {average}/5 par {raters}, le {day}.";
 
+        public static string YearReviewTitle(string groupName, int year) => $"{groupName}, le bilan {year}";
+
+        public static string YearReviewEmpty(int year) => $"Le bilan ciné {year} du groupe sur Movie Picker.";
+
+        public static string YearReviewSeen(int nightCount, int filmCount, int year)
+        {
+            var nights = nightCount == 1 ? "1 soirée" : $"{nightCount} soirées";
+            var films = filmCount == 1 ? "1 film vu" : $"{filmCount} films vus";
+            return $"{nights} et {films} ensemble en {year}.";
+        }
+
+        public static string YearReviewBest(string title) => $" Meilleure note : {title}.";
+
         public static string Participants(int count) => count == 1 ? "1 participant" : $"{count} participants";
 
         public static string ProfileTitle(string name, string handle) => $"{name} (@{handle})";

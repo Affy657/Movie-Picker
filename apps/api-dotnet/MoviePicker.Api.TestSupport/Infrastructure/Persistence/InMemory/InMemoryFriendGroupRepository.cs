@@ -153,6 +153,24 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
                 InviteLink = disableInviteLink && group.InviteLink is { } link ? link with { Disabled = true } : group.InviteLink
             });
 
+    public Task<FriendGroup?> FindByYearReviewSlugAsync(string slug, CancellationToken ct = default)
+    {
+        lock (_gate)
+            return Task.FromResult(_groups.Values.FirstOrDefault(group => group.YearReviewShares.Any(share => share.Slug == slug)));
+    }
+
+    public Task<bool> AddYearReviewShareAsync(string groupId, YearReviewShare share, CancellationToken ct = default) =>
+        Update(
+            groupId,
+            group => group.YearReviewShareOf(share.Year) is null,
+            group => group with { YearReviewShares = [.. group.YearReviewShares, share] });
+
+    public Task<bool> RemoveYearReviewShareAsync(string groupId, int year, CancellationToken ct = default) =>
+        Update(
+            groupId,
+            group => group.YearReviewShareOf(year) is not null,
+            group => group with { YearReviewShares = [.. group.YearReviewShares.Where(share => share.Year != year)] });
+
     public Task<bool> SetInviteLinkAsync(
         string ownerId,
         string groupId,

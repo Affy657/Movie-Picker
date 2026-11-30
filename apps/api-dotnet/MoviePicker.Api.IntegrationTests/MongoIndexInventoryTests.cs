@@ -90,6 +90,7 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
         new("friend_groups", "friend_groups_members_userId"),
         new("friend_groups", "friend_groups_invitations_userId"),
         new("friend_groups", "friend_groups_inviteLink_token_unique", Unique: true),
+        new("friend_groups", "friend_groups_yearReviewShares_slug"),
 
         new("watched_titles", "watched_titles_ownerId_tmdbId_mediaType_unique", Unique: true),
 
