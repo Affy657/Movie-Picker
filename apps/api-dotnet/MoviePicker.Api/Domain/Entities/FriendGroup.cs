@@ -24,6 +24,10 @@ public sealed record FriendGroup
     public FriendGroupInviteLink? InviteLink { get; init; }
     public IReadOnlyList<MovieListItem> Watchlist { get; init; } = [];
     public AvailabilityPoll? AvailabilityPoll { get; init; }
+    public IReadOnlyList<YearReviewShare> YearReviewShares { get; init; } = [];
+
+    public YearReviewShare? YearReviewShareOf(int year) =>
+        YearReviewShares.FirstOrDefault(share => share.Year == year);
 
     public int MemberCount => Members.Count + 1;
 

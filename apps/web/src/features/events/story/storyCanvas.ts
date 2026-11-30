@@ -69,7 +69,11 @@ function readStoryPalette(): StoryPalette {
   return { ...Object.fromEntries(entries), avatars } as StoryPalette;
 }
 
-function colors(ctx: CanvasRenderingContext2D): StoryPalette {
+export function beginStory(ctx: CanvasRenderingContext2D): void {
+  palettes.set(ctx, readStoryPalette());
+}
+
+export function colors(ctx: CanvasRenderingContext2D): StoryPalette {
   const palette = palettes.get(ctx) ?? readStoryPalette();
   palettes.set(ctx, palette);
   return palette;
@@ -96,19 +100,19 @@ const STAR_STROKE = 0.0625;
 const STAR_OUTER = 0.46;
 const STAR_INNER = 0.48;
 const STAR_GAP_RATIO = 0.125;
-const LARGE_POSTER_SHADOW: PosterShadow = { blur: 132, offsetY: 54 };
-const SMALL_POSTER_SHADOW: PosterShadow = { blur: 42, offsetY: 12 };
+export const LARGE_POSTER_SHADOW: PosterShadow = { blur: 132, offsetY: 54 };
+export const SMALL_POSTER_SHADOW: PosterShadow = { blur: 42, offsetY: 12 };
 
-type PosterShadow = { blur: number; offsetY: number };
+export type PosterShadow = { blur: number; offsetY: number };
 
-type Box = { x: number; y: number; width: number; height: number; radius: number };
+export type Box = { x: number; y: number; width: number; height: number; radius: number };
 
-type Font = { size: number; weight?: number; spacing?: string };
+export type Font = { size: number; weight?: number; spacing?: string };
 
 const NIGHT_FONT: Font = { size: NIGHT_SIZE, weight: 700 };
 const CHIP_FONT: Font = { size: 26, weight: 700 };
 
-type TextStyle = Font & {
+export type TextStyle = Font & {
   color: string;
   align?: CanvasTextAlign;
   baseline?: 'alphabetic' | 'middle';
@@ -119,7 +123,7 @@ function tightened(size: number, ratio: number): string {
   return `${-size * ratio}px`;
 }
 
-function boldFont(size: number): Font {
+export function boldFont(size: number): Font {
   return { size, weight: 800, spacing: tightened(size, 0.02) };
 }
 
@@ -129,11 +133,11 @@ function measureWith(ctx: CanvasRenderingContext2D, font: Font) {
   return (content: string) => ctx.measureText(content).width;
 }
 
-function textWidth(ctx: CanvasRenderingContext2D, content: string, font: Font): number {
+export function textWidth(ctx: CanvasRenderingContext2D, content: string, font: Font): number {
   return measureWith(ctx, font)(content);
 }
 
-function textLines(
+export function textLines(
   ctx: CanvasRenderingContext2D,
   content: string,
   font: Font,
@@ -143,7 +147,7 @@ function textLines(
   return wrapLines(content, { maxWidth, maxLines, measure: measureWith(ctx, font) });
 }
 
-function fittedTitle(
+export function fittedTitle(
   ctx: CanvasRenderingContext2D,
   content: string,
   sizes: readonly number[],
@@ -162,7 +166,7 @@ function capCenterShift(ctx: CanvasRenderingContext2D, font: Font): number {
   return ctx.measureText(CAP_REFERENCE).actualBoundingBoxAscent / 2;
 }
 
-function text(
+export function text(
   ctx: CanvasRenderingContext2D,
   content: string,
   x: number,
@@ -197,7 +201,7 @@ function roundedPath(ctx: CanvasRenderingContext2D, box: Box): void {
   ctx.closePath();
 }
 
-function fillRounded(ctx: CanvasRenderingContext2D, box: Box, color: string): void {
+export function fillRounded(ctx: CanvasRenderingContext2D, box: Box, color: string): void {
   ctx.fillStyle = color;
   roundedPath(ctx, box);
   ctx.fill();
@@ -212,10 +216,16 @@ function drawGround(
   spec: StoryImageSpec,
   assets: StoryAssets
 ): void {
+  drawStoryGround(ctx, spec.films.map((film) => assetOf(film.posterSrc, assets)).find(Boolean));
+}
+
+export function drawStoryGround(
+  ctx: CanvasRenderingContext2D,
+  poster: CanvasImageSource | undefined
+): void {
   ctx.fillStyle = colors(ctx).ground;
   ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
 
-  const poster = spec.films.map((film) => assetOf(film.posterSrc, assets)).find(Boolean);
   if (poster) drawBlurredPoster(ctx, poster);
 
   const scrim = ctx.createLinearGradient(0, 0, 0, STORY_HEIGHT);
@@ -226,7 +236,7 @@ function drawGround(
   ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
 }
 
-function drawPoster(
+export function drawPoster(
   ctx: CanvasRenderingContext2D,
   src: string | null,
   assets: StoryAssets,
@@ -259,7 +269,7 @@ function drawPoster(
 
 type AvatarPlace = { x: number; y: number; size: number; ring: boolean };
 
-function drawAvatar(
+export function drawAvatar(
   ctx: CanvasRenderingContext2D,
   src: string | null,
   assets: StoryAssets,
@@ -300,7 +310,7 @@ function starGap(size: number): number {
   return Math.round(size * STAR_GAP_RATIO);
 }
 
-function starsWidth(size: number): number {
+export function starsWidth(size: number): number {
   return 5 * size + 4 * starGap(size);
 }
 
@@ -347,7 +357,7 @@ function drawStar(
   ctx.restore();
 }
 
-function drawStars(
+export function drawStars(
   ctx: CanvasRenderingContext2D,
   value: number,
   x: number,
@@ -937,11 +947,15 @@ function drawRatingsSlide(
   });
 }
 
-function drawFoot(ctx: CanvasRenderingContext2D, spec: StoryImageSpec, assets: StoryAssets): void {
+export function drawStoryFoot(
+  ctx: CanvasRenderingContext2D,
+  footer: string,
+  assets: StoryAssets
+): void {
   const logo = assets.get(STORY_LOGO_SRC);
   const font: Font = { size: 39, weight: 600 };
   const logoWidth = logo ? LOGO_SIZE + LOGO_GAP : 0;
-  const line = truncateLine(spec.footer, {
+  const line = truncateLine(footer, {
     maxWidth: STORY_CONTENT_WIDTH - logoWidth,
     measure: measureWith(ctx, font),
   });
@@ -975,10 +989,10 @@ export function drawStory(
   spec: StoryImageSpec,
   assets: StoryAssets
 ): void {
-  palettes.set(ctx, readStoryPalette());
+  beginStory(ctx);
   drawGround(ctx, spec, assets);
   SLIDES[spec.layout](ctx, spec, assets);
-  drawFoot(ctx, spec, assets);
+  drawStoryFoot(ctx, spec.footer, assets);
 }
 
 export const QR_CARD_WIDTH = 1080;
@@ -1044,7 +1058,7 @@ export function drawQrCard(
 ): void {
   const qr = assets.get(spec.qrSrc);
   if (!qr) throw new Error('The QR code image did not load');
-  palettes.set(ctx, readStoryPalette());
+  beginStory(ctx);
   const palette = colors(ctx);
   ctx.fillStyle = palette.ground;
   ctx.fillRect(0, 0, QR_CARD_WIDTH, QR_CARD_HEIGHT);

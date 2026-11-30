@@ -1,0 +1,198 @@
+import { describe, expect, it } from 'vitest';
+import { t as translate, type Translate } from '@/shared/i18n';
+import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
+import { yearReviewAlt, yearReviewCardKinds, yearReviewSpec } from './yearReviewSpec';
+
+const fr: Translate = (key, vars) => translate(key, vars, 'fr');
+const en: Translate = (key, vars) => translate(key, vars, 'en');
+
+const film = (title: string, overrides: Partial<YearReviewFilm> = {}): YearReviewFilm => ({
+  movieId: title,
+  tmdbId: title.length,
+  mediaType: 'movie',
+  title,
+  year: '2024',
+  posterPath: `/${title}.jpg`,
+  nightDate: '2026-03-13',
+  proposerName: 'Sarah',
+  averageRating: null,
+  ratingCount: 0,
+  ...overrides,
+});
+
+const pastLives = film('Past Lives', { averageRating: 8.67, ratingCount: 3 });
+const megalopolis = film('Megalopolis', {
+  averageRating: 3,
+  ratingCount: 3,
+  proposerName: null,
+  nightDate: '2026-10-09',
+});
+const substance = film('The Substance', { averageRating: 5.5, ratingCount: 4 });
+
+const full: GroupYearReview = {
+  year: 2026,
+  groupName: 'Jeudis ciné',
+  members: [
+    { userId: 'lea', displayName: 'Léa Martin', avatarId: null },
+    { userId: 'hugo', displayName: 'Hugo', avatarId: null },
+  ],
+  nightCount: 14,
+  filmCount: 3,
+  runtimeMinutes: 1860,
+  films: [pastLives, substance, megalopolis],
+  best: pastLives,
+  worst: megalopolis,
+  topProposers: [
+    { userId: 'lea', displayName: 'Léa Martin', avatarId: null, winningCount: 2 },
+    { userId: 'hugo', displayName: 'Hugo', avatarId: null, winningCount: 1 },
+  ],
+  mostDivisive: { film: substance, ratings: [2, 5, 6, 9] },
+  shareSlug: null,
+};
+
+const sparse: GroupYearReview = {
+  ...full,
+  nightCount: 1,
+  filmCount: 1,
+  runtimeMinutes: null,
+  films: [film('Seul')],
+  best: null,
+  worst: null,
+  topProposers: [],
+  mostDivisive: null,
+};
+
+const options = { t: fr, locale: 'fr' as const, scale: 'ten' as const };
+
+describe('the cards of a year review', () => {
+  it('runs from the cover to the summary when every figure is known', () => {
+    expect(yearReviewCardKinds(full)).toEqual([
+      'cover',
+      'films',
+      'best',
+      'worst',
+      'proposers',
+      'divisive',
+      'summary',
+    ]);
+  });
+
+  it('leaves out a card without enough data', () => {
+    expect(yearReviewCardKinds(sparse)).toEqual(['cover', 'films', 'summary']);
+  });
+});
+
+describe('the spec of a card', () => {
+  it('opens on the year and the name of the group', () => {
+    const spec = yearReviewSpec(full, 'cover', options);
+
+    expect(spec.kicker).toBe('Jeudis ciné, 2026');
+    expect(spec.headline).toBe('2026');
+    expect(spec.subline).toBe('Jeudis ciné');
+    expect(spec.detail).toBe('Le bilan de l’année');
+    expect(spec.backdropSrc).toContain('/Past Lives.jpg');
+    expect(spec.footer).toBe('Le bilan de l’année sur Movie Picker');
+  });
+
+  it('counts the films, the nights and the hours of film', () => {
+    const spec = yearReviewSpec(full, 'films', options);
+
+    expect(spec.headline).toBe('3 films');
+    expect(spec.subline).toBe('vus ensemble');
+    expect(spec.detail).toBe('En 14 soirées et 31 h de film.');
+    expect(spec.posters).toHaveLength(3);
+  });
+
+  it('speaks in the singular and without a runtime when there is one film', () => {
+    const spec = yearReviewSpec(sparse, 'films', options);
+
+    expect(spec.headline).toBe('1 film');
+    expect(spec.subline).toBe('vu ensemble');
+    expect(spec.detail).toBe('En 1 soirée.');
+  });
+
+  it('shows the runtime in minutes under an hour', () => {
+    const spec = yearReviewSpec({ ...full, runtimeMinutes: 45 }, 'films', options);
+
+    expect(spec.detail).toBe('En 14 soirées et 45 min de film.');
+  });
+
+  it('keeps twelve posters and counts the others', () => {
+    const many = Array.from({ length: 15 }, (_, index) => film(`Film ${index}`));
+    const spec = yearReviewSpec({ ...full, films: many, filmCount: 15 }, 'films', options);
+
+    expect(spec.posters).toHaveLength(11);
+    expect(spec.moreText).toBe('+4');
+  });
+
+  it('describes the best film with its rating on the scale of the viewer', () => {
+    const spec = yearReviewSpec(full, 'best', { ...options, scale: 'five' });
+
+    expect(spec.headline).toBe('Meilleure note');
+    expect(spec.film).toEqual({ title: 'Past Lives', ratingValue: 8.67, ratingText: '4,3/5' });
+    expect(spec.detail).toBe('Proposé par Sarah, vu le 13 mars.');
+    expect(spec.posters).toEqual([spec.backdropSrc]);
+  });
+
+  it('does not name the proposer of the worst film when it is secret', () => {
+    const spec = yearReviewSpec(full, 'worst', options);
+
+    expect(spec.headline).toBe('Pire note');
+    expect(spec.film?.ratingText).toBe('3,0/10');
+    expect(spec.detail).toBe('Vu le 9 octobre.');
+  });
+
+  it('puts the member with the most winning films first', () => {
+    const spec = yearReviewSpec(full, 'proposers', options);
+
+    expect(spec.headline).toBe('Le plus de films gagnants');
+    expect(spec.people.map((person) => [person.name, person.countText])).toEqual([
+      ['Léa Martin', '2'],
+      ['Hugo', '1'],
+    ]);
+    expect(spec.people[0]?.initials).toBe('LM');
+    expect(spec.detail).toBe('2 films choisis sur 3.');
+  });
+
+  it('spreads the ratings of the most divisive film', () => {
+    const spec = yearReviewSpec(full, 'divisive', options);
+
+    expect(spec.headline).toBe('Le film qui a le plus divisé');
+    expect(spec.film?.title).toBe('The Substance');
+    expect(spec.spread).toEqual({ values: [2, 5, 6, 9], minText: '2', maxText: '9' });
+    expect(spec.detail).toBe('De 2 à 9');
+  });
+
+  it('gathers every figure on the summary', () => {
+    const spec = yearReviewSpec(full, 'summary', options);
+
+    expect(spec.headline).toBe('2026 en bref');
+    expect(spec.rows).toEqual([
+      { label: 'Films', value: '3', detail: '14 soirées' },
+      { label: 'Meilleure note', value: 'Past Lives', detail: '8,7/10' },
+      { label: 'Pire note', value: 'Megalopolis', detail: '3/10' },
+      { label: 'A divisé', value: 'The Substance', detail: '2 à 9' },
+      { label: 'En tête', value: 'Léa Martin', detail: '2 films gagnants' },
+    ]);
+  });
+
+  it('keeps only the known figures on a sparse summary', () => {
+    const spec = yearReviewSpec(sparse, 'summary', options);
+
+    expect(spec.rows).toEqual([{ label: 'Films', value: '1', detail: '1 soirée' }]);
+  });
+
+  it('writes the cards in English', () => {
+    const spec = yearReviewSpec(full, 'films', { t: en, locale: 'en', scale: 'ten' });
+
+    expect(spec.detail).toBe('Over 14 nights and 31 h of film.');
+  });
+
+  it('describes a card for screen readers', () => {
+    const spec = yearReviewSpec(full, 'best', options);
+
+    expect(yearReviewAlt(spec)).toBe(
+      'Jeudis ciné, 2026. Meilleure note. Past Lives, 8,7/10. Proposé par Sarah, vu le 13 mars.'
+    );
+  });
+});

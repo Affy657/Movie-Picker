@@ -1,0 +1,178 @@
+.viewer {
+  --year-review-pad: var(--space-4);
+  --year-review-chrome: calc(
+    var(--year-review-pad) * 2 + var(--space-10) + var(--space-1) + var(--space-3) * 2
+  );
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--year-review-pad);
+  background: var(--color-media-letterbox);
+  color: var(--color-on-poster-fg);
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, calc((100dvh - var(--year-review-chrome)) * 9 / 16));
+}
+
+.progress {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.segment {
+  flex: 1 1 0;
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-on-poster-border);
+}
+
+.segmentDone {
+  background: var(--color-on-poster-fg-strong);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-media-surface);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-6);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-poster-fg-soft);
+  text-align: center;
+}
+
+.waiting p {
+  margin: 0;
+}
+
+.tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tap:disabled {
+  cursor: default;
+}
+
+.tap:focus-visible {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset-inset);
+}
+
+.tapPrevious {
+  left: 0;
+  width: 35%;
+}
+
+.tapNext {
+  right: 0;
+  width: 65%;
+}
+
+.side {
+  flex: 0 0 auto;
+}
+
+.side:disabled {
+  visibility: hidden;
+}
+
+@media (max-width: 47.9375rem) {
+  .viewer {
+    --year-review-pad: var(--space-2);
+  }
+
+  .side {
+    display: none;
+  }
+}
+
+.notice {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-poster-fg-soft);
+}
+
+.overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: var(--space-4);
+  background: linear-gradient(to top, var(--color-on-poster-scrim-strong), transparent);
+}
+
+.overlay:empty {
+  display: none;
+}
+
+.visitor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.visitorTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.visitorLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}

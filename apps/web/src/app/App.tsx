@@ -62,6 +62,8 @@ const JoinListPage = routeLazy('joinList');
 const MyGroupsPage = routeLazy('groups');
 const GroupPage = routeLazy('group');
 const GroupWatchlistPage = routeLazy('groupWatchlist');
+const GroupYearReviewPage = routeLazy('groupYearReview');
+const SharedYearReviewPage = routeLazy('sharedYearReview');
 const JoinGroupPage = routeLazy('joinGroup');
 const MemberListsPage = routeLazy('memberLists');
 const PublicListPage = routeLazy('publicList');
@@ -289,6 +291,14 @@ export function AppRoutes() {
             </GroupRoute>
           }
         />
+        <Route
+          path={ROUTES.groupYearReviewPattern}
+          element={
+            <GroupRoute>
+              <GroupYearReviewPage />
+            </GroupRoute>
+          }
+        />
         <Route path={ROUTES.groupJoinPattern} element={<JoinGroupPage />} />
         <Route
           path={ROUTES.notifications}
@@ -305,6 +315,7 @@ export function AppRoutes() {
         />
         <Route path={ROUTES.eventDetailPattern} element={<EventDetail />} />
         <Route path={ROUTES.nightRecapPattern} element={<NightRecapPage />} />
+        <Route path={ROUTES.yearReviewPattern} element={<SharedYearReviewPage />} />
         <Route path={ROUTES.profileMoviesPattern} element={<ProfileMoviesPage />} />
         <Route path={ROUTES.profileProposalsPattern} element={<ProfileProposalsPage />} />
         <Route

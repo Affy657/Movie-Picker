@@ -28,6 +28,12 @@ public interface IFriendGroupRepository
 
     Task<FriendGroup?> FindByInviteTokenAsync(string token, CancellationToken ct = default);
 
+    Task<FriendGroup?> FindByYearReviewSlugAsync(string slug, CancellationToken ct = default);
+
+    Task<bool> AddYearReviewShareAsync(string groupId, YearReviewShare share, CancellationToken ct = default);
+
+    Task<bool> RemoveYearReviewShareAsync(string groupId, int year, CancellationToken ct = default);
+
     Task<FriendGroup> AddAsync(FriendGroup group, CancellationToken ct = default);
 
     Task<FriendGroup?> RenameAsync(

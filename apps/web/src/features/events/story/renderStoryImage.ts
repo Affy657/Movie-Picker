@@ -4,7 +4,7 @@ import { STORY_HEIGHT, STORY_WIDTH } from './storyLayout';
 import type { StoryImageSpec } from './storySpec';
 
 export const STORY_MIME = 'image/jpeg';
-const STORY_QUALITY = 0.92;
+export const STORY_QUALITY = 0.92;
 
 export type CanvasImageFormat = {
   width: number;

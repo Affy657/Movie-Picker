@@ -1,0 +1,17 @@
+.notes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-comfortable);
+  color: var(--color-text-muted);
+}
+
+.notes p {
+  margin: 0;
+}
+
+.error {
+  color: var(--color-error);
+}

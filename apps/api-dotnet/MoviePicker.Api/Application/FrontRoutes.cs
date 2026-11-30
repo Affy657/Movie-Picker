@@ -22,6 +22,7 @@ public static class FrontRoutes
 
     public const string EventDetailPattern = "/e/:slug";
     public const string NightRecapPattern = "/r/:slug";
+    public const string YearReviewPattern = "/b/:slug";
     public const string ProfilePattern = "/u/:handle";
     public const string MoviePagePattern = "/film/:movieRef";
     public const string ShowPagePattern = "/serie/:movieRef";
@@ -78,6 +79,8 @@ public static class FrontRoutes
     public static string EventRating(string slug) => $"{EventDetail(slug)}?{RateQueryParam}";
 
     public static string NightRecap(string recapSlug) => Fill(NightRecapPattern, recapSlug);
+
+    public static string YearReview(string slug) => Fill(YearReviewPattern, slug);
 
     public static string Group(string groupId) => Fill(GroupPattern, Uri.EscapeDataString(groupId));
 

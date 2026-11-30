@@ -40,6 +40,7 @@ const routesOfTheWebApp = {
   Donate: ROUTES.donate,
   EventDetailPattern: ROUTES.eventDetailPattern,
   NightRecapPattern: ROUTES.nightRecapPattern,
+  YearReviewPattern: ROUTES.yearReviewPattern,
   ProfilePattern: ROUTES.profilePattern,
   MoviePagePattern: ROUTES.moviePagePattern,
   ShowPagePattern: ROUTES.showPagePattern,

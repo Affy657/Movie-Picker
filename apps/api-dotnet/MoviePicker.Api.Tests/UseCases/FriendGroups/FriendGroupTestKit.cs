@@ -103,6 +103,16 @@ internal sealed class FriendGroupTestKit
     public GetFriendGroupRankingHandler RankingHandler() =>
         new(Groups, Events, Participants, Movies, Votes, SeenMarks, Ratings, Clock);
 
+    public GroupYearReviewReader YearReviewReader() => new(Events, Participants, Movies, Ratings, Users, Clock);
+
+    public GetGroupYearReviewHandler YearReviewHandler() => new(Groups, YearReviewReader());
+
+    public ShareGroupYearReviewHandler ShareYearReviewHandler() => new(Groups, Clock);
+
+    public StopSharingGroupYearReviewHandler StopSharingYearReviewHandler() => new(Groups);
+
+    public GetSharedYearReviewHandler SharedYearReviewHandler() => new(Groups, YearReviewReader());
+
     public GroupWatchlistReader WatchlistReader() => new(Events, Movies, Clock);
 
     public WatchedHistoryReader History() => new(Participants, Events, Movies, Ratings, WatchedTitles, Clock);

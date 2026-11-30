@@ -36,11 +36,28 @@ public sealed class FriendGroupDocument
     [BsonIgnoreIfNull]
     public List<FriendGroupWatchItemDocument>? Watchlist { get; set; }
 
+    [BsonElement("yearReviewShares")]
+    [BsonIgnoreIfNull]
+    public List<YearReviewShareDocument>? YearReviewShares { get; set; }
+
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; }
 
     [BsonElement("updatedAt")]
     public DateTime UpdatedAt { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class YearReviewShareDocument
+{
+    [BsonElement("year")]
+    public int Year { get; set; }
+
+    [BsonElement("slug")]
+    public string Slug { get; set; } = string.Empty;
+
+    [BsonElement("createdAt")]
+    public DateTime CreatedAt { get; set; }
 }
 
 [BsonIgnoreExtraElements]

@@ -42,6 +42,7 @@ import GroupSettingsMenu, {
   type GroupDialog,
 } from '@/features/groups/components/GroupSettingsMenu';
 import GroupWatchlist from '@/features/groups/components/GroupWatchlist';
+import GroupYearReviewCard from '@/features/groups/yearReview/GroupYearReviewCard';
 import GroupUpcomingNights, {
   GroupOnHoldNights,
 } from '@/features/groups/components/GroupUpcomingNights';
@@ -461,6 +462,7 @@ export default function GroupPage() {
           onProposeDates={proposeDates}
           onKeepSlot={keepSlot}
         />
+        <GroupYearReviewCard groupId={group.id} />
         <GroupWatchlist groupId={group.id} viewerId={user?.userId} />
         <GroupTabs
           group={group}

@@ -398,7 +398,10 @@ public sealed class MongoIndexInitializer : IHostedService
         var inviteToken = new CreateIndexModel<FriendGroupDocument>(
             Builders<FriendGroupDocument>.IndexKeys.Ascending("inviteLink.token"),
             new CreateIndexOptions { Name = MongoFriendGroupRepository.InviteTokenIndexName, Unique = true, Sparse = true });
-        plan.Create(MongoFriendGroupRepository.CollectionName, owner, members, invitations, inviteToken);
+        var yearReviewSlug = new CreateIndexModel<FriendGroupDocument>(
+            Builders<FriendGroupDocument>.IndexKeys.Ascending("yearReviewShares.slug"),
+            new CreateIndexOptions { Name = MongoFriendGroupRepository.YearReviewSlugIndexName });
+        plan.Create(MongoFriendGroupRepository.CollectionName, owner, members, invitations, inviteToken, yearReviewSlug);
     }
 
     private static void EnsureMovieListIndexes(MongoIndexPlan plan)

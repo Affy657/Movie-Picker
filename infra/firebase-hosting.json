@@ -3,6 +3,7 @@
   "trailingSlashBehavior": "REMOVE",
   "rewrites": [
     { "glob": "/r/**", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
+    { "glob": "/b/*", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
     { "glob": "/e/*", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
     { "glob": "/film/*", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
     { "glob": "/serie/*", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
@@ -25,6 +26,7 @@
     { "glob": "/listes/enregistrees/*", "path": "/index.html" },
     { "glob": "/groupes/*", "path": "/index.html" },
     { "glob": "/groupes/*/a-voir-ensemble", "path": "/index.html" },
+    { "glob": "/groupes/*/bilan/*", "path": "/index.html" },
     {
       "glob": "/u/*/@(films|propositions|propositions-gagnantes|watchlist|listes)",
       "path": "/index.html"
