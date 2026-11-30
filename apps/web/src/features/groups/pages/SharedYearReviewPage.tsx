@@ -95,7 +95,7 @@ export default function SharedYearReviewPage() {
       review={review}
       onClose={() => navigate(user ? ROUTES.groups : ROUTES.home)}
       renderActions={(cards) => <VisitorShare slug={slug} review={review} cards={cards} />}
-      footer={(cards) =>
+      renderFooter={(cards) =>
         invite && cards.index === cards.slides.length - 1 ? <VisitorInvite slug={slug} /> : null
       }
     />

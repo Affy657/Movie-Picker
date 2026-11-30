@@ -13,7 +13,7 @@ type Props = {
   review: GroupYearReview;
   onClose: () => void;
   renderActions?: (cards: YearReviewCards) => ReactNode;
-  footer?: (cards: YearReviewCards) => ReactNode;
+  renderFooter?: (cards: YearReviewCards) => ReactNode;
 };
 
 function isTyping(target: EventTarget | null): boolean {
@@ -66,7 +66,7 @@ export default function YearReviewStory({
   review,
   onClose,
   renderActions,
-  footer,
+  renderFooter,
 }: Readonly<Props>) {
   const { t } = useTranslation();
   const cards = useYearReviewCards(review);
@@ -126,7 +126,7 @@ export default function YearReviewStory({
             onClick={() => go(index + 1)}
             disabled={index === last}
           />
-          {footer ? <div className={styles.overlay}>{footer(cards)}</div> : null}
+          {renderFooter ? <div className={styles.overlay}>{renderFooter(cards)}</div> : null}
         </div>
         <p className="visually-hidden" aria-live="polite">
           {t('groups.yearReview.cardPosition', { index: index + 1, total: slides.length })}
