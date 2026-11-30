@@ -36,7 +36,7 @@ public sealed class ProfileShareDocumentControllerTests
         _handler.Setup(h => h.HandleAsync("lea", "https://api.example", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ShareDocument(status, "<html><div id=\"root\"></div>lea</html>"));
 
-        var result = await _sut.GetProfile("lea", _handler.Object, PublicApi, CancellationToken.None);
+        var result = await _sut.GetProfile("lea", null, _handler.Object, PublicApi, CancellationToken.None);
 
         var content = Assert.IsType<ContentResult>(result);
         Assert.Equal(status, content.StatusCode);
@@ -64,35 +64,18 @@ public sealed class ProfileShareDocumentControllerTests
     }
 
     [Fact]
-    public async Task GetProfileSection_ServesTheSectionDocumentOfTheHandler()
+    public async Task GetProfile_WithASection_ServesTheSectionDocumentOfTheHandler()
     {
         _handler.Setup(h => h.HandleSectionAsync("lea", "watchlist", "https://api.example", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ShareDocument(200, "<html><div id=\"root\"></div>lea watchlist</html>"));
 
-        var result = await _sut.GetProfileSection("lea", "watchlist", _handler.Object, PublicApi, CancellationToken.None);
+        var result = await _sut.GetProfile("lea", "watchlist", _handler.Object, PublicApi, CancellationToken.None);
 
         var content = Assert.IsType<ContentResult>(result);
         Assert.Equal(200, content.StatusCode);
         Assert.Equal("text/html; charset=utf-8", content.ContentType);
         Assert.Contains("lea watchlist", content.Content);
         Assert.Equal("public, max-age=60", _sut.Response.Headers.CacheControl.ToString());
-    }
-
-    [Fact]
-    public void GetProfileSection_SharesTheRateLimitsOfTheProfile()
-    {
-        var profile = typeof(ProfileShareDocumentController).GetMethod(nameof(ProfileShareDocumentController.GetProfile))!;
-        var section = typeof(ProfileShareDocumentController).GetMethod(nameof(ProfileShareDocumentController.GetProfileSection))!;
-
-        static IEnumerable<string> Policies(System.Reflection.MethodInfo method) =>
-            method.GetCustomAttributes(typeof(EnableRateLimitingAttribute), inherit: true)
-                .Cast<EnableRateLimitingAttribute>()
-                .Select(attribute => "enable:" + attribute.PolicyName)
-                .Concat(method.GetCustomAttributes(typeof(SharedRateLimitAttribute), inherit: true)
-                    .Cast<SharedRateLimitAttribute>()
-                    .Select(attribute => "shared:" + attribute.PolicyName))
-                .Order(StringComparer.Ordinal);
-
-        Assert.Equal(Policies(profile), Policies(section));
+        _handler.Verify(h => h.HandleAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }
