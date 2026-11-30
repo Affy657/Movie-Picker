@@ -12,7 +12,14 @@ public sealed record GroupYearReviewData(
     IReadOnlyList<Participant> Participants,
     IReadOnlyList<Movie> Movies,
     IReadOnlyList<MovieRating> Ratings,
-    IReadOnlyDictionary<string, User> People);
+    IReadOnlyDictionary<string, User> People,
+    YearReviewAudience Audience = YearReviewAudience.Members);
+
+public enum YearReviewAudience
+{
+    Members,
+    Public
+}
 
 public static class GroupYearReview
 {
@@ -30,12 +37,14 @@ public static class GroupYearReview
     public static IReadOnlyList<string> MemberIdsOf(FriendGroup group) =>
         [group.OwnerId, .. group.Members.Select(member => member.UserId)];
 
-    public static bool Counts(Event night, FriendGroup group, int year, DateTimeOffset now, IEnumerable<Participant> participantsOfNight)
+    public static bool Counts(Event night, FriendGroup group, int year, DateTimeOffset now, IEnumerable<Participant> participantsOfNight, YearReviewAudience audience = YearReviewAudience.Members)
     {
         if (!night.HasWinner || !night.IsOver(now) || !IsIn(night, year))
             return false;
         if (group.KeepsNight(night))
             return true;
+        if (audience == YearReviewAudience.Public)
+            return false;
         var members = MemberIdsOf(group).ToHashSet(StringComparer.Ordinal);
         return participantsOfNight
             .Where(participant => participant.UserId is { } userId && members.Contains(userId))
@@ -51,7 +60,7 @@ public static class GroupYearReview
     {
         var participantsByNight = data.Participants.ToLookup(participant => participant.EventId, StringComparer.Ordinal);
         var nights = data.Nights
-            .Where(night => Counts(night, data.Group, data.Year, data.Now, participantsByNight[night.Id]))
+            .Where(night => Counts(night, data.Group, data.Year, data.Now, participantsByNight[night.Id], data.Audience))
             .OrderBy(night => night.Date, StringComparer.Ordinal)
             .ThenBy(night => night.Time, StringComparer.Ordinal)
             .ToList();

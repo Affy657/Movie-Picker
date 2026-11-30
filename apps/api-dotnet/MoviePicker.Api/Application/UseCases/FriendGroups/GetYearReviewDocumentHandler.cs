@@ -43,7 +43,7 @@ public sealed class GetYearReviewDocumentHandler : IGetYearReviewDocumentHandler
 
     private async Task<SharePreview> DescribeAsync(FriendGroup group, YearReviewShare share, string webBase, string apiBase, CancellationToken ct)
     {
-        var review = await _reader.ReadAsync(group, share.Year, ct);
+        var review = await _reader.ReadAsync(group, share.Year, ct, YearReviewAudience.Public);
         var fallbackImage = SharePreview.SiteImage(webBase);
         var cover = review.Best ?? review.Films.FirstOrDefault(film => !string.IsNullOrEmpty(film.PosterPath));
         var image = await SharePreviewContent.PosterOrAsync(_posters, cover?.PosterPath, apiBase, fallbackImage, ct);

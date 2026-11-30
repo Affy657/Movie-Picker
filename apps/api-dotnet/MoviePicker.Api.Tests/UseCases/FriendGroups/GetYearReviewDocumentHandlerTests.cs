@@ -36,7 +36,7 @@ public sealed class GetYearReviewDocumentHandlerTests : FriendGroupTestBase
         _shell.Object,
         Options.Create(new MoviePickerOptions { PublicWebBaseUrl = "https://web.example/" }));
 
-    private async Task WinAsync(string groupId, string date, string title, string? poster, params int[] ratings)
+    private async Task WinAsync(string? groupId, string date, string title, string? poster, params int[] ratings)
     {
         var night = await Kit.Events.AddAsync(new Event
         {
@@ -50,6 +50,7 @@ public sealed class GetYearReviewDocumentHandlerTests : FriendGroupTestBase
             UpdatedAt = Start
         });
         var proposer = await Kit.Participants.AddAsync(new Participant { EventId = night.Id, Pseudo = "Léa", UserId = Owner });
+        await Kit.Participants.AddAsync(new Participant { EventId = night.Id, Pseudo = "Sam", UserId = Member });
         var movie = await Kit.Movies.InsertAsync(new Movie
         {
             EventId = night.Id,
@@ -122,6 +123,19 @@ public sealed class GetYearReviewDocumentHandlerTests : FriendGroupTestBase
 
         Assert.Equal("Le bilan ciné 2026 du groupe sur Movie Picker.", Meta(document.Html, "og:description"));
         Assert.Equal("https://web.example/og-image.png", Meta(document.Html, "og:image"));
+    }
+
+    [Fact]
+    public async Task HandleAsync_DescribesOnlyTheNightsOfTheGroup()
+    {
+        var group = await SharedGroupAsync(Member);
+        await WinAsync(null, "2026-03-12", "Past Lives", "/past-lives.jpg", 9, 8);
+        var slug = await ShareAsync(group.Id);
+
+        var document = await CreateSut().HandleAsync(slug, "https://api.example");
+
+        Assert.Equal("Le bilan ciné 2026 du groupe sur Movie Picker.", Meta(document.Html, "og:description"));
+        Assert.DoesNotContain("Past Lives", document.Html, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -2546,7 +2546,8 @@ export const en: Locale = {
       shareTitle: 'Share the review',
       qrTitle: 'Review QR code',
       shareText: 'The {{year}} review of {{name}} on Movie Picker',
-      shareNote: 'Anyone with the link sees the review: members’ first names, films and ratings.',
+      shareNote:
+        'The link only shows the group’s own nights, with members’ first names, films and ratings.',
       updatesNote: 'The review keeps updating until December 31. Any member can stop sharing it.',
       stopSharing: 'Stop sharing',
       stopSharingError: 'Sharing could not be stopped.',

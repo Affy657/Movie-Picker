@@ -2579,7 +2579,7 @@ export const fr = {
       qrTitle: 'QR code du bilan',
       shareText: 'Le bilan {{year}} de {{name}} sur Movie Picker',
       shareNote:
-        'Toute personne qui a le lien voit le bilan : prénoms des membres, films et notes.',
+        'Le lien ne montre que les soirées du groupe, avec les prénoms des membres, les films et les notes.',
       updatesNote:
         'Le bilan se met à jour jusqu’au 31 décembre. N’importe quel membre peut arrêter le partage.',
       stopSharing: 'Ne plus partager',

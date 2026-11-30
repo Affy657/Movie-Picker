@@ -74,8 +74,8 @@ public sealed class GroupYearReviewTests
         return movie;
     }
 
-    private GroupYearReviewResponse Build(int year = 2026) =>
-        GroupYearReview.Build(new GroupYearReviewData(Group, year, Now, _nights, _participants, _movies, _ratings, People));
+    private GroupYearReviewResponse Build(int year = 2026, YearReviewAudience audience = YearReviewAudience.Members) =>
+        GroupYearReview.Build(new GroupYearReviewData(Group, year, Now, _nights, _participants, _movies, _ratings, People, audience));
 
     [Fact]
     public void IsOpen_StartsOnTheFirstOfDecember()
@@ -107,6 +107,21 @@ public sealed class GroupYearReviewTests
 
         Assert.Equal(2, review.NightCount);
         Assert.Equal(["Solo du groupe", "Entre amis"], review.Films.Select(f => f.Title));
+    }
+
+    [Fact]
+    public void Build_KeepsOnlyTheNightsOfTheGroupForThePublic()
+    {
+        Win(AddNight("group-night", "2026-03-12", GroupId, Lea, Hugo), Lea, "Solo du groupe", 100, 8, 6);
+        Win(AddNight("two-members", "2026-04-02", null, Hugo, Sarah, Outsider), Hugo, "Entre amis", 120, 9, 2, 5);
+
+        var review = Build(audience: YearReviewAudience.Public);
+
+        Assert.Equal(1, review.NightCount);
+        Assert.Equal(["Solo du groupe"], review.Films.Select(f => f.Title));
+        Assert.Equal(100, review.RuntimeMinutes);
+        Assert.Equal([Lea], review.TopProposers.Select(p => p.UserId));
+        Assert.Null(review.MostDivisive);
     }
 
     [Fact]

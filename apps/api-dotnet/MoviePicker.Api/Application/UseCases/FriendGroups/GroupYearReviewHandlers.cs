@@ -83,7 +83,7 @@ public sealed class GetSharedYearReviewHandler : IGetSharedYearReviewHandler
     {
         var group = await _groups.FindByYearReviewSlugAsync(slug, ct) ?? throw Errors.YearReviewNotFound();
         var share = group.YearReviewShares.First(candidate => candidate.Slug == slug);
-        var review = await _reader.ReadAsync(group, share.Year, ct);
+        var review = await _reader.ReadAsync(group, share.Year, ct, YearReviewAudience.Public);
         return review.WithoutAccountIds();
     }
 }

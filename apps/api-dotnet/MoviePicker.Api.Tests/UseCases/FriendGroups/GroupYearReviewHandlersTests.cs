@@ -11,7 +11,7 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
 
     private readonly Dictionary<(string Night, string User), string> _participantIds = [];
 
-    private async Task<string> GroupWithANightAsync()
+    private async Task<string> GroupWithANightAsync(bool heldByTheGroup = true)
     {
         var group = await SharedGroupAsync(Member);
         var night = await Kit.Events.AddAsync(new Event
@@ -21,7 +21,7 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
             Time = "21:00",
             Slug = "jeudi",
             CreatorUserId = Owner,
-            GroupId = group.Id,
+            GroupId = heldByTheGroup ? group.Id : null,
             CreatedAt = Start,
             UpdatedAt = Start
         });
@@ -138,6 +138,22 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
         Assert.All(review.TopProposers, person => Assert.Null(person.UserId));
         Assert.Equal(["Léa", "Sam"], review.Members.Select(person => person.DisplayName));
         Assert.Null(review.ShareSlug);
+    }
+
+    [Fact]
+    public async Task GetShared_LeavesOutTheNightsHeldOutsideTheGroup()
+    {
+        var groupId = await GroupWithANightAsync(heldByTheGroup: false);
+        OpenDecember();
+        var share = await Kit.ShareYearReviewHandler().HandleAsync(Owner, groupId, Year);
+
+        var forMembers = await Kit.YearReviewHandler().HandleAsync(Member, groupId, Year);
+        var forThePublic = await Kit.SharedYearReviewHandler().HandleAsync(share.Slug);
+
+        Assert.Equal(1, forMembers.FilmCount);
+        Assert.Equal(0, forThePublic.FilmCount);
+        Assert.Empty(forThePublic.Films);
+        Assert.Empty(forThePublic.TopProposers);
     }
 
     [Fact]
