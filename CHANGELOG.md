@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Référencement Google** : les pages des profils (films vus, propositions, watchlist, listes) annoncent leur adresse de référence dès le chargement, et les pages privées ou techniques, comme l’état du service, demandent à ne pas être indexées. Google ne les classe plus en « page en double ».
+
 ## [1.47.0] - 2026-11-30
 
 ### Added

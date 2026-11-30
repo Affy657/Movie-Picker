@@ -25,4 +25,18 @@ public sealed class ProfileShareDocumentController : ControllerBase
         [FromServices] IOptions<MoviePickerOptions> options,
         CancellationToken ct) =>
         this.ShareDocument(await handler.HandleAsync(slug, options.Value.ResolvedApiBaseUrl(), ct));
+
+    [HttpGet("u/{slug}/{section}")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.ProfileDocumentPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.ProfileDocumentCeilingPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.ProfileDocumentPolicy)]
+    [Produces("text/html")]
+    public async Task<IActionResult> GetProfileSection(
+        string slug,
+        string section,
+        [FromServices] IGetProfileShareDocumentHandler handler,
+        [FromServices] IOptions<MoviePickerOptions> options,
+        CancellationToken ct) =>
+        this.ShareDocument(await handler.HandleSectionAsync(slug, section, options.Value.ResolvedApiBaseUrl(), ct));
 }

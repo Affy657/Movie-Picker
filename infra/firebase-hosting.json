@@ -27,7 +27,7 @@
     { "glob": "/groupes/*/a-voir-ensemble", "path": "/index.html" },
     {
       "glob": "/u/*/@(films|propositions|propositions-gagnantes|watchlist|listes)",
-      "path": "/index.html"
+      "run": { "serviceId": "movie-picker-api", "region": "europe-west1" }
     },
     { "glob": "/u/*/listes/*", "path": "/index.html" }
   ],
@@ -45,6 +45,27 @@
         "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
         "Permissions-Policy": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
       }
+    },
+    { "glob": "/", "headers": { "Link": "<https://www.movie-picker.fr/>; rel=\"canonical\"" } },
+    {
+      "glob": "/nouveautes",
+      "headers": { "Link": "<https://www.movie-picker.fr/nouveautes>; rel=\"canonical\"" }
+    },
+    {
+      "glob": "/@(statut|login|register|forgot-password|reset|verify-email|new|my-events|watchlist|notifications|settings|listes|groupes)",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" }
+    },
+    {
+      "glob": "/@(auth|settings|listes|groupes)/**",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" }
+    },
+    {
+      "glob": "/films/recherche",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" }
+    },
+    {
+      "glob": "/films/@(similaires|streaming|theme|collection)/**",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" }
     },
     {
       "glob": "/assets/**",

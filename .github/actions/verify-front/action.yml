@@ -88,7 +88,7 @@ runs:
           echo "::error::An unknown path answers $code, or without the application shell: it must answer 404 with 404.html, so that no engine indexes it and the visitor still gets the not-found page."
           exit 1
         fi
-        for path in /login /films/recherche /settings/preferences /listes/probe /u/probe/films; do
+        for path in /login /films/recherche /settings/preferences /listes/probe /u/probe/listes/probe; do
           code="$(curl -sS -o "$RUNNER_TEMP/route.html" -w '%{http_code}' --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 "$HOSTING_URL$path")"
           echo "GET $HOSTING_URL$path -> $code"
           if [ "$code" != "200" ] || ! grep -qF "$ENTRY" "$RUNNER_TEMP/route.html"; then

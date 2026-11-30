@@ -216,4 +216,69 @@ public sealed class GetProfileShareDocumentHandlerTests
         Assert.DoesNotContain("<script>alert(1)</script>", document.Html);
         Assert.DoesNotContain("<img src=x>", document.Html);
     }
+
+    [Theory]
+    [InlineData("films")]
+    [InlineData("propositions")]
+    [InlineData("propositions-gagnantes")]
+    [InlineData("watchlist")]
+    [InlineData("listes")]
+    public async Task HandleSectionAsync_PublicProfile_DeclaresTheSectionAsItsOwnCanonical(string section)
+    {
+        GivenMember(bio: "Fan de Nolan.");
+
+        var document = await CreateSut().HandleSectionAsync("lea", section, "https://api.example", default);
+
+        Assert.Equal(200, document.StatusCode);
+        Assert.Contains($"<link rel=\"canonical\" href=\"https://web.example/u/lea/{section}\" />", document.Html);
+        Assert.Equal($"https://web.example/u/lea/{section}", Meta(document.Html, "og:url"));
+        Assert.Equal("Léa Moreau (@lea)", Meta(document.Html, "og:title"));
+        Assert.DoesNotContain("name=\"robots\"", document.Html);
+        Assert.Contains("<div id=\"root\"></div>", document.Html);
+    }
+
+    [Fact]
+    public async Task HandleSectionAsync_HandleOrSectionInAnotherCase_PointsAtTheCanonicalPath()
+    {
+        GivenMember(bio: "Fan de Nolan.");
+
+        var document = await CreateSut().HandleSectionAsync("LEA", "Watchlist", "https://api.example", default);
+
+        Assert.Equal("https://web.example/u/lea/watchlist", Meta(document.Html, "og:url"));
+    }
+
+    [Fact]
+    public async Task HandleSectionAsync_ProfileThatShowsNothing_KeepsTheSectionOutOfTheIndex()
+    {
+        GivenMember();
+
+        var document = await CreateSut().HandleSectionAsync("lea", "watchlist", "https://api.example", default);
+
+        Assert.Equal(200, document.StatusCode);
+        Assert.Equal("noindex, nofollow", Meta(document.Html, "robots"));
+    }
+
+    [Fact]
+    public async Task HandleSectionAsync_UnknownSection_Returns404WithTheGenericPreview()
+    {
+        GivenMember(bio: "Fan de Nolan.");
+
+        var document = await CreateSut().HandleSectionAsync("lea", "inconnu", "https://api.example", default);
+
+        Assert.Equal(404, document.StatusCode);
+        Assert.Equal("Movie Picker", Meta(document.Html, "og:title"));
+        Assert.Equal("noindex, nofollow", Meta(document.Html, "robots"));
+    }
+
+    [Fact]
+    public async Task HandleSectionAsync_PrivateProfile_Returns404WithTheGenericPreview()
+    {
+        GivenMember(isPublic: false, bio: "Secret");
+
+        var document = await CreateSut().HandleSectionAsync("lea", "watchlist", "https://api.example", default);
+
+        Assert.Equal(404, document.StatusCode);
+        Assert.DoesNotContain("Léa", document.Html);
+        Assert.DoesNotContain("Secret", document.Html);
+    }
 }

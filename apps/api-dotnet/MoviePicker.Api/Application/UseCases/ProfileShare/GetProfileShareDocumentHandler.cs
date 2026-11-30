@@ -29,26 +29,56 @@ public sealed class GetProfileShareDocumentHandler : IGetProfileShareDocumentHan
         _options = options.Value;
     }
 
-    public async Task<ShareDocument> HandleAsync(string handle, string apiPublicBaseUrl, CancellationToken ct = default)
+    public Task<ShareDocument> HandleAsync(string handle, string apiPublicBaseUrl, CancellationToken ct = default) =>
+        RenderAsync(handle, FrontRoutes.Profile, apiPublicBaseUrl, ct);
+
+    public Task<ShareDocument> HandleSectionAsync(
+        string handle,
+        string section,
+        string apiPublicBaseUrl,
+        CancellationToken ct = default)
+    {
+        var known = FrontRoutes.ProfileSections.FirstOrDefault(candidate =>
+            string.Equals(candidate, section, StringComparison.OrdinalIgnoreCase));
+        return known is null
+            ? NotFoundAsync(ct)
+            : RenderAsync(handle, canonicalHandle => FrontRoutes.ProfileSection(canonicalHandle, known), apiPublicBaseUrl, ct);
+    }
+
+    private async Task<ShareDocument> RenderAsync(
+        string handle,
+        Func<string, string> pathOf,
+        string apiPublicBaseUrl,
+        CancellationToken ct)
     {
         var webBase = _options.ResolvedWebBaseUrl();
         var user = await _users.GetByHandleAsync(HandlePolicy.Normalize(handle), ct);
-        var member = user is { IsProfilePublic: true } ? user : null;
-        var preview = member is null
-            ? SharePreview.Generic(webBase)
-            : Describe(
-                member,
-                webBase,
-                apiPublicBaseUrl.Trim().TrimEnd('/'),
-                await _profileContent.ShowsSomethingAsync(PublicProfileRef.Of(member), ct));
-        var html = SharePreviewHead.Render(await _shell.GetShellAsync(ct), preview);
-        return new ShareDocument(member is null ? 404 : 200, html);
+        if (user is not { IsProfilePublic: true })
+            return await NotFoundAsync(ct);
+
+        var preview = Describe(
+            user,
+            webBase,
+            pathOf,
+            apiPublicBaseUrl.Trim().TrimEnd('/'),
+            await _profileContent.ShowsSomethingAsync(PublicProfileRef.Of(user), ct));
+        return new ShareDocument(200, SharePreviewHead.Render(await _shell.GetShellAsync(ct), preview));
     }
 
-    private static SharePreview Describe(User user, string webBase, string apiBase, bool indexable)
+    private async Task<ShareDocument> NotFoundAsync(CancellationToken ct) =>
+        new(404, SharePreviewHead.Render(
+            await _shell.GetShellAsync(ct),
+            SharePreview.Generic(_options.ResolvedWebBaseUrl())));
+
+    private static SharePreview Describe(
+        User user,
+        string webBase,
+        Func<string, string> pathOf,
+        string apiBase,
+        bool indexable)
     {
         var person = DisplayedPerson.From(user);
-        var canonical = webBase + FrontRoutes.Profile(person.Handle);
+        var canonical = webBase + pathOf(person.Handle);
         var image = BannerImage(user, apiBase);
         return new SharePreview(
             canonical,
