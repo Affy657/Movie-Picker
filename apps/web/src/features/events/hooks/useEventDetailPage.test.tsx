@@ -189,6 +189,31 @@ describe('useEventDetailPage', () => {
     expect(result.current.movies[1]?.hiddenAsAdult).toBeUndefined();
   });
 
+  it('leaves out of the draw the titles outside the theme the host imposed', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/events/slug/${slug}`, () =>
+        apiJson<'EventDetailResponse'>(
+          buildEventDetail({
+            slug,
+            config: { imposedTheme: { genreIds: [27], yearFrom: 1980, yearTo: 1989 } },
+          })
+        )
+      ),
+      http.get(`${TEST_API_V1}/events/${slug}/movies`, () =>
+        apiJson<'MovieWithScoreResponse[]'>([
+          buildEventMovie({ _id: 'm-off', title: 'Le Parrain', genreIds: [18], year: '1972' }),
+          buildEventMovie({ _id: 'm-on', title: 'The Thing', genreIds: [27], year: '1982' }),
+        ])
+      )
+    );
+    const { result } = renderHook(() => useEventDetailPage(slug), { wrapper });
+
+    await waitFor(() =>
+      expect(result.current.movies[0]).toMatchObject({ excludedFromWheel: true, offTheme: true })
+    );
+    expect(result.current.movies[1]?.offTheme).toBeUndefined();
+  });
+
   it('marks my movie nights stale when it refreshes the movie night after a draw', async () => {
     serveEventNever();
     const client = createTestQueryClient();

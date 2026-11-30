@@ -1122,6 +1122,7 @@ describe('HostEventSettingsPanel', () => {
     allowSeries: true,
     anonymousProposals: false,
     hideAdultTitles: false,
+    imposedTheme: null,
     winnerCount: 1,
   };
 

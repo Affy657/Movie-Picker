@@ -954,6 +954,7 @@ export function createEventDetailHandlers(opts: MockEventOptions) {
           allowSeries: false,
           anonymousProposals: false,
           hideAdultTitles: false,
+          imposedTheme: null,
           hasNextOccurrence: false,
           groupId: null,
         },

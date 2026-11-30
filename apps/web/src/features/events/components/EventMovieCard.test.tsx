@@ -226,6 +226,16 @@ describe('EventMovieCard, the film sheet', () => {
     expect(within(card).queryByText('Film exclu du tirage')).not.toBeInTheDocument();
   });
 
+  it('says that the imposed theme keeps a film out of the draw', () => {
+    const { card } = renderCard({ excludedFromWheel: true, offTheme: true });
+
+    expect(within(card).getByText('Hors thème')).toBeInTheDocument();
+    expect(
+      within(card).getByText('Hors tirage : hors du thème imposé par l’hôte')
+    ).toBeInTheDocument();
+    expect(within(card).queryByText('Film exclu du tirage')).not.toBeInTheDocument();
+  });
+
   it('keeps its menu on a touch screen, where the poster alone opens the film', () => {
     const { card } = renderCard();
 

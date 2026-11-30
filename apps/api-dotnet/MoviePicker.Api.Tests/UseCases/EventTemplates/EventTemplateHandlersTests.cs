@@ -211,6 +211,36 @@ public sealed class CreateEventTemplateHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_KeepsTheImposedTheme()
+    {
+        HasUser(new User { Id = "u1" });
+
+        var created = await _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = "Nuit de la trouille",
+            ImposedTheme = new ImposedThemeRequest { GenreIds = [27, 53], YearFrom = 1980, YearTo = 1989 }
+        });
+
+        Assert.Equal([27, 53], _added!.Config.ImposedTheme!.GenreIds);
+        Assert.Equal(1980, created.ImposedTheme!.YearFrom);
+        Assert.Equal(1989, created.ImposedTheme.YearTo);
+    }
+
+    [Fact]
+    public async Task HandleAsync_InvalidImposedTheme_IsRefused()
+    {
+        HasUser(new User { Id = "u1" });
+
+        var ex = await Assert.ThrowsAsync<BadRequestException>(() => _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = "Nuit de la trouille",
+            ImposedTheme = new ImposedThemeRequest { GenreIds = [27, 53, 35, 18] }
+        }));
+
+        Assert.Equal(ErrorCodes.ImposedThemeInvalid, ex.Reason);
+    }
+
+    [Fact]
     public async Task HandleAsync_CapReached_Throws()
     {
         HasUser(new User { Id = "u1" });

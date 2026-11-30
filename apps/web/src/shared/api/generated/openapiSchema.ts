@@ -15093,6 +15093,7 @@ export interface components {
             allowSeries: boolean;
             anonymousProposals: boolean;
             hideAdultTitles: boolean;
+            imposedTheme: components["schemas"]["ImposedThemeResponse"] | null;
             /** Format: int32 */
             winnerCount: number;
             recurrence: components["schemas"]["RecurrenceFrequency"] | null;
@@ -15177,6 +15178,7 @@ export interface components {
             allowSeries: boolean;
             anonymousProposals: boolean;
             hideAdultTitles: boolean;
+            imposedTheme: components["schemas"]["ImposedThemeResponse"] | null;
             /** Format: int32 */
             winnerCount: number;
         };
@@ -15791,6 +15793,20 @@ export interface components {
         };
         /** @enum {string} */
         IdeaSuggestionCategory: "idea" | "bug" | "improvement";
+        ImposedThemeRequest: {
+            genreIds?: number[];
+            /** Format: int32 */
+            yearFrom?: number | null;
+            /** Format: int32 */
+            yearTo?: number | null;
+        };
+        ImposedThemeResponse: {
+            genreIds: number[];
+            /** Format: int32 */
+            yearFrom: number | null;
+            /** Format: int32 */
+            yearTo: number | null;
+        };
         InviteToFriendGroupRequest: {
             userId: string;
         };
@@ -16570,6 +16586,7 @@ export interface components {
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
             hideAdultTitles?: boolean | null;
+            imposedTheme?: components["schemas"]["ImposedThemeRequest"] | null;
             /** Format: int32 */
             winnerCount?: number | null;
             recurrence?: components["schemas"]["RecurrenceFrequency"] | null;
@@ -16751,6 +16768,7 @@ export interface components {
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
             hideAdultTitles?: boolean | null;
+            imposedTheme?: components["schemas"]["ImposedThemeRequest"] | null;
             /** Format: int32 */
             winnerCount?: number | null;
         };

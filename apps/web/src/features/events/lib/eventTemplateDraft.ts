@@ -1,5 +1,11 @@
 import { parseTheme } from '@/features/events/components/ThemeField';
 import {
+  imposedThemeOf,
+  imposedThemeRequest,
+  isSameImposedTheme,
+  type ImposedTheme,
+} from '@/features/events/lib/imposedTheme';
+import {
   DEFAULT_PARTICIPANT_LIMIT,
   DEFAULT_PROPOSAL_LIMIT,
   DEFAULT_VOTE_LIMIT,
@@ -22,6 +28,7 @@ export interface TemplateConfigDraft {
   allowSeries: boolean;
   anonymousProposals: boolean;
   hideAdultTitles: boolean;
+  imposedTheme: ImposedTheme | null;
   winnerCount: number;
 }
 
@@ -36,6 +43,7 @@ export type ApplicableConfig = Pick<
   | 'allowSeries'
   | 'anonymousProposals'
   | 'hideAdultTitles'
+  | 'imposedTheme'
   | 'winnerCount'
 >;
 
@@ -53,6 +61,7 @@ export interface TemplateFormFields {
   allowSeries: boolean;
   anonymousProposals: boolean;
   hideAdultTitles: boolean;
+  imposedTheme: ImposedTheme | null;
   winnerCount: string;
 }
 
@@ -100,6 +109,7 @@ export function buildTemplateDraft(fields: TemplateFormFields): TemplateConfigDr
     allowSeries: fields.allowSeries,
     anonymousProposals: fields.anonymousProposals,
     hideAdultTitles: fields.hideAdultTitles,
+    imposedTheme: fields.imposedTheme,
     winnerCount: parseWinnerCount(fields.winnerCount),
   };
 }
@@ -122,6 +132,7 @@ export function configToFields(config: ApplicableConfig): TemplateFormFields {
     allowSeries: config.allowSeries ?? false,
     anonymousProposals: config.anonymousProposals ?? false,
     hideAdultTitles: config.hideAdultTitles ?? false,
+    imposedTheme: imposedThemeOf(config),
     winnerCount: String(config.winnerCount),
   };
 }
@@ -145,6 +156,7 @@ export function draftToConfigPatch(draft: TemplateConfigDraft): EventConfigPatch
     allowSeries: draft.allowSeries,
     anonymousProposals: draft.anonymousProposals,
     hideAdultTitles: draft.hideAdultTitles,
+    imposedTheme: imposedThemeRequest(draft.imposedTheme),
     winnerCount: draft.winnerCount,
   };
 }
@@ -160,6 +172,7 @@ export function templateToDraft(template: EventTemplateData): TemplateConfigDraf
     allowSeries: template.allowSeries,
     anonymousProposals: template.anonymousProposals,
     hideAdultTitles: template.hideAdultTitles,
+    imposedTheme: imposedThemeOf(template),
     winnerCount: template.winnerCount,
   };
 }
@@ -175,6 +188,7 @@ export function isSameTemplateConfig(a: TemplateConfigDraft, b: TemplateConfigDr
     a.allowSeries === b.allowSeries &&
     a.anonymousProposals === b.anonymousProposals &&
     a.hideAdultTitles === b.hideAdultTitles &&
+    isSameImposedTheme(a.imposedTheme, b.imposedTheme) &&
     a.winnerCount === b.winnerCount
   );
 }

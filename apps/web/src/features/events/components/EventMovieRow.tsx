@@ -24,6 +24,7 @@ import {
   useMovieCardState,
   VoteBar,
   winnerBadgeLabel,
+  OffThemeChip,
   OutOfTheDrawNote,
 } from '@/features/events/components/eventMovieCardParts';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
@@ -259,6 +260,7 @@ function EventMovieRowDesktop({
           </div>
           <div className={table.metaRow}>
             <CardProposerFooter s={s} m={m} t={t} />
+            <OffThemeChip m={m} t={t} />
           </div>
           <RowReactions m={m} s={s} participantPseudo={participantPseudo} t={t} />
           <div className={styles.note}>

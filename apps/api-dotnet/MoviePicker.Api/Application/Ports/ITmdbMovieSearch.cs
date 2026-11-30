@@ -88,7 +88,8 @@ public sealed record TmdbDiscoveryCriteria(
     IReadOnlyList<int>? CompanyIds = null,
     int? VoteCountMin = null,
     IReadOnlyList<int>? WatchProviderIds = null,
-    string? WatchRegion = null);
+    string? WatchRegion = null,
+    bool AnyOfTheGenres = false);
 
 public sealed record TmdbCollectionSummary(
     int Id,

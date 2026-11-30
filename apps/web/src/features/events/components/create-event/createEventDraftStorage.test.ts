@@ -102,6 +102,21 @@ describe('createEventDraftStorage', () => {
     expect(readCreateEventDraft()?.fields.wheelMode).toBe(defaultTemplateFields().wheelMode);
   });
 
+  it('restores the imposed theme and drops one it cannot read', () => {
+    const horrorOfThe80s = { genreIds: [27], yearFrom: 1980, yearTo: 1989 };
+    const stored = (imposedTheme: unknown) =>
+      sessionStorage.setItem(
+        CREATE_EVENT_DRAFT_KEY,
+        JSON.stringify({ date: '2026-12-04', time: '20:00', fields: { imposedTheme } })
+      );
+
+    stored(horrorOfThe80s);
+    expect(readCreateEventDraft()?.fields.imposedTheme).toEqual(horrorOfThe80s);
+
+    stored({ genreIds: ['horror'], yearFrom: 1980 });
+    expect(readCreateEventDraft()?.fields.imposedTheme).toBeNull();
+  });
+
   it('survives a storage that throws', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('denied');

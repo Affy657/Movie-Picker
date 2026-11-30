@@ -12,6 +12,7 @@ import { useEvent } from '@/features/events/hooks/useEvent';
 import { useMovies } from '@/features/events/hooks/useMovies';
 import { invalidateWatched } from '@/features/movies/hooks/invalidateWatched';
 import { withNightRules } from '@/features/movies/utils/contentWarnings';
+import { imposedThemeOf, withImposedTheme } from '@/features/events/lib/imposedTheme';
 import { useEventLive } from '@/features/events/hooks/useEventLive';
 import { useEventLiveStream } from '@/features/events/hooks/useEventLiveStream';
 import {
@@ -76,13 +77,17 @@ export function useEventDetailPage(
   const serverMovies = moviesQuery.data;
   const participantId = participant?.participantId ?? null;
   const hideAdultTitles = event?.config?.hideAdultTitles;
+  const imposedTheme = imposedThemeOf(event?.config);
   const movies = useMemo(
     () =>
-      withNightRules(
-        applyQueuedVotes(serverMovies ?? [], [...queuedVotes, ...sendingVotes], participantId),
-        { hideAdultTitles }
+      withImposedTheme(
+        withNightRules(
+          applyQueuedVotes(serverMovies ?? [], [...queuedVotes, ...sendingVotes], participantId),
+          { hideAdultTitles }
+        ),
+        imposedTheme
       ),
-    [serverMovies, queuedVotes, sendingVotes, participantId, hideAdultTitles]
+    [serverMovies, queuedVotes, sendingVotes, participantId, hideAdultTitles, imposedTheme]
   );
 
   const refreshLive = useCallback(() => {

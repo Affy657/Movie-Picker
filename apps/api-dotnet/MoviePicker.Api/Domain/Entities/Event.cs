@@ -120,6 +120,11 @@ public sealed record Event
 
     public bool HidesAdultTitles => Config?.HideAdultTitles == true;
 
+    public bool IsOffTheme(Movie title) => Config?.ImposedTheme is { } theme && !theme.Admits(title);
+
+    public IReadOnlyList<Movie> LeavingOffThemeTitlesOutOfTheDraw(IReadOnlyList<Movie> movies) =>
+        [.. movies.Select(movie => IsOffTheme(movie) ? movie with { ExcludedFromWheel = true } : movie)];
+
     public bool ConcealsProposer(string? proposerUserId, string? viewerUserId) =>
         HasAnonymousProposals && (string.IsNullOrEmpty(viewerUserId) || proposerUserId != viewerUserId);
 
@@ -180,6 +185,8 @@ public sealed record EventConfig
     public bool AnonymousProposals { get; init; }
 
     public bool HideAdultTitles { get; init; }
+
+    public ImposedTheme? ImposedTheme { get; init; }
 
     public const int DefaultWinnerCount = 1;
 

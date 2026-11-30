@@ -102,6 +102,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
   const [allowSeries, setAllowSeries] = useState(initialFields.allowSeries);
   const [anonymousProposals, setAnonymousProposals] = useState(initialFields.anonymousProposals);
   const [hideAdultTitles, setHideAdultTitles] = useState(initialFields.hideAdultTitles);
+  const [imposedTheme, setImposedTheme] = useState(initialFields.imposedTheme);
   const [richSharePreview, setRichSharePreview] = useState(initialFields.richSharePreview);
   const [recurrence, setRecurrence] = useState<EventRecurrence | null>(cfg.recurrence ?? null);
   const [groupId, setGroupId] = useState<string | null>(cfg.groupId ?? null);
@@ -138,6 +139,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     allowSeries,
     anonymousProposals: anonymousRule,
     hideAdultTitles,
+    imposedTheme,
     winnerCount,
   };
   const templateDraft = buildTemplateDraft(ruleFields);
@@ -156,6 +158,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     setAllowSeries(next.allowSeries);
     setAnonymousProposals(next.anonymousProposals);
     setHideAdultTitles(next.hideAdultTitles);
+    setImposedTheme(next.imposedTheme);
     setRichSharePreview(next.richSharePreview);
     setWinnerCount(next.winnerCount);
   }, []);
@@ -207,6 +210,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     if (patch.allowSeries !== undefined) setAllowSeries(patch.allowSeries);
     if (patch.anonymousProposals !== undefined) setAnonymousProposals(patch.anonymousProposals);
     if (patch.hideAdultTitles !== undefined) setHideAdultTitles(patch.hideAdultTitles);
+    if (patch.imposedTheme !== undefined) setImposedTheme(patch.imposedTheme);
     if (patch.richSharePreview !== undefined) setRichSharePreview(patch.richSharePreview);
     if (patch.winnerCount !== undefined) setWinnerCount(patch.winnerCount);
     if (patch.themeEmoji !== undefined) setThemeEmoji(patch.themeEmoji);
@@ -339,6 +343,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
       allowSeries,
       anonymousProposals: anonymousRule,
       hideAdultTitles,
+      imposedTheme,
       richSharePreview,
       winnerCount: winnerCountValue ?? savedRef.current.winnerCount,
       recurrence,

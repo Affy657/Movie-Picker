@@ -375,3 +375,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.offTheme {
+  display: inline-flex;
+  flex-shrink: 0;
+}

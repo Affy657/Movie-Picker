@@ -38,7 +38,7 @@ public sealed partial class TmdbMovieSearch
 
         if (!hasText)
             return await DiscoverMoviesAsync(
-                new TmdbDiscoveryCriteria(genreIds, yearFrom, yearTo, voteMin, originalLanguage, runtimeMin, runtimeMax),
+                new TmdbDiscoveryCriteria(genreIds, yearFrom, yearTo, voteMin, originalLanguage, runtimeMin, runtimeMax, AnyOfTheGenres: true),
                 1,
                 language,
                 ct);

@@ -4,6 +4,24 @@ using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
 
+public sealed class ImposedThemeRequest
+{
+    public IReadOnlyList<int> GenreIds { get; init; } = [];
+    public int? YearFrom { get; init; }
+    public int? YearTo { get; init; }
+}
+
+public sealed class ImposedThemeResponse
+{
+    public IReadOnlyList<int> GenreIds { get; init; } = [];
+    public int? YearFrom { get; init; }
+    public int? YearTo { get; init; }
+
+    public static ImposedThemeResponse? From(ImposedTheme? theme) => theme is null
+        ? null
+        : new ImposedThemeResponse { GenreIds = theme.GenreIds, YearFrom = theme.YearFrom, YearTo = theme.YearTo };
+}
+
 public sealed class EventConfigResponse
 {
     public string? Theme { get; init; }
@@ -20,6 +38,7 @@ public sealed class EventConfigResponse
     public bool AllowSeries { get; init; }
     public bool AnonymousProposals { get; init; }
     public bool HideAdultTitles { get; init; }
+    public ImposedThemeResponse? ImposedTheme { get; init; }
 
     public int WinnerCount { get; init; }
 
@@ -42,6 +61,7 @@ public sealed class EventConfigResponse
             AllowSeries = c?.AllowSeries ?? false,
             AnonymousProposals = c?.AnonymousProposals ?? false,
             HideAdultTitles = c?.HideAdultTitles ?? false,
+            ImposedTheme = ImposedThemeResponse.From(c?.ImposedTheme),
             WinnerCount = evt.TargetWinnerCount,
             Recurrence = evt.Recurrence,
             HasNextOccurrence = !string.IsNullOrEmpty(evt.NextOccurrenceEventId),
@@ -82,6 +102,7 @@ public sealed class PatchEventConfigRequest
     public bool? AllowSeries { get; init; }
     public bool? AnonymousProposals { get; init; }
     public bool? HideAdultTitles { get; init; }
+    public ImposedThemeRequest? ImposedTheme { get; init; }
 
     public int? WinnerCount { get; init; }
 

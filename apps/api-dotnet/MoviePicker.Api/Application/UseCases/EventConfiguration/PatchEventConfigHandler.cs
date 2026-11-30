@@ -85,6 +85,9 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
             AllowSeries = request.AllowSeries ?? current.AllowSeries,
             AnonymousProposals = request.AnonymousProposals ?? current.AnonymousProposals,
             HideAdultTitles = request.HideAdultTitles ?? current.HideAdultTitles,
+            ImposedTheme = request.ImposedTheme is null
+                ? current.ImposedTheme
+                : EventConfigLimits.ResolveImposedTheme(request.ImposedTheme),
             WinnerCount = request.WinnerCount ?? current.WinnerCount
         };
 
@@ -156,7 +159,8 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         || request.RichSharePreview.HasValue
         || request.AllowSeries.HasValue
         || request.AnonymousProposals.HasValue
-        || request.HideAdultTitles.HasValue;
+        || request.HideAdultTitles.HasValue
+        || request.ImposedTheme is not null;
 
     private static RecurrenceFrequency? ResolveRecurrence(PatchEventConfigRequest request, RecurrenceFrequency? current)
     {

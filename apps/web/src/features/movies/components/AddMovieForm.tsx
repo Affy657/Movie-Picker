@@ -10,7 +10,7 @@ import {
   type RefObject,
 } from 'react';
 import clsx from 'clsx';
-import { Check, History, ListFilter, Plus, Search } from 'lucide-react';
+import { Check, History, ListFilter, Lock, Plus, Search } from 'lucide-react';
 import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
@@ -25,6 +25,10 @@ import {
   matchesSearchFilters,
   mayBeAvailableAs,
 } from '@/features/movies/utils/matchesSearchFilters';
+import {
+  withLockedFilters,
+  type LockedSearchFilters,
+} from '@/features/movies/utils/lockedSearchFilters';
 import MovieSearchFiltersPanel from '@/features/movies/components/MovieSearchFiltersPanel';
 import MovieSearchQuickFilters from '@/features/movies/components/MovieSearchQuickFilters';
 import MovieSearchRow from '@/features/movies/components/MovieSearchRow';
@@ -87,6 +91,7 @@ export interface AddMovieFormProps {
   suggestions?: ReadonlyArray<{ title: string; items: MovieSearchItem[]; action?: ReactNode }>;
   renderItemAside?: (item: MovieSearchItem) => MovieSearchItemAside | undefined;
   onOpenItem?: (item: MovieSearchItem, trigger: HTMLElement) => void;
+  lockedFilters?: LockedSearchFilters;
 }
 
 export default function AddMovieForm({
@@ -114,6 +119,7 @@ export default function AddMovieForm({
   suggestions,
   renderItemAside,
   onOpenItem,
+  lockedFilters,
 }: Readonly<AddMovieFormProps>) {
   const { t } = useTranslation();
   const { tmdbLanguage } = useLocale();
@@ -129,7 +135,12 @@ export default function AddMovieForm({
   const [addError, setAddError] = useState<string | null>(null);
 
   const filters = useMovieSearchFilters(tmdbLanguage, user?.ratingScale);
-  const apiFiltersAlone = filters.hasApiFilters && !suggestions?.length;
+  const apiFiltersAlone = (filters.hasApiFilters || !!lockedFilters) && !suggestions?.length;
+  const searchFilters = useMemo(
+    () => withLockedFilters(filters.activeFilters, lockedFilters),
+    [filters.activeFilters, lockedFilters]
+  );
+  const admits = lockedFilters?.admits;
 
   const trimmedForSearch = useMemo(() => query.trim(), [query]);
 
@@ -169,7 +180,7 @@ export default function AddMovieForm({
     searchNow,
   } = useMovieSearch({
     term: trimmedForSearch,
-    filters: filters.activeFilters,
+    filters: searchFilters,
     hasApiFilters: apiFiltersAlone,
     lang: tmdbLanguage,
     eventSlug: slug,
@@ -203,8 +214,11 @@ export default function AddMovieForm({
   const focusHistoryItem = useHistoryFocus(containerRef, showHistory, setHistoryDismissed);
 
   const displayedResults = useMemo(
-    () => results.filter((r) => mayBeAvailableAs(r, filters.availabilityFilter)),
-    [results, filters.availabilityFilter]
+    () =>
+      results.filter(
+        (r) => mayBeAvailableAs(r, filters.availabilityFilter) && (admits?.(r) ?? true)
+      ),
+    [results, filters.availabilityFilter, admits]
   );
   const a11ySearchStatus = searchStatusLabel(
     { searching, answered, count: displayedResults.length },
@@ -216,12 +230,14 @@ export default function AddMovieForm({
       (suggestions ?? [])
         .map((group) => ({
           ...group,
-          items: group.items.filter((item) =>
-            matchesSearchFilters(item, filters.activeFilters, filters.availabilityFilter)
+          items: group.items.filter(
+            (item) =>
+              matchesSearchFilters(item, filters.activeFilters, filters.availabilityFilter) &&
+              (admits?.(item) ?? true)
           ),
         }))
         .filter((group) => group.items.length > 0),
-    [suggestions, filters.activeFilters, filters.availabilityFilter]
+    [suggestions, filters.activeFilters, filters.availabilityFilter, admits]
   );
 
   const leaveSearch = useCallback(() => {
@@ -367,6 +383,7 @@ export default function AddMovieForm({
         )}
       </div>
 
+      {lockedFilters ? <LockedFilterChips locked={lockedFilters} /> : null}
       <FiltersArea
         quick={quickFilters}
         filters={filters}
@@ -580,6 +597,20 @@ function FiltersToggle({
         <CountBadge value={activeFiltersCount} size="sm" aria-hidden="true" />
       )}
     </Button>
+  );
+}
+
+function LockedFilterChips({ locked }: Readonly<{ locked: LockedSearchFilters }>) {
+  return (
+    <ul className={styles.lockedFilters} aria-label={locked.label}>
+      {locked.chips.map((chip) => (
+        <li key={chip}>
+          <Chip tone="primary" icon={Lock}>
+            {chip}
+          </Chip>
+        </li>
+      ))}
+    </ul>
   );
 }
 

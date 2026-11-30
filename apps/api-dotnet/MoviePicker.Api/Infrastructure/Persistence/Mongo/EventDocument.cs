@@ -144,6 +144,10 @@ public sealed class EventConfigDocument
     [BsonIgnoreIfDefault]
     public bool HideAdultTitles { get; set; }
 
+    [BsonElement("imposedTheme")]
+    [BsonIgnoreIfNull]
+    public ImposedThemeDocument? ImposedTheme { get; set; }
+
     [BsonElement("winnerCount")]
     [BsonIgnoreIfNull]
     public int? WinnerCount { get; set; }
@@ -165,4 +169,19 @@ public sealed class EventWinnerDocument
     [BsonElement("runtimeMinutes")]
     [BsonIgnoreIfNull]
     public int? RuntimeMinutes { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class ImposedThemeDocument
+{
+    [BsonElement("genreIds")]
+    public List<int> GenreIds { get; set; } = [];
+
+    [BsonElement("yearFrom")]
+    [BsonIgnoreIfNull]
+    public int? YearFrom { get; set; }
+
+    [BsonElement("yearTo")]
+    [BsonIgnoreIfNull]
+    public int? YearTo { get; set; }
 }

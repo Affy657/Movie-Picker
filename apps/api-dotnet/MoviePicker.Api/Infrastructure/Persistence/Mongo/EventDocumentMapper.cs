@@ -98,6 +98,9 @@ public static class EventDocumentMapper
         AllowSeries = doc.AllowSeries,
         AnonymousProposals = doc.AnonymousProposals,
         HideAdultTitles = doc.HideAdultTitles,
+        ImposedTheme = doc.ImposedTheme is null
+            ? null
+            : new ImposedTheme { GenreIds = doc.ImposedTheme.GenreIds, YearFrom = doc.ImposedTheme.YearFrom, YearTo = doc.ImposedTheme.YearTo },
         WinnerCount = doc.WinnerCount ?? EventConfig.DefaultWinnerCount
     };
 
@@ -113,6 +116,9 @@ public static class EventDocumentMapper
         AllowSeries = config.AllowSeries,
         AnonymousProposals = config.AnonymousProposals,
         HideAdultTitles = config.HideAdultTitles,
+        ImposedTheme = config.ImposedTheme is null
+            ? null
+            : new ImposedThemeDocument { GenreIds = [.. config.ImposedTheme.GenreIds], YearFrom = config.ImposedTheme.YearFrom, YearTo = config.ImposedTheme.YearTo },
         WinnerCount = config.WinnerCount
     };
 

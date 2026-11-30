@@ -64,7 +64,7 @@ public sealed class LaunchWheelHandler : ILaunchWheelHandler
         if (proposed.Count == 0)
             throw Errors.NoMovieProposed();
 
-        var movies = await _hiddenAdultTitles.LeaveOutOfTheDrawAsync(evt, proposed, ct);
+        var movies = evt.LeavingOffThemeTitlesOutOfTheDraw(await _hiddenAdultTitles.LeaveOutOfTheDrawAsync(evt, proposed, ct));
 
         var eligibleCount = movies.Count(m => !m.ExcludedFromWheel);
         if (eligibleCount == 0)

@@ -16,6 +16,7 @@ const draft: TemplateConfigDraft = {
   allowSeries: false,
   anonymousProposals: false,
   hideAdultTitles: false,
+  imposedTheme: null,
   winnerCount: 1,
 };
 
@@ -32,6 +33,7 @@ function makeTemplate(overrides: Partial<EventTemplateData> = {}): EventTemplate
     allowSeries: false,
     anonymousProposals: false,
     hideAdultTitles: false,
+    imposedTheme: null,
     winnerCount: 1,
     ...overrides,
   };

@@ -47,7 +47,8 @@ public sealed class UserDocumentMapperEventTemplatesTests
                 MaxParticipants = 8,
                 WheelMode = WheelMode.StrictRandom,
                 AllowSeries = true,
-                HideAdultTitles = true
+                HideAdultTitles = true,
+                ImposedTheme = new ImposedTheme { GenreIds = [27, 53], YearFrom = 1980, YearTo = 1989 }
             }
         });
 
@@ -63,6 +64,9 @@ public sealed class UserDocumentMapperEventTemplatesTests
         Assert.Equal(WheelMode.StrictRandom, template.Config.WheelMode);
         Assert.True(template.Config.AllowSeries);
         Assert.True(template.Config.HideAdultTitles);
+        Assert.Equal([27, 53], template.Config.ImposedTheme!.GenreIds);
+        Assert.Equal(1980, template.Config.ImposedTheme.YearFrom);
+        Assert.Equal(1989, template.Config.ImposedTheme.YearTo);
     }
 
     [Fact]
@@ -75,6 +79,7 @@ public sealed class UserDocumentMapperEventTemplatesTests
         var back = UserDocumentMapper.ToDomain(UserDocumentMapper.ToDocument(user));
 
         Assert.Equal(["Premier", "Second"], back.EventTemplates.Select(t => t.Name));
+        Assert.All(back.EventTemplates, t => Assert.Null(t.Config.ImposedTheme));
         Assert.Null(back.EventTemplates[0].Config.Theme);
         Assert.Null(back.EventTemplates[0].Config.MaxParticipants);
     }
