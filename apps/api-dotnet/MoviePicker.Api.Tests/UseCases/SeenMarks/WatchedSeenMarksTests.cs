@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.SeenMarks;
+using MoviePicker.Api.Application.UseCases.UserMovies;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
@@ -19,14 +20,31 @@ public sealed class WatchedSeenMarksTests
     private readonly WatchedTestKit _kit = new();
     private readonly InMemorySeenMarkRepository _marks = new();
 
-    private WatchedSeenMarks Sut(IUserRepository? users = null) => new(
+    private WatchedSeenMarks Sut(IUserRepository? users = null, WatchedHistoryReader? history = null) => new(
         _kit.Participants,
         _kit.Movies,
         users ?? _kit.Users,
         _marks,
         _kit.Events,
-        _kit.History,
+        history ?? _kit.History,
         NullLogger<WatchedSeenMarks>.Instance);
+
+    private WatchedHistoryReader HistoryReadOnlyAllAtOnce(int readers)
+    {
+        var started = 0;
+        var everyoneStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var participants = new Mock<IParticipantRepository>();
+        participants
+            .Setup(p => p.ListByUserIdAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string userId, int limit, CancellationToken ct) =>
+            {
+                if (Interlocked.Increment(ref started) == readers)
+                    everyoneStarted.SetResult();
+                await everyoneStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+                return await _kit.Participants.ListByUserIdAsync(userId, limit, ct);
+            });
+        return new WatchedHistoryReader(participants.Object, _kit.Events, _kit.Movies, _kit.Ratings, _kit.Watched, _kit.Clock);
+    }
 
     private async Task<Event> OpenNightAsync() =>
         await _kit.Events.AddAsync(new Event
@@ -93,6 +111,23 @@ public sealed class WatchedSeenMarksTests
         var mark = Assert.Single(await MarksOfAsync(movie));
         Assert.Equal(lea.Id, mark.ParticipantId);
         Assert.True(mark.Automatic);
+    }
+
+    [Fact]
+    public async Task MarkProposalAsync_ReadsTheWatchedFilmsOfEveryParticipantAtOnce()
+    {
+        var night = await OpenNightAsync();
+        var hugo = await JoinAsync(night, Someone, "Hugo");
+        var lea = await JoinAsync(night, Me, "Léa");
+        await _kit.MarkAsync(Dune, owner: Me);
+        await _kit.MarkAsync(Dune, owner: Someone);
+        var movie = await ProposeAsync(night, hugo, Dune);
+
+        await Sut(history: HistoryReadOnlyAllAtOnce(readers: 2)).MarkProposalAsync(night, movie);
+
+        Assert.Equal(
+            new[] { hugo.Id, lea.Id }.Order(),
+            (await MarksOfAsync(movie)).Select(mark => mark.ParticipantId).Order());
     }
 
     [Fact]

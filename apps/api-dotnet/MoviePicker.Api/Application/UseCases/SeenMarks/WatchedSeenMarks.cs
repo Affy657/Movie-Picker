@@ -42,18 +42,14 @@ public sealed class WatchedSeenMarks : IWatchedSeenMarks
         {
             var participants = await _participants.ListByEventIdAsync(night.Id, ct);
             var sharing = await SharingWatchedFilmsAsync(participants, ct);
-            var marked = 0;
-            foreach (var participant in sharing)
-            {
-                var watched = await _history.ReadKeysAsync(participant.UserId!, ct);
-                if (watched.Contains(movie.TmdbId, movie.MediaType))
-                {
-                    await MarkAsync(night, movie, participant, ct);
-                    marked++;
-                }
-            }
+            var histories = await Task.WhenAll(sharing.Select(participant => _history.ReadKeysAsync(participant.UserId!, ct)));
+            var watchers = sharing
+                .Where((_, index) => histories[index].Contains(movie.TmdbId, movie.MediaType))
+                .ToList();
+            foreach (var participant in watchers)
+                await MarkAsync(night, movie, participant, ct);
 
-            await SignalAsync(night, marked, ct);
+            await SignalAsync(night, watchers.Count, ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {

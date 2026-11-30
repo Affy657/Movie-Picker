@@ -3165,6 +3165,8 @@ export const fr = {
     tv_shows_not_allowed: 'Cette soirée n’autorise pas les séries TV.',
     adult_titles_hidden: 'L’hôte a masqué les films 18+ pour cette soirée.',
     off_theme: 'Ce film ne respecte pas le thème imposé par l’hôte.',
+    imposed_theme_unchecked:
+      'TMDB ne répond pas, le thème de la soirée ne peut pas encore être vérifié. Réessayez dans un moment.',
     imposed_theme_invalid: 'Ce thème n’est pas valide : 3 genres au plus et une période cohérente.',
     movie_already_proposed: 'Ce film a déjà été proposé (même id TMDB)',
     movie_title_already_proposed: 'Un film avec ce titre a déjà été proposé',

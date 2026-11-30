@@ -3124,6 +3124,8 @@ export const en: Locale = {
     tv_shows_not_allowed: 'This movie night does not allow TV shows.',
     adult_titles_hidden: 'The host has hidden 18+ titles for this movie night.',
     off_theme: 'This title does not match the theme set by the host.',
+    imposed_theme_unchecked:
+      'TMDB is not answering, so the theme of this movie night cannot be checked yet. Try again in a moment.',
     imposed_theme_invalid: 'This theme is not valid: up to 3 genres and a consistent period.',
     movie_already_proposed: 'This movie has already been proposed (same TMDB id)',
     movie_title_already_proposed: 'A movie with this title has already been proposed',

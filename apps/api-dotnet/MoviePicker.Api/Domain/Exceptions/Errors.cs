@@ -97,6 +97,9 @@ public static class Errors
     public static ConflictException OffTheme() =>
         new("This title does not match the theme the host imposed on this movie night", ErrorCodes.OffTheme);
 
+    public static ServiceUnavailableException ImposedThemeUnchecked() =>
+        new("TMDB did not answer, so the theme of this movie night cannot be checked yet", ErrorCodes.ImposedThemeUnchecked);
+
     public static BadRequestException ImposedThemeInvalid() =>
         new($"An imposed theme holds at most {ImposedTheme.MaxGenres} film genres and a period between {ImposedTheme.EarliestYear} and {ImposedTheme.LatestYear}", ErrorCodes.ImposedThemeInvalid);
 

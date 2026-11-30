@@ -263,7 +263,7 @@ public sealed class AddMovieHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_TmdbDownInAThemedNight_JudgesTheGenresAndYearSentByTheBrowser()
+    public async Task HandleAsync_TmdbDownInAThemedNight_RefusesTheTitleEvenWhenTheBrowserSendsOnThemeFacts()
     {
         var participant = ProposingParticipant(HorrorNightOfThe80s());
         CaptureInsertedMovie();
@@ -271,10 +271,31 @@ public sealed class AddMovieHandlerTests
             .Setup(t => t.GetDetailsAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("TMDB unavailable"));
 
-        var ex = await Assert.ThrowsAsync<ConflictException>(
-            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id, genreIds: [35], year: "1985")));
+        var ex = await Assert.ThrowsAsync<ServiceUnavailableException>(
+            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id, genreIds: [27], year: "1985")));
 
-        Assert.Equal(ErrorCodes.OffTheme, ex.Reason);
+        Assert.Equal(ErrorCodes.ImposedThemeUnchecked, ex.Reason);
+        _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TmdbDownWhileTheHostImposedATheme_RefusesTheTitle()
+    {
+        var participant = ProposingParticipant(ActiveEvent());
+        CaptureInsertedMovie();
+        _tmdb
+            .Setup(t => t.GetDetailsAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("TMDB unavailable"));
+        _eventRepo
+            .SetupSequence(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ActiveEvent())
+            .ReturnsAsync(HorrorNightOfThe80s());
+
+        var ex = await Assert.ThrowsAsync<ServiceUnavailableException>(
+            () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id, genreIds: [27], year: "1985")));
+
+        Assert.Equal(ErrorCodes.ImposedThemeUnchecked, ex.Reason);
+        _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

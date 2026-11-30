@@ -120,6 +120,8 @@ public sealed record Event
 
     public bool HidesAdultTitles => Config?.HideAdultTitles == true;
 
+    public bool ImposesATheme => Config?.ImposedTheme is not null;
+
     public bool IsOffTheme(Movie title) => Config?.ImposedTheme is { } theme && !theme.Admits(title);
 
     public IReadOnlyList<Movie> LeavingOffThemeTitlesOutOfTheDraw(IReadOnlyList<Movie> movies) =>

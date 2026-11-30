@@ -8,6 +8,11 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Thème imposé quand le catalogue ne répond pas** : si TMDB ne répond pas au moment de proposer un film dans une soirée à thème, la proposition est refusée avec un message qui invite à réessayer, au lieu de laisser entrer un film que le thème n’aurait pas admis.
+- **Proposer un film dans une soirée nombreuse** : la recherche des participants qui ont déjà vu le film se fait pour tous en même temps, la proposition répond plus vite.
+
 ## [1.47.0] - 2026-11-30
 
 ### Added
