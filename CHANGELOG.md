@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.48.1] - 2026-11-30
+
 ### Fixed
 
 - **Référencement Google** : les pages des profils (films vus, propositions, watchlist, listes) annoncent leur adresse de référence dès le chargement, et les pages privées ou techniques, comme l’état du service, demandent à ne pas être indexées. Google ne les classe plus en « page en double ».
@@ -1370,7 +1372,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.48.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.48.1...HEAD
+[1.48.1]: https://github.com/Affy657/Movie-Picker/compare/v1.48.0...v1.48.1
 [1.48.0]: https://github.com/Affy657/Movie-Picker/compare/v1.47.0...v1.48.0
 [1.47.0]: https://github.com/Affy657/Movie-Picker/compare/v1.46.0...v1.47.0
 [1.46.0]: https://github.com/Affy657/Movie-Picker/compare/v1.45.0...v1.46.0
