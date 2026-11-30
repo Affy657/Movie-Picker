@@ -6,6 +6,7 @@ using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.TriggerWarnings;
 using MoviePicker.Api.Infrastructure.DoesTheDogDie;
+using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure.DoesTheDogDie;
@@ -35,6 +36,7 @@ public sealed class DoesTheDogDieClientTests
         """;
 
     private readonly List<HttpRequestMessage> _requests = [];
+    private readonly RecordingSharedQuota _quota = new();
 
     private DoesTheDogDieClient Build(Func<HttpRequestMessage, HttpResponseMessage> answer, string? apiKey = ApiKey)
     {
@@ -47,6 +49,7 @@ public sealed class DoesTheDogDieClientTests
         return new DoesTheDogDieClient(
             http,
             Options.Create(new MoviePickerOptions { DoesTheDogDieApiKey = apiKey }),
+            _quota,
             NullLogger<DoesTheDogDieClient>.Instance);
     }
 
@@ -127,6 +130,32 @@ public sealed class DoesTheDogDieClientTests
         var warnings = await Build(_ => throw new HttpRequestException("down")).FindAsync(TmdbId, MovieMediaType.Movie);
 
         Assert.Null(warnings);
+    }
+
+    [Fact]
+    public async Task FindAsync_EachCallToTheSite_TakesFromTheSharedQuotaPerMinuteAndPerDay()
+    {
+        await Build(OldYeller).FindAsync(TmdbId, MovieMediaType.Movie);
+
+        Assert.Equal(
+            [
+                new SharedQuotaCall("does-the-dog-die-minute", "outbound", 25, TimeSpan.FromMinutes(1)),
+                new SharedQuotaCall("does-the-dog-die-day", "outbound", 160, TimeSpan.FromDays(1)),
+                new SharedQuotaCall("does-the-dog-die-minute", "outbound", 25, TimeSpan.FromMinutes(1)),
+                new SharedQuotaCall("does-the-dog-die-day", "outbound", 160, TimeSpan.FromDays(1)),
+            ],
+            _quota.Calls);
+    }
+
+    [Fact]
+    public async Task FindAsync_QuotaSpent_IsUnavailableWithoutCallingTheSite()
+    {
+        _quota.Allows = false;
+
+        var warnings = await Build(OldYeller).FindAsync(TmdbId, MovieMediaType.Movie);
+
+        Assert.Null(warnings);
+        Assert.Empty(_requests);
     }
 
     private sealed class RecordingHandler(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
