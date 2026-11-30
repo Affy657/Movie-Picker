@@ -17,6 +17,12 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
 
     public const string InviteTokenIndexName = "friend_groups_inviteLink_token_unique";
 
+    public const string YearReviewSlugIndexName = "friend_groups_yearReviewShares_slug";
+
+    private const string YearReviewSharesField = "yearReviewShares";
+    private const string YearReviewSlugField = "yearReviewShares.slug";
+    private const string YearReviewYearField = "yearReviewShares.year";
+
     private const string OwnerIdField = "ownerId";
     private const string MemberUserIdField = "members.userId";
     private const string InvitationUserIdField = "invitations.userId";
@@ -94,6 +100,32 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
 
     public Task<FriendGroup?> FindByInviteTokenAsync(string token, CancellationToken ct = default) =>
         FindOneAsync(Filter.Eq(InviteTokenField, token), ct);
+
+    public Task<FriendGroup?> FindByYearReviewSlugAsync(string slug, CancellationToken ct = default) =>
+        FindOneAsync(Filter.Eq(YearReviewSlugField, slug), ct);
+
+    public Task<bool> AddYearReviewShareAsync(string groupId, YearReviewShare share, CancellationToken ct = default)
+    {
+        if (ById(groupId) is not { } group)
+            return Task.FromResult(false);
+
+        var document = new YearReviewShareDocument { Year = share.Year, Slug = share.Slug, CreatedAt = share.CreatedAt.UtcDateTime };
+        return MatchAsync(
+            group & Filter.Ne(YearReviewYearField, share.Year),
+            Update.Push(YearReviewSharesField, document),
+            ct);
+    }
+
+    public Task<bool> RemoveYearReviewShareAsync(string groupId, int year, CancellationToken ct = default)
+    {
+        if (ById(groupId) is not { } group)
+            return Task.FromResult(false);
+
+        return MatchAsync(
+            group & Filter.Eq(YearReviewYearField, year),
+            Update.PullFilter(YearReviewSharesField, Builders<YearReviewShareDocument>.Filter.Eq(share => share.Year, year)),
+            ct);
+    }
 
     public async Task<FriendGroup> AddAsync(FriendGroup group, CancellationToken ct = default)
     {
@@ -440,6 +472,7 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
             : null,
         AvailabilityPoll = doc.AvailabilityPoll is { } poll ? ToDomain(poll) : null,
         Watchlist = (doc.Watchlist ?? []).ConvertAll(entry => entry.ToDomain()),
+        YearReviewShares = (doc.YearReviewShares ?? []).ConvertAll(share => new YearReviewShare(share.Year, share.Slug, AsUtc(share.CreatedAt))),
         CreatedAt = AsUtc(doc.CreatedAt),
         UpdatedAt = AsUtc(doc.UpdatedAt)
     };

@@ -30,6 +30,7 @@ public static class ErrorCodes
     public const string GroupNotFound = "group_not_found";
     public const string GroupInvitationNotFound = "group_invitation_not_found";
     public const string GroupInviteLinkInvalid = "group_invite_link_invalid";
+    public const string YearReviewNotFound = "year_review_not_found";
     public const string SavedListNotFound = "saved_list_not_found";
     public const string ListSourceNotFound = "list_source_not_found";
     public const string WatchedTitleNotFound = "watched_title_not_found";

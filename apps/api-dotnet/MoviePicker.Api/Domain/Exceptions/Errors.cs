@@ -59,6 +59,9 @@ public static class Errors
     public static NotFoundException FriendGroupInviteLinkInvalid() =>
         new("This group invitation link is unknown, expired or disabled", ErrorCodes.GroupInviteLinkInvalid);
 
+    public static NotFoundException YearReviewNotFound() =>
+        new("This year in review is not available or no longer shared", ErrorCodes.YearReviewNotFound);
+
     public static NotFoundException SavedListNotFound() =>
         new("Saved list not found", ErrorCodes.SavedListNotFound);
 

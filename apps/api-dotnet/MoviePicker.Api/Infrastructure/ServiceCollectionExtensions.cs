@@ -464,6 +464,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<MySpaceSearch>();
         services.AddScoped<PublicListSearch>();
         services.AddScoped<FriendGroupNightsReader>();
+        services.AddScoped<GroupYearReviewReader>();
         services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();

@@ -221,6 +221,7 @@ public sealed class SharedRateLimitFilterTests
 
     [Theory]
     [InlineData(typeof(EventRecapController), nameof(EventRecapController.Get), RateLimitingExtensions.RecapDocumentPolicy)]
+    [InlineData(typeof(YearReviewDocumentController), nameof(YearReviewDocumentController.Get), RateLimitingExtensions.YearReviewDocumentPolicy)]
     [InlineData(typeof(EventInvitationController), nameof(EventInvitationController.Get), RateLimitingExtensions.InvitationDocumentPolicy)]
     [InlineData(typeof(MovieShareDocumentController), nameof(MovieShareDocumentController.GetFilm), RateLimitingExtensions.MovieDocumentPolicy)]
     [InlineData(typeof(ProfileShareDocumentController), nameof(ProfileShareDocumentController.GetProfile), RateLimitingExtensions.ProfileDocumentPolicy)]

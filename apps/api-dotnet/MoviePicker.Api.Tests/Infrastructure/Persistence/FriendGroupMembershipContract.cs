@@ -417,4 +417,33 @@ public abstract class FriendGroupMembershipContract
         Assert.Empty((await Groups.FindAsync(inviting.Id))!.Invitations);
         Assert.NotNull(await Groups.FindAsync(own.Id));
     }
+
+    [Fact]
+    public async Task YearReviewShares_KeepOneLinkPerYear_FoundByItsSlug_UntilRemoved()
+    {
+        var group = await CreateAsync(NewUserId(), "Partagé");
+        var slug = Guid.NewGuid().ToString("N");
+
+        Assert.True(await Groups.AddYearReviewShareAsync(group.Id, new YearReviewShare(2026, slug, Now)));
+        Assert.False(await Groups.AddYearReviewShareAsync(group.Id, new YearReviewShare(2026, Guid.NewGuid().ToString("N"), Now)));
+        Assert.True(await Groups.AddYearReviewShareAsync(group.Id, new YearReviewShare(2025, Guid.NewGuid().ToString("N"), Now)));
+
+        var found = (await Groups.FindByYearReviewSlugAsync(slug))!;
+        Assert.Equal(group.Id, found.Id);
+        Assert.Equal(new YearReviewShare(2026, slug, Now), found.YearReviewShareOf(2026));
+        Assert.Equal(2, found.YearReviewShares.Count);
+
+        Assert.True(await Groups.RemoveYearReviewShareAsync(group.Id, 2026));
+        Assert.False(await Groups.RemoveYearReviewShareAsync(group.Id, 2026));
+        Assert.Null(await Groups.FindByYearReviewSlugAsync(slug));
+        Assert.Equal([2025], (await Groups.FindAsync(group.Id))!.YearReviewShares.Select(share => share.Year));
+    }
+
+    [Fact]
+    public async Task YearReviewShares_OnAnUnknownGroup_ChangeNothing()
+    {
+        Assert.False(await Groups.AddYearReviewShareAsync(NewUserId(), new YearReviewShare(2026, "slug", Now)));
+        Assert.False(await Groups.RemoveYearReviewShareAsync(NewUserId(), 2026));
+        Assert.Null(await Groups.FindByYearReviewSlugAsync(Guid.NewGuid().ToString("N")));
+    }
 }

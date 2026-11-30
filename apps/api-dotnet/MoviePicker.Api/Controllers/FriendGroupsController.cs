@@ -68,6 +68,49 @@ public sealed class FriendGroupsController : ControllerBase
         return Ok(await handler.HandleAsync(userId, id, ct));
     }
 
+    [HttpGet("{id}/year-reviews/{year:int}")]
+    [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
+    [ProducesResponseType(typeof(GroupYearReviewResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> YearReview(
+        string id,
+        int year,
+        [FromServices] IGetGroupYearReviewHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        return Ok(await handler.HandleAsync(userId, id, year, ct));
+    }
+
+    [HttpPost("{id}/year-reviews/{year:int}/share")]
+    [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
+    [ProducesResponseType(typeof(YearReviewShareResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ShareYearReview(
+        string id,
+        int year,
+        [FromServices] IShareGroupYearReviewHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        return Ok(await handler.HandleAsync(userId, id, year, ct));
+    }
+
+    [HttpDelete("{id}/year-reviews/{year:int}/share")]
+    [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> StopSharingYearReview(
+        string id,
+        int year,
+        [FromServices] IStopSharingGroupYearReviewHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        await handler.HandleAsync(userId, id, year, ct);
+        return NoContent();
+    }
+
     [HttpPatch("{id}")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(FriendGroupSummaryResponse), StatusCodes.Status200OK)]
