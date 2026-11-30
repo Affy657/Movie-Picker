@@ -4420,13 +4420,12 @@ export const en: Locale = {
       nextWhen: 'Next',
       nextWhat: 'Coming up',
       nextDetail:
-        'The queued entries, in the order they will be taken: warnings on movie pages first, then group life, a reworked group page and settings.',
+        'The queued entries, in the order they will be taken: group life first, with the year in review and a reworked group page, then reworked settings.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
-      nextItem1: 'Trigger warnings',
-      nextItem2: 'Year in review',
-      nextItem3: 'Group page',
-      nextItem4: 'Reworked settings',
+      nextItem1: 'Year in review',
+      nextItem2: 'Group page',
+      nextItem3: 'Reworked settings',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:
