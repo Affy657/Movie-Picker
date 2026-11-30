@@ -7,6 +7,7 @@ import PosterBackdrop from '@/shared/components/PosterBackdrop';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ProposerBadge } from '@/features/events/components/eventMovieCardParts';
 import MovieFacts from '@/features/movies/components/MovieFacts';
+import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
 import MovieRatingDialog from '@/features/events/components/MovieRatingDialog';
@@ -425,6 +426,12 @@ function WinnerBody({
           t={t}
         />
       </div>
+      <TriggerWarnings
+        tmdbId={movie.tmdbId}
+        mediaType={movie.mediaType ?? 'movie'}
+        size="sm"
+        className={styles.triggerWarnings}
+      />
       <WatchProviderChips
         providers={movie.watchProviders ?? []}
         watchPageUrl={movie.tmdbWatchPageUrl}

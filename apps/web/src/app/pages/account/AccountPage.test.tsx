@@ -141,6 +141,74 @@ describe('AccountPage (MSW)', () => {
     await waitFor(() => expect(patchedRatingScale).toBe('ten'));
   });
 
+  it('shows every trigger warning by default and hides the one I switch off', async () => {
+    const user = userEvent.setup();
+    let patchedHidden: string[] | undefined;
+    const profile = { userId: 'u-acc', displayName: 'Pat', emailMasked: 'p***@test.local' };
+
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile(profile))
+      ),
+      http.patch(`${TEST_API_V1}/auth/me`, async ({ request }) => {
+        const body = (await request.json()) as Pick<UserProfile, 'hiddenTriggerWarnings'>;
+        patchedHidden = body.hiddenTriggerWarnings;
+        return apiJson<'UserProfileResponse'>(
+          buildUserProfile({ ...profile, hiddenTriggerWarnings: body.hiddenTriggerWarnings })
+        );
+      })
+    );
+
+    renderAccount('/settings/preferences');
+
+    const section = await screen.findByRole('group', { name: 'Trigger warnings' });
+    const switches = within(section).getAllByRole('switch');
+    expect(switches).toHaveLength(8);
+    expect(switches.every((toggle) => toggle.getAttribute('aria-checked') === 'true')).toBe(true);
+
+    await user.click(within(section).getByRole('switch', { name: 'Suicide' }));
+
+    await waitFor(() => expect(patchedHidden).toEqual(['suicide']));
+    expect(within(section).getByRole('switch', { name: 'Suicide' })).toHaveAttribute(
+      'aria-checked',
+      'false'
+    );
+    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+  });
+
+  it('shows again a trigger warning I had hidden', async () => {
+    const user = userEvent.setup();
+    let patchedHidden: string[] | undefined;
+    const profile = {
+      userId: 'u-acc',
+      displayName: 'Pat',
+      emailMasked: 'p***@test.local',
+      hiddenTriggerWarnings: ['animalDeath', 'vomiting'] as UserProfile['hiddenTriggerWarnings'],
+    };
+
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile(profile))
+      ),
+      http.patch(`${TEST_API_V1}/auth/me`, async ({ request }) => {
+        const body = (await request.json()) as Pick<UserProfile, 'hiddenTriggerWarnings'>;
+        patchedHidden = body.hiddenTriggerWarnings;
+        return apiJson<'UserProfileResponse'>(
+          buildUserProfile({ ...profile, hiddenTriggerWarnings: body.hiddenTriggerWarnings })
+        );
+      })
+    );
+
+    renderAccount('/settings/preferences');
+
+    const animalDeath = await screen.findByRole('switch', { name: 'Mort d’un animal' });
+    expect(animalDeath).toHaveAttribute('aria-checked', 'false');
+
+    await user.click(animalDeath);
+
+    await waitFor(() => expect(patchedHidden).toEqual(['vomiting']));
+  });
+
   it('does not show the rating scale control for a signed-out visitor', async () => {
     server.use(authMeGuestHandler);
 
@@ -151,6 +219,7 @@ describe('AccountPage (MSW)', () => {
     });
 
     expect(screen.queryByText('Échelle des notes')).not.toBeInTheDocument();
+    expect(screen.queryByText('Trigger warnings')).not.toBeInTheDocument();
   });
 
   it('offers a visitor to create an account first, then to sign in, back to the settings', async () => {

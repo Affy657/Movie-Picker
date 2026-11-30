@@ -6,6 +6,7 @@ using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
+using MoviePicker.Api.Domain.TriggerWarnings;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
@@ -669,6 +670,23 @@ public sealed class ExportUserDataHandlerTests
         Assert.Equal(
             [(1920, MovieMediaType.Tv, "Twin Peaks", "1990", TestEpoch.AddDays(-1), (int?)null), (603, MovieMediaType.Movie, "Matrix", "1999", TestEpoch.AddDays(-3), (int?)8)],
             export.WatchedTitles.Select(x => (x.TmdbId, x.MediaType, x.Title, x.Year, x.WatchedAt, x.Rating)));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ExportsTheHiddenTriggerWarnings()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(new User
+        {
+            Email = "neo@example.com",
+            DisplayName = "Neo",
+            Handle = "neo",
+            HiddenTriggerWarnings = [TriggerWarning.FlashingLights]
+        });
+
+        var export = await f.CreateHandler().HandleAsync(user.Id);
+
+        Assert.Equal([TriggerWarning.FlashingLights], export.Profile.HiddenTriggerWarnings);
     }
 
     [Fact]

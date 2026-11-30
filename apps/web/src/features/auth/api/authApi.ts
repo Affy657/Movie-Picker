@@ -145,6 +145,7 @@ export interface ProfilePatch {
   letterboxdUsername?: string | null;
   letterboxdSyncWatchlist?: boolean;
   letterboxdSyncWatched?: boolean;
+  hiddenTriggerWarnings?: ApiSchemas['TriggerWarning'][];
 }
 
 function withProfileDefaults(profile: UserProfile): UserProfile {

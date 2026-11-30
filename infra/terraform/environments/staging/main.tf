@@ -13,6 +13,7 @@ locals {
   ])
 
   shared_secret_names = toset([
+    "DOES_THE_DOG_DIE_API_KEY",
     "GITHUB_TOKEN",
     "RESEND_API_KEY",
     "SENTRY_DSN",

@@ -9043,6 +9043,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movies/tmdb/{tmdbId}/trigger-warnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    mediaType?: components["schemas"]["MovieMediaType"];
+                };
+                header?: never;
+                path: {
+                    tmdbId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TriggerWarningsResponse"];
+                        "application/json": components["schemas"]["TriggerWarningsResponse"];
+                        "text/json": components["schemas"]["TriggerWarningsResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/movies/showcase": {
         parameters: {
             query?: never;
@@ -15371,6 +15430,7 @@ export interface components {
             supporterSince?: string | null;
             ratingScale: components["schemas"]["RatingScale"];
             dimWatched: boolean;
+            hiddenTriggerWarnings: components["schemas"]["TriggerWarning"][];
             letterboxdUsername?: string | null;
             letterboxdSyncWatchlist: boolean;
             letterboxdSyncWatched: boolean;
@@ -16609,6 +16669,7 @@ export interface components {
             /** @enum {string|null} */
             ratingScale?: "five" | "ten" | null;
             dimWatched?: boolean | null;
+            hiddenTriggerWarnings?: components["schemas"]["TriggerWarning"][] | null;
             /** @enum {string|null} */
             avatarId?: "alpha" | "beta" | "bolt" | "byte" | "crux" | "delta" | "flux" | "forge" | "gamma" | "jolt" | "kilo" | "laser" | "dex" | "sigma" | "droid" | "theta" | "chip" | "vibe" | "cute" | "wink" | "hero" | "halo" | "grin" | "cool" | "keen" | "jazz" | "fizz" | "zest" | "bold" | "epic" | "bask" | "nod" | "glow" | "zoom" | "snap" | "luxe" | null;
             useAvatarPhoto?: boolean | null;
@@ -16867,6 +16928,11 @@ export interface components {
             p256dh: string;
             auth: string;
         };
+        /** @enum {string} */
+        TriggerWarning: "sexualViolence" | "animalDeath" | "flashingLights" | "suicide" | "selfHarm" | "childAbuse" | "domesticViolence" | "vomiting";
+        TriggerWarningsResponse: {
+            warnings: components["schemas"]["TriggerWarning"][];
+        };
         TwoFactorBackupCodesResponse: {
             backupCodes: string[];
         };
@@ -16976,6 +17042,7 @@ export interface components {
             accentColor: components["schemas"]["AccentColor"];
             ratingScale: components["schemas"]["RatingScale"];
             dimWatched: boolean;
+            hiddenTriggerWarnings: components["schemas"]["TriggerWarning"][];
             avatarId: string;
             avatarPhotoId: string | null;
             generatedAvatarId: string;

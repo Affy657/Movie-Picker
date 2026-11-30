@@ -394,6 +394,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         SupporterSince = user.SupporterSince,
         RatingScale = user.RatingScale,
         DimWatched = user.DimWatched,
+        HiddenTriggerWarnings = user.HiddenTriggerWarnings,
         LetterboxdUsername = user.LetterboxdUsername,
         LetterboxdSyncWatchlist = user.LetterboxdSyncWatchlist,
         LetterboxdSyncWatched = user.LetterboxdSyncWatched,

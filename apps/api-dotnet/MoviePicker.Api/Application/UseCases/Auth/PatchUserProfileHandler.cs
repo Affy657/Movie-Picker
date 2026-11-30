@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.TriggerWarnings;
 
 namespace MoviePicker.Api.Application.UseCases.Auth;
 
@@ -43,6 +44,7 @@ public sealed class PatchUserProfileHandler : IPatchUserProfileHandler
             && request.AccentColor is null
             && request.RatingScale is null
             && request.DimWatched is null
+            && request.HiddenTriggerWarnings is null
             && request.AvatarId is null
             && request.UseAvatarPhoto is null
             && request.Handle is null
@@ -141,6 +143,7 @@ public sealed class PatchUserProfileHandler : IPatchUserProfileHandler
             AccentColor = accent,
             RatingScale = ratingScale,
             DimWatched = request.DimWatched ?? user.DimWatched,
+            HiddenTriggerWarnings = request.HiddenTriggerWarnings is { } hidden ? NormalizeHidden(hidden) : user.HiddenTriggerWarnings,
             AvatarId = avatarId,
             AvatarPhoto = avatarPhoto,
             Handle = handle,
@@ -184,6 +187,12 @@ public sealed class PatchUserProfileHandler : IPatchUserProfileHandler
         if (request.UseAvatarPhoto == false || request.AvatarId is not null)
             return current is null ? null : current with { IsActive = false };
         return current;
+    }
+
+    private static List<TriggerWarning> NormalizeHidden(IEnumerable<TriggerWarning> hidden)
+    {
+        var chosen = hidden.ToHashSet();
+        return Enum.GetValues<TriggerWarning>().Where(chosen.Contains).ToList();
     }
 
     private static T ParseEnum<T>(string raw, T defaultValue) where T : struct, Enum =>

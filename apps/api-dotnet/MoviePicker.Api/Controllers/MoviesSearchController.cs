@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieDetails;
 using MoviePicker.Api.Application.UseCases.ProfileBanners;
 using MoviePicker.Api.Application.UseCases.SearchMovies;
+using MoviePicker.Api.Application.UseCases.TriggerWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Web;
 
@@ -93,4 +94,15 @@ public sealed class MoviesSearchController : ControllerBase
             return NotFound();
         return Ok(backdrops);
     }
+
+    [HttpGet("tmdb/{tmdbId:int:min(1)}/trigger-warnings")]
+    [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
+    [ProducesResponseType(typeof(TriggerWarningsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetTriggerWarnings(
+        int tmdbId,
+        [FromQuery] MovieMediaType mediaType,
+        [FromServices] IGetTriggerWarningsHandler handler,
+        CancellationToken ct) =>
+        Ok(await handler.HandleAsync(tmdbId, mediaType, ct));
 }

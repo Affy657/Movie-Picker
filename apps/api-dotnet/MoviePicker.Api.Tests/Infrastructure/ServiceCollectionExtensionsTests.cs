@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Infrastructure;
+using MoviePicker.Api.Infrastructure.DoesTheDogDie;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
 using MoviePicker.Api.Infrastructure.Posters;
 using MoviePicker.Api.Infrastructure.Tmdb;
@@ -107,6 +108,16 @@ public sealed class ServiceCollectionExtensionsTests
             Environments.Development);
 
         Assert.Equal(typeof(StubTmdbMovieSearch), ImplOf<ITmdbMovieSearch>(services));
+    }
+
+    [Fact]
+    public void AddMoviePicker_E2eStubFlag_RegistersStubTriggerWarnings()
+    {
+        var services = Wire(
+            new Dictionary<string, string?> { ["E2E_STUB_TMDB"] = "1" },
+            Environments.Development);
+
+        Assert.Equal(typeof(StubTriggerWarningSource), ImplOf<ITriggerWarningSource>(services));
     }
 
     [Fact]

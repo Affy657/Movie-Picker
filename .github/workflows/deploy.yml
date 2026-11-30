@@ -504,9 +504,15 @@ jobs:
             if gcloud secrets describe TMDB_READ_ACCESS_TOKEN >/dev/null 2>&1; then
               SECRETS="$SECRETS,TMDB_READ_ACCESS_TOKEN=TMDB_READ_ACCESS_TOKEN:latest"
             fi
+            if gcloud secrets versions describe latest --secret=DOES_THE_DOG_DIE_API_KEY >/dev/null 2>&1; then
+              SECRETS="$SECRETS,DOES_THE_DOG_DIE_API_KEY=DOES_THE_DOG_DIE_API_KEY:latest"
+            fi
             SCHEDULER_ENV="##SCHEDULER_OIDC_AUDIENCE=${PRODUCTION_API_URL}##SCHEDULER_OIDC_SERVICE_ACCOUNT=${SCHEDULER_SERVICE_ACCOUNT_NAME}@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
           else
             SECRETS="MONGODB_URI=STAGING_MONGODB_URI:latest,OAUTH_GOOGLE_CLIENT_ID=STAGING_OAUTH_GOOGLE_CLIENT_ID:latest,OAUTH_GOOGLE_CLIENT_SECRET=STAGING_OAUTH_GOOGLE_CLIENT_SECRET:latest,OAUTH_GITHUB_CLIENT_ID=STAGING_OAUTH_GITHUB_CLIENT_ID:latest,OAUTH_GITHUB_CLIENT_SECRET=STAGING_OAUTH_GITHUB_CLIENT_SECRET:latest,TMDB_API_KEY=TMDB_API_KEY:latest,VAPID_PUBLIC_KEY=VAPID_PUBLIC_KEY:latest,VAPID_PRIVATE_KEY=VAPID_PRIVATE_KEY:latest,SENTRY_DSN=SENTRY_DSN:latest,RESEND_API_KEY=RESEND_API_KEY:latest,GITHUB_TOKEN=GITHUB_TOKEN:latest"
+            if gcloud secrets versions describe latest --secret=DOES_THE_DOG_DIE_API_KEY >/dev/null 2>&1; then
+              SECRETS="$SECRETS,DOES_THE_DOG_DIE_API_KEY=DOES_THE_DOG_DIE_API_KEY:latest"
+            fi
           fi
           # --set-env-vars dict parsing treats ':' and ',' specially; ^##^ sets an alternate delimiter (gcloud topic escaping).
           # PUBLIC_WEB_BASE_URL is the first allowed origin, the web app of this stage: the API

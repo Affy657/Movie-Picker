@@ -214,6 +214,10 @@
     justify-content: center;
   }
 
+  .triggerWarnings {
+    align-items: center;
+  }
+
   .winnerTitle {
     font-size: var(--font-size-4xl);
   }

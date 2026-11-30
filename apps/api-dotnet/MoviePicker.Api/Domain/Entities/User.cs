@@ -1,3 +1,5 @@
+using MoviePicker.Api.Domain.TriggerWarnings;
+
 namespace MoviePicker.Api.Domain.Entities;
 
 public enum UiThemePreference
@@ -91,6 +93,7 @@ public sealed record User
     public AccentColor AccentColor { get; init; } = AccentColor.Default;
     public RatingScale RatingScale { get; init; } = RatingScale.Five;
     public bool DimWatched { get; init; }
+    public IReadOnlyList<TriggerWarning> HiddenTriggerWarnings { get; init; } = [];
     public string AvatarId { get; init; } = string.Empty;
     public AvatarPhoto? AvatarPhoto { get; init; }
     public string DisplayedAvatarId => AvatarPhoto.DisplayedAvatarIdOf(AvatarId, AvatarPhoto);
