@@ -58,9 +58,12 @@ Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuit
 
 - `M` **Alerte d'arrivée en streaming** : quand un film de la liste « À voir ensemble » d'un groupe arrive sur une plateforme en France, ses membres sont prévenus, avec un bouton qui crée une soirée du groupe où le film est déjà proposé.
 - `L` **Listes intelligentes** : une liste qui se remplit toute seule dans tout le catalogue TMDB à partir de règles combinées (genres, décennie, note, durée, acteurs, réalisateur, plateformes) et se met à jour d'elle-même, à enregistrer dans Mes listes comme une saga.
+- `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
 
 ### Fiches films
 
+- `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
+- `S` **Note Letterboxd sur la fiche d'un film** : la fiche d'un film affiche sa note moyenne Letterboxd et son nombre de notes à côté de la note TMDB, avec un lien vers sa page Letterboxd.
 - `XL` **Vrai support des séries (progression par épisode)** : suivre la saison et l'épisode en cours d'une série et le prochain à voir, via les endpoints TMDB dédiés. Remplace le traitement actuel d'une série comme un simple film.
 
 ### Profil et social
