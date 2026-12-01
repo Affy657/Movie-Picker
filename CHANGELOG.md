@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **La barre du haut se range pendant le défilement** : sur téléphone, elle glisse hors de l’écran quand vous descendez dans une page et revient dès que vous remontez, pour laisser plus de place au contenu.
+
 ### Changed
 
 - **La frise du dossier technique** : la refonte des visuels du bilan de l’année rejoint ce qui vient ensuite.
