@@ -1,15 +1,11 @@
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Logging.Console;
 using MoviePicker.Api.Infrastructure;
 using MoviePicker.Api.Infrastructure.Web;
 using MoviePicker.Api.Infrastructure.Web.OpenApi;
-using Sentry;
-using Sentry.Extensibility;
-using Sentry.Extensions.Logging;
 
 EnvLoader.LoadFromEnvFileIfExists();
 
@@ -42,24 +38,7 @@ var sentryDsn = builder.Configuration["SENTRY_DSN"];
 if (!string.IsNullOrWhiteSpace(sentryDsn))
 {
     builder.WebHost.UseSentry(options =>
-    {
-        options.Dsn = sentryDsn;
-        options.Environment = builder.Configuration["SENTRY_ENVIRONMENT"] ?? builder.Environment.EnvironmentName;
-        options.Release = builder.Configuration["SENTRY_RELEASE"];
-        options.SendDefaultPii = false;
-        options.MaxRequestBodySize = RequestSize.None;
-        options.MinimumBreadcrumbLevel = LogLevel.None;
-        options.MinimumEventLevel = LogLevel.Error;
-        options.AddLogEntryFilter(SentryBeforeSend.IsLogNoise);
-        options.AddExceptionFilterForType<AuthenticationFailureException>();
-        options.SetBeforeSend(SentryBeforeSend.Prepare);
-        options.SetBeforeSendTransaction(SentryBeforeSend.PrepareTransaction);
-        options.SetBeforeBreadcrumb(SentryBeforeSend.RedactBreadcrumb);
-        options.TracesSampler = context => SentryBeforeSend.SampleTrace(context.TransactionContext.Name);
-        var revision = Environment.GetEnvironmentVariable("K_REVISION");
-        if (!string.IsNullOrWhiteSpace(revision))
-            options.ServerName = revision;
-    });
+        SentrySetup.Configure(options, sentryDsn, builder.Configuration, builder.Environment.EnvironmentName));
 }
 
 builder.Services.AddResponseCompression(options =>

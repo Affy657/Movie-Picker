@@ -4,8 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { LocaleProvider } from '@/shared/i18n';
+import { captureException } from '@/shared/observability/sentry';
 import { reloadForFreshBuild, reloadIfStaleBuild } from '@/shared/pwa/staleBuildReload';
 import type { ReactNode } from 'react';
+
+vi.mock('@/shared/observability/sentry', () => ({ captureException: vi.fn() }));
 
 vi.mock('@/shared/pwa/staleBuildReload', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/pwa/staleBuildReload')>()),
@@ -69,6 +72,26 @@ describe('ErrorBoundary', () => {
     );
 
     expect(reloadIfStaleBuild).toHaveBeenCalledWith(missing);
+  });
+
+  it.each([
+    ['reports nothing to Sentry when a missing chunk reloads the page', true, 0],
+    ['still reports a missing chunk when the page cannot reload', false, 1],
+  ])('%s', (_, reloaded, reports) => {
+    vi.mocked(captureException).mockClear();
+    vi.mocked(reloadIfStaleBuild).mockReturnValueOnce(reloaded);
+    const missing = new Error('Unable to preload CSS for /assets/StarRating.css');
+    function MissingStyles(): never {
+      throw missing;
+    }
+
+    render(
+      <BoundaryHarness>
+        <MissingStyles />
+      </BoundaryHarness>
+    );
+
+    expect(captureException).toHaveBeenCalledTimes(reports);
   });
 
   it('reloads on a failed chunk, React.lazy would only rethrow the same rejection', async () => {
