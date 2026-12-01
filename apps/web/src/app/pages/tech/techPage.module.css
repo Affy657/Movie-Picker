@@ -172,7 +172,8 @@
 
 .rail {
   position: sticky;
-  top: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  top: var(--header-offset);
+  transition: top var(--duration-slow) var(--ease-out);
   z-index: var(--z-sticky);
   display: grid;
   margin-top: var(--space-6);

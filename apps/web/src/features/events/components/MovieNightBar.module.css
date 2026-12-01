@@ -1,6 +1,7 @@
 .bar {
   position: sticky;
-  top: var(--header-height);
+  top: var(--header-offset);
+  transition: top var(--duration-slow) var(--ease-out);
   z-index: var(--z-sticky-bar);
   background: var(--color-bg-translucent);
   border-bottom: 1px solid var(--color-border-subtle);

@@ -343,6 +343,7 @@
   --space-24: 6rem;
 
   --header-height: 3.5rem;
+  --header-offset: calc(var(--header-height) + env(safe-area-inset-top, 0px));
   --mobile-nav-height: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
 
   --icon-xs: 0.75rem;

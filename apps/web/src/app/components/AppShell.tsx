@@ -1,5 +1,12 @@
 import clsx from 'clsx';
-import { Suspense, useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
+import {
+  Suspense,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+  type SVGProps,
+} from 'react';
 import { Bookmark, CalendarDays, Compass, LogIn, Plus, UserRound } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation, type TranslationKey, type Translate } from '@/shared/i18n';
@@ -26,6 +33,7 @@ import SessionExpiredNotice from './SessionExpiredNotice';
 import AccountDeletedNotice from './AccountDeletedNotice';
 import TopNoticeQueueProvider from './TopNoticeQueueProvider';
 import { useLegacyMovieLinkRedirect } from './useLegacyMovieLinkRedirect';
+import { useHeaderAutoHide } from './useHeaderAutoHide';
 import DevQuickLoginButton from '@/app/components/DevQuickLoginButton';
 import styles from './AppShell.module.css';
 import Button, { buttonClass } from '@/shared/components/Button';
@@ -282,6 +290,8 @@ export default function AppShell() {
   const { t } = useTranslation();
   const { user, isLoading } = useAuth();
   const location = useLocation();
+  const headerRef = useRef<HTMLElement>(null);
+  const headerHidden = useHeaderAutoHide(headerRef);
   useLetterboxdAutoSync();
   useLegacyMovieLinkRedirect();
 
@@ -324,11 +334,11 @@ export default function AppShell() {
   return (
     <CreateEventDialogProvider>
       <CommandPaletteProvider>
-        <div className={styles.root}>
+        <div className={styles.root} data-header-hidden={headerHidden || undefined}>
           <a href="#main-content" className={styles.skipLink}>
             {t('nav.skipToMain')}
           </a>
-          <header className={styles.header}>
+          <header ref={headerRef} className={styles.header}>
             <div className={styles.headerInner}>
               <HeaderBrand label={t('nav.brandLabel')} />
               <nav

@@ -21,7 +21,8 @@
 
 .headerRow {
   position: sticky;
-  top: calc(var(--header-height) + var(--event-sticky-bar-height, 0px));
+  top: calc(var(--header-offset) + var(--event-sticky-bar-height, 0px));
+  transition: top var(--duration-slow) var(--ease-out);
   z-index: var(--z-sticky);
   display: grid;
   align-items: center;

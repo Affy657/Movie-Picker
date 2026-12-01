@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { setupServer } from 'msw/node';
@@ -207,6 +207,43 @@ describe('AppShell', () => {
     await screen.findAllByRole('link', { name: /^se connecter$/i }, { timeout: 20000 });
     const [, mobileNav] = screen.getAllByRole('navigation', { name: 'Navigation principale' });
     expect(within(mobileNav!).getByRole('link', { name: 'Créer' })).toHaveAttribute('href', '/new');
+  });
+
+  it('slides the header away while the page scrolls down on a phone', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }))
+    );
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 5000,
+    });
+    try {
+      server.use(authMeGuestHandler);
+      renderShell('/films/tendances');
+      const header = screen.getByRole('banner');
+      const shell = header.parentElement!;
+      expect(shell).not.toHaveAttribute('data-header-hidden');
+
+      for (const y of [200, 400]) {
+        Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: y });
+        fireEvent.scroll(window);
+      }
+
+      await waitFor(() => expect(shell).toHaveAttribute('data-header-hidden'));
+    } finally {
+      vi.unstubAllGlobals();
+      Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 0 });
+    }
   });
 
   it('keeps the English suggestion waiting behind the in-app browser notice', async () => {
