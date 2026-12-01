@@ -104,74 +104,30 @@ describe('useHeaderAutoHide on a phone', () => {
     stubViewport({ mobile: true });
   });
 
-  it('hides the header once the page scrolls down past it', () => {
+  it.each([
+    { scroll: 'down past the header', path: [100, 200], hidden: true },
+    { scroll: 'back up after hiding it', path: [100, 600, 580], hidden: false },
+    { scroll: 'up by a small nudge', path: [100, 600, 590], hidden: true },
+    { scroll: 'down by a small nudge', path: [100, 600, 500, 510], hidden: false },
+    {
+      scroll: 'down by small steps that add up',
+      path: [100, 600, 500, 510, 520, 530],
+      hidden: true,
+    },
+    { scroll: 'within the height of the header', path: [20, HEADER_HEIGHT], hidden: false },
+    { scroll: 'back to the top', path: [100, 600, 0], hidden: false },
+    {
+      scroll: 'into the rubber band past the bottom',
+      path: [MAX_SCROLL - 200, MAX_SCROLL, MAX_SCROLL + 60, MAX_SCROLL + 20, MAX_SCROLL],
+      hidden: true,
+    },
+    { scroll: 'by a jump that no finger made', path: [100, 200, 150, 3000], hidden: false },
+  ])('leaves the header hidden=$hidden when the page scrolls $scroll', ({ path, hidden }) => {
     renderHarness();
 
-    scrollThrough(100, 200);
+    scrollThrough(...path);
 
-    expect(headerHidden()).toBe(true);
-  });
-
-  it('shows the header again as soon as the page scrolls back up', () => {
-    renderHarness();
-    scrollThrough(100, 600);
-
-    scrollTo(580);
-
-    expect(headerHidden()).toBe(false);
-  });
-
-  it('ignores a small upward nudge', () => {
-    renderHarness();
-    scrollThrough(100, 600);
-
-    scrollTo(590);
-
-    expect(headerHidden()).toBe(true);
-  });
-
-  it('ignores a small downward nudge', () => {
-    renderHarness();
-    scrollThrough(100, 600, 500);
-
-    scrollTo(510);
-
-    expect(headerHidden()).toBe(false);
-  });
-
-  it('adds up small movements in the same direction', () => {
-    renderHarness();
-    scrollThrough(100, 600, 500);
-
-    scrollThrough(510, 520, 530);
-
-    expect(headerHidden()).toBe(true);
-  });
-
-  it('keeps the header visible while it still covers the top of the page', () => {
-    renderHarness();
-
-    scrollThrough(20, HEADER_HEIGHT);
-
-    expect(headerHidden()).toBe(false);
-  });
-
-  it('shows the header when the page comes back to the top, whatever the travel', () => {
-    renderHarness();
-    scrollThrough(100, 600);
-
-    scrollTo(0);
-
-    expect(headerHidden()).toBe(false);
-  });
-
-  it('ignores the rubber band past the bottom of the page', () => {
-    renderHarness();
-    scrollThrough(MAX_SCROLL - 200, MAX_SCROLL);
-
-    scrollThrough(MAX_SCROLL + 60, MAX_SCROLL + 20, MAX_SCROLL);
-
-    expect(headerHidden()).toBe(true);
+    expect(headerHidden()).toBe(hidden);
   });
 
   it('shows the header when the page becomes too short to scroll', () => {
@@ -183,15 +139,6 @@ describe('useHeaderAutoHide on a phone', () => {
     });
 
     scrollTo(0);
-
-    expect(headerHidden()).toBe(false);
-  });
-
-  it('keeps its state across a jump that no finger made', () => {
-    renderHarness();
-    scrollThrough(100, 200, 150);
-
-    scrollTo(3000);
 
     expect(headerHidden()).toBe(false);
   });
