@@ -36,6 +36,23 @@ Le flow est le même partout, seuls les moyens changent :
 
 Dans un fil cloud, le conteneur peut être recyclé à tout moment : pousser la branche de travail de la session (`claude/...`) à chaque étape franchie, et écrire en mémoire du projet ce qu'un fil suivant devrait savoir (choix de l'utilisateur, liens des maquettes, état de la livraison).
 
+### Contexte chargé ou grosse feature : sous-agents
+
+Une conversation trop pleine fait perdre des détails, et un résumé automatique (compact) en perd davantage : c'est là que naissent les erreurs. Le skill ne peut pas lancer `/compact` lui-même, il économise donc le contexte en confiant le travail lourd à des sous-agents (outil `Agent`) dès que l'un de ces signaux apparaît :
+
+- la conversation a déjà été résumée une fois, ou elle a traversé beaucoup de lectures de fichiers et d'allers-retours ;
+- la feature est grosse : entrée `L` ou `XL`, ou diff de plus de 1 500 lignes environ depuis `origin/master`.
+
+Ce qui part alors en sous-agents :
+
+- **la revue de code** (étape 6, et la revue d'un delta aux étapes 7 et 8) : un sous-agent par revue, lancés en parallèle (`engineering:code-review`, et `/security-review` quand il s'applique), chacun avec la branche, la commande du diff (`git diff origin/master...HEAD`), le compte rendu fonctionnel et AGENTS.md à lire, sans lui souffler ce qu'on pense y trouver. Il renvoie une liste de constats (fichier, ligne, gravité, scénario d'échec). La conversation principale vérifie chaque constat dans le code avant de le corriger : un sous-agent peut se tromper avec assurance ;
+- **la vérification à l'exécution et les captures** (étape 5, et celles de l'étape 7) : un sous-agent lance l'app (`/verify`), joue les critères d'acceptation sur PC et mobile, enregistre captures et vidéo dans le dossier partagé, et renvoie les écarts trouvés et les chemins des fichiers ;
+- **l'exploration du code** au cadrage, quand la zone touchée est large : un sous-agent `Explore` qui renvoie les fichiers et les briques existantes à réutiliser.
+
+Les corrections restent dans la conversation principale, qui garde le fil de la feature. Un sous-agent ne connaît que son brief : y mettre le chemin du dépôt, la branche, les fichiers à lire, ce qu'il doit rendre, et pour le dossier partagé du projet le chemin avec sa barre finale (`/mnt/project-files/<slug>/`).
+
+Après un résumé automatique, avant de reprendre : relire ce skill, le compte rendu fonctionnel (ou la mémoire du projet), `git log` et `git diff --stat` de la branche, plutôt que se fier au résumé.
+
 ## Étape 1. Préparer
 
 - Chercher `$ARGUMENTS` dans `docs/roadmap.md` d'`origin/master` : En cours et Prochainement d'abord, puis le backlog et En pause. Une entrée prise ailleurs qu'en tête de Prochainement se signale à l'utilisateur (l'ordre est le sien), sans s'arrêter ; une entrée Rejetée ne se reprend que s'il la nomme. Rien ne correspond : lister les entrées approchantes et demander laquelle (seul cas d'arrêt hors des trois).
@@ -97,7 +114,7 @@ Corriger ce qui sort (par un test quand c'est du comportement).
 
 ## Étape 6. Revue de code et préparation de la livraison
 
-Systématique, sur tout le diff depuis `origin/master`, avant de rendre la main :
+Systématique, sur tout le diff depuis `origin/master`, avant de rendre la main. Contexte chargé ou grosse feature : les revues partent en sous-agents (§ Contexte chargé ou grosse feature).
 
 1. `engineering:code-review` (correctness, sécurité, performance, cas oubliés). **Corriger tous les retours** : un bug passe par un test qui le reproduit d'abord. Un retour jugé faux se note avec sa raison dans le message de l'arrêt 3. Un retour qui demande un choix produit devient une question de l'arrêt 3, avec recommandation.
 2. `/security-review` en plus dès que la feature touche l'authentification, les droits, un nouvel endpoint, une route anonyme, un lien public, une entrée utilisateur ou un service externe appelé à la demande (quota, cache des échecs).
@@ -164,7 +181,7 @@ Une livraison, une version, le jour même, recette d'abord.
 | Choix d'architecture | `engineering:architecture` |
 | Bug sans cause évidente | `engineering:debug` |
 | Lancer et piloter l'app | `/verify` |
-| Revue avant le test et avant la fusion | `engineering:code-review`, `/security-review`, `/simplify` |
+| Revue avant le test et avant la fusion | `engineering:code-review`, `/security-review`, `/simplify` (en sous-agents si le contexte est chargé) |
 | Migration, secret, infra | `engineering:deploy-checklist` |
 
 ## Pièges connus
