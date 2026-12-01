@@ -55,6 +55,18 @@ ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:<port> \
 
 Le `.env` de la racine est lu par `EnvLoader`, qui ne remplit que les variables **absentes** de l'environnement du processus : passer `GITHUB_TOKEN=...`, `GITHUB_REPO_OWNER=...` et `GITHUB_REPO_NAME=...` en ligne sur la commande de lancement remplace donc les vrais secrets pour une répétition à blanc d'une fonctionnalité qui appelle l'API GitHub (la création de ticket depuis « Proposer une idée », par exemple). Un jeton visiblement invalide et un dépôt inexistant font échouer tout appel réel à `api.github.com` en 401 ou 404, donc rien ne peut être écrit, tout en exerçant la forme de l'appel HTTP, ses URL et sa journalisation.
 
+## Conteneur cloud (fil de projet)
+
+Le conteneur n'a ni .NET ni Mongo au démarrage, et le proxy bloque `dot.net` et le script `dotnet-install`.
+
+- .NET 10 : `apt-get update && apt-get install -y dotnet-sdk-10.0`. NuGet passe.
+- Mongo en replica set (sinon toute création de soirée renvoie 500 « Standalone servers do not support transactions ») : `nohup dockerd > /tmp/dockerd.log 2>&1 &`, puis `node scripts/mongo-replica-set.mjs --container mp-mongo --port 27017`. Tests d'intégration avec `MONGODB_TEST_URI='mongodb://127.0.0.1:27017/?directConnection=true'`.
+- API : variables de `e2e/apiServer.ts`, `MONGODB_URI='mongodb://127.0.0.1:27017/moviepicker_dev?directConnection=true'`, `ASPNETCORE_ENVIRONMENT=Development` (le seed Debug crée `dev@test.local`), `dotnet run --project apps/api-dotnet/MoviePicker.Api --no-launch-profile`.
+- Front : `pnpm install --frozen-lockfile`, puis `VITE_API_URL=<URL de l'API> pnpm --filter web exec vite --host localhost --port 5173`. Un seul serveur Vite à la fois (verrou `vite:command-lock`).
+- Navigateur : Chromium seul, pas de WebKit. La version de Playwright épinglée par le dépôt n'a pas son navigateur : une config locale non versionnée avec `launchOptions.executablePath: '/opt/pw-browsers/chromium'` et le seul projet chromium.
+- Passkeys : authentificateur virtuel CDP (`WebAuthn.addVirtualAuthenticator`), seulement sur `http://localhost:5173`.
+- L'utilisateur ne voit pas ce conteneur : ce qu'il doit regarder part en captures ou en vidéo dans le dossier partagé du projet.
+
 ## Nettoyer après une vérification isolée
 
 - Arrêter le processus dotnet supplémentaire : `powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort <port> -State Listen | Select-Object -ExpandProperty OwningProcess"` puis `Stop-Process -Id <pid> -Force`.
