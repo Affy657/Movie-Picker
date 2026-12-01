@@ -195,7 +195,9 @@ describe('useEventDetailPage', () => {
         apiJson<'EventDetailResponse'>(
           buildEventDetail({
             slug,
-            config: { imposedTheme: { genreIds: [27], yearFrom: 1980, yearTo: 1989 } },
+            config: {
+              imposedTheme: { genreIds: [27], yearFrom: 1980, yearTo: 1989, person: null },
+            },
           })
         )
       ),

@@ -111,10 +111,39 @@ describe('createEventDraftStorage', () => {
       );
 
     stored(horrorOfThe80s);
-    expect(readCreateEventDraft()?.fields.imposedTheme).toEqual(horrorOfThe80s);
+    expect(readCreateEventDraft()?.fields.imposedTheme).toEqual({
+      ...horrorOfThe80s,
+      person: null,
+    });
 
     stored({ genreIds: ['horror'], yearFrom: 1980 });
     expect(readCreateEventDraft()?.fields.imposedTheme).toBeNull();
+  });
+
+  it('restores the imposed person and drops one it cannot read', () => {
+    const carpenter = {
+      id: 11770,
+      name: 'John Carpenter',
+      profileUrl: null,
+      directs: true,
+      movieIds: [1091],
+      seriesIds: [],
+    };
+    const stored = (person: unknown) =>
+      sessionStorage.setItem(
+        CREATE_EVENT_DRAFT_KEY,
+        JSON.stringify({
+          date: '2026-12-04',
+          time: '20:00',
+          fields: { imposedTheme: { genreIds: [], yearFrom: null, yearTo: null, person } },
+        })
+      );
+
+    stored(carpenter);
+    expect(readCreateEventDraft()?.fields.imposedTheme?.person).toEqual(carpenter);
+
+    stored({ ...carpenter, movieIds: ['1091'] });
+    expect(readCreateEventDraft()?.fields.imposedTheme?.person).toBeNull();
   });
 
   it('survives a storage that throws', () => {

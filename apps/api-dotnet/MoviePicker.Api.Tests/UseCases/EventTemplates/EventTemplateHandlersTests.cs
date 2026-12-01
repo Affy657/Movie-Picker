@@ -2,6 +2,7 @@ using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.EventTemplates;
+using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
@@ -132,6 +133,7 @@ public sealed class ListEventTemplatesHandlerTests
 public sealed class CreateEventTemplateHandlerTests
 {
     private readonly Mock<IUserRepository> _users = new();
+    private readonly Mock<ITmdbMovieSearch> _tmdb = new();
     private readonly CreateEventTemplateHandler _sut;
     private EventTemplate? _added;
     private DateTimeOffset? _addedAt;
@@ -146,7 +148,7 @@ public sealed class CreateEventTemplateHandlerTests
                 _addedAt = now;
             })
             .ReturnsAsync(true);
-        _sut = new CreateEventTemplateHandler(_users.Object, new FrozenClock(TemplateFixtures.Now));
+        _sut = new CreateEventTemplateHandler(_users.Object, new FrozenClock(TemplateFixtures.Now), new ImposedThemeResolver(_tmdb.Object));
     }
 
     private void HasUser(User user) =>
@@ -224,6 +226,25 @@ public sealed class CreateEventTemplateHandlerTests
         Assert.Equal([27, 53], _added!.Config.ImposedTheme!.GenreIds);
         Assert.Equal(1980, created.ImposedTheme!.YearFrom);
         Assert.Equal(1989, created.ImposedTheme.YearTo);
+    }
+
+    [Fact]
+    public async Task HandleAsync_KeepsTheImposedPersonWithItsFilmography()
+    {
+        HasUser(new User { Id = "u1" });
+        _tmdb.Setup(t => t.GetPersonCreditsAsync(11770, CatalogLanguage.French, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TmdbPersonCredits(
+                new TmdbPerson(11770, "John Carpenter", null, true),
+                [new TmdbSearchItem(1091, MovieMediaType.Movie, "The Thing", "1982", null)]));
+
+        var created = await _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = "Soirée Carpenter",
+            ImposedTheme = new ImposedThemeRequest { PersonId = 11770 }
+        });
+
+        Assert.Equal([1091], _added!.Config.ImposedTheme!.Person!.MovieIds);
+        Assert.Equal("John Carpenter", created.ImposedTheme!.Person!.Name);
     }
 
     [Fact]
@@ -437,6 +458,7 @@ public sealed class CreateEventTemplateHandlerTests
 public sealed class UpdateEventTemplateHandlerTests
 {
     private readonly Mock<IUserRepository> _users = new();
+    private readonly Mock<ITmdbMovieSearch> _tmdb = new();
     private readonly UpdateEventTemplateHandler _sut;
     private EventTemplate? _replaced;
 
@@ -446,7 +468,7 @@ public sealed class UpdateEventTemplateHandlerTests
                 It.IsAny<string>(), It.IsAny<EventTemplate>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .Callback((string _, EventTemplate t, DateTimeOffset _, CancellationToken _) => _replaced = t)
             .ReturnsAsync(true);
-        _sut = new UpdateEventTemplateHandler(_users.Object, new FrozenClock(TemplateFixtures.Now));
+        _sut = new UpdateEventTemplateHandler(_users.Object, new FrozenClock(TemplateFixtures.Now), new ImposedThemeResolver(_tmdb.Object));
     }
 
     private void HasUser(User user) =>

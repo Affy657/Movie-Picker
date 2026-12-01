@@ -7,6 +7,7 @@ import { createTestQueryClient, QueryClientWrapper } from '@/test-utils/queryWra
 import type { MovieData } from '@/shared/types/movie';
 import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import ProposeMovieDialog from '@/features/events/components/ProposeMovieDialog';
+import { fetchPersonCredits } from '@/features/events/api/peopleApi';
 import styles from '@/features/events/components/ProposeMovieDialog.module.css';
 
 const api = vi.hoisted(() => ({
@@ -35,6 +36,11 @@ const groupList = vi.hoisted(() => ({
     role: 'owner' | 'member';
     items: Array<Record<string, unknown>>;
   },
+}));
+
+vi.mock('@/features/events/api/peopleApi', () => ({
+  searchPeople: vi.fn(),
+  fetchPersonCredits: vi.fn(),
 }));
 
 vi.mock('@/features/events/hooks/useGroupWatchlist', () => ({
@@ -435,7 +441,7 @@ describe('ProposeMovieDialog', () => {
 
   it('applies the imposed theme to the search and the suggestions, as filters nobody can remove', async () => {
     const user = userEvent.setup();
-    const recentDrama = { genreIds: [18], yearFrom: 2023, yearTo: 2029 };
+    const recentDrama = { genreIds: [18], yearFrom: 2023, yearTo: 2029, person: null };
     renderDialog({ imposedTheme: recentDrama });
 
     expect(screen.getByText('Drame')).toBeInTheDocument();
@@ -464,6 +470,59 @@ describe('ProposeMovieDialog', () => {
       )
     );
     expect(await screen.findByText('Anatomie d’une chute')).toBeInTheDocument();
+    expect(screen.queryByText('Dune')).not.toBeInTheDocument();
+  });
+
+  it('lists the films of the imposed person and keeps the search to them', async () => {
+    const user = userEvent.setup();
+    const thing = { ...DUNE, id: 1091, title: 'The Thing', year: '1982', genreIds: [27] };
+    const halloween = { ...DUNE, id: 948, title: 'Halloween', year: '1978', genreIds: [27] };
+    const series = {
+      ...DUNE,
+      id: 4194,
+      mediaType: 'tv' as const,
+      title: 'Body Bags',
+      year: '1993',
+      genreIds: [27],
+    };
+    vi.mocked(fetchPersonCredits).mockResolvedValue({
+      person: {
+        id: 11770,
+        name: 'John Carpenter',
+        profileUrl: null,
+        directs: true,
+        knownFor: null,
+      },
+      credits: [thing, halloween, series],
+    });
+    renderDialog({
+      imposedTheme: {
+        genreIds: [27],
+        yearFrom: 1980,
+        yearTo: 1989,
+        person: {
+          id: 11770,
+          name: 'John Carpenter',
+          profileUrl: null,
+          directs: true,
+          movieIds: [1091, 948],
+          seriesIds: [4194],
+        },
+      },
+    });
+
+    expect(screen.getByText('John Carpenter')).toBeInTheDocument();
+    const filmography = await screen.findByRole('list', { name: 'Filmographie de John Carpenter' });
+    expect(within(filmography).getByText('The Thing')).toBeInTheDocument();
+    expect(within(filmography).queryByText('Halloween')).not.toBeInTheDocument();
+    expect(within(filmography).queryByText('Body Bags')).not.toBeInTheDocument();
+
+    api.searchMovies.mockResolvedValue(
+      searchResponse([{ ...DUNE, genreIds: [27], year: '1985' }, thing])
+    );
+    await search(user, 'thing');
+
+    expect(await screen.findAllByText('The Thing')).not.toHaveLength(0);
     expect(screen.queryByText('Dune')).not.toBeInTheDocument();
   });
 

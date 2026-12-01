@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Thème imposé : acteur ou réalisateur** : l’hôte peut aussi imposer une personne, en plus des genres et de la période. Tous ses films comptent, qu’elle y joue ou les réalise, et le panneau indique combien passent le thème. Dans « Proposer un film », sa filmographie s’affiche sans rien taper.
+
 ## [1.48.1] - 2026-11-30
 
 ### Fixed

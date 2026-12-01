@@ -45,7 +45,7 @@ public sealed class PatchEventConfigHandlerRecurrenceTests
             new InMemoryFriendGroupRepository(),
             Mock.Of<IGroupNightAnnouncer>(),
             new RecordingUnitOfWork(),
-            new FixedClock(Now));
+            new FixedClock(Now), new ImposedThemeResolver(Mock.Of<ITmdbMovieSearch>()));
     }
 
     private void GivenEvent(Event evt) =>

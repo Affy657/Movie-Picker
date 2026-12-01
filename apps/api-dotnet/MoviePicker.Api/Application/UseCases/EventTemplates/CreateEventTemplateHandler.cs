@@ -1,5 +1,6 @@
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -9,11 +10,13 @@ public sealed class CreateEventTemplateHandler : ICreateEventTemplateHandler
 {
     private readonly IUserRepository _users;
     private readonly TimeProvider _clock;
+    private readonly IImposedThemeResolver _imposedThemes;
 
-    public CreateEventTemplateHandler(IUserRepository users, TimeProvider clock)
+    public CreateEventTemplateHandler(IUserRepository users, TimeProvider clock, IImposedThemeResolver imposedThemes)
     {
         _users = users;
         _clock = clock;
+        _imposedThemes = imposedThemes;
     }
 
     public async Task<EventTemplateResponse> HandleAsync(
@@ -26,12 +29,13 @@ public sealed class CreateEventTemplateHandler : ICreateEventTemplateHandler
         var name = EventTemplatePolicy.NormalizeName(request.Name);
         EventTemplatePolicy.EnsureNameIsFree(user.EventTemplates, name, exceptTemplateId: null);
 
+        var imposedTheme = await _imposedThemes.ResolveAsync(request.ImposedTheme, null, ct);
         var now = _clock.GetUtcNow();
         var created = new EventTemplate
         {
             Id = Guid.NewGuid().ToString("N"),
             Name = name,
-            Config = EventTemplatePolicy.ToConfig(request),
+            Config = EventTemplatePolicy.ToConfig(request, imposedTheme),
             CreatedAt = now
         };
 

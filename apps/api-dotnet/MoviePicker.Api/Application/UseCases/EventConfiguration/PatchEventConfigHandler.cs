@@ -20,6 +20,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
     private readonly IGroupNightAnnouncer _groupNightAnnouncer;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _clock;
+    private readonly IImposedThemeResolver _imposedThemes;
 
     public PatchEventConfigHandler(
         IEventRepository events,
@@ -30,7 +31,8 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         IFriendGroupRepository groups,
         IGroupNightAnnouncer groupNightAnnouncer,
         IUnitOfWork unitOfWork,
-        TimeProvider clock)
+        TimeProvider clock,
+        IImposedThemeResolver imposedThemes)
     {
         _events = events;
         _participants = participants;
@@ -41,6 +43,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         _groupNightAnnouncer = groupNightAnnouncer;
         _unitOfWork = unitOfWork;
         _clock = clock;
+        _imposedThemes = imposedThemes;
     }
 
     public async Task<EventConfigResponse> HandleAsync(
@@ -72,6 +75,9 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
             return EventConfigResponse.FromEvent(evt);
 
         var current = evt.Config ?? EventConfig.SavedWithoutSettings;
+        var imposedTheme = request.ImposedTheme is null
+            ? current.ImposedTheme
+            : await _imposedThemes.ResolveAsync(request.ImposedTheme, current.ImposedTheme, ct);
 
         var nextConfig = new EventConfig
         {
@@ -85,9 +91,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
             AllowSeries = request.AllowSeries ?? current.AllowSeries,
             AnonymousProposals = request.AnonymousProposals ?? current.AnonymousProposals,
             HideAdultTitles = request.HideAdultTitles ?? current.HideAdultTitles,
-            ImposedTheme = request.ImposedTheme is null
-                ? current.ImposedTheme
-                : EventConfigLimits.ResolveImposedTheme(request.ImposedTheme),
+            ImposedTheme = imposedTheme,
             WinnerCount = request.WinnerCount ?? current.WinnerCount
         };
 

@@ -40,7 +40,7 @@ public sealed class PatchEventConfigHandlerScheduleTests
             new InMemoryFriendGroupRepository(),
             Mock.Of<IGroupNightAnnouncer>(),
             new RecordingUnitOfWork(),
-            new FixedClock(Now));
+            new FixedClock(Now), new ImposedThemeResolver(Mock.Of<ITmdbMovieSearch>()));
     }
 
     private void Night(string date, string time) =>

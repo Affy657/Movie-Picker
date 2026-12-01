@@ -264,5 +264,11 @@ public sealed class MovieDetailsEndpointTests : IClassFixture<MoviePickerApplica
 
         public Task<IReadOnlyList<TmdbSearchItem>> GetDirectedMoviesAsync(int personId, CatalogLanguage language, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<TmdbSearchItem>>(Array.Empty<TmdbSearchItem>());
+
+        public Task<IReadOnlyList<TmdbPerson>> SearchPeopleAsync(string query, CatalogLanguage language, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<TmdbPerson>>(Array.Empty<TmdbPerson>());
+
+        public Task<TmdbPersonCredits?> GetPersonCreditsAsync(int personId, CatalogLanguage language, CancellationToken ct = default)
+            => Task.FromResult<TmdbPersonCredits?>(null);
     }
 }

@@ -242,7 +242,7 @@ describe('imposedTheme', () => {
     allowSeries: false,
     anonymousProposals: false,
     hideAdultTitles: false,
-    imposedTheme: { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989 },
+    imposedTheme: { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989, person: null },
     richSharePreview: true,
     winnerCount: 1,
     recurrence: null,
@@ -253,14 +253,17 @@ describe('imposedTheme', () => {
   it('sends the theme only when the host changes what it imposes', () => {
     expect(
       settingsPatch(
-        { ...saved, imposedTheme: { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989 } },
+        {
+          ...saved,
+          imposedTheme: { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989, person: null },
+        },
         saved,
         false
       )
     ).toEqual({});
     expect(
       settingsPatch(
-        { ...saved, imposedTheme: { genreIds: [27], yearFrom: 1980, yearTo: 1989 } },
+        { ...saved, imposedTheme: { genreIds: [27], yearFrom: 1980, yearTo: 1989, person: null } },
         saved,
         false
       )

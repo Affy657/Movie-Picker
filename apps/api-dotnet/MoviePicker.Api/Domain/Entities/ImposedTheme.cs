@@ -23,10 +23,14 @@ public sealed record ImposedTheme
     public IReadOnlyList<int> GenreIds { get; init; } = [];
     public int? YearFrom { get; init; }
     public int? YearTo { get; init; }
+    public ImposedPerson? Person { get; init; }
 
-    public bool IsEmpty => GenreIds.Count == 0 && YearFrom is null && YearTo is null;
+    public bool IsEmpty => GenreIds.Count == 0 && YearFrom is null && YearTo is null && Person is null;
 
-    public bool Admits(Movie title) => HasAnImposedGenre(title.GenreIds) && IsWithinThePeriod(title.Year);
+    public bool Admits(Movie title) =>
+        HasAnImposedGenre(title.GenreIds)
+        && IsWithinThePeriod(title.Year)
+        && (Person is null || Person.IsCreditedOn(title));
 
     private bool HasAnImposedGenre(IReadOnlyList<int> titleGenreIds) =>
         GenreIds.Count == 0
@@ -42,4 +46,17 @@ public sealed record ImposedTheme
             return true;
         return (YearFrom is null || year >= YearFrom) && (YearTo is null || year <= YearTo);
     }
+}
+
+public sealed record ImposedPerson
+{
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string? ProfileUrl { get; init; }
+    public bool Directs { get; init; }
+    public IReadOnlyList<int> MovieIds { get; init; } = [];
+    public IReadOnlyList<int> SeriesIds { get; init; } = [];
+
+    public bool IsCreditedOn(Movie title) =>
+        (title.MediaType == MovieMediaType.Tv ? SeriesIds : MovieIds).Contains(title.TmdbId);
 }

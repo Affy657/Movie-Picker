@@ -184,4 +184,32 @@ public sealed class ImposedThemeDocument
     [BsonElement("yearTo")]
     [BsonIgnoreIfNull]
     public int? YearTo { get; set; }
+
+    [BsonElement("person")]
+    [BsonIgnoreIfNull]
+    public ImposedPersonDocument? Person { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class ImposedPersonDocument
+{
+    [BsonElement("id")]
+    public int Id { get; set; }
+
+    [BsonElement("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [BsonElement("profileUrl")]
+    [BsonIgnoreIfNull]
+    public string? ProfileUrl { get; set; }
+
+    [BsonElement("directs")]
+    [BsonIgnoreIfDefault]
+    public bool Directs { get; set; }
+
+    [BsonElement("movieIds")]
+    public List<int> MovieIds { get; set; } = [];
+
+    [BsonElement("seriesIds")]
+    public List<int> SeriesIds { get; set; } = [];
 }

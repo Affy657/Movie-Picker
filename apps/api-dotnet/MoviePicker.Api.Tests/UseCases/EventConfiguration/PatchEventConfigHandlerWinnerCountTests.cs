@@ -37,7 +37,7 @@ public sealed class PatchEventConfigHandlerWinnerCountTests
             new InMemoryFriendGroupRepository(),
             Mock.Of<IGroupNightAnnouncer>(),
             new RecordingUnitOfWork(),
-            TimeProvider.System);
+            TimeProvider.System, new ImposedThemeResolver(Mock.Of<ITmdbMovieSearch>()));
     }
 
     private void GivenEvent(Event evt) =>

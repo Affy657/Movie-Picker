@@ -101,4 +101,47 @@ public sealed class ImposedThemeTests
         Assert.False(screened[0].ExcludedFromWheel);
         Assert.True(screened[1].ExcludedFromWheel);
     }
+    private static readonly ImposedPerson JohnCarpenter = new()
+    {
+        Id = 11770,
+        Name = "John Carpenter",
+        Directs = true,
+        MovieIds = [1091, 790],
+        SeriesIds = [4194]
+    };
+
+    private static Movie Credit(int tmdbId, MovieMediaType mediaType, string year = "1982", params int[] genreIds) => new()
+    {
+        Id = "m2",
+        Title = "Credit",
+        TmdbId = tmdbId,
+        MediaType = mediaType,
+        Year = year,
+        GenreIds = genreIds
+    };
+
+    [Fact]
+    public void Admits_OnlyTheTitlesOfTheImposedPerson()
+    {
+        var theme = new ImposedTheme { Person = JohnCarpenter };
+
+        Assert.True(theme.Admits(Credit(1091, MovieMediaType.Movie)));
+        Assert.True(theme.Admits(Credit(4194, MovieMediaType.Tv)));
+        Assert.False(theme.Admits(Credit(4194, MovieMediaType.Movie)));
+        Assert.False(theme.Admits(Credit(238, MovieMediaType.Movie)));
+    }
+
+    [Fact]
+    public void Refuses_ATitleOfThePersonThatMissesTheGenresOrThePeriod()
+    {
+        var theme = HorrorOrThrillerFromThe80s with { Person = JohnCarpenter };
+
+        Assert.True(theme.Admits(Credit(1091, MovieMediaType.Movie, "1982", Horror)));
+        Assert.False(theme.Admits(Credit(1091, MovieMediaType.Movie, "1982", Comedy)));
+        Assert.False(theme.Admits(Credit(790, MovieMediaType.Movie, "1995", Horror)));
+    }
+
+    [Fact]
+    public void IsEmpty_IsFalse_WhenOnlyAPersonIsImposed() =>
+        Assert.False(new ImposedTheme { Person = JohnCarpenter }.IsEmpty);
 }

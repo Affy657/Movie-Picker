@@ -48,7 +48,21 @@ public sealed class UserDocumentMapperEventTemplatesTests
                 WheelMode = WheelMode.StrictRandom,
                 AllowSeries = true,
                 HideAdultTitles = true,
-                ImposedTheme = new ImposedTheme { GenreIds = [27, 53], YearFrom = 1980, YearTo = 1989 }
+                ImposedTheme = new ImposedTheme
+                {
+                    GenreIds = [27, 53],
+                    YearFrom = 1980,
+                    YearTo = 1989,
+                    Person = new ImposedPerson
+                    {
+                        Id = 11770,
+                        Name = "John Carpenter",
+                        ProfileUrl = "https://image.tmdb.org/t/p/w185/jc.jpg",
+                        Directs = true,
+                        MovieIds = [948, 1091],
+                        SeriesIds = [4194]
+                    }
+                }
             }
         });
 
@@ -67,6 +81,13 @@ public sealed class UserDocumentMapperEventTemplatesTests
         Assert.Equal([27, 53], template.Config.ImposedTheme!.GenreIds);
         Assert.Equal(1980, template.Config.ImposedTheme.YearFrom);
         Assert.Equal(1989, template.Config.ImposedTheme.YearTo);
+        var person = template.Config.ImposedTheme.Person!;
+        Assert.Equal(11770, person.Id);
+        Assert.Equal("John Carpenter", person.Name);
+        Assert.Equal("https://image.tmdb.org/t/p/w185/jc.jpg", person.ProfileUrl);
+        Assert.True(person.Directs);
+        Assert.Equal([948, 1091], person.MovieIds);
+        Assert.Equal([4194], person.SeriesIds);
     }
 
     [Fact]

@@ -48,7 +48,7 @@ public sealed class PatchEventConfigHandlerNotificationTests
             new InMemoryFriendGroupRepository(),
             Mock.Of<IGroupNightAnnouncer>(),
             new RecordingUnitOfWork(),
-            TimeProvider.System);
+            TimeProvider.System, new ImposedThemeResolver(Mock.Of<ITmdbMovieSearch>()));
     }
 
     private void Participants(params string[] userIds) =>

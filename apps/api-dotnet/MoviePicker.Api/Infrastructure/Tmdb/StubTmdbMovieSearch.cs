@@ -210,6 +210,24 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
         CancellationToken ct = default) =>
         Section(750_000 + personId, $"Réalisation stub {personId}", 1, itemCount: 5);
 
+    private static readonly TmdbPerson StubDirector = new(StubDirectorId, "Réalisateur Stub", null, true, StubFilmTitle);
+
+    public Task<IReadOnlyList<TmdbPerson>> SearchPeopleAsync(
+        string query,
+        CatalogLanguage language,
+        CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<TmdbPerson>>(query.Trim().Length < 3 ? [] : [StubDirector]);
+
+    public Task<TmdbPersonCredits?> GetPersonCreditsAsync(
+        int personId,
+        CatalogLanguage language,
+        CancellationToken ct = default) =>
+        Task.FromResult(personId == StubDirectorId
+            ? new TmdbPersonCredits(
+                StubDirector,
+                [new TmdbSearchItem(StubFilmId, MovieMediaType.Movie, StubFilmTitle, "2024", null, 8.1, GenreIds: SciFiAdventureGenreIds)])
+            : null);
+
     private static Task<IReadOnlyList<TmdbSearchItem>> Section(
         int idBase,
         string titlePrefix,

@@ -25,11 +25,8 @@ public static class EventConfigLimits
         return value;
     }
 
-    public static ImposedTheme? ResolveImposedTheme(ImposedThemeRequest? requested)
+    public static ImposedTheme CheckedImposedTheme(ImposedThemeRequest requested)
     {
-        if (requested is null)
-            return null;
-
         var theme = new ImposedTheme
         {
             GenreIds = [.. (requested.GenreIds ?? []).Distinct()],
@@ -37,10 +34,10 @@ public static class EventConfigLimits
             YearTo = requested.YearTo
         };
 
-        if (!IsValid(theme))
+        if (!IsValid(theme) || requested.PersonId is <= 0)
             throw Errors.ImposedThemeInvalid();
 
-        return theme.IsEmpty ? null : theme;
+        return theme;
     }
 
     private static bool IsValid(ImposedTheme theme) =>

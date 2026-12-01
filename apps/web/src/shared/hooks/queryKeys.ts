@@ -71,6 +71,10 @@ export const queryKeys = {
     nights: (tmdbId: number, mediaType: string) => ['movies', 'nights', tmdbId, mediaType] as const,
     triggerWarnings: (tmdbId: number, mediaType: string) =>
       ['movies', 'trigger-warnings', tmdbId, mediaType] as const,
+    peopleSearch: (query: string, lang: string) =>
+      ['movies', 'people', 'search', query, lang] as const,
+    personCredits: (personId: number, lang: string) =>
+      ['movies', 'people', personId, 'credits', lang] as const,
     collections: ['movies', 'collections'] as const,
     showcaseThemes: ['movies', 'showcase', 'themes'] as const,
     searchPage: (query: string) => ['movies', 'search-page', query] as const,

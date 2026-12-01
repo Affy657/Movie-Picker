@@ -8,7 +8,7 @@ import {
   type TemplateFormFields,
 } from '@/features/events/lib/eventTemplateDraft';
 import type { WheelMode } from '@/features/events/types';
-import type { ImposedTheme } from '@/features/events/lib/imposedTheme';
+import type { ImposedPerson, ImposedTheme } from '@/features/events/lib/imposedTheme';
 import { defaultEventStart, todayInEventZone } from '@/features/events/lib/eventStartShortcuts';
 
 export const CREATE_EVENT_DRAFT_KEY = 'mp.create-event-draft';
@@ -41,12 +41,28 @@ function isYear(value: unknown): value is number | null {
   return value === null || Number.isInteger(value);
 }
 
+function isIdList(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((id) => Number.isInteger(id));
+}
+
+function readImposedPerson(raw: unknown): ImposedPerson | null {
+  if (!isRecord(raw)) return null;
+  const { id, name, profileUrl = null, directs, movieIds, seriesIds } = raw;
+  const valid =
+    Number.isInteger(id) &&
+    typeof name === 'string' &&
+    (profileUrl === null || typeof profileUrl === 'string') &&
+    typeof directs === 'boolean' &&
+    isIdList(movieIds) &&
+    isIdList(seriesIds);
+  return valid ? { id: id as number, name, profileUrl, directs, movieIds, seriesIds } : null;
+}
+
 function readImposedTheme(raw: unknown): ImposedTheme | null {
   if (!isRecord(raw)) return null;
   const { genreIds, yearFrom = null, yearTo = null } = raw;
-  const validGenres = Array.isArray(genreIds) && genreIds.every((id) => Number.isInteger(id));
-  if (!validGenres || !isYear(yearFrom) || !isYear(yearTo)) return null;
-  return { genreIds, yearFrom, yearTo };
+  if (!isIdList(genreIds) || !isYear(yearFrom) || !isYear(yearTo)) return null;
+  return { genreIds, yearFrom, yearTo, person: readImposedPerson(raw.person) };
 }
 
 function readFields(raw: unknown): TemplateFormFields {
