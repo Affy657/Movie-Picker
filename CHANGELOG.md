@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.50.0] - 2026-12-01
+
 ### Added
 
 - **La barre du haut se range pendant le défilement** : sur téléphone, elle glisse hors de l’écran quand vous descendez dans une page et revient dès que vous remontez, pour laisser plus de place au contenu.
@@ -1386,7 +1388,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.49.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.50.0...HEAD
+[1.50.0]: https://github.com/Affy657/Movie-Picker/compare/v1.49.0...v1.50.0
 [1.49.0]: https://github.com/Affy657/Movie-Picker/compare/v1.48.1...v1.49.0
 [1.48.1]: https://github.com/Affy657/Movie-Picker/compare/v1.48.0...v1.48.1
 [1.48.0]: https://github.com/Affy657/Movie-Picker/compare/v1.47.0...v1.48.0
