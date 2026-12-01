@@ -41,6 +41,7 @@ public sealed class MoviePickerCookieAuthenticationConfigurer : IConfigureNamedO
         }
 
         options.Events.OnSigningIn = SignInDeviceCookie.OnSigningInAsync;
+        options.Events.OnValidatePrincipal = SessionCookieRenewal.OnValidatePrincipalAsync;
         options.Events.OnRedirectToLogin = async ctx =>
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;

@@ -42,6 +42,14 @@ public sealed class MoviePickerCookieAuthenticationConfigurerTests
     }
 
     [Fact]
+    public void Configure_WritesTheSessionCookieAgainEveryDayOfUse()
+    {
+        var options = Configure(Environments.Production);
+
+        Assert.Equal(SessionCookieRenewal.OnValidatePrincipalAsync, options.Events.OnValidatePrincipal);
+    }
+
+    [Fact]
     public void Configure_Development_UsesLaxSameAsRequestCookie()
     {
         var options = Configure(Environments.Development);

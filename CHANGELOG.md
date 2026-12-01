@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Fini les déconnexions à répétition sur iPhone** : Safari effaçait votre session au bout de sept jours, même si vous ouvriez Movie Picker tous les jours. Elle se prolonge maintenant à chaque journée d’utilisation.
+
 ## [1.50.0] - 2026-12-01
 
 ### Added
