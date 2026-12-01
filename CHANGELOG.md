@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.50.1] - 2026-12-01
+
 ### Fixed
 
 - **Fini les déconnexions à répétition sur iPhone** : Safari effaçait votre session au bout de sept jours, même si vous ouvriez Movie Picker tous les jours. Elle se prolonge maintenant à chaque journée d’utilisation.
@@ -1392,7 +1394,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.50.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.50.1...HEAD
+[1.50.1]: https://github.com/Affy657/Movie-Picker/compare/v1.50.0...v1.50.1
 [1.50.0]: https://github.com/Affy657/Movie-Picker/compare/v1.49.0...v1.50.0
 [1.49.0]: https://github.com/Affy657/Movie-Picker/compare/v1.48.1...v1.49.0
 [1.48.1]: https://github.com/Affy657/Movie-Picker/compare/v1.48.0...v1.48.1
