@@ -89,10 +89,11 @@ function useFilmographySuggestions(
   return useMemo(() => {
     const items = (credits?.credits ?? [])
       .filter((item) => allowSeries || item.mediaType !== 'tv')
+      .filter((item) => !imposedTheme || admitsTitle(imposedTheme, titleFacts(item)))
       .slice(0, MAX_SUGGESTIONS);
     if (!person || items.length === 0) return [];
     return [{ title: t('events.imposedTheme.personTitles', { name: person.name }), items }];
-  }, [credits, person, allowSeries, t]);
+  }, [credits, person, imposedTheme, allowSeries, t]);
 }
 
 function titleFacts(item: MovieSearchItem) {

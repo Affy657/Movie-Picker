@@ -526,6 +526,45 @@ describe('ProposeMovieDialog', () => {
     expect(screen.queryByText('Dune')).not.toBeInTheDocument();
   });
 
+  it('keeps the films of the imposed person that fit the theme past the most popular ones', async () => {
+    const outside = Array.from({ length: 30 }, (_, index) => ({
+      ...DUNE,
+      id: 5000 + index,
+      title: `Récent ${index}`,
+      year: '2015',
+      genreIds: [27],
+    }));
+    const thing = { ...DUNE, id: 1091, title: 'The Thing', year: '1982', genreIds: [27] };
+    vi.mocked(fetchPersonCredits).mockResolvedValue({
+      person: {
+        id: 11770,
+        name: 'John Carpenter',
+        profileUrl: null,
+        directs: true,
+        knownFor: null,
+      },
+      credits: [...outside, thing],
+    });
+    renderDialog({
+      imposedTheme: {
+        genreIds: [],
+        yearFrom: 1980,
+        yearTo: 1989,
+        person: {
+          id: 11770,
+          name: 'John Carpenter',
+          profileUrl: null,
+          directs: true,
+          movieIds: [...outside.map((item) => item.id), 1091],
+          seriesIds: [],
+        },
+      },
+    });
+
+    const filmography = await screen.findByRole('list', { name: 'Filmographie de John Carpenter' });
+    expect(within(filmography).getByText('The Thing')).toBeInTheDocument();
+  });
+
   it('closes from the bottom button', async () => {
     const user = userEvent.setup();
     const props = renderDialog();
