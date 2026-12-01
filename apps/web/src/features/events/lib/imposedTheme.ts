@@ -4,6 +4,8 @@ import { genreLabel, sharesAnyGenre } from '@/shared/utils/tmdbGenres';
 
 export type ImposedTheme = ApiSchemas['ImposedThemeResponse'];
 
+export type ImposedPerson = ApiSchemas['ImposedPersonResponse'];
+
 export const MAX_IMPOSED_GENRES = 3;
 
 export const IMPOSED_THEME_EARLIEST_YEAR = 1870;
@@ -20,10 +22,23 @@ export const IMPOSABLE_DECADES: readonly number[] = [
 
 type Themed = { imposedTheme?: ImposedTheme | null } | null | undefined;
 
-type TitleFacts = { genreIds?: readonly number[] | null; year?: string | null };
+type TitleFacts = {
+  genreIds?: readonly number[] | null;
+  year?: string | null;
+  tmdbId?: number | null;
+  mediaType?: string | null;
+};
 
 export function isEmptyTheme(theme: ImposedTheme): boolean {
-  return theme.genreIds.length === 0 && theme.yearFrom == null && theme.yearTo == null;
+  return (
+    theme.genreIds.length === 0 && theme.yearFrom == null && theme.yearTo == null && !theme.person
+  );
+}
+
+export function isCreditedTo(person: ImposedPerson, title: TitleFacts): boolean {
+  if (title.tmdbId == null) return false;
+  const ids = title.mediaType === 'tv' ? person.seriesIds : person.movieIds;
+  return ids.includes(title.tmdbId);
 }
 
 export function imposedThemeOf(config: Themed): ImposedTheme | null {
@@ -53,7 +68,7 @@ export function admitsTitle(theme: ImposedTheme, title: TitleFacts): boolean {
     year == null ||
     ((theme.yearFrom == null || year >= theme.yearFrom) &&
       (theme.yearTo == null || year <= theme.yearTo));
-  return hasGenre && inPeriod;
+  return hasGenre && inPeriod && (!theme.person || isCreditedTo(theme.person, title));
 }
 
 export function withImposedTheme<T extends TitleFacts>(
@@ -74,12 +89,15 @@ export function isSameImposedTheme(a: ImposedTheme | null, b: ImposedTheme | nul
     a.yearFrom === b.yearFrom &&
     a.yearTo === b.yearTo &&
     a.genreIds.length === b.genreIds.length &&
-    a.genreIds.every((id) => b.genreIds.includes(id))
+    a.genreIds.every((id) => b.genreIds.includes(id)) &&
+    (a.person?.id ?? null) === (b.person?.id ?? null)
   );
 }
 
 export function imposedThemeRequest(theme: ImposedTheme | null): ImposedThemeRequest {
-  return theme ?? { genreIds: [] };
+  if (!theme) return { genreIds: [] };
+  const { person, ...rest } = theme;
+  return person ? { ...rest, personId: person.id } : rest;
 }
 
 function shortDecade(decade: number) {
@@ -121,6 +139,12 @@ function capitalized(text: string, locale: string): string {
   return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
+function personLabel(person: ImposedPerson, t: Translate): string {
+  return t(person.directs ? 'events.imposedTheme.byPerson' : 'events.imposedTheme.withPerson', {
+    name: person.name,
+  });
+}
+
 function themeParts(theme: ImposedTheme, t: Translate, locale: string): string[] {
   return [genresLabel(theme.genreIds, locale), periodLabel(theme, t)].filter(
     (part): part is string => !!part
@@ -128,9 +152,12 @@ function themeParts(theme: ImposedTheme, t: Translate, locale: string): string[]
 }
 
 export function describeImposedTheme(theme: ImposedTheme, t: Translate, locale: string): string {
-  return capitalized(themeParts(theme, t, locale).join(', '), locale);
+  const parts = themeParts(theme, t, locale);
+  if (theme.person) parts.push(personLabel(theme.person, t));
+  return capitalized(parts.join(', '), locale);
 }
 
 export function imposedThemeChips(theme: ImposedTheme, t: Translate, locale: string): string[] {
-  return themeParts(theme, t, locale).map((part) => capitalized(part, locale));
+  const chips = themeParts(theme, t, locale).map((part) => capitalized(part, locale));
+  return theme.person ? [...chips, theme.person.name] : chips;
 }

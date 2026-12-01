@@ -22,6 +22,8 @@ public sealed class PatchEventConfigHandlerTests
     private readonly Mock<IPushNotificationSender> _pushSender = new();
     private readonly Mock<IUserNotificationRepository> _notifications = new();
     private readonly RecordingUnitOfWork _unitOfWork = new();
+    private readonly Mock<ITmdbMovieSearch> _tmdb = new();
+    private readonly ImposedThemeResolver _imposedThemes;
     private readonly PatchEventConfigHandler _sut;
 
     public PatchEventConfigHandlerTests()
@@ -30,6 +32,7 @@ public sealed class PatchEventConfigHandlerTests
         _participants = new Mock<IParticipantRepository>();
         _user = new Mock<ICurrentUserAccessor>();
         _user.Setup(u => u.GetUserId()).Returns("host");
+        _imposedThemes = new ImposedThemeResolver(_tmdb.Object);
         _sut = new PatchEventConfigHandler(
             _events.Object,
             _participants.Object,
@@ -39,7 +42,7 @@ public sealed class PatchEventConfigHandlerTests
             new InMemoryFriendGroupRepository(),
             Mock.Of<IGroupNightAnnouncer>(),
             _unitOfWork,
-            TimeProvider.System);
+            TimeProvider.System, _imposedThemes);
     }
 
     private static Event Evt() => new()
@@ -158,6 +161,28 @@ public sealed class PatchEventConfigHandlerTests
         _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
         _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Event e, CancellationToken _) => e);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ImposedPerson_KeepsItsFilmographyOnTheNight()
+    {
+        GivenAnOpenNight(Evt());
+        _tmdb.Setup(t => t.GetPersonCreditsAsync(11770, CatalogLanguage.French, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TmdbPersonCredits(
+                new TmdbPerson(11770, "John Carpenter", null, true),
+                [new TmdbSearchItem(1091, MovieMediaType.Movie, "The Thing", "1982", null)]));
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest
+        {
+            ImposedTheme = new ImposedThemeRequest { GenreIds = [27], PersonId = 11770 }
+        });
+
+        Assert.Equal("John Carpenter", res.ImposedTheme!.Person!.Name);
+        Assert.True(res.ImposedTheme.Person.Directs);
+        Assert.Equal([1091], res.ImposedTheme.Person.MovieIds);
+        _events.Verify(r => r.UpdateAsync(
+            It.Is<Event>(e => e.Config!.ImposedTheme!.Person!.Id == 11770),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

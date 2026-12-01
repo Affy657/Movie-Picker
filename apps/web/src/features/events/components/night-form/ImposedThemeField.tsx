@@ -15,13 +15,19 @@ import {
   IMPOSED_THEME_EARLIEST_YEAR,
   IMPOSED_THEME_LATEST_YEAR,
   MAX_IMPOSED_GENRES,
+  admitsTitle,
   decadeLabel,
   describeImposedTheme,
+  isEmptyTheme,
+  type ImposedPerson,
   type ImposedTheme,
 } from '@/features/events/lib/imposedTheme';
+import type { PersonCredits } from '@/features/events/api/peopleApi';
+import { usePersonCredits } from '@/features/events/hooks/usePeople';
+import ImposedPersonField from './ImposedPersonField';
 import styles from './NightForm.module.css';
 
-type Draft = { genreIds: number[]; from: string; to: string };
+type Draft = { genreIds: number[]; from: string; to: string; person: ImposedPerson | null };
 
 type DraftYears = {
   valid: boolean;
@@ -37,7 +43,33 @@ function draftOf(theme: ImposedTheme | null): Draft {
     genreIds: [...(theme?.genreIds ?? [])],
     from: theme?.yearFrom == null ? '' : String(theme.yearFrom),
     to: theme?.yearTo == null ? '' : String(theme.yearTo),
+    person: theme?.person ?? null,
   };
+}
+
+function withCredits(person: ImposedPerson | null, credits: PersonCredits | undefined) {
+  if (!person || !credits) return person;
+  const idsOf = (mediaType: string) =>
+    credits.credits.filter((credit) => credit.mediaType === mediaType).map((credit) => credit.id);
+  return { ...person, movieIds: idsOf('movie'), seriesIds: idsOf('tv') };
+}
+
+function matchCount(
+  credits: PersonCredits | undefined,
+  draft: Draft,
+  years: DraftYears,
+  allowSeries: boolean
+): number | null {
+  if (!credits || !years.valid) return null;
+  const theme = {
+    genreIds: draft.genreIds,
+    yearFrom: years.yearFrom,
+    yearTo: years.yearTo,
+    person: null,
+  };
+  return credits.credits.filter(
+    (credit) => (allowSeries || credit.mediaType !== 'tv') && admitsTitle(theme, credit)
+  ).length;
 }
 
 function readYear(raw: string): { year: number | null; valid: boolean; complete: boolean } {
@@ -71,9 +103,16 @@ type PanelProps = {
   draft: Draft;
   onDraft: (draft: Draft) => void;
   yearsInvalid: boolean;
+  matches: number | null;
 };
 
-function ImposedThemePanelBody({ compact, draft, onDraft, yearsInvalid }: Readonly<PanelProps>) {
+function ImposedThemePanelBody({
+  compact,
+  draft,
+  onDraft,
+  yearsInvalid,
+  matches,
+}: Readonly<PanelProps>) {
   const { t, locale } = useTranslation();
   const fromId = useId();
   const toId = useId();
@@ -161,6 +200,11 @@ function ImposedThemePanelBody({ compact, draft, onDraft, yearsInvalid }: Readon
           </p>
         ) : null}
       </fieldset>
+      <ImposedPersonField
+        person={draft.person}
+        matches={matches}
+        onChange={(person) => onDraft({ ...draft, person })}
+      />
     </>
   );
 }
@@ -169,6 +213,7 @@ type ImposedThemeFieldProps = {
   value: ImposedTheme | null;
   onChange: (theme: ImposedTheme | null) => void;
   disabled?: boolean;
+  allowSeries?: boolean;
   className?: string;
 };
 
@@ -176,6 +221,7 @@ export default function ImposedThemeField({
   value,
   onChange,
   disabled = false,
+  allowSeries = false,
   className,
 }: Readonly<ImposedThemeFieldProps>) {
   const { t, locale } = useTranslation();
@@ -204,6 +250,8 @@ export default function ImposedThemeField({
   const summary = value ? describeImposedTheme(value, t, locale) : t('events.imposedTheme.none');
   const years = readYears(draft);
   const yearsInvalid = !years.valid && years.complete;
+  const credits = usePersonCredits(open ? (draft.person?.id ?? null) : null);
+  const matches = draft.person ? matchCount(credits, draft, years, allowSeries) : null;
 
   const toggle = () => {
     if (!open) setDraft(draftOf(value));
@@ -211,9 +259,13 @@ export default function ImposedThemeField({
   };
 
   const apply = () => {
-    const theme = { genreIds: draft.genreIds, yearFrom: years.yearFrom, yearTo: years.yearTo };
-    const empty = theme.genreIds.length === 0 && theme.yearFrom == null && theme.yearTo == null;
-    onChange(empty ? null : theme);
+    const theme = {
+      genreIds: draft.genreIds,
+      yearFrom: years.yearFrom,
+      yearTo: years.yearTo,
+      person: withCredits(draft.person, credits),
+    };
+    onChange(isEmptyTheme(theme) ? null : theme);
     setOpen(false);
   };
 
@@ -227,7 +279,12 @@ export default function ImposedThemeField({
       <Button variant="secondary" fullWidth={isMobile} onClick={clear}>
         {t('events.imposedTheme.clear')}
       </Button>
-      <Button variant="primary" fullWidth={isMobile} disabled={!years.valid} onClick={apply}>
+      <Button
+        variant="primary"
+        fullWidth={isMobile}
+        disabled={!years.valid || matches === 0}
+        onClick={apply}
+      >
         {t('events.imposedTheme.apply')}
       </Button>
     </>
@@ -262,6 +319,7 @@ export default function ImposedThemeField({
             draft={draft}
             onDraft={setDraft}
             yearsInvalid={yearsInvalid}
+            matches={matches}
           />
           <div className={styles.panelActions}>{actions}</div>
         </div>
@@ -279,6 +337,7 @@ export default function ImposedThemeField({
               draft={draft}
               onDraft={setDraft}
               yearsInvalid={yearsInvalid}
+              matches={matches}
             />
           </div>
         </Sheet>

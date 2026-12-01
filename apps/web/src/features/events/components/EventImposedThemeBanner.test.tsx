@@ -4,7 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { LocaleProvider } from '@/shared/i18n';
 import EventImposedThemeBanner from './EventImposedThemeBanner';
 
-const horrorOrThrillerFromThe80s = { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989 };
+const horrorOrThrillerFromThe80s = {
+  genreIds: [27, 53],
+  yearFrom: 1980,
+  yearTo: 1989,
+  person: null,
+};
 
 function renderBanner(props: Partial<Parameters<typeof EventImposedThemeBanner>[0]> = {}) {
   return render(

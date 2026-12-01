@@ -49,7 +49,7 @@ const baseDraft: TemplateConfigDraft = {
   winnerCount: 1,
 };
 
-const horrorOfThe80s = { genreIds: [27], yearFrom: 1980, yearTo: 1989 };
+const horrorOfThe80s = { genreIds: [27], yearFrom: 1980, yearTo: 1989, person: null };
 
 describe('buildTemplateDraft', () => {
   it('joins emoji and text into a single theme', () => {
@@ -239,14 +239,20 @@ describe('imposedTheme', () => {
     const draft = buildTemplateDraft({ ...baseFields, imposedTheme: horrorOfThe80s });
 
     expect(draft.imposedTheme).toEqual(horrorOfThe80s);
-    expect(draftToConfigPatch(draft).imposedTheme).toEqual(horrorOfThe80s);
+    expect(draftToConfigPatch(draft).imposedTheme).toEqual({
+      genreIds: [27],
+      yearFrom: 1980,
+      yearTo: 1989,
+    });
   });
 
   it('reads a config without a theme as imposing nothing', () => {
     expect(configToFields({ ...baseDraft, imposedTheme: undefined }).imposedTheme).toBeNull();
     expect(
-      configToFields({ ...baseDraft, imposedTheme: { genreIds: [], yearFrom: null, yearTo: null } })
-        .imposedTheme
+      configToFields({
+        ...baseDraft,
+        imposedTheme: { genreIds: [], yearFrom: null, yearTo: null, person: null },
+      }).imposedTheme
     ).toBeNull();
   });
 

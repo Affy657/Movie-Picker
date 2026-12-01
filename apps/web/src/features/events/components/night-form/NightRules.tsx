@@ -153,6 +153,7 @@ export default function NightRules({
           value={fields.imposedTheme}
           onChange={(imposedTheme) => onChange({ imposedTheme })}
           disabled={locked}
+          allowSeries={fields.allowSeries}
           className={lockedRow || undefined}
         />
         <div className={clsx(styles.ruleRow, lockedRow)}>

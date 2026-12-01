@@ -10747,6 +10747,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PeopleSearchResponse"];
+                        "application/json": components["schemas"]["PeopleSearchResponse"];
+                        "text/json": components["schemas"]["PeopleSearchResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{personId}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    personId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PersonCreditsResponse"];
+                        "application/json": components["schemas"]["PersonCreditsResponse"];
+                        "text/json": components["schemas"]["PersonCreditsResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posters/{posterKey}": {
         parameters: {
             query?: never;
@@ -16136,12 +16277,23 @@ export interface components {
         };
         /** @enum {string} */
         IdeaSuggestionCategory: "idea" | "bug" | "improvement";
+        ImposedPersonResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            profileUrl: string | null;
+            directs: boolean;
+            movieIds: number[];
+            seriesIds: number[];
+        };
         ImposedThemeRequest: {
             genreIds?: number[];
             /** Format: int32 */
             yearFrom?: number | null;
             /** Format: int32 */
             yearTo?: number | null;
+            /** Format: int32 */
+            personId?: number | null;
         };
         ImposedThemeResponse: {
             genreIds: number[];
@@ -16149,6 +16301,7 @@ export interface components {
             yearFrom: number | null;
             /** Format: int32 */
             yearTo: number | null;
+            person: components["schemas"]["ImposedPersonResponse"] | null;
         };
         InviteToFriendGroupRequest: {
             userId: string;
@@ -16964,6 +17117,21 @@ export interface components {
             letterboxdUsername?: string | null;
             letterboxdSyncWatchlist?: boolean | null;
             letterboxdSyncWatched?: boolean | null;
+        };
+        PeopleSearchResponse: {
+            people: components["schemas"]["PersonResponse"][];
+        };
+        PersonCreditsResponse: {
+            person: components["schemas"]["PersonResponse"];
+            credits: components["schemas"]["MovieSearchItemResponse"][];
+        };
+        PersonResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            profileUrl: string | null;
+            directs: boolean;
+            knownFor: string | null;
         };
         PresenceRequest: {
             proposing: boolean;

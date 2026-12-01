@@ -9,6 +9,7 @@ public sealed class ImposedThemeRequest
     public IReadOnlyList<int> GenreIds { get; init; } = [];
     public int? YearFrom { get; init; }
     public int? YearTo { get; init; }
+    public int? PersonId { get; init; }
 }
 
 public sealed class ImposedThemeResponse
@@ -16,10 +17,39 @@ public sealed class ImposedThemeResponse
     public IReadOnlyList<int> GenreIds { get; init; } = [];
     public int? YearFrom { get; init; }
     public int? YearTo { get; init; }
+    public ImposedPersonResponse? Person { get; init; }
 
     public static ImposedThemeResponse? From(ImposedTheme? theme) => theme is null
         ? null
-        : new ImposedThemeResponse { GenreIds = theme.GenreIds, YearFrom = theme.YearFrom, YearTo = theme.YearTo };
+        : new ImposedThemeResponse
+        {
+            GenreIds = theme.GenreIds,
+            YearFrom = theme.YearFrom,
+            YearTo = theme.YearTo,
+            Person = ImposedPersonResponse.From(theme.Person)
+        };
+}
+
+public sealed class ImposedPersonResponse
+{
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string? ProfileUrl { get; init; }
+    public bool Directs { get; init; }
+    public IReadOnlyList<int> MovieIds { get; init; } = [];
+    public IReadOnlyList<int> SeriesIds { get; init; } = [];
+
+    public static ImposedPersonResponse? From(ImposedPerson? person) => person is null
+        ? null
+        : new ImposedPersonResponse
+        {
+            Id = person.Id,
+            Name = person.Name,
+            ProfileUrl = person.ProfileUrl,
+            Directs = person.Directs,
+            MovieIds = person.MovieIds,
+            SeriesIds = person.SeriesIds
+        };
 }
 
 public sealed class EventConfigResponse

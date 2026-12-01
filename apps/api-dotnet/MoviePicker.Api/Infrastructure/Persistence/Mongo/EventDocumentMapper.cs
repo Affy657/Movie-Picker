@@ -98,9 +98,7 @@ public static class EventDocumentMapper
         AllowSeries = doc.AllowSeries,
         AnonymousProposals = doc.AnonymousProposals,
         HideAdultTitles = doc.HideAdultTitles,
-        ImposedTheme = doc.ImposedTheme is null
-            ? null
-            : new ImposedTheme { GenreIds = doc.ImposedTheme.GenreIds, YearFrom = doc.ImposedTheme.YearFrom, YearTo = doc.ImposedTheme.YearTo },
+        ImposedTheme = ToImposedTheme(doc.ImposedTheme),
         WinnerCount = doc.WinnerCount ?? EventConfig.DefaultWinnerCount
     };
 
@@ -116,11 +114,53 @@ public static class EventDocumentMapper
         AllowSeries = config.AllowSeries,
         AnonymousProposals = config.AnonymousProposals,
         HideAdultTitles = config.HideAdultTitles,
-        ImposedTheme = config.ImposedTheme is null
-            ? null
-            : new ImposedThemeDocument { GenreIds = [.. config.ImposedTheme.GenreIds], YearFrom = config.ImposedTheme.YearFrom, YearTo = config.ImposedTheme.YearTo },
+        ImposedTheme = ToImposedThemeDocument(config.ImposedTheme),
         WinnerCount = config.WinnerCount
     };
+
+    private static ImposedTheme? ToImposedTheme(ImposedThemeDocument? doc) => doc is null
+        ? null
+        : new ImposedTheme
+        {
+            GenreIds = doc.GenreIds,
+            YearFrom = doc.YearFrom,
+            YearTo = doc.YearTo,
+            Person = ToImposedPerson(doc.Person)
+        };
+
+    private static ImposedPerson? ToImposedPerson(ImposedPersonDocument? doc) => doc is null
+        ? null
+        : new ImposedPerson
+        {
+            Id = doc.Id,
+            Name = doc.Name,
+            ProfileUrl = doc.ProfileUrl,
+            Directs = doc.Directs,
+            MovieIds = doc.MovieIds,
+            SeriesIds = doc.SeriesIds
+        };
+
+    private static ImposedThemeDocument? ToImposedThemeDocument(ImposedTheme? theme) => theme is null
+        ? null
+        : new ImposedThemeDocument
+        {
+            GenreIds = [.. theme.GenreIds],
+            YearFrom = theme.YearFrom,
+            YearTo = theme.YearTo,
+            Person = ToImposedPersonDocument(theme.Person)
+        };
+
+    private static ImposedPersonDocument? ToImposedPersonDocument(ImposedPerson? person) => person is null
+        ? null
+        : new ImposedPersonDocument
+        {
+            Id = person.Id,
+            Name = person.Name,
+            ProfileUrl = person.ProfileUrl,
+            Directs = person.Directs,
+            MovieIds = [.. person.MovieIds],
+            SeriesIds = [.. person.SeriesIds]
+        };
 
     private static WheelMode ParseWheelMode(string? raw) =>
         raw?.Trim().ToLowerInvariant() switch

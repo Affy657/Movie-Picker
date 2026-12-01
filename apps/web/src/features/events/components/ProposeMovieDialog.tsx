@@ -16,6 +16,7 @@ import { AlertCircle, ArrowLeft, Check, Dices, Film, Plus, ThumbsUp } from 'luci
 import { removeMovieFromEvent } from '@/features/events/api/eventMoviesApi';
 import type { GroupWatchlistItem } from '@/features/events/api/groupWatchlistApi';
 import { useGroupWatchlist } from '@/features/events/hooks/useGroupWatchlist';
+import { usePersonCredits } from '@/features/events/hooks/usePeople';
 import { addProposalToEvent } from '@/features/events/hooks/useProposeMovieToEvent';
 import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
@@ -76,6 +77,28 @@ type Props = {
   imposedTheme?: ImposedTheme | null;
   groupId?: string | null;
 };
+
+function useFilmographySuggestions(
+  imposedTheme: ImposedTheme | null,
+  open: boolean,
+  allowSeries: boolean
+) {
+  const { t } = useTranslation();
+  const person = imposedTheme?.person ?? null;
+  const credits = usePersonCredits(open && person ? person.id : null);
+  return useMemo(() => {
+    const items = (credits?.credits ?? [])
+      .filter((item) => allowSeries || item.mediaType !== 'tv')
+      .filter((item) => !imposedTheme || admitsTitle(imposedTheme, titleFacts(item)))
+      .slice(0, MAX_SUGGESTIONS);
+    if (!person || items.length === 0) return [];
+    return [{ title: t('events.imposedTheme.personTitles', { name: person.name }), items }];
+  }, [credits, person, imposedTheme, allowSeries, t]);
+}
+
+function titleFacts(item: MovieSearchItem) {
+  return { ...item, tmdbId: item.id };
+}
 
 function nightNotices(rules: {
   anonymous: boolean;
@@ -249,6 +272,7 @@ export default function ProposeMovieDialog({
   const [drawn, setDrawn] = useState(false);
   const ownSuggestions = useWatchlistSuggestions(open && !!user, allowSeries);
   const group = useGroupSuggestions(groupId, open && !!user, allowSeries);
+  const filmography = useFilmographySuggestions(imposedTheme, open, allowSeries);
 
   const moviesByKey = useMemo(
     () => new Map(movies.map((m) => [keyOf(m.tmdbId, m.mediaType), m])),
@@ -276,7 +300,7 @@ export default function ProposeMovieDialog({
             label: t('events.imposedTheme.lockedFilters'),
             chips: imposedThemeChips(imposedTheme, t, locale),
             filters: imposedTheme,
-            admits: (item) => admitsTitle(imposedTheme, item),
+            admits: (item) => admitsTitle(imposedTheme, titleFacts(item)),
           }
         : undefined,
     [imposedTheme, t, locale]
@@ -285,7 +309,7 @@ export default function ProposeMovieDialog({
     () =>
       (group?.items ?? []).filter((item) => {
         const key = keyOf(item.id, item.mediaType);
-        const admitted = imposedTheme ? admitsTitle(imposedTheme, item) : true;
+        const admitted = imposedTheme ? admitsTitle(imposedTheme, titleFacts(item)) : true;
         return admitted && !moviesByKey.has(key) && !proposedKeys.has(key);
       }),
     [group, moviesByKey, proposedKeys, imposedTheme]
@@ -418,6 +442,7 @@ export default function ProposeMovieDialog({
   };
 
   const suggestionGroups = [
+    ...filmography,
     ...(group && group.items.length > 0
       ? [
           {

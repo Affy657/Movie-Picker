@@ -30,7 +30,7 @@ public sealed class GroupNightSettingsTests : FriendGroupTestBase
             Kit.Groups,
             _announcer.Object,
             new InMemoryUnitOfWork(),
-            Kit.Clock);
+            Kit.Clock, new ImposedThemeResolver(Mock.Of<ITmdbMovieSearch>()));
     }
 
     private Task<Event> NightAsync(string hostId, string? groupId = null, string date = "2026-11-26") =>

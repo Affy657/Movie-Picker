@@ -91,6 +91,10 @@ public sealed record TmdbDiscoveryCriteria(
     string? WatchRegion = null,
     bool AnyOfTheGenres = false);
 
+public sealed record TmdbPerson(int Id, string Name, string? ProfileUrl, bool Directs, string? KnownFor = null);
+
+public sealed record TmdbPersonCredits(TmdbPerson Person, IReadOnlyList<TmdbSearchItem> Credits);
+
 public sealed record TmdbCollectionSummary(
     int Id,
     string Name,
@@ -169,4 +173,8 @@ public interface ITmdbMovieSearch
     Task<IReadOnlyList<TmdbSearchItem>> GetCollectionMoviesAsync(int collectionId, CatalogLanguage language, CancellationToken ct = default);
 
     Task<IReadOnlyList<TmdbSearchItem>> GetDirectedMoviesAsync(int personId, CatalogLanguage language, CancellationToken ct = default);
+
+    Task<IReadOnlyList<TmdbPerson>> SearchPeopleAsync(string query, CatalogLanguage language, CancellationToken ct = default);
+
+    Task<TmdbPersonCredits?> GetPersonCreditsAsync(int personId, CatalogLanguage language, CancellationToken ct = default);
 }

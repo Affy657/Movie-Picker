@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { fixedPopoverPosition, fixedPopoverStyle } from './useFixedPopover';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { fixedPopoverPosition, fixedPopoverStyle, useFixedPopover } from './useFixedPopover';
 
 const PHONE = { width: 375, height: 667 };
 
@@ -56,5 +57,44 @@ describe('fixedPopoverPosition', () => {
 
   it('stays hidden until it is placed', () => {
     expect(fixedPopoverStyle(null)).toEqual({ visibility: 'hidden' });
+  });
+});
+
+describe('useFixedPopover', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('places the panel again when its content grows', () => {
+    const resized: Array<() => void> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    vi.stubGlobal('innerHeight', PHONE.height);
+    vi.stubGlobal('innerWidth', PHONE.width);
+    const trigger = document.createElement('button');
+    trigger.getBoundingClientRect = () => ({ top: 300, bottom: 324, left: 20 }) as DOMRect;
+    const panel = document.createElement('div');
+    panel.appendChild(document.createElement('p'));
+    let height = 150;
+    Object.defineProperty(panel, 'scrollHeight', { get: () => height });
+
+    const triggerRef = { current: trigger };
+    const panelRef = { current: panel };
+
+    const { result } = renderHook(() => useFixedPopover(true, triggerRef, panelRef));
+    expect(result.current?.placement).toBe('bottom');
+
+    height = 900;
+    act(() => resized.forEach((callback) => callback()));
+
+    expect(result.current?.maxHeight).toBe(PHONE.height - 324 - 6 - 8);
   });
 });

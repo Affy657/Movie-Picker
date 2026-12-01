@@ -47,6 +47,16 @@ export function fixedPopoverPosition(
   return { top, left, width, maxHeight, placement };
 }
 
+function samePosition(a: FixedPopoverPosition, b: FixedPopoverPosition) {
+  return (
+    a.top === b.top &&
+    a.left === b.left &&
+    a.width === b.width &&
+    a.maxHeight === b.maxHeight &&
+    a.placement === b.placement
+  );
+}
+
 export function fixedPopoverStyle(position: FixedPopoverPosition | null): CSSProperties {
   if (position === null) return { visibility: 'hidden' };
   const { top, left, width, maxHeight } = position;
@@ -74,14 +84,13 @@ export function useFixedPopover(
     const viewport = { width: globalThis.innerWidth, height: globalThis.innerHeight };
     const width = fixedPopoverWidth(maxWidth, viewport.width);
     if (width !== null) panel.style.width = `${width}px`;
-    setPosition(
-      fixedPopoverPosition(
-        trigger.getBoundingClientRect(),
-        { width: panel.offsetWidth, height: panel.scrollHeight },
-        viewport,
-        maxWidth
-      )
+    const next = fixedPopoverPosition(
+      trigger.getBoundingClientRect(),
+      { width: panel.offsetWidth, height: panel.scrollHeight },
+      viewport,
+      maxWidth
     );
+    setPosition((current) => (current && samePosition(current, next) ? current : next));
   }, [triggerRef, panelRef, maxWidth]);
 
   useLayoutEffect(() => {
@@ -96,11 +105,19 @@ export function useFixedPopover(
     if (!open) return undefined;
     globalThis.addEventListener('resize', place);
     globalThis.addEventListener('scroll', place, true);
+    const panel = panelRef.current;
+    const observer =
+      typeof ResizeObserver === 'undefined' || !panel ? null : new ResizeObserver(() => place());
+    if (observer && panel) {
+      observer.observe(panel);
+      for (const child of Array.from(panel.children)) observer.observe(child);
+    }
     return () => {
       globalThis.removeEventListener('resize', place);
       globalThis.removeEventListener('scroll', place, true);
+      observer?.disconnect();
     };
-  }, [open, place]);
+  }, [open, place, panelRef]);
 
   return position;
 }
