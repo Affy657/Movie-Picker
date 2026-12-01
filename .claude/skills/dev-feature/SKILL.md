@@ -169,7 +169,7 @@ Une livraison, une version, le jour même, recette d'abord.
 
 ## Pièges connus
 
-- **Sonar** (le job `sonar` de master échoue même avec un Quality Gate vert) : complexité cognitive S3776 (sortir des fonctions, comme `EnsureAllowedByTheHost` dans `AddMovieHandler`) ; une prop qui reçoit une fonction renvoyant du JSX commence par `render` (S6478) ; `role="status"` ou `role="group"` écrits à la main : utiliser `<output>` ou `<fieldset>` ; `replaceAll` plutôt qu'une regex globale sur une chaîne littérale (S7781) ; aucune duplication.
+- **Sonar** (le job `sonar` de master échoue même avec un Quality Gate vert) : complexité cognitive S3776 (sortir des fonctions, comme `EnsureAllowedByTheHost` dans `AddMovieHandler`) ; une prop qui reçoit une fonction renvoyant du JSX commence par `render` (S6478) ; `role="status"` ou `role="group"` écrits à la main : utiliser `<output>` ou `<fieldset>` ; `replaceAll` plutôt qu'une regex globale sur une chaîne littérale (S7781) ; trois tests de même forme (préparer, défiler ou cliquer, une assertion) deviennent un `it.each` (S5976, invisible au poste) ; aucune duplication.
 - **Ponctuation française** : dans `fr.ts`, l'espace avant `? ! : ;` et à l'intérieur de `« »` est une insécable U+00A0 (`localeParity.test.ts` refuse le reste). Dans un nom accessible attendu (`getByRole(..., { name })`), écrire `\u00a0` ; `getByText`, `toHaveTextContent` et Playwright normalisent les blancs.
 - **Stub Lighthouse** : tout nouveau champ requis d'une réponse servie par `scripts/lighthouse-stub.mjs` doit y être ajouté, sinon `test:scripts` casse le pre-push.
 - **xUnit1044** au pre-push de la release : une `TheoryData` ne porte que des types sérialisables.
