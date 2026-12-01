@@ -34,7 +34,7 @@ export function useGlobalShortcuts(shortcuts: GlobalShortcuts): void {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
+      if (event.defaultPrevented || event.isComposing || typeof event.key !== 'string') return;
       const { paletteOpen, onTogglePalette, onOpenHelp } = latest.current;
       if (isPaletteChord(event)) {
         if (!paletteOpen && anotherWindowIsOpen()) return;

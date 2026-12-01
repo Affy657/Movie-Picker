@@ -106,4 +106,17 @@ describe('useGlobalShortcuts', () => {
 
     expect(onPalette).not.toHaveBeenCalled();
   });
+
+  it('ignores a keydown without a key, as Safari autofill dispatches on the login form', () => {
+    const { onPalette, onHelp, view } = setup();
+    const uncaught = vi.fn((event: ErrorEvent) => event.preventDefault());
+    window.addEventListener('error', uncaught);
+
+    view.getByLabelText('Champ').dispatchEvent(new Event('keydown', { bubbles: true }));
+    window.removeEventListener('error', uncaught);
+
+    expect(uncaught).not.toHaveBeenCalled();
+    expect(onPalette).not.toHaveBeenCalled();
+    expect(onHelp).not.toHaveBeenCalled();
+  });
 });
