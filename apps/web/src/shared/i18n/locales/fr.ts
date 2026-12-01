@@ -4570,12 +4570,13 @@ export const fr = {
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : la vie des groupes d’abord, avec le bilan de l’année et la page d’un groupe, puis les paramètres revus.',
+        'Les entrées en file, dans l’ordre où elles se prennent : la vie des groupes d’abord, avec le bilan de l’année, ses nouveaux visuels et la page d’un groupe, puis les paramètres revus.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Bilan de l’année',
-      nextItem2: 'Page d’un groupe',
-      nextItem3: 'Paramètres revus',
+      nextItem2: 'Visuels du bilan',
+      nextItem3: 'Page d’un groupe',
+      nextItem4: 'Paramètres revus',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:

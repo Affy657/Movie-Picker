@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **La frise du dossier technique** : la refonte des visuels du bilan de l’année rejoint ce qui vient ensuite.
+
 ## [1.49.0] - 2026-12-01
 
 ### Added
