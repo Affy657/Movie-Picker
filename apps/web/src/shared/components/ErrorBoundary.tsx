@@ -25,8 +25,8 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('[ErrorBoundary]', error, info.componentStack);
+    if (reloadIfStaleBuild(error)) return;
     captureException(error, info.componentStack ?? undefined);
-    reloadIfStaleBuild(error);
   }
 
   private readonly retry = (): void => {
