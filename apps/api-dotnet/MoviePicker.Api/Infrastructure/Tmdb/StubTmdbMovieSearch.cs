@@ -11,6 +11,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
     private const int OtherStubFilmId = 999_002;
     private const string StubFilmTitle = "Film E2E Stub";
     private const string OtherStubFilmTitle = "Autre film test";
+    private const string StubDirectorName = "Réalisateur Stub";
 
     private static readonly int[] SciFiAdventureGenreIds = [878, 12];
     private static readonly int[] DramaGenreIds = [18];
@@ -97,7 +98,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
                 null,
                 null,
                 CastMembers,
-                [new TmdbCrewCredit(TmdbCrewJobs.Creator, "Réalisateur Stub"), new TmdbCrewCredit(TmdbCrewJobs.Composer, "Compositeur Stub")],
+                [new TmdbCrewCredit(TmdbCrewJobs.Creator, StubDirectorName), new TmdbCrewCredit(TmdbCrewJobs.Composer, "Compositeur Stub")],
                 [],
                 [])
             : new TmdbMovieDetailsExtras(
@@ -111,7 +112,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
                 StubDirectorId,
                 CastMembers,
                 [
-                    new TmdbCrewCredit(TmdbCrewJobs.Director, "Réalisateur Stub"),
+                    new TmdbCrewCredit(TmdbCrewJobs.Director, StubDirectorName),
                     new TmdbCrewCredit(TmdbCrewJobs.Writer, "Scénariste Stub"),
                     new TmdbCrewCredit(TmdbCrewJobs.Composer, "Compositeur Stub"),
                     new TmdbCrewCredit(TmdbCrewJobs.Photography, "Chef opérateur Stub"),
@@ -137,7 +138,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
             TitleOf(tmdbId),
             "Synopsis généré par le stub TMDB pour les tests E2E.",
             "Tagline test",
-            "Réalisateur Stub",
+            StubDirectorName,
             Cast,
             120,
             Genres,
@@ -210,7 +211,7 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
         CancellationToken ct = default) =>
         Section(750_000 + personId, $"Réalisation stub {personId}", 1, itemCount: 5);
 
-    private static readonly TmdbPerson StubDirector = new(StubDirectorId, "Réalisateur Stub", null, true, StubFilmTitle);
+    private static readonly TmdbPerson StubDirector = new(StubDirectorId, StubDirectorName, null, true, StubFilmTitle);
 
     public Task<IReadOnlyList<TmdbPerson>> SearchPeopleAsync(
         string query,
