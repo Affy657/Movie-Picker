@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **La frise du dossier technique** : les avatars de personnages de films et un mini-jeu pour la fin de soirée rejoignent ce qui vient ensuite.
+
 ## [1.50.1] - 2026-12-01
 
 ### Fixed
