@@ -36,7 +36,7 @@ public static class MovieShowcaseCatalog
             ["apple-tv-plus"] = 350,
         };
 
-    public static IReadOnlyList<string> ProviderKeys => [.. ProviderIds.Keys];
+    public static IReadOnlyList<string> ProviderKeys { get; } = [.. ProviderIds.Keys];
 
     private static readonly HashSet<int> TmdbMovieGenreIds =
     [

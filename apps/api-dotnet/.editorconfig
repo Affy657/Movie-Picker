@@ -52,3 +52,7 @@ dotnet_diagnostic.S1075.severity = none
 
 [**/EmailServiceCollectionExtensions.cs]
 dotnet_diagnostic.S1075.severity = none
+
+# RFC 6238 TOTP: authenticator apps only compute HMAC-SHA1 codes, the algorithm is set by the protocol, not chosen here.
+[**/Domain/TwoFactor/Totp.cs]
+dotnet_diagnostic.S4790.severity = none

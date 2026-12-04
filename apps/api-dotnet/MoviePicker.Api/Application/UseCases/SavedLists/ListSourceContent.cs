@@ -33,7 +33,7 @@ public sealed record ListSourceContent
 
     public ListSourceUnavailableReason? UnavailableReason { get; private init; }
 
-    public IReadOnlyList<MovieListTitle> Keys => [.. Titles.Select(title => title.Key())];
+    public IReadOnlyList<MovieListTitle> Keys() => [.. Titles.Select(title => title.Key())];
 
     public static ListSourceContent OfCatalog(string? name, IReadOnlyList<SavedListTitle> titles) =>
         new(name, titles, LeadingPosterPaths(titles), isAvailable: titles.Count > 0);

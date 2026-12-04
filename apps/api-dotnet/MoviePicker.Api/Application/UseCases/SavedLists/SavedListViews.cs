@@ -16,7 +16,7 @@ public static class SavedListViews
         Creator = content.Creator is { } creator ? ListCreatorResponse.From(DisplayedPerson.From(creator)) : null,
         ItemCount = content.Titles.Count,
         PosterPaths = content.PosterPaths,
-        WatchedCount = watched.CountAmong(content.Keys),
+        WatchedCount = watched.CountAmong(content.Keys()),
         CreatedAt = saved.CreatedAt,
         Unavailable = !content.IsAvailable,
         UnavailableReason = content.UnavailableReason,
