@@ -4509,13 +4509,15 @@ export const en: Locale = {
       nextWhen: 'Next',
       nextWhat: 'Coming up',
       nextDetail:
-        'The queued entries, in the order they will be taken: group life first, with the year in review, its new visuals and a reworked group page, then reworked settings.',
+        'The queued entries, in the order they will be taken: group life first, with the year in review, its new visuals and a reworked group page, then reworked settings, movie character avatars and a mini-game for the end of the evening.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
       nextItem1: 'Year in review',
       nextItem2: 'Year in review visuals',
       nextItem3: 'Group page',
       nextItem4: 'Reworked settings',
+      nextItem5: 'Movie character avatars',
+      nextItem6: 'End of evening mini-game',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:
