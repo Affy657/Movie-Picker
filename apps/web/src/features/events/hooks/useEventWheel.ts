@@ -3,7 +3,6 @@ import {
   deleteEventWheel,
   deleteEventWinner,
   postEventWheel,
-  postEventWheelAnnounce,
   postEventWinner,
 } from '@/features/events/api/eventsApi';
 import { API_ERROR_REASONS, ApiError, getErrorMessage } from '@/shared/api/apiError';
@@ -19,6 +18,8 @@ import {
 } from '@/shared/utils/wheelSpin';
 import { wheelSliceWeights } from '@/features/events/lib/wheelSliceWeights';
 import { isWheelLocked, isNightHost } from '@/features/events/lib/nightRules';
+import { useWheelSelection } from '@/features/events/hooks/useWheelSelection';
+import { useWinnerAnnouncement } from '@/features/events/hooks/useWinnerAnnouncement';
 
 export type EventPrimaryAction = 'add' | 'spin' | null;
 
@@ -70,6 +71,39 @@ type UseEventWheelOptions = {
   movies: MovieData[];
   onWheelDone: () => void;
 };
+
+type SpinKind = 'draw' | 'replay' | 'manual';
+
+type WheelSpin = {
+  open: boolean;
+  key: number;
+  kind: SpinKind;
+  pool: MovieData[];
+  winner: MovieData | null;
+  winnerIndex: number;
+  durationMs: number;
+};
+
+const NO_SPIN: WheelSpin = {
+  open: false,
+  key: 0,
+  kind: 'draw',
+  pool: [],
+  winner: null,
+  winnerIndex: -1,
+  durationMs: WHEEL_SPIN_DURATION_MS,
+};
+
+function openSpin(
+  previous: WheelSpin,
+  next: Pick<WheelSpin, 'kind' | 'pool' | 'winner' | 'winnerIndex' | 'durationMs'>
+): WheelSpin {
+  return { ...next, open: true, key: previous.key + 1 };
+}
+
+function withoutWinner(spin: WheelSpin): WheelSpin {
+  return spin.winner === null ? spin : { ...spin, winner: null };
+}
 
 function lastPick(event: EventData | undefined) {
   return event?.winners?.at(-1) ?? null;
@@ -151,25 +185,26 @@ export function useEventWheel({
   const { track } = useAnalytics();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [winnerIndex, setWinnerIndex] = useState(-1);
-  const [wheelKey, setWheelKey] = useState(0);
+  const [spin, setSpin] = useState<WheelSpin>(NO_SPIN);
+  const isModalOpen = spin.open;
+  const spinWinner = spin.winner;
+  const replaying = spin.kind === 'replay';
+  const manualReveal = spin.kind === 'manual';
   const last = lastPick(event);
   const [pendingRevealId, setPendingRevealId] = useState<string | null>(() =>
     last && remainingWheelRevealDelayMs(last.pickMethod, last.pickedAt) > 0 ? last.movieId : null
   );
   const [settledPickId, setSettledPickId] = useState<string | null>(last?.movieId ?? null);
-  const [spinWinner, setSpinWinner] = useState<MovieData | null>(null);
   const spinWinnerId = spinWinner?.id ?? null;
-  const [spinPool, setSpinPool] = useState<MovieData[]>([]);
-  const [spinDurationMs, setSpinDurationMs] = useState(WHEEL_SPIN_DURATION_MS);
-  const [replaying, setReplaying] = useState(false);
   const wheelMode = event?.config?.wheelMode ?? 'strictRandom';
-  const spinWeights = useMemo(() => wheelSliceWeights(spinPool, wheelMode), [spinPool, wheelMode]);
+  const spinWeights = useMemo(
+    () => wheelSliceWeights(spin.pool, wheelMode),
+    [spin.pool, wheelMode]
+  );
   const [locallyDrawnIds, setLocallyDrawnIds] = useState<string[]>([]);
-  const [manualReveal, setManualReveal] = useState(false);
-  const [manualMode, setManualMode] = useState(false);
-  const [removalMode, setRemovalMode] = useState(false);
+  const selection = useWheelSelection();
+  const { manualMode, removalMode, selecting, endSelection, cancelRemovalMode } = selection;
+  const { announceWinner, announceAfterSpin } = useWinnerAnnouncement(slug);
 
   const isHost = isNightHost(event);
   const safeMovies = useMemo(() => movies ?? [], [movies]);
@@ -236,80 +271,34 @@ export function useEventWheel({
         : remainingWheelRevealDelayMs(lastPickMethod, lastPickedAt);
     if (delay <= 0) {
       setPendingRevealId(null);
-      setSpinWinner(null);
+      setSpin(withoutWinner);
       return undefined;
     }
     setPendingRevealId(lastMovieId ?? null);
-    setSpinWinner(null);
+    setSpin(withoutWinner);
     const source = replaySourceRef.current;
     const replay =
       lastMovieId && !launchInFlightRef.current
         ? drawSeenElsewhere(lastMovieId, source.movies, source.winnerIds)
         : null;
     if (replay) {
-      setSpinPool(replay.pool);
-      setSpinWinner(replay.winner);
-      setWinnerIndex(replay.winnerIndex);
-      setSpinDurationMs(Math.max(delay, WHEEL_REPLAY_MIN_SPIN_MS));
-      setReplaying(true);
-      setManualReveal(false);
-      setWheelKey((k) => k + 1);
-      setIsModalOpen(true);
+      setSpin((previous) =>
+        openSpin(previous, {
+          kind: 'replay',
+          pool: replay.pool,
+          winner: replay.winner,
+          winnerIndex: replay.winnerIndex,
+          durationMs: Math.max(delay, WHEEL_REPLAY_MIN_SPIN_MS),
+        })
+      );
       return undefined;
     }
     const timer = window.setTimeout(() => {
       setPendingRevealId(null);
-      setSpinWinner(null);
+      setSpin(withoutWinner);
     }, delay);
     return () => window.clearTimeout(timer);
   }, [lastMovieId, lastPickMethod, lastPickedAt, isModalOpen]);
-
-  const announceRef = useRef<{ timer: number | null; sent: boolean }>({ timer: null, sent: false });
-
-  const announceWinner = useCallback(() => {
-    const pending = announceRef.current;
-    if (pending.timer !== null) {
-      window.clearTimeout(pending.timer);
-      pending.timer = null;
-    }
-    if (pending.sent) return;
-    pending.sent = true;
-    postEventWheelAnnounce(slug).catch(() => undefined);
-  }, [slug]);
-
-  const latestAnnounceWinnerRef = useRef(announceWinner);
-  useEffect(() => {
-    latestAnnounceWinnerRef.current = announceWinner;
-  }, [announceWinner]);
-
-  useEffect(
-    () => () => {
-      if (announceRef.current.timer !== null) latestAnnounceWinnerRef.current();
-    },
-    []
-  );
-
-  const cancelManualMode = useCallback(() => setManualMode(false), []);
-  const enterManualMode = useCallback(() => {
-    setRemovalMode(false);
-    setManualMode(true);
-  }, []);
-  const cancelRemovalMode = useCallback(() => setRemovalMode(false), []);
-  const enterRemovalMode = useCallback(() => {
-    setManualMode(false);
-    setRemovalMode(true);
-  }, []);
-
-  useEffect(() => {
-    if (!manualMode && !removalMode) return undefined;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      cancelManualMode();
-      cancelRemovalMode();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [manualMode, removalMode, cancelManualMode, cancelRemovalMode]);
 
   const launch = useCallback(() => {
     if (launchInFlightRef.current) return;
@@ -321,18 +310,18 @@ export function useEventWheel({
         const drawn = listedMovieOrWinner(res.winner, safeMovies);
         const drawnNow = drawableMovies.some((m) => m.id === drawn.id);
         const pool = drawnNow ? drawableMovies : [drawn];
-        setSpinPool(pool);
-        setSpinDurationMs(WHEEL_SPIN_DURATION_MS);
-        setReplaying(false);
         setLocallyDrawnIds((ids) => (ids.includes(drawn.id) ? ids : [...ids, drawn.id]));
         setPendingRevealId(drawn.id);
-        setSpinWinner(drawn);
-        setWinnerIndex(pool.findIndex((m) => m.id === drawn.id));
-        setManualReveal(false);
-        setWheelKey((k) => k + 1);
-        setIsModalOpen(true);
-        announceRef.current = { timer: null, sent: false };
-        announceRef.current.timer = window.setTimeout(announceWinner, WHEEL_SPIN_DURATION_MS);
+        setSpin((previous) =>
+          openSpin(previous, {
+            kind: 'draw',
+            pool,
+            winner: drawn,
+            winnerIndex: pool.findIndex((m) => m.id === drawn.id),
+            durationMs: WHEEL_SPIN_DURATION_MS,
+          })
+        );
+        announceAfterSpin();
         track('movie_picked', { method: 'wheel' });
       })
       .catch((err) => setError(getErrorMessage(err, t('events.wheel.launchError'))))
@@ -340,7 +329,7 @@ export function useEventWheel({
         launchInFlightRef.current = false;
         setLoading(false);
       });
-  }, [slug, drawnIds.length, safeMovies, drawableMovies, announceWinner, track, t]);
+  }, [slug, drawnIds.length, safeMovies, drawableMovies, announceAfterSpin, track, t]);
 
   const pickWinnerManually = useCallback(
     (movie: MovieData) => {
@@ -350,22 +339,31 @@ export function useEventWheel({
         .then((res) => {
           const picked = listedMovieOrWinner(res.winner, [movie]);
           setPendingRevealId(null);
-          setSpinPool([picked]);
-          setReplaying(false);
           setLocallyDrawnIds((ids) => (ids.includes(picked.id) ? ids : [...ids, picked.id]));
-          setSpinWinner(picked);
-          setWinnerIndex(0);
-          setManualReveal(true);
-          setWheelKey((k) => k + 1);
-          setIsModalOpen(true);
-          setManualMode(false);
+          setSpin((previous) =>
+            openSpin(previous, {
+              kind: 'manual',
+              pool: [picked],
+              winner: picked,
+              winnerIndex: 0,
+              durationMs: previous.durationMs,
+            })
+          );
+          endSelection();
           track('movie_picked', { method: 'manual' });
         })
         .catch((err) => setError(getErrorMessage(err, t('events.wheel.manualPickError'))))
         .finally(() => setLoading(false));
     },
-    [slug, track, t]
+    [slug, endSelection, track, t]
   );
+
+  const forgetDraws = useCallback(() => {
+    setPendingRevealId(null);
+    setSpin(withoutWinner);
+    setLocallyDrawnIds([]);
+    cancelRemovalMode();
+  }, [cancelRemovalMode]);
 
   const removeWinner = useCallback(
     (movie: MovieData) => {
@@ -373,16 +371,13 @@ export function useEventWheel({
       setLoading(true);
       deleteEventWinner(slug, movie.id)
         .then(() => {
-          setPendingRevealId(null);
-          setSpinWinner(null);
-          setLocallyDrawnIds([]);
-          setRemovalMode(false);
+          forgetDraws();
           onWheelDone();
         })
         .catch((err) => setError(getErrorMessage(err, t('events.wheel.removeWinnerError'))))
         .finally(() => setLoading(false));
     },
-    [slug, onWheelDone, t]
+    [slug, forgetDraws, onWheelDone, t]
   );
 
   const reset = useCallback(() => {
@@ -390,15 +385,12 @@ export function useEventWheel({
     setLoading(true);
     deleteEventWheel(slug)
       .then(() => {
-        setPendingRevealId(null);
-        setSpinWinner(null);
-        setLocallyDrawnIds([]);
-        setRemovalMode(false);
+        forgetDraws();
         onWheelDone();
       })
       .catch((err) => setError(getErrorMessage(err, t('events.wheel.resetError'))))
       .finally(() => setLoading(false));
-  }, [slug, onWheelDone, t]);
+  }, [slug, forgetDraws, onWheelDone, t]);
 
   const revealWinner = useCallback(() => {
     revealedHereIdRef.current = spinWinnerId;
@@ -408,14 +400,13 @@ export function useEventWheel({
 
   const dismissModal = useCallback(() => {
     revealedHereIdRef.current = spinWinnerId;
-    setIsModalOpen(false);
+    setSpin((previous) => ({ ...previous, open: false }));
     setPendingRevealId(null);
     if (!replaying) announceWinner();
     onWheelDone();
   }, [onWheelDone, announceWinner, spinWinnerId, replaying]);
 
   const isOpenForActions = isHost && !!event && !event.isFinished;
-  const selecting = manualMode || removalMode;
   const hasWinner = allWinnerIds.length > 0;
   const canSpin = isOpenForActions && !selecting;
 
@@ -440,12 +431,12 @@ export function useEventWheel({
     isHost,
     winnerIds,
     spinWinner,
-    spinPool,
+    spinPool: spin.pool,
     spinWeights,
     weightedDraw: wheelMode === 'weightedByVotes',
-    winnerIndex,
-    wheelKey,
-    spinDurationMs,
+    winnerIndex: spin.winnerIndex,
+    wheelKey: spin.key,
+    spinDurationMs: spin.durationMs,
     loading,
     error,
     isModalOpen,
@@ -474,10 +465,10 @@ export function useEventWheel({
     manualMode,
     removalMode,
     drawableMovies,
-    enterManualMode,
-    cancelManualMode,
+    enterManualMode: selection.enterManualMode,
+    cancelManualMode: selection.cancelManualMode,
     pickWinnerManually,
-    enterRemovalMode,
+    enterRemovalMode: selection.enterRemovalMode,
     cancelRemovalMode,
     removeWinner,
   };
