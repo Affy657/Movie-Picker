@@ -2063,6 +2063,7 @@ export const FRONT_DOMAINS = [
   { feature: 'notifications', label: 'tech.diagram.domainNotifications' },
   { feature: 'profile', label: 'tech.diagram.domainProfiles' },
   { feature: 'letterboxd', label: 'tech.diagram.domainLetterboxd' },
+  { feature: 'popcorn', label: 'tech.diagram.domainPopcorn' },
 ] as const satisfies readonly { feature: string; label: TranslationKey }[];
 
 const DOMAIN_STEP = 860 / FRONT_DOMAINS.length;

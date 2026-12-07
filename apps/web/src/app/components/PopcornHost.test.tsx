@@ -1,0 +1,80 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { LocaleProvider } from '@/shared/i18n';
+import { RAPID_TAP_WINDOW_MS, usePopcornTap } from '@/shared/contexts/PopcornTapContext';
+import PopcornHost from './PopcornHost';
+
+const gameFails = vi.hoisted(() => ({ next: false }));
+
+vi.mock('@/features/popcorn/PopcornGame', () => ({
+  default: function FakeGame() {
+    if (gameFails.next) throw new Error('jeu cassé');
+    return <p>Partie en cours</p>;
+  },
+}));
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+function Tapper() {
+  const tap = usePopcornTap();
+  return (
+    <button type="button" onClick={() => tap()}>
+      Logo
+    </button>
+  );
+}
+
+function renderHost() {
+  return render(
+    <LocaleProvider>
+      <PopcornHost>
+        <Tapper />
+      </PopcornHost>
+    </LocaleProvider>
+  );
+}
+
+describe('PopcornHost', () => {
+  it('opens the game after three quick taps and closes it on request', async () => {
+    const user = userEvent.setup();
+    renderHost();
+    const logo = screen.getByRole('button', { name: 'Logo' });
+    await user.click(logo);
+    await user.click(logo);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(logo);
+    expect(await screen.findByRole('dialog', { name: 'Pop-corn' })).toBeInTheDocument();
+    expect(screen.getByText('Partie en cours')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /fermer/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the game closed when the taps are spread out', () => {
+    vi.useFakeTimers();
+    renderHost();
+    const logo = screen.getByRole('button', { name: 'Logo' });
+    for (let tap = 0; tap < 3; tap += 1) {
+      act(() => logo.click());
+      act(() => vi.advanceTimersByTime(RAPID_TAP_WINDOW_MS + 1));
+    }
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('leaves the page alone when the game breaks and lets it start again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    gameFails.next = true;
+    const user = userEvent.setup();
+    renderHost();
+    const logo = screen.getByRole('button', { name: 'Logo' });
+    await user.tripleClick(logo);
+    expect(screen.queryByText('Partie en cours')).not.toBeInTheDocument();
+    expect(logo).toBeInTheDocument();
+    gameFails.next = false;
+    await user.tripleClick(logo);
+    expect(await screen.findByText('Partie en cours')).toBeInTheDocument();
+  });
+});

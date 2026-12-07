@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
@@ -13,6 +13,7 @@ import { IN_APP_BANNER_DISMISSED_KEY } from '@/app/components/InAppBrowserBanner
 import { loadLocale } from '@/shared/i18n';
 import { fr } from '@/shared/i18n/locales/fr';
 import { en } from '@/shared/i18n/locales/en';
+import { PopcornTapContext } from '@/shared/contexts/PopcornTapContext';
 
 const SNAPCHAT_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/12.71.0.34';
@@ -59,6 +60,26 @@ function renderShell(path = '/') {
   );
 }
 
+function CurrentPath() {
+  return <p>{useLocation().pathname}</p>;
+}
+
+function renderShellWithTap(tap: () => boolean) {
+  return render(
+    <AppTestProviders>
+      <PopcornTapContext.Provider value={tap}>
+        <MemoryRouter initialEntries={['/films']}>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="*" element={<CurrentPath />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </PopcornTapContext.Provider>
+    </AppTestProviders>
+  );
+}
+
 describe('AppShell', () => {
   const server = setupServer();
 
@@ -77,6 +98,17 @@ describe('AppShell', () => {
     });
     vi.stubGlobal('cancelIdleCallback', () => undefined);
   }
+
+  it('stays on the page when a click on the logo starts the hidden game', async () => {
+    const tap = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+    renderShellWithTap(tap);
+    const brand = await screen.findByRole('link', { name: fr.nav.brandLabel });
+    fireEvent.click(brand);
+    expect(tap).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('/films')).toBeInTheDocument();
+    fireEvent.click(brand);
+    expect(await screen.findByText('/')).toBeInTheDocument();
+  });
 
   it('fetches the creation window while idle once the visitor is signed in', async () => {
     runIdleCallbacksAtOnce();

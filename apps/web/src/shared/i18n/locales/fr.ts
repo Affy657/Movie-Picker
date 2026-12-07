@@ -4570,7 +4570,7 @@ export const fr = {
       nextWhen: 'Ensuite',
       nextWhat: 'Prochainement',
       nextDetail:
-        'Les entrées en file, dans l’ordre où elles se prennent : la vie des groupes d’abord, avec le bilan de l’année, ses nouveaux visuels et la page d’un groupe, puis les paramètres revus, des avatars de cinéma et un mini-jeu pour la fin de soirée.',
+        'Les entrées en file, dans l’ordre où elles se prennent : la vie des groupes d’abord, avec le bilan de l’année, ses nouveaux visuels et la page d’un groupe, puis les paramètres revus et des avatars de cinéma.',
       nextHint:
         'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
       nextItem1: 'Bilan de l’année',
@@ -4578,7 +4578,6 @@ export const fr = {
       nextItem3: 'Page d’un groupe',
       nextItem4: 'Paramètres revus',
       nextItem5: 'Avatars de cinéma',
-      nextItem6: 'Mini-jeu de fin de soirée',
       v2When: 'Sans date annoncée',
       v2What: 'V2',
       v2Detail:
@@ -5289,6 +5288,7 @@ export const fr = {
       domainNotifications: 'notifications',
       domainProfiles: 'profils',
       domainLetterboxd: 'Letterboxd',
+      domainPopcorn: 'mini-jeu',
       domainGroups: 'groupes',
       sharedCore: 'shared/ : {{components}} composants, hooks, client HTTP',
       sharedCoreSub: 'ne connaît aucune feature',
@@ -5457,6 +5457,21 @@ export const fr = {
         'L’application vit désormais sur www.movie-picker.fr. Si vous l’aviez installée sur votre écran d’accueil, réinstallez-la depuis cette adresse : l’ancienne ne recevra plus les mises à jour.',
       dismiss: 'Compris',
     },
+  },
+  popcorn: {
+    title: 'Pop-corn',
+    screenLabel: 'Jeu Pop-corn',
+    hintKeyboard: 'Espace pour sauter, maintenez pour sauter plus haut.',
+    hintTouch: 'Touchez pour sauter, maintenez pour sauter plus haut.',
+    best: 'Record',
+    startKeyboard: 'Espace pour commencer',
+    startTouch: 'Touchez pour commencer',
+    over: 'Fin de la séance',
+    newBest: 'Nouveau record',
+    replayKeyboard: 'Espace pour rejouer',
+    replayTouch: 'Touchez pour rejouer',
+    announceOver: 'Fin de la séance, {{score}} points.',
+    announceNewBest: 'Nouveau record, {{score}} points.',
   },
 } as const;
 

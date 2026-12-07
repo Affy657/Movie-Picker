@@ -4509,7 +4509,7 @@ export const en: Locale = {
       nextWhen: 'Next',
       nextWhat: 'Coming up',
       nextDetail:
-        'The queued entries, in the order they will be taken: group life first, with the year in review, its new visuals and a reworked group page, then reworked settings, movie character avatars and a mini-game for the end of the evening.',
+        'The queued entries, in the order they will be taken: group life first, with the year in review, its new visuals and a reworked group page, then reworked settings and movie character avatars.',
       nextHint:
         'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
       nextItem1: 'Year in review',
@@ -4517,7 +4517,6 @@ export const en: Locale = {
       nextItem3: 'Group page',
       nextItem4: 'Reworked settings',
       nextItem5: 'Movie character avatars',
-      nextItem6: 'End of evening mini-game',
       v2When: 'No date announced',
       v2What: 'V2',
       v2Detail:
@@ -5219,6 +5218,7 @@ export const en: Locale = {
       domainNotifications: 'notifications',
       domainProfiles: 'profiles',
       domainLetterboxd: 'Letterboxd',
+      domainPopcorn: 'mini-game',
       domainGroups: 'groups',
       sharedCore: 'shared/: {{components}} components, hooks, HTTP client',
       sharedCoreSub: 'knows no feature',
@@ -5386,5 +5386,20 @@ export const en: Locale = {
         'The app now lives at www.movie-picker.fr. If you had installed it on your home screen, install it again from this address: the old one will no longer receive updates.',
       dismiss: 'Got it',
     },
+  },
+  popcorn: {
+    title: 'Popcorn',
+    screenLabel: 'Popcorn game',
+    hintKeyboard: 'Space to jump, hold to jump higher.',
+    hintTouch: 'Tap to jump, hold to jump higher.',
+    best: 'Best',
+    startKeyboard: 'Space to start',
+    startTouch: 'Tap to start',
+    over: 'Show’s over',
+    newBest: 'New best',
+    replayKeyboard: 'Space to play again',
+    replayTouch: 'Tap to play again',
+    announceOver: 'Show’s over, {{score}} points.',
+    announceNewBest: 'New best, {{score}} points.',
   },
 };
