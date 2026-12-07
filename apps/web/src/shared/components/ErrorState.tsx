@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import PageLayout from '@/shared/components/PageLayout';
 import { usePopcornTap } from '@/shared/contexts/PopcornTapContext';
 import styles from './ErrorState.module.css';
@@ -23,17 +23,20 @@ export default function ErrorState({
   messageRole,
 }: Readonly<ErrorStateProps>) {
   const tapPopcorn = usePopcornTap();
+  const iconRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const icon = iconRef.current;
+    if (!icon) return;
+    const handleClick = () => tapPopcorn();
+    icon.addEventListener('click', handleClick);
+    return () => icon.removeEventListener('click', handleClick);
+  }, [tapPopcorn]);
   return (
     <PageLayout className={styles.layout}>
-      <button
-        type="button"
-        className={styles.iconWrap}
-        tabIndex={-1}
-        aria-hidden
-        onClick={() => tapPopcorn()}
-      >
+      <span ref={iconRef} className={styles.iconWrap} aria-hidden>
         {icon}
-      </button>
+      </span>
       {code ? <p className={styles.code}>{code}</p> : null}
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.message} role={messageRole}>

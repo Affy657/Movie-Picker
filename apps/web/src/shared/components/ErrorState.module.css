@@ -21,11 +21,8 @@
   height: var(--space-20);
   margin-bottom: var(--space-5);
   border-radius: var(--radius-lg);
-  padding: 0;
-  border: 0;
   background: var(--color-primary-soft);
   color: var(--color-primary-text);
-  cursor: default;
   -webkit-tap-highlight-color: transparent;
 }
 
