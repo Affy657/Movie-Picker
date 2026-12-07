@@ -38,6 +38,12 @@ describe('Cloud Run startup probe', () => {
     assert.deepEqual(terraformProbe(), pipelineProbe());
   });
 
+  it('checks every second, so a process ready in 1.5 s takes traffic without waiting for the next probe', () => {
+    const probe = pipelineProbe();
+    assert.equal(probe.periodSeconds, '1');
+    assert.equal(Number(probe.periodSeconds) * Number(probe.failureThreshold), 60);
+  });
+
   it('probes a route the API serves', () => {
     assert.equal(pipelineProbe()['httpGet.path'], '/health');
     assert.match(healthController, /\[Route\("health"\)\]/);

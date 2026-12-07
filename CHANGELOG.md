@@ -8,6 +8,16 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Une soirée s’ouvre plus vite** : ses films se chargent en même temps que la page, et un vote ne recharge plus que la soirée.
+- **Les affiches restent en mémoire** : déjà vues, elles s’affichent sans repasser par le serveur, et les avertissements de contenu d’un film déjà consulté aussi.
+- **Les pages publiques s’affichent plus tôt** : la page des films, le dossier technique et les pages légales n’attendent plus une feuille de style qu’elles contiennent déjà.
+
+### Fixed
+
+- **Plus d’écran blanc à l’ouverture d’une soirée dans l’app installée** : si le serveur tarde à répondre, l’app s’affiche au bout de deux secondes au lieu d’attendre.
+
 ## [1.51.0] - 2026-12-07
 
 ### Added

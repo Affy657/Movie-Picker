@@ -61,7 +61,7 @@ type TmdbImagePlugin = {
   handlerDidError?: (param: { request: Request; error: Error }) => Promise<Response | undefined>;
 };
 
-type StrategyOptions = { cacheName?: string; plugins?: unknown[] };
+type StrategyOptions = { cacheName?: string; plugins?: unknown[]; networkTimeoutSeconds?: number };
 
 const installation = {
   routes: [] as RegisteredRoute[],
@@ -249,6 +249,10 @@ describe('service worker — mise en cache', () => {
 describe('service worker: offline navigation', () => {
   it('always asks the network first: Hosting stays the source of a document', () => {
     expect(navigationRoute().strategy).toBeInstanceOf(workbox.NetworkOnly);
+  });
+
+  it('stops waiting for a slow document after two seconds, so a sleeping API never leaves the installed app blank', () => {
+    expect(installation.networkOnlyOptions[0]?.networkTimeoutSeconds).toBe(2);
   });
 
   it('falls back on the precached shell once the network failed', async () => {

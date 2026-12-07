@@ -9,7 +9,7 @@ import { buttonClass } from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { RatingScale } from '@/shared/types/theme';
 import { formatRating } from '@/shared/utils/formatRating';
-import type { UserStats } from '@/features/events/api/userStatsApi';
+import type { UserStats } from '@/features/profile/api/userStatsApi';
 import styles from './ProfileStatsSection.module.css';
 
 const ProfileRhythm = lazy(() => import('./ProfileRhythm'));

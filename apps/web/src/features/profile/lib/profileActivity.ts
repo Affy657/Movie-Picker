@@ -1,4 +1,4 @@
-import type { DailyActivityPoint } from '@/features/events/api/userStatsApi';
+import type { DailyActivityPoint } from '@/features/profile/api/userStatsApi';
 
 export const STREAK_MIN_WEEKS = 2;
 

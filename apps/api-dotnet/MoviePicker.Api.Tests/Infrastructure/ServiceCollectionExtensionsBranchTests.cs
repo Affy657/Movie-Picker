@@ -53,6 +53,15 @@ public sealed class ServiceCollectionExtensionsBranchTests
             d.ServiceType == typeof(IHostedService)
             && d.ImplementationType == typeof(THostedService));
 
+    private static HttpMessageHandler PrimaryHandlerOf(string clientName)
+    {
+        using var provider = Wire([]).BuildServiceProvider();
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(clientName);
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+        return handler;
+    }
+
     private static Type? ImplOf<TService>(IServiceCollection services) =>
         services.LastOrDefault(d => d.ServiceType == typeof(TService))?.ImplementationType;
 
@@ -481,6 +490,49 @@ public sealed class ServiceCollectionExtensionsBranchTests
         HttpMessageHandler handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(WebPushSender.HttpClientName);
         while (handler is DelegatingHandler delegating)
             handler = delegating.InnerHandler!;
+
+        Assert.False(Assert.IsType<SocketsHttpHandler>(handler).AllowAutoRedirect);
+    }
+
+    [Theory]
+    [InlineData(nameof(TmdbMovieSearch))]
+    [InlineData(PosterFetchHttp.ClientName)]
+    public void TmdbClients_KeepTheirConnectionsOpenBetweenBursts(string clientName)
+    {
+        var handler = PrimaryHandlerOf(clientName);
+
+        var sockets = Assert.IsType<SocketsHttpHandler>(handler);
+        Assert.Equal(TimeSpan.FromMinutes(10), sockets.PooledConnectionLifetime);
+        Assert.Equal(TimeSpan.FromMinutes(5), sockets.PooledConnectionIdleTimeout);
+    }
+
+    [Theory]
+    [InlineData(nameof(TmdbMovieSearch))]
+    [InlineData(PosterFetchHttp.ClientName)]
+    public void TmdbClients_AskForHttp2AndAcceptAnOlderVersion(string clientName)
+    {
+        using var provider = Wire([]).BuildServiceProvider();
+
+        var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(clientName);
+
+        Assert.Equal(System.Net.HttpVersion.Version20, client.DefaultRequestVersion);
+        Assert.Equal(HttpVersionPolicy.RequestVersionOrLower, client.DefaultVersionPolicy);
+    }
+
+    [Fact]
+    public void TmdbClient_StillAcceptsCompressedAnswers()
+    {
+        var handler = PrimaryHandlerOf(nameof(TmdbMovieSearch));
+
+        Assert.Equal(
+            System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate | System.Net.DecompressionMethods.Brotli,
+            Assert.IsType<SocketsHttpHandler>(handler).AutomaticDecompression);
+    }
+
+    [Fact]
+    public void PosterClient_StillNeverFollowsARedirect()
+    {
+        var handler = PrimaryHandlerOf(PosterFetchHttp.ClientName);
 
         Assert.False(Assert.IsType<SocketsHttpHandler>(handler).AllowAutoRedirect);
     }

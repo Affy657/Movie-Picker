@@ -94,9 +94,11 @@ public static class ServiceCollectionExtensions
                 {
                     client.Timeout = TimeSpan.FromSeconds(20);
                     client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+                    PreferHttp2(client);
                 })
             .ConfigurePrimaryHttpMessageHandler(
-                static () => new SocketsHttpHandler { AllowAutoRedirect = false });
+                static () => PooledTmdbHandler(System.Net.DecompressionMethods.None, allowAutoRedirect: false))
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
         RegisterPosterStore(services, configuration);
 
@@ -166,18 +168,23 @@ public static class ServiceCollectionExtensions
     }
 
     private const int DefaultMaxConnectionPoolSize = 20;
+    private const int WarmConnections = 4;
 
     private static MongoClientSettings BuildMongoClientSettings(MongoUrl url)
     {
         var settings = MongoClientSettings.FromUrl(url);
-        if (!ConnectionStringSetsPoolSize(url))
+        if (!ConnectionStringSets(url, "maxPoolSize"))
             settings.MaxConnectionPoolSize = DefaultMaxConnectionPoolSize;
+        if (!ConnectionStringSets(url, "minPoolSize"))
+            settings.MinConnectionPoolSize = WarmConnections;
+        if (!ConnectionStringSets(url, "maxConnecting"))
+            settings.MaxConnecting = WarmConnections;
         settings.ServerSelectionTimeout = TimeSpan.FromSeconds(10);
         return settings;
     }
 
-    private static bool ConnectionStringSetsPoolSize(MongoUrl url) =>
-        url.Url.Contains("maxPoolSize=", StringComparison.OrdinalIgnoreCase);
+    private static bool ConnectionStringSets(MongoUrl url, string option) =>
+        url.Url.Contains(option + "=", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsInProcessRemindersEnabled(IConfiguration cfg) =>
         ConfigurationFlags.IsEnabled(cfg["IN_PROCESS_REMINDERS_ENABLED"], defaultValue: false);
@@ -400,6 +407,24 @@ public static class ServiceCollectionExtensions
             LetterboxdWatchlistClient.ConfigureHttpClient);
     }
 
+    private static readonly TimeSpan TmdbConnectionLifetime = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan TmdbConnectionIdleTimeout = TimeSpan.FromMinutes(5);
+
+    private static SocketsHttpHandler PooledTmdbHandler(System.Net.DecompressionMethods decompression, bool allowAutoRedirect) =>
+        new()
+        {
+            AllowAutoRedirect = allowAutoRedirect,
+            AutomaticDecompression = decompression,
+            PooledConnectionLifetime = TmdbConnectionLifetime,
+            PooledConnectionIdleTimeout = TmdbConnectionIdleTimeout,
+        };
+
+    private static void PreferHttp2(HttpClient client)
+    {
+        client.DefaultRequestVersion = System.Net.HttpVersion.Version20;
+        client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+    }
+
     private static void RegisterTriggerWarningSource(IServiceCollection services, IConfiguration configuration)
     {
         if (string.Equals(configuration["E2E_STUB_TMDB"], "1", StringComparison.Ordinal))
@@ -426,17 +451,21 @@ public static class ServiceCollectionExtensions
 
         services.AddTransient<TmdbAuthenticationHandler>();
         services.AddSingleton(static _ => TmdbRequestBudget.Default());
-        services.AddHttpClient(nameof(TmdbMovieSearch), static client => client.Timeout = Timeout.InfiniteTimeSpan)
+        services.AddHttpClient(nameof(TmdbMovieSearch), static client =>
+            {
+                client.Timeout = Timeout.InfiniteTimeSpan;
+                PreferHttp2(client);
+            })
             .AddHttpMessageHandler(static sp => new TmdbThrottleHandler(sp.GetRequiredService<TmdbRequestBudget>()))
             .AddHttpMessageHandler(static sp => new RequestTimeoutHandler(TimeSpan.FromSeconds(
                 Math.Clamp(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.TmdbHttpTimeoutSeconds, 1, 30))))
             .AddHttpMessageHandler<TmdbAuthenticationHandler>()
-            .ConfigurePrimaryHttpMessageHandler(static () => new HttpClientHandler
-            {
-                AutomaticDecompression = System.Net.DecompressionMethods.GZip
+            .ConfigurePrimaryHttpMessageHandler(static () => PooledTmdbHandler(
+                System.Net.DecompressionMethods.GZip
                     | System.Net.DecompressionMethods.Deflate
                     | System.Net.DecompressionMethods.Brotli,
-            })
+                allowAutoRedirect: true))
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan)
             .AddTypedClient<ITmdbMovieSearch>(static (http, sp) => new TmdbMovieSearch(
                 http,
                 sp.GetRequiredService<IOptions<MoviePickerOptions>>(),

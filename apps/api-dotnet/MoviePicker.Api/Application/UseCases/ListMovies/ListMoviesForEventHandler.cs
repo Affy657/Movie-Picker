@@ -112,6 +112,7 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
         CatalogLanguage language,
         CancellationToken ct)
     {
+        var enrichmentTask = BuildEnrichmentMapAsync(movies, language, ct);
         var movieIds = movies.Select(m => m.Id).ToList();
         var voteSummariesTask = _voteRepository.AggregateSummariesByMovieIdsAsync(movieIds, ct);
         var seenAggTask = _seenMarkRepository.AggregateByMovieIdsAsync(evt.Id, movieIds, ct);
@@ -152,7 +153,7 @@ public sealed class ListMoviesForEventHandler : IListMoviesForEventHandler
             : [];
         var userById = proposerUsers.ToDictionary(u => u.Id);
 
-        var enrichmentByKey = await BuildEnrichmentMapAsync(movies, language, ct);
+        var enrichmentByKey = await enrichmentTask;
 
         var list = new List<MovieWithScoreResponse>(movies.Count);
         foreach (var m in evt.InListOrder(movies))

@@ -755,3 +755,58 @@ describe('AuthProvider sign-in measure', () => {
     expect(track).toHaveBeenCalledWith('user_logged_in', { method: 'email', origin: 'other' });
   });
 });
+
+describe('AuthProvider session check retries', () => {
+  it('waits the given delay before checking the session again', async () => {
+    vi.mocked(fetchAuthMeForSession)
+      .mockRejectedValueOnce(new ApiError('offline', { code: 0 }))
+      .mockRejectedValueOnce(new ApiError('offline', { code: 0 }));
+    const delays: number[] = [];
+    let auth: ReturnType<typeof useAuth> | undefined;
+    function ExposeAuth() {
+      auth = useAuth();
+      return null;
+    }
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider
+          sessionRetryDelay={(attempt) => {
+            delays.push(attempt);
+            return 0;
+          }}
+        >
+          <ExposeAuth />
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(auth?.user?.userId).toBe('u1'));
+    expect(delays).toHaveLength(2);
+  });
+});
+
+describe('AuthProvider value', () => {
+  it('hands the same session to its readers when nothing changed', async () => {
+    const seen: ReturnType<typeof useAuth>[] = [];
+    function ExposeAuth() {
+      seen.push(useAuth());
+      return null;
+    }
+    const client = new QueryClient();
+    const tree = () => (
+      <QueryClientProvider client={client}>
+        <AuthProvider>
+          <ExposeAuth />
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(tree());
+    await waitFor(() => expect(seen.at(-1)?.user?.userId).toBe('u1'));
+    const settled = seen.at(-1);
+
+    rerender(tree());
+
+    expect(seen.at(-1)).toBe(settled);
+  });
+});

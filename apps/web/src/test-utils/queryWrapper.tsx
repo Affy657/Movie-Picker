@@ -5,6 +5,10 @@ import { ThemeProvider } from '@/shared/contexts/ThemeContext';
 import { ConsentProvider } from '@/shared/contexts/ConsentContext';
 import { LocaleProvider } from '@/shared/i18n';
 
+function checkSessionAgainAtOnce(): number {
+  return 0;
+}
+
 export function createTestQueryClient() {
   return new QueryClient({
     defaultOptions: {
@@ -43,7 +47,7 @@ export function AppTestProviders({
       <LocaleProvider>
         <ThemeProvider>
           <ConsentProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider sessionRetryDelay={checkSessionAgainAtOnce}>{children}</AuthProvider>
           </ConsentProvider>
         </ThemeProvider>
       </LocaleProvider>

@@ -31,6 +31,29 @@ public sealed class StructuredHttpRequestLoggingMiddlewareTests
         Assert.Equal(LogLevel.Information, entry.Level);
     }
 
+    [Theory]
+    [InlineData("/health", 200, LogLevel.Debug)]
+    [InlineData("/health/ready", 200, LogLevel.Debug)]
+    [InlineData("/health/ready", 503, LogLevel.Information)]
+    [InlineData("/api/v1/events/soiree", 304, LogLevel.Debug)]
+    [InlineData("/api/v1/events/soiree", 200, LogLevel.Information)]
+    [InlineData("/healthy-movies", 200, LogLevel.Information)]
+    public async Task InvokeAsync_KeepsProbesAndUnchangedAnswersOutOfTheInformationLog(
+        string path, int status, LogLevel expected)
+    {
+        var logger = new CapturingLogger<StructuredHttpRequestLoggingMiddleware>();
+        var ctx = new DefaultHttpContext();
+        ctx.Request.Method = "GET";
+        ctx.Request.Path = path;
+        var mw = new StructuredHttpRequestLoggingMiddleware(
+            c => { c.Response.StatusCode = status; return Task.CompletedTask; },
+            logger);
+
+        await mw.InvokeAsync(ctx);
+
+        Assert.Equal(expected, Assert.Single(logger.Entries).Level);
+    }
+
     [Fact]
     public async Task InvokeAsync_UnhandledFailure_IsLoggedAsA500AndRethrown()
     {

@@ -33,12 +33,12 @@ import { useProfileMoviesSection } from '@/features/profile/hooks/useProfileMovi
 import { useProfileWatchedPreview } from '@/features/profile/hooks/useProfileWatchedPreview';
 import { usePublicProfile } from '@/features/profile/hooks/usePublicProfile';
 import { invalidateFollowGraph } from '@/features/profile/lib/invalidateFollowGraph';
-import { fetchUserStats } from '@/features/events/api/userStatsApi';
+import { fetchUserStats } from '@/features/profile/api/userStatsApi';
 import styles from './ProfilePage.module.css';
 import InlineError from '@/shared/components/InlineError';
 import EmptyState from '@/shared/components/EmptyState';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import type { UserStats } from '@/features/events/api/userStatsApi';
+import type { UserStats } from '@/features/profile/api/userStatsApi';
 import { accentZoneClass, isChosenAccent } from '@/shared/utils/accentColor';
 import { withElision } from '@/shared/i18n/withElision';
 import { useRecordRecentPage, type RecentPage } from '@/shared/commands/recentPages';

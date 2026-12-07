@@ -3,7 +3,7 @@ import { Flame } from 'lucide-react';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import type { DailyActivityPoint } from '@/features/events/api/userStatsApi';
+import type { DailyActivityPoint } from '@/features/profile/api/userStatsApi';
 import {
   monthlyActivity,
   shownStreak,

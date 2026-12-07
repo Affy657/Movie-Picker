@@ -121,7 +121,14 @@ function serverIsUnreachable(error: unknown): boolean {
   return ApiError.is(error) && error.code === 0;
 }
 
-export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
+function waitBeforeNextSessionCheck(attempt: number): number {
+  return Math.min(1000 * 2 ** attempt, 4000);
+}
+
+export function AuthProvider({
+  children,
+  sessionRetryDelay = waitBeforeNextSessionCheck,
+}: Readonly<{ children: ReactNode; sessionRetryDelay?: (attempt: number) => number }>) {
   const queryClient = useQueryClient();
 
   const { track } = useAnalytics();
@@ -146,7 +153,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     queryFn: fetchAuthMeForSession,
     staleTime: 60_000,
     retry: 2,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
+    retryDelay: sessionRetryDelay,
   });
   const user = sessionUser ?? null;
 
@@ -203,7 +210,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     await resetAccountQueries();
   }, [queryClient, resetAccountQueries]);
 
-  const loginMutation = useMutation({
+  const { mutateAsync: runLogin } = useMutation({
     mutationFn: async ({ email, password, returnTo }: EmailSignIn) => {
       const result = await postAuthLogin(email, password, returnTo);
       if (!result.twoFactorRequired) await invalidateSession();
@@ -216,7 +223,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     },
   });
 
-  const twoFactorMutation = useMutation({
+  const { mutateAsync: runTwoFactor } = useMutation({
     mutationFn: async ({ code }: TwoFactorCodeEntry) => {
       const result = await postTwoFactorVerify(code);
       await invalidateSession();
@@ -231,7 +238,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     },
   });
 
-  const passkeySignInMutation = useMutation({
+  const { mutateAsync: runPasskeySignIn } = useMutation({
     mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
       const result = await postPasskeySignIn(token, credential, returnTo);
       await invalidateSession();
@@ -243,7 +250,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     },
   });
 
-  const passkeySignUpMutation = useMutation({
+  const { mutateAsync: runPasskeySignUp } = useMutation({
     mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
       await postPasskeySignUp(token, credential, returnTo);
       await invalidateSession();
@@ -255,7 +262,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     },
   });
 
-  const registerMutation = useMutation({
+  const { mutateAsync: runRegister } = useMutation({
     mutationFn: async ({ email, password, displayName, returnTo }: EmailSignUp) => {
       await postAuthRegister(email, password, displayName, returnTo);
       await invalidateSession();
@@ -297,7 +304,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     [queryClient]
   );
 
-  const logoutMutation = useMutation({
+  const { mutateAsync: runLogout } = useMutation({
     mutationFn: async () => {
       try {
         await postAuthLogout();
@@ -315,7 +322,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     onSuccess: () => track('user_logged_out'),
   });
 
-  const patchProfileMutation = useMutation({
+  const { mutateAsync: runPatchProfile } = useMutation({
     mutationFn: (patch: ProfilePatch) => patchAuthProfile(patch),
     onSuccess: (updated) => {
       applyUpdatedProfile(queryClient, updated);
@@ -324,39 +331,38 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   });
 
   const login = useCallback(
-    (email: string, password: string, returnTo?: string) =>
-      loginMutation.mutateAsync({ email, password, returnTo }),
-    [loginMutation]
+    (email: string, password: string, returnTo?: string) => runLogin({ email, password, returnTo }),
+    [runLogin]
   );
 
   const verifyTwoFactor = useCallback(
-    (code: string, returnTo?: string) => twoFactorMutation.mutateAsync({ code, returnTo }),
-    [twoFactorMutation]
+    (code: string, returnTo?: string) => runTwoFactor({ code, returnTo }),
+    [runTwoFactor]
   );
 
   const signInWithPasskey = useCallback(
     (token: string, credential: string, returnTo?: string) =>
-      passkeySignInMutation.mutateAsync({ token, credential, returnTo }),
-    [passkeySignInMutation]
+      runPasskeySignIn({ token, credential, returnTo }),
+    [runPasskeySignIn]
   );
 
   const signUpWithPasskey = useCallback(
     (token: string, credential: string, returnTo?: string) =>
-      passkeySignUpMutation.mutateAsync({ token, credential, returnTo }),
-    [passkeySignUpMutation]
+      runPasskeySignUp({ token, credential, returnTo }),
+    [runPasskeySignUp]
   );
 
   const register = useCallback(
     (email: string, password: string, displayName: string, returnTo?: string) =>
-      registerMutation.mutateAsync({ email, password, displayName, returnTo }),
-    [registerMutation]
+      runRegister({ email, password, displayName, returnTo }),
+    [runRegister]
   );
 
-  const logout = useCallback(() => logoutMutation.mutateAsync(), [logoutMutation]);
+  const logout = useCallback(() => runLogout(), [runLogout]);
 
   const patchProfile = useCallback(
-    (patch: ProfilePatch) => patchProfileMutation.mutateAsync(patch),
-    [patchProfileMutation]
+    (patch: ProfilePatch) => runPatchProfile(patch),
+    [runPatchProfile]
   );
 
   const value = useMemo<AuthContextValue>(

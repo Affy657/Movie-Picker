@@ -29,7 +29,6 @@ export function useMovieNight({ slug, tmdbId, mediaType }: MovieNightTarget) {
     movies,
     voteErrorsInline: false,
     setActionError,
-    refreshAll,
   });
   const [removePending, setRemovePending] = useState(false);
   const clearActionError = useCallback(() => setActionError(null), [setActionError]);

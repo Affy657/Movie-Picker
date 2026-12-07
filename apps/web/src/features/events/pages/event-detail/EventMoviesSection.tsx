@@ -268,7 +268,6 @@ export default function EventMoviesSection({
     movies,
     voteErrorsInline: true,
     setActionError,
-    refreshAll,
   });
   const maxVotes = event.config?.maxVotesPerParticipant ?? null;
   const votesUsed = useMemo(() => movies.filter((m) => m.myVote != null).length, [movies]);

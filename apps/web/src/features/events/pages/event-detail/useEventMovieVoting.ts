@@ -33,7 +33,6 @@ interface EventMovieVotingInput {
   movies: MovieData[];
   voteErrorsInline: boolean;
   setActionError: (message: string | null) => void;
-  refreshAll: () => void;
 }
 
 export function useEventMovieVoting({
@@ -42,13 +41,16 @@ export function useEventMovieVoting({
   movies,
   voteErrorsInline,
   setActionError,
-  refreshAll,
 }: EventMovieVotingInput) {
   const { track } = useAnalytics();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [voteErrors, setVoteErrors] = useState<VoteErrors>({});
   const [voteLimitReached, setVoteLimitReached] = useState(false);
+  const refreshVotedNight = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.event.detail(slug) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.movies.list(slug) });
+  }, [slug, queryClient]);
 
   const clearVoteError = useCallback((movieId: string) => {
     setVoteErrors((prev) => {
@@ -63,7 +65,7 @@ export function useEventMovieVoting({
     (movieId: string, value: VoteValue, error: unknown) => {
       if (isVoteLimitFailure(error)) {
         setVoteLimitReached(true);
-        refreshAll();
+        refreshVotedNight();
         return;
       }
       if (voteErrorsInline) {
@@ -73,7 +75,7 @@ export function useEventMovieVoting({
       }
       setActionError(getErrorMessage(error, t('movies.list.voteError')));
     },
-    [voteErrorsInline, refreshAll, setActionError, t]
+    [voteErrorsInline, refreshVotedNight, setActionError, t]
   );
 
   const sendVote = useCallback(
@@ -90,7 +92,7 @@ export function useEventMovieVoting({
           await voteMovie(slug, movieId, participantId, value);
           track('vote_cast', { value });
         }
-        refreshAll();
+        refreshVotedNight();
         await queryClient.refetchQueries(
           { queryKey: queryKeys.movies.list(slug), type: 'active' },
           { cancelRefetch: false }
@@ -99,7 +101,7 @@ export function useEventMovieVoting({
         clearVoteSending(target);
       }
     },
-    [slug, movies, refreshAll, track, queryClient]
+    [slug, movies, refreshVotedNight, track, queryClient]
   );
 
   const queueForLater = useCallback(
@@ -159,11 +161,11 @@ export function useEventMovieVoting({
       try {
         await sendVote(participant.participantId, movieId, value);
       } catch (e) {
-        if (isVoteLimitFailure(e)) refreshAll();
+        if (isVoteLimitFailure(e)) refreshVotedNight();
         throw e;
       }
     },
-    [slug, participant, sendVote, refreshAll]
+    [slug, participant, sendVote, refreshVotedNight]
   );
 
   const handleRetryVote = useCallback(

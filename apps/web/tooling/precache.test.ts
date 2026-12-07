@@ -20,6 +20,17 @@ describe('chunkFileName', () => {
     ).toBe('assets/posthog-[hash].js');
   });
 
+  it('gives the Sentry entry point the vendor name, so the slimmed SDK chunk stays out of the precache', () => {
+    expect(
+      chunkFileName({ facadeModuleId: '/repo/apps/web/src/shared/observability/sentrySdk.ts' })
+    ).toBe('assets/sentry-[hash].js');
+    expect(
+      chunkFileName({
+        facadeModuleId: 'C:\\repo\\apps\\web\\src\\shared\\observability\\sentrySdk.ts',
+      })
+    ).toBe('assets/sentry-[hash].js');
+  });
+
   it('keeps the usual name for every other chunk', () => {
     expect(chunkFileName({ facadeModuleId: '/repo/apps/web/src/app/pages/HomePage.tsx' })).toBe(
       'assets/[name]-[hash].js'
