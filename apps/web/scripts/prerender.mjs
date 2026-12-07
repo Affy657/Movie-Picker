@@ -21,6 +21,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { dropLinksToInlinedStyles } from '../tooling/prerenderStyles.ts';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(webRoot, 'dist');
@@ -210,12 +211,10 @@ function appendRouteAssets(doc, assets) {
     link.href = `/${file}`;
     doc.head.appendChild(link);
   }
-  const css = [...assets.css]
-    .reverse()
-    .filter((file) => !inlined.has(file))
-    .map((file) => readFileSync(join(dist, file), 'utf8'))
-    .join('\n');
+  const routeSheets = [...assets.css].reverse().filter((file) => !inlined.has(file));
+  const css = routeSheets.map((file) => readFileSync(join(dist, file), 'utf8')).join('\n');
   if (css.length === 0) return;
+  dropLinksToInlinedStyles(doc, routeSheets);
   const style = doc.createElement('style');
   style.textContent = css;
   doc.head.appendChild(style);
