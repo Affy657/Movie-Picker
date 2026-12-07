@@ -375,6 +375,7 @@ resource "google_project_iam_custom_role" "plan_iam_viewer" {
     "iam.serviceAccounts.list",
     "logging.buckets.get",
     "logging.exclusions.get",
+    "logging.logMetrics.get",
     "logging.sinks.get",
     "resourcemanager.projects.getIamPolicy",
   ]
