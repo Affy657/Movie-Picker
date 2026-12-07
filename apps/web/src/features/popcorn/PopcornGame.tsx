@@ -74,7 +74,7 @@ export default function PopcornGame() {
         onPointerCancel={release}
         onPointerLeave={release}
       >
-        <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
+        <canvas ref={canvasRef} className={styles.canvas} />
       </button>
       <p id={hintId} className={styles.hint}>
         {t(keyboard ? 'popcorn.hintKeyboard' : 'popcorn.hintTouch')}
