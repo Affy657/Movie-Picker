@@ -1,6 +1,6 @@
 import { useTranslation } from '@/shared/i18n';
 import { genreLabel } from '@/shared/utils/tmdbGenres';
-import type { GenreCount } from '@/features/events/api/userStatsApi';
+import type { GenreCount } from '@/features/profile/api/userStatsApi';
 import styles from './ProfileStatsSection.module.css';
 
 const GENRES_MIN_PROPOSED = 5;

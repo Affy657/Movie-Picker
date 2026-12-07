@@ -12,7 +12,7 @@ import {
   reportProfilePhoto,
   unfollowUser,
 } from '@/features/profile/api/profileApi';
-import { fetchUserStats } from '@/features/events/api/userStatsApi';
+import { fetchUserStats } from '@/features/profile/api/userStatsApi';
 
 vi.mock('@/shared/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/api/client')>()),

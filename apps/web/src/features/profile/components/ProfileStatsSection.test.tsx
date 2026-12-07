@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import ProfileStatsSection, { PROFILE_STATS_ID } from './ProfileStatsSection';
-import type { UserStats } from '@/features/events/api/userStatsApi';
+import type { UserStats } from '@/features/profile/api/userStatsApi';
 
 const EMPTY_STATS: UserStats = {
   eventsCreated: 0,
