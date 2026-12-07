@@ -29,6 +29,7 @@ import { ROUTES } from '@/app/routes';
 import { routeLazy } from '@/app/routeChunks';
 import { useHomeShowcasePrefetch } from '@/features/movies/homeShowcasePrefetch';
 import { usePublicProfilePrefetch } from '@/features/profile/publicProfilePrefetch';
+import { useEventPagePrefetch } from '@/features/events/eventPagePrefetch';
 import { useMoviePagePrefetch } from '@/app/pages/movie/moviePagePrefetch';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 
@@ -336,6 +337,7 @@ export function AppRoutesWithErrorBoundary() {
   useHomeShowcasePrefetch();
   usePublicProfilePrefetch();
   useMoviePagePrefetch();
+  useEventPagePrefetch();
   return (
     <>
       <ScrollToTop />
