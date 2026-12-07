@@ -70,7 +70,8 @@ describe('ErrorState', () => {
     fireEvent.click(icon);
     fireEvent.click(icon);
     expect(tap).toHaveBeenCalledTimes(2);
-    expect(icon).toHaveAttribute('tabindex', '-1');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(icon).not.toHaveAttribute('tabindex');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

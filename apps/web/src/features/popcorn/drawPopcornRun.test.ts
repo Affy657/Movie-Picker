@@ -139,7 +139,7 @@ describe('drawPopcornRun', () => {
   it('crosses out the eyes of the bucket when the run is over', () => {
     const { context, calls } = recordingContext();
     drawPopcornRun(context, stateWith({ phase: 'over' }), scene());
-    expect(calls.filter((call) => call.name === 'stroke').length).toBe(2);
+    expect(calls.filter((call) => call.name === 'stroke')).toHaveLength(2);
   });
 });
 
