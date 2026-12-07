@@ -62,6 +62,7 @@ registerRoute(
 );
 
 const OFFLINE_SHELL_URL = '/index.html';
+const DOCUMENT_TIMEOUT_SECONDS = 2;
 const HOSTING_ONLY_ROUTES = new Set<string>(PRERENDERED_ROUTES);
 const RECAP_DOCUMENT_PREFIX = ROUTES.nightRecap('');
 
@@ -72,7 +73,10 @@ function servedOnlyByHosting(pathname: string): boolean {
 
 registerRoute(
   ({ request, url }) => request.mode === 'navigate' && !servedOnlyByHosting(url.pathname),
-  new NetworkOnly({ plugins: [{ handlerDidError: () => matchPrecache(OFFLINE_SHELL_URL) }] })
+  new NetworkOnly({
+    networkTimeoutSeconds: DOCUMENT_TIMEOUT_SECONDS,
+    plugins: [{ handlerDidError: () => matchPrecache(OFFLINE_SHELL_URL) }],
+  })
 );
 
 self.addEventListener('push', (event) => {
