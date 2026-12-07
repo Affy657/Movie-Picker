@@ -1,20 +1,24 @@
 locals {
-  api_filter        = "resource.type = \"cloud_run_revision\" AND resource.label.service_name = \"${var.api_service_name}\""
-  api_requests      = "${local.api_filter} AND metric.type = \"run.googleapis.com/request_count\""
-  api_5xx           = "${local.api_requests} AND metric.label.response_code_class = \"5xx\""
-  api_latencies     = "${local.api_filter} AND metric.type = \"run.googleapis.com/request_latencies\""
-  api_instances     = "${local.api_filter} AND metric.type = \"run.googleapis.com/container/instance_count\""
-  uptime_passed     = "resource.type = \"uptime_url\" AND metric.type = \"monitoring.googleapis.com/uptime_check/check_passed\""
-  api_health_passed = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.api_health.uptime_check_id}\""
-  api_ready_passed  = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.api_readiness.uptime_check_id}\""
-  web_passed        = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.web.uptime_check_id}\""
-  staging_passed    = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.staging_api_health.uptime_check_id}\""
-  search_passed     = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.journey_search.uptime_check_id}\""
-  showcase_passed   = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.journey_showcase.uptime_check_id}\""
-  movie_page_passed = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.journey_movie_page.uptime_check_id}\""
-  journey_movie     = { query = "Inception", tmdb_id = 27205, page = "/film/27205-inception" }
-  channels          = concat([google_monitoring_notification_channel.email.name], google_monitoring_notification_channel.sms[*].name)
-  backup_published  = "storage_googleapis_com:api_request_count{monitored_resource=\"gcs_bucket\", bucket_name=\"${var.backup_bucket}\", method=\"MoveObject\", response_code=\"OK\"}"
+  api_filter           = "resource.type = \"cloud_run_revision\" AND resource.label.service_name = \"${var.api_service_name}\""
+  api_requests         = "${local.api_filter} AND metric.type = \"run.googleapis.com/request_count\""
+  api_5xx              = "${local.api_requests} AND metric.label.response_code_class = \"5xx\""
+  api_instances        = "${local.api_filter} AND metric.type = \"run.googleapis.com/container/instance_count\""
+  uptime_passed        = "resource.type = \"uptime_url\" AND metric.type = \"monitoring.googleapis.com/uptime_check/check_passed\""
+  api_health_passed    = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.api_health.uptime_check_id}\""
+  api_ready_passed     = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.api_readiness.uptime_check_id}\""
+  web_passed           = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.web.uptime_check_id}\""
+  staging_passed       = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.staging_api_health.uptime_check_id}\""
+  search_passed        = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.journey_search.uptime_check_id}\""
+  showcase_passed      = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.journey_showcase.uptime_check_id}\""
+  movie_page_passed    = "${local.uptime_passed} AND metric.label.check_id = \"${google_monitoring_uptime_check_config.journey_movie_page.uptime_check_id}\""
+  journey_movie        = { query = "Inception", tmdb_id = 27205, page = "/film/27205-inception" }
+  channels             = concat([google_monitoring_notification_channel.email.name], google_monitoring_notification_channel.sms[*].name)
+  user_latency_metric  = "api_user_request_latencies"
+  user_latency_promql  = "logging_googleapis_com:user_${local.user_latency_metric}"
+  latency_quantile     = 0.75
+  latency_threshold_ms = 500
+  latency_min_requests = 50
+  backup_published     = "storage_googleapis_com:api_request_count{monitored_resource=\"gcs_bucket\", bucket_name=\"${var.backup_bucket}\", method=\"MoveObject\", response_code=\"OK\"}"
 }
 
 resource "google_monitoring_notification_channel" "email" {
@@ -507,9 +511,37 @@ resource "google_monitoring_alert_policy" "api_5xx" {
   }
 }
 
+resource "google_logging_metric" "api_user_latencies" {
+  project     = var.project_id
+  name        = local.user_latency_metric
+  description = "Latency of the requests Cloud Run logs for ${var.api_service_name}, without the live event streams, held open for minutes by design, the /health probes, which reach neither MongoDB nor TMDB, and the scheduler passes and Letterboxd imports, long by nature: the latency users wait on."
+  filter = join(" AND ", [
+    "log_id(\"run.googleapis.com/requests\")",
+    "resource.type=\"cloud_run_revision\"",
+    "resource.labels.service_name=\"${var.api_service_name}\"",
+    "NOT httpRequest.requestUrl=~\"/events/[^/?]+/stream([?]|$)\"",
+    "NOT httpRequest.requestUrl=~\"^https?://[^/]+/health([/?]|$)\"",
+    "NOT httpRequest.requestUrl=~\"^https?://[^/]+/api/v1/(scheduler|letterboxd)/\"",
+  ])
+  value_extractor = "REGEXP_EXTRACT(httpRequest.latency, \"([0-9.]+)s\")"
+
+  metric_descriptor {
+    metric_kind  = "DELTA"
+    value_type   = "DISTRIBUTION"
+    unit         = "s"
+    display_name = "API - latence des requêtes utilisateur"
+  }
+
+  bucket_options {
+    explicit_buckets {
+      bounds = [0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 10, 30, 60]
+    }
+  }
+}
+
 resource "google_monitoring_alert_policy" "api_latency" {
   project               = var.project_id
-  display_name          = "API - latence p95 dégradée"
+  display_name          = "API - latence dégradée (p75 des requêtes utilisateur)"
   combiner              = "OR"
   severity              = "WARNING"
   notification_channels = local.channels
@@ -519,41 +551,35 @@ resource "google_monitoring_alert_policy" "api_latency" {
   }
 
   conditions {
-    display_name = "p95 supérieur à 800 ms pendant 10 minutes"
+    display_name = "p75 des requêtes utilisateur supérieur à ${local.latency_threshold_ms} ms sur 10 minutes, avec au moins ${local.latency_min_requests} requêtes, pendant 5 minutes"
 
-    condition_threshold {
-      filter          = local.api_latencies
-      comparison      = "COMPARISON_GT"
-      threshold_value = 800
-      duration        = "600s"
-
-      aggregations {
-        alignment_period     = "300s"
-        per_series_aligner   = "ALIGN_PERCENTILE_95"
-        cross_series_reducer = "REDUCE_MEAN"
-        group_by_fields      = ["resource.label.service_name"]
-      }
-
-      trigger {
-        count = 1
-      }
+    condition_prometheus_query_language {
+      query               = "histogram_quantile(${local.latency_quantile}, sum by (le) (increase(${local.user_latency_promql}_bucket{monitored_resource=\"cloud_run_revision\"}[10m]))) > ${local.latency_threshold_ms / 1000} and on () sum(increase(${local.user_latency_promql}_count{monitored_resource=\"cloud_run_revision\"}[10m])) >= ${local.latency_min_requests}"
+      duration            = "300s"
+      evaluation_interval = "60s"
+      alert_rule          = "ApiUserLatencyP75"
     }
   }
 
   documentation {
     mime_type = "text/markdown"
     content = chomp(<<-EOT
-      **Indicateur** : 95e centile de la latence des requêtes du service Cloud Run `${var.api_service_name}`.
+      **Indicateur** : 75e centile de la latence des requêtes utilisateur du service Cloud Run `${var.api_service_name}`, lu dans la métrique de journaux `${local.user_latency_metric}`. Elle reprend les requêtes que Cloud Run journalise, sans les flux temps réel des soirées (`/events/{slug}/stream`, tenus ouverts jusqu'à 270 s par conception, que Cloud Run compte comme des requêtes de cette durée), sans les sondes `/health` (environ 7 par minute, qui ne touchent ni MongoDB ni TMDB), et sans les passes planifiées et les imports Letterboxd (`/api/v1/scheduler/*`, `/api/v1/letterboxd/*`, longs par nature). La métrique native `run.googleapis.com/request_latencies` ne sait pas faire ce tri : son label `route` est vide pour ce service.
 
-      **Seuil** : p95 supérieur à 800 ms pendant 10 minutes consécutives. Référence mesurée sur 30 jours : p50 = 72 ms, p95 = 207 ms, p99 = 284 ms. Le seuil laisse la marge nécessaire aux démarrages à froid (service configuré en scale-to-zero, ~3,8 s au premier appel) sans masquer une dégradation réelle.
+      **Déclenchement** : p75 au-dessus de ${local.latency_threshold_ms} ms sur une fenêtre glissante de 10 minutes qui compte au moins ${local.latency_min_requests} requêtes, tenu 5 minutes. Une dégradation réelle (MongoDB, TMDB, instance saturée) ralentit la majorité des requêtes et fait monter le p75 ; quelques appels lents en rafale (catalogue de l'accueil à 2 ou 3 s quand TMDB est froid, avertissements de contenu à 4,5 s chez DoesTheDogDie) ne font monter que le p95. Le plancher de ${local.latency_min_requests} requêtes écarte les heures creuses, où une seule requête fait le centile ; la sonde Sentry (`/`, une par minute) et les sondes de parcours y comptent pour une dizaine.
+
+      **Calibrage** : rejoué sur les journaux du 2026-11-07 au 2026-12-07 (110 815 requêtes gardées, p50 = 5 ms, p95 = 150 ms environ), cette règle donne un seul épisode, le 2026-11-17 de 17:22 à 17:40 UTC (843 requêtes, p75 = 1,1 s, 189 affiches TMDB lentes). L'ancienne règle (p95 natif par code de réponse, moyenné, au-dessus de 800 ms) s'est déclenchée le 2026-12-07 à 19:28 UTC à 4 417 ms sans dégradation : p50 = 24 ms et p75 = 71 ms sur la même fenêtre, le p95 venant de flux temps réel clos et d'une trentaine d'appels TMDB et DoesTheDogDie de 1 à 5 s. Un p95 au-dessus de 1,5 s, même avec 30 requêtes au moins, aurait donné 16 à 17 épisodes sur la période.
 
       **Conduite à tenir** :
       1. Vérifier la latence côté MongoDB Atlas (requêtes lentes, index manquant).
       2. Vérifier le nombre d'instances Cloud Run et le plafond `max_instance_count` du module `cloud-run-api` (5 en production).
-      3. Vérifier la latence de l'API TMDB, appelée lors des recherches de films.
+      3. Vérifier la latence de l'API TMDB, appelée par la recherche, le catalogue et les affiches.
+      4. Lire les requêtes lentes dans les journaux `run.googleapis.com/requests` du service, triés par `httpRequest.latency` : un chemin qui revient désigne la route en cause.
     EOT
     )
   }
+
+  depends_on = [google_logging_metric.api_user_latencies]
 }
 
 resource "google_monitoring_alert_policy" "new_user" {

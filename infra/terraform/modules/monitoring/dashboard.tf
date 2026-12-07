@@ -27,28 +27,17 @@ locals {
       }]
     },
     {
-      title      = "Latence API - p50 et p95 (ms)"
+      title      = "Latence API - requetes utilisateur, p50, p75 et p95 (s)"
       x          = 0
       y          = 4
-      y_label    = "ms"
-      thresholds = [{ label = "seuil d'alerte p95", value = 800 }]
+      y_label    = "s"
+      thresholds = [{ label = "seuil d'alerte p75", value = local.latency_threshold_ms / 1000 }]
       data_sets = [
-        {
-          legend               = "p50"
-          filter               = local.api_latencies
-          plot_type            = "LINE"
-          alignment_period     = "300s"
-          per_series_aligner   = "ALIGN_PERCENTILE_50"
-          cross_series_reducer = "REDUCE_MEAN"
-        },
-        {
-          legend               = "p95"
-          filter               = local.api_latencies
-          plot_type            = "LINE"
-          alignment_period     = "300s"
-          per_series_aligner   = "ALIGN_PERCENTILE_95"
-          cross_series_reducer = "REDUCE_MEAN"
-        },
+        for legend, quantile in { p50 = 0.5, p75 = 0.75, p95 = 0.95 } : {
+          legend                      = legend
+          promql                      = "histogram_quantile(${quantile}, sum by (le) (increase(${local.user_latency_promql}_bucket{monitored_resource=\"cloud_run_revision\"}[5m])))"
+          plot_type                   = "LINE"
+        }
       ]
     },
     {
@@ -113,19 +102,22 @@ locals {
                       {
                         plotType   = data_set.plot_type
                         targetAxis = "Y1"
-                        timeSeriesQuery = {
-                          timeSeriesFilter = {
-                            filter = data_set.filter
-                            aggregation = merge(
-                              {
-                                alignmentPeriod    = data_set.alignment_period
-                                perSeriesAligner   = data_set.per_series_aligner
-                                crossSeriesReducer = data_set.cross_series_reducer
-                              },
-                              try({ groupByFields = data_set.group_by_fields }, {})
-                            )
-                          }
-                        }
+                        timeSeriesQuery = merge(
+                          try({ prometheusQuery = data_set.promql }, {}),
+                          try({
+                            timeSeriesFilter = {
+                              filter = data_set.filter
+                              aggregation = merge(
+                                {
+                                  alignmentPeriod    = data_set.alignment_period
+                                  perSeriesAligner   = data_set.per_series_aligner
+                                  crossSeriesReducer = data_set.cross_series_reducer
+                                },
+                                try({ groupByFields = data_set.group_by_fields }, {})
+                              )
+                            }
+                          }, {})
+                        )
                       },
                       try({ legendTemplate = data_set.legend }, {})
                     )
