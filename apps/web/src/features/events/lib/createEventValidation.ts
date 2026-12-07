@@ -16,8 +16,8 @@ export type EventStartIssue = 'tooEarly' | 'tooFar';
 export const MAX_YEARS_AHEAD = 2;
 
 const MINUTE_MS = 60 * 1000;
-const PENDING_DELAY_MS = 2 * 60 * MINUTE_MS;
-const AUTO_CLOSE_DELAY_MS = 7 * 24 * 60 * MINUTE_MS;
+export const PENDING_DELAY_MS = 2 * 60 * MINUTE_MS;
+export const AUTO_CLOSE_DELAY_MS = 7 * 24 * 60 * MINUTE_MS;
 const OPEN_WINDOW_MS = PENDING_DELAY_MS + AUTO_CLOSE_DELAY_MS;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
