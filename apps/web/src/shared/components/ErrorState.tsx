@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import PageLayout from '@/shared/components/PageLayout';
+import { usePopcornTap } from '@/shared/contexts/PopcornTapContext';
 import styles from './ErrorState.module.css';
 
 type ErrorStateProps = {
@@ -21,11 +22,18 @@ export default function ErrorState({
   footnote,
   messageRole,
 }: Readonly<ErrorStateProps>) {
+  const tapPopcorn = usePopcornTap();
   return (
     <PageLayout className={styles.layout}>
-      <span className={styles.iconWrap} aria-hidden>
+      <button
+        type="button"
+        className={styles.iconWrap}
+        tabIndex={-1}
+        aria-hidden
+        onClick={() => tapPopcorn()}
+      >
         {icon}
-      </span>
+      </button>
       {code ? <p className={styles.code}>{code}</p> : null}
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.message} role={messageRole}>

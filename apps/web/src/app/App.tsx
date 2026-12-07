@@ -20,6 +20,7 @@ import UserThemeSync from '@/app/components/UserThemeSync';
 import LocaleQuerySync from '@/app/components/LocaleQuerySync';
 import AnalyticsSync from '@/app/components/AnalyticsSync';
 import PushSubscriptionSync from '@/app/components/PushSubscriptionSync';
+import PopcornHost from '@/app/components/PopcornHost';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import AppShell from '@/app/components/AppShell';
 import SessionGate from '@/app/components/SessionGate';
@@ -361,7 +362,7 @@ export function AppProviders({ children }: Readonly<{ children: ReactNode }>) {
               <LocaleQuerySync />
               <AnalyticsSync />
               <PushSubscriptionSync />
-              {children}
+              <PopcornHost>{children}</PopcornHost>
             </AuthProvider>
           </ConsentProvider>
         </ThemeProvider>

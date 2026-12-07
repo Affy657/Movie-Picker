@@ -8,9 +8,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Un jeu caché** : insistez un peu sur le logo.
+
 ### Changed
 
-- **La frise du dossier technique** : les avatars de personnages de films et un mini-jeu pour la fin de soirée rejoignent ce qui vient ensuite.
+- **La frise du dossier technique** : les avatars de personnages de films rejoignent ce qui vient ensuite.
 
 ## [1.50.1] - 2026-12-01
 

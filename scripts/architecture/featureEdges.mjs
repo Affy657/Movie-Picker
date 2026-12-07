@@ -7,4 +7,5 @@ export const FEATURE_EDGES = {
   profile: ['library', 'events', 'movies', 'auth'],
   notifications: ['auth'],
   groups: ['library', 'events', 'movies', 'auth'],
+  popcorn: [],
 };

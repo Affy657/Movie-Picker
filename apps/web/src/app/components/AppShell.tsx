@@ -47,6 +47,7 @@ import {
 } from '@/features/events/components/create-event/createEventDialogContext';
 import { BrandMark } from '@/shared/brand/BrandMark';
 import { BrandWordmark } from '@/shared/brand/BrandWordmark';
+import { usePopcornTap } from '@/shared/contexts/PopcornTapContext';
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return clsx(styles.navLink, isActive && styles.navLinkActive);
@@ -149,11 +150,15 @@ function LandingNavItem({ anchor, label }: Readonly<{ anchor: string; label: str
 
 function HeaderBrand({ label }: Readonly<{ label: string }>) {
   const [clapping, setClapping] = useState(false);
+  const tapPopcorn = usePopcornTap();
   return (
     <Link
       to={ROUTES.home}
       className={styles.brand}
       aria-label={label}
+      onClick={(event) => {
+        if (tapPopcorn()) event.preventDefault();
+      }}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') setClapping(true);
       }}

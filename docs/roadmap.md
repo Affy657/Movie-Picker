@@ -39,7 +39,6 @@ Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuit
 3. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
 4. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
 5. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
-6. `M` **Mini-jeu de fin de soirée** : un petit jeu à une touche, dans l'esprit du dinosaure de Chrome hors connexion, pour patienter pendant que le groupe débat du film. Il se lance depuis la soirée une fois le film tiré et garde le meilleur score de chacun.
 
 ---
 

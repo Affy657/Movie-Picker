@@ -133,4 +133,16 @@ describe('ErrorBoundary', () => {
     );
     expect(screen.getByRole('link', { name: /accueil/i })).toHaveAttribute('href', '/');
   });
+
+  it('shows the given fallback in place of the error page and still reports the error', () => {
+    render(
+      <ErrorBoundary fallback={<span>jeu indisponible</span>}>
+        <Bomb fail />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByText('jeu indisponible')).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(captureException).toHaveBeenCalled();
+  });
 });

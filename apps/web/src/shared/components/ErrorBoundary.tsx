@@ -9,6 +9,7 @@ import {
 
 type Props = {
   children: ReactNode;
+  fallback?: ReactNode;
 };
 
 type State = {
@@ -39,6 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render(): ReactNode {
     if (this.state.hasError && this.state.error) {
+      if (this.props.fallback !== undefined) return this.props.fallback;
       return <ServerErrorPage error={this.state.error} onRetry={this.retry} />;
     }
 
