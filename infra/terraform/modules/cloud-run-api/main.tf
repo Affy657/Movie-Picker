@@ -31,8 +31,8 @@ resource "google_cloud_run_v2_service" "this" {
       }
 
       startup_probe {
-        period_seconds    = 5
-        failure_threshold = 12
+        period_seconds    = 1
+        failure_threshold = 60
 
         http_get {
           path = "/health"
