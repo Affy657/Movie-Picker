@@ -1,7 +1,7 @@
 const VENDOR_CHUNKS_LEFT_OUT_OF_PRECACHE = [
   [
     'sentry',
-    /[\\/]node_modules[\\/](?:.*[\\/])?@sentry[\\/]|[\\/]shared[\\/]observability[\\/]sentrySdk\.ts$/,
+    /(?:[\\/]node_modules[\\/](?:.*[\\/])?@sentry[\\/])|(?:[\\/]shared[\\/]observability[\\/]sentrySdk\.ts$)/,
   ],
   ['posthog', /[\\/]node_modules[\\/](?:.*[\\/])?posthog-js[\\/]/],
 ] as const;
