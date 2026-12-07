@@ -219,6 +219,7 @@ describe('initSentry', () => {
   });
 
   afterEach(() => {
+    vi.doUnmock('./sentrySdk');
     vi.unstubAllEnvs();
     vi.useRealTimers();
   });
@@ -226,7 +227,7 @@ describe('initSentry', () => {
   it('replays the errors captured before the SDK loaded', async () => {
     const init = vi.fn();
     const captureException = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException,
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
@@ -246,7 +247,7 @@ describe('initSentry', () => {
 
   it('bounds the queue of errors captured before the SDK', async () => {
     const captureException = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init: vi.fn(),
       captureException,
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
@@ -262,7 +263,7 @@ describe('initSentry', () => {
 
   it('does not leave a rejected promise unhandled when the SDK fails to load', async () => {
     vi.stubGlobal('requestIdleCallback', undefined);
-    vi.doMock('@sentry/react', () => {
+    vi.doMock('./sentrySdk', () => {
       throw new Error('chunk introuvable');
     });
     const sentry = await import('./sentry');
@@ -278,7 +279,7 @@ describe('initSentry', () => {
   it('loads the SDK again on the next call after a failed load', async () => {
     const init = vi.fn();
     let attempts = 0;
-    vi.doMock('@sentry/react', () => {
+    vi.doMock('./sentrySdk', () => {
       attempts++;
       if (attempts === 1) {
         throw new TypeError('Failed to fetch dynamically imported module: /assets/sentry.js');
@@ -300,7 +301,7 @@ describe('initSentry', () => {
   it("instrumente la navigation sans envelopper les routes de l'application", async () => {
     const init = vi.fn();
     const browserTracingIntegration = vi.fn(() => ({ name: 'BrowserTracing' }));
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException: vi.fn(),
       browserTracingIntegration,
@@ -321,7 +322,7 @@ describe('initSentry', () => {
 
   it('sends no session before any consent choice, the session integration is left out', async () => {
     const init = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException: vi.fn(),
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
@@ -343,7 +344,7 @@ describe('initSentry', () => {
 
   it('scrubs the streamed spans, since the SDK no longer sends transaction events', async () => {
     const init = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException: vi.fn(),
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
@@ -360,7 +361,7 @@ describe('initSentry', () => {
 
   it('turns off every personal data collection the SDK enables by default', async () => {
     const init = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException: vi.fn(),
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
@@ -385,7 +386,7 @@ describe('initSentry', () => {
   it('ne charge le SDK qu’une fois le fil principal libre', async () => {
     vi.useFakeTimers();
     const init = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException: vi.fn(),
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
@@ -410,7 +411,7 @@ describe('initSentry', () => {
   it('attend la fin du chargement de la page puis dix secondes avant de guetter le temps libre', async () => {
     vi.useFakeTimers();
     const init = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException: vi.fn(),
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),
@@ -441,7 +442,7 @@ describe('initSentry', () => {
   it('starts the SDK at the first interaction, without waiting for the delay', async () => {
     vi.useFakeTimers();
     const init = vi.fn();
-    vi.doMock('@sentry/react', () => ({
+    vi.doMock('./sentrySdk', () => ({
       init,
       captureException: vi.fn(),
       browserTracingIntegration: () => ({ name: 'BrowserTracing' }),

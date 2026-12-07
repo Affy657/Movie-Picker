@@ -3,7 +3,7 @@ import { redactSensitiveUrl } from '@/shared/utils/sensitiveUrl';
 
 type StreamedSpan = Parameters<NonNullable<BrowserOptions['beforeSendSpan']>>[0];
 
-type SentryApi = typeof import('@sentry/react');
+type SentryApi = typeof import('./sentrySdk');
 
 let api: SentryApi | null = null;
 let loading: Promise<void> | null = null;
@@ -84,7 +84,7 @@ function sendToSentry(sentry: SentryApi, { error, componentStack }: PendingCaptu
 }
 
 async function loadAndInit(dsn: string): Promise<void> {
-  const Sentry = await import('@sentry/react');
+  const Sentry = await import('./sentrySdk');
   Sentry.init({
     dsn,
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT || 'production',
