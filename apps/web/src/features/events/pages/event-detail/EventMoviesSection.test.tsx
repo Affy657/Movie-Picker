@@ -14,7 +14,9 @@ vi.mock('@/shared/hooks/useAnalytics', () => ({
 }));
 
 import EventMoviesSection from '@/features/events/pages/event-detail/EventMoviesSection';
-import { AppTestProviders } from '@/test-utils/queryWrapper';
+import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
+import type { QueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/shared/hooks/queryKeys';
 import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import { TEST_API_V1, mockWatchlistItem, type MockWatchlistItem } from '@/mocks/handlers';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
@@ -92,10 +94,11 @@ function renderSection(
     onAddMovieOpenChange?: (open: boolean) => void;
     withLocation?: boolean;
     addMovieOpen?: boolean;
+    client?: QueryClient;
   } = {}
 ) {
   return render(
-    <AppTestProviders>
+    <AppTestProviders client={props.client}>
       <MemoryRouter initialEntries={['/e/soiree-cine']}>
         <EventMoviesSection
           slug="soiree-cine"
@@ -782,7 +785,8 @@ describe('EventMoviesSection (MSW)', () => {
     });
 
     it('a 409 from the API on a new vote opens the window and resynchronises the list', async () => {
-      const refreshAll = vi.fn();
+      const client = createTestQueryClient();
+      client.setQueryData(queryKeys.movies.listFor('soiree-cine', 'p1'), []);
       server.use(
         authedUserHandler,
         watchlistHandler([]),
@@ -793,7 +797,7 @@ describe('EventMoviesSection (MSW)', () => {
       renderSection({
         event: limitedEvent(2),
         movies: [{ ...MOVIE, myVote: 1 }, SECOND_MOVIE],
-        refreshAll,
+        client,
         viewMode: 'list',
       });
       const user = userEvent.setup();
@@ -801,7 +805,9 @@ describe('EventMoviesSection (MSW)', () => {
       await user.click(screen.getByRole('button', { name: /voter pour alien/i }));
 
       await waitFor(() => expect(screen.getByTestId('vote-limit-dialog')).toHaveAttribute('open'));
-      expect(refreshAll).toHaveBeenCalled();
+      expect(
+        client.getQueryState(queryKeys.movies.listFor('soiree-cine', 'p1'))?.isInvalidated
+      ).toBe(true);
       expect(screen.queryByText(/limite de 2 vote\(s\)/i)).not.toBeInTheDocument();
     });
 

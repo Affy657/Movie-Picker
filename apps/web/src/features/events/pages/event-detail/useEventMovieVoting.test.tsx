@@ -3,7 +3,9 @@ import { onlineManager } from '@tanstack/react-query';
 import { queueVote, readQueuedVotes } from '@/shared/utils/offlineEventStorage';
 import type { ReactNode } from 'react';
 import { act, renderHook } from '@testing-library/react';
-import { QueryClientWrapper } from '@/test-utils/queryWrapper';
+import { QueryClientWrapper, createTestQueryClient } from '@/test-utils/queryWrapper';
+import type { QueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/shared/hooks/queryKeys';
 import { LocaleProvider } from '@/shared/i18n';
 import { ApiError } from '@/shared/api/apiError';
 import type { MovieData } from '@/shared/types/movie';
@@ -37,17 +39,34 @@ const MOVIE: MovieData = {
   myVote: null,
 };
 
-function wrapper({ children }: Readonly<{ children: ReactNode }>) {
+function wrapperWith(client: QueryClient) {
+  return function wrapper({ children }: Readonly<{ children: ReactNode }>) {
+    return (
+      <QueryClientWrapper client={client}>
+        <LocaleProvider>{children}</LocaleProvider>
+      </QueryClientWrapper>
+    );
+  };
+}
+
+function seededClient(): QueryClient {
+  const client = createTestQueryClient();
+  client.setQueryData(queryKeys.event.detail('cine-club'), {});
+  client.setQueryData(queryKeys.movies.listFor('cine-club', 'p-me'), []);
+  client.setQueryData(queryKeys.watchlist.list, []);
+  return client;
+}
+
+function nightRefreshed(client: QueryClient): boolean {
   return (
-    <QueryClientWrapper>
-      <LocaleProvider>{children}</LocaleProvider>
-    </QueryClientWrapper>
+    client.getQueryState(queryKeys.event.detail('cine-club'))?.isInvalidated === true &&
+    client.getQueryState(queryKeys.movies.listFor('cine-club', 'p-me'))?.isInvalidated === true
   );
 }
 
 function renderVoting(movies: MovieData[] = [MOVIE]) {
   const setActionError = vi.fn();
-  const refreshAll = vi.fn();
+  const client = seededClient();
   const { result } = renderHook(
     () =>
       useEventMovieVoting({
@@ -56,16 +75,15 @@ function renderVoting(movies: MovieData[] = [MOVIE]) {
         movies,
         voteErrorsInline: false,
         setActionError,
-        refreshAll,
       }),
-    { wrapper }
+    { wrapper: wrapperWith(client) }
   );
-  return { result, setActionError, refreshAll };
+  return { result, setActionError, client };
 }
 
 function renderVotingWithSendingVotes(movies: MovieData[] = [MOVIE]) {
   const setActionError = vi.fn();
-  const refreshAll = vi.fn();
+  const client = seededClient();
   const { result } = renderHook(
     () => ({
       voting: useEventMovieVoting({
@@ -74,13 +92,12 @@ function renderVotingWithSendingVotes(movies: MovieData[] = [MOVIE]) {
         movies,
         voteErrorsInline: false,
         setActionError,
-        refreshAll,
       }),
       sending: useSendingVotes('cine-club'),
     }),
-    { wrapper }
+    { wrapper: wrapperWith(client) }
   );
-  return { result, setActionError, refreshAll };
+  return { result, setActionError, client };
 }
 
 function deferred() {
@@ -198,14 +215,14 @@ describe('useEventMovieVoting', () => {
   it('hands a failed vote back to the caller that waits for it, without the page banner', async () => {
     const failure = new ApiError('La roue a déjà été lancée.', { code: 409 });
     api.voteMovie.mockRejectedValue(failure);
-    const { result, setActionError, refreshAll } = renderVoting();
+    const { result, setActionError, client } = renderVoting();
 
     await act(async () => {
       await expect(result.current.submitVote('m1', 1)).rejects.toBe(failure);
     });
 
     expect(setActionError).not.toHaveBeenCalledWith(expect.any(String));
-    expect(refreshAll).not.toHaveBeenCalled();
+    expect(nightRefreshed(client)).toBe(false);
   });
 
   it('resynchronises the list when the vote limit refuses the vote it hands back', async () => {
@@ -215,13 +232,13 @@ describe('useEventMovieVoting', () => {
         reason: 'vote-limit-reached',
       })
     );
-    const { result, refreshAll } = renderVoting();
+    const { result, client } = renderVoting();
 
     await act(async () => {
       await expect(result.current.submitVote('m1', 1)).rejects.toBeInstanceOf(ApiError);
     });
 
-    expect(refreshAll).toHaveBeenCalled();
+    expect(nightRefreshed(client)).toBe(true);
     expect(result.current.voteLimitReached).toBe(false);
   });
 
@@ -301,13 +318,24 @@ describe('useEventMovieVoting', () => {
 
   it('refreshes the night once the vote it waits for went through', async () => {
     api.voteMovie.mockResolvedValue(undefined);
-    const { result, refreshAll } = renderVoting();
+    const { result, client } = renderVoting();
 
     await act(async () => {
       await result.current.submitVote('m1', 1);
     });
 
     expect(api.voteMovie).toHaveBeenCalledWith('cine-club', 'm1', 'p-me', 1);
-    expect(refreshAll).toHaveBeenCalled();
+    expect(nightRefreshed(client)).toBe(true);
+  });
+
+  it('leaves the watchlist alone after a vote, it does not change with one', async () => {
+    api.voteMovie.mockResolvedValue(undefined);
+    const { result, client } = renderVoting();
+
+    await act(async () => {
+      await result.current.submitVote('m1', 1);
+    });
+
+    expect(client.getQueryState(queryKeys.watchlist.list)?.isInvalidated).toBe(false);
   });
 });
