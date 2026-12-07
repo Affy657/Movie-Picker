@@ -59,7 +59,7 @@ public sealed class PostersControllerTests
         var file = Assert.IsType<FileContentResult>(result);
         Assert.Equal("image/jpeg", file.ContentType);
         Assert.Equal(blob.Data, file.FileContents);
-        Assert.Equal("public,max-age=86400,immutable", controller.Response.Headers.CacheControl);
+        Assert.Equal("public,max-age=31536000,immutable", controller.Response.Headers.CacheControl);
         Assert.Equal($"\"{ValidKey}\"", controller.Response.Headers.ETag);
     }
 
@@ -107,7 +107,7 @@ public sealed class PostersControllerTests
 
         var file = Assert.IsType<FileContentResult>(result);
         Assert.Equal(blob.Data, file.FileContents);
-        Assert.Equal("public,max-age=86400,immutable", controller.Response.Headers.CacheControl);
+        Assert.Equal("public,max-age=31536000,immutable", controller.Response.Headers.CacheControl);
         Assert.Equal(
             $"\"{MoviePicker.Api.Application.Posters.TmdbPosterUrlNormalizer.ComputeKey(source)}\"",
             controller.Response.Headers.ETag);

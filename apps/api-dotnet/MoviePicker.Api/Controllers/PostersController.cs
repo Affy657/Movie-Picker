@@ -60,7 +60,7 @@ public sealed class PostersController : ControllerBase
         var entityTag = $"\"{key}\"";
         if (ConditionalGet.IsNotModified(Request, entityTag))
         {
-            ConditionalGet.StampImmutable(Response, entityTag);
+            ConditionalGet.StampImmutable(Response, entityTag, ConditionalGet.ImmutableForAYear);
             return StatusCode(StatusCodes.Status304NotModified);
         }
 
@@ -71,7 +71,7 @@ public sealed class PostersController : ControllerBase
             return NotFound();
         }
 
-        ConditionalGet.StampImmutable(Response, entityTag);
+        ConditionalGet.StampImmutable(Response, entityTag, ConditionalGet.ImmutableForAYear);
         return File(blob.Data, blob.ContentType);
     }
 }
