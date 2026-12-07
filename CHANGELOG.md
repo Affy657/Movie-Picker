@@ -11,6 +11,12 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Changed
 
 - **La frise du dossier technique** : les avatars de personnages de films et un mini-jeu pour la fin de soirée rejoignent ce qui vient ensuite.
+- **Une soirée s’ouvre plus vite** : ses films se chargent en même temps que la page, et un vote ne recharge plus que la soirée.
+- **Les affiches restent en mémoire** : déjà vues, elles s’affichent sans repasser par le serveur, et les avertissements de contenu d’un film déjà consulté aussi.
+
+### Fixed
+
+- **Plus d’écran blanc à l’ouverture d’une soirée dans l’app installée** : si le serveur tarde à répondre, l’app s’affiche au bout de deux secondes au lieu d’attendre.
 
 ## [1.50.1] - 2026-12-01
 
