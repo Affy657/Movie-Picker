@@ -168,18 +168,23 @@ public static class ServiceCollectionExtensions
     }
 
     private const int DefaultMaxConnectionPoolSize = 20;
+    private const int WarmConnections = 4;
 
     private static MongoClientSettings BuildMongoClientSettings(MongoUrl url)
     {
         var settings = MongoClientSettings.FromUrl(url);
-        if (!ConnectionStringSetsPoolSize(url))
+        if (!ConnectionStringSets(url, "maxPoolSize"))
             settings.MaxConnectionPoolSize = DefaultMaxConnectionPoolSize;
+        if (!ConnectionStringSets(url, "minPoolSize"))
+            settings.MinConnectionPoolSize = WarmConnections;
+        if (!ConnectionStringSets(url, "maxConnecting"))
+            settings.MaxConnecting = WarmConnections;
         settings.ServerSelectionTimeout = TimeSpan.FromSeconds(10);
         return settings;
     }
 
-    private static bool ConnectionStringSetsPoolSize(MongoUrl url) =>
-        url.Url.Contains("maxPoolSize=", StringComparison.OrdinalIgnoreCase);
+    private static bool ConnectionStringSets(MongoUrl url, string option) =>
+        url.Url.Contains(option + "=", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsInProcessRemindersEnabled(IConfiguration cfg) =>
         ConfigurationFlags.IsEnabled(cfg["IN_PROCESS_REMINDERS_ENABLED"], defaultValue: false);

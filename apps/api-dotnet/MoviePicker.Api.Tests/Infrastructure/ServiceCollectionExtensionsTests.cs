@@ -171,6 +171,34 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void AddMoviePicker_MongoClientPool_OpensFourConnectionsAtOnceAndKeepsThemReady()
+    {
+        var services = Wire(
+            new Dictionary<string, string?> { ["MONGODB_URI"] = "mongodb://localhost:27017/moviepicker" },
+            Environments.Production);
+        using var provider = services.BuildServiceProvider();
+
+        var settings = provider.GetRequiredService<IMongoClient>().Settings;
+
+        Assert.Equal(4, settings.MinConnectionPoolSize);
+        Assert.Equal(4, settings.MaxConnecting);
+    }
+
+    [Fact]
+    public void AddMoviePicker_MongoClientPool_KeepsTheWarmPoolWrittenInTheConnectionString()
+    {
+        var services = Wire(
+            new Dictionary<string, string?> { ["MONGODB_URI"] = "mongodb://localhost:27017/moviepicker?minPoolSize=1&maxConnecting=3" },
+            Environments.Production);
+        using var provider = services.BuildServiceProvider();
+
+        var settings = provider.GetRequiredService<IMongoClient>().Settings;
+
+        Assert.Equal(1, settings.MinConnectionPoolSize);
+        Assert.Equal(3, settings.MaxConnecting);
+    }
+
+    [Fact]
     public void AddMoviePicker_MongoClientPool_KeepsAPoolSizeWrittenInTheConnectionString()
     {
         var services = Wire(
