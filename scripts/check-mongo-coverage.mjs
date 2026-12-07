@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { findOpenCoverReport } from './opencover-report.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const resultsDirectory = join(root, process.argv[2] ?? 'coverage-mongo');
@@ -8,20 +9,7 @@ const NAMESPACE = 'MoviePicker.Api.Infrastructure.Persistence.Mongo.';
 const MINIMUM_SEQUENCE = Number(process.env.MONGO_COVERAGE_MIN_SEQUENCE ?? 86);
 const MINIMUM_BRANCH = Number(process.env.MONGO_COVERAGE_MIN_BRANCH ?? 58);
 
-function findReport(directory) {
-  for (const entry of readdirSync(directory)) {
-    const candidate = join(directory, entry);
-    if (statSync(candidate).isDirectory()) {
-      const found = findReport(candidate);
-      if (found) return found;
-    } else if (entry === 'coverage.opencover.xml') {
-      return candidate;
-    }
-  }
-  return null;
-}
-
-const report = findReport(resultsDirectory);
+const report = findOpenCoverReport(resultsDirectory);
 if (!report) {
   console.error(`OpenCover report not found under ${resultsDirectory}.`);
   process.exit(1);
@@ -50,9 +38,7 @@ for (const [block] of xml.matchAll(/<Class>[\s\S]*?<\/Class>/g)) {
 }
 
 if (totals.sequenceTotal === 0) {
-  console.error(
-    `No ${NAMESPACE}* class in the report: did the suite run against a real MongoDB?`
-  );
+  console.error(`No ${NAMESPACE}* class in the report: did the suite run against a real MongoDB?`);
   process.exit(1);
 }
 
@@ -60,8 +46,12 @@ const percent = (visited, total) => (total === 0 ? 100 : (visited / total) * 100
 const sequence = percent(totals.sequenceVisited, totals.sequenceTotal);
 const branch = percent(totals.branchVisited, totals.branchTotal);
 
-console.log(`Mongo adapters coverage, lines:    ${sequence.toFixed(2)}% (threshold ${MINIMUM_SEQUENCE}%)`);
-console.log(`Mongo adapters coverage, branches: ${branch.toFixed(2)}% (threshold ${MINIMUM_BRANCH}%)`);
+console.log(
+  `Mongo adapters coverage, lines:    ${sequence.toFixed(2)}% (threshold ${MINIMUM_SEQUENCE}%)`
+);
+console.log(
+  `Mongo adapters coverage, branches: ${branch.toFixed(2)}% (threshold ${MINIMUM_BRANCH}%)`
+);
 
 if (uncovered.length > 0) {
   console.log(`Mongo classes never executed: ${uncovered.join(', ')}`);
@@ -69,11 +59,15 @@ if (uncovered.length > 0) {
 
 let failed = false;
 if (sequence < MINIMUM_SEQUENCE) {
-  console.error(`::error::Mongo adapters line coverage ${sequence.toFixed(2)}% < ${MINIMUM_SEQUENCE}% required`);
+  console.error(
+    `::error::Mongo adapters line coverage ${sequence.toFixed(2)}% < ${MINIMUM_SEQUENCE}% required`
+  );
   failed = true;
 }
 if (branch < MINIMUM_BRANCH) {
-  console.error(`::error::Mongo adapters branch coverage ${branch.toFixed(2)}% < ${MINIMUM_BRANCH}% required`);
+  console.error(
+    `::error::Mongo adapters branch coverage ${branch.toFixed(2)}% < ${MINIMUM_BRANCH}% required`
+  );
   failed = true;
 }
 
