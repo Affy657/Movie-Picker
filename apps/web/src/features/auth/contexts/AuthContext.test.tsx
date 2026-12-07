@@ -755,3 +755,33 @@ describe('AuthProvider sign-in measure', () => {
     expect(track).toHaveBeenCalledWith('user_logged_in', { method: 'email', origin: 'other' });
   });
 });
+
+describe('AuthProvider session check retries', () => {
+  it('waits the given delay before checking the session again', async () => {
+    vi.mocked(fetchAuthMeForSession)
+      .mockRejectedValueOnce(new ApiError('offline', { code: 0 }))
+      .mockRejectedValueOnce(new ApiError('offline', { code: 0 }));
+    const delays: number[] = [];
+    let auth: ReturnType<typeof useAuth> | undefined;
+    function ExposeAuth() {
+      auth = useAuth();
+      return null;
+    }
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider
+          sessionRetryDelay={(attempt) => {
+            delays.push(attempt);
+            return 0;
+          }}
+        >
+          <ExposeAuth />
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(auth?.user?.userId).toBe('u1'));
+    expect(delays).toHaveLength(2);
+  });
+});

@@ -121,7 +121,14 @@ function serverIsUnreachable(error: unknown): boolean {
   return ApiError.is(error) && error.code === 0;
 }
 
-export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
+function waitBeforeNextSessionCheck(attempt: number): number {
+  return Math.min(1000 * 2 ** attempt, 4000);
+}
+
+export function AuthProvider({
+  children,
+  sessionRetryDelay = waitBeforeNextSessionCheck,
+}: Readonly<{ children: ReactNode; sessionRetryDelay?: (attempt: number) => number }>) {
   const queryClient = useQueryClient();
 
   const { track } = useAnalytics();
@@ -146,7 +153,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     queryFn: fetchAuthMeForSession,
     staleTime: 60_000,
     retry: 2,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
+    retryDelay: sessionRetryDelay,
   });
   const user = sessionUser ?? null;
 
