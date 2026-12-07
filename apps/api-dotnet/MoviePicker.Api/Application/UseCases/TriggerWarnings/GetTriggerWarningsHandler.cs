@@ -21,7 +21,7 @@ public sealed class GetTriggerWarningsHandler : IGetTriggerWarningsHandler
         _cache = cache;
     }
 
-    public static readonly TimeSpan KeptFor = TimeSpan.FromDays(7);
+    public static readonly TimeSpan KeptFor = TimeSpan.FromDays(30);
 
     public Task<TriggerWarningsResponse> HandleAsync(int tmdbId, MovieMediaType mediaType, CancellationToken ct = default) =>
         _cache.GetOrLoadCheckedAsync(

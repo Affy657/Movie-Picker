@@ -35,7 +35,7 @@ public sealed class GetTriggerWarningsHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_KeepsTheAnswerForAWeek()
+    public async Task HandleAsync_KeepsTheAnswerForAMonth()
     {
         SourceAnswers([TriggerWarning.Suicide]);
 
@@ -46,7 +46,7 @@ public sealed class GetTriggerWarningsHandlerTests
         _shared.Verify(c => c.SetAsync(
             "trigger-warnings-v1:movie:22660",
             It.IsAny<TriggerWarningsResponse>(),
-            TimeSpan.FromDays(7),
+            TimeSpan.FromDays(30),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -59,7 +59,7 @@ public sealed class GetTriggerWarningsHandlerTests
 
         Assert.Empty(response.Warnings);
         _shared.Verify(c => c.SetAsync(
-            It.IsAny<string>(), It.IsAny<TriggerWarningsResponse>(), TimeSpan.FromDays(7), It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<string>(), It.IsAny<TriggerWarningsResponse>(), TimeSpan.FromDays(30), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
