@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Un âge maximal pour la soirée** : l’hôte choisit jusqu’où vont les films de la soirée (-16, -12, -10 ou tous publics), d’après la classification française ou, à défaut, son équivalent étranger. Un film classé au-dessus ne peut plus être proposé, et celui déjà proposé sort du tirage. Ce réglage remplace « Masquer les films 18+ », dont les soirées passent à -16.
+
 ## [1.51.2] - 2026-12-08
 
 ### Changed

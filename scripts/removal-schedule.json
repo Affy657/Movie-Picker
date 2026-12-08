@@ -47,6 +47,18 @@
         "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Migrations/DataMigrationServiceCollectionExtensions.cs",
         "pattern": "(?<![\\s\\S])(?![\\s\\S]*\\bRemoveEventHostTokensMigration\\b)"
       }
+    },
+    {
+      "what": "The hideAdultTitles compatibility of the night age limit: the hideAdultTitles property of EventConfigResponse and EventTemplateResponse, the HideAdultTitles field of PatchEventConfigRequest and of the template requests with LegacyHideAdultTitles in EventConfigLimits, and the hideAdultTitles field that EventDocument and the template documents still write and read as a fallback for maxAgeRating. The Mongo field goes last, once a migration has copied hideAdultTitles=true into maxAgeRating=16 for the nights and templates that only carry the old field",
+      "why": "The front of 1.51.2 and older reads and sends hideAdultTitles, and the API of 1.51.2 only reads hideAdultTitles: a front kept by its service worker, or an API revision brought back by a rollback, would lose the 18+ rule of every night (AGENTS.md, Compatible avec la version d'avant). maxAgeRating ships in the first release after v1.51.2",
+      "after": {
+        "firstReleaseAfter": "v1.51.2",
+        "days": 30
+      },
+      "exists": {
+        "path": "apps/api-dotnet/MoviePicker.Api/Application/UseCases/Shared/EventConfigLimits.cs",
+        "pattern": "\\bLegacyHideAdultTitles\\b"
+      }
     }
   ],
   "migrationAppliedAt": {}
