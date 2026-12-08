@@ -1147,7 +1147,8 @@ export const fr = {
 
   events: {
     ageLimit: {
-      under: '-{{age}}',
+      upTo: '-{{age}}',
+      rated: '-{{age}}',
       allAudiences: 'Tous publics',
     },
     imposedTheme: {
@@ -1530,7 +1531,7 @@ export const fr = {
         strictRandom: 'aléatoire strict',
         series: 'séries autorisées',
         anonymous: 'propositions anonymes',
-        maxAgeRating: 'âge maximal {{limit}}',
+        maxAgeRating: 'âge maximal -{{age}}',
         allAudiences: 'tous publics',
       },
       maxProposalsInvalid: 'Films par personne : nombre entier entre 1 et {{max}}.',

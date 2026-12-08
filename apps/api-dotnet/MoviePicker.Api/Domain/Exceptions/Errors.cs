@@ -96,7 +96,12 @@ public static class Errors
         new("This movie night does not allow TV shows", ErrorCodes.TvShowsNotAllowed);
 
     public static ConflictException AboveAgeLimit(int maxAgeRating) =>
-        new($"This movie night only takes titles rated {maxAgeRating} and under", ErrorCodes.AboveAgeLimit, Params(("age", maxAgeRating)));
+        new(
+            maxAgeRating == AgeRating.AllAudiences
+                ? "This movie night only takes titles rated for all audiences"
+                : $"This movie night only takes titles rated {maxAgeRating} and under",
+            ErrorCodes.AboveAgeLimit,
+            Params(("age", maxAgeRating)));
 
     public static BadRequestException MaxAgeRatingInvalid() =>
         new($"The age limit of a movie night is one of {string.Join(", ", AgeRating.HostLimits)}", ErrorCodes.MaxAgeRatingInvalid);

@@ -1127,7 +1127,8 @@ export const en: BaseLocale = {
 
   events: {
     ageLimit: {
-      under: '{{age}}+',
+      upTo: 'Up to {{age}}',
+      rated: '{{age}}+',
       allAudiences: 'All ages',
     },
     imposedTheme: {
@@ -1506,7 +1507,7 @@ export const en: BaseLocale = {
         strictRandom: 'strict random',
         series: 'series allowed',
         anonymous: 'anonymous proposals',
-        maxAgeRating: 'age limit {{limit}}',
+        maxAgeRating: 'up to age {{age}}',
         allAudiences: 'all ages',
       },
       maxProposalsInvalid: 'Movies per person: whole number between 1 and {{max}}.',

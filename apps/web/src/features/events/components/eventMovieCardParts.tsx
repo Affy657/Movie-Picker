@@ -27,7 +27,7 @@ import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
 import { useNightMovieActions } from '@/features/events/hooks/useNightMovieActions';
 import { useMovieReactions } from '@/features/events/hooks/useMovieReactions';
 import type { NightMovieRules } from '@/features/events/lib/nightRules';
-import { ageLimitLabel } from '@/features/events/lib/ageLimits';
+import { ageRatingLabel } from '@/features/events/lib/ageLimits';
 import type { CardKebabRemoveAction } from '@/features/movies/components/MovieCardKebab';
 import { othersAlreadySeenHint } from '@/features/events/utils/seenHint';
 import { MovieNote } from '@/features/events/components/MovieNote';
@@ -46,7 +46,7 @@ export interface MovieCardSelection {
 
 function outOfTheDrawNote(m: MovieData, t: Translate): string {
   if (m.aboveAgeLimit && m.ageRating != null) {
-    return t('movies.list.aboveAgeLimitSr', { rating: ageLimitLabel(m.ageRating, t) });
+    return t('movies.list.aboveAgeLimitSr', { rating: ageRatingLabel(m.ageRating, t) });
   }
   if (m.offTheme) return t('events.imposedTheme.offThemeSr');
   return t('movies.list.excludedFromWheelSr');
@@ -58,7 +58,7 @@ export function OutOfTheDrawNote({ m, t }: Readonly<{ m: MovieData; t: Translate
 }
 
 function outOfTheDrawChipLabel(m: MovieData, t: Translate): string | null {
-  if (m.aboveAgeLimit && m.ageRating != null) return ageLimitLabel(m.ageRating, t);
+  if (m.aboveAgeLimit && m.ageRating != null) return ageRatingLabel(m.ageRating, t);
   if (m.offTheme) return t('events.imposedTheme.offTheme');
   return null;
 }

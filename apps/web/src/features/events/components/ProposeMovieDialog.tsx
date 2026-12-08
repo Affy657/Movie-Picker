@@ -42,7 +42,7 @@ import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import { randomIndex } from '@/shared/utils/random';
 import type { MovieData, MovieMediaType } from '@/shared/types/movie';
 import { exceedsAgeLimit } from '@/features/movies/utils/contentWarnings';
-import { ageLimitLabel } from '@/features/events/lib/ageLimits';
+import { ageLimitLabel, ageRatingLabel } from '@/features/events/lib/ageLimits';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
@@ -121,7 +121,7 @@ function aboveAgeLimitNoteOf(
   t: Translate
 ): string | null {
   if (ageRating === null || !exceedsAgeLimit({ ageRating }, { maxAgeRating })) return null;
-  return t('events.propose.aboveAgeLimit', { rating: ageLimitLabel(ageRating, t) });
+  return t('events.propose.aboveAgeLimit', { rating: ageRatingLabel(ageRating, t) });
 }
 
 function keyOf(tmdbId: number, mediaType?: MovieMediaType | null): string {

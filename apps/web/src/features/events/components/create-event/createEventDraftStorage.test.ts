@@ -102,6 +102,23 @@ describe('createEventDraftStorage', () => {
     expect(readCreateEventDraft()?.fields.wheelMode).toBe(defaultTemplateFields().wheelMode);
   });
 
+  it('reads the 18+ switch of a draft saved before the age limit as -16', () => {
+    const stored = (fields: unknown) =>
+      sessionStorage.setItem(
+        CREATE_EVENT_DRAFT_KEY,
+        JSON.stringify({ date: '2026-12-04', time: '20:00', fields })
+      );
+
+    stored({ hideAdultTitles: true });
+    expect(readCreateEventDraft()?.fields.maxAgeRating).toBe(16);
+
+    stored({ hideAdultTitles: true, maxAgeRating: 10 });
+    expect(readCreateEventDraft()?.fields.maxAgeRating).toBe(10);
+
+    stored({ hideAdultTitles: false });
+    expect(readCreateEventDraft()?.fields.maxAgeRating).toBeNull();
+  });
+
   it('restores the imposed theme and drops one it cannot read', () => {
     const horrorOfThe80s = { genreIds: [27], yearFrom: 1980, yearTo: 1989 };
     const stored = (imposedTheme: unknown) =>

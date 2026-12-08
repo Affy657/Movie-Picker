@@ -15,5 +15,11 @@ export function readAgeLimit(raw: unknown): AgeLimit | null {
 export function ageLimitLabel(limit: number, t: Translate): string {
   return limit === 0
     ? t('events.ageLimit.allAudiences')
-    : t('events.ageLimit.under', { age: limit });
+    : t('events.ageLimit.upTo', { age: limit });
+}
+
+export function ageRatingLabel(rating: number, t: Translate): string {
+  return rating === 0
+    ? t('events.ageLimit.allAudiences')
+    : t('events.ageLimit.rated', { age: rating });
 }
