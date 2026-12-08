@@ -121,7 +121,7 @@ Systématique, sur tout le diff depuis `origin/master`, avant de rendre la main.
 3. `/simplify` sur le diff corrigé (réutilisation, simplification, duplication).
 4. Portes locales que la CI jouerait plus tard : `pnpm run lint` (règles SonarJS comprises), build API `-warnaserror` des projets touchés, `pnpm run test:changed`, tests ciblés de ce que la revue a modifié. Passer les pièges Sonar connus (fin de fichier) sur le diff.
 5. Préparer, sans encore fusionner :
-   - `docs/roadmap.md` : l'entrée livrée sort du fichier ; une tranche réécrit l'entrée sur ce qui reste, taille comprise, en 🚧 En cours. Une entrée qui quitte Prochainement quitte aussi la frise de `/tech` (`next` dans `TechTimeline.tsx`, clés `tech.trajectory.nextItem*` et `nextDetail` en FR et EN, test de `TechPage`).
+   - `docs/roadmap.md` : l'entrée livrée sort du fichier ; une tranche réécrit l'entrée sur ce qui reste, taille comprise, en 🚧 En cours. Une entrée qui quitte Prochainement quitte aussi la frise de `/tech` (`next` dans `TechTimeline.tsx`, clés `tech.trajectory.nextItem*` et `nextDetail` de `techFr.ts` et `techEn.ts`, test de `TechPage`).
    - `CHANGELOG.md`, sous `## [Non publié]` : `Added` pour une nouveauté (version mineure), `Changed`, `Fixed`, `Security` sinon (correctif). Format des lignes voisines, `- **Ce que l'utilisateur obtient** : précision.`, côté utilisateur, sans détail technique : la ligne s'affiche telle quelle dans `/nouveautes`.
    - Une dette repérée en route va dans `docs/technical-debt.md` (prochain numéro `DEBT-xxx` libre sur `origin/master`). Dans un fil de projet, prévenir le coordinateur, qui ouvre un fil dédié pour la traiter.
 6. Commit sur la branche (`feat(<scope>): …`, Conventional Commits en anglais) et push de la branche de travail.

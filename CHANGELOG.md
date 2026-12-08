@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Un premier chargement plus léger** : les textes du dossier technique ne se téléchargent plus qu’en ouvrant sa page.
+
 ## [1.51.1] - 2026-12-07
 
 ### Changed
