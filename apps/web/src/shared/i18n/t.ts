@@ -1,4 +1,10 @@
-import { anyLoadedLocale, loadedLocale, type Locale, type LocaleCode } from './locales';
+import {
+  anyLoadedLocale,
+  loadedLocale,
+  type BaseLocale,
+  type Locale,
+  type LocaleCode,
+} from './locales';
 
 type DotPrefix<P extends string, K extends string> = `${P}${K}`;
 
@@ -34,7 +40,7 @@ export function t(
 }
 
 export function translate(
-  messages: Locale | undefined,
+  messages: BaseLocale | undefined,
   key: TranslationKey,
   vars?: Record<string, string | number>
 ): string {

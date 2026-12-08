@@ -22,8 +22,8 @@ import { TECH_PAGE_LAST_UPDATE } from '@/app/pages/tech/lastUpdate';
 import { SOURCE_REPOSITORY_URL } from '@/app/pages/tech/TechHero';
 import { TypeScriptLogo } from '@/app/pages/tech/TechLogos';
 import { techFormat } from '@/app/pages/tech/techFormat';
-import { fr } from '@/shared/i18n/locales/fr';
-import { en } from '@/shared/i18n/locales/en';
+import { techFr } from '@/shared/i18n/locales/techFr';
+import { techEn } from '@/shared/i18n/locales/techEn';
 import { SITE_URL } from '@/shared/seo/siteMeta';
 import { ROUTES } from '@/app/routes';
 import roadmap from '../../../../../docs/roadmap.md?raw';
@@ -174,8 +174,8 @@ describe('TechPage', () => {
     const section = container.querySelector('#production') as HTMLElement;
 
     expect(section.querySelectorAll('article')).toHaveLength(9);
-    expect(section.textContent).toContain(fr.tech.production.passwords);
-    expect(section.textContent).toContain(fr.tech.production.audit);
+    expect(section.textContent).toContain(techFr.production.passwords);
+    expect(section.textContent).toContain(techFr.production.audit);
     expect(section.textContent).toMatch(/400 jours/);
     expect(section.textContent).toContain(String(TECH_METRICS.rateLimitPolicies));
     expect(section.textContent).toMatch(/liste d.origines autorisées ni adresse de base/i);
@@ -196,8 +196,8 @@ describe('TechPage', () => {
 
     expect(groups[0]?.querySelectorAll('article')).toHaveLength(4);
     expect(groups[1]?.querySelectorAll('article')).toHaveLength(3);
-    expect(groups[0]?.textContent).toContain(fr.tech.quality.sonar);
-    expect(groups[1]?.textContent).toContain(fr.tech.quality.monitoring);
+    expect(groups[0]?.textContent).toContain(techFr.quality.sonar);
+    expect(groups[1]?.textContent).toContain(techFr.quality.monitoring);
     expect(section.textContent).not.toMatch(/portail qualité informatif/i);
   });
 
@@ -205,7 +205,7 @@ describe('TechPage', () => {
     const { container } = renderTechPage();
     const section = container.querySelector('#infra') as HTMLElement;
 
-    expect(section.textContent).toContain(fr.tech.infra.smoke);
+    expect(section.textContent).toContain(techFr.infra.smoke);
     expect(section.textContent).toContain(String(TECH_METRICS.deploySecrets));
     expect(section.textContent).toMatch(/version servie/i);
     expect(section.textContent).toMatch(/retentent trois fois/i);
@@ -218,7 +218,7 @@ describe('TechPage', () => {
     const section = container.querySelector('#infra') as HTMLElement;
 
     expect(section.querySelectorAll('article')).toHaveLength(10);
-    expect(section.textContent).toContain(fr.tech.infra.legacy);
+    expect(section.textContent).toContain(techFr.infra.legacy);
     expect(section.textContent).toMatch(/web\.movie-picker\.fr/);
     expect(section.textContent).toMatch(/service worker/i);
   });
@@ -232,9 +232,9 @@ describe('TechPage', () => {
 
     expect(section.querySelectorAll('article')).toHaveLength(6);
     for (const fact of ['trigger', 'scope', 'secrets', 'image', 'guard', 'caches'] as const) {
-      expect(section.textContent).toContain(fr.tech.ci[fact]);
+      expect(section.textContent).toContain(techFr.ci[fact]);
     }
-    expect(diagram).toContain(fr.tech.diagram.ciDocker);
+    expect(diagram).toContain(techFr.diagram.ciDocker);
     for (const node of [
       'ciTrigger',
       'ciLintWorkflows',
@@ -250,7 +250,7 @@ describe('TechPage', () => {
       'ciZoneGates',
       'ciZoneDeploy',
     ] as const) {
-      expect(diagram).toContain(fr.tech.diagram[node]);
+      expect(diagram).toContain(techFr.diagram[node]);
     }
     expect(diagram).not.toMatch(/vers l’image|vers le front/);
     expect(diagram).not.toMatch(/test api mongo|e2e mongo/i);
@@ -266,7 +266,7 @@ describe('TechPage', () => {
     const practices = [...section.querySelectorAll('article')].slice(3);
 
     expect(practices).toHaveLength(6);
-    expect(section.textContent).toContain(fr.tech.tests.network);
+    expect(section.textContent).toContain(techFr.tests.network);
     expect(section.textContent).toContain(String(TECH_METRICS.mswTestFiles));
     expect(section.textContent).toMatch(/couverture bloquante côté front/i);
     expect(section.textContent).toContain(String(TECH_METRICS.mongoCoverageLines));
@@ -355,7 +355,7 @@ describe('TechPage', () => {
     ) as Element;
     expect(state(v16)).toBe('shipped');
     expect(v16.textContent).not.toMatch(/en cours|fusion dans master/i);
-    expect(fr.tech.trajectory.lead).not.toMatch(/en cours/i);
+    expect(techFr.trajectory.lead).not.toMatch(/en cours/i);
 
     for (const step of steps) {
       const badge = /à venir/i.test(step.textContent ?? '');
@@ -511,9 +511,7 @@ describe('TechPage', () => {
     const { container } = renderTechPage();
 
     expect(container.querySelector('#quality')?.textContent).toMatch(/contrôle d.architecture/i);
-    expect(container.querySelector('#quality')?.textContent).toContain(
-      fr.tech.quality.ruleWriteSeq
-    );
+    expect(container.querySelector('#quality')?.textContent).toContain(techFr.quality.ruleWriteSeq);
     for (const id of ['tests', 'ci']) {
       expect(container.querySelector(`#${id}`)?.textContent).not.toMatch(
         /contrôle d.architecture/i
@@ -541,9 +539,9 @@ describe('TechPage', () => {
     const section = container.querySelector('#architecture') as HTMLElement;
 
     for (const fact of ['boundary', 'stateless', 'deploys'] as const) {
-      expect(section.textContent).toContain(fr.tech.architecture[fact]);
+      expect(section.textContent).toContain(techFr.architecture[fact]);
     }
-    expect(section.textContent).toContain(fr.tech.architecture.structureHeading);
+    expect(section.textContent).toContain(techFr.architecture.structureHeading);
     expect(section.textContent).not.toMatch(/rien ne vit dans le processus/i);
     expect(section.textContent).toMatch(/flux en direct/i);
     expect(section.textContent).toMatch(/30 secondes/);
@@ -556,14 +554,14 @@ describe('TechPage', () => {
       .map((node) => node.textContent)
       .join(' ');
 
-    expect(diagram).toContain(fr.tech.diagram.externalServices);
-    expect(diagram).toContain(fr.tech.diagram.inboundCalls);
+    expect(diagram).toContain(techFr.diagram.externalServices);
+    expect(diagram).toContain(techFr.diagram.inboundCalls);
     expect(diagram).toContain('Resend');
     expect(diagram).toContain('Cloud Scheduler');
     expect(diagram).not.toMatch(/observabilit/i);
 
     for (const service of ['email', 'scheduler', 'kofi'] as const) {
-      expect(section.textContent).toContain(fr.tech.architecture[service]);
+      expect(section.textContent).toContain(techFr.architecture[service]);
     }
   });
 
@@ -577,7 +575,7 @@ describe('TechPage', () => {
     );
 
     expect(cards).toHaveLength(10);
-    expect(fr.tech.choices.title).not.toMatch(/chaque brique/i);
+    expect(techFr.choices.title).not.toMatch(/chaque brique/i);
 
     for (const choice of [
       'runtime',
@@ -591,7 +589,7 @@ describe('TechPage', () => {
       'oneCloud',
       'mono',
     ] as const) {
-      expect(section.textContent).toContain(fr.tech.choices[choice]);
+      expect(section.textContent).toContain(techFr.choices[choice]);
     }
 
     const priced = [
@@ -606,15 +604,15 @@ describe('TechPage', () => {
     expect(trades).toHaveLength(priced.length);
     for (const choice of priced) {
       expect(trades.map((trade) => trade.textContent)).toContain(
-        `${fr.tech.choices.tradeLabel} ${fr.tech.choices[`${choice}Trade`]}`
+        `${techFr.choices.tradeLabel} ${techFr.choices[`${choice}Trade`]}`
       );
     }
   });
 
   it('dates the server rewrite without lending it a contract that did not exist', () => {
-    expect(fr.tech.choices.runtimeHint).not.toMatch(/OpenAPI/i);
-    expect(fr.tech.choices.runtimeTrade).not.toMatch(/deux mois/i);
-    expect(fr.tech.choices.persistenceValue).not.toMatch(/chaque document est traduit/i);
+    expect(techFr.choices.runtimeHint).not.toMatch(/OpenAPI/i);
+    expect(techFr.choices.runtimeTrade).not.toMatch(/deux mois/i);
+    expect(techFr.choices.persistenceValue).not.toMatch(/chaque document est traduit/i);
   });
 
   it('leaves the test suites to their section and keeps the server on its guarantees', () => {
@@ -624,7 +622,7 @@ describe('TechPage', () => {
 
     expect(cards).toHaveLength(3);
     for (const fact of ['rules', 'versioning', 'health'] as const) {
-      expect(section.textContent).toContain(fr.tech.server[fact]);
+      expect(section.textContent).toContain(techFr.server[fact]);
     }
     expect(section.textContent).not.toMatch(/suite unitaire|suite d.intégration/i);
   });
@@ -636,7 +634,7 @@ describe('TechPage', () => {
       .map((node) => node.textContent)
       .join(' ');
 
-    expect(section.textContent).toContain(fr.tech.contract.types);
+    expect(section.textContent).toContain(techFr.contract.types);
     expect(section.textContent).not.toMatch(/jamais (recopiés|écrits)/i);
     expect(section.textContent).not.toMatch(/importé par ce seul test/i);
     expect(section.textContent).toMatch(/openapi:sync/);
@@ -666,7 +664,7 @@ describe('TechPage', () => {
     ) as SVGSVGElement;
     const labels = [...diagram.querySelectorAll('text')].map((node) => node.textContent);
 
-    expect(labels).toContain(fr.tech.diagram.domainLibrary);
+    expect(labels).toContain(techFr.diagram.domainLibrary);
     expect(labels).not.toContain('watchlist');
     expect(container.querySelector('#ui')?.textContent).toMatch(/table/i);
   });
@@ -712,7 +710,7 @@ describe('TechPage', () => {
 
     expect(section.querySelectorAll('article')).toHaveLength(7);
     for (const fact of ['uniqueness', 'expiry', 'inventory'] as const) {
-      expect(section.textContent).toContain(fr.tech.data[fact]);
+      expect(section.textContent).toContain(techFr.data[fact]);
     }
     expect(section.textContent).toContain(String(TECH_METRICS.uniqueIndexes));
     expect(section.textContent).toContain(String(TECH_METRICS.inventoriedIndexes));
@@ -727,9 +725,9 @@ describe('TechPage', () => {
     expect(section.textContent).toMatch(/letterboxd/i);
     expect(section.querySelector('svg')).not.toBeNull();
     expect(section.querySelectorAll('article')).toHaveLength(6);
-    expect(section.textContent).toContain(fr.tech.feature.triggerValue);
-    expect(section.textContent).toContain(fr.tech.feature.humanValue);
-    expect(section.textContent).toContain(fr.tech.feature.align);
+    expect(section.textContent).toContain(techFr.feature.triggerValue);
+    expect(section.textContent).toContain(techFr.feature.humanValue);
+    expect(section.textContent).toContain(techFr.feature.align);
     expect(section.textContent).toMatch(/retire ceux qui ont quitté/i);
     expect(section.textContent).not.toMatch(/un client modifié ne peut pas/i);
   });
@@ -774,7 +772,7 @@ describe('TechPage', () => {
       .filter(Boolean);
 
     for (const work of ['sharedCache', 'containerTwice', 'sentryToken', 'scopedAccess'] as const) {
-      expect(tags).toContain(fr.tech.trajectory[work]);
+      expect(tags).toContain(techFr.trajectory[work]);
     }
     expect(tags.join(' ')).not.toMatch(
       /pré-rendu|Google Cloud|fédérée|Environnement de recette|Infrastructure en code|au plus juste/i
@@ -799,7 +797,7 @@ describe('TechPage', () => {
       .filter(Boolean);
 
     for (const pipeline of ['rollback', 'terraform', 'backup', 'securityScan'] as const) {
-      expect(tags).toContain(fr.tech.ci[pipeline]);
+      expect(tags).toContain(techFr.ci[pipeline]);
     }
     expect(tags.join(' ')).not.toMatch(/nettoyage du registre/i);
     expect(section.textContent).toMatch(/relecteur/i);
@@ -814,7 +812,7 @@ describe('TechPage', () => {
     const { container } = renderTechPage();
     const section = container.querySelector('#choices') as HTMLElement;
     const front = [...section.querySelectorAll('article')].find((card) =>
-      card.textContent?.includes(fr.tech.choices.front)
+      card.textContent?.includes(techFr.choices.front)
     ) as HTMLElement;
 
     expect(front.textContent).toMatch(/pré-rendu/i);
@@ -832,21 +830,21 @@ describe('TechPage', () => {
     expect(infra.textContent).toMatch(/une fois par jour/i);
     expect(infra.textContent).toMatch(/les cinq jobs/i);
     expect(architecture.textContent).toMatch(/catalogue de l.accueil/i);
-    expect(fr.tech.trajectory.containerTwiceHint).toMatch(/cinq jobs planifiés/);
-    expect(JSON.stringify(fr.tech)).not.toMatch(/trois jobs/);
+    expect(techFr.trajectory.containerTwiceHint).toMatch(/cinq jobs planifiés/);
+    expect(JSON.stringify(techFr)).not.toMatch(/trois jobs/);
   });
 
   it('says the scheduled jobs are described in Terraform, no longer created by the pipeline', () => {
-    for (const hint of [fr.tech.infra.schedulerHint, fr.tech.trajectory.containerTwiceHint]) {
+    for (const hint of [techFr.infra.schedulerHint, techFr.trajectory.containerTwiceHint]) {
       expect(hint).toMatch(/Terraform/);
       expect(hint).not.toMatch(/créés par la chaîne|que dans la chaîne/);
     }
-    for (const hint of [en.tech.infra.schedulerHint, en.tech.trajectory.containerTwiceHint]) {
+    for (const hint of [techEn.infra.schedulerHint, techEn.trajectory.containerTwiceHint]) {
       expect(hint).toMatch(/Terraform/);
       expect(hint).not.toMatch(/created by the deployment pipeline|live in the pipeline only/);
     }
-    expect(fr.tech.infra.iacValue).toMatch(/jobs planifiés/);
-    expect(en.tech.infra.iacValue).toMatch(/scheduled jobs/);
+    expect(techFr.infra.iacValue).toMatch(/jobs planifiés/);
+    expect(techEn.infra.iacValue).toMatch(/scheduled jobs/);
   });
 
   it('observe la production aussi depuis Cloud Monitoring, sondes et alertes comprises', () => {
@@ -870,8 +868,8 @@ describe('TechPage', () => {
     expect(TECH_METRICS.testCases).toBe(total);
     expect(hero.textContent).toContain(techFormat('fr').number(total));
     expect(hero.textContent).toContain(`dont ${TECH_METRICS.testLinesShare}\u00a0% de tests`);
-    expect(fr.tech.hero.metricLinesHint).toMatch(/non vides/);
-    expect(fr.tech.hero.metricLinesHint).toMatch(/sans le code généré/);
+    expect(techFr.hero.metricLinesHint).toMatch(/non vides/);
+    expect(techFr.hero.metricLinesHint).toMatch(/sans le code généré/);
   });
 
   it('names its author and links to the source code from the header', () => {
@@ -895,20 +893,20 @@ describe('TechPage', () => {
   });
 
   it('speaks French rather than jargon, with typographic apostrophes', () => {
-    const text = techTexts(fr.tech).join(' ');
+    const text = techTexts(techFr).join(' ');
 
     expect(text).not.toMatch(/\bchecks\b|fallback|coquille en 200|\b(la|les|une|cette) portes?\b/i);
     expect(text).not.toContain("'");
-    expect(fr.tech.quality.note).toMatch(/linters courants ne couvrent pas tels quels/);
-    expect(fr.tech.quality.note).not.toMatch(/aucun linter du marché/);
+    expect(techFr.quality.note).toMatch(/linters courants ne couvrent pas tels quels/);
+    expect(techFr.quality.note).not.toMatch(/aucun linter du marché/);
   });
 
   it('never says both that nothing is deployed by hand and that the deployment is manual', () => {
-    const text = JSON.stringify(fr.tech);
+    const text = JSON.stringify(techFr);
 
     expect(text).not.toMatch(/rien n.est déployé à la main|déploiement se lance à la main/i);
-    expect(fr.tech.infra.lead).toMatch(/sur commande/);
-    expect(fr.tech.ci.lead).toMatch(/sur commande/);
+    expect(techFr.infra.lead).toMatch(/sur commande/);
+    expect(techFr.ci.lead).toMatch(/sur commande/);
   });
 
   it('draws one front domain per folder of features/', () => {
@@ -922,7 +920,7 @@ describe('TechPage', () => {
     expect(
       FRONT_DOMAINS.map((domain) => domain.feature).sort((a, b) => a.localeCompare(b))
     ).toEqual(FEATURE_FOLDERS);
-    expect(labels).toContain(fr.tech.diagram.domainGroups);
+    expect(labels).toContain(techFr.diagram.domainGroups);
     expect(container.querySelector('#ui h2 + p')?.textContent).toMatch(
       new RegExp(`^${FRONT_DOMAINS.length} domaines`)
     );
@@ -932,9 +930,9 @@ describe('TechPage', () => {
     const { container } = renderTechPage();
     const section = container.querySelector('#trajectory') as HTMLElement;
 
-    expect(section.textContent).toContain(fr.tech.trajectory.since17What);
+    expect(section.textContent).toContain(techFr.trajectory.since17What);
     for (const item of ['since17Item4', 'since17Item5', 'since17Item6', 'since17Item7'] as const) {
-      expect(section.textContent).toContain(fr.tech.trajectory[item]);
+      expect(section.textContent).toContain(techFr.trajectory[item]);
     }
   });
 
@@ -942,10 +940,10 @@ describe('TechPage', () => {
     const { container } = renderTechPage();
     const section = container.querySelector('#method') as HTMLElement;
 
-    expect(section.textContent).toContain(fr.tech.method.autonomyTitle);
+    expect(section.textContent).toContain(techFr.method.autonomyTitle);
     expect(section.textContent).toMatch(/\/auto-maintenance/);
     expect(section.textContent).toMatch(/Tout le reste m.attend/);
-    expect(fr.tech.method.lead).not.toMatch(/jamais la décision/);
+    expect(techFr.method.lead).not.toMatch(/jamais la décision/);
     expect(PROJECT_SKILL_COUNT + EXTERNAL_SKILL_COUNT).toBe(SKILL_COUNT);
     expect(section.textContent).toContain(`Les ${PROJECT_SKILL_COUNT} marquées du clap`);
     expect(section.textContent).toMatch(/ne figurent pas dans le dépôt/);
@@ -955,7 +953,7 @@ describe('TechPage', () => {
     const { container } = renderTechPage();
     const section = container.querySelector('#choices') as HTMLElement;
 
-    expect(section.textContent).toContain(fr.tech.choices.hexagonal);
+    expect(section.textContent).toContain(techFr.choices.hexagonal);
     expect(section.textContent).toMatch(/test d.architecture/);
   });
 
@@ -971,7 +969,7 @@ describe('TechPage', () => {
     const english = techFormat('en');
     const french = techFormat('fr');
 
-    expect(container.querySelector('h1')).toHaveTextContent(en.tech.hero.title);
+    expect(container.querySelector('h1')).toHaveTextContent(techEn.hero.title);
     const pyramid = container.querySelector(
       'svg[aria-labelledby="tech-testpyramid-title"]'
     ) as SVGSVGElement;
@@ -987,13 +985,13 @@ describe('TechPage', () => {
     expect(regions).toHaveLength(container.querySelectorAll('figure').length);
     for (const region of regions) expect(region.querySelector('[tabindex]')).toBeNull();
     expect(
-      screen.getByRole('region', { name: `Schéma\u00a0: ${fr.tech.diagram.ciTitle}` })
+      screen.getByRole('region', { name: `Schéma\u00a0: ${techFr.diagram.ciTitle}` })
     ).toBeInTheDocument();
   });
 
   it('says a diagram can be swiped only when it overflows', () => {
     renderTechPage();
-    expect(screen.queryByText(fr.tech.figure.scrollHint)).toBeNull();
+    expect(screen.queryByText(techFr.figure.scrollHint)).toBeNull();
   });
 
   it('shows the swipe hint on a diagram wider than its frame', () => {
@@ -1008,10 +1006,10 @@ describe('TechPage', () => {
     try {
       renderTechPage();
       const region = screen.getByRole('region', {
-        name: `Schéma\u00a0: ${fr.tech.diagram.ciTitle}`,
+        name: `Schéma\u00a0: ${techFr.diagram.ciTitle}`,
       });
 
-      expect(region.textContent).toContain(fr.tech.figure.scrollHint);
+      expect(region.textContent).toContain(techFr.figure.scrollHint);
       expect(region).toHaveAttribute('data-more-after', 'true');
       expect(region.querySelector('[tabindex="0"]')).not.toBeNull();
     } finally {

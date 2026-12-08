@@ -1,3 +1,4 @@
+import '@/app/pages/tech/techStrings';
 import {
   Accessibility,
   Activity,
