@@ -82,7 +82,8 @@ public static class ErrorCodes
     public const string WinnersAllDrawn = "winners_all_drawn";
     public const string CreatorCannotBeRemoved = "creator_cannot_be_removed";
     public const string AnonymousProposalsLocked = "anonymous_proposals_locked";
-    public const string AdultTitlesHidden = "adult_titles_hidden";
+    public const string AboveAgeLimit = "above_age_limit";
+    public const string MaxAgeRatingInvalid = "max_age_rating_invalid";
     public const string OffTheme = "off_theme";
     public const string ImposedThemeInvalid = "imposed_theme_invalid";
     public const string ImposedThemeUnchecked = "imposed_theme_unchecked";

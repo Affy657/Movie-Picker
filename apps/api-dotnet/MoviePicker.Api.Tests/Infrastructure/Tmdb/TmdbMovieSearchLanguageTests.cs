@@ -84,16 +84,16 @@ public sealed class TmdbMovieSearchLanguageTests
     {
         await CreateSut().GetEnrichmentAsync(129, MovieMediaType.Movie, "FR", CatalogLanguage.English);
 
-        var shared = await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:en-US:129");
+        var shared = await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:en-US:129");
         Assert.Equal(EnglishTitle, shared?.Value.Title);
-        Assert.Null(await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:129"));
+        Assert.Null(await _shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:129"));
     }
 
     [Fact]
     public async Task GetEnrichmentsAsync_ReadsTheSharedEntriesOfTheRequestedLanguageOnly()
     {
         await _shared.SetAsync(
-            "tmdb-enrich-v4:movie:FR:fr-FR:129",
+            "tmdb-enrich-v5:movie:FR:fr-FR:129",
             new TmdbMovieEnrichment(8.5, [], null, 125, Title: FrenchTitle),
             TimeSpan.FromHours(1));
 

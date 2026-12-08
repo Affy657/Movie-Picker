@@ -3,10 +3,10 @@ using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Tests.Builders;
 
-public sealed class NoHiddenAdultTitles : IHiddenAdultTitles
+public sealed class NoAgeLimitedTitles : IAgeLimitedTitles
 {
     public Task<IReadOnlyList<Movie>> LeaveOutOfTheDrawAsync(Event night, IReadOnlyList<Movie> movies, CancellationToken ct) =>
         Task.FromResult(movies);
 
-    public Task<bool> IsHiddenAsync(Event night, Movie movie, CancellationToken ct) => Task.FromResult(false);
+    public Task<bool> IsAboveTheLimitAsync(Event night, Movie movie, CancellationToken ct) => Task.FromResult(false);
 }

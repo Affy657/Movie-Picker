@@ -59,6 +59,7 @@ const handlers = [
       castMembers: [],
       crew: [],
       contentWarnings: [],
+      ageRating: null,
       videos: [],
     })
   ),

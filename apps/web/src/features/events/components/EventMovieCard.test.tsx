@@ -214,15 +214,19 @@ describe('EventMovieCard, the film sheet', () => {
     expect(within(card).getByRole('list', { name: 'Avertissements' })).toHaveTextContent('Horreur');
   });
 
-  it('says that the family rule keeps an 18+ film out of the draw', () => {
+  it('says that the age limit keeps a film out of the draw, with its rating', () => {
     const hidden = {
-      contentWarnings: ['adult' as const],
+      contentWarnings: ['violence' as const],
+      ageRating: 16,
       excludedFromWheel: true,
-      hiddenAsAdult: true,
+      aboveAgeLimit: true,
     };
     const { card } = renderCard(hidden);
 
-    expect(within(card).getByText('Hors tirage : film 18+ masqué par l’hôte')).toBeInTheDocument();
+    expect(
+      within(card).getByText('Hors tirage : classé -16, au-dessus de l’âge maximal')
+    ).toBeInTheDocument();
+    expect(within(card).getByText('-16')).toBeInTheDocument();
     expect(within(card).queryByText('Film exclu du tirage')).not.toBeInTheDocument();
   });
 

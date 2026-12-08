@@ -23,6 +23,8 @@ public sealed class EventTemplateResponse
 
     public bool HideAdultTitles { get; init; }
 
+    public int? MaxAgeRating { get; init; }
+
     public ImposedThemeResponse? ImposedTheme { get; init; }
 
     public int WinnerCount { get; init; }
@@ -42,7 +44,8 @@ public sealed class EventTemplateResponse
             RichSharePreview = config.RichSharePreview,
             AllowSeries = config.AllowSeries,
             AnonymousProposals = config.AnonymousProposals,
-            HideAdultTitles = config.HideAdultTitles,
+            HideAdultTitles = config.MaxAgeRating is not null,
+            MaxAgeRating = config.MaxAgeRating,
             ImposedTheme = ImposedThemeResponse.From(config.ImposedTheme),
             WinnerCount = config.WinnerCount
         };
@@ -73,6 +76,8 @@ public sealed class SaveEventTemplateRequest
     public bool? AnonymousProposals { get; init; }
 
     public bool? HideAdultTitles { get; init; }
+
+    public int? MaxAgeRating { get; init; }
 
     public ImposedThemeRequest? ImposedTheme { get; init; }
 

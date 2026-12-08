@@ -22,7 +22,8 @@ public sealed record TmdbMovieEnrichment(
     int? RuntimeMinutes,
     string? ReleaseDate = null,
     string? Title = null,
-    IReadOnlyList<ContentWarning>? ContentWarnings = null);
+    IReadOnlyList<ContentWarning>? ContentWarnings = null,
+    int? AgeRating = null);
 
 public sealed record TmdbMovieDetails(
     int Id,
@@ -55,7 +56,8 @@ public sealed record TmdbMovieDetailsExtras(
     IReadOnlyList<TmdbCastMember> CastMembers,
     IReadOnlyList<TmdbCrewCredit> Crew,
     IReadOnlyList<TmdbVideo> Videos,
-    IReadOnlyList<ContentWarning>? ContentWarnings = null);
+    IReadOnlyList<ContentWarning>? ContentWarnings = null,
+    int? AgeRating = null);
 
 public sealed record TmdbCollectionReference(int Id, string Name);
 

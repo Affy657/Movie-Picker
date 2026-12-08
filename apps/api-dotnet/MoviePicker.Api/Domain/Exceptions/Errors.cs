@@ -1,3 +1,4 @@
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Domain.Exceptions;
@@ -94,8 +95,11 @@ public static class Errors
     public static ConflictException TvShowsNotAllowed() =>
         new("This movie night does not allow TV shows", ErrorCodes.TvShowsNotAllowed);
 
-    public static ConflictException AdultTitlesHidden() =>
-        new("This movie night hides titles rated 18 and over", ErrorCodes.AdultTitlesHidden);
+    public static ConflictException AboveAgeLimit(int maxAgeRating) =>
+        new($"This movie night only takes titles rated {maxAgeRating} and under", ErrorCodes.AboveAgeLimit, Params(("age", maxAgeRating)));
+
+    public static BadRequestException MaxAgeRatingInvalid() =>
+        new($"The age limit of a movie night is one of {string.Join(", ", AgeRating.HostLimits)}", ErrorCodes.MaxAgeRatingInvalid);
 
     public static ConflictException OffTheme() =>
         new("This title does not match the theme the host imposed on this movie night", ErrorCodes.OffTheme);

@@ -1,3 +1,5 @@
+using MoviePicker.Api.Domain.ContentWarnings;
+
 namespace MoviePicker.Api.Domain.Entities;
 
 public sealed record Event
@@ -118,7 +120,11 @@ public sealed record Event
 
     public bool HasAnonymousProposals => Config?.AnonymousProposals == true;
 
-    public bool HidesAdultTitles => Config?.HideAdultTitles == true;
+    public int? MaxAgeRating => Config?.MaxAgeRating;
+
+    public bool LimitsAgeRating => MaxAgeRating is not null;
+
+    public bool ExceedsAgeLimit(int? ageRating) => AgeRating.Exceeds(ageRating, MaxAgeRating);
 
     public bool ImposesATheme => Config?.ImposedTheme is not null;
 
@@ -186,7 +192,7 @@ public sealed record EventConfig
 
     public bool AnonymousProposals { get; init; }
 
-    public bool HideAdultTitles { get; init; }
+    public int? MaxAgeRating { get; init; }
 
     public ImposedTheme? ImposedTheme { get; init; }
 

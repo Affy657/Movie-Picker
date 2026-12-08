@@ -1,5 +1,6 @@
 import type { Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
+import { ageLimitLabel } from './ageLimits';
 import { positiveLimit, type TemplateConfigDraft } from './eventTemplateDraft';
 
 const PART_SEPARATOR = ', ';
@@ -50,7 +51,12 @@ export function describeTemplateConfig(draft: TemplateConfigDraft, t: Translate)
   if (draft.wheelMode === 'strictRandom') parts.push(t('events.settings.summary.strictRandom'));
   if (draft.allowSeries) parts.push(t('events.settings.summary.series'));
   if (draft.anonymousProposals) parts.push(t('events.settings.summary.anonymous'));
-  if (draft.hideAdultTitles) parts.push(t('events.settings.summary.hideAdultTitles'));
+  if (draft.maxAgeRating === 0) parts.push(t('events.settings.summary.allAudiences'));
+  else if (draft.maxAgeRating !== null) {
+    parts.push(
+      t('events.settings.summary.maxAgeRating', { limit: ageLimitLabel(draft.maxAgeRating, t) })
+    );
+  }
 
   return parts.length > 0 ? parts.join(PART_SEPARATOR) : t('events.settings.summary.defaults');
 }

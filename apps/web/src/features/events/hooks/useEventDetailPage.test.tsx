@@ -163,17 +163,15 @@ describe('useEventDetailPage', () => {
     expect(result.current.movies[0]?.pendingVote).toBeUndefined();
   });
 
-  it('leaves out of the draw the 18+ titles of a night that hides them', async () => {
+  it('leaves out of the draw the titles rated above the age limit of the night', async () => {
     server.use(
       http.get(`${TEST_API_V1}/events/slug/${slug}`, () =>
-        apiJson<'EventDetailResponse'>(
-          buildEventDetail({ slug, config: { hideAdultTitles: true } })
-        )
+        apiJson<'EventDetailResponse'>(buildEventDetail({ slug, config: { maxAgeRating: 12 } }))
       ),
       http.get(`${TEST_API_V1}/events/${slug}/movies`, () =>
         apiJson<'MovieWithScoreResponse[]'>([
-          buildEventMovie({ _id: 'm-adult', title: 'Irréversible', contentWarnings: ['adult'] }),
-          buildEventMovie({ _id: 'm-family', title: 'Paddington' }),
+          buildEventMovie({ _id: 'm-adult', title: 'Irréversible', ageRating: 18 }),
+          buildEventMovie({ _id: 'm-family', title: 'Paddington', ageRating: 0 }),
         ])
       )
     );
@@ -182,11 +180,11 @@ describe('useEventDetailPage', () => {
     await waitFor(() =>
       expect(result.current.movies[0]).toMatchObject({
         excludedFromWheel: true,
-        hiddenAsAdult: true,
+        aboveAgeLimit: true,
       })
     );
     expect(result.current.movies[1]).toMatchObject({ excludedFromWheel: false });
-    expect(result.current.movies[1]?.hiddenAsAdult).toBeUndefined();
+    expect(result.current.movies[1]?.aboveAgeLimit).toBeUndefined();
   });
 
   it('leaves out of the draw the titles outside the theme the host imposed', async () => {

@@ -102,7 +102,7 @@ public sealed partial class TmdbMovieSearch
     private sealed record EnrichmentCatalog(string Region, CatalogLanguage Language);
 
     private static string EnrichmentCacheKey(int tmdbId, MovieMediaType mediaType, EnrichmentCatalog catalog) =>
-        $"tmdb-enrich-v4:{MediaTypeSegment(mediaType)}:{catalog.Region}:{catalog.Language.TmdbCode()}:{tmdbId}";
+        $"tmdb-enrich-v5:{MediaTypeSegment(mediaType)}:{catalog.Region}:{catalog.Language.TmdbCode()}:{tmdbId}";
 
     private bool TryGetEnrichmentFromMemory(string cacheKey, out TmdbMovieEnrichment? enrichment)
     {
@@ -199,7 +199,8 @@ public sealed partial class TmdbMovieSearch
             detail.RuntimeMinutes,
             detail.ReleaseDate,
             detail.Title,
-            detail.ContentWarnings);
+            detail.ContentWarnings,
+            detail.AgeRating);
     }
 
     private static string EnrichmentAppendedResponses(MovieMediaType mediaType) =>
@@ -210,9 +211,10 @@ public sealed partial class TmdbMovieSearch
         int? RuntimeMinutes,
         string? ReleaseDate,
         string? Title,
-        IReadOnlyList<ContentWarning> ContentWarnings)
+        IReadOnlyList<ContentWarning> ContentWarnings,
+        int? AgeRating)
     {
-        public static readonly EnrichmentDetail Unknown = new(null, null, null, null, []);
+        public static readonly EnrichmentDetail Unknown = new(null, null, null, null, [], null);
     }
 
     private sealed record WatchProviders(string? PageUrl, List<TmdbWatchProviderOffer> Offers)
@@ -228,12 +230,14 @@ public sealed partial class TmdbMovieSearch
         await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
         var root = doc.RootElement;
+        var ratings = ReadRatings(root, mediaType);
         return new EnrichmentDetail(
             root.TryGetProperty("vote_average", out var va) && va.ValueKind == JsonValueKind.Number ? va.GetDouble() : null,
             ReadRuntimeMinutes(root, mediaType),
             ReadStringProp(root, mediaType == MovieMediaType.Tv ? "first_air_date" : "release_date"),
             ReadTitle(root, mediaType) is { Length: > 0 } title ? title : null,
-            ReadContentWarnings(root, mediaType));
+            ReadContentWarnings(root, mediaType, ratings),
+            AgeRating.Of(ratings));
     }
 
     private static async Task<WatchProviders> ReadWatchProvidersAsync(

@@ -19,7 +19,7 @@ public sealed class SetManualWinnerHandlerTests
     private readonly Mock<IPosterImageStore> _posterStore = new();
     private readonly Mock<IWinnerAnnouncer> _winnerAnnouncer = new();
     private readonly Mock<IWinnerRuntimes> _runtimes = new();
-    private readonly Mock<IHiddenAdultTitles> _hiddenAdultTitles = new();
+    private readonly Mock<IAgeLimitedTitles> _ageLimitedTitles = new();
     private readonly SetManualWinnerHandler _sut;
 
     private const string HostUserId = "host-user";
@@ -63,7 +63,7 @@ public sealed class SetManualWinnerHandlerTests
             _posterStore.Object,
             _winnerAnnouncer.Object,
             _runtimes.Object,
-            _hiddenAdultTitles.Object,
+            _ageLimitedTitles.Object,
             NullLogger<SetManualWinnerHandler>.Instance,
             TimeProvider.System);
     }
@@ -116,17 +116,18 @@ public sealed class SetManualWinnerHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_HiddenAdultTitle_IsRefusedAsTheWinner()
+    public async Task HandleAsync_TitleAboveTheAgeLimit_IsRefusedAsTheWinner()
     {
-        var night = ActiveEvent() with { Config = new EventConfig { HideAdultTitles = true } };
+        var night = ActiveEvent() with { Config = new EventConfig { MaxAgeRating = 10 } };
         var adult = MovieOf("mov1", "evt1");
         _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(night);
         _movieRepo.Setup(r => r.GetByIdAsync("mov1", It.IsAny<CancellationToken>())).ReturnsAsync(adult);
-        _hiddenAdultTitles.Setup(h => h.IsHiddenAsync(night, adult, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _ageLimitedTitles.Setup(h => h.IsAboveTheLimitAsync(night, adult, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var ex = await Assert.ThrowsAsync<ConflictException>(() => _sut.HandleAsync("evt1", Request("mov1")));
 
-        Assert.Equal(ErrorCodes.AdultTitlesHidden, ex.Reason);
+        Assert.Equal(ErrorCodes.AboveAgeLimit, ex.Reason);
+        Assert.Equal(10, ex.Parameters!["age"]);
         _eventRepo.Verify(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

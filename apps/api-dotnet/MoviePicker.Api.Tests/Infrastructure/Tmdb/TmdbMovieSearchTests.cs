@@ -405,6 +405,7 @@ public sealed class TmdbMovieSearchTests
         Assert.Equal(
             [MoviePicker.Api.Domain.ContentWarnings.ContentWarning.Adult, MoviePicker.Api.Domain.ContentWarnings.ContentWarning.Violence, MoviePicker.Api.Domain.ContentWarnings.ContentWarning.Horror],
             enrichment!.ContentWarnings);
+        Assert.Equal(18, enrichment.AgeRating);
         Assert.Equal(appended, System.Web.HttpUtility.ParseQueryString(Assert.Single(detailUrls).Query)["append_to_response"]);
     }
 
@@ -507,7 +508,7 @@ public sealed class TmdbMovieSearchTests
     {
         var shared = new InMemorySharedCache();
         var enrichment = new TmdbMovieEnrichment(7.1, [], null, 95);
-        await shared.SetAsync("tmdb-enrich-v4:movie:FR:fr-FR:550", enrichment, TimeSpan.FromHours(1));
+        await shared.SetAsync("tmdb-enrich-v5:movie:FR:fr-FR:550", enrichment, TimeSpan.FromHours(1));
         var mockHandler = new Mock<HttpMessageHandler>();
         var sut = new TmdbMovieSearch(
             CreateHttpClient(mockHandler.Object),
@@ -548,7 +549,7 @@ public sealed class TmdbMovieSearchTests
 
         await sut.GetEnrichmentAsync(550, MovieMediaType.Movie, "FR", CatalogLanguage.French);
 
-        var published = await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:550");
+        var published = await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:550");
         Assert.Equal(139, published?.Value.RuntimeMinutes);
     }
 
@@ -573,7 +574,7 @@ public sealed class TmdbMovieSearchTests
         var result = await sut.GetEnrichmentAsync(550, MovieMediaType.Movie, "FR", CatalogLanguage.French);
 
         Assert.Null(result);
-        Assert.Null(await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:550"));
+        Assert.Null(await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:550"));
     }
 
     private sealed class HeldTmdb : HttpMessageHandler
@@ -647,7 +648,7 @@ public sealed class TmdbMovieSearchTests
 
         Assert.Equal(7, first?.RuntimeMinutes);
         Assert.Equal(7, second?.RuntimeMinutes);
-        Assert.Null(await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:7"));
+        Assert.Null(await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:7"));
         mockHandler.Protected().Verify(
             "SendAsync",
             Times.Exactly(2),
@@ -675,7 +676,7 @@ public sealed class TmdbMovieSearchTests
 
         Assert.NotNull(result);
         Assert.Null(result!.VoteAverage);
-        Assert.NotNull(await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:550"));
+        Assert.NotNull(await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:550"));
     }
 
     [Fact]
@@ -935,9 +936,9 @@ public sealed class TmdbMovieSearchTests
     public async Task GetEnrichmentsAsync_ServesEachKeyFromTheCheapestLayer_AndFetchesTheRest()
     {
         var shared = new InMemorySharedCache();
-        await shared.SetAsync("tmdb-enrich-v4:movie:FR:fr-FR:2", new TmdbMovieEnrichment(6.0, [], null, 92), TimeSpan.FromHours(1));
+        await shared.SetAsync("tmdb-enrich-v5:movie:FR:fr-FR:2", new TmdbMovieEnrichment(6.0, [], null, 92), TimeSpan.FromHours(1));
         var memory = new MemoryCache(new MemoryCacheOptions());
-        memory.Set("tmdb-enrich-v4:movie:FR:fr-FR:1", new TmdbMovieEnrichment(5.0, [], null, 91));
+        memory.Set("tmdb-enrich-v5:movie:FR:fr-FR:1", new TmdbMovieEnrichment(5.0, [], null, 91));
         var mockHandler = EnrichmentHandler(RuntimeBodyFromPath);
         var sut = new TmdbMovieSearch(
             CreateHttpClient(mockHandler.Object),
@@ -962,9 +963,9 @@ public sealed class TmdbMovieSearchTests
             Times.Exactly(4),
             ItExpr.IsAny<HttpRequestMessage>(),
             ItExpr.IsAny<CancellationToken>());
-        Assert.Equal(92, memory.Get<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:2")?.RuntimeMinutes);
-        Assert.Equal(3, (await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:movie:FR:fr-FR:3"))?.Value.RuntimeMinutes);
-        Assert.Equal(4, (await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v4:tv:FR:fr-FR:4"))?.Value.RuntimeMinutes);
+        Assert.Equal(92, memory.Get<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:2")?.RuntimeMinutes);
+        Assert.Equal(3, (await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:3"))?.Value.RuntimeMinutes);
+        Assert.Equal(4, (await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:tv:FR:fr-FR:4"))?.Value.RuntimeMinutes);
     }
 
     [Fact]

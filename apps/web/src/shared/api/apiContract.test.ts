@@ -20,7 +20,7 @@ const frontTypesMatchTheOpenApiContract: [
   ServedBy<EventConfigData, ApiSchemas['EventConfigResponse']>,
   ServedBy<RawMovieData, ApiSchemas['MovieWithScoreResponse']>,
   ServedBy<
-    Omit<MovieData, 'id' | 'pendingVote' | 'hiddenAsAdult' | 'offTheme'>,
+    Omit<MovieData, 'id' | 'pendingVote' | 'aboveAgeLimit' | 'offTheme'>,
     ApiSchemas['MovieWithScoreResponse']
   >,
   ServedBy<RawParticipantData, ApiSchemas['ParticipantResponse']>,

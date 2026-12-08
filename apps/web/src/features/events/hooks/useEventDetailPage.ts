@@ -76,18 +76,18 @@ export function useEventDetailPage(
   const sendingVotes = useSendingVotes(slug);
   const serverMovies = moviesQuery.data;
   const participantId = participant?.participantId ?? null;
-  const hideAdultTitles = event?.config?.hideAdultTitles;
+  const maxAgeRating = event?.config?.maxAgeRating;
   const imposedTheme = imposedThemeOf(event?.config);
   const movies = useMemo(
     () =>
       withImposedTheme(
         withNightRules(
           applyQueuedVotes(serverMovies ?? [], [...queuedVotes, ...sendingVotes], participantId),
-          { hideAdultTitles }
+          { maxAgeRating }
         ),
         imposedTheme
       ),
-    [serverMovies, queuedVotes, sendingVotes, participantId, hideAdultTitles, imposedTheme]
+    [serverMovies, queuedVotes, sendingVotes, participantId, maxAgeRating, imposedTheme]
   );
 
   const refreshLive = useCallback(() => {

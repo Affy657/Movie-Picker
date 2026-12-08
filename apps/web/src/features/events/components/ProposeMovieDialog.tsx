@@ -34,14 +34,15 @@ import MovieFacts from '@/features/movies/components/MovieFacts';
 import StreamingStatus from '@/features/movies/components/StreamingStatus';
 import TmdbAttribution from '@/features/movies/components/TmdbAttribution';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
-import { useTranslation } from '@/shared/i18n';
+import { useTranslation, type Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { posterImageSrc, tmdbPosterSrcForListDisplay } from '@/shared/utils/posterUrl';
 import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import { randomIndex } from '@/shared/utils/random';
 import type { MovieData, MovieMediaType } from '@/shared/types/movie';
-import type { ContentWarning } from '@/features/movies/utils/contentWarnings';
+import { exceedsAgeLimit } from '@/features/movies/utils/contentWarnings';
+import { ageLimitLabel } from '@/features/events/lib/ageLimits';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
@@ -73,7 +74,7 @@ type Props = {
   allowSeries?: boolean;
   maxProposals?: number | null;
   anonymous?: boolean;
-  hideAdultTitles?: boolean;
+  maxAgeRating?: number | null;
   imposedTheme?: ImposedTheme | null;
   groupId?: string | null;
 };
@@ -100,21 +101,27 @@ function titleFacts(item: MovieSearchItem) {
   return { ...item, tmdbId: item.id };
 }
 
-function nightNotices(rules: {
-  anonymous: boolean;
-  hideAdultTitles: boolean;
-}): Array<'events.propose.anonymousNotice' | 'events.propose.adultHiddenNotice'> {
-  const notices: Array<'events.propose.anonymousNotice' | 'events.propose.adultHiddenNotice'> = [];
-  if (rules.anonymous) notices.push('events.propose.anonymousNotice');
-  if (rules.hideAdultTitles) notices.push('events.propose.adultHiddenNotice');
+function nightNotices(
+  rules: { anonymous: boolean; maxAgeRating: number | null },
+  t: Translate
+): string[] {
+  const notices: string[] = [];
+  if (rules.anonymous) notices.push(t('events.propose.anonymousNotice'));
+  if (rules.maxAgeRating !== null) {
+    notices.push(
+      t('events.propose.ageLimitNotice', { limit: ageLimitLabel(rules.maxAgeRating, t) })
+    );
+  }
   return notices;
 }
 
-function hidesAsAdult(
-  hideAdultTitles: boolean,
-  warnings: readonly ContentWarning[] | undefined
-): boolean {
-  return hideAdultTitles && !!warnings?.includes('adult');
+function aboveAgeLimitNoteOf(
+  ageRating: number | null,
+  maxAgeRating: number | null,
+  t: Translate
+): string | null {
+  if (ageRating === null || !exceedsAgeLimit({ ageRating }, { maxAgeRating })) return null;
+  return t('events.propose.aboveAgeLimit', { rating: ageLimitLabel(ageRating, t) });
 }
 
 function keyOf(tmdbId: number, mediaType?: MovieMediaType | null): string {
@@ -256,7 +263,7 @@ export default function ProposeMovieDialog({
   allowSeries = false,
   maxProposals = null,
   anonymous = false,
-  hideAdultTitles = false,
+  maxAgeRating = null,
   imposedTheme = null,
   groupId = null,
 }: Readonly<Props>) {
@@ -493,10 +500,10 @@ export default function ProposeMovieDialog({
           t
         )}
       </span>
-      {nightNotices({ anonymous, hideAdultTitles }).map((notice) => (
+      {nightNotices({ anonymous, maxAgeRating }, t).map((notice) => (
         <Fragment key={notice}>
           <span className={styles.sep} aria-hidden="true" />
-          <span>{t(notice)}</span>
+          <span>{notice}</span>
         </Fragment>
       ))}
     </p>
@@ -510,7 +517,7 @@ export default function ProposeMovieDialog({
           item={preview}
           aside={asideFor(preview)}
           canPropose={!limitReached}
-          hideAdultTitles={hideAdultTitles}
+          maxAgeRating={maxAgeRating}
           headingRef={headingRef}
           onDrawAnother={drawn && drawPool.length > 1 ? drawAnother : undefined}
           onBack={closePreview}
@@ -655,7 +662,7 @@ type PreviewProps = {
   item: MovieSearchItem;
   aside: MovieSearchItemAside | undefined;
   canPropose: boolean;
-  hideAdultTitles: boolean;
+  maxAgeRating: number | null;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onDrawAnother?: () => void;
   onBack: () => void;
@@ -666,7 +673,7 @@ function MoviePreview({
   item,
   aside,
   canPropose,
-  hideAdultTitles,
+  maxAgeRating,
   headingRef,
   onDrawAnother,
   onBack,
@@ -697,11 +704,11 @@ function MoviePreview({
     }
   };
 
-  const hiddenAsAdult = hidesAsAdult(hideAdultTitles, details.data?.contentWarnings);
+  const aboveAgeLimitNote = aboveAgeLimitNoteOf(details.data?.ageRating ?? null, maxAgeRating, t);
 
   let outcome: ReactNode;
-  if (hiddenAsAdult) {
-    outcome = <p className={styles.adultHidden}>{t('events.propose.adultHidden')}</p>;
+  if (aboveAgeLimitNote) {
+    outcome = <p className={styles.aboveAgeLimit}>{aboveAgeLimitNote}</p>;
   } else if (aside?.action) {
     outcome = (
       <div className={styles.previewOutcome}>

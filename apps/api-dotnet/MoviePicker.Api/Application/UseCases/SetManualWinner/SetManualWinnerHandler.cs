@@ -15,7 +15,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
     private readonly IPosterImageStore _posterImageStore;
     private readonly IWinnerAnnouncer _winnerAnnouncer;
     private readonly IWinnerRuntimes _winnerRuntimes;
-    private readonly IHiddenAdultTitles _hiddenAdultTitles;
+    private readonly IAgeLimitedTitles _ageLimitedTitles;
     private readonly ILogger<SetManualWinnerHandler> _logger;
     private readonly TimeProvider _clock;
 
@@ -26,7 +26,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         IPosterImageStore posterImageStore,
         IWinnerAnnouncer winnerAnnouncer,
         IWinnerRuntimes winnerRuntimes,
-        IHiddenAdultTitles hiddenAdultTitles,
+        IAgeLimitedTitles ageLimitedTitles,
         ILogger<SetManualWinnerHandler> logger,
         TimeProvider clock)
     {
@@ -36,7 +36,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         _posterImageStore = posterImageStore;
         _winnerAnnouncer = winnerAnnouncer;
         _winnerRuntimes = winnerRuntimes;
-        _hiddenAdultTitles = hiddenAdultTitles;
+        _ageLimitedTitles = ageLimitedTitles;
         _logger = logger;
         _clock = clock;
     }
@@ -64,8 +64,8 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         if (evt.IsOffTheme(winner))
             throw Errors.OffTheme();
 
-        if (await _hiddenAdultTitles.IsHiddenAsync(evt, winner, ct))
-            throw Errors.AdultTitlesHidden();
+        if (await _ageLimitedTitles.IsAboveTheLimitAsync(evt, winner, ct))
+            throw Errors.AboveAgeLimit(evt.MaxAgeRating!.Value);
 
         if (evt.GetWinnerMovieIds().Contains(winner.Id))
             throw Errors.MovieAlreadyAWinner();

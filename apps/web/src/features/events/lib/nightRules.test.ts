@@ -151,7 +151,7 @@ describe('nightMovieRules', () => {
   });
 
   it('keeps the host from putting back into the draw a title the family rule hides', () => {
-    const hidden = { ...film, excludedFromWheel: true, hiddenAsAdult: true };
+    const hidden = { ...film, excludedFromWheel: true, aboveAgeLimit: true };
 
     expect(nightMovieRules(hidden, { ...open, isHost: true }, guest).canToggleWheel).toBe(false);
   });

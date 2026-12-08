@@ -45,6 +45,7 @@ public sealed partial class TmdbMovieSearch
     private static TmdbMovieDetailsExtras ReadDetailsExtras(JsonElement root, MovieMediaType mediaType, CatalogLanguage language)
     {
         var isFilm = mediaType == MovieMediaType.Movie;
+        var ratings = ReadRatings(root, mediaType);
         JsonElement? credits = root.TryGetProperty("credits", out var creditsEl) && creditsEl.ValueKind == JsonValueKind.Object
             ? creditsEl
             : null;
@@ -61,19 +62,26 @@ public sealed partial class TmdbMovieSearch
             credits is { } castCredits ? ReadCastMembers(castCredits) : [],
             ReadCrew(root, credits, mediaType),
             ReadVideos(root, language),
-            ReadContentWarnings(root, mediaType));
+            ReadContentWarnings(root, mediaType, ratings),
+            AgeRating.Of(ratings));
     }
 
-    private static IReadOnlyList<ContentWarning> ReadContentWarnings(JsonElement root, MovieMediaType mediaType)
+    private static Dictionary<string, string> ReadRatings(JsonElement root, MovieMediaType mediaType)
     {
         var ratings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var region in ContentWarningClassifier.RatedRegions)
+        foreach (var region in AgeRating.RatedRegions)
         {
             if (ReadCertification(root, mediaType, region) is { } rating)
                 ratings[region] = rating;
         }
-        return ContentWarningClassifier.Classify(new ContentSignals(ratings, ReadGenreIds(root), ReadKeywords(root, mediaType)));
+        return ratings;
     }
+
+    private static IReadOnlyList<ContentWarning> ReadContentWarnings(
+        JsonElement root,
+        MovieMediaType mediaType,
+        IReadOnlyDictionary<string, string> ratings) =>
+        ContentWarningClassifier.Classify(new ContentSignals(ratings, ReadGenreIds(root), ReadKeywords(root, mediaType)));
 
     private static List<int> ReadGenreIds(JsonElement root) =>
         ReadArray(root, "genres") is { } genres

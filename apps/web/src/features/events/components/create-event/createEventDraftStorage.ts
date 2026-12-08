@@ -1,3 +1,4 @@
+import { readAgeLimit } from '@/features/events/lib/ageLimits';
 import {
   safeSessionStorageGet,
   safeSessionStorageRemove,
@@ -81,7 +82,7 @@ function readFields(raw: unknown): TemplateFormFields {
     richSharePreview: pick(raw, fields, 'richSharePreview'),
     allowSeries: pick(raw, fields, 'allowSeries'),
     anonymousProposals: pick(raw, fields, 'anonymousProposals'),
-    hideAdultTitles: pick(raw, fields, 'hideAdultTitles'),
+    maxAgeRating: readAgeLimit(raw.maxAgeRating),
     imposedTheme: readImposedTheme(raw.imposedTheme),
     winnerCount: pick(raw, fields, 'winnerCount'),
   };

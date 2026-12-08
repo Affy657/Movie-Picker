@@ -103,7 +103,7 @@ public sealed class EventMovieListRoundTripTests : IClassFixture<MoviePickerAppl
             });
             await votes.UpsertAsync(new Vote { EventId = evt.Id, MovieId = movie.Id, ParticipantId = bob.Id, Value = 1 });
             await cache.SetAsync(
-                $"tmdb-enrich-v4:movie:FR:fr-FR:{tmdbId}",
+                $"tmdb-enrich-v5:movie:FR:fr-FR:{tmdbId}",
                 new TmdbMovieEnrichment(7.5, [], null, 100 + tmdbId),
                 TimeSpan.FromHours(1));
         }

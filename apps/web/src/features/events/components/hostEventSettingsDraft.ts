@@ -87,7 +87,7 @@ export function normalizeConfig(c: EventConfigData | undefined): EventConfigData
     richSharePreview: c?.richSharePreview ?? DEFAULT_EVENT_CONFIG.richSharePreview,
     allowSeries: c?.allowSeries ?? DEFAULT_EVENT_CONFIG.allowSeries,
     anonymousProposals: c?.anonymousProposals ?? DEFAULT_EVENT_CONFIG.anonymousProposals,
-    hideAdultTitles: c?.hideAdultTitles ?? DEFAULT_EVENT_CONFIG.hideAdultTitles,
+    maxAgeRating: c?.maxAgeRating ?? DEFAULT_EVENT_CONFIG.maxAgeRating,
     imposedTheme: imposedThemeOf(c),
     recurrence: c?.recurrence ?? null,
     hasNextOccurrence: c?.hasNextOccurrence ?? false,
@@ -105,7 +105,7 @@ export type SavedSettings = {
   wheelMode: WheelMode;
   allowSeries: boolean;
   anonymousProposals: boolean;
-  hideAdultTitles: boolean;
+  maxAgeRating: number | null;
   imposedTheme: ImposedTheme | null;
   richSharePreview: boolean;
   winnerCount: number;
@@ -125,7 +125,7 @@ export function savedSettingsOf(event: EventData): SavedSettings {
     wheelMode: cfg.wheelMode,
     allowSeries: cfg.allowSeries ?? false,
     anonymousProposals: cfg.anonymousProposals ?? false,
-    hideAdultTitles: cfg.hideAdultTitles ?? false,
+    maxAgeRating: cfg.maxAgeRating ?? null,
     imposedTheme: cfg.imposedTheme ?? null,
     richSharePreview: cfg.richSharePreview ?? true,
     winnerCount: cfg.winnerCount,
@@ -149,13 +149,20 @@ function valuePatch(
     | 'wheelMode'
     | 'allowSeries'
     | 'anonymousProposals'
-    | 'hideAdultTitles'
     | 'richSharePreview'
     | 'winnerCount',
   next: SavedSettings,
   saved: SavedSettings
 ): Partial<EventConfigPatchPayload> {
   return next[key] === saved[key] ? {} : { [key]: next[key] };
+}
+
+function ageLimitPatch(
+  next: number | null,
+  saved: number | null
+): Partial<EventConfigPatchPayload> {
+  if (next === saved) return {};
+  return next === null ? { clearMaxAgeRating: true } : { maxAgeRating: next };
 }
 
 function imposedThemePatch(
@@ -179,7 +186,7 @@ export function settingsPatch(
     ...valuePatch('wheelMode', next, saved),
     ...valuePatch('allowSeries', next, saved),
     ...valuePatch('anonymousProposals', next, saved),
-    ...valuePatch('hideAdultTitles', next, saved),
+    ...ageLimitPatch(next.maxAgeRating, saved.maxAgeRating),
     ...imposedThemePatch(next.imposedTheme, saved.imposedTheme),
     ...valuePatch('richSharePreview', next, saved),
     ...valuePatch('winnerCount', next, saved),

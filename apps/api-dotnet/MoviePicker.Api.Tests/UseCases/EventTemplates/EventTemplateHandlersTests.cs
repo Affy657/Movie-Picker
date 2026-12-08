@@ -198,18 +198,33 @@ public sealed class CreateEventTemplateHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_KeepsTheHideAdultTitlesRule()
+    public async Task HandleAsync_KeepsTheAgeLimit()
     {
         HasUser(new User { Id = "u1" });
 
         var created = await _sut.HandleAsync("u1", new SaveEventTemplateRequest
         {
             Name = "Soirée en famille",
+            MaxAgeRating = 10
+        });
+
+        Assert.Equal(10, _added!.Config.MaxAgeRating);
+        Assert.Equal(10, created.MaxAgeRating);
+        Assert.True(created.HideAdultTitles);
+    }
+
+    [Fact]
+    public async Task HandleAsync_HideAdultTitlesFromAnOlderPage_SavesSixteenAsTheLimit()
+    {
+        HasUser(new User { Id = "u1" });
+
+        await _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = "Soirée en famille",
             HideAdultTitles = true
         });
 
-        Assert.True(_added!.Config.HideAdultTitles);
-        Assert.True(created.HideAdultTitles);
+        Assert.Equal(16, _added!.Config.MaxAgeRating);
     }
 
     [Fact]

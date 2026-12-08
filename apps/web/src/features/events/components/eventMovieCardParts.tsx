@@ -27,6 +27,7 @@ import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
 import { useNightMovieActions } from '@/features/events/hooks/useNightMovieActions';
 import { useMovieReactions } from '@/features/events/hooks/useMovieReactions';
 import type { NightMovieRules } from '@/features/events/lib/nightRules';
+import { ageLimitLabel } from '@/features/events/lib/ageLimits';
 import type { CardKebabRemoveAction } from '@/features/movies/components/MovieCardKebab';
 import { othersAlreadySeenHint } from '@/features/events/utils/seenHint';
 import { MovieNote } from '@/features/events/components/MovieNote';
@@ -43,23 +44,32 @@ export interface MovieCardSelection {
   onSelect: (movie: MovieData) => void;
 }
 
-function outOfTheDrawKey(m: MovieData) {
-  if (m.hiddenAsAdult) return 'movies.list.hiddenAsAdultSr';
-  if (m.offTheme) return 'events.imposedTheme.offThemeSr';
-  return 'movies.list.excludedFromWheelSr';
+function outOfTheDrawNote(m: MovieData, t: Translate): string {
+  if (m.aboveAgeLimit && m.ageRating != null) {
+    return t('movies.list.aboveAgeLimitSr', { rating: ageLimitLabel(m.ageRating, t) });
+  }
+  if (m.offTheme) return t('events.imposedTheme.offThemeSr');
+  return t('movies.list.excludedFromWheelSr');
 }
 
 export function OutOfTheDrawNote({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
   if (!m.excludedFromWheel) return null;
-  return <span className="visually-hidden">{t(outOfTheDrawKey(m))}</span>;
+  return <span className="visually-hidden">{outOfTheDrawNote(m, t)}</span>;
 }
 
-export function OffThemeChip({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
-  if (!m.offTheme) return null;
+function outOfTheDrawChipLabel(m: MovieData, t: Translate): string | null {
+  if (m.aboveAgeLimit && m.ageRating != null) return ageLimitLabel(m.ageRating, t);
+  if (m.offTheme) return t('events.imposedTheme.offTheme');
+  return null;
+}
+
+export function OutOfTheDrawChip({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
+  const label = outOfTheDrawChipLabel(m, t);
+  if (!label) return null;
   return (
-    <span aria-hidden className={styles.offTheme}>
+    <span aria-hidden className={styles.outOfTheDraw}>
       <Chip tone="muted" size="sm">
-        {t('events.imposedTheme.offTheme')}
+        {label}
       </Chip>
     </span>
   );
