@@ -15,6 +15,16 @@ export function sortedWarnings(
   return WARNING_ORDER.filter((warning) => present.has(warning));
 }
 
+type WarnedMovie = {
+  contentWarnings?: readonly ContentWarning[] | null;
+  aboveAgeLimit?: boolean;
+};
+
+export function warningsBesideAgeLimit(movie: WarnedMovie): ContentWarning[] {
+  const warnings = sortedWarnings(movie.contentWarnings);
+  return movie.aboveAgeLimit ? warnings.filter((warning) => warning !== 'adult') : warnings;
+}
+
 export function exceedsAgeLimit(movie: Rated, config: NightRules): boolean {
   const limit = config?.maxAgeRating;
   const rating = movie.ageRating;

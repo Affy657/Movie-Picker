@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { exceedsAgeLimit, sortedWarnings, withNightRules } from './contentWarnings';
+import {
+  exceedsAgeLimit,
+  sortedWarnings,
+  warningsBesideAgeLimit,
+  withNightRules,
+} from './contentWarnings';
 
 describe('contentWarnings', () => {
   it('lists the warnings in a stable order, without duplicates', () => {
@@ -48,5 +53,18 @@ describe('contentWarnings', () => {
 
     expect(withNightRules(movies, { maxAgeRating: null })).toBe(movies);
     expect(withNightRules(movies, undefined)).toBe(movies);
+  });
+
+  it('drops the 18+ warning once the age limit chip already says the rating', () => {
+    expect(
+      warningsBesideAgeLimit({ contentWarnings: ['adult', 'violence'], aboveAgeLimit: true })
+    ).toEqual(['violence']);
+  });
+
+  it('keeps every warning of a movie within the age limit', () => {
+    expect(warningsBesideAgeLimit({ contentWarnings: ['adult', 'violence'] })).toEqual([
+      'adult',
+      'violence',
+    ]);
   });
 });

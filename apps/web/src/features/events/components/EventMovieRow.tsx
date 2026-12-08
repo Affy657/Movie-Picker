@@ -28,6 +28,7 @@ import {
   OutOfTheDrawNote,
 } from '@/features/events/components/eventMovieCardParts';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
+import { warningsBesideAgeLimit } from '@/features/movies/utils/contentWarnings';
 import {
   MovieTableHeader,
   MovieTablePoster,
@@ -253,7 +254,7 @@ function EventMovieRowDesktop({
               {m.title}
             </h3>
             <ContentWarningChips
-              warnings={m.contentWarnings}
+              warnings={warningsBesideAgeLimit(m)}
               size="sm"
               className={styles.warnings}
             />
