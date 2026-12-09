@@ -303,13 +303,12 @@ export const techEn: TechStrings = {
     nextWhen: 'Next',
     nextWhat: 'Coming up',
     nextDetail:
-      'The queued entries, in the order they will be taken: group life first, with the personal year in review and a reworked group page, then reworked settings and movie character avatars.',
+      'The queued entries, in the order they will be taken: a reworked group page first, then reworked settings and movie character avatars.',
     nextHint:
       'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
-    nextItem1: 'Year in review',
-    nextItem2: 'Group page',
-    nextItem3: 'Reworked settings',
-    nextItem4: 'Movie character avatars',
+    nextItem1: 'Group page',
+    nextItem2: 'Reworked settings',
+    nextItem3: 'Movie character avatars',
     v2When: 'No date announced',
     v2What: 'V2',
     v2Detail:

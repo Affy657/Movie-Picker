@@ -6,6 +6,7 @@ import {
   Clapperboard,
   Eye,
   Film,
+  GalleryVerticalEnd,
   Inbox,
   Trophy,
   Users,
@@ -65,6 +66,7 @@ const MyGroupsPage = routeLazy('groups');
 const GroupPage = routeLazy('group');
 const GroupWatchlistPage = routeLazy('groupWatchlist');
 const GroupYearReviewPage = routeLazy('groupYearReview');
+const PersonalYearReviewPage = routeLazy('personalYearReview');
 const SharedYearReviewPage = routeLazy('sharedYearReview');
 const JoinGroupPage = routeLazy('joinGroup');
 const MemberListsPage = routeLazy('memberLists');
@@ -299,6 +301,19 @@ export function AppRoutes() {
             <GroupRoute>
               <GroupYearReviewPage />
             </GroupRoute>
+          }
+        />
+        <Route
+          path={ROUTES.personalYearReviewPattern}
+          element={
+            <SessionGate
+              icon={<GalleryVerticalEnd size={ICON_SIZE['3xl']} aria-hidden />}
+              headingKey="groups.yearReview.coverSubtitle"
+              titleKey="groups.yearReview.mineSignedOutTitle"
+              messageKey="groups.yearReview.mineSignedOutMessage"
+            >
+              <PersonalYearReviewPage />
+            </SessionGate>
           }
         />
         <Route path={ROUTES.groupJoinPattern} element={<JoinGroupPage />} />

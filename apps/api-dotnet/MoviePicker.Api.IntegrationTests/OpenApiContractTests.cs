@@ -19,7 +19,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
     [
         "newfollower", "movieadded", "moviepicked", "participantjoined", "eventdeleted", "eventreminder1h",
         "eventreminder24h", "eventinvitation", "eventpending", "moviepickedmanually",
-        "letterboxdreconciliationpending", "eventdatechanged", "ratingreminder", "listinvitation", "groupinvitation", "groupnight", "removedfromevent", "hostrolereceived", "grouppoll"
+        "letterboxdreconciliationpending", "eventdatechanged", "ratingreminder", "listinvitation", "groupinvitation", "groupnight", "removedfromevent", "hostrolereceived", "grouppoll", "yearreview"
     ];
 
     private static readonly string[] Lifecycles = ["upcoming", "live", "pending", "finished"];

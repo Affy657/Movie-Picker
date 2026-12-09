@@ -304,13 +304,12 @@ export const techFr = {
     nextWhen: 'Ensuite',
     nextWhat: 'Prochainement',
     nextDetail:
-      'Les entrées en file, dans l’ordre où elles se prennent : la vie des groupes d’abord, avec le bilan personnel de l’année et la page d’un groupe, puis les paramètres revus et des avatars de cinéma.',
+      'Les entrées en file, dans l’ordre où elles se prennent : la page d’un groupe d’abord, puis les paramètres revus et des avatars de cinéma.',
     nextHint:
       'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
-    nextItem1: 'Bilan de l’année',
-    nextItem2: 'Page d’un groupe',
-    nextItem3: 'Paramètres revus',
-    nextItem4: 'Avatars de cinéma',
+    nextItem1: 'Page d’un groupe',
+    nextItem2: 'Paramètres revus',
+    nextItem3: 'Avatars de cinéma',
     v2When: 'Sans date annoncée',
     v2What: 'V2',
     v2Detail:

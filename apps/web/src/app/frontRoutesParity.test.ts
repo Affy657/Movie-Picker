@@ -41,6 +41,7 @@ const routesOfTheWebApp = {
   EventDetailPattern: ROUTES.eventDetailPattern,
   NightRecapPattern: ROUTES.nightRecapPattern,
   YearReviewPattern: ROUTES.yearReviewPattern,
+  PersonalYearReviewPattern: ROUTES.personalYearReviewPattern,
   ProfilePattern: ROUTES.profilePattern,
   MoviePagePattern: ROUTES.moviePagePattern,
   ShowPagePattern: ROUTES.showPagePattern,

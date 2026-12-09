@@ -8,6 +8,7 @@ import {
   Clock,
   Crown,
   Film,
+  GalleryVerticalEnd,
   Hourglass,
   ListPlus,
   Mail,
@@ -60,6 +61,8 @@ export function notifIcon(type: string, size = ICON_SIZE.lg): ReactNode {
       return <Hourglass size={size} aria-hidden />;
     case 'letterboxdreconciliationpending':
       return <RefreshCw size={size} aria-hidden />;
+    case 'yearreview':
+      return <GalleryVerticalEnd size={size} aria-hidden />;
     case 'ratingreminder':
       return <Star size={size} aria-hidden />;
     default:

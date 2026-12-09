@@ -10,12 +10,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ### Added
 
+- **Votre bilan de l’année** : vos films de l’année, votre meilleure et votre pire note, le film où vous étiez à contre-courant et avec qui vous avez vu le plus de soirées, à partager en story. Une notification l’annonce en décembre.
 - **Deux cartes de plus dans le bilan de l’année** : le mois où le groupe s’est le plus retrouvé, et le voyage dans le temps, du film le plus ancien au plus récent.
 
 ### Changed
 
 - **Des cartes du bilan de l’année refaites** : l’affiche en grand en haut de chaque carte, des textes alignés et plus lisibles une fois partagés en story.
 - **La frise du dossier technique** : les nouveaux visuels du bilan quittent ce qui vient ensuite.
+- **La frise du dossier technique** : le bilan personnel quitte ce qui vient ensuite.
 
 ## [1.52.0] - 2026-12-09
 

@@ -33,6 +33,7 @@ using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Application.UseCases.UserMovies;
+using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.BackgroundServices;
@@ -123,6 +124,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IGoogleOidcSchedulerTokenValidator, GoogleOidcSchedulerTokenValidator>();
         services.AddSingleton<ISchedulerCallerAuthenticator, SchedulerCallerAuthenticator>();
         services.AddScoped<IEventReminderPass, EventReminderPass>();
+        services.AddScoped<IYearReviewAnnouncementPass, YearReviewAnnouncementPass>();
         services.AddScoped<IRatingReminderPass, RatingReminderPass>();
         services.AddScoped<IRecurringEventPass, RecurringEventPass>();
         services.AddScoped<IFinishedEventWatchlistPass, FinishedEventWatchlistPass>();
@@ -515,6 +517,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PublicListSearch>();
         services.AddScoped<FriendGroupNightsReader>();
         services.AddScoped<GroupYearReviewReader>();
+        services.AddScoped<YearReviewNightsReader>();
         services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();

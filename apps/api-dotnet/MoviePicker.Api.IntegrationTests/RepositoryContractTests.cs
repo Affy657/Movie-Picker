@@ -301,6 +301,29 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task NotifiedSince_ListsTheAccountsThatGotANoticeOfThatTypeFromThatTimeOn()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<IUserNotificationRepository>();
+        var announced = ObjectId.GenerateNewId().ToString();
+        var announcedLastYear = ObjectId.GenerateNewId().ToString();
+        var otherNotice = ObjectId.GenerateNewId().ToString();
+        var notAsked = ObjectId.GenerateNewId().ToString();
+        var now = DateTimeOffset.UtcNow;
+        UserNotification Notice(string userId, UserNotificationType type, DateTimeOffset createdAt) =>
+            new() { UserId = userId, Type = type, CreatedAt = createdAt };
+        await notifications.AddAsync(Notice(announced, UserNotificationType.YearReview, now));
+        await notifications.AddAsync(Notice(announcedLastYear, UserNotificationType.YearReview, now.AddDays(-30)));
+        await notifications.AddAsync(Notice(otherNotice, UserNotificationType.EventPending, now));
+        await notifications.AddAsync(Notice(notAsked, UserNotificationType.YearReview, now));
+
+        var notified = await notifications.ListUserIdsNotifiedSinceAsync(
+            [announced, announcedLastYear, otherNotice], UserNotificationType.YearReview, now.AddDays(-1));
+
+        Assert.Equal([announced], notified);
+    }
+
+    [Fact]
     public async Task NotificationExistsSince_IgnoresTheNoticesOfAnEarlierWindow()
     {
         using var scope = _factory.Services.CreateScope();

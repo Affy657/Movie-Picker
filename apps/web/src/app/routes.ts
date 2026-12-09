@@ -81,6 +81,8 @@ export const ROUTES = {
   groupYearReviewPattern: '/groupes/:groupId/bilan/:year',
   groupYearReview: (groupId: string, year: number) =>
     `/groupes/${encodeURIComponent(groupId)}/bilan/${year}`,
+  personalYearReviewPattern: '/bilan/:year',
+  personalYearReview: (year: number) => `/bilan/${year}`,
   groupJoinPattern: '/g/:token/rejoindre',
   groupJoin: (token: string) => `/g/${encodeURIComponent(token)}/rejoindre`,
   legalNotice: '/mentions-legales',

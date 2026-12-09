@@ -68,6 +68,19 @@ public sealed class InMemoryUserNotificationRepository : IUserNotificationReposi
         return Task.FromResult(exists);
     }
 
+    public Task<IReadOnlySet<string>> ListUserIdsNotifiedSinceAsync(
+        IReadOnlyCollection<string> userIds,
+        UserNotificationType type,
+        DateTimeOffset since,
+        CancellationToken ct = default)
+    {
+        IReadOnlySet<string> notified = _store.Values
+            .Where(n => userIds.Contains(n.UserId) && n.Type == type && n.CreatedAt >= since)
+            .Select(n => n.UserId)
+            .ToHashSet(StringComparer.Ordinal);
+        return Task.FromResult(notified);
+    }
+
     public Task<bool> ExistsFromActorAsync(
         string userId,
         UserNotificationType type,

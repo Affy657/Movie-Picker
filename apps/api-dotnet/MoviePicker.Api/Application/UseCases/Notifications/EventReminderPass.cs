@@ -18,7 +18,8 @@ public sealed record EventReminderPassResult(
     int Reminders24h,
     int PendingEvents,
     int DeliveryFailures = 0,
-    int WheelWinnersAnnounced = 0);
+    int WheelWinnersAnnounced = 0,
+    int YearReviewsAnnounced = 0);
 
 public sealed class EventReminderPass : IEventReminderPass
 {
@@ -39,6 +40,7 @@ public sealed class EventReminderPass : IEventReminderPass
     private readonly IUserNotificationRepository _notifications;
     private readonly INotificationDedupRepository _dedup;
     private readonly IWheelWinnerAnnouncement _wheelAnnouncement;
+    private readonly IYearReviewAnnouncementPass _yearReviews;
     private readonly TimeProvider _clock;
     private readonly ILogger<EventReminderPass> _logger;
 
@@ -52,6 +54,7 @@ public sealed class EventReminderPass : IEventReminderPass
         IUserNotificationRepository notifications,
         INotificationDedupRepository dedup,
         IWheelWinnerAnnouncement wheelAnnouncement,
+        IYearReviewAnnouncementPass yearReviews,
         TimeProvider clock,
         ILogger<EventReminderPass> logger)
     {
@@ -64,6 +67,7 @@ public sealed class EventReminderPass : IEventReminderPass
         _notifications = notifications;
         _dedup = dedup;
         _wheelAnnouncement = wheelAnnouncement;
+        _yearReviews = yearReviews;
         _clock = clock;
         _logger = logger;
     }
@@ -99,8 +103,16 @@ public sealed class EventReminderPass : IEventReminderPass
 
         var pending = await ProcessPendingEventsAsync(openEvents, now, failures, ct);
 
+        var yearReviews = await _yearReviews.RunAsync(ct);
+
         return new EventReminderPassResult(
-            openEvents.Count, sent1h, sent24h, pending, failures.Count, wheelWinnersAnnounced);
+            openEvents.Count,
+            sent1h,
+            sent24h,
+            pending,
+            failures.Count + yearReviews.DeliveryFailures,
+            wheelWinnersAnnounced,
+            yearReviews.Announced);
     }
 
     private async Task<int> AnnounceWheelPicksTheHostPageLeftAsync(

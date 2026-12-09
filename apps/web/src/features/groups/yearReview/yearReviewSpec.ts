@@ -7,7 +7,7 @@ import { initialsOf } from '@/shared/utils/initials';
 import { posterImageSrc, posterSrcAtSize } from '@/shared/utils/posterUrl';
 import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
 
-export type YearReviewCardKind =
+export type GroupYearReviewCardKind =
   | 'cover'
   | 'films'
   | 'months'
@@ -17,6 +17,10 @@ export type YearReviewCardKind =
   | 'divisive'
   | 'decades'
   | 'summary';
+
+export type YearReviewCardKind = GroupYearReviewCardKind | 'companions' | 'contrarian';
+
+type FilmsOfYear = Pick<GroupYearReview, 'films'>;
 
 export const MAX_COVER_POSTERS = 3;
 export const MAX_FILM_POSTERS = 12;
@@ -78,13 +82,19 @@ export type YearReviewSpecOptions = {
   scale: RatingScale;
 };
 
+export type YearReviewDeck<Kind extends YearReviewCardKind = YearReviewCardKind> = {
+  id: string;
+  kinds: readonly Kind[];
+  spec: (kind: Kind, options: YearReviewSpecOptions) => YearReviewSpec;
+};
+
 const MINUTES_PER_HOUR = 60;
 const MONTHS_IN_YEAR = 12;
 const MIN_NIGHTS_FOR_MONTHS = 3;
 const MIN_DATED_FILMS_FOR_DECADES = 3;
 const DECADE = 10;
 
-function nightsPerMonth(review: GroupYearReview): number[] {
+function nightsPerMonth(review: FilmsOfYear): number[] {
   const nights = new Set(review.films.map((film) => film.nightDate));
   const counts: number[] = Array.from({ length: MONTHS_IN_YEAR }, () => 0);
   for (const night of nights) {
@@ -94,7 +104,7 @@ function nightsPerMonth(review: GroupYearReview): number[] {
   return counts;
 }
 
-function hasBusiestMonth(review: GroupYearReview): boolean {
+export function hasBusiestMonth(review: FilmsOfYear): boolean {
   const counts = nightsPerMonth(review);
   const nights = counts.reduce((sum, count) => sum + count, 0);
   const record = Math.max(...counts);
@@ -107,22 +117,22 @@ function hasBusiestMonth(review: GroupYearReview): boolean {
 
 type DatedFilm = { film: YearReviewFilm; year: number };
 
-function datedFilms(review: GroupYearReview): DatedFilm[] {
+function datedFilms(review: FilmsOfYear): DatedFilm[] {
   return review.films
     .map((film) => ({ film, year: Number.parseInt(film.year, 10) }))
     .filter((item) => Number.isFinite(item.year))
     .sort((a, b) => a.year - b.year);
 }
 
-function hasTimeTravel(review: GroupYearReview): boolean {
+export function hasTimeTravel(review: FilmsOfYear): boolean {
   const dated = datedFilms(review);
   return (
     dated.length >= MIN_DATED_FILMS_FOR_DECADES && (dated[0]?.year ?? 0) < (dated.at(-1)?.year ?? 0)
   );
 }
 
-export function yearReviewCardKinds(review: GroupYearReview): YearReviewCardKind[] {
-  const kinds: YearReviewCardKind[] = ['cover', 'films'];
+export function yearReviewCardKinds(review: GroupYearReview): GroupYearReviewCardKind[] {
+  const kinds: GroupYearReviewCardKind[] = ['cover', 'films'];
   if (hasBusiestMonth(review)) kinds.push('months');
   if (review.best && review.worst) kinds.push('best', 'worst');
   if (review.topProposers.length > 0) kinds.push('proposers');
@@ -136,26 +146,27 @@ function posterOf(film: YearReviewFilm | null | undefined): string | null {
   return posterImageSrc(film?.posterPath) ?? null;
 }
 
-function mosaicPosters(films: readonly YearReviewFilm[]): (string | null)[] {
+export function mosaicPosters(films: readonly YearReviewFilm[]): (string | null)[] {
   const count = FILM_MOSAIC_COUNTS.find((size) => size <= films.length) ?? films.length;
   const shown = films.slice(0, count);
   return shown.map(count < MIN_FILMS_FOR_SMALL_POSTERS ? largePosterOf : posterOf);
 }
 
-function largePosterOf(film: YearReviewFilm | null | undefined): string | null {
+export function largePosterOf(film: YearReviewFilm | null | undefined): string | null {
   return posterSrcAtSize(posterOf(film) ?? undefined, LARGE_POSTER_SIZE) ?? null;
 }
 
-function summaryPosters(review: GroupYearReview): Array<string | null> {
-  const highlights = [review.best, review.worst, review.mostDivisive?.film].filter(
-    (film): film is YearReviewFilm => !!film
-  );
-  const films = highlights.length > 0 ? highlights : review.films;
-  const unique = [...new Map(films.map((film) => [film.movieId, film])).values()];
+export function summaryPosters(
+  highlights: ReadonlyArray<YearReviewFilm | null | undefined>,
+  films: readonly YearReviewFilm[]
+): Array<string | null> {
+  const chosen = highlights.filter((film): film is YearReviewFilm => !!film);
+  const shown = chosen.length > 0 ? chosen : films;
+  const unique = [...new Map(shown.map((film) => [film.movieId, film])).values()];
   return unique.slice(0, MAX_SUMMARY_POSTERS).map(largePosterOf);
 }
 
-function ratingText(
+export function ratingText(
   value: number | null,
   { scale, locale }: YearReviewSpecOptions,
   decimals: 0 | 1 = 1
@@ -177,7 +188,7 @@ function dayOf(date: string, locale: LocaleCode): string {
   );
 }
 
-function seenText(film: YearReviewFilm, { t, locale }: YearReviewSpecOptions): string {
+export function seenText(film: YearReviewFilm, { t, locale }: YearReviewSpecOptions): string {
   const date = dayOf(film.nightDate, locale);
   return film.proposerName
     ? t('groups.yearReview.proposedBy', { name: film.proposerName, date })
@@ -190,7 +201,10 @@ function runtimeText(minutes: number, t: Translate): string {
     : t('groups.yearReview.runtimeHours', { count: Math.round(minutes / MINUTES_PER_HOUR) });
 }
 
-function filmsDetail(review: GroupYearReview, t: Translate): string {
+export function filmsDetail(
+  review: Pick<GroupYearReview, 'nightCount' | 'runtimeMinutes'>,
+  t: Translate
+): string {
   const nights = pluralizeCount(
     review.nightCount,
     'groups.yearReview.nightsOne',
@@ -205,7 +219,7 @@ function filmsDetail(review: GroupYearReview, t: Translate): string {
     : t('groups.yearReview.filmsDetail', { nights });
 }
 
-function personOf(
+export function personOf(
   person: { displayName: string; avatarId?: string | null },
   countText: string
 ): YearReviewPersonSpec {
@@ -278,7 +292,7 @@ function monthName(month: number, locale: LocaleCode, width: 'long' | 'narrow'):
   return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 }
 
-function monthsContent(review: GroupYearReview, options: YearReviewSpecOptions): CardContent {
+export function monthsContent(review: FilmsOfYear, options: YearReviewSpecOptions): CardContent {
   const { t, locale } = options;
   const counts = nightsPerMonth(review);
   const record = Math.max(...counts);
@@ -317,7 +331,7 @@ function mostWatchedDecade(dated: readonly DatedFilm[]): number {
   return best;
 }
 
-function decadesContent(review: GroupYearReview, { t }: YearReviewSpecOptions): CardContent {
+export function decadesContent(review: FilmsOfYear, { t }: YearReviewSpecOptions): CardContent {
   const dated = datedFilms(review);
   const oldest = dated[0];
   const newest = dated.at(-1);
@@ -334,7 +348,9 @@ function decadesContent(review: GroupYearReview, { t }: YearReviewSpecOptions): 
   };
 }
 
-type CardContent = Partial<Omit<YearReviewSpec, 'kind' | 'kicker' | 'footer' | 'headline'>> & {
+export type CardContent = Partial<
+  Omit<YearReviewSpec, 'kind' | 'kicker' | 'footer' | 'headline'>
+> & {
   headline: string;
 };
 
@@ -354,7 +370,7 @@ function filmCard(
 
 function cardContent(
   review: GroupYearReview,
-  kind: YearReviewCardKind,
+  kind: GroupYearReviewCardKind,
   options: YearReviewSpecOptions
 ): CardContent {
   const { t } = options;
@@ -423,22 +439,25 @@ function cardContent(
     case 'summary':
       return {
         headline: t('groups.yearReview.summary', { year: review.year }),
-        posters: summaryPosters(review),
+        posters: summaryPosters(
+          [review.best, review.worst, review.mostDivisive?.film],
+          review.films
+        ),
         rows: summaryRows(review, options),
       };
   }
 }
 
-export function yearReviewSpec(
-  review: GroupYearReview,
+export function cardSpec(
   kind: YearReviewCardKind,
-  options: YearReviewSpecOptions
+  kicker: string,
+  footer: string,
+  content: CardContent
 ): YearReviewSpec {
-  const content = cardContent(review, kind, options);
   return {
     kind,
-    kicker: options.t('groups.yearReview.kicker', { name: review.groupName, year: review.year }),
-    footer: options.t('groups.yearReview.footer'),
+    kicker,
+    footer,
     subline: null,
     detail: null,
     posters: [],
@@ -448,6 +467,29 @@ export function yearReviewSpec(
     bars: [],
     rows: [],
     ...content,
+  };
+}
+
+export function yearReviewSpec(
+  review: GroupYearReview,
+  kind: GroupYearReviewCardKind,
+  options: YearReviewSpecOptions
+): YearReviewSpec {
+  return cardSpec(
+    kind,
+    options.t('groups.yearReview.kicker', { name: review.groupName, year: review.year }),
+    options.t('groups.yearReview.footer'),
+    cardContent(review, kind, options)
+  );
+}
+
+export function groupYearReviewDeck(
+  review: GroupYearReview
+): YearReviewDeck<GroupYearReviewCardKind> {
+  return {
+    id: `group-${review.year}-${review.groupName}-${review.filmCount}`,
+    kinds: yearReviewCardKinds(review),
+    spec: (kind, options) => yearReviewSpec(review, kind, options),
   };
 }
 
