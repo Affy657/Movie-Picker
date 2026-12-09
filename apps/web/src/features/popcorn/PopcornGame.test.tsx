@@ -11,6 +11,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import PopcornGame from './PopcornGame';
+import { popcornDayKey } from './popcornDaily';
 import PopcornScreen from './PopcornScreen';
 import type { PopcornLabels } from './drawPopcornRun';
 import { POPCORN_BEST_KEY } from './popcornBest';
@@ -55,8 +56,10 @@ function player(overrides: Partial<PopcornPlayer>): PopcornPlayer {
   };
 }
 
+const TODAY = popcornDayKey(new Date());
+
 const BOARD: PopcornScores = {
-  day: '2026-12-09',
+  day: TODAY,
   players: [
     player({ id: 'me', displayName: 'Léa', best: 900, dayBest: 120, isMe: true }),
     player({ id: 'hugo', displayName: 'Hugo', best: 4210, dayBest: 0, handle: 'hugo' }),
@@ -316,8 +319,24 @@ describe('PopcornGame', () => {
     expect(loop.setLabels).toHaveBeenLastCalledWith(next);
   });
 
+  it('forgets the bests of the day once the day of the board is over', async () => {
+    const recorded = signIn({ ...BOARD, day: '2020-01-01' });
+    const user = userEvent.setup();
+    renderGame();
+    await waitFor(() =>
+      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, dayBest: 0 })
+    );
+    expect(loop.setRivals).toHaveBeenLastCalledWith([
+      { name: 'Hugo', best: 4210, dayBest: 0 },
+      { name: 'Inès', best: 300, dayBest: 0 },
+    ]);
+    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    act(() => lastLoopOptions().onOver(result({ score: 50, mode: 'day' })));
+    await waitFor(() => expect(recorded).toHaveLength(1));
+  });
+
   it('says so when no friend has played yet', async () => {
-    signIn({ day: '2026-12-09', players: [player({ id: 'me', isMe: true, best: 50 })] });
+    signIn({ day: TODAY, players: [player({ id: 'me', isMe: true, best: 50 })] });
     renderGame();
     expect(await screen.findByText('Aucun ami n’a encore joué.')).toBeInTheDocument();
   });

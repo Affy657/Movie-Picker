@@ -393,13 +393,15 @@ function drawsFor(random: Random): Random {
   };
 }
 
-function spawnAhead(state: PopcornRunState, runPace: number, random: Random) {
+function spawnAhead(state: PopcornRunState, travelled: number, runPace: number, random: Random) {
   const course = state.distance / runPace;
   if (course < state.nextSpawnAt) return;
   const spawnAt = state.nextSpawnAt;
   const points = Math.floor(spawnAt / POPCORN_TUNING.distancePerPoint);
   const draw = drawsFor(random);
-  const group = spawnObstacleGroup(points, draw, state.width + SPAWN_MARGIN);
+  const overshoot = (course - spawnAt) * runPace;
+  const startX = state.width + SPAWN_MARGIN - overshoot + travelled;
+  const group = spawnObstacleGroup(points, draw, startX);
   state.obstacles.push(...group);
   const first = group[0];
   const last = group.at(-1);
@@ -472,7 +474,7 @@ export function createPopcornRun({
     state.distance += travelled;
     updateScore(state, runPace);
     moveBucket(state, seconds);
-    spawnAhead(state, runPace, random);
+    spawnAhead(state, travelled, runPace, random);
     moveObstacles(state, travelled);
     moveKernels(state, travelled);
     if (!state.obstacles.some((target) => collides(state, target))) return;

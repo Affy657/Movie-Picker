@@ -53,6 +53,10 @@
   border-color: transparent;
 }
 
+.tileTop {
+  justify-content: flex-start;
+}
+
 .dashed {
   border-style: dashed;
   color: var(--color-text-muted);

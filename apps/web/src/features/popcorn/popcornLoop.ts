@@ -153,6 +153,7 @@ export function startPopcornLoop({
   let lastFrame: number | null = null;
   let overAt = 0;
   let sized = false;
+  let resized = false;
 
   const endRun = () => {
     const { score, elapsed } = run.state;
@@ -182,11 +183,13 @@ export function startPopcornLoop({
     }
   };
 
-  const sizeRun = () => {
+  const sizeRun = (): boolean => {
     sized = true;
+    resized = false;
     const { width, height } = fitCanvas(canvas, ctx);
-    if (width === run.state.width && height === run.state.height) return;
+    if (width === run.state.width && height === run.state.height) return false;
     run = createPopcornRun({ width, height, createRandom: createCourseRandom });
+    return true;
   };
 
   const tick = (timestamp: number) => {
@@ -209,6 +212,7 @@ export function startPopcornLoop({
   document.addEventListener('visibilitychange', pauseWhenHidden);
   window.addEventListener('blur', pause);
   const refitWhileWaiting = () => {
+    resized = true;
     if (run.state.phase === 'ready') sized = false;
   };
   window.addEventListener('resize', refitWhileWaiting);
@@ -228,7 +232,12 @@ export function startPopcornLoop({
       scene.newDayBest = false;
       scene.passed = null;
       resetPopcornEffects(scene.effects);
-      run.restart();
+      if (!resized) {
+        run.restart();
+        return;
+      }
+      if (sizeRun()) run.press();
+      else run.restart();
     },
     release: () => run.release(),
     drop: () => run.drop(),

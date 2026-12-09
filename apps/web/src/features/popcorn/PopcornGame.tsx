@@ -39,8 +39,14 @@ function readDeviceRecords(): DeviceRecords {
   return { best: readPopcornBest(), dayBest: readPopcornDayBest(popcornDayKey(new Date())) };
 }
 
-function accountRecords(scores: PopcornScores | undefined): PopcornRecords {
-  const me = scores?.players.find((player) => player.isMe);
+function currentPlayers(scores: PopcornScores | undefined): PopcornScores['players'] {
+  if (!scores) return [];
+  if (scores.day === popcornDayKey(new Date())) return scores.players;
+  return scores.players.map((player) => ({ ...player, dayBest: 0 }));
+}
+
+function accountRecords(players: PopcornScores['players']): PopcornRecords {
+  const me = players.find((player) => player.isMe);
   return { best: me?.best ?? 0, dayBest: me?.dayBest ?? 0 };
 }
 
@@ -49,8 +55,8 @@ function beatsAccount(result: PopcornResult, account: PopcornRecords): boolean {
   return result.mode === 'day' && result.score > account.dayBest;
 }
 
-function rivalsOf(scores: PopcornScores | undefined): PopcornRival[] {
-  return (scores?.players ?? [])
+function rivalsOf(players: PopcornScores['players']): PopcornRival[] {
+  return players
     .filter((player) => !player.isMe)
     .map((player) => ({ name: player.displayName, best: player.best, dayBest: player.dayBest }));
 }
@@ -86,9 +92,10 @@ export default function PopcornGame() {
 
   useEffect(() => () => sound.close(), [sound]);
 
-  const account = useMemo(() => accountRecords(scores.data), [scores.data]);
+  const players = useMemo(() => currentPlayers(scores.data), [scores.data]);
+  const account = useMemo(() => accountRecords(players), [players]);
   const records = signedIn && scores.isSuccess ? account : device;
-  const rivals = useMemo(() => rivalsOf(scores.data), [scores.data]);
+  const rivals = useMemo(() => rivalsOf(players), [players]);
   const unlockBest = Math.max(device.best, account.best);
   const skin = wornPopcornSkin(chosenSkin, unlockBest);
 
@@ -213,7 +220,7 @@ export default function PopcornGame() {
         <PopcornBoard
           mode={mode}
           signedIn={signedIn}
-          scores={scores.data}
+          scores={scores.data ? { ...scores.data, players } : undefined}
           failed={scores.isError}
         />
         <PopcornSkinPicker value={skin} best={unlockBest} onChange={chooseSkin} />

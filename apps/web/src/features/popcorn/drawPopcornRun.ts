@@ -54,7 +54,7 @@ export type PopcornScene = {
 
 const MARGIN = 14;
 const PASSED_NAME_MAX = 20;
-const PANEL = { width: 440, margin: 12, top: 0.2, bottom: 0.66, radius: 14 } as const;
+const PANEL = { width: 440, margin: 12, padding: 12, top: 0.2, bottom: 0.66, radius: 14 } as const;
 const RECORD_GAP = 74;
 const STAGE_TITLE_SECONDS = 2.8;
 const RESUME_STEP_SECONDS = 0.35;
@@ -162,7 +162,7 @@ function drawOverResult(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   if (scene.passed) {
     centredLine(
       ctx,
-      labels.passed(shortName(scene.passed)),
+      fittedPassedLine(ctx, scene, state.width - PANEL.margin * 2 - PANEL.padding * 2),
       centre,
       next,
       `700 13px ${fonts.body}`,
@@ -173,13 +173,17 @@ function drawOverResult(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   centredLine(ctx, labels.replay, centre, next, `600 13px ${fonts.body}`, palette.textDim);
 }
 
-function shortName(name: string): string {
-  const characters = Array.from(name);
-  if (characters.length <= PASSED_NAME_MAX) return name;
-  return `${characters
-    .slice(0, PASSED_NAME_MAX - 1)
-    .join('')
-    .trimEnd()}…`;
+function fittedPassedLine(ctx: Ctx, scene: PopcornScene, maxWidth: number): string {
+  const { labels, fonts } = scene;
+  const characters = Array.from(scene.passed ?? '');
+  const lineFor = (count: number) =>
+    count >= characters.length
+      ? labels.passed(characters.join(''))
+      : labels.passed(`${characters.slice(0, count).join('').trimEnd()}…`);
+  ctx.font = `700 13px ${fonts.body}`;
+  let count = characters.length > PASSED_NAME_MAX ? PASSED_NAME_MAX - 1 : characters.length;
+  while (count > 1 && ctx.measureText(lineFor(count)).width > maxWidth) count -= 1;
+  return lineFor(count);
 }
 
 function drawTextPanel(ctx: Ctx, state: PopcornRunState) {

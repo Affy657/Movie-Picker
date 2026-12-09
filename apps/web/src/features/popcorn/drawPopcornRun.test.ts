@@ -15,10 +15,15 @@ import {
 
 type Call = { name: string; args: unknown[] };
 
+const GLYPH_WIDTH = 8;
+
 function recordingContext() {
   const calls: Call[] = [];
   const gradient = { addColorStop: () => undefined };
-  const target: Record<string, unknown> = { globalAlpha: 1 };
+  const target: Record<string, unknown> = {
+    globalAlpha: 1,
+    measureText: (text: string) => ({ width: text.length * GLYPH_WIDTH }),
+  };
   const context = new Proxy(target, {
     get(store, key: string) {
       if (key in store) return store[key];
@@ -171,6 +176,18 @@ describe('drawPopcornRun', () => {
       overScene({ passed: 'Marie-Charlotte de La Tour du Pin' })
     );
     expect(texts(calls)).toContain('Vous passez devant Marie-Charlotte de…');
+  });
+
+  it('shortens the friend name further on a narrow phone', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'over', score: 900, width: 280 }),
+      overScene({ passed: 'Marie-Charlotte de La Tour du Pin' })
+    );
+    const line = texts(calls).find((text) => text.startsWith('Vous passez devant'));
+    expect(line).toMatch(/^Vous passez devant Marie.*…$/);
+    expect((line ?? '').length * GLYPH_WIDTH).toBeLessThanOrEqual(280 - 48);
   });
 
   it('shows the pause and then counts down before the run goes on', () => {

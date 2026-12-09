@@ -259,6 +259,7 @@ Un choix exclusif entre des cartes, quand `SegmentedRadioGroup` est trop étroit
 | `children` | `ReactNode` | une vignette, une image, avant le texte |
 | `indicator` | `boolean` | dessine la puce ronde cochée |
 | `layout` | `row` / `tile` | `tile` centre le contenu et porte le cadre de 2 px des grilles d'images |
+| `tileAlign` | `center` / `top` | `top` aligne les tuiles d'une grille par le haut quand certaines ont une description et d'autres non (pots du jeu Pop-corn) |
 | `dashed` | `boolean` | la carte « aucun de ces choix » |
 | `ariaLabel` | `string` | `aria-label` quand le contenu ne nomme pas la carte |
 | `disabled` | `boolean` | `--opacity-disabled`, les flèches la sautent |

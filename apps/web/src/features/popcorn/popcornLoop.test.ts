@@ -139,6 +139,20 @@ describe('startPopcornLoop', () => {
     expect(loop.state.width).toBe(380);
   });
 
+  it('fits the next run to a window resized after a crash', () => {
+    const { canvas, loop } = startLoop();
+    loop.press();
+    runFrame();
+    crash(loop);
+    resizeCanvas(canvas, 380, 220);
+    window.dispatchEvent(new Event('resize'));
+    runFrame(POPCORN_RESTART_DELAY_MS + 10);
+    expect(loop.state.phase).toBe('over');
+    loop.press();
+    expect(loop.state.width).toBe(380);
+    expect(loop.state.phase).toBe('play');
+  });
+
   it('resumes with the key up, so the next jump stays short', () => {
     const { loop } = startLoop();
     loop.press();

@@ -244,13 +244,18 @@ describe('createPopcornRun', () => {
       const run = createPopcornRun({ width: 600, height: 230, createRandom: seeded });
       run.press();
       run.release();
+      const known = new Set<PopcornObstacle>();
       const seen: string[] = [];
       for (let elapsed = 0; elapsed < 60; elapsed += frame) {
-        const before = run.state.obstacles.length;
         run.state.bonus = bonus;
         run.step(frame);
         if (run.state.phase === 'over') run.state.phase = 'play';
-        for (const obstacle of run.state.obstacles.slice(before)) seen.push(obstacle.kind);
+        for (const obstacle of run.state.obstacles) {
+          if (known.has(obstacle)) continue;
+          known.add(obstacle);
+          const place = Math.round((obstacle.x + run.state.distance) / 2);
+          seen.push(obstacle.factor === 1 ? `${obstacle.kind}@${place}` : obstacle.kind);
+        }
       }
       return seen;
     };
