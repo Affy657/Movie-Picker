@@ -35,10 +35,9 @@ Aucune entrée : la suivante est la première de Prochainement.
 ## ⏭️ Prochainement
 
 1. `M` **Bilan de l'année** : après le bilan de chaque groupe, chaque membre reçoit aussi le sien, à partager en story, et une notification annonce les bilans début décembre.
-2. `M` **Refaire les visuels du bilan de l'année** : les cartes du bilan sont redessinées, et chaque membre a bien un bilan personnel en plus du bilan de chacun de ses groupes. Se fait avec l'entrée Bilan de l'année.
-3. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
-4. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
-5. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
+2. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
+3. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
+4. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
 
 ---
 
@@ -75,6 +74,7 @@ Aucune entrée : la suivante est la première de Prochainement.
 - `M` **Compatibilité ciné** : score de compatibilité avec un ami, calculé sur les films « déjà vu » et les notes en commun.
 - `L` **Badges / achievements** : quatre badges (Organisateur, Cinéphile, Faiseur de rois, Juré assidu), dont le code de calcul a été supprimé ; à concevoir avec un design abouti et réimplémenter.
 - `L` **Fil d'actualité** : un fil qui rassemble l'activité des comptes suivis (soirées créées et terminées, films notés, listes publiées) et les soirées publiques à venir. Il prolonge la rangée « Vos amis ont vu » de l'accueil, limitée aux films vus.
+- `M` **Trois cartes de plus dans le bilan de l'année** : les films qui ont mis tout le groupe d'accord, le membre le plus assidu aux soirées et les genres préférés du groupe. Les deux dernières demandent des données que le bilan ne renvoie pas encore (présence aux soirées, genres des films).
 - `L` **Sondage de soirée dans un groupe** : sur la page d'un groupe, un membre propose plusieurs idées de soirée (thème, lieu, description, horaire) et les membres votent pour celles qui leur plaisent. L'idée retenue devient une soirée du groupe, déjà réglée. Prolonge le sondage de disponibilité.
 - `L` **Chat de groupe** : discussion en temps réel entre les membres d'un groupe, sur la page du groupe (panneau latéral sur ordinateur, onglet sur mobile), pour parler des films vus et organiser la prochaine soirée sans passer par une autre messagerie.
 - `XL` **Messages privés** : messagerie directe entre deux utilisateurs qui se suivent mutuellement, accessible depuis le profil public ou la liste de follows, pour organiser une soirée en dehors d'une soirée existante.

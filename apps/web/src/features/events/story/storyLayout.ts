@@ -24,8 +24,21 @@ function withEllipsis(text: string, maxWidth: number, measure: Measure): string 
   return cut.trimEnd() + ELLIPSIS;
 }
 
+const SPACED_PUNCTUATION = /^[:;!?»]+$/;
+
+function wordsOf(text: string): string[] {
+  const words: string[] = [];
+  for (const word of text.trim().split(/\s+/)) {
+    const previous = words.at(-1);
+    if (previous !== undefined && SPACED_PUNCTUATION.test(word))
+      words[words.length - 1] = `${previous} ${word}`;
+    else words.push(word);
+  }
+  return words;
+}
+
 export function wrapLines(text: string, { maxWidth, maxLines, measure }: WrapOptions): string[] {
-  const words = text.trim().split(/\s+/);
+  const words = wordsOf(text);
   const lines: string[] = [];
   let current = '';
 
@@ -308,4 +321,20 @@ export function ratingsRowsTop(layout: RatingsLayout): number {
     layout.scoreStarSize +
     layout.listGap
   );
+}
+
+export type Size = { width: number; height: number };
+
+export type Crop = { x: number; y: number; width: number; height: number };
+
+export function coverCrop(source: Size, box: Size, focusY: number): Crop {
+  const scale = Math.max(box.width / source.width, box.height / source.height);
+  const width = box.width / scale;
+  const height = box.height / scale;
+  return {
+    x: (source.width - width) / 2,
+    y: (source.height - height) * focusY,
+    width,
+    height,
+  };
 }

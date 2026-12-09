@@ -114,6 +114,9 @@ describe('posterSrcAtSize', () => {
     expect(
       posterSrcAtSize('https://api.movie-picker.fr/api/v1/posters/tmdb/w500/abc.jpg', 'w92')
     ).toBe('https://api.movie-picker.fr/api/v1/posters/tmdb/w92/abc.jpg');
+    expect(
+      posterSrcAtSize('https://api.movie-picker.fr/api/v1/posters/tmdb/w500/abc.jpg', 'w780')
+    ).toBe('https://api.movie-picker.fr/api/v1/posters/tmdb/w780/abc.jpg');
   });
 
   it('only rewrites the size of a poster served by image.tmdb.org', () => {

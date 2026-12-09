@@ -235,6 +235,11 @@
   --color-story-scrim-middle: rgba(5, 8, 15, 0.3);
   --color-story-scrim-bottom: rgba(5, 8, 15, 0.92);
   --color-story-poster-shadow: rgba(0, 0, 0, 0.6);
+  --color-story-accent: var(--blue-300);
+  --color-story-tag-bg: rgba(5, 8, 15, 0.72);
+  --color-story-fade-clear: rgba(5, 8, 15, 0);
+  --color-story-fade-middle: rgba(5, 8, 15, 0.75);
+  --color-story-hero-ground: #10203f;
 
   --color-popcorn-sky-top: var(--night-850);
   --color-popcorn-sky: var(--night-900);

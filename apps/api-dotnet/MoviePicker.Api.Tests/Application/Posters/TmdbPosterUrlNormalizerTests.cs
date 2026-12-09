@@ -96,6 +96,7 @@ public sealed class TmdbPosterUrlNormalizerTests
     [InlineData("w92", "abc.jpg", "https://image.tmdb.org/t/p/w92/abc.jpg")]
     [InlineData("w185", "abc.jpg", "https://image.tmdb.org/t/p/w185/abc.jpg")]
     [InlineData("w342", "abc.jpg", "https://image.tmdb.org/t/p/w342/abc.jpg")]
+    [InlineData("w780", "abc.jpg", "https://image.tmdb.org/t/p/w780/abc.jpg")]
     public void TryResolveTmdbRoute_ValidSegments_BuildTheTmdbUrl(string size, string file, string expected)
     {
         Assert.True(TmdbPosterUrlNormalizer.TryResolveTmdbRoute(size, file, out var url));
@@ -107,7 +108,6 @@ public sealed class TmdbPosterUrlNormalizerTests
     [InlineData("w5", "abc.jpg")]
     [InlineData("w0500", "abc.jpg")]
     [InlineData("w154", "abc.jpg")]
-    [InlineData("w780", "abc.jpg")]
     [InlineData("original", "abc.jpg")]
     [InlineData("w\u0665\u0660\u0660", "abc.jpg")]
     [InlineData("w500", "\u212Aabc.jpg")]

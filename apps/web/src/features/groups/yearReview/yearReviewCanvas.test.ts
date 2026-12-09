@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { STORY_LOGO_SRC } from '@/features/events/story/storyAssets';
-import { STORY_CONTENT_BOTTOM, STORY_SAFE_TOP } from '@/features/events/story/storyLayout';
+import {
+  STORY_FOOT_CENTER_Y,
+  STORY_SAFE_TOP,
+  STORY_WIDTH,
+} from '@/features/events/story/storyLayout';
 import { t as translate, type Translate } from '@/shared/i18n';
 import { recordingContext } from '@/test-utils/recordingCanvas';
 import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
-import { drawYearReview, yearReviewSources } from './yearReviewCanvas';
+import { drawYearReview, YEAR_REVIEW_HERO_HEIGHT, yearReviewSources } from './yearReviewCanvas';
 import { yearReviewCardKinds, yearReviewSpec, type YearReviewCardKind } from './yearReviewSpec';
 
 const fr: Translate = (key, vars) => translate(key, vars, 'fr');
@@ -57,7 +61,10 @@ function draw(kind: YearReviewCardKind, data = fullYear) {
 }
 
 describe('the image of a year review card', () => {
-  it('draws every card with the kicker, its texts and the footer', () => {
+  const inHero = (box: { y: number; height: number }) =>
+    box.y < YEAR_REVIEW_HERO_HEIGHT && box.y + box.height <= YEAR_REVIEW_HERO_HEIGHT;
+
+  it('draws every card with the group tag, its texts and the footer below the safe top', () => {
     for (const kind of yearReviewCardKinds(fullYear)) {
       const { drawn } = draw(kind);
 
@@ -69,38 +76,75 @@ describe('the image of a year review card', () => {
     }
   });
 
-  it('opens on the year, the group and its first posters', () => {
+  it('opens on the year and the group under three posters set edge to edge', () => {
     const { drawn } = draw('cover');
 
     expect(drawn.texts).toEqual(
-      expect.arrayContaining(['2026', 'Jeudis ciné', 'Le bilan de l’année'])
+      expect.arrayContaining(['2026', 'Jeudis ciné', 'LE BILAN DE L’ANNÉE'])
     );
-    expect(drawn.boxes.filter((box) => box.width === 280)).toHaveLength(3);
+    const strip = drawn.boxes.filter((box) => box.y === 0 && inHero(box));
+    expect(strip.map((box) => [box.x, box.width])).toEqual([
+      [0, 360],
+      [360, 360],
+      [720, 360],
+    ]);
   });
 
-  it('lays the posters of the year out in a mosaic that ends above the safe zone', () => {
+  it('fills the top of the films card with a mosaic of the year', () => {
     const many = Array.from({ length: 15 }, (_, index) => film(`Film ${index}`));
     const { drawn } = draw('films', review(many));
 
-    expect(drawn.texts).toEqual(expect.arrayContaining(['15 films', 'vus ensemble', '+4']));
-    const posters = drawn.boxes.filter((box) => box.y >= 840 && box.y < STORY_CONTENT_BOTTOM);
-    expect(posters).toHaveLength(11);
-    for (const poster of posters) {
-      expect(poster.y + poster.height).toBeLessThanOrEqual(STORY_CONTENT_BOTTOM);
-    }
+    expect(drawn.texts).toEqual(expect.arrayContaining(['15 films', 'VUS ENSEMBLE']));
+    const tiles = drawn.boxes.filter(inHero);
+    expect(tiles).toHaveLength(12);
+    expect(new Set(tiles.map((box) => box.width))).toEqual(new Set([STORY_WIDTH / 4]));
   });
 
-  it('shows the rating, the title and who proposed the best film', () => {
+  it.each([
+    [5, 3, YEAR_REVIEW_HERO_HEIGHT],
+    [7, 6, YEAR_REVIEW_HERO_HEIGHT / 2],
+  ])('lays %i films out in whole rows of posters', (count, tiles, height) => {
+    const films = Array.from({ length: count }, (_, index) => film(`Film ${index}`));
+    const { drawn } = draw('films', review(films));
+
+    const boxes = drawn.boxes.filter(inHero);
+    expect(boxes).toHaveLength(tiles);
+    expect(new Set(boxes.map((box) => `${box.width}x${box.height}`))).toEqual(
+      new Set([`${STORY_WIDTH / 3}x${height}`])
+    );
+  });
+
+  it('shows the best film full width above its title, its rating and who proposed it', () => {
     const { drawn } = draw('best');
 
     expect(drawn.texts).toEqual(
       expect.arrayContaining([
-        'Meilleure note',
+        'MEILLEURE NOTE',
         '8,7/10',
         'Past Lives',
         'Proposé par Sarah, vu le 13 mars.',
       ])
     );
+    expect(drawn.boxes).toContainEqual(
+      expect.objectContaining({ x: 0, y: 0, width: STORY_WIDTH, height: YEAR_REVIEW_HERO_HEIGHT })
+    );
+  });
+
+  it('crops a poster to the top of the card without stretching it', () => {
+    const poster = { naturalWidth: 500, naturalHeight: 750 } as CanvasImageSource;
+    const spec = yearReviewSpec(fullYear, 'best', { t: fr, locale: 'fr', scale: 'ten' });
+    const assets = new Map(yearReviewSources(spec).map((src) => [src, poster]));
+    const { ctx, drawn } = recordingContext();
+    const drawImage = vi.spyOn(ctx, 'drawImage');
+
+    drawYearReview(ctx, spec, assets);
+
+    const [, sx, sy, sw, sh] = drawImage.mock.calls.find((call) => call[0] === poster) ?? [];
+    expect(Number(sx)).toBeCloseTo(0);
+    expect(Number(sw)).toBeCloseTo(500);
+    expect(Number(sw) / Number(sh)).toBeCloseTo(STORY_WIDTH / YEAR_REVIEW_HERO_HEIGHT);
+    expect(Number(sy)).toBeGreaterThanOrEqual(0);
+    expect(drawn.images).toContain(poster);
   });
 
   it('puts the leader first and lists the other members with their wins', () => {
@@ -108,7 +152,7 @@ describe('the image of a year review card', () => {
 
     expect(drawn.texts).toEqual(
       expect.arrayContaining([
-        'Le plus de films gagnants',
+        'LE PLUS DE FILMS GAGNANTS',
         'Léa',
         '2 films choisis sur 3.',
         'Hugo',
@@ -125,15 +169,93 @@ describe('the image of a year review card', () => {
     expect(drawn.texts).toContain('De 2 à 9');
   });
 
-  it('lists every figure on the summary', () => {
+  it('keeps a pile of equal ratings below the text of the divisive card', () => {
+    const data = { ...fullYear, mostDivisive: { film: split, ratings: [2, 2, 2, 2, 2, 2, 2, 9] } };
+    const spec = yearReviewSpec(data, 'divisive', { t: fr, locale: 'fr', scale: 'ten' });
+    const { ctx, drawn } = recordingContext();
+    const arc = vi.spyOn(ctx, 'arc');
+
+    drawYearReview(ctx, spec, new Map());
+
+    const detail = drawn.placed.find((placed) => placed.text === 'De 2 à 9');
+    const highestDot = Math.min(...arc.mock.calls.map(([, y, radius]) => y - radius));
+    expect(highestDot).toBeGreaterThan((detail?.y ?? 0) + (detail?.size ?? 0));
+    const lowestLabel = Math.max(
+      ...drawn.placed.filter((placed) => placed.align === 'center').map((placed) => placed.y)
+    );
+    expect(lowestLabel).toBeLessThan(STORY_FOOT_CENTER_Y - 60);
+  });
+
+  it('lists every figure on the summary under the posters of the year', () => {
     const { drawn } = draw('summary');
 
     expect(drawn.texts).toEqual(
-      expect.arrayContaining(['2026 en bref', 'Films', 'Past Lives', 'En tête', '2 films gagnants'])
+      expect.arrayContaining(['2026 EN BREF', 'Meilleure note', 'Past Lives', '8,7/10', 'En tête'])
     );
+    expect(drawn.boxes.filter((box) => box.y === 0 && inHero(box))).toHaveLength(3);
   });
 
-  it('loads the logo, the backdrop and the avatars once', () => {
+  it('charts the nights of every month and names the busiest one', () => {
+    const nights = ['2026-01-10', '2026-03-06', '2026-03-13', '2026-03-20', '2026-10-09'];
+    const data = review(nights.map((nightDate, index) => film(`Film ${index}`, { nightDate })));
+    const spec = yearReviewSpec(data, 'months', { t: fr, locale: 'fr', scale: 'ten' });
+    const { ctx, drawn } = recordingContext();
+    const fillRect = vi.spyOn(ctx, 'fillRect');
+
+    drawYearReview(ctx, spec, new Map());
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining(['LE MOIS LE PLUS CHARGÉ', 'Mars', '3 soirées'])
+    );
+    const monthLabels = drawn.placed.filter((placed) => placed.align === 'center');
+    expect(monthLabels.map((placed) => placed.text)).toEqual([
+      'J',
+      'F',
+      'M',
+      'A',
+      'M',
+      'J',
+      'J',
+      'A',
+      'S',
+      'O',
+      'N',
+      'D',
+    ]);
+    const bars = fillRect.mock.calls.filter(
+      ([x, y, width]) => width < STORY_WIDTH / 12 && x > 0 && y < YEAR_REVIEW_HERO_HEIGHT
+    );
+    const heights = bars.map(([, , , height]) => height);
+    expect(heights).toHaveLength(12);
+    expect(Math.max(...heights)).toBe(heights[2]);
+    expect(heights[0]).toBeCloseTo((heights[2] ?? 0) / 3);
+  });
+
+  it('travels from the oldest to the newest film under both posters', () => {
+    const years = ['1975', '1995', '2010', '2011', '2024'];
+    const data = review(years.map((year) => film(`Film ${year}`, { year })));
+    const { drawn } = draw('decades', data);
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining([
+        'VOYAGE DANS LE TEMPS',
+        'Les années 2010',
+        'Le plus ancien',
+        'Film 1975',
+        '1975',
+        'Le plus récent',
+        'Film 2024',
+        '2024',
+      ])
+    );
+    const strip = drawn.boxes.filter((box) => box.y === 0 && inHero(box));
+    expect(strip.map((box) => [box.x, box.width])).toEqual([
+      [0, STORY_WIDTH / 2],
+      [STORY_WIDTH / 2, STORY_WIDTH / 2],
+    ]);
+  });
+
+  it('loads the logo and the poster once', () => {
     const { spec } = draw('best');
 
     expect(yearReviewSources(spec)).toEqual([

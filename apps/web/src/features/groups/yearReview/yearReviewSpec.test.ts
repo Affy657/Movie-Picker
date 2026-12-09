@@ -62,6 +62,22 @@ const sparse: GroupYearReview = {
   mostDivisive: null,
 };
 
+const dated = (title: string, nightDate: string, year: string) => film(title, { nightDate, year });
+
+const rich: GroupYearReview = {
+  ...full,
+  nightCount: 5,
+  filmCount: 6,
+  films: [
+    dated('Jaws', '2026-01-10', '1975'),
+    dated('Heat', '2026-03-06', '1995'),
+    dated('Inception', '2026-03-13', '2010'),
+    dated('Drive', '2026-03-20', '2011'),
+    dated('Her', '2026-03-20', '2013'),
+    dated('Anora', '2026-10-09', '2024'),
+  ],
+};
+
 const options = { t: fr, locale: 'fr' as const, scale: 'ten' as const };
 
 describe('the cards of a year review', () => {
@@ -80,6 +96,42 @@ describe('the cards of a year review', () => {
   it('leaves out a card without enough data', () => {
     expect(yearReviewCardKinds(sparse)).toEqual(['cover', 'films', 'summary']);
   });
+
+  it('adds the busiest month and the time travel when the year has enough nights and eras', () => {
+    expect(yearReviewCardKinds(rich)).toEqual([
+      'cover',
+      'films',
+      'months',
+      'best',
+      'worst',
+      'proposers',
+      'divisive',
+      'decades',
+      'summary',
+    ]);
+  });
+
+  it('skips the busiest month when every night falls in the same month', () => {
+    const march = ['2026-03-06', '2026-03-13', '2026-03-20'].map((date, index) =>
+      dated(`Film ${index}`, date, '2024')
+    );
+
+    expect(yearReviewCardKinds({ ...full, films: march })).not.toContain('months');
+  });
+
+  it('skips the busiest month when two months tie for the most nights', () => {
+    const tied = ['2026-03-06', '2026-03-13', '2026-06-05', '2026-06-12'].map((date, index) =>
+      dated(`Film ${index}`, date, '2024')
+    );
+
+    expect(yearReviewCardKinds({ ...full, films: tied })).not.toContain('months');
+  });
+
+  it('skips the time travel when every film comes out the same year', () => {
+    expect(
+      yearReviewCardKinds({ ...rich, films: rich.films.map((item) => ({ ...item, year: '2024' })) })
+    ).not.toContain('decades');
+  });
 });
 
 describe('the spec of a card', () => {
@@ -90,7 +142,8 @@ describe('the spec of a card', () => {
     expect(spec.headline).toBe('2026');
     expect(spec.subline).toBe('Jeudis ciné');
     expect(spec.detail).toBe('Le bilan de l’année');
-    expect(spec.backdropSrc).toContain('/Past Lives.jpg');
+    expect(spec.posters).toHaveLength(3);
+    expect(spec.posters[0]).toContain('/Past Lives.jpg');
     expect(spec.footer).toBe('Le bilan de l’année sur Movie Picker');
   });
 
@@ -117,12 +170,24 @@ describe('the spec of a card', () => {
     expect(spec.detail).toBe('En 14 soirées et 45 min de film.');
   });
 
-  it('keeps twelve posters and counts the others', () => {
+  it.each([
+    [15, 12],
+    [11, 6],
+    [5, 3],
+    [2, 2],
+  ])('fills whole rows of the mosaic with %i films', (count, shown) => {
+    const many = Array.from({ length: count }, (_, index) => film(`Film ${index}`));
+    const spec = yearReviewSpec({ ...full, films: many, filmCount: count }, 'films', options);
+
+    expect(spec.posters).toHaveLength(shown);
+  });
+
+  it('keeps the posters of the first twelve films', () => {
     const many = Array.from({ length: 15 }, (_, index) => film(`Film ${index}`));
     const spec = yearReviewSpec({ ...full, films: many, filmCount: 15 }, 'films', options);
 
-    expect(spec.posters).toHaveLength(11);
-    expect(spec.moreText).toBe('+4');
+    expect(spec.posters).toHaveLength(12);
+    expect(spec.posters.at(-1)).toContain('/Film 11.jpg');
   });
 
   it('describes the best film with its rating on the scale of the viewer', () => {
@@ -131,7 +196,41 @@ describe('the spec of a card', () => {
     expect(spec.headline).toBe('Meilleure note');
     expect(spec.film).toEqual({ title: 'Past Lives', ratingValue: 8.67, ratingText: '4,3/5' });
     expect(spec.detail).toBe('Proposé par Sarah, vu le 13 mars.');
-    expect(spec.posters).toEqual([spec.backdropSrc]);
+    expect(spec.posters).toHaveLength(1);
+    expect(spec.posters[0]).toContain('/Past Lives.jpg');
+  });
+
+  it('asks the relay for posters large enough to fill the top of the card', () => {
+    const relayed = film('Past Lives', {
+      posterPath: '/api/v1/posters/tmdb/w500/past-lives.jpg',
+      averageRating: 8.67,
+      ratingCount: 3,
+    });
+    const year = { ...full, films: [relayed], best: relayed };
+
+    expect(yearReviewSpec(year, 'best', options).posters[0]).toContain('/tmdb/w780/past-lives.jpg');
+    expect(yearReviewSpec(year, 'cover', options).posters[0]).toContain('/tmdb/w780/');
+    expect(yearReviewSpec(year, 'films', options).posters[0]).toContain('/tmdb/w780/');
+    const many = Array.from({ length: 12 }, () => relayed);
+    expect(yearReviewSpec({ ...year, films: many }, 'films', options).posters[0]).toContain(
+      '/tmdb/w500/'
+    );
+  });
+
+  it('opens the summary on the posters of the best, the worst and the divisive film', () => {
+    const spec = yearReviewSpec(full, 'summary', options);
+
+    expect(spec.posters.map((src) => src?.split('/').pop())).toEqual([
+      'Past Lives.jpg',
+      'Megalopolis.jpg',
+      'The Substance.jpg',
+    ]);
+  });
+
+  it('falls back on the films of the year above a summary without ratings', () => {
+    const spec = yearReviewSpec(sparse, 'summary', options);
+
+    expect(spec.posters.map((src) => src?.split('/').pop())).toEqual(['Seul.jpg']);
   });
 
   it('does not name the proposer of the worst film when it is secret', () => {
@@ -161,6 +260,35 @@ describe('the spec of a card', () => {
     expect(spec.film?.title).toBe('The Substance');
     expect(spec.spread).toEqual({ values: [2, 5, 6, 9], minText: '2', maxText: '9' });
     expect(spec.detail).toBe('De 2 à 9');
+  });
+
+  it('names the month with the most nights and counts the nights of every month', () => {
+    const spec = yearReviewSpec(rich, 'months', options);
+
+    expect(spec.headline).toBe('Le mois le plus chargé');
+    expect(spec.subline).toBe('Mars');
+    expect(spec.detail).toBe('3 soirées');
+    expect(spec.bars.map((bar) => bar.value)).toEqual([1, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0]);
+    expect(spec.bars.filter((bar) => bar.highlighted).map((bar) => bar.label)).toEqual(['M']);
+  });
+
+  it('travels from the oldest to the newest film of the year', () => {
+    const spec = yearReviewSpec(rich, 'decades', options);
+
+    expect(spec.headline).toBe('Voyage dans le temps');
+    expect(spec.subline).toBe('Les années 2010');
+    expect(spec.rows).toEqual([
+      { label: 'Le plus ancien', value: 'Jaws', detail: '1975' },
+      { label: 'Le plus récent', value: 'Anora', detail: '2024' },
+    ]);
+    expect(spec.posters.map((src) => src?.split('/').pop())).toEqual(['Jaws.jpg', 'Anora.jpg']);
+  });
+
+  it('writes the new cards in English', () => {
+    const english = { t: en, locale: 'en' as const, scale: 'ten' as const };
+
+    expect(yearReviewSpec(rich, 'months', english).subline).toBe('March');
+    expect(yearReviewSpec(rich, 'decades', english).subline).toBe('The 2010s');
   });
 
   it('gathers every figure on the summary', () => {

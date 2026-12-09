@@ -52,6 +52,11 @@ const STORY_COLOR_TOKENS = {
   scrimMiddle: '--color-story-scrim-middle',
   scrimBottom: '--color-story-scrim-bottom',
   posterShadow: '--color-story-poster-shadow',
+  accent: '--color-story-accent',
+  tagBg: '--color-story-tag-bg',
+  fadeClear: '--color-story-fade-clear',
+  fadeMiddle: '--color-story-fade-middle',
+  heroGround: '--color-story-hero-ground',
 } as const;
 
 type StoryPalette = Record<keyof typeof STORY_COLOR_TOKENS, string> & { avatars: string[] };
