@@ -347,7 +347,7 @@ describe('MovieCardKebab (event adapter, hover gate)', () => {
     render(
       <LocaleProvider>
         <EventHarness
-          movie={{ ...eventMovie, excludedFromWheel: true, hiddenAsAdult: true }}
+          movie={{ ...eventMovie, excludedFromWheel: true, aboveAgeLimit: true }}
           onToggleWheelExclusion={() => {}}
         />
       </LocaleProvider>

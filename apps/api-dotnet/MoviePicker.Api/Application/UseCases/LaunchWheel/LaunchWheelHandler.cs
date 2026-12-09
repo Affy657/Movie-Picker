@@ -16,7 +16,7 @@ public sealed class LaunchWheelHandler : ILaunchWheelHandler
     private readonly ICurrentUserAccessor _currentUserAccessor;
     private readonly IPosterImageStore _posterImageStore;
     private readonly IWinnerRuntimes _winnerRuntimes;
-    private readonly IHiddenAdultTitles _hiddenAdultTitles;
+    private readonly IAgeLimitedTitles _ageLimitedTitles;
     private readonly ILogger<LaunchWheelHandler> _logger;
     private readonly TimeProvider _clock;
 
@@ -27,7 +27,7 @@ public sealed class LaunchWheelHandler : ILaunchWheelHandler
         ICurrentUserAccessor currentUserAccessor,
         IPosterImageStore posterImageStore,
         IWinnerRuntimes winnerRuntimes,
-        IHiddenAdultTitles hiddenAdultTitles,
+        IAgeLimitedTitles ageLimitedTitles,
         ILogger<LaunchWheelHandler> logger,
         TimeProvider clock)
     {
@@ -37,7 +37,7 @@ public sealed class LaunchWheelHandler : ILaunchWheelHandler
         _currentUserAccessor = currentUserAccessor;
         _posterImageStore = posterImageStore;
         _winnerRuntimes = winnerRuntimes;
-        _hiddenAdultTitles = hiddenAdultTitles;
+        _ageLimitedTitles = ageLimitedTitles;
         _logger = logger;
         _clock = clock;
     }
@@ -64,7 +64,7 @@ public sealed class LaunchWheelHandler : ILaunchWheelHandler
         if (proposed.Count == 0)
             throw Errors.NoMovieProposed();
 
-        var movies = evt.LeavingOffThemeTitlesOutOfTheDraw(await _hiddenAdultTitles.LeaveOutOfTheDrawAsync(evt, proposed, ct));
+        var movies = evt.LeavingOffThemeTitlesOutOfTheDraw(await _ageLimitedTitles.LeaveOutOfTheDrawAsync(evt, proposed, ct));
 
         var eligibleCount = movies.Count(m => !m.ExcludedFromWheel);
         if (eligibleCount == 0)

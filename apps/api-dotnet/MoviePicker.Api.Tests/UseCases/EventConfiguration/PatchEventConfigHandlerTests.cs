@@ -117,41 +117,75 @@ public sealed class PatchEventConfigHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_HideAdultTitles_TurnsOnAndKeepsTheOtherRules()
+    public async Task HandleAsync_MaxAgeRating_IsSetAndKeepsTheOtherRules()
     {
-        var evt = Evt() with { Config = new EventConfig { AllowSeries = true, Theme = "Famille" } };
-        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
-        _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Event e, CancellationToken _) => e);
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { AllowSeries = true, Theme = "Famille" } });
 
-        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { HideAdultTitles = true });
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { MaxAgeRating = 12 });
 
+        Assert.Equal(12, res.MaxAgeRating);
         Assert.True(res.HideAdultTitles);
         Assert.True(res.AllowSeries);
         Assert.Equal("Famille", res.Theme);
     }
 
-    [Fact]
-    public async Task HandleAsync_OtherRule_KeepsTheAdultTitlesHidden()
+    [Theory]
+    [InlineData(18)]
+    [InlineData(14)]
+    [InlineData(-1)]
+    public async Task HandleAsync_MaxAgeRating_OutsideTheOfferedLimits_IsRefused(int limit)
     {
-        var evt = Evt() with { Config = new EventConfig { HideAdultTitles = true } };
-        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
-        _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Event e, CancellationToken _) => e);
+        GivenAnOpenNight(Evt());
 
-        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { Theme = "Polars" });
+        var ex = await Assert.ThrowsAsync<BadRequestException>(() =>
+            _sut.HandleAsync("s", new PatchEventConfigRequest { MaxAgeRating = limit }));
 
-        Assert.True(res.HideAdultTitles);
+        Assert.Equal(ErrorCodes.MaxAgeRatingInvalid, ex.Reason);
     }
 
     [Fact]
-    public async Task HandleAsync_HideAdultTitles_IsLockedOnceAWinnerIsDrawn()
+    public async Task HandleAsync_ClearMaxAgeRating_LiftsTheLimit()
+    {
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { MaxAgeRating = 10 } });
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { ClearMaxAgeRating = true });
+
+        Assert.Null(res.MaxAgeRating);
+        Assert.False(res.HideAdultTitles);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OtherRule_KeepsTheAgeLimit()
+    {
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { MaxAgeRating = 10 } });
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { Theme = "Polars" });
+
+        Assert.Equal(10, res.MaxAgeRating);
+    }
+
+    [Theory]
+    [InlineData(null, true, 16)]
+    [InlineData(10, true, 10)]
+    [InlineData(10, false, null)]
+    [InlineData(null, false, null)]
+    public async Task HandleAsync_HideAdultTitlesFromAnOlderPage_MapsOnTheAgeLimit(int? current, bool hide, int? expected)
+    {
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { MaxAgeRating = current } });
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { HideAdultTitles = hide });
+
+        Assert.Equal(expected, res.MaxAgeRating);
+    }
+
+    [Fact]
+    public async Task HandleAsync_MaxAgeRating_IsLockedOnceAWinnerIsDrawn()
     {
         var evt = Evt() with { Winners = TestWinners.Won("m1") };
         _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
 
         var ex = await Assert.ThrowsAsync<ConflictException>(() =>
-            _sut.HandleAsync("s", new PatchEventConfigRequest { HideAdultTitles = true }));
+            _sut.HandleAsync("s", new PatchEventConfigRequest { MaxAgeRating = 12 }));
 
         Assert.Equal(ErrorCodes.EventConfigLockedWheel, ex.Reason);
     }
@@ -188,7 +222,7 @@ public sealed class PatchEventConfigHandlerTests
     [Fact]
     public async Task HandleAsync_ImposedTheme_IsSetAndKeepsTheOtherRules()
     {
-        GivenAnOpenNight(Evt() with { Config = new EventConfig { HideAdultTitles = true, Theme = "Horreur" } });
+        GivenAnOpenNight(Evt() with { Config = new EventConfig { MaxAgeRating = 16, Theme = "Horreur" } });
 
         var res = await _sut.HandleAsync("s", new PatchEventConfigRequest
         {
@@ -198,7 +232,7 @@ public sealed class PatchEventConfigHandlerTests
         Assert.Equal([53, 27], res.ImposedTheme!.GenreIds);
         Assert.Equal(1980, res.ImposedTheme.YearFrom);
         Assert.Equal(1989, res.ImposedTheme.YearTo);
-        Assert.True(res.HideAdultTitles);
+        Assert.Equal(16, res.MaxAgeRating);
         Assert.Equal("Horreur", res.Theme);
     }
 

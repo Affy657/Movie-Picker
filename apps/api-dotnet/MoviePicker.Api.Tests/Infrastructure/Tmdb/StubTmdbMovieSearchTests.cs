@@ -42,6 +42,9 @@ public sealed class StubTmdbMovieSearchTests
         Assert.Equal("18", details.Extras.Certification);
         Assert.Equal([ContentWarning.Adult, ContentWarning.Violence], enrichments[(999_002, MovieMediaType.Movie)]!.ContentWarnings);
         Assert.Empty(enrichments[(999_001, MovieMediaType.Movie)]!.ContentWarnings!);
+        Assert.Equal(18, details.Extras.AgeRating);
+        Assert.Equal(18, enrichments[(999_002, MovieMediaType.Movie)]!.AgeRating);
+        Assert.Equal(12, enrichments[(999_001, MovieMediaType.Movie)]!.AgeRating);
     }
 
     [Fact]

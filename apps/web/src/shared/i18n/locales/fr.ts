@@ -1146,6 +1146,11 @@ export const fr = {
   },
 
   events: {
+    ageLimit: {
+      upTo: '-{{age}}',
+      rated: '-{{age}}',
+      allAudiences: 'Tous publics',
+    },
     imposedTheme: {
       label: 'Thème imposé',
       none: 'Aucun',
@@ -1231,9 +1236,8 @@ export const fr = {
         series: 'Séries TV',
         anonymous: 'Propositions anonymes',
         anonymousLocked: 'Des films sont déjà proposés : l’anonymat ne change plus.',
-        hideAdultTitles: 'Masquer les films 18+',
-        hideAdultTitlesHint:
-          'Les films interdits aux moins de 18 ans ne peuvent être ni proposés ni tirés.',
+        maxAgeRating: 'Âge maximal',
+        maxAgeRatingHint: 'Les films classés au-dessus ne peuvent être ni proposés ni tirés.',
         unlimited: 'Sans limite',
         done: 'Terminé',
       },
@@ -1527,7 +1531,8 @@ export const fr = {
         strictRandom: 'aléatoire strict',
         series: 'séries autorisées',
         anonymous: 'propositions anonymes',
-        hideAdultTitles: 'films 18+ masqués',
+        maxAgeRating: 'âge maximal -{{age}}',
+        allAudiences: 'tous publics',
       },
       maxProposalsInvalid: 'Films par personne : nombre entier entre 1 et {{max}}.',
       maxProposalsNotWhole: 'Films par personne : nombre entier à partir de 1.',
@@ -1653,8 +1658,8 @@ export const fr = {
       byOther: 'Proposé par {{name}}',
       byAnonymous: 'Déjà proposé',
       anonymousNotice: 'Votre proposition restera anonyme.',
-      adultHiddenNotice: 'Films 18+ masqués par l’hôte.',
-      adultHidden: 'L’hôte a masqué les films 18+ pour cette soirée.',
+      ageLimitNotice: 'Âge maximal : {{limit}}.',
+      aboveAgeLimit: 'Classé {{rating}}, au-dessus de l’âge maximal de la soirée.',
       vote: 'Voter pour',
       voted: 'Voté',
       voteAria: 'Voter pour « {{title}} »',
@@ -1890,7 +1895,7 @@ export const fr = {
       excludeFromWheelError: 'Exclusion impossible',
       includeInWheelError: 'Réintégration impossible',
       excludedFromWheelSr: 'Film exclu du tirage',
-      hiddenAsAdultSr: 'Hors tirage : film 18+ masqué par l’hôte',
+      aboveAgeLimitSr: 'Hors tirage : classé {{rating}}, au-dessus de l’âge maximal',
       excludedGroupLabel: 'Hors tirage',
       moreActionsAria: 'Plus d’actions pour « {{title}} »',
       tmdbVoteTitle: 'Note moyenne TMDB (indicatif)',
@@ -3258,7 +3263,8 @@ export const fr = {
     participants_locked_wheel:
       'La roue a déjà été lancée : la liste des participants ne peut plus être modifiée.',
     tv_shows_not_allowed: 'Cette soirée n’autorise pas les séries TV.',
-    adult_titles_hidden: 'L’hôte a masqué les films 18+ pour cette soirée.',
+    above_age_limit: 'Ce film dépasse l’âge maximal choisi par l’hôte.',
+    max_age_rating_invalid: 'Cet âge maximal n’est pas proposé.',
     off_theme: 'Ce film ne respecte pas le thème imposé par l’hôte.',
     imposed_theme_unchecked:
       'TMDB ne répond pas, le thème de la soirée ne peut pas encore être vérifié. Réessayez dans un moment.',

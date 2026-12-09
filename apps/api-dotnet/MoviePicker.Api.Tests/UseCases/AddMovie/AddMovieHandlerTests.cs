@@ -139,39 +139,43 @@ public sealed class AddMovieHandlerTests
         Assert.Equal(ErrorCodes.EventFinished, ex.Reason);
     }
 
-    private static Event FamilyNight() => ActiveEvent(allowSeries: true) with
+    private static Event FamilyNight(int maxAgeRating = 12) => ActiveEvent(allowSeries: true) with
     {
-        Config = new EventConfig { AllowSeries = true, HideAdultTitles = true }
+        Config = new EventConfig { AllowSeries = true, MaxAgeRating = maxAgeRating }
     };
 
-    private void GivenTmdbRates(MovieMediaType mediaType, params ContentWarning[] warnings) =>
+    private void GivenTmdbRates(MovieMediaType mediaType, int? ageRating, params ContentWarning[] warnings) =>
         _tmdb
             .Setup(t => t.GetDetailsAsync(27205, mediaType, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TmdbMovieDetails(
                 27205, "Inception", null, null, null, [], 148, [], [], "2010-07-16",
-                Extras: new TmdbMovieDetailsExtras(null, null, [], null, null, null, null, null, [], [], [], warnings)));
+                Extras: new TmdbMovieDetailsExtras(null, null, [], null, null, null, null, null, [], [], [], warnings, ageRating)));
 
     [Theory]
     [InlineData(MovieMediaType.Movie)]
     [InlineData(MovieMediaType.Tv)]
-    public async Task HandleAsync_AdultTitleInAFamilyNight_IsRefusedAndNotStored(MovieMediaType mediaType)
+    public async Task HandleAsync_TitleRatedAboveTheLimit_IsRefusedAndNotStored(MovieMediaType mediaType)
     {
         var participant = ProposingParticipant(FamilyNight());
-        GivenTmdbRates(mediaType, ContentWarning.Adult, ContentWarning.Violence);
+        GivenTmdbRates(mediaType, 16, ContentWarning.Violence);
 
         var ex = await Assert.ThrowsAsync<ConflictException>(
             () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id, mediaType)));
 
-        Assert.Equal(ErrorCodes.AdultTitlesHidden, ex.Reason);
+        Assert.Equal(ErrorCodes.AboveAgeLimit, ex.Reason);
+        Assert.Equal(12, ex.Parameters!["age"]);
         _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact]
-    public async Task HandleAsync_UnratedOrViolentTitleInAFamilyNight_IsAdded()
+    [Theory]
+    [InlineData(null)]
+    [InlineData(12)]
+    [InlineData(0)]
+    public async Task HandleAsync_TitleRatedUpToTheLimitOrUnrated_IsAdded(int? ageRating)
     {
         var participant = ProposingParticipant(FamilyNight());
         var inserted = CaptureInsertedMovie();
-        GivenTmdbRates(MovieMediaType.Movie, ContentWarning.Violence, ContentWarning.Horror);
+        GivenTmdbRates(MovieMediaType.Movie, ageRating, ContentWarning.Violence, ContentWarning.Horror);
 
         await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
 
@@ -210,20 +214,20 @@ public sealed class AddMovieHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_AdultTitle_IsRefusedWhenTheHostHidAdultTitlesWhileItWasProposed()
+    public async Task HandleAsync_AdultTitle_IsRefusedWhenTheHostLimitedTheAgeWhileItWasProposed()
     {
         var participant = ProposingParticipant(ActiveEvent());
         CaptureInsertedMovie();
-        GivenTmdbRates(MovieMediaType.Movie, ContentWarning.Adult);
+        GivenTmdbRates(MovieMediaType.Movie, 18, ContentWarning.Adult);
         _eventRepo
             .SetupSequence(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>()))
             .ReturnsAsync(ActiveEvent())
-            .ReturnsAsync(FamilyNight());
+            .ReturnsAsync(FamilyNight(16));
 
         var ex = await Assert.ThrowsAsync<ConflictException>(
             () => _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id)));
 
-        Assert.Equal(ErrorCodes.AdultTitlesHidden, ex.Reason);
+        Assert.Equal(ErrorCodes.AboveAgeLimit, ex.Reason);
         _movieRepo.Verify(r => r.InsertAsync(It.IsAny<Movie>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -321,7 +325,7 @@ public sealed class AddMovieHandlerTests
     {
         var participant = ProposingParticipant(ActiveEvent());
         var inserted = CaptureInsertedMovie();
-        GivenTmdbRates(MovieMediaType.Movie, ContentWarning.Adult);
+        GivenTmdbRates(MovieMediaType.Movie, 18, ContentWarning.Adult);
 
         await _sut.HandleAsync(OwnerUserId, "evt1", Request(participant.Id));
 

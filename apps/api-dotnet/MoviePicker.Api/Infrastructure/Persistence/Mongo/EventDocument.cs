@@ -144,6 +144,10 @@ public sealed class EventConfigDocument
     [BsonIgnoreIfDefault]
     public bool HideAdultTitles { get; set; }
 
+    [BsonElement("maxAgeRating")]
+    [BsonIgnoreIfNull]
+    public int? MaxAgeRating { get; set; }
+
     [BsonElement("imposedTheme")]
     [BsonIgnoreIfNull]
     public ImposedThemeDocument? ImposedTheme { get; set; }

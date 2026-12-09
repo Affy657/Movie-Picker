@@ -452,4 +452,30 @@ public sealed class EventDocumentMapperTests
 
         Assert.Equal(EventConfig.DefaultWinnerCount, EventDocumentMapper.ToDomain(doc).Config!.WinnerCount);
     }
+
+    [Theory]
+    [InlineData(null, true, 16)]
+    [InlineData(null, false, null)]
+    [InlineData(10, true, 10)]
+    public void ToConfigDomain_ReadsTheAgeLimit_AndTheAdultSwitchOfOlderNights(int? maxAgeRating, bool hideAdultTitles, int? expected)
+    {
+        var config = EventDocumentMapper.ToConfigDomain(new EventConfigDocument
+        {
+            MaxAgeRating = maxAgeRating,
+            HideAdultTitles = hideAdultTitles
+        });
+
+        Assert.Equal(expected, config.MaxAgeRating);
+    }
+
+    [Theory]
+    [InlineData(12, true)]
+    [InlineData(null, false)]
+    public void ToConfigDocument_KeepsTheAdultSwitchForTheRevisionBefore(int? maxAgeRating, bool hideAdultTitles)
+    {
+        var doc = EventDocumentMapper.ToConfigDocument(new EventConfig { MaxAgeRating = maxAgeRating });
+
+        Assert.Equal(maxAgeRating, doc.MaxAgeRating);
+        Assert.Equal(hideAdultTitles, doc.HideAdultTitles);
+    }
 }

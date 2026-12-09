@@ -20,7 +20,7 @@ export const DEFAULT_EVENT_CONFIG: EventConfigData = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
-  hideAdultTitles: false,
+  maxAgeRating: null,
   imposedTheme: null,
   recurrence: null,
   winnerCount: 1,
@@ -32,7 +32,7 @@ export const MAX_EVENT_TEMPLATE_NAME_LENGTH = 60;
 
 export type EventTemplateData = ApiSchemas['EventTemplateResponse'];
 
-export type SaveEventTemplateBody = Omit<EventTemplateData, 'id'>;
+export type SaveEventTemplateBody = Omit<EventTemplateData, 'id' | 'hideAdultTitles'>;
 
 export const MAX_WINNERS_PER_EVENT = 10;
 
@@ -46,7 +46,8 @@ export type EventConfigPatchPayload = {
   richSharePreview?: boolean;
   allowSeries?: boolean;
   anonymousProposals?: boolean;
-  hideAdultTitles?: boolean;
+  maxAgeRating?: number;
+  clearMaxAgeRating?: boolean;
   imposedTheme?: ApiSchemas['ImposedThemeRequest'];
   winnerCount?: number;
   recurrence?: EventRecurrence;

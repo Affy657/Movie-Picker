@@ -141,6 +141,7 @@ describe('HostEventSettingsPanel', () => {
             allowSeries: false,
             anonymousProposals: false,
             hideAdultTitles: false,
+            maxAgeRating: null,
           })
         );
       })
@@ -180,14 +181,14 @@ describe('HostEventSettingsPanel', () => {
     expect(bodies).toEqual([{ allowSeries: true }, { allowSeries: false }]);
   });
 
-  it('hides the adult titles of a family night and saves it', async () => {
+  it('limits the age of the titles of a family night and saves it', async () => {
     const user = userEvent.setup();
     const bodies: Record<string, unknown>[] = [];
     server.use(
       http.patch(`${TEST_API_V1}/events/${slug}/config`, async ({ request }) => {
         bodies.push((await request.json()) as Record<string, unknown>);
         return apiJson<'EventConfigResponse'>(
-          buildEventConfig({ ...baseEvent.config, hideAdultTitles: true })
+          buildEventConfig({ ...baseEvent.config, maxAgeRating: 12 })
         );
       })
     );
@@ -195,14 +196,15 @@ describe('HostEventSettingsPanel', () => {
     renderWithRouter(
       <HostEventSettingsPanel slug={slug} event={baseEvent} open onClose={() => {}} />
     );
-    const hideAdult = screen.getByRole('switch', { name: 'Masquer les films 18+' });
+    const ageLimit = screen.getByRole('radiogroup', { name: 'Âge maximal' });
 
-    expect(hideAdult).toHaveAccessibleDescription(
-      'Les films interdits aux moins de 18 ans ne peuvent être ni proposés ni tirés.'
+    expect(ageLimit).toHaveAccessibleDescription(
+      'Les films classés au-dessus ne peuvent être ni proposés ni tirés.'
     );
-    await user.click(hideAdult);
+    expect(within(ageLimit).getByRole('radio', { name: 'Sans limite' })).toBeChecked();
+    await user.click(within(ageLimit).getByRole('radio', { name: '-12' }));
 
-    await waitFor(() => expect(bodies).toEqual([{ hideAdultTitles: true }]));
+    await waitFor(() => expect(bodies).toEqual([{ maxAgeRating: 12 }]));
   });
 
   it('turns anonymous proposals on and saves it', async () => {
@@ -1122,6 +1124,7 @@ describe('HostEventSettingsPanel', () => {
     allowSeries: true,
     anonymousProposals: false,
     hideAdultTitles: false,
+    maxAgeRating: null,
     imposedTheme: null,
     winnerCount: 1,
   };
@@ -1167,6 +1170,7 @@ describe('HostEventSettingsPanel', () => {
             allowSeries: true,
             anonymousProposals: false,
             hideAdultTitles: false,
+            maxAgeRating: null,
           })
         );
       })
@@ -1207,6 +1211,7 @@ describe('HostEventSettingsPanel', () => {
             allowSeries: templateFixture.allowSeries,
             anonymousProposals: true,
             hideAdultTitles: false,
+            maxAgeRating: null,
           })
         );
       })
@@ -1375,6 +1380,7 @@ describe('HostEventSettingsPanel', () => {
             allowSeries: true,
             anonymousProposals: false,
             hideAdultTitles: false,
+            maxAgeRating: null,
           })
         )
       ),
@@ -1406,7 +1412,7 @@ describe('HostEventSettingsPanel', () => {
       richSharePreview: false,
       allowSeries: true,
       anonymousProposals: false,
-      hideAdultTitles: false,
+      maxAgeRating: null,
     });
   });
 
@@ -1432,6 +1438,7 @@ describe('HostEventSettingsPanel', () => {
             allowSeries: true,
             anonymousProposals: false,
             hideAdultTitles: false,
+            maxAgeRating: null,
           })
         )
       )

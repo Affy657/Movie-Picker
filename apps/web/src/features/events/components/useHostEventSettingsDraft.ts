@@ -101,7 +101,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
   const [wheelMode, setWheelMode] = useState<WheelMode>(initialFields.wheelMode);
   const [allowSeries, setAllowSeries] = useState(initialFields.allowSeries);
   const [anonymousProposals, setAnonymousProposals] = useState(initialFields.anonymousProposals);
-  const [hideAdultTitles, setHideAdultTitles] = useState(initialFields.hideAdultTitles);
+  const [maxAgeRating, setMaxAgeRating] = useState(initialFields.maxAgeRating);
   const [imposedTheme, setImposedTheme] = useState(initialFields.imposedTheme);
   const [richSharePreview, setRichSharePreview] = useState(initialFields.richSharePreview);
   const [recurrence, setRecurrence] = useState<EventRecurrence | null>(cfg.recurrence ?? null);
@@ -138,7 +138,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     richSharePreview,
     allowSeries,
     anonymousProposals: anonymousRule,
-    hideAdultTitles,
+    maxAgeRating,
     imposedTheme,
     winnerCount,
   };
@@ -157,7 +157,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     setWheelMode(next.wheelMode);
     setAllowSeries(next.allowSeries);
     setAnonymousProposals(next.anonymousProposals);
-    setHideAdultTitles(next.hideAdultTitles);
+    setMaxAgeRating(next.maxAgeRating);
     setImposedTheme(next.imposedTheme);
     setRichSharePreview(next.richSharePreview);
     setWinnerCount(next.winnerCount);
@@ -209,7 +209,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     if (patch.wheelMode !== undefined) setWheelMode(patch.wheelMode);
     if (patch.allowSeries !== undefined) setAllowSeries(patch.allowSeries);
     if (patch.anonymousProposals !== undefined) setAnonymousProposals(patch.anonymousProposals);
-    if (patch.hideAdultTitles !== undefined) setHideAdultTitles(patch.hideAdultTitles);
+    if (patch.maxAgeRating !== undefined) setMaxAgeRating(patch.maxAgeRating);
     if (patch.imposedTheme !== undefined) setImposedTheme(patch.imposedTheme);
     if (patch.richSharePreview !== undefined) setRichSharePreview(patch.richSharePreview);
     if (patch.winnerCount !== undefined) setWinnerCount(patch.winnerCount);
@@ -342,7 +342,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
       wheelMode,
       allowSeries,
       anonymousProposals: anonymousRule,
-      hideAdultTitles,
+      maxAgeRating,
       imposedTheme,
       richSharePreview,
       winnerCount: winnerCountValue ?? savedRef.current.winnerCount,

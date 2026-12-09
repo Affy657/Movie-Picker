@@ -3,6 +3,8 @@ import eventScheduleSource from '../../../../../api-dotnet/MoviePicker.Api/Domai
 import imposedThemeSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Entities/ImposedTheme.cs?raw';
 import eventSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Entities/Event.cs?raw';
 import eventTemplateSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Entities/EventTemplate.cs?raw';
+import ageRatingSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/ContentWarnings/AgeRating.cs?raw';
+import { AGE_LIMITS } from '@/features/events/lib/ageLimits';
 import {
   AUTO_CLOSE_DELAY_MS,
   MAX_YEARS_AHEAD,
@@ -39,6 +41,12 @@ function intSet(source: string, name: string): number[] {
   const match = new RegExp(String.raw`${name} = new HashSet<int>\s*\{([^}]*)\}`).exec(source);
   if (!match) throw new Error(`HashSet ${name} not found`);
   return match[1]!.split(',').map((id) => Number(id.trim()));
+}
+
+function intList(source: string, name: string): number[] {
+  const match = new RegExp(String.raw`${name} \{ get; \} = \[([^\]]*)\]`).exec(source);
+  if (!match) throw new Error(`list ${name} not found`);
+  return match[1]!.split(',').map((value) => Number(value.trim()));
 }
 
 const sorted = (ids: readonly number[]) => [...ids].sort((a, b) => a - b);
@@ -96,5 +104,9 @@ describe('business rules the web app checks before the API', () => {
 
   it('offers exactly the film genres the API accepts as an imposed theme', () => {
     expect(sorted(IMPOSABLE_GENRE_IDS)).toEqual(sorted(intSet(imposedThemeSource, 'FilmGenreIds')));
+  });
+
+  it('offers exactly the age limits the API accepts, strictest last', () => {
+    expect([...AGE_LIMITS]).toEqual(intList(ageRatingSource, 'HostLimits'));
   });
 });

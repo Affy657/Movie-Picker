@@ -34,7 +34,7 @@ public sealed class UpdateEventTemplateHandler : IUpdateEventTemplateHandler
         var updated = template with
         {
             Name = name,
-            Config = EventTemplatePolicy.ToConfig(request, imposedTheme)
+            Config = EventTemplatePolicy.ToConfig(request, imposedTheme, template.Config)
         };
 
         var replaced = await _users.ReplaceEventTemplateAsync(user.Id, updated, _clock.GetUtcNow(), ct);

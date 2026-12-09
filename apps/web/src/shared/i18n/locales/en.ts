@@ -1126,6 +1126,11 @@ export const en: BaseLocale = {
   },
 
   events: {
+    ageLimit: {
+      upTo: 'Up to {{age}}',
+      rated: '{{age}}+',
+      allAudiences: 'All ages',
+    },
     imposedTheme: {
       label: 'Required theme',
       none: 'None',
@@ -1209,8 +1214,8 @@ export const en: BaseLocale = {
         series: 'TV series',
         anonymous: 'Anonymous proposals',
         anonymousLocked: 'Movies have already been suggested: anonymity can no longer change.',
-        hideAdultTitles: 'Hide 18+ titles',
-        hideAdultTitlesHint: 'Titles rated 18 and over can be neither suggested nor drawn.',
+        maxAgeRating: 'Age limit',
+        maxAgeRatingHint: 'Titles rated above it can be neither suggested nor drawn.',
         unlimited: 'No limit',
         done: 'Done',
       },
@@ -1502,7 +1507,8 @@ export const en: BaseLocale = {
         strictRandom: 'strict random',
         series: 'series allowed',
         anonymous: 'anonymous proposals',
-        hideAdultTitles: '18+ titles hidden',
+        maxAgeRating: 'up to age {{age}}',
+        allAudiences: 'all ages',
       },
       maxProposalsInvalid: 'Movies per person: whole number between 1 and {{max}}.',
       maxProposalsNotWhole: 'Movies per person: whole number of 1 or more.',
@@ -1628,8 +1634,8 @@ export const en: BaseLocale = {
       byOther: 'Suggested by {{name}}',
       byAnonymous: 'Already suggested',
       anonymousNotice: 'Your suggestion stays anonymous.',
-      adultHiddenNotice: '18+ titles hidden by the host.',
-      adultHidden: 'The host has hidden 18+ titles for this movie night.',
+      ageLimitNotice: 'Age limit: {{limit}}.',
+      aboveAgeLimit: 'Rated {{rating}}, above the age limit of this movie night.',
       vote: 'Vote for',
       voted: 'Voted',
       voteAria: 'Vote for “{{title}}”',
@@ -1864,7 +1870,7 @@ export const en: BaseLocale = {
       excludeFromWheelError: 'Could not exclude the movie',
       includeInWheelError: 'Could not put the movie back',
       excludedFromWheelSr: 'Movie excluded from the draw',
-      hiddenAsAdultSr: 'Out of the draw: 18+ title hidden by the host',
+      aboveAgeLimitSr: 'Out of the draw: rated {{rating}}, above the age limit',
       excludedGroupLabel: 'Not in the draw',
       tmdbVoteTitle: 'TMDB average rating (indicative)',
       runtimeTitle: 'Movie runtime',
@@ -3213,7 +3219,8 @@ export const en: BaseLocale = {
     participants_locked_wheel:
       'The wheel has already been spun: the participant list can no longer be changed.',
     tv_shows_not_allowed: 'This movie night does not allow TV shows.',
-    adult_titles_hidden: 'The host has hidden 18+ titles for this movie night.',
+    above_age_limit: 'This title is above the age limit the host chose.',
+    max_age_rating_invalid: 'This age limit is not offered.',
     off_theme: 'This title does not match the theme set by the host.',
     imposed_theme_unchecked:
       'TMDB is not answering, so the theme of this movie night cannot be checked yet. Try again in a moment.',

@@ -24,10 +24,11 @@ import {
   useMovieCardState,
   VoteBar,
   winnerBadgeLabel,
-  OffThemeChip,
+  OutOfTheDrawChip,
   OutOfTheDrawNote,
 } from '@/features/events/components/eventMovieCardParts';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
+import { warningsBesideAgeLimit } from '@/features/movies/utils/contentWarnings';
 import {
   MovieTableHeader,
   MovieTablePoster,
@@ -253,14 +254,14 @@ function EventMovieRowDesktop({
               {m.title}
             </h3>
             <ContentWarningChips
-              warnings={m.contentWarnings}
+              warnings={warningsBesideAgeLimit(m)}
               size="sm"
               className={styles.warnings}
             />
           </div>
           <div className={table.metaRow}>
             <CardProposerFooter s={s} m={m} t={t} />
-            <OffThemeChip m={m} t={t} />
+            <OutOfTheDrawChip m={m} t={t} />
           </div>
           <RowReactions m={m} s={s} participantPseudo={participantPseudo} t={t} />
           <div className={styles.note}>

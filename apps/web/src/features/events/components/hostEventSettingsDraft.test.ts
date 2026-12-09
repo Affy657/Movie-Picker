@@ -192,7 +192,7 @@ describe('groupPatch', () => {
   });
 });
 
-describe('hideAdultTitles', () => {
+describe('maxAgeRating', () => {
   const saved: SavedSettings = {
     title: 'Soirée',
     theme: '',
@@ -202,7 +202,7 @@ describe('hideAdultTitles', () => {
     wheelMode: 'weightedByVotes',
     allowSeries: false,
     anonymousProposals: false,
-    hideAdultTitles: false,
+    maxAgeRating: null,
     imposedTheme: null,
     richSharePreview: true,
     winnerCount: 1,
@@ -211,14 +211,20 @@ describe('hideAdultTitles', () => {
     dateLocal: '2030-01-01T20:00',
   };
 
-  it('sends the rule only when the host changes it', () => {
+  it('sends the limit only when the host changes it', () => {
     expect(settingsPatch(saved, saved, false)).toEqual({});
-    expect(settingsPatch({ ...saved, hideAdultTitles: true }, saved, false)).toEqual({
-      hideAdultTitles: true,
+    expect(settingsPatch({ ...saved, maxAgeRating: 12 }, saved, false)).toEqual({
+      maxAgeRating: 12,
     });
   });
 
-  it('reads a night saved before the rule as showing every title', () => {
+  it('asks to lift the limit when the host goes back to no limit', () => {
+    expect(settingsPatch(saved, { ...saved, maxAgeRating: 10 }, false)).toEqual({
+      clearMaxAgeRating: true,
+    });
+  });
+
+  it('reads a night saved before the rule as having no limit', () => {
     expect(
       normalizeConfig({
         theme: null,
@@ -226,8 +232,8 @@ describe('hideAdultTitles', () => {
         maxParticipants: null,
         wheelMode: 'weightedByVotes',
         winnerCount: 1,
-      }).hideAdultTitles
-    ).toBe(false);
+      }).maxAgeRating
+    ).toBeNull();
   });
 });
 
@@ -241,7 +247,7 @@ describe('imposedTheme', () => {
     wheelMode: 'weightedByVotes',
     allowSeries: false,
     anonymousProposals: false,
-    hideAdultTitles: false,
+    maxAgeRating: null,
     imposedTheme: { genreIds: [27, 53], yearFrom: 1980, yearTo: 1989, person: null },
     richSharePreview: true,
     winnerCount: 1,

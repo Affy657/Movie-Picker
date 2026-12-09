@@ -47,7 +47,7 @@ public sealed class UserDocumentMapperEventTemplatesTests
                 MaxParticipants = 8,
                 WheelMode = WheelMode.StrictRandom,
                 AllowSeries = true,
-                HideAdultTitles = true,
+                MaxAgeRating = 10,
                 ImposedTheme = new ImposedTheme
                 {
                     GenreIds = [27, 53],
@@ -77,7 +77,7 @@ public sealed class UserDocumentMapperEventTemplatesTests
         Assert.Equal(8, template.Config.MaxParticipants);
         Assert.Equal(WheelMode.StrictRandom, template.Config.WheelMode);
         Assert.True(template.Config.AllowSeries);
-        Assert.True(template.Config.HideAdultTitles);
+        Assert.Equal(10, template.Config.MaxAgeRating);
         Assert.Equal([27, 53], template.Config.ImposedTheme!.GenreIds);
         Assert.Equal(1980, template.Config.ImposedTheme.YearFrom);
         Assert.Equal(1989, template.Config.ImposedTheme.YearTo);

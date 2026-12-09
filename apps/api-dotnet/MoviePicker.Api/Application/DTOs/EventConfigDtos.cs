@@ -68,6 +68,7 @@ public sealed class EventConfigResponse
     public bool AllowSeries { get; init; }
     public bool AnonymousProposals { get; init; }
     public bool HideAdultTitles { get; init; }
+    public int? MaxAgeRating { get; init; }
     public ImposedThemeResponse? ImposedTheme { get; init; }
 
     public int WinnerCount { get; init; }
@@ -90,7 +91,8 @@ public sealed class EventConfigResponse
             RichSharePreview = c?.RichSharePreview ?? EventConfig.SavedWithoutSettings.RichSharePreview,
             AllowSeries = c?.AllowSeries ?? false,
             AnonymousProposals = c?.AnonymousProposals ?? false,
-            HideAdultTitles = c?.HideAdultTitles ?? false,
+            HideAdultTitles = evt.LimitsAgeRating,
+            MaxAgeRating = evt.MaxAgeRating,
             ImposedTheme = ImposedThemeResponse.From(c?.ImposedTheme),
             WinnerCount = evt.TargetWinnerCount,
             Recurrence = evt.Recurrence,
@@ -132,6 +134,8 @@ public sealed class PatchEventConfigRequest
     public bool? AllowSeries { get; init; }
     public bool? AnonymousProposals { get; init; }
     public bool? HideAdultTitles { get; init; }
+    public int? MaxAgeRating { get; init; }
+    public bool? ClearMaxAgeRating { get; init; }
     public ImposedThemeRequest? ImposedTheme { get; init; }
 
     public int? WinnerCount { get; init; }

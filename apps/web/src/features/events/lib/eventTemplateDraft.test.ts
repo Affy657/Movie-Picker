@@ -30,7 +30,7 @@ const baseFields = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
-  hideAdultTitles: false,
+  maxAgeRating: null,
   imposedTheme: null,
   winnerCount: '1',
 };
@@ -44,7 +44,7 @@ const baseDraft: TemplateConfigDraft = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
-  hideAdultTitles: false,
+  maxAgeRating: null,
   imposedTheme: null,
   winnerCount: 1,
 };
@@ -136,7 +136,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: false,
       allowSeries: true,
       anonymousProposals: false,
-      hideAdultTitles: false,
+      maxAgeRating: null,
       imposedTheme: null,
       winnerCount: '3',
     });
@@ -185,7 +185,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: true,
       allowSeries: false,
       anonymousProposals: false,
-      hideAdultTitles: false,
+      clearMaxAgeRating: true,
       imposedTheme: { genreIds: [] },
       winnerCount: 1,
     });
@@ -218,19 +218,25 @@ describe('buildTemplateDraft', () => {
   });
 });
 
-describe('hideAdultTitles', () => {
+describe('maxAgeRating', () => {
   it('goes from the form fields to the draft and onto the config patch', () => {
-    const draft = buildTemplateDraft({ ...baseFields, hideAdultTitles: true });
+    const draft = buildTemplateDraft({ ...baseFields, maxAgeRating: 10 });
 
-    expect(draft.hideAdultTitles).toBe(true);
-    expect(draftToConfigPatch(draft).hideAdultTitles).toBe(true);
+    expect(draft.maxAgeRating).toBe(10);
+    expect(draftToConfigPatch(draft)).toMatchObject({ maxAgeRating: 10 });
+    expect(draftToConfigPatch(draft).clearMaxAgeRating).toBeUndefined();
   });
 
-  it('reads a config without the rule as showing every title', () => {
-    expect(configToFields({ ...baseDraft, hideAdultTitles: undefined }).hideAdultTitles).toBe(
-      false
-    );
-    expect(configToFields({ ...baseDraft, hideAdultTitles: true }).hideAdultTitles).toBe(true);
+  it('lifts the limit of the night when the template has none', () => {
+    const patch = draftToConfigPatch(buildTemplateDraft(baseFields));
+
+    expect(patch.clearMaxAgeRating).toBe(true);
+    expect(patch.maxAgeRating).toBeUndefined();
+  });
+
+  it('reads a config without the rule as having no limit', () => {
+    expect(configToFields({ ...baseDraft, maxAgeRating: undefined }).maxAgeRating).toBeNull();
+    expect(configToFields({ ...baseDraft, maxAgeRating: 0 }).maxAgeRating).toBe(0);
   });
 });
 
@@ -280,6 +286,7 @@ describe('templateToDraft', () => {
       allowSeries: true,
       anonymousProposals: false,
       hideAdultTitles: true,
+      maxAgeRating: 12,
       imposedTheme: horrorOfThe80s,
       winnerCount: 2,
     };
@@ -293,7 +300,7 @@ describe('templateToDraft', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
-      hideAdultTitles: true,
+      maxAgeRating: 12,
       imposedTheme: horrorOfThe80s,
       winnerCount: 2,
     });
@@ -324,7 +331,7 @@ describe('isSameTemplateConfig', () => {
     ['wheelMode', { wheelMode: 'strictRandom' as const }],
     ['richSharePreview', { richSharePreview: false }],
     ['allowSeries', { allowSeries: true }],
-    ['hideAdultTitles', { hideAdultTitles: true }],
+    ['maxAgeRating', { maxAgeRating: 16 }],
     ['imposedTheme', { imposedTheme: horrorOfThe80s }],
   ])('is false when %s differs', (_field, patch) => {
     expect(isSameTemplateConfig(baseDraft, { ...baseDraft, ...patch })).toBe(false);

@@ -1,4 +1,5 @@
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
@@ -97,7 +98,7 @@ public static class EventDocumentMapper
         RichSharePreview = doc.RichSharePreview,
         AllowSeries = doc.AllowSeries,
         AnonymousProposals = doc.AnonymousProposals,
-        HideAdultTitles = doc.HideAdultTitles,
+        MaxAgeRating = doc.MaxAgeRating ?? (doc.HideAdultTitles ? AgeRating.NoAdultTitles : null),
         ImposedTheme = ToImposedTheme(doc.ImposedTheme),
         WinnerCount = doc.WinnerCount ?? EventConfig.DefaultWinnerCount
     };
@@ -113,7 +114,8 @@ public static class EventDocumentMapper
         RichSharePreview = config.RichSharePreview,
         AllowSeries = config.AllowSeries,
         AnonymousProposals = config.AnonymousProposals,
-        HideAdultTitles = config.HideAdultTitles,
+        HideAdultTitles = config.MaxAgeRating is not null,
+        MaxAgeRating = config.MaxAgeRating,
         ImposedTheme = ToImposedThemeDocument(config.ImposedTheme),
         WinnerCount = config.WinnerCount
     };

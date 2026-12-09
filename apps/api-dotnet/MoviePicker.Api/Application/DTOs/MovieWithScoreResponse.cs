@@ -67,6 +67,7 @@ public sealed class MovieWithScoreResponse
     public int? RuntimeMinutes { get; init; }
     public string? ReleaseDate { get; init; }
     public IReadOnlyList<ContentWarning> ContentWarnings { get; init; } = Array.Empty<ContentWarning>();
+    public int? AgeRating { get; init; }
 
     public static MovieWithScoreResponse From(
         Movie movie,
@@ -105,6 +106,7 @@ public sealed class MovieWithScoreResponse
             TmdbWatchPageUrl = enrichment?.TmdbWatchPageUrl,
             RuntimeMinutes = enrichment?.RuntimeMinutes,
             ReleaseDate = enrichment?.ReleaseDate,
-            ContentWarnings = enrichment?.ContentWarnings ?? []
+            ContentWarnings = enrichment?.ContentWarnings ?? [],
+            AgeRating = enrichment?.AgeRating
         };
 }

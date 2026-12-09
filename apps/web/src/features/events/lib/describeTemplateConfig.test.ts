@@ -12,7 +12,7 @@ const defaults: TemplateConfigDraft = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
-  hideAdultTitles: false,
+  maxAgeRating: null,
   imposedTheme: null,
   winnerCount: 1,
 };
@@ -32,7 +32,7 @@ describe('describeTemplateConfig', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
-      hideAdultTitles: false,
+      maxAgeRating: null,
       imposedTheme: null,
       winnerCount: 3,
     };
@@ -63,5 +63,12 @@ describe('describeTemplateConfig', () => {
     };
 
     expect(describeTemplateConfig(draft, t)).toBe('15 films par personne, 50 participants max');
+  });
+
+  it.each([
+    [12, 'âge maximal -12'],
+    [0, 'tous publics'],
+  ])('names the age limit %s', (maxAgeRating, summary) => {
+    expect(describeTemplateConfig({ ...defaults, maxAgeRating }, t)).toBe(summary);
   });
 });

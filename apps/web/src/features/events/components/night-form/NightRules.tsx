@@ -21,10 +21,17 @@ import {
   type EventLimitCaps,
   type WheelMode,
 } from '@/features/events/types';
+import { AGE_LIMITS, ageLimitLabel, readAgeLimit } from '@/features/events/lib/ageLimits';
 import ImposedThemeField from './ImposedThemeField';
 import styles from './NightForm.module.css';
 
 export type NightRuleErrors = RuleErrors;
+
+const NO_AGE_LIMIT = 'none';
+
+function ageLimitOfChoice(choice: string): number | null {
+  return choice === NO_AGE_LIMIT ? null : readAgeLimit(Number(choice));
+}
 
 type NightRulesProps = {
   idPrefix: string;
@@ -63,8 +70,8 @@ export default function NightRules({
   const seriesLabelId = useId();
   const anonymousLabelId = useId();
   const anonymousHintId = useId();
-  const hideAdultLabelId = useId();
-  const hideAdultHintId = useId();
+  const ageLimitLabelId = useId();
+  const ageLimitHintId = useId();
   const unlimitedLabel = t('events.create.rules.unlimited');
   const lockedRow = locked && styles.lockedRow;
 
@@ -102,6 +109,11 @@ export default function NightRules({
       </Field>
     );
   };
+
+  const ageLimitOptions: { value: string; label: string }[] = [
+    { value: NO_AGE_LIMIT, label: unlimitedLabel },
+    ...AGE_LIMITS.map((limit) => ({ value: String(limit), label: ageLimitLabel(limit, t) })),
+  ];
 
   const drawOptions: { value: WheelMode; label: string }[] = [
     { value: 'weightedByVotes', label: t('events.create.rules.drawWeighted') },
@@ -197,19 +209,22 @@ export default function NightRules({
             </p>
           ) : null}
         </div>
-        <div className={clsx(styles.ruleRow, lockedRow)}>
-          <span id={hideAdultLabelId} className={styles.ruleLabel}>
-            {t('events.create.rules.hideAdultTitles')}
+        <div className={clsx(styles.ruleRow, styles.ruleRowStacked, lockedRow)}>
+          <span id={ageLimitLabelId} className={styles.ruleLabel}>
+            {t('events.create.rules.maxAgeRating')}
           </span>
-          <Toggle
-            checked={fields.hideAdultTitles}
-            onChange={(hideAdultTitles) => onChange({ hideAdultTitles })}
+          <SegmentedRadioGroup
+            options={ageLimitOptions}
+            value={fields.maxAgeRating === null ? NO_AGE_LIMIT : String(fields.maxAgeRating)}
+            onChange={(choice) => onChange({ maxAgeRating: ageLimitOfChoice(choice) })}
+            ariaLabelledBy={ageLimitLabelId}
+            ariaDescribedBy={ageLimitHintId}
             disabled={locked}
-            ariaLabelledBy={hideAdultLabelId}
-            ariaDescribedBy={hideAdultHintId}
+            size="sm"
+            className={styles.ageLimitChoice}
           />
-          <p id={hideAdultHintId} className={clsx('hint', styles.ruleHint)}>
-            {t('events.create.rules.hideAdultTitlesHint')}
+          <p id={ageLimitHintId} className={clsx('hint', styles.ruleHint)}>
+            {t('events.create.rules.maxAgeRatingHint')}
           </p>
         </div>
       </div>
