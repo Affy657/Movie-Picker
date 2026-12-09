@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging.Abstractions;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Infrastructure.Letterboxd;
@@ -155,6 +156,14 @@ public sealed class LetterboxdRatingClientTests
     [Theory]
     [InlineData("<html>no structured data</html>")]
     [InlineData("""<script type="application/ld+json">{ not json</script>""")]
+    public async Task FindAsync_FilmPageWithoutReadableStructuredData_IsUnavailable(string filmPage)
+    {
+        var lookup = await Build(LetterboxdServing(filmPage)).FindAsync(TmdbId);
+
+        Assert.Equal(LetterboxdRatingLookup.Unavailable, lookup);
+    }
+
+    [Theory]
     [InlineData("""<script type="application/ld+json">{"aggregateRating":{"ratingValue":"high","ratingCount":3}}</script>""")]
     [InlineData("""<script type="application/ld+json">{"aggregateRating":{"ratingValue":7.5,"ratingCount":3}}</script>""")]
     [InlineData("""<script type="application/ld+json">{"aggregateRating":{"ratingValue":4.1,"ratingCount":0}}</script>""")]
@@ -165,10 +174,20 @@ public sealed class LetterboxdRatingClientTests
         Assert.Equal(LetterboxdRatingLookup.NotRated, lookup);
     }
 
-    [Fact]
-    public async Task FindAsync_NetworkFailure_IsUnavailable()
+    public static TheoryData<string> Failures => ["network", "decompression", "regex"];
+
+    [Theory]
+    [MemberData(nameof(Failures))]
+    public async Task FindAsync_Failure_IsUnavailable(string failure)
     {
-        var lookup = await Build(_ => throw new HttpRequestException("down")).FindAsync(TmdbId);
+        Exception error = failure switch
+        {
+            "network" => new HttpRequestException("down"),
+            "decompression" => new InvalidDataException("bad gzip"),
+            _ => new RegexMatchTimeoutException("slow"),
+        };
+
+        var lookup = await Build(_ => throw error).FindAsync(TmdbId);
 
         Assert.Equal(LetterboxdRatingLookup.Unavailable, lookup);
     }

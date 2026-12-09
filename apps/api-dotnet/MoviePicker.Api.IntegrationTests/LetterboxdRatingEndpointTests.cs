@@ -54,16 +54,25 @@ public sealed class LetterboxdRatingEndpointTests : IClassFixture<MoviePickerApp
     [InlineData(-5)]
     public async Task GetLetterboxdRating_IdThatNoFilmCanHave_NeverReachesTheSource(int tmdbId)
     {
-        using var client = CreateClientWith(new FakeSource(tmdbId, LetterboxdRatingLookup.NotRated));
+        var source = new FakeSource(tmdbId, LetterboxdRatingLookup.NotRated);
+        using var client = CreateClientWith(source);
 
         var res = await client.GetAsync($"/api/v1/movies/tmdb/{tmdbId}/letterboxd-rating");
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+        Assert.Equal(0, source.Calls);
     }
 
     private sealed class FakeSource(int tmdbId, LetterboxdRatingLookup lookup) : ILetterboxdRatingSource
     {
-        public Task<LetterboxdRatingLookup> FindAsync(int id, CancellationToken ct = default) =>
-            Task.FromResult(id == tmdbId ? lookup : LetterboxdRatingLookup.NotRated);
+        private int _calls;
+
+        public int Calls => _calls;
+
+        public Task<LetterboxdRatingLookup> FindAsync(int id, CancellationToken ct = default)
+        {
+            Interlocked.Increment(ref _calls);
+            return Task.FromResult(id == tmdbId ? lookup : LetterboxdRatingLookup.NotRated);
+        }
     }
 }

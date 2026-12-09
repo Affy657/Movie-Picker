@@ -288,7 +288,9 @@ describe('MoviePage', () => {
     renderPage();
 
     const scores = await screen.findByLabelText('Notes');
-    const link = await within(scores).findByRole('link', { name: 'Letterboxd' });
+    const link = await within(scores).findByRole('link', {
+      name: 'Letterboxd\u00a0: ouvrir la page du film (nouvel onglet)',
+    });
     expect(link).toHaveAttribute('href', 'https://letterboxd.com/film/dune-2021/');
     expect(link).toHaveAttribute('target', '_blank');
     const letterboxd = link.closest('div')!;
@@ -306,6 +308,26 @@ describe('MoviePage', () => {
       http.get(`${TEST_API_V1}/movies/tmdb/438631/letterboxd-rating`, () => {
         asked();
         return apiJson<'LetterboxdRatingResponse'>({ rating: null });
+      })
+    );
+    renderPage();
+
+    const scores = await screen.findByLabelText('Notes');
+    await waitFor(() => expect(asked).toHaveBeenCalled());
+    expect(within(scores).queryByText('Letterboxd')).not.toBeInTheDocument();
+  });
+
+  it('drops a Letterboxd rating whose link leads anywhere but a film page on Letterboxd', async () => {
+    const asked = vi.fn();
+    server.use(
+      authMeGuestHandler,
+      detailsHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/letterboxd-rating`, () => {
+        asked();
+        return apiJson<'LetterboxdRatingResponse'>({
+          rating: { average: 4.1, count: 900, url: 'https://example.com/film/dune-2021/' },
+        });
       })
     );
     renderPage();

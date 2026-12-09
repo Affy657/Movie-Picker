@@ -2040,6 +2040,7 @@ export const en: BaseLocale = {
     scoresAria: 'Ratings',
     scoreTmdb: 'TMDB',
     scoreLetterboxd: 'Letterboxd',
+    scoreLetterboxdAria: 'Letterboxd: open the film page (new tab)',
     scoreNights: 'Your nights',
     votesOne: '1 vote',
     votesMany: '{{count}} votes',

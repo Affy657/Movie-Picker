@@ -59,25 +59,31 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
             _logger.LogWarning(ex, "Letterboxd rating lookup timed out for {TmdbId}", tmdbId);
             return LetterboxdRatingLookup.Unavailable;
         }
+        catch (Exception ex) when (ex is InvalidDataException or RegexMatchTimeoutException)
+        {
+            _logger.LogWarning(ex, "Letterboxd rating page of {TmdbId} could not be read", tmdbId);
+            return LetterboxdRatingLookup.Unavailable;
+        }
     }
 
     private async Task<LetterboxdRatingLookup> LookUpAsync(int tmdbId, CancellationToken ct)
     {
         var lookupUri = new Uri(SiteRoot, $"tmdb/{tmdbId.ToString(CultureInfo.InvariantCulture)}/");
-        using var lookup = await _http.GetAsync(lookupUri, HttpCompletionOption.ResponseHeadersRead, ct);
+        using var lookup = await _http.GetAsync(lookupUri, ct);
         if (!IsRedirect(lookup.StatusCode))
             return AnswerWithoutPage(lookup.StatusCode, tmdbId);
         if (FilmPageOf(lookupUri, lookup.Headers.Location) is not { } filmUri)
             return LetterboxdRatingLookup.NotRated;
 
-        using var film = await _http.GetAsync(filmUri, HttpCompletionOption.ResponseHeadersRead, ct);
+        using var film = await _http.GetAsync(filmUri, ct);
         if (film.StatusCode != HttpStatusCode.OK)
             return AnswerWithoutPage(film.StatusCode, tmdbId);
 
         var html = await film.Content.ReadAsStringAsync(ct);
-        return RatingIn(html, filmUri.AbsoluteUri) is { } rating
-            ? LetterboxdRatingLookup.Found(rating)
-            : LetterboxdRatingLookup.NotRated;
+        var lookupOfPage = LookupIn(html, filmUri.AbsoluteUri);
+        if (!lookupOfPage.IsAnswered)
+            _logger.LogWarning("Letterboxd film page of {TmdbId} carries no readable structured data", tmdbId);
+        return lookupOfPage;
     }
 
     private LetterboxdRatingLookup AnswerWithoutPage(HttpStatusCode status, int tmdbId)
@@ -109,31 +115,35 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
                 : null;
     }
 
-    private static LetterboxdRating? RatingIn(string html, string filmUrl)
+    private static LetterboxdRatingLookup LookupIn(string html, string filmUrl)
     {
+        var readable = false;
         foreach (Match block in StructuredData().Matches(html))
         {
-            if (AggregateRatingIn(block.Groups["json"].Value) is var (average, count))
-                return new LetterboxdRating(average, count, filmUrl);
+            var (parsed, rating) = AggregateRatingIn(block.Groups["json"].Value);
+            readable |= parsed;
+            if (rating is var (average, count))
+                return LetterboxdRatingLookup.Found(new LetterboxdRating(average, count, filmUrl));
         }
-        return null;
+        return readable ? LetterboxdRatingLookup.NotRated : LetterboxdRatingLookup.Unavailable;
     }
 
-    private static (double Average, int Count)? AggregateRatingIn(string block)
+    private static (bool Parsed, (double Average, int Count)? Rating) AggregateRatingIn(string block)
     {
         var json = block.Replace("/* <![CDATA[ */", string.Empty, StringComparison.Ordinal)
             .Replace("/* ]]> */", string.Empty, StringComparison.Ordinal);
         try
         {
             using var document = JsonDocument.Parse(json);
-            return document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("aggregateRating", out var aggregate)
-                    ? Plausible(aggregate)
-                    : null;
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+                return (false, null);
+            return document.RootElement.TryGetProperty("aggregateRating", out var aggregate)
+                ? (true, Plausible(aggregate))
+                : (true, null);
         }
         catch (JsonException)
         {
-            return null;
+            return (false, null);
         }
     }
 

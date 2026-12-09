@@ -2066,6 +2066,7 @@ export const fr = {
     scoresAria: 'Notes',
     scoreTmdb: 'TMDB',
     scoreLetterboxd: 'Letterboxd',
+    scoreLetterboxdAria: 'Letterboxd : ouvrir la page du film (nouvel onglet)',
     scoreNights: 'Vos soirées',
     votesOne: '1 vote',
     votesMany: '{{count}} votes',

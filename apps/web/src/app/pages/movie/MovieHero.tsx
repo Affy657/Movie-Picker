@@ -64,21 +64,22 @@ function Score({
   value,
   label,
   detail,
-  href,
+  link,
   highlight = false,
 }: Readonly<{
   value: { value: string; max: number };
   label: string;
   detail: string | null;
-  href?: string;
+  link?: { href: string; ariaLabel: string };
   highlight?: boolean;
 }>) {
   return (
     <div className={clsx(styles.score, highlight && styles.scoreHighlight)}>
       <dt className={styles.scoreLabel}>
-        {href ? (
+        {link ? (
           <a
-            href={href}
+            href={link.href}
+            aria-label={link.ariaLabel}
             target="_blank"
             rel="noreferrer noopener"
             className={clsx(styles.scoreSource, styles.scoreLink)}
@@ -148,7 +149,7 @@ function Scores({
               count: countLabel(letterboxd.count, locale),
             }
           )}
-          href={letterboxd.url}
+          link={{ href: letterboxd.url, ariaLabel: t('moviePage.scoreLetterboxdAria') }}
         />
       ) : null}
       {mine ? (
