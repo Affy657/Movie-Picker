@@ -46,13 +46,16 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
     private static string CertificationOf(int tmdbId) =>
         tmdbId == OtherStubFilmId ? "18" : "12";
 
+    private static int AgeRatingOf(int tmdbId) =>
+        tmdbId == OtherStubFilmId ? AgeRating.Adult : 12;
+
     private static TmdbMovieEnrichment StubEnrichment(int tmdbId)
     {
         var offers = new[]
         {
             new TmdbWatchProviderOffer(8, "Netflix Stub", null, "flatrate"),
         };
-        return new TmdbMovieEnrichment(8.0, offers, null, 120, ContentWarnings: WarningsOf(tmdbId));
+        return new TmdbMovieEnrichment(8.0, offers, null, 120, ContentWarnings: WarningsOf(tmdbId), AgeRating: AgeRatingOf(tmdbId));
     }
 
     public Task<TmdbMovieEnrichment?> GetEnrichmentAsync(
@@ -118,7 +121,8 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
                     new TmdbCrewCredit(TmdbCrewJobs.Photography, "Chef opérateur Stub"),
                 ],
                 [],
-                WarningsOf(tmdbId));
+                WarningsOf(tmdbId),
+                AgeRatingOf(tmdbId));
 
     public static string TitleOf(int tmdbId) => tmdbId switch
     {

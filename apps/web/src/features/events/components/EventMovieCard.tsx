@@ -18,10 +18,11 @@ import {
   isSelectable,
   useMovieCardState,
   type MovieCardCommonProps,
-  OffThemeChip,
+  OutOfTheDrawChip,
   OutOfTheDrawNote,
 } from '@/features/events/components/eventMovieCardParts';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
+import { warningsBesideAgeLimit } from '@/features/movies/utils/contentWarnings';
 import SeenButton from '@/features/events/components/SeenButton';
 import {
   MovieReactionErrorNotice,
@@ -248,8 +249,8 @@ export const EventMovieCard = memo(function EventMovieCard({
             {m.title}
           </h3>
           <CardFacts m={m} s={s} t={t} />
-          <ContentWarningChips warnings={m.contentWarnings} size="sm" />
-          <OffThemeChip m={m} t={t} />
+          <ContentWarningChips warnings={warningsBesideAgeLimit(m)} size="sm" />
+          <OutOfTheDrawChip m={m} t={t} />
           <div className={styles.offers}>
             <span className={styles.fieldLabel}>{t('movies.watchProviders.columnLabel')}</span>
             <EventProviderLogos

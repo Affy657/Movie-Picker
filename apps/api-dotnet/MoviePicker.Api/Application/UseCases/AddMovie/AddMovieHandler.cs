@@ -9,7 +9,6 @@ using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain;
-using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -162,8 +161,8 @@ public sealed class AddMovieHandler : IAddMovieHandler
 
     private static void EnsureAllowedByTheHost(Event night, Movie movie, TmdbMovieDetails? details)
     {
-        if (night.HidesAdultTitles && details?.Extras?.ContentWarnings?.Contains(ContentWarning.Adult) == true)
-            throw Errors.AdultTitlesHidden();
+        if (night.ExceedsAgeLimit(details?.Extras?.AgeRating))
+            throw Errors.AboveAgeLimit(night.MaxAgeRating!.Value);
         if (details is null && night.ImposesATheme)
             throw Errors.ImposedThemeUnchecked();
         if (night.IsOffTheme(movie))

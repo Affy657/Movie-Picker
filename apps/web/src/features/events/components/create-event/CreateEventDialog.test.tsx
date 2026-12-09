@@ -37,6 +37,7 @@ const HORROR_TEMPLATE = {
   allowSeries: true,
   anonymousProposals: false,
   hideAdultTitles: false,
+  maxAgeRating: null,
   winnerCount: 1,
 };
 

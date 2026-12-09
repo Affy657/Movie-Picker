@@ -36,6 +36,7 @@ public sealed class MovieDetailsResponse
     public IReadOnlyList<MovieCrewMemberResponse> Crew { get; init; } = Array.Empty<MovieCrewMemberResponse>();
     public IReadOnlyList<MovieVideoResponse> Videos { get; init; } = Array.Empty<MovieVideoResponse>();
     public IReadOnlyList<ContentWarning> ContentWarnings { get; init; } = Array.Empty<ContentWarning>();
+    public int? AgeRating { get; init; }
 }
 
 public sealed class MovieDetailsCollectionResponse

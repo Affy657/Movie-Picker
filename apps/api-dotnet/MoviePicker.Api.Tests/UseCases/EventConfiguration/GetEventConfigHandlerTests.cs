@@ -37,6 +37,7 @@ public sealed class GetEventConfigHandlerTests
         Assert.True(result.RichSharePreview);
         Assert.False(result.AllowSeries);
         Assert.False(result.HideAdultTitles);
+        Assert.Null(result.MaxAgeRating);
         Assert.Null(result.ImposedTheme);
         Assert.Null(result.Theme);
     }
@@ -55,7 +56,7 @@ public sealed class GetEventConfigHandlerTests
                     MaxParticipants = 10,
                     WheelMode = WheelMode.WeightedByVotes,
                     AllowSeries = true,
-                    HideAdultTitles = true,
+                    MaxAgeRating = 12,
                     ImposedTheme = new ImposedTheme { GenreIds = [27], YearFrom = 1980 }
                 }
             });
@@ -67,6 +68,7 @@ public sealed class GetEventConfigHandlerTests
         Assert.Equal(10, result.MaxParticipants);
         Assert.Equal(WheelMode.WeightedByVotes, result.WheelMode);
         Assert.True(result.AllowSeries);
+        Assert.Equal(12, result.MaxAgeRating);
         Assert.True(result.HideAdultTitles);
         Assert.Equal([27], result.ImposedTheme!.GenreIds);
         Assert.Equal(1980, result.ImposedTheme.YearFrom);

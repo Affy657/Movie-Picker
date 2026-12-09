@@ -52,7 +52,7 @@ public sealed class LaunchWheelHandlerTests
             _currentUserAccessor.Object,
             _posterStore.Object,
             _runtimes.Object,
-            new NoHiddenAdultTitles(),
+            new NoAgeLimitedTitles(),
             NullLogger<LaunchWheelHandler>.Instance,
             TimeProvider.System);
     }
@@ -119,15 +119,15 @@ public sealed class LaunchWheelHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_FamilyNight_NeverDrawsAHiddenAdultTitle()
+    public async Task HandleAsync_AgeLimitedNight_NeverDrawsATitleAboveTheLimit()
     {
-        var evt = ActiveEvent() with { Config = new EventConfig { HideAdultTitles = true } };
+        var evt = ActiveEvent() with { Config = new EventConfig { MaxAgeRating = 12 } };
         var movies = new List<Movie>
         {
             new() { Id = "adult", EventId = evt.Id, ParticipantId = "p1", TmdbId = 1, Title = "A", Year = "2020", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
             new() { Id = "family", EventId = evt.Id, ParticipantId = "p2", TmdbId = 2, Title = "B", Year = "2021", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
         };
-        var hidden = new Mock<IHiddenAdultTitles>();
+        var hidden = new Mock<IAgeLimitedTitles>();
         hidden
             .Setup(h => h.LeaveOutOfTheDrawAsync(evt, movies, It.IsAny<CancellationToken>()))
             .ReturnsAsync([movies[0] with { ExcludedFromWheel = true }, movies[1]]);
@@ -365,7 +365,7 @@ public sealed class LaunchWheelHandlerTests
             _currentUserAccessor.Object,
             _posterStore.Object,
             _runtimes.Object,
-            new NoHiddenAdultTitles(),
+            new NoAgeLimitedTitles(),
             NullLogger<LaunchWheelHandler>.Instance,
             new FixedClock(threeHoursAfterTheStart));
 

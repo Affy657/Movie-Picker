@@ -71,6 +71,7 @@ describe('useMovieDetails', () => {
       castMembers: [],
       crew: [],
       contentWarnings: [],
+      ageRating: null,
       videos: [],
     });
 

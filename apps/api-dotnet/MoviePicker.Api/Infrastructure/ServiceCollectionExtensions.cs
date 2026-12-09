@@ -519,7 +519,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUsageRecorder, UsageRecorder>();
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();
         services.AddScoped<IWinnerRuntimes, TmdbWinnerRuntimes>();
-        services.AddScoped<IHiddenAdultTitles, TmdbHiddenAdultTitles>();
+        services.AddScoped<IAgeLimitedTitles, TmdbAgeLimitedTitles>();
         services.AddScoped<IImposedThemeResolver, ImposedThemeResolver>();
         services.AddScoped<IWheelWinnerAnnouncement, WheelWinnerAnnouncement>();
         services.AddScoped<TwoFactorCodeCheck>();

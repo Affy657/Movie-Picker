@@ -57,6 +57,7 @@ export type MovieData = Pick<
       | 'runtimeMinutes'
       | 'releaseDate'
       | 'contentWarnings'
+      | 'ageRating'
       | 'createdAt'
       | 'seenCount'
       | 'seenByPseudos'
@@ -69,7 +70,7 @@ export type MovieData = Pick<
   > & {
     id: string;
     pendingVote?: boolean;
-    hiddenAsAdult?: boolean;
+    aboveAgeLimit?: boolean;
     offTheme?: boolean;
   };
 

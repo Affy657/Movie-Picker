@@ -1,4 +1,5 @@
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Domain.ContentWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -23,6 +24,20 @@ public static class EventConfigLimits
             throw Errors.WinnerCountOutOfRange(EventConfig.DefaultWinnerCount, EventConfig.WinnerCountCap);
 
         return value;
+    }
+
+    public static int? ResolveMaxAgeRating(AgeLimitChange change, int? current)
+    {
+        if (change.Clear)
+            return null;
+        if (change.Requested is { } limit)
+            return AgeRating.IsHostLimit(limit) ? limit : throw Errors.MaxAgeRatingInvalid();
+        return change.LegacyHideAdultTitles switch
+        {
+            true => current ?? AgeRating.NoAdultTitles,
+            false => null,
+            null => current
+        };
     }
 
     public static ImposedTheme CheckedImposedTheme(ImposedThemeRequest requested)
@@ -62,3 +77,5 @@ public static class EventConfigLimits
         return theme;
     }
 }
+
+public readonly record struct AgeLimitChange(int? Requested, bool Clear, bool? LegacyHideAdultTitles);

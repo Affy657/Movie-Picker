@@ -79,6 +79,7 @@ const dune: ApiSchemas['MovieDetailsResponse'] = {
     { job: 'composer', name: 'Hans Zimmer' },
   ],
   contentWarnings: [],
+  ageRating: null,
   videos: [
     { key: 'n9xhJrPXop4', name: 'Bande-annonce officielle', type: 'Trailer', language: 'fr' },
   ],

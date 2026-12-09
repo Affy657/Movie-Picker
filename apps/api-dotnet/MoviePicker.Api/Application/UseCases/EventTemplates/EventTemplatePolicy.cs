@@ -42,7 +42,7 @@ public static class EventTemplatePolicy
             throw Errors.EventTemplateNameTaken(name);
     }
 
-    public static EventConfig ToConfig(SaveEventTemplateRequest request, ImposedTheme? imposedTheme) => new()
+    public static EventConfig ToConfig(SaveEventTemplateRequest request, ImposedTheme? imposedTheme, EventConfig? stored = null) => new()
     {
         Theme = EventConfigLimits.NormalizeTheme(request.Theme),
         MaxProposalsPerParticipant = EventConfigLimits.ResolveLimit(
@@ -61,7 +61,9 @@ public static class EventTemplatePolicy
         RichSharePreview = request.RichSharePreview ?? true,
         AllowSeries = request.AllowSeries ?? false,
         AnonymousProposals = request.AnonymousProposals ?? false,
-        HideAdultTitles = request.HideAdultTitles ?? false,
+        MaxAgeRating = EventConfigLimits.ResolveMaxAgeRating(
+            new AgeLimitChange(request.MaxAgeRating, false, request.HideAdultTitles),
+            request.HideAdultTitles == true ? stored?.MaxAgeRating : null),
         ImposedTheme = imposedTheme,
         WinnerCount = EventConfigLimits.ResolveWinnerCount(request.WinnerCount ?? EventConfig.DefaultWinnerCount)
     };

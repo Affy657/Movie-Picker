@@ -3,7 +3,7 @@ import type { MovieData, ParticipantData } from '@/shared/types/movie';
 
 type RawMovieData = Omit<
   MovieData,
-  'id' | 'participantId' | 'pendingVote' | 'hiddenAsAdult' | 'offTheme'
+  'id' | 'participantId' | 'pendingVote' | 'aboveAgeLimit' | 'offTheme'
 > & {
   _id: string;
   participantId: string;

@@ -28,7 +28,7 @@ Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuit
 
 ## 🚧 En cours
 
-- `L` **Thème imposé par l'hôte** : l'hôte impose déjà jusqu'à trois genres, une période et un acteur ou un réalisateur, les films hors thème sont refusés ou sortent du tirage. Reste à imposer un âge maximal qui remplacera « Masquer les films 18+ ».
+Aucune entrée : la suivante est la première de Prochainement.
 
 ---
 

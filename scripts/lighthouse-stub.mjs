@@ -388,6 +388,7 @@ function movieDetails(tmdbId, mediaType) {
     ],
     videos: [],
     contentWarnings: [],
+    ageRating: null,
   };
 }
 
@@ -410,6 +411,7 @@ function event(slug) {
       allowSeries: false,
       anonymousProposals: false,
       hideAdultTitles: false,
+      maxAgeRating: null,
       imposedTheme: null,
       winnerCount: 1,
       recurrence: null,

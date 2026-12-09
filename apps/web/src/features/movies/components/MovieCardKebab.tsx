@@ -88,7 +88,7 @@ export function deriveWheelToggle(
   const excluded = !!movie.excludedFromWheel;
   const toggleWatchlist = onToggleWatchlist ? () => onToggleWatchlist(movie) : undefined;
   const toggleExclusion =
-    onToggleWheelExclusion && !movie.hiddenAsAdult && !movie.offTheme
+    onToggleWheelExclusion && !movie.aboveAgeLimit && !movie.offTheme
       ? () => onToggleWheelExclusion(movie)
       : undefined;
   return { excluded, toggleWatchlist, toggleExclusion };

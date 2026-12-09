@@ -345,6 +345,40 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
     }
 
     [Fact]
+    public async Task GetDetailsAsync_FilmWithoutFrenchRating_TakesTheStrictestForeignAge()
+    {
+        var json = """
+            {"id":6,"title":"T","release_dates":{"results":[
+              {"iso_3166_1":"US","release_dates":[{"certification":"PG-13","type":3}]},
+              {"iso_3166_1":"GB","release_dates":[{"certification":"15","type":3}]}
+            ]}}
+            """;
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Movie);
+
+        Assert.Equal(16, extras.AgeRating);
+        Assert.Empty(extras.ContentWarnings!);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_SeriesRatedInFrance_HasThatAge()
+    {
+        var json = """{"id":7,"name":"S","content_ratings":{"results":[{"iso_3166_1":"FR","rating":"10"}]}}""";
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Tv);
+
+        Assert.Equal(10, extras.AgeRating);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_FilmWithoutAnyRating_IsUnrated()
+    {
+        var extras = await ExtrasOfAsync("""{"id":8,"title":"T"}""", MovieMediaType.Movie);
+
+        Assert.Null(extras.AgeRating);
+    }
+
+    [Fact]
     public async Task GetDetailsAsync_Series_ReadsItsKeywordsAndFrenchRating()
     {
         var json = """

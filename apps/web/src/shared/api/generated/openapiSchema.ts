@@ -15558,6 +15558,8 @@ export interface components {
             allowSeries: boolean;
             anonymousProposals: boolean;
             hideAdultTitles: boolean;
+            /** Format: int32 */
+            maxAgeRating: number | null;
             imposedTheme: components["schemas"]["ImposedThemeResponse"] | null;
             /** Format: int32 */
             winnerCount: number;
@@ -15643,6 +15645,8 @@ export interface components {
             allowSeries: boolean;
             anonymousProposals: boolean;
             hideAdultTitles: boolean;
+            /** Format: int32 */
+            maxAgeRating: number | null;
             imposedTheme: components["schemas"]["ImposedThemeResponse"] | null;
             /** Format: int32 */
             winnerCount: number;
@@ -16599,6 +16603,8 @@ export interface components {
             crew: components["schemas"]["MovieCrewMemberResponse"][];
             videos: components["schemas"]["MovieVideoResponse"][];
             contentWarnings: components["schemas"]["ContentWarning"][];
+            /** Format: int32 */
+            ageRating: number | null;
         };
         MovieListInvitableUserResponse: {
             userId: string;
@@ -16877,6 +16883,8 @@ export interface components {
             runtimeMinutes: number | null;
             releaseDate: string | null;
             contentWarnings: components["schemas"]["ContentWarning"][];
+            /** Format: int32 */
+            ageRating: number | null;
         };
         MyEventMoviePreviewDto: {
             title: string;
@@ -17082,6 +17090,9 @@ export interface components {
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
             hideAdultTitles?: boolean | null;
+            /** Format: int32 */
+            maxAgeRating?: number | null;
+            clearMaxAgeRating?: boolean | null;
             imposedTheme?: components["schemas"]["ImposedThemeRequest"] | null;
             /** Format: int32 */
             winnerCount?: number | null;
@@ -17280,6 +17291,8 @@ export interface components {
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
             hideAdultTitles?: boolean | null;
+            /** Format: int32 */
+            maxAgeRating?: number | null;
             imposedTheme?: components["schemas"]["ImposedThemeRequest"] | null;
             /** Format: int32 */
             winnerCount?: number | null;

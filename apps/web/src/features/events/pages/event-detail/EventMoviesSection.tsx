@@ -411,7 +411,7 @@ export default function EventMoviesSection({
             allowSeries={!!event.config?.allowSeries}
             maxProposals={event.config?.maxProposalsPerParticipant ?? null}
             anonymous={!!event.config?.anonymousProposals}
-            hideAdultTitles={!!event.config?.hideAdultTitles}
+            maxAgeRating={event.config?.maxAgeRating ?? null}
             imposedTheme={imposedThemeOf(event.config)}
             groupId={event.config?.groupId ?? null}
           />

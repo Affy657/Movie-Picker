@@ -38,7 +38,7 @@ public sealed class LaunchWheelHandlerWinnerSlotsTests
             _currentUser.Object,
             _posters.Object,
             Mock.Of<IWinnerRuntimes>(),
-            new NoHiddenAdultTitles(),
+            new NoAgeLimitedTitles(),
             NullLogger<LaunchWheelHandler>.Instance,
             TimeProvider.System);
     }

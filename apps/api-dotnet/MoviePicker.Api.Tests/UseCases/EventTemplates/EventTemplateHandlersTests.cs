@@ -198,18 +198,33 @@ public sealed class CreateEventTemplateHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_KeepsTheHideAdultTitlesRule()
+    public async Task HandleAsync_KeepsTheAgeLimit()
     {
         HasUser(new User { Id = "u1" });
 
         var created = await _sut.HandleAsync("u1", new SaveEventTemplateRequest
         {
             Name = "Soirée en famille",
+            MaxAgeRating = 10
+        });
+
+        Assert.Equal(10, _added!.Config.MaxAgeRating);
+        Assert.Equal(10, created.MaxAgeRating);
+        Assert.True(created.HideAdultTitles);
+    }
+
+    [Fact]
+    public async Task HandleAsync_HideAdultTitlesFromAnOlderPage_SavesSixteenAsTheLimit()
+    {
+        HasUser(new User { Id = "u1" });
+
+        await _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = "Soirée en famille",
             HideAdultTitles = true
         });
 
-        Assert.True(_added!.Config.HideAdultTitles);
-        Assert.True(created.HideAdultTitles);
+        Assert.Equal(16, _added!.Config.MaxAgeRating);
     }
 
     [Fact]
@@ -578,6 +593,50 @@ public sealed class UpdateEventTemplateHandlerTests
         Assert.Null(updated.Theme);
         Assert.Equal(5, updated.MaxProposalsPerParticipant);
         Assert.False(updated.AllowSeries);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(12)]
+    public async Task HandleAsync_HideAdultTitlesFromAnOlderPage_KeepsTheStoredLimit(int storedLimit)
+    {
+        HasUser(TemplateFixtures.WithTemplates(
+            TemplateFixtures.Template("t1", "Soirée en famille", new EventConfig { MaxAgeRating = storedLimit })));
+
+        var updated = await _sut.HandleAsync("u1", "t1", new SaveEventTemplateRequest
+        {
+            Name = "Dimanche en famille",
+            HideAdultTitles = true
+        });
+
+        Assert.Equal(storedLimit, updated.MaxAgeRating);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithoutALimit_ClearsTheStoredOne()
+    {
+        HasUser(TemplateFixtures.WithTemplates(
+            TemplateFixtures.Template("t1", "Soirée en famille", new EventConfig { MaxAgeRating = 12 })));
+
+        var updated = await _sut.HandleAsync("u1", "t1", new SaveEventTemplateRequest { Name = "Soirée en famille" });
+
+        Assert.Null(updated.MaxAgeRating);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ANewLimit_WinsOverTheStoredOne()
+    {
+        HasUser(TemplateFixtures.WithTemplates(
+            TemplateFixtures.Template("t1", "Soirée en famille", new EventConfig { MaxAgeRating = 12 })));
+
+        var updated = await _sut.HandleAsync("u1", "t1", new SaveEventTemplateRequest
+        {
+            Name = "Soirée en famille",
+            MaxAgeRating = 10,
+            HideAdultTitles = true
+        });
+
+        Assert.Equal(10, updated.MaxAgeRating);
     }
 }
 

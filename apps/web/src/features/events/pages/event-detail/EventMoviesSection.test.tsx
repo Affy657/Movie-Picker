@@ -585,14 +585,14 @@ describe('EventMoviesSection (MSW)', () => {
     ]);
   });
 
-  it('tells who proposes that the host hid the 18+ titles of the night', async () => {
+  it('tells who proposes the age limit of the night', async () => {
     server.use(authedUserHandler, watchlistHandler([]));
     renderSection({
-      event: { ...EVENT, config: { ...EVENT.config!, hideAdultTitles: true } },
+      event: { ...EVENT, config: { ...EVENT.config!, maxAgeRating: 0 } },
       addMovieOpen: true,
     });
 
-    expect(await screen.findByText('Films 18+ masqués par l’hôte.')).toBeInTheDocument();
+    expect(await screen.findByText('Âge maximal : Tous publics.')).toBeInTheDocument();
   });
 
   describe('night that hides who proposed what', () => {

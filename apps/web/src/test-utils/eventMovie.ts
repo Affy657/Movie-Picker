@@ -37,6 +37,7 @@ export function buildEventMovie(
     runtimeMinutes: null,
     releaseDate: null,
     contentWarnings: [],
+    ageRating: null,
     ...movie,
   };
 }

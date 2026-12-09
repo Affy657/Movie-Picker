@@ -421,22 +421,40 @@ describe('ProposeMovieDialog', () => {
     expect(await screen.findByRole('list', { name: 'Résultats de la recherche' })).toBeVisible();
   });
 
-  it('tells in the header and in the preview that the host hid the 18+ titles of a family night', async () => {
-    api.fetchMovieDetails.mockResolvedValue({ ...DUNE_DETAILS, contentWarnings: ['adult'] });
+  it('tells in the header and in the preview that a title is above the age limit of the night', async () => {
+    api.fetchMovieDetails.mockResolvedValue({
+      ...DUNE_DETAILS,
+      contentWarnings: ['adult'],
+      ageRating: 18,
+    });
     const user = userEvent.setup();
-    renderDialog({ hideAdultTitles: true });
+    renderDialog({ maxAgeRating: 12 });
 
-    expect(screen.getByText('Films 18+ masqués par l’hôte.')).toBeInTheDocument();
+    expect(screen.getByText('Âge maximal : -12.')).toBeInTheDocument();
     await search(user, 'dune');
     await user.click(
       await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
     );
 
     expect(
-      await screen.findByText('L’hôte a masqué les films 18+ pour cette soirée.')
+      await screen.findByText('Classé -18, au-dessus de l’âge maximal de la soirée.')
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Proposer à la soirée' })).not.toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Avertissements' })).toHaveTextContent('18+');
+  });
+
+  it('lets a title rated up to the age limit be proposed', async () => {
+    api.fetchMovieDetails.mockResolvedValue({ ...DUNE_DETAILS, ageRating: 12 });
+    const user = userEvent.setup();
+    renderDialog({ maxAgeRating: 12 });
+
+    await search(user, 'dune');
+    await user.click(
+      await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
+    );
+
+    expect(await screen.findByRole('button', { name: 'Proposer à la soirée' })).toBeVisible();
+    expect(screen.queryByText(/au-dessus de l’âge maximal/)).not.toBeInTheDocument();
   });
 
   it('applies the imposed theme to the search and the suggestions, as filters nobody can remove', async () => {
