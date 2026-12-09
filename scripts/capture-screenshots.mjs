@@ -1,7 +1,16 @@
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { GUESTS, HOST, PICKS, eventDate, json, listOf, login } from './demo-session.mjs';
+import {
+  GUESTS,
+  HOST,
+  PICKS,
+  eventDate,
+  json,
+  listOf,
+  login,
+  presentHost,
+} from './demo-session.mjs';
 
 const WEB = process.env.CAPTURE_WEB_URL ?? 'http://localhost:5173';
 const OUT = path.resolve(process.env.CAPTURE_OUT ?? 'docs/screenshots');
@@ -53,20 +62,7 @@ async function seedWatchlist(host) {
 }
 
 async function seedEvent(host) {
-  await json(
-    host.patch('/api/v1/auth/me', {
-      data: {
-        displayName: 'Adrien',
-        handle: 'adrien',
-        bio: 'Soirées ciné entre amis, un vendredi sur deux.',
-        uiTheme: 'light',
-        accentColor: 'default',
-        isProfilePublic: true,
-        isWatchlistPublic: true,
-      },
-    }),
-    'patch profile'
-  );
+  await presentHost(host);
 
   const created = await json(
     host.post('/api/v1/events', {

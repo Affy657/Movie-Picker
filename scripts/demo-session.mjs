@@ -44,3 +44,20 @@ export function listOf(payload) {
   const found = Object.values(payload).find((value) => Array.isArray(value));
   return found ?? [];
 }
+
+export async function presentHost(host) {
+  await json(
+    host.patch('/api/v1/auth/me', {
+      data: {
+        displayName: 'Adrien',
+        handle: 'adrien',
+        bio: 'Soirées ciné entre amis, un vendredi sur deux.',
+        uiTheme: 'light',
+        accentColor: 'default',
+        isProfilePublic: true,
+        isWatchlistPublic: true,
+      },
+    }),
+    'patch profile'
+  );
+}

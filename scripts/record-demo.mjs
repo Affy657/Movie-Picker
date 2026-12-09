@@ -1,7 +1,16 @@
 import { chromium } from '@playwright/test';
 import { mkdirSync, renameSync } from 'node:fs';
 import path from 'node:path';
-import { GUESTS, HOST, PICKS, eventDate, json, listOf, login } from './demo-session.mjs';
+import {
+  GUESTS,
+  HOST,
+  PICKS,
+  eventDate,
+  json,
+  listOf,
+  login,
+  presentHost,
+} from './demo-session.mjs';
 
 const WEB = process.env.CAPTURE_WEB_URL ?? 'http://localhost:5173';
 const OUT = path.resolve(process.env.CAPTURE_OUT ?? 'artifacts/demo');
@@ -98,6 +107,7 @@ async function dismissOverlays(page) {
 }
 
 const host = await login(HOST);
+await presentHost(host);
 const { slug, hostParticipant } = await createEvent(host);
 console.log('event', slug);
 
