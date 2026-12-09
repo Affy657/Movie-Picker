@@ -90,7 +90,8 @@ describe('the spec of a card', () => {
     expect(spec.headline).toBe('2026');
     expect(spec.subline).toBe('Jeudis ciné');
     expect(spec.detail).toBe('Le bilan de l’année');
-    expect(spec.backdropSrc).toContain('/Past Lives.jpg');
+    expect(spec.posters).toHaveLength(3);
+    expect(spec.posters[0]).toContain('/Past Lives.jpg');
     expect(spec.footer).toBe('Le bilan de l’année sur Movie Picker');
   });
 
@@ -117,12 +118,12 @@ describe('the spec of a card', () => {
     expect(spec.detail).toBe('En 14 soirées et 45 min de film.');
   });
 
-  it('keeps twelve posters and counts the others', () => {
+  it('keeps the posters of the first twelve films', () => {
     const many = Array.from({ length: 15 }, (_, index) => film(`Film ${index}`));
     const spec = yearReviewSpec({ ...full, films: many, filmCount: 15 }, 'films', options);
 
-    expect(spec.posters).toHaveLength(11);
-    expect(spec.moreText).toBe('+4');
+    expect(spec.posters).toHaveLength(12);
+    expect(spec.posters.at(-1)).toContain('/Film 11.jpg');
   });
 
   it('describes the best film with its rating on the scale of the viewer', () => {
@@ -131,7 +132,37 @@ describe('the spec of a card', () => {
     expect(spec.headline).toBe('Meilleure note');
     expect(spec.film).toEqual({ title: 'Past Lives', ratingValue: 8.67, ratingText: '4,3/5' });
     expect(spec.detail).toBe('Proposé par Sarah, vu le 13 mars.');
-    expect(spec.posters).toEqual([spec.backdropSrc]);
+    expect(spec.posters).toHaveLength(1);
+    expect(spec.posters[0]).toContain('/Past Lives.jpg');
+  });
+
+  it('asks the relay for posters large enough to fill the top of the card', () => {
+    const relayed = film('Past Lives', {
+      posterPath: '/api/v1/posters/tmdb/w500/past-lives.jpg',
+      averageRating: 8.67,
+      ratingCount: 3,
+    });
+    const year = { ...full, films: [relayed], best: relayed };
+
+    expect(yearReviewSpec(year, 'best', options).posters[0]).toContain('/tmdb/w780/past-lives.jpg');
+    expect(yearReviewSpec(year, 'cover', options).posters[0]).toContain('/tmdb/w780/');
+    expect(yearReviewSpec(year, 'films', options).posters[0]).toContain('/tmdb/w500/');
+  });
+
+  it('opens the summary on the posters of the best, the worst and the divisive film', () => {
+    const spec = yearReviewSpec(full, 'summary', options);
+
+    expect(spec.posters.map((src) => src?.split('/').pop())).toEqual([
+      'Past Lives.jpg',
+      'Megalopolis.jpg',
+      'The Substance.jpg',
+    ]);
+  });
+
+  it('falls back on the films of the year above a summary without ratings', () => {
+    const spec = yearReviewSpec(sparse, 'summary', options);
+
+    expect(spec.posters.map((src) => src?.split('/').pop())).toEqual(['Seul.jpg']);
   });
 
   it('does not name the proposer of the worst film when it is secret', () => {

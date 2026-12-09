@@ -18,7 +18,7 @@ public static partial class TmdbPosterUrlNormalizer
     public const string PreferredPosterSize = "w500";
 
     private static readonly FrozenSet<string> RelayedPosterSizes =
-        FrozenSet.ToFrozenSet(["w92", "w185", "w342", PreferredPosterSize], StringComparer.Ordinal);
+        FrozenSet.ToFrozenSet(["w92", "w185", "w342", PreferredPosterSize, "w780"], StringComparer.Ordinal);
 
     private const string TmdbImagePathPrefix = "/t/p/";
 

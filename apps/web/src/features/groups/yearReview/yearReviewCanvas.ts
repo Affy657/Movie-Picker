@@ -9,16 +9,11 @@ import {
   type StoryAssets,
 } from '@/features/events/story/storyAssets';
 import {
-  LARGE_POSTER_SHADOW,
-  SMALL_POSTER_SHADOW,
   beginStory,
   boldFont,
   colors,
   drawAvatar,
-  drawPoster,
   drawStars,
-  drawStoryFoot,
-  drawStoryGround,
   fillRounded,
   starsWidth,
   text,
@@ -26,91 +21,226 @@ import {
   type Font,
 } from '@/features/events/story/storyCanvas';
 import {
+  coverCrop,
   fitTitle,
-  posterHeightOf,
-  STORY_CONTENT_BOTTOM,
-  STORY_CONTENT_WIDTH,
+  STORY_FOOT_CENTER_Y,
   STORY_HEIGHT,
   STORY_SAFE_TOP,
-  STORY_SIDE,
   STORY_WIDTH,
 } from '@/features/events/story/storyLayout';
 import type { YearReviewCardKind, YearReviewSpec } from './yearReviewSpec';
 
-const CENTER_X = STORY_WIDTH / 2;
-const KICKER_Y = STORY_SAFE_TOP + 24;
-const HEADLINE_Y = 380;
-const HEADLINE_SIZES = [64, 56, 48];
+export const YEAR_REVIEW_HERO_HEIGHT = 1140;
+
+const SIDE = 84;
+const CONTENT_WIDTH = STORY_WIDTH - SIDE * 2;
+const CONTENT_TOP = YEAR_REVIEW_HERO_HEIGHT - 132;
+const FADE_TOP = 540;
+const FADE_BOTTOM = YEAR_REVIEW_HERO_HEIGHT - 156;
+const FADE_MIDDLE_STOP = 0.6;
+const POSTER_FOCUS_Y = 0.2;
+const CAP_HEIGHT = 0.72;
 const TITLE_LEADING = 1.08;
-const KICKER_FONT: Font = { size: 40, weight: 700 };
-const DETAIL_FONT: Font = { size: 40, weight: 500 };
 
-const COVER_YEAR_SIZES = [320, 280];
-const COVER_YEAR_Y = 690;
-const COVER_NAME_SIZES = [96, 84, 72, 60];
-const COVER_NAME_TOP = 850;
-const COVER_POSTER_WIDTH = 280;
-const COVER_POSTER_GAP = 32;
-const COVER_POSTER_BOTTOM = 1600;
+const TAG_FONT: Font = { size: 33, weight: 700 };
+const TAG_HEIGHT = 72;
+const TAG_PADDING = 33;
+const TAG_LEFT = 72;
+const OVERLINE_FONT: Font = { size: 33, weight: 700, spacing: '4.6px' };
+const OVERLINE_HEIGHT = 40;
+const DETAIL_FONT: Font = { size: 42, weight: 500 };
+const FOOT_FONT: Font = { size: 33, weight: 600 };
+const FOOT_LOGO_SIZE = 48;
+const FOOT_LOGO_GAP = 24;
 
-const FILMS_COUNT_SIZES = [200, 170, 140, 120];
-const FILMS_COUNT_Y = 540;
-const FILMS_SEEN_Y = 680;
-const FILMS_DETAIL_Y = 760;
-const MOSAIC_TOP = 840;
+const GIANT_SIZES = [288, 240, 200, 170, 140];
+const TITLE_SIZES = [102, 90, 78];
+const GROUP_SIZES = [96, 84, 72, 60];
+
+const STAR_SIZE = 48;
+const RATING_FONT = boldFont(60);
+
 const MOSAIC_COLUMNS = 4;
-const MOSAIC_MAX_WIDTH = 204;
-const MOSAIC_GAP_X = 40;
-const MOSAIC_GAP_Y = 28;
-const MOSAIC_RADIUS = 16;
+const MOSAIC_MAX_ROWS = 3;
 
-const FILM_RATING_Y = 480;
-const FILM_STAR_SIZE = 56;
-const FILM_POSTER_TOP = 560;
-const FILM_POSTER_WIDTH = 500;
-const FILM_TITLE_SIZES = [84, 72, 60];
-const FILM_TITLE_GAP = 70;
-const FILM_DETAIL_GAP = 64;
+const LEADER_AVATAR_SIZE = 420;
+const LEADER_AVATAR_TOP = 390;
+const ROW_HEIGHT = 108;
+const ROW_AVATAR_SIZE = 78;
+const ROW_FONT: Font = { size: 45, weight: 600 };
+const ROW_COUNT_FONT = boldFont(45);
+const LIST_BOTTOM = STORY_FOOT_CENTER_Y - 100;
 
-const LEADER_AVATAR_SIZE = 220;
-const LEADER_TOP = 460;
-const LEADER_NAME_SIZES = [96, 80, 64];
-const LEADER_NAME_Y = 770;
-const LEADER_DETAIL_Y = 850;
-const OTHERS_TOP = 960;
-const OTHER_ROW_HEIGHT = 120;
-const OTHER_AVATAR_SIZE = 80;
-
-const SPLIT_POSTER_TOP = 470;
-const SPLIT_POSTER_WIDTH = 420;
-const SPLIT_TITLE_SIZES = [72, 60, 52];
-const SPLIT_LINE_Y = 1420;
-const SPLIT_INSET = 60;
-const SPLIT_DOT_RADIUS = 26;
-const SPLIT_DOT_STACK = 58;
-const SPLIT_LABEL_GAP = 84;
-const SPLIT_RANGE_Y = 1600;
+const SPLIT_LINE_GAP = 150;
+const SPLIT_DOT_RADIUS = 21;
+const SPLIT_DOT_STACK = 48;
+const SPLIT_LABEL_GAP = 66;
+const SPLIT_LABEL_FONT: Font = { size: 36, weight: 700 };
 const RATING_MIN = 1;
 const RATING_MAX = 10;
 
-const ROWS_TOP = 480;
-const ROW_HEIGHT = 230;
-const ROW_INSET = 20;
+const SUMMARY_TOP_GAP = 6;
+const SUMMARY_ROW_HEIGHT = 132;
+const SUMMARY_LABEL_Y = 40;
+const SUMMARY_VALUE_Y = 92;
+const SUMMARY_VALUE_FONT = boldFont(48);
+const SUMMARY_NOTE_FONT: Font = { size: 36, weight: 600 };
+const SUMMARY_GAP = 32;
 
-function centered(
+type Box = { x: number; y: number; width: number; height: number };
+
+function imageSize(image: CanvasImageSource): { width: number; height: number } | null {
+  if ('naturalWidth' in image && image.naturalWidth > 0) {
+    return { width: image.naturalWidth, height: image.naturalHeight };
+  }
+  if ('width' in image && typeof image.width === 'number' && image.width > 0) {
+    return { width: image.width, height: Number(image.height) };
+  }
+  return null;
+}
+
+function fillImage(ctx: CanvasRenderingContext2D, image: CanvasImageSource, box: Box): void {
+  const size = imageSize(image);
+  if (!size) {
+    ctx.drawImage(image, box.x, box.y, box.width, box.height);
+    return;
+  }
+  const crop = coverCrop(size, box, POSTER_FOCUS_Y);
+  ctx.drawImage(
+    image,
+    crop.x,
+    crop.y,
+    crop.width,
+    crop.height,
+    box.x,
+    box.y,
+    box.width,
+    box.height
+  );
+}
+
+function fillPoster(
+  ctx: CanvasRenderingContext2D,
+  src: string | null,
+  assets: StoryAssets,
+  box: Box
+): void {
+  ctx.fillStyle = colors(ctx).placeholder;
+  ctx.fillRect(box.x, box.y, box.width, box.height);
+  const image = src ? assets.get(src) : undefined;
+  if (image) fillImage(ctx, image, box);
+}
+
+function drawStrip(
+  ctx: CanvasRenderingContext2D,
+  posters: ReadonlyArray<string | null>,
+  assets: StoryAssets
+): void {
+  const width = STORY_WIDTH / Math.max(posters.length, 1);
+  posters.forEach((src, index) => {
+    fillPoster(ctx, src, assets, {
+      x: index * width,
+      y: 0,
+      width,
+      height: YEAR_REVIEW_HERO_HEIGHT,
+    });
+  });
+}
+
+function drawMosaic(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets) {
+  const total = spec.posters.length;
+  if (total === 0) return;
+  const columns = Math.min(total, MOSAIC_COLUMNS);
+  const rows = Math.min(Math.ceil(total / columns), MOSAIC_MAX_ROWS);
+  const height = YEAR_REVIEW_HERO_HEIGHT / rows;
+  for (let index = 0; index < total; index += 1) {
+    const row = Math.floor(index / columns);
+    const inRow = Math.min(columns, total - row * columns);
+    const width = STORY_WIDTH / inRow;
+    const box = { x: (index % columns) * width, y: row * height, width, height };
+    fillPoster(ctx, spec.posters[index] ?? null, assets, box);
+  }
+}
+
+function drawLeaderAvatar(
+  ctx: CanvasRenderingContext2D,
+  spec: YearReviewSpec,
+  assets: StoryAssets
+): void {
+  const leader = spec.people[0];
+  if (!leader) return;
+  drawAvatar(ctx, leader.avatarSrc, assets, leader.initials, {
+    x: (STORY_WIDTH - LEADER_AVATAR_SIZE) / 2,
+    y: LEADER_AVATAR_TOP,
+    size: LEADER_AVATAR_SIZE,
+    ring: false,
+  });
+}
+
+function drawHero(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets) {
+  switch (spec.kind) {
+    case 'films':
+      drawMosaic(ctx, spec, assets);
+      return;
+    case 'proposers':
+      ctx.fillStyle = colors(ctx).heroGround;
+      ctx.fillRect(0, 0, STORY_WIDTH, YEAR_REVIEW_HERO_HEIGHT);
+      return;
+    case 'best':
+    case 'worst':
+    case 'divisive':
+      drawStrip(ctx, spec.posters.slice(0, 1), assets);
+      return;
+    case 'cover':
+    case 'summary':
+      drawStrip(ctx, spec.posters, assets);
+  }
+}
+
+function drawFade(ctx: CanvasRenderingContext2D): void {
+  const fade = ctx.createLinearGradient(0, FADE_TOP, 0, FADE_BOTTOM);
+  fade.addColorStop(0, colors(ctx).fadeClear);
+  fade.addColorStop(FADE_MIDDLE_STOP, colors(ctx).fadeMiddle);
+  fade.addColorStop(1, colors(ctx).ground);
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, FADE_TOP, STORY_WIDTH, FADE_BOTTOM - FADE_TOP);
+  ctx.fillStyle = colors(ctx).ground;
+  ctx.fillRect(0, FADE_BOTTOM, STORY_WIDTH, YEAR_REVIEW_HERO_HEIGHT - FADE_BOTTOM);
+}
+
+function drawTag(ctx: CanvasRenderingContext2D, label: string): void {
+  const width = Math.min(
+    textWidth(ctx, label, TAG_FONT) + TAG_PADDING * 2,
+    STORY_WIDTH - TAG_LEFT * 2
+  );
+  fillRounded(
+    ctx,
+    { x: TAG_LEFT, y: STORY_SAFE_TOP, width, height: TAG_HEIGHT, radius: TAG_HEIGHT / 2 },
+    colors(ctx).tagBg
+  );
+  text(ctx, label, TAG_LEFT + TAG_PADDING, STORY_SAFE_TOP + TAG_HEIGHT / 2, {
+    ...TAG_FONT,
+    color: colors(ctx).ink,
+    baseline: 'middle',
+    maxWidth: width - TAG_PADDING * 2,
+  });
+}
+
+function capLine(
   ctx: CanvasRenderingContext2D,
   content: string,
-  y: number,
+  top: number,
   font: Font,
   color: string
-) {
-  text(ctx, content, CENTER_X, y, {
+): number {
+  const half = (font.size * CAP_HEIGHT) / 2;
+  text(ctx, content, SIDE, top + half, {
     ...font,
     color,
-    align: 'center',
     baseline: 'middle',
-    maxWidth: STORY_CONTENT_WIDTH,
+    maxWidth: CONTENT_WIDTH,
   });
+  return top + half * 2;
 }
 
 function fitted(
@@ -121,7 +251,7 @@ function fitted(
 ) {
   return fitTitle(content, {
     sizes,
-    maxWidth: STORY_CONTENT_WIDTH,
+    maxWidth: CONTENT_WIDTH,
     maxLines,
     measureAt: (size) => (line) => textWidth(ctx, line, boldFont(size)),
   });
@@ -132,205 +262,99 @@ function drawTitle(
   content: string,
   sizes: readonly number[],
   top: number,
-  maxLines = 2
+  maxLines: number
 ): number {
   const title = fitted(ctx, content, sizes, maxLines);
-  const lineHeight = Math.round(title.size * TITLE_LEADING);
+  const leading = Math.round(title.size * TITLE_LEADING);
   title.lines.forEach((line, index) => {
-    centered(ctx, line, top + (index + 0.5) * lineHeight, boldFont(title.size), colors(ctx).ink);
+    capLine(ctx, line, top + index * leading, boldFont(title.size), colors(ctx).ink);
   });
-  return top + title.lines.length * lineHeight;
+  return top + (title.lines.length - 1) * leading + title.size * CAP_HEIGHT;
 }
 
-function drawHeadline(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
-  const title = fitted(ctx, spec.headline, HEADLINE_SIZES, 1);
-  centered(ctx, title.lines[0] ?? '', HEADLINE_Y, boldFont(title.size), colors(ctx).ink);
+function drawOverline(ctx: CanvasRenderingContext2D, content: string): number {
+  return (
+    capLine(ctx, content.toUpperCase(), CONTENT_TOP, OVERLINE_FONT, colors(ctx).accent) +
+    OVERLINE_HEIGHT -
+    OVERLINE_FONT.size * CAP_HEIGHT
+  );
 }
 
-function drawDetail(ctx: CanvasRenderingContext2D, content: string | null, y: number): void {
-  if (content) centered(ctx, content, y, DETAIL_FONT, colors(ctx).soft);
+function drawDetail(ctx: CanvasRenderingContext2D, content: string | null, top: number): number {
+  if (!content) return top;
+  return capLine(ctx, content, top, DETAIL_FONT, colors(ctx).soft);
 }
 
-function drawPosterRow(
-  ctx: CanvasRenderingContext2D,
-  posters: ReadonlyArray<string | null>,
-  assets: StoryAssets
-): void {
-  const width = COVER_POSTER_WIDTH;
-  const height = posterHeightOf(width);
-  const rowWidth = posters.length * width + (posters.length - 1) * COVER_POSTER_GAP;
-  posters.forEach((src, index) => {
-    drawPoster(
-      ctx,
-      src,
-      assets,
-      {
-        x: (STORY_WIDTH - rowWidth) / 2 + index * (width + COVER_POSTER_GAP),
-        y: COVER_POSTER_BOTTOM - height,
-        width,
-        height,
-        radius: MOSAIC_RADIUS,
-      },
-      SMALL_POSTER_SHADOW
-    );
-  });
+function drawCover(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  const top = drawOverline(ctx, spec.detail ?? '');
+  const year = fitted(ctx, spec.headline, GIANT_SIZES, 1);
+  const yearBottom = capLine(
+    ctx,
+    year.lines[0] ?? '',
+    top + 36,
+    boldFont(year.size),
+    colors(ctx).ink
+  );
+  drawTitle(ctx, spec.subline ?? '', GROUP_SIZES, yearBottom + 66, 2);
 }
 
-function drawCover(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets): void {
-  const year = fitted(ctx, spec.headline, COVER_YEAR_SIZES, 1);
-  centered(ctx, year.lines[0] ?? '', COVER_YEAR_Y, boldFont(year.size), colors(ctx).ink);
-  const nameBottom = drawTitle(ctx, spec.subline ?? '', COVER_NAME_SIZES, COVER_NAME_TOP);
-  drawDetail(ctx, spec.detail, nameBottom + 56);
-  drawPosterRow(ctx, spec.posters, assets);
+function drawFilms(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  const top = drawOverline(ctx, spec.subline ?? '');
+  const count = fitted(ctx, spec.headline, GIANT_SIZES, 1);
+  const bottom = capLine(
+    ctx,
+    count.lines[0] ?? '',
+    top + 36,
+    boldFont(count.size),
+    colors(ctx).ink
+  );
+  drawDetail(ctx, spec.detail, bottom + 66);
 }
 
-function mosaicWidth(rows: number): number {
-  const room = STORY_CONTENT_BOTTOM - MOSAIC_TOP - (rows - 1) * MOSAIC_GAP_Y;
-  return Math.min(MOSAIC_MAX_WIDTH, Math.floor(posterWidthFor(room / rows)));
-}
-
-function posterWidthFor(height: number): number {
-  return height / posterHeightOf(1);
-}
-
-function drawMoreTile(
-  ctx: CanvasRenderingContext2D,
-  label: string,
-  x: number,
-  y: number,
-  width: number
-) {
-  const height = posterHeightOf(width);
-  fillRounded(ctx, { x, y, width, height, radius: MOSAIC_RADIUS }, colors(ctx).chipBg);
-  text(ctx, label, x + width / 2, y + height / 2, {
-    ...boldFont(Math.round(width * 0.3)),
-    color: colors(ctx).chipText,
-    align: 'center',
-    baseline: 'middle',
-  });
-}
-
-function drawMosaic(
-  ctx: CanvasRenderingContext2D,
-  spec: YearReviewSpec,
-  assets: StoryAssets
-): void {
-  const tiles: Array<string | null> = [...spec.posters];
-  const total = tiles.length + (spec.moreText ? 1 : 0);
-  if (total === 0) return;
-  const rows = Math.ceil(total / MOSAIC_COLUMNS);
-  const width = mosaicWidth(rows);
-  const height = posterHeightOf(width);
-  for (let index = 0; index < total; index += 1) {
-    const row = Math.floor(index / MOSAIC_COLUMNS);
-    const inRow = Math.min(MOSAIC_COLUMNS, total - row * MOSAIC_COLUMNS);
-    const rowWidth = inRow * width + (inRow - 1) * MOSAIC_GAP_X;
-    const x = (STORY_WIDTH - rowWidth) / 2 + (index % MOSAIC_COLUMNS) * (width + MOSAIC_GAP_X);
-    const y = MOSAIC_TOP + row * (height + MOSAIC_GAP_Y);
-    if (index < tiles.length) {
-      drawPoster(
-        ctx,
-        tiles[index] ?? null,
-        assets,
-        { x, y, width, height, radius: MOSAIC_RADIUS },
-        SMALL_POSTER_SHADOW
-      );
-    } else if (spec.moreText) {
-      drawMoreTile(ctx, spec.moreText, x, y, width);
-    }
-  }
-}
-
-function drawFilms(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets): void {
-  const count = fitted(ctx, spec.headline, FILMS_COUNT_SIZES, 1);
-  centered(ctx, count.lines[0] ?? '', FILMS_COUNT_Y, boldFont(count.size), colors(ctx).ink);
-  if (spec.subline) centered(ctx, spec.subline, FILMS_SEEN_Y, boldFont(64), colors(ctx).ink);
-  drawDetail(ctx, spec.detail, FILMS_DETAIL_Y);
-  drawMosaic(ctx, spec, assets);
-}
-
-function drawRatingLine(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+function drawRatingLine(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, top: number): number {
   const film = spec.film;
-  if (film?.ratingValue == null || !film.ratingText) return;
-  const font = boldFont(72);
-  const gap = 28;
-  const width = starsWidth(FILM_STAR_SIZE) + gap + textWidth(ctx, film.ratingText, font);
-  const left = (STORY_WIDTH - width) / 2;
-  drawStars(ctx, film.ratingValue, left, FILM_RATING_Y - FILM_STAR_SIZE / 2, FILM_STAR_SIZE);
-  text(ctx, film.ratingText, left + starsWidth(FILM_STAR_SIZE) + gap, FILM_RATING_Y, {
-    ...font,
+  if (film?.ratingValue == null || !film.ratingText) return top;
+  const centerY = top + STAR_SIZE / 2;
+  drawStars(ctx, film.ratingValue, SIDE, top, STAR_SIZE);
+  text(ctx, film.ratingText, SIDE + starsWidth(STAR_SIZE) + 30, centerY, {
+    ...RATING_FONT,
     color: colors(ctx).ink,
     baseline: 'middle',
   });
+  return top + STAR_SIZE;
 }
 
-function drawBigPoster(
-  ctx: CanvasRenderingContext2D,
-  spec: YearReviewSpec,
-  assets: StoryAssets,
-  top: number,
-  width: number
-): number {
-  const height = posterHeightOf(width);
-  drawPoster(
-    ctx,
-    spec.posters[0] ?? null,
-    assets,
-    { x: (STORY_WIDTH - width) / 2, y: top, width, height, radius: 32 },
-    LARGE_POSTER_SHADOW
-  );
-  return top + height;
+function drawFilm(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  const top = drawOverline(ctx, spec.headline);
+  const titleBottom = drawTitle(ctx, spec.film?.title ?? '', TITLE_SIZES, top + 36, 2);
+  const ratingBottom = drawRatingLine(ctx, spec, titleBottom + 54);
+  drawDetail(ctx, spec.detail, ratingBottom + 54);
 }
 
-function drawFilm(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets): void {
-  drawRatingLine(ctx, spec);
-  const posterBottom = drawBigPoster(ctx, spec, assets, FILM_POSTER_TOP, FILM_POSTER_WIDTH);
-  const titleBottom = drawTitle(
-    ctx,
-    spec.film?.title ?? '',
-    FILM_TITLE_SIZES,
-    posterBottom + FILM_TITLE_GAP - 20
-  );
-  drawDetail(ctx, spec.detail, titleBottom + FILM_DETAIL_GAP - 20);
-}
-
-function drawProposers(
-  ctx: CanvasRenderingContext2D,
-  spec: YearReviewSpec,
-  assets: StoryAssets
-): void {
-  const [leader, ...others] = spec.people;
-  if (!leader) return;
-  drawAvatar(ctx, leader.avatarSrc, assets, leader.initials, {
-    x: (STORY_WIDTH - LEADER_AVATAR_SIZE) / 2,
-    y: LEADER_TOP,
-    size: LEADER_AVATAR_SIZE,
-    ring: false,
-  });
-  const name = fitted(ctx, leader.name, LEADER_NAME_SIZES, 1);
-  centered(ctx, name.lines[0] ?? '', LEADER_NAME_Y, boldFont(name.size), colors(ctx).ink);
-  drawDetail(ctx, spec.detail, LEADER_DETAIL_Y);
-
-  const left = STORY_SIDE + ROW_INSET;
-  const right = STORY_WIDTH - STORY_SIDE - ROW_INSET;
+function drawPeopleRows(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets) {
+  const others = spec.people.slice(1);
+  const right = STORY_WIDTH - SIDE;
   others.forEach((person, index) => {
-    const centerY = OTHERS_TOP + index * OTHER_ROW_HEIGHT + OTHER_ROW_HEIGHT / 2;
+    const rowTop = LIST_BOTTOM - (others.length - index) * ROW_HEIGHT;
+    const centerY = rowTop + ROW_HEIGHT / 2;
+    ctx.fillStyle = colors(ctx).rowLine;
+    ctx.fillRect(SIDE, rowTop, CONTENT_WIDTH, 2);
     drawAvatar(ctx, person.avatarSrc, assets, person.initials, {
-      x: left,
-      y: centerY - OTHER_AVATAR_SIZE / 2,
-      size: OTHER_AVATAR_SIZE,
+      x: SIDE,
+      y: centerY - ROW_AVATAR_SIZE / 2,
+      size: ROW_AVATAR_SIZE,
       ring: false,
     });
-    const count = textWidth(ctx, person.countText, boldFont(56));
-    text(ctx, person.name, left + OTHER_AVATAR_SIZE + 32, centerY, {
-      size: 48,
-      weight: 700,
+    const countWidth = textWidth(ctx, person.countText, ROW_COUNT_FONT);
+    const nameLeft = SIDE + ROW_AVATAR_SIZE + 36;
+    text(ctx, person.name, nameLeft, centerY, {
+      ...ROW_FONT,
       color: colors(ctx).ink,
       baseline: 'middle',
-      maxWidth: right - count - 40 - (left + OTHER_AVATAR_SIZE + 32),
+      maxWidth: right - countWidth - 48 - nameLeft,
     });
     text(ctx, person.countText, right, centerY, {
-      ...boldFont(56),
+      ...ROW_COUNT_FONT,
       color: colors(ctx).ink,
       align: 'right',
       baseline: 'middle',
@@ -338,94 +362,104 @@ function drawProposers(
   });
 }
 
-function spreadX(value: number): number {
-  const start = STORY_SIDE + SPLIT_INSET;
-  const end = STORY_WIDTH - STORY_SIDE - SPLIT_INSET;
-  const share =
-    (Math.min(Math.max(value, RATING_MIN), RATING_MAX) - RATING_MIN) / (RATING_MAX - RATING_MIN);
-  return start + share * (end - start);
+function drawProposers(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets) {
+  const top = drawOverline(ctx, spec.headline);
+  const leader = spec.people[0];
+  if (!leader) return;
+  drawLeaderAvatar(ctx, spec, assets);
+  const nameBottom = drawTitle(ctx, leader.name, TITLE_SIZES, top + 36, 1);
+  drawDetail(ctx, spec.detail, nameBottom + 48);
+  drawPeopleRows(ctx, spec, assets);
 }
 
-function drawSpread(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+function spreadX(value: number): number {
+  const share =
+    (Math.min(Math.max(value, RATING_MIN), RATING_MAX) - RATING_MIN) / (RATING_MAX - RATING_MIN);
+  return SIDE + SPLIT_DOT_RADIUS + share * (CONTENT_WIDTH - SPLIT_DOT_RADIUS * 2);
+}
+
+function drawSpread(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, lineY: number): void {
   const spread = spec.spread;
   if (!spread || spread.values.length === 0) return;
-  ctx.save();
-  ctx.strokeStyle = colors(ctx).rowLine;
-  ctx.lineWidth = 8;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(spreadX(RATING_MIN), SPLIT_LINE_Y);
-  ctx.lineTo(spreadX(RATING_MAX), SPLIT_LINE_Y);
-  ctx.stroke();
+  ctx.fillStyle = colors(ctx).rowLine;
+  ctx.fillRect(SIDE, lineY - 1, CONTENT_WIDTH, 3);
   const stacked = new Map<number, number>();
   ctx.fillStyle = colors(ctx).star;
   for (const value of spread.values) {
     const level = stacked.get(value) ?? 0;
     stacked.set(value, level + 1);
     ctx.beginPath();
-    ctx.arc(
-      spreadX(value),
-      SPLIT_LINE_Y - level * SPLIT_DOT_STACK,
-      SPLIT_DOT_RADIUS,
-      0,
-      Math.PI * 2
-    );
+    ctx.arc(spreadX(value), lineY - level * SPLIT_DOT_STACK, SPLIT_DOT_RADIUS, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
-  const labelY = SPLIT_LINE_Y + SPLIT_LABEL_GAP;
   const low = spread.values[0] ?? RATING_MIN;
   const high = spread.values.at(-1) ?? RATING_MAX;
   const style = {
-    ...boldFont(44),
-    color: colors(ctx).ink,
+    ...SPLIT_LABEL_FONT,
+    color: colors(ctx).soft,
     align: 'center' as const,
     baseline: 'middle' as const,
   };
-  text(ctx, spread.minText, spreadX(low), labelY, style);
-  if (high !== low) text(ctx, spread.maxText, spreadX(high), labelY, style);
+  text(ctx, spread.minText, spreadX(low), lineY + SPLIT_LABEL_GAP, style);
+  if (high !== low) text(ctx, spread.maxText, spreadX(high), lineY + SPLIT_LABEL_GAP, style);
 }
 
-function drawDivisive(
-  ctx: CanvasRenderingContext2D,
-  spec: YearReviewSpec,
-  assets: StoryAssets
-): void {
-  const posterBottom = drawBigPoster(ctx, spec, assets, SPLIT_POSTER_TOP, SPLIT_POSTER_WIDTH);
-  drawTitle(ctx, spec.film?.title ?? '', SPLIT_TITLE_SIZES, posterBottom + 40, 1);
-  drawSpread(ctx, spec);
-  if (spec.detail) centered(ctx, spec.detail, SPLIT_RANGE_Y, boldFont(64), colors(ctx).ink);
+function drawDivisive(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  const top = drawOverline(ctx, spec.headline);
+  const titleBottom = drawTitle(ctx, spec.film?.title ?? '', TITLE_SIZES, top + 36, 2);
+  const detailBottom = drawDetail(ctx, spec.detail, titleBottom + 48);
+  drawSpread(ctx, spec, detailBottom + SPLIT_LINE_GAP);
 }
 
 function drawSummary(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
-  const left = STORY_SIDE + ROW_INSET;
-  const width = STORY_CONTENT_WIDTH - ROW_INSET * 2;
+  const top = drawOverline(ctx, spec.headline) + SUMMARY_TOP_GAP;
+  const right = STORY_WIDTH - SIDE;
   spec.rows.forEach((row, index) => {
-    const top = ROWS_TOP + index * ROW_HEIGHT;
+    const rowTop = top + index * SUMMARY_ROW_HEIGHT;
     if (index > 0) {
       ctx.fillStyle = colors(ctx).rowLine;
-      ctx.fillRect(left, top, width, 2);
+      ctx.fillRect(SIDE, rowTop, CONTENT_WIDTH, 2);
     }
-    text(ctx, row.label, left, top + 48, {
-      size: 38,
-      weight: 600,
+    const valueY = rowTop + SUMMARY_VALUE_Y;
+    const detailWidth = textWidth(ctx, row.detail, SUMMARY_NOTE_FONT);
+    text(ctx, row.label, SIDE, rowTop + SUMMARY_LABEL_Y, {
+      ...SUMMARY_NOTE_FONT,
       color: colors(ctx).soft,
       baseline: 'middle',
-      maxWidth: width,
+      maxWidth: CONTENT_WIDTH,
     });
-    text(ctx, row.value, left, top + 120, {
-      ...boldFont(72),
+    text(ctx, row.detail, right, valueY, {
+      ...SUMMARY_NOTE_FONT,
+      color: colors(ctx).soft,
+      align: 'right',
+      baseline: 'middle',
+    });
+    text(ctx, row.value, SIDE, valueY, {
+      ...SUMMARY_VALUE_FONT,
       color: colors(ctx).ink,
       baseline: 'middle',
-      maxWidth: width,
+      maxWidth: CONTENT_WIDTH - detailWidth - SUMMARY_GAP,
     });
-    text(ctx, row.detail, left, top + 190, {
-      size: 44,
-      weight: 500,
-      color: colors(ctx).soft,
-      baseline: 'middle',
-      maxWidth: width,
-    });
+  });
+}
+
+function drawFoot(ctx: CanvasRenderingContext2D, footer: string, assets: StoryAssets): void {
+  const logo = assets.get(STORY_LOGO_SRC);
+  const logoWidth = logo ? FOOT_LOGO_SIZE + FOOT_LOGO_GAP : 0;
+  if (logo) {
+    ctx.drawImage(
+      logo,
+      SIDE,
+      STORY_FOOT_CENTER_Y - FOOT_LOGO_SIZE / 2,
+      FOOT_LOGO_SIZE,
+      FOOT_LOGO_SIZE
+    );
+  }
+  text(ctx, footer, SIDE + logoWidth, STORY_FOOT_CENTER_Y, {
+    ...FOOT_FONT,
+    color: colors(ctx).soft,
+    baseline: 'middle',
+    maxWidth: CONTENT_WIDTH - logoWidth,
   });
 }
 
@@ -442,18 +476,9 @@ const CARDS: Record<
   summary: drawSummary,
 };
 
-const HEADLINED = new Set<YearReviewCardKind>([
-  'best',
-  'worst',
-  'proposers',
-  'divisive',
-  'summary',
-]);
-
 export function yearReviewSources(spec: YearReviewSpec): string[] {
   const sources = [
     STORY_LOGO_SRC,
-    spec.backdropSrc,
     ...spec.posters,
     ...spec.people.map((person) => person.avatarSrc),
   ];
@@ -466,11 +491,13 @@ export function drawYearReview(
   assets: StoryAssets
 ): void {
   beginStory(ctx);
-  drawStoryGround(ctx, spec.backdropSrc ? assets.get(spec.backdropSrc) : undefined);
-  centered(ctx, spec.kicker, KICKER_Y, KICKER_FONT, colors(ctx).soft);
-  if (HEADLINED.has(spec.kind)) drawHeadline(ctx, spec);
+  ctx.fillStyle = colors(ctx).ground;
+  ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
+  drawHero(ctx, spec, assets);
+  drawFade(ctx);
+  drawTag(ctx, spec.kicker);
   CARDS[spec.kind](ctx, spec, assets);
-  drawStoryFoot(ctx, spec.footer, assets);
+  drawFoot(ctx, spec.footer, assets);
 }
 
 export function renderYearReviewImage(

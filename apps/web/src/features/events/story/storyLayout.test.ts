@@ -4,6 +4,7 @@ import {
   STORY_HEIGHT,
   STORY_SAFE_BOTTOM,
   STORY_SAFE_TOP,
+  coverCrop,
   filmSlideLayout,
   filmsGrid,
   fitScale,
@@ -204,5 +205,22 @@ describe('filmsGrid', () => {
     expect(filmsGrid(7)).toMatchObject({ columns: 5, showCount: false });
     expect(filmsGrid(10).columns).toBe(5);
     expect(filmsGrid(10).posterWidth).toBeLessThan(filmsGrid(6).posterWidth);
+  });
+});
+
+describe('coverCrop', () => {
+  const rounded = (crop: Record<string, number>) =>
+    Object.fromEntries(Object.entries(crop).map(([key, value]) => [key, Math.round(value)]));
+
+  it('keeps the full width of a poster taller than its box and starts at the focus', () => {
+    const crop = coverCrop({ width: 500, height: 750 }, { width: 1080, height: 1020 }, 0);
+
+    expect(rounded(crop)).toEqual({ x: 0, y: 0, width: 500, height: 472 });
+  });
+
+  it('keeps the full height of a poster wider than its box and centres it', () => {
+    const crop = coverCrop({ width: 500, height: 750 }, { width: 360, height: 1020 }, 0.5);
+
+    expect(rounded(crop)).toEqual({ x: 118, y: 0, width: 265, height: 750 });
   });
 });

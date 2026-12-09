@@ -309,3 +309,19 @@ export function ratingsRowsTop(layout: RatingsLayout): number {
     layout.listGap
   );
 }
+
+export type Size = { width: number; height: number };
+
+export type Crop = { x: number; y: number; width: number; height: number };
+
+export function coverCrop(source: Size, box: Size, focusY: number): Crop {
+  const scale = Math.max(box.width / source.width, box.height / source.height);
+  const width = box.width / scale;
+  const height = box.height / scale;
+  return {
+    x: (source.width - width) / 2,
+    y: (source.height - height) * focusY,
+    width,
+    height,
+  };
+}

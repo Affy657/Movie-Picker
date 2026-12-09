@@ -2553,7 +2553,6 @@ export const en: BaseLocale = {
       runtimeMinutes: '{{count}} min',
       filmsDetailWithRuntime: '{{nights}} and {{runtime}} of film.',
       filmsDetail: '{{nights}}.',
-      moreFilms: '+{{count}}',
       best: 'Best rated',
       worst: 'Worst rated',
       proposedBy: 'Suggested by {{name}}, seen on {{date}}.',

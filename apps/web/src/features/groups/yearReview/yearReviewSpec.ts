@@ -4,7 +4,7 @@ import type { RatingScale } from '@/shared/types/theme';
 import { avatarUrl } from '@/shared/utils/avatar';
 import { formatRating } from '@/shared/utils/formatRating';
 import { initialsOf } from '@/shared/utils/initials';
-import { posterImageSrc } from '@/shared/utils/posterUrl';
+import { posterImageSrc, posterSrcAtSize } from '@/shared/utils/posterUrl';
 import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
 
 export type YearReviewCardKind =
@@ -13,6 +13,8 @@ export type YearReviewCardKind =
 export const MAX_COVER_POSTERS = 3;
 export const MAX_FILM_POSTERS = 12;
 export const MAX_PROPOSERS = 5;
+export const MAX_SUMMARY_POSTERS = 3;
+const LARGE_POSTER_SIZE = 'w780';
 
 export type YearReviewPersonSpec = {
   name: string;
@@ -43,12 +45,10 @@ export type YearReviewSpec = {
   kind: YearReviewCardKind;
   kicker: string;
   footer: string;
-  backdropSrc: string | null;
   headline: string;
   subline: string | null;
   detail: string | null;
   posters: Array<string | null>;
-  moreText: string | null;
   film: YearReviewFilmSpec | null;
   people: YearReviewPersonSpec[];
   spread: YearReviewSpreadSpec | null;
@@ -76,8 +76,17 @@ function posterOf(film: YearReviewFilm | null | undefined): string | null {
   return posterImageSrc(film?.posterPath) ?? null;
 }
 
-function coverFilm(review: GroupYearReview): YearReviewFilm | null {
-  return review.best ?? review.films.find((item) => !!item.posterPath) ?? null;
+function largePosterOf(film: YearReviewFilm | null | undefined): string | null {
+  return posterSrcAtSize(posterOf(film) ?? undefined, LARGE_POSTER_SIZE) ?? null;
+}
+
+function summaryPosters(review: GroupYearReview): Array<string | null> {
+  const highlights = [review.best, review.worst, review.mostDivisive?.film].filter(
+    (film): film is YearReviewFilm => !!film
+  );
+  const films = highlights.length > 0 ? highlights : review.films;
+  const unique = [...new Map(films.map((film) => [film.movieId, film])).values()];
+  return unique.slice(0, MAX_SUMMARY_POSTERS).map(largePosterOf);
 }
 
 function ratingText(
@@ -128,16 +137,6 @@ function filmsDetail(review: GroupYearReview, t: Translate): string {
         runtime: runtimeText(review.runtimeMinutes, t),
       })
     : t('groups.yearReview.filmsDetail', { nights });
-}
-
-function filmPosters(review: GroupYearReview, t: Translate) {
-  const posters = review.films.map(posterOf);
-  if (posters.length <= MAX_FILM_POSTERS) return { posters, moreText: null };
-  const shown = posters.slice(0, MAX_FILM_POSTERS - 1);
-  return {
-    posters: shown,
-    moreText: t('groups.yearReview.moreFilms', { count: review.filmCount - shown.length }),
-  };
 }
 
 function personOf(
@@ -218,8 +217,7 @@ function filmCard(
   if (!film) return { headline: label };
   return {
     headline: label,
-    backdropSrc: posterOf(film),
-    posters: [posterOf(film)],
+    posters: [largePosterOf(film)],
     film: filmSpec(film, options),
     detail: seenText(film, options),
   };
@@ -237,7 +235,7 @@ function cardContent(
         headline: String(review.year),
         subline: review.groupName,
         detail: t('groups.yearReview.coverSubtitle'),
-        posters: review.films.slice(0, MAX_COVER_POSTERS).map(posterOf),
+        posters: review.films.slice(0, MAX_COVER_POSTERS).map(largePosterOf),
       };
     case 'films':
       return {
@@ -253,8 +251,7 @@ function cardContent(
             : 'groups.yearReview.seenTogether'
         ),
         detail: filmsDetail(review, t),
-        backdropSrc: posterOf(review.films[0]),
-        ...filmPosters(review, t),
+        posters: review.films.slice(0, MAX_FILM_POSTERS).map(posterOf),
       };
     case 'best':
       return filmCard(t('groups.yearReview.best'), review.best, options);
@@ -284,8 +281,7 @@ function cardContent(
       const spread = spreadOf(split.ratings, options);
       return {
         headline: t('groups.yearReview.divisive'),
-        backdropSrc: posterOf(split.film),
-        posters: [posterOf(split.film)],
+        posters: [largePosterOf(split.film)],
         film: filmSpec(split.film, options),
         spread,
         detail: t('groups.yearReview.range', { min: spread.minText, max: spread.maxText }),
@@ -294,6 +290,7 @@ function cardContent(
     case 'summary':
       return {
         headline: t('groups.yearReview.summary', { year: review.year }),
+        posters: summaryPosters(review),
         rows: summaryRows(review, options),
       };
   }
@@ -312,13 +309,11 @@ export function yearReviewSpec(
     subline: null,
     detail: null,
     posters: [],
-    moreText: null,
     film: null,
     people: [],
     spread: null,
     rows: [],
     ...content,
-    backdropSrc: content.backdropSrc ?? posterOf(coverFilm(review)),
   };
 }
 

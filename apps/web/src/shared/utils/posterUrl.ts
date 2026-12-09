@@ -2,7 +2,7 @@ import { apiUrl } from '@/shared/api/client';
 
 const TMDB_POSTER_SIZE_SEGMENT = /\/t\/p\/w\d+\//i;
 const RELAY_POSTER_SIZE_SEGMENT = /\/api\/v1\/posters\/tmdb\/w\d+\//;
-const RELAY_POSTER_SIZES = new Set(['w92', 'w185', 'w342', 'w500']);
+const RELAY_POSTER_SIZES = new Set(['w92', 'w185', 'w342', 'w500', 'w780']);
 const LIST_SRCSET_SIZES = ['w92', 'w185', 'w342'];
 const RELAY_SRCSET_SIZES = [...LIST_SRCSET_SIZES, 'w500'];
 

@@ -2588,7 +2588,6 @@ export const fr = {
       runtimeMinutes: '{{count}} min',
       filmsDetailWithRuntime: '{{nights}} et {{runtime}} de film.',
       filmsDetail: '{{nights}}.',
-      moreFilms: '+{{count}}',
       best: 'Meilleure note',
       worst: 'Pire note',
       proposedBy: 'Proposé par {{name}}, vu le {{date}}.',
