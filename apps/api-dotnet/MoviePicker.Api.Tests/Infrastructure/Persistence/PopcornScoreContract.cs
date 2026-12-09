@@ -6,8 +6,8 @@ namespace MoviePicker.Api.Tests.Infrastructure.Persistence;
 
 public abstract class PopcornScoreContract
 {
-    private const string Today = "2026-12-09";
-    private const string Tomorrow = "2026-12-10";
+    private const string ThisWeek = "2026-12-07";
+    private const string NextWeek = "2026-12-14";
 
     protected abstract IUserRepository Users { get; }
 
@@ -35,58 +35,58 @@ public abstract class PopcornScoreContract
 
         var reloaded = await ReloadAsync(user);
         Assert.Equal(420, reloaded.PopcornBest);
-        Assert.Null(reloaded.PopcornDay);
-        Assert.Equal(0, reloaded.PopcornDayBest);
+        Assert.Null(reloaded.PopcornWeek);
+        Assert.Equal(0, reloaded.PopcornWeekBest);
         Assert.True(reloaded.Version > user.Version);
     }
 
     [Fact]
-    public async Task RecordPopcornScoreAsync_KeepsTheBestScoreOfTheDay()
+    public async Task RecordPopcornScoreAsync_KeepsTheBestScoreOfTheWeek()
     {
         var user = await NewUserAsync();
 
-        await Users.RecordPopcornScoreAsync(user.Id, 300, Today);
-        await Users.RecordPopcornScoreAsync(user.Id, 200, Today);
+        await Users.RecordPopcornScoreAsync(user.Id, 300, ThisWeek);
+        await Users.RecordPopcornScoreAsync(user.Id, 200, ThisWeek);
         await Users.RecordPopcornScoreAsync(user.Id, 900, null);
 
         var reloaded = await ReloadAsync(user);
-        Assert.Equal(Today, reloaded.PopcornDay);
-        Assert.Equal(300, reloaded.PopcornDayBest);
+        Assert.Equal(ThisWeek, reloaded.PopcornWeek);
+        Assert.Equal(300, reloaded.PopcornWeekBest);
         Assert.Equal(900, reloaded.PopcornBest);
     }
 
     [Fact]
-    public async Task RecordPopcornScoreAsync_StartsANewDayFromItsFirstScore()
+    public async Task RecordPopcornScoreAsync_StartsANewWeekFromItsFirstScore()
     {
         var user = await NewUserAsync();
 
-        await Users.RecordPopcornScoreAsync(user.Id, 800, Today);
-        await Users.RecordPopcornScoreAsync(user.Id, 150, Tomorrow);
+        await Users.RecordPopcornScoreAsync(user.Id, 800, ThisWeek);
+        await Users.RecordPopcornScoreAsync(user.Id, 150, NextWeek);
 
         var reloaded = await ReloadAsync(user);
-        Assert.Equal(Tomorrow, reloaded.PopcornDay);
-        Assert.Equal(150, reloaded.PopcornDayBest);
+        Assert.Equal(NextWeek, reloaded.PopcornWeek);
+        Assert.Equal(150, reloaded.PopcornWeekBest);
         Assert.Equal(800, reloaded.PopcornBest);
     }
 
     [Fact]
-    public async Task RecordPopcornScoreAsync_KeepsTheNewerDayWhenALateScoreOfTheDayBeforeArrives()
+    public async Task RecordPopcornScoreAsync_KeepsTheNewerWeekWhenALateScoreOfTheWeekBeforeArrives()
     {
         var user = await NewUserAsync();
 
-        await Users.RecordPopcornScoreAsync(user.Id, 150, Tomorrow);
-        await Users.RecordPopcornScoreAsync(user.Id, 800, Today);
+        await Users.RecordPopcornScoreAsync(user.Id, 150, NextWeek);
+        await Users.RecordPopcornScoreAsync(user.Id, 800, ThisWeek);
 
         var reloaded = await ReloadAsync(user);
-        Assert.Equal(Tomorrow, reloaded.PopcornDay);
-        Assert.Equal(150, reloaded.PopcornDayBest);
+        Assert.Equal(NextWeek, reloaded.PopcornWeek);
+        Assert.Equal(150, reloaded.PopcornWeekBest);
         Assert.Equal(800, reloaded.PopcornBest);
     }
 
     [Fact]
     public async Task RecordPopcornScoreAsync_IgnoresAnUnknownAccount()
     {
-        await Users.RecordPopcornScoreAsync("0123456789abcdef01234567", 100, Today);
+        await Users.RecordPopcornScoreAsync("0123456789abcdef01234567", 100, ThisWeek);
 
         Assert.Null(await Users.GetByIdAsync("0123456789abcdef01234567"));
     }

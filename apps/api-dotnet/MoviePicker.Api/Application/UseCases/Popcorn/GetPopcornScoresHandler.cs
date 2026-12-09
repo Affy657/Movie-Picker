@@ -17,17 +17,17 @@ public sealed class GetPopcornScoresHandler(
         var me = await users.GetByIdAsync(userId, ct) ?? throw Errors.UserNotFound();
         var friendIds = await FriendIdsAsync(userId, ct);
         var friends = friendIds.Count == 0 ? [] : await users.ListByIdsAsync(friendIds, ct);
-        var day = PopcornScore.DayOf(clock.GetUtcNow());
+        var week = PopcornScore.WeekOf(clock.GetUtcNow());
 
         var players = friends
             .Prepend(me)
             .Where(HasPlayed)
-            .Select(player => PopcornPlayerResponse.From(player, day, player.Id == userId))
+            .Select(player => PopcornPlayerResponse.From(player, week, player.Id == userId))
             .OrderByDescending(player => player.Best)
             .ThenBy(player => player.DisplayName, StringComparer.CurrentCulture)
             .ToList();
 
-        return new PopcornScoresResponse { Day = day, Players = players };
+        return new PopcornScoresResponse { Week = week, Players = players };
     }
 
     private async Task<HashSet<string>> FriendIdsAsync(string userId, CancellationToken ct)

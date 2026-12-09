@@ -14,8 +14,8 @@ public sealed class RecordPopcornScoreRequest
     [Range(1, PopcornScore.MaxSeconds)]
     public int Seconds { get; init; }
 
-    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "day must be YYYY-MM-DD")]
-    public string? Day { get; init; }
+    [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "week must be YYYY-MM-DD")]
+    public string? Week { get; init; }
 }
 
 public sealed class PopcornPlayerResponse
@@ -26,10 +26,10 @@ public sealed class PopcornPlayerResponse
     public string? Handle { get; init; }
     public AccentColor AccentColor { get; init; }
     public int Best { get; init; }
-    public int DayBest { get; init; }
+    public int WeekBest { get; init; }
     public bool IsMe { get; init; }
 
-    public static PopcornPlayerResponse From(User user, string day, bool isMe)
+    public static PopcornPlayerResponse From(User user, string week, bool isMe)
     {
         var person = DisplayedPerson.From(user);
         return new PopcornPlayerResponse
@@ -40,7 +40,7 @@ public sealed class PopcornPlayerResponse
             Handle = person.PublicHandle,
             AccentColor = person.AccentColor,
             Best = user.PopcornBest,
-            DayBest = user.PopcornDay == day ? user.PopcornDayBest : 0,
+            WeekBest = user.PopcornWeek == week ? user.PopcornWeekBest : 0,
             IsMe = isMe
         };
     }
@@ -48,6 +48,6 @@ public sealed class PopcornPlayerResponse
 
 public sealed class PopcornScoresResponse
 {
-    public string Day { get; init; } = string.Empty;
+    public string Week { get; init; } = string.Empty;
     public IReadOnlyList<PopcornPlayerResponse> Players { get; init; } = [];
 }

@@ -5,14 +5,20 @@ const PARIS_DAY = new Intl.DateTimeFormat('en-US', {
   day: '2-digit',
 });
 
-export function popcornDayKey(now: Date): string {
+const DAY_MS = 86_400_000;
+const DAYS_PER_WEEK = 7;
+const DAYS_FROM_SUNDAY_TO_MONDAY = 6;
+
+export function popcornWeekKey(now: Date): string {
   const parts = PARIS_DAY.formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((entry) => entry.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')}`;
+    Number(parts.find((entry) => entry.type === type)?.value ?? 0);
+  const parisDay = new Date(Date.UTC(part('year'), part('month') - 1, part('day')));
+  const sinceMonday = (parisDay.getUTCDay() + DAYS_FROM_SUNDAY_TO_MONDAY) % DAYS_PER_WEEK;
+  return new Date(parisDay.getTime() - sinceMonday * DAY_MS).toISOString().slice(0, 10);
 }
 
-function hashDay(day: string): number {
+function hashWeek(day: string): number {
   let hash = 2166136261;
   for (const character of day) {
     hash ^= character.codePointAt(0) ?? 0;
@@ -21,8 +27,8 @@ function hashDay(day: string): number {
   return hash >>> 0;
 }
 
-export function popcornDailyRandom(day: string): () => number {
-  let state = hashDay(day);
+export function popcornWeeklyRandom(day: string): () => number {
+  let state = hashWeek(day);
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
     let mixed = state;

@@ -236,35 +236,35 @@ public sealed class MongoUserRepository : IUserRepository
         await _collection.UpdateOneAsync(x => x.Id == userId, update, cancellationToken: ct);
     }
 
-    public async Task RecordPopcornScoreAsync(string userId, int score, string? day, CancellationToken ct = default)
+    public async Task RecordPopcornScoreAsync(string userId, int score, string? week, CancellationToken ct = default)
     {
         var filters = Builders<UserDocument>.Filter;
         var recordBest = Builders<UserDocument>.Update
             .Max(x => x.PopcornBest, score)
             .Inc(x => x.Version, 1);
-        if (day is null)
+        if (week is null)
         {
             await _collection.UpdateOneAsync(x => x.Id == userId, recordBest, cancellationToken: ct);
             return;
         }
 
-        var sameDay = filters.And(filters.Eq(x => x.Id, userId), filters.Eq(x => x.PopcornDay, day));
-        var keepDayBest = recordBest.Max(x => x.PopcornDayBest, score);
-        var kept = await _collection.UpdateOneAsync(sameDay, keepDayBest, cancellationToken: ct);
+        var sameWeek = filters.And(filters.Eq(x => x.Id, userId), filters.Eq(x => x.PopcornWeek, week));
+        var keepWeekBest = recordBest.Max(x => x.PopcornWeekBest, score);
+        var kept = await _collection.UpdateOneAsync(sameWeek, keepWeekBest, cancellationToken: ct);
         if (kept.MatchedCount > 0)
             return;
 
-        var olderDay = filters.And(
+        var olderWeek = filters.And(
             filters.Eq(x => x.Id, userId),
-            filters.Or(filters.Eq(x => x.PopcornDay, null), filters.Lt(x => x.PopcornDay, day)));
+            filters.Or(filters.Eq(x => x.PopcornWeek, null), filters.Lt(x => x.PopcornWeek, week)));
         var started = await _collection.UpdateOneAsync(
-            olderDay,
-            recordBest.Set(x => x.PopcornDay, day).Set(x => x.PopcornDayBest, score),
+            olderWeek,
+            recordBest.Set(x => x.PopcornWeek, week).Set(x => x.PopcornWeekBest, score),
             cancellationToken: ct);
         if (started.MatchedCount > 0)
             return;
 
-        var keptLate = await _collection.UpdateOneAsync(sameDay, keepDayBest, cancellationToken: ct);
+        var keptLate = await _collection.UpdateOneAsync(sameWeek, keepWeekBest, cancellationToken: ct);
         if (keptLate.MatchedCount > 0)
             return;
 

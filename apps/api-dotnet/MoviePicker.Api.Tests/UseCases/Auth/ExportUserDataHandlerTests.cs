@@ -698,7 +698,7 @@ public sealed class ExportUserDataHandlerTests
 
         var export = await f.CreateHandler().HandleAsync(user.Id);
 
-        Assert.Equal((1200, "2026-12-09", 1200), (export.Profile.PopcornBest, export.Profile.PopcornDay, export.Profile.PopcornDayBest));
+        Assert.Equal((1200, "2026-12-09", 1200), (export.Profile.PopcornBest, export.Profile.PopcornWeek, export.Profile.PopcornWeekBest));
     }
 
     [Fact]

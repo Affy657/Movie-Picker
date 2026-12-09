@@ -175,13 +175,13 @@ public sealed class UserDocument
     [BsonIgnoreIfDefault]
     public int PopcornBest { get; set; }
 
-    [BsonElement("popcornDay")]
+    [BsonElement("popcornWeek")]
     [BsonIgnoreIfNull]
-    public string? PopcornDay { get; set; }
+    public string? PopcornWeek { get; set; }
 
-    [BsonElement("popcornDayBest")]
+    [BsonElement("popcornWeekBest")]
     [BsonIgnoreIfDefault]
-    public int PopcornDayBest { get; set; }
+    public int PopcornWeekBest { get; set; }
 
     [BsonElement("notificationPreferences")]
     [BsonIgnoreIfNull]

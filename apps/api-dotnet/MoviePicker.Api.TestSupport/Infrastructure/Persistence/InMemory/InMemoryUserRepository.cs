@@ -177,26 +177,26 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
-    public Task RecordPopcornScoreAsync(string userId, int score, string? day, CancellationToken ct = default)
+    public Task RecordPopcornScoreAsync(string userId, int score, string? week, CancellationToken ct = default)
     {
         _byId.SwapIfPresent(userId, user => user with
         {
             PopcornBest = Math.Max(user.PopcornBest, score),
-            PopcornDay = StartsNewerDay(user, day) ? day : user.PopcornDay,
-            PopcornDayBest = PopcornDayBestAfter(user, score, day),
+            PopcornWeek = StartsNewerWeek(user, week) ? week : user.PopcornWeek,
+            PopcornWeekBest = PopcornWeekBestAfter(user, score, week),
             Version = user.Version + 1
         });
         return Task.CompletedTask;
     }
 
-    private static bool StartsNewerDay(User user, string? day) =>
-        day is not null && (user.PopcornDay is null || string.CompareOrdinal(user.PopcornDay, day) < 0);
+    private static bool StartsNewerWeek(User user, string? week) =>
+        week is not null && (user.PopcornWeek is null || string.CompareOrdinal(user.PopcornWeek, week) < 0);
 
-    private static int PopcornDayBestAfter(User user, int score, string? day)
+    private static int PopcornWeekBestAfter(User user, int score, string? week)
     {
-        if (user.PopcornDay == day && day is not null)
-            return Math.Max(user.PopcornDayBest, score);
-        return StartsNewerDay(user, day) ? score : user.PopcornDayBest;
+        if (user.PopcornWeek == week && week is not null)
+            return Math.Max(user.PopcornWeekBest, score);
+        return StartsNewerWeek(user, week) ? score : user.PopcornWeekBest;
     }
 
     public Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default)

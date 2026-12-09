@@ -24,16 +24,16 @@ const MAX_DENSITY = 2;
 
 type Random = () => number;
 
-export type PopcornRecords = { best: number; dayBest: number };
+export type PopcornRecords = { best: number; weekBest: number };
 
-export type PopcornRival = { name: string; best: number; dayBest: number };
+export type PopcornRival = { name: string; best: number; weekBest: number };
 
 export type PopcornResult = {
   score: number;
   seconds: number;
   mode: PopcornMode;
   newBest: boolean;
-  newDayBest: boolean;
+  newWeekBest: boolean;
   passed: string | null;
 };
 
@@ -71,7 +71,7 @@ export function passedRival(
   previous: number,
   score: number
 ): string | null {
-  const scoreOf = (rival: PopcornRival) => (mode === 'day' ? rival.dayBest : rival.best);
+  const scoreOf = (rival: PopcornRival) => (mode === 'week' ? rival.weekBest : rival.best);
   const overtaken = rivals
     .filter((rival) => scoreOf(rival) > 0 && scoreOf(rival) >= previous && scoreOf(rival) < score)
     .sort((left, right) => scoreOf(right) - scoreOf(left));
@@ -142,9 +142,9 @@ export function startPopcornLoop({
     labels,
     mode,
     best: records.best,
-    dayBest: records.dayBest,
+    weekBest: records.weekBest,
     newBest: false,
-    newDayBest: false,
+    newWeekBest: false,
     passed: null,
     effects: createPopcornEffects(),
   };
@@ -158,18 +158,18 @@ export function startPopcornLoop({
   const endRun = () => {
     const { score, elapsed } = run.state;
     overAt = now();
-    const previous = mode === 'day' ? scene.dayBest : scene.best;
+    const previous = mode === 'week' ? scene.weekBest : scene.best;
     scene.newBest = score > scene.best;
-    scene.newDayBest = mode === 'day' && score > scene.dayBest;
+    scene.newWeekBest = mode === 'week' && score > scene.weekBest;
     scene.passed = passedRival(rivals, mode, previous, score);
     if (scene.newBest) scene.best = score;
-    if (scene.newDayBest) scene.dayBest = score;
+    if (scene.newWeekBest) scene.weekBest = score;
     onOver({
       score,
       seconds: Math.max(1, Math.ceil(elapsed)),
       mode,
       newBest: scene.newBest,
-      newDayBest: scene.newDayBest,
+      newWeekBest: scene.newWeekBest,
       passed: scene.passed,
     });
   };
@@ -229,7 +229,7 @@ export function startPopcornLoop({
       }
       if (now() - overAt <= POPCORN_RESTART_DELAY_MS) return;
       scene.newBest = false;
-      scene.newDayBest = false;
+      scene.newWeekBest = false;
       scene.passed = null;
       resetPopcornEffects(scene.effects);
       if (!resized) {
@@ -252,7 +252,7 @@ export function startPopcornLoop({
     pause,
     setRecords(next) {
       scene.best = next.best;
-      scene.dayBest = next.dayBest;
+      scene.weekBest = next.weekBest;
     },
     setRivals(next) {
       rivals = next;

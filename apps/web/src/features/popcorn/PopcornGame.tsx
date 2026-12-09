@@ -12,11 +12,11 @@ import type { PopcornLabels, PopcornMode } from './drawPopcornRun';
 import { usePopcornScores, useRecordPopcornRun, type PopcornScores } from './popcornApi';
 import {
   readPopcornBest,
-  readPopcornDayBest,
-  recordPopcornDayScore,
+  readPopcornWeekBest,
+  recordPopcornWeekScore,
   recordPopcornScore,
 } from './popcornBest';
-import { popcornDayKey } from './popcornDaily';
+import { popcornWeekKey } from './popcornWeekly';
 import type { PopcornRecords, PopcornResult, PopcornRival } from './popcornLoop';
 import PopcornBoard from './PopcornBoard';
 import PopcornScreen from './PopcornScreen';
@@ -31,34 +31,34 @@ import {
 import { createPopcornSound, readPopcornSound, savePopcornSound } from './popcornSound';
 import styles from './PopcornGame.module.css';
 
-const MODES: ReadonlyArray<PopcornMode> = ['free', 'day'];
+const MODES: ReadonlyArray<PopcornMode> = ['free', 'week'];
 
-type DeviceRecords = { best: number; dayBest: number };
+type DeviceRecords = { best: number; weekBest: number };
 
 function readDeviceRecords(): DeviceRecords {
-  return { best: readPopcornBest(), dayBest: readPopcornDayBest(popcornDayKey(new Date())) };
+  return { best: readPopcornBest(), weekBest: readPopcornWeekBest(popcornWeekKey(new Date())) };
 }
 
 function currentPlayers(scores: PopcornScores | undefined): PopcornScores['players'] {
   if (!scores) return [];
-  if (scores.day === popcornDayKey(new Date())) return scores.players;
-  return scores.players.map((player) => ({ ...player, dayBest: 0 }));
+  if (scores.week === popcornWeekKey(new Date())) return scores.players;
+  return scores.players.map((player) => ({ ...player, weekBest: 0 }));
 }
 
 function accountRecords(players: PopcornScores['players']): PopcornRecords {
   const me = players.find((player) => player.isMe);
-  return { best: me?.best ?? 0, dayBest: me?.dayBest ?? 0 };
+  return { best: me?.best ?? 0, weekBest: me?.weekBest ?? 0 };
 }
 
 function beatsAccount(result: PopcornResult, account: PopcornRecords): boolean {
   if (result.score > account.best) return true;
-  return result.mode === 'day' && result.score > account.dayBest;
+  return result.mode === 'week' && result.score > account.weekBest;
 }
 
 function rivalsOf(players: PopcornScores['players']): PopcornRival[] {
   return players
     .filter((player) => !player.isMe)
-    .map((player) => ({ name: player.displayName, best: player.best, dayBest: player.dayBest }));
+    .map((player) => ({ name: player.displayName, best: player.best, weekBest: player.weekBest }));
 }
 
 function prefersReducedMotion(): boolean {
@@ -67,7 +67,7 @@ function prefersReducedMotion(): boolean {
 
 function announcementKey(result: PopcornResult) {
   if (result.newBest) return 'popcorn.announceNewBest' as const;
-  if (result.newDayBest) return 'popcorn.announceNewDayBest' as const;
+  if (result.newWeekBest) return 'popcorn.announceNewWeekBest' as const;
   return 'popcorn.announceOver' as const;
 }
 
@@ -102,14 +102,14 @@ export default function PopcornGame() {
   const labels = useMemo<PopcornLabels>(
     () => ({
       best: t('popcorn.best'),
-      dayBest: t('popcorn.dayBest'),
+      weekBest: t('popcorn.weekBest'),
       start: t(keyboard ? 'popcorn.startKeyboard' : 'popcorn.startTouch'),
       replay: t(keyboard ? 'popcorn.replayKeyboard' : 'popcorn.replayTouch'),
       resume: t(keyboard ? 'popcorn.resumeKeyboard' : 'popcorn.resumeTouch'),
       pause: t('popcorn.pause'),
       over: t('popcorn.over'),
       newBest: t('popcorn.newBest'),
-      newDayBest: t('popcorn.newDayBest'),
+      newWeekBest: t('popcorn.newWeekBest'),
       streak: (multiplier) => t('popcorn.streak', { multiplier }),
       passed: (name) => t('popcorn.passed', { name }),
       stages: {
@@ -125,15 +125,15 @@ export default function PopcornGame() {
 
   const handleOver = useCallback(
     (result: PopcornResult) => {
-      const day = popcornDayKey(new Date());
+      const week = popcornWeekKey(new Date());
       recordPopcornScore(result.score);
-      if (result.mode === 'day') recordPopcornDayScore(day, result.score);
+      if (result.mode === 'week') recordPopcornWeekScore(week, result.score);
       setDevice(readDeviceRecords());
       if (signedIn && beatsAccount(result, account))
         recordRun.mutate({
           score: result.score,
           seconds: result.seconds,
-          day: result.mode === 'day' ? day : undefined,
+          week: result.mode === 'week' ? week : undefined,
         });
       setAnnouncement(t(announcementKey(result), { score: result.score }));
       setShareImage(null);
@@ -201,7 +201,7 @@ export default function PopcornGame() {
           onOver={handleOver}
         />
         <div className={styles.toolbar}>
-          <p id={hintId} className={styles.hint}>
+          <p id={hintId} className="visually-hidden">
             {t(keyboard ? 'popcorn.hintKeyboard' : 'popcorn.hintTouch')}
           </p>
           <div className={styles.actions}>

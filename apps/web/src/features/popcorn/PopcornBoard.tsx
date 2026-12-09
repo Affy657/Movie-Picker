@@ -21,25 +21,22 @@ export function popcornBoardRows(
   players: ReadonlyArray<PopcornPlayer>,
   mode: PopcornMode
 ): PopcornPlayer[] {
-  const scoreOf = (player: PopcornPlayer) => (mode === 'day' ? player.dayBest : player.best);
+  const scoreOf = (player: PopcornPlayer) => (mode === 'week' ? player.weekBest : player.best);
   return players
     .filter((player) => scoreOf(player) > 0)
     .sort((left, right) => scoreOf(right) - scoreOf(left))
     .slice(0, SHOWN_PLAYERS);
 }
 
-function GuestBoard({ mode }: Readonly<{ mode: PopcornMode }>) {
-  const { t } = useTranslation();
+function GuestBoard({ title }: Readonly<{ title: string }>) {
   const location = useLocation();
   return (
-    <div className={styles.guest}>
-      <p className={styles.note}>
-        {t(mode === 'day' ? 'popcorn.board.guestDay' : 'popcorn.board.guest')}
-      </p>
+    <section className={styles.board} aria-label={title}>
+      <h3 className={styles.boardTitle}>{title}</h3>
       <div className={styles.guestActions}>
         <AccountChoiceLinks returnTo={`${location.pathname}${location.search}`} />
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -50,8 +47,8 @@ export default function PopcornBoard({
   failed,
 }: Readonly<PopcornBoardProps>) {
   const { t, locale } = useTranslation();
-  if (!signedIn) return <GuestBoard mode={mode} />;
-  const title = t(mode === 'day' ? 'popcorn.board.titleDay' : 'popcorn.board.title');
+  const title = t(mode === 'week' ? 'popcorn.board.titleWeek' : 'popcorn.board.title');
+  if (!signedIn) return <GuestBoard title={title} />;
   const rows = popcornBoardRows(scores?.players ?? [], mode);
   const friendsPlayed = rows.some((player) => !player.isMe);
   const integer = new Intl.NumberFormat(locale);
@@ -68,7 +65,7 @@ export default function PopcornBoard({
               avatar={<Avatar avatarId={player.avatarId} pseudo={player.displayName} size="sm" />}
               name={player.isMe ? t('popcorn.board.me') : player.displayName}
               detail={t('popcorn.board.points', {
-                score: integer.format(mode === 'day' ? player.dayBest : player.best),
+                score: integer.format(mode === 'week' ? player.weekBest : player.best),
               })}
               to={player.handle && !player.isMe ? ROUTES.profile(player.handle) : undefined}
             />

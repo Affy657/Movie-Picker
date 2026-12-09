@@ -116,8 +116,8 @@ public sealed record User
     public int LetterboxdWatchlistCount { get; init; }
     public int LetterboxdWatchedCount { get; init; }
     public int PopcornBest { get; init; }
-    public string? PopcornDay { get; init; }
-    public int PopcornDayBest { get; init; }
+    public string? PopcornWeek { get; init; }
+    public int PopcornWeekBest { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; }
     public long Version { get; init; }

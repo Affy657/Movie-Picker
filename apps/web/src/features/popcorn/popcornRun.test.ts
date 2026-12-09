@@ -234,7 +234,7 @@ describe('createPopcornRun', () => {
     expect(kinds(360).slice(0, 12)).toEqual(kinds(800).slice(0, 12));
   });
 
-  it('keeps the course of the day identical whatever the kernels caught and the frame rate', () => {
+  it('keeps the course of the week identical whatever the kernels caught and the frame rate', () => {
     const groups = ({ bonus, frame }: { bonus: number; frame: number }) => {
       let seed = 11;
       const seeded = () => () => {

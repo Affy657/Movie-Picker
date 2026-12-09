@@ -59,11 +59,11 @@ public sealed class PopcornScoresEndpointsTests : IClassFixture<MoviePickerAppli
     }
 
     [Fact]
-    public async Task Post_MalformedDay_IsRefused()
+    public async Task Post_MalformedWeek_IsRefused()
     {
         var client = await IntegrationTestAuth.NewRegisteredClientAsync(_factory);
 
-        var response = await client.PostAsJsonAsync(Route, new RecordPopcornScoreRequest { Score = 10, Seconds = 3, Day = "today" }, Json);
+        var response = await client.PostAsJsonAsync(Route, new RecordPopcornScoreRequest { Score = 10, Seconds = 3, Week = "thisWeek" }, Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

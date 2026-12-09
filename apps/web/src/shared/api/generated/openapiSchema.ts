@@ -15991,9 +15991,9 @@ export interface components {
             letterboxdSyncWatched: boolean;
             /** Format: int32 */
             popcornBest: number;
-            popcornDay?: string | null;
+            popcornWeek?: string | null;
             /** Format: int32 */
-            popcornDayBest: number;
+            popcornWeekBest: number;
             eventTemplates: components["schemas"]["ExportedEventTemplate"][];
             /** Format: date-time */
             createdAt: string;
@@ -17303,11 +17303,11 @@ export interface components {
             /** Format: int32 */
             best: number;
             /** Format: int32 */
-            dayBest: number;
+            weekBest: number;
             isMe: boolean;
         };
         PopcornScoresResponse: {
-            day: string;
+            week: string;
             players: components["schemas"]["PopcornPlayerResponse"][];
         };
         PresenceRequest: {
@@ -17396,7 +17396,7 @@ export interface components {
             score: number;
             /** Format: int32 */
             seconds: number;
-            day?: string | null;
+            week?: string | null;
         };
         /** @enum {string} */
         RecurrenceFrequency: "weekly" | "biweekly" | "monthly";

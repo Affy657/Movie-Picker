@@ -11,7 +11,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import PopcornGame from './PopcornGame';
-import { popcornDayKey } from './popcornDaily';
+import { popcornWeekKey } from './popcornWeekly';
 import PopcornScreen from './PopcornScreen';
 import type { PopcornLabels } from './drawPopcornRun';
 import { POPCORN_BEST_KEY } from './popcornBest';
@@ -50,20 +50,20 @@ function player(overrides: Partial<PopcornPlayer>): PopcornPlayer {
     handle: null,
     accentColor: 'default',
     best: 0,
-    dayBest: 0,
+    weekBest: 0,
     isMe: false,
     ...overrides,
   };
 }
 
-const TODAY = popcornDayKey(new Date());
+const THIS_WEEK = popcornWeekKey(new Date());
 
 const BOARD: PopcornScores = {
-  day: TODAY,
+  week: THIS_WEEK,
   players: [
-    player({ id: 'me', displayName: 'Léa', best: 900, dayBest: 120, isMe: true }),
-    player({ id: 'hugo', displayName: 'Hugo', best: 4210, dayBest: 0, handle: 'hugo' }),
-    player({ id: 'ines', displayName: 'Inès', best: 300, dayBest: 860 }),
+    player({ id: 'me', displayName: 'Léa', best: 900, weekBest: 120, isMe: true }),
+    player({ id: 'hugo', displayName: 'Hugo', best: 4210, weekBest: 0, handle: 'hugo' }),
+    player({ id: 'ines', displayName: 'Inès', best: 300, weekBest: 860 }),
   ],
 };
 
@@ -127,14 +127,14 @@ function lastLoopOptions() {
 function labelsWith(best: string): PopcornLabels {
   return {
     best,
-    dayBest: 'Jour',
+    weekBest: 'Jour',
     start: 'Commencer',
     replay: 'Rejouer',
     resume: 'Reprendre',
     pause: 'Pause',
     over: 'Fin',
     newBest: 'Nouveau record',
-    newDayBest: 'Record du jour',
+    newWeekBest: 'Record de la semaine',
     streak: (multiplier) => `x${multiplier}`,
     passed: (name) => name,
     stages: { lobby: 'a', trailers: 'b', feature: 'c', finale: 'd', credits: 'e' },
@@ -147,7 +147,7 @@ function result(overrides: Partial<PopcornResult> = {}): PopcornResult {
     seconds: 9,
     mode: 'free',
     newBest: false,
-    newDayBest: false,
+    newWeekBest: false,
     passed: null,
     ...overrides,
   };
@@ -202,13 +202,13 @@ describe('PopcornGame', () => {
     expect(loop.release).toHaveBeenCalledTimes(2);
   });
 
-  it('plays the show of the day on the same course for everyone', async () => {
+  it('plays the show of the week on the same course for everyone', async () => {
     const user = userEvent.setup();
     renderGame();
     expect(lastLoopOptions().mode).toBe('free');
-    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    await user.click(screen.getByRole('tab', { name: 'Séance de la semaine' }));
     expect(loop.stop).toHaveBeenCalled();
-    expect(lastLoopOptions().mode).toBe('day');
+    expect(lastLoopOptions().mode).toBe('week');
     const first = lastLoopOptions().createCourseRandom!();
     const second = lastLoopOptions().createCourseRandom!();
     expect([first(), first()]).toEqual([second(), second()]);
@@ -217,8 +217,9 @@ describe('PopcornGame', () => {
   it('keeps the record of a visitor on the device and invites to create an account', async () => {
     localStorage.setItem(POPCORN_BEST_KEY, '700');
     renderGame();
-    expect(lastLoopOptions().records).toEqual({ best: 700, dayBest: 0 });
-    expect(screen.getByText(/Votre record reste sur cet appareil/)).toBeInTheDocument();
+    expect(lastLoopOptions().records).toEqual({ best: 700, weekBest: 0 });
+    expect(screen.getByRole('heading', { name: 'Entre amis' })).toBeInTheDocument();
+    expect(screen.queryByText(/cet appareil/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
       'href',
       expect.stringContaining('returnTo=%2Ffilms')
@@ -232,8 +233,9 @@ describe('PopcornGame', () => {
   it('compares the runs of a signed-in player with friends', async () => {
     signIn();
     renderGame();
-    const board = await screen.findByRole('region', { name: 'Entre amis' });
-    const rows = await within(board).findAllByRole('listitem');
+    await screen.findAllByRole('listitem');
+    const board = screen.getByRole('region', { name: 'Entre amis' });
+    const rows = within(board).getAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringContaining('Hugo'),
       expect.stringContaining('Vous'),
@@ -241,33 +243,33 @@ describe('PopcornGame', () => {
     ]);
     expect(within(board).getByRole('link', { name: /Hugo/ })).toHaveAttribute('href', '/u/hugo');
     await waitFor(() =>
-      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, dayBest: 120 })
+      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, weekBest: 120 })
     );
     expect(loop.setRivals).toHaveBeenLastCalledWith([
-      { name: 'Hugo', best: 4210, dayBest: 0 },
-      { name: 'Inès', best: 300, dayBest: 860 },
+      { name: 'Hugo', best: 4210, weekBest: 0 },
+      { name: 'Inès', best: 300, weekBest: 860 },
     ]);
   });
 
-  it('sends the run of the day with its day, and a free run without', async () => {
+  it('sends the run of the week with its week, and a free run without', async () => {
     const recorded = signIn();
     const user = userEvent.setup();
     renderGame();
-    await screen.findByRole('region', { name: 'Entre amis' });
+    await screen.findAllByRole('listitem');
     act(() => lastLoopOptions().onOver(result({ score: 1000, seconds: 30 })));
-    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    await user.click(screen.getByRole('tab', { name: 'Séance de la semaine' }));
     expect(
-      await screen.findByRole('region', { name: 'Entre amis, aujourd’hui' })
+      await screen.findByRole('region', { name: 'Entre amis, cette semaine' })
     ).toBeInTheDocument();
     act(() =>
-      lastLoopOptions().onOver(result({ score: 500, seconds: 25, mode: 'day', newDayBest: true }))
+      lastLoopOptions().onOver(result({ score: 500, seconds: 25, mode: 'week', newWeekBest: true }))
     );
     await waitFor(() => expect(recorded).toHaveLength(2));
     expect(recorded[0]).toEqual({ score: 1000, seconds: 30 });
     expect(recorded[1]).toEqual({
       score: 500,
       seconds: 25,
-      day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      week: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     });
   });
 
@@ -276,12 +278,12 @@ describe('PopcornGame', () => {
     const user = userEvent.setup();
     renderGame();
     await waitFor(() =>
-      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, dayBest: 120 })
+      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, weekBest: 120 })
     );
     act(() => lastLoopOptions().onOver(result({ score: 640 })));
-    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
-    act(() => lastLoopOptions().onOver(result({ score: 100, mode: 'day' })));
-    act(() => lastLoopOptions().onOver(result({ score: 300, mode: 'day' })));
+    await user.click(screen.getByRole('tab', { name: 'Séance de la semaine' }));
+    act(() => lastLoopOptions().onOver(result({ score: 100, mode: 'week' })));
+    act(() => lastLoopOptions().onOver(result({ score: 300, mode: 'week' })));
     await waitFor(() => expect(recorded).toHaveLength(1));
     expect(recorded[0]).toEqual(expect.objectContaining({ score: 300 }));
   });
@@ -294,15 +296,15 @@ describe('PopcornGame', () => {
     );
     renderGame();
     expect(await screen.findByText('Le classement n’a pas pu être chargé.')).toBeInTheDocument();
-    expect(lastLoopOptions().records).toEqual({ best: 700, dayBest: 0 });
-    expect(loop.setRecords).not.toHaveBeenCalledWith({ best: 0, dayBest: 0 });
+    expect(lastLoopOptions().records).toEqual({ best: 700, weekBest: 0 });
+    expect(loop.setRecords).not.toHaveBeenCalledWith({ best: 0, weekBest: 0 });
   });
 
   it('keeps the run going when the labels change', () => {
     const props = {
       mode: 'free' as const,
       skin: 'classic' as const,
-      records: { best: 0, dayBest: 0 },
+      records: { best: 0, weekBest: 0 },
       rivals: [],
       sound: createPopcornSound(false, () => null),
       hintId: 'hint',
@@ -319,24 +321,24 @@ describe('PopcornGame', () => {
     expect(loop.setLabels).toHaveBeenLastCalledWith(next);
   });
 
-  it('forgets the bests of the day once the day of the board is over', async () => {
-    const recorded = signIn({ ...BOARD, day: '2020-01-01' });
+  it('forgets the bests of the week once the week of the board is over', async () => {
+    const recorded = signIn({ ...BOARD, week: '2020-01-01' });
     const user = userEvent.setup();
     renderGame();
     await waitFor(() =>
-      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, dayBest: 0 })
+      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, weekBest: 0 })
     );
     expect(loop.setRivals).toHaveBeenLastCalledWith([
-      { name: 'Hugo', best: 4210, dayBest: 0 },
-      { name: 'Inès', best: 300, dayBest: 0 },
+      { name: 'Hugo', best: 4210, weekBest: 0 },
+      { name: 'Inès', best: 300, weekBest: 0 },
     ]);
-    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
-    act(() => lastLoopOptions().onOver(result({ score: 50, mode: 'day' })));
+    await user.click(screen.getByRole('tab', { name: 'Séance de la semaine' }));
+    act(() => lastLoopOptions().onOver(result({ score: 50, mode: 'week' })));
     await waitFor(() => expect(recorded).toHaveLength(1));
   });
 
   it('says so when no friend has played yet', async () => {
-    signIn({ day: TODAY, players: [player({ id: 'me', isMe: true, best: 50 })] });
+    signIn({ week: THIS_WEEK, players: [player({ id: 'me', isMe: true, best: 50 })] });
     renderGame();
     expect(await screen.findByText('Aucun ami n’a encore joué.')).toBeInTheDocument();
   });
@@ -349,8 +351,8 @@ describe('PopcornGame', () => {
       )
     );
     renderGame();
-    await screen.findByRole('region', { name: 'Entre amis' });
-    act(() => lastLoopOptions().onOver(result({ score: 640 })));
+    await screen.findAllByRole('listitem');
+    act(() => lastLoopOptions().onOver(result({ score: 1000 })));
     expect(await screen.findByText('Ce score n’a pas pu être enregistré.')).toBeInTheDocument();
   });
 
@@ -359,7 +361,7 @@ describe('PopcornGame', () => {
     const user = userEvent.setup();
     renderGame();
     expect(screen.getByRole('radio', { name: /Lunettes 3D/ })).toBeDisabled();
-    expect(screen.getByText('Atteindre le grand final')).toBeInTheDocument();
+    expect(screen.getByText('Au grand final')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /Caramel/ }));
     expect(localStorage.getItem(POPCORN_SKIN_KEY)).toBe('caramel');
     expect(loop.setSkin).toHaveBeenLastCalledWith('caramel');
@@ -383,7 +385,7 @@ describe('PopcornGame', () => {
     const user = userEvent.setup();
     renderGame();
     act(() => lastLoopOptions().onOver(result()));
-    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    await user.click(screen.getByRole('tab', { name: 'Séance de la semaine' }));
     await act(async () => finish(new Blob(['png'], { type: 'image/png' })));
     expect(screen.queryByRole('button', { name: 'Partager le score' })).not.toBeInTheDocument();
   });

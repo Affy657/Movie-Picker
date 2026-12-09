@@ -6,14 +6,14 @@ import { createPopcornSound } from './popcornSound';
 
 const labels: PopcornLabels = {
   best: 'Record',
-  dayBest: 'Jour',
+  weekBest: 'Jour',
   start: 'Espace pour commencer',
   replay: 'Espace pour rejouer',
   resume: 'Espace pour reprendre',
   pause: 'Pause',
   over: 'Fin de la séance',
   newBest: 'Nouveau record',
-  newDayBest: 'Meilleur score du jour',
+  newWeekBest: 'Record de la semaine',
   streak: (multiplier) => `Série x${multiplier}`,
   passed: (name) => `Vous passez devant ${name}`,
   stages: { lobby: 'a', trailers: 'b', feature: 'c', finale: 'd', credits: 'e' },
@@ -70,12 +70,12 @@ afterEach(() => {
 function startLoop({
   mode = 'free',
   best = 0,
-  dayBest = 0,
+  weekBest = 0,
   sound = createPopcornSound(false),
 }: {
   mode?: PopcornMode;
   best?: number;
-  dayBest?: number;
+  weekBest?: number;
   sound?: ReturnType<typeof createPopcornSound>;
 } = {}) {
   const canvas = document.createElement('canvas');
@@ -86,7 +86,7 @@ function startLoop({
     labels,
     mode,
     skin: 'classic',
-    records: { best, dayBest },
+    records: { best, weekBest },
     sound,
     onOver,
     random: () => 0.5,
@@ -198,14 +198,14 @@ describe('startPopcornLoop', () => {
     expect(loop.state.phase).toBe('pause');
   });
 
-  it('reports a new record of all time and of the day', () => {
-    const { loop, onOver } = startLoop({ mode: 'day', best: 40, dayBest: 10 });
+  it('reports a new record of all time and of the week', () => {
+    const { loop, onOver } = startLoop({ mode: 'week', best: 40, weekBest: 10 });
     loop.press();
     runFrame();
     loop.state.distance = 1200;
     crash(loop);
     expect(onOver).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: 'day', newBest: true, newDayBest: true, seconds: 1 })
+      expect.objectContaining({ mode: 'week', newBest: true, newWeekBest: true, seconds: 1 })
     );
     expect(onOver.mock.calls[0]?.[0].score).toBeGreaterThan(40);
   });
@@ -213,9 +213,9 @@ describe('startPopcornLoop', () => {
   it('names the friend the run overtook', () => {
     const { loop, onOver } = startLoop({ best: 10 });
     loop.setRivals([
-      { name: 'Hugo', best: 30, dayBest: 0 },
-      { name: 'Inès', best: 60, dayBest: 0 },
-      { name: 'Jules', best: 5000, dayBest: 0 },
+      { name: 'Hugo', best: 30, weekBest: 0 },
+      { name: 'Inès', best: 60, weekBest: 0 },
+      { name: 'Jules', best: 5000, weekBest: 0 },
     ]);
     loop.press();
     runFrame();
@@ -230,7 +230,7 @@ describe('startPopcornLoop', () => {
     runFrame();
     crash(loop);
     expect(onOver).toHaveBeenCalledWith(
-      expect.objectContaining({ newBest: false, newDayBest: false, passed: null })
+      expect.objectContaining({ newBest: false, newWeekBest: false, passed: null })
     );
   });
 
@@ -279,8 +279,8 @@ describe('startPopcornLoop', () => {
 
 describe('passedRival', () => {
   const rivals = [
-    { name: 'Hugo', best: 300, dayBest: 50 },
-    { name: 'Inès', best: 800, dayBest: 0 },
+    { name: 'Hugo', best: 300, weekBest: 50 },
+    { name: 'Inès', best: 800, weekBest: 0 },
   ];
 
   it('names the best friend between the old record and the new score', () => {
@@ -288,7 +288,7 @@ describe('passedRival', () => {
     expect(passedRival(rivals, 'free', 900, 1000)).toBeNull();
   });
 
-  it('compares the scores of the day in the show of the day', () => {
-    expect(passedRival(rivals, 'day', 0, 60)).toBe('Hugo');
+  it('compares the scores of the week in the show of the week', () => {
+    expect(passedRival(rivals, 'week', 0, 60)).toBe('Hugo');
   });
 });

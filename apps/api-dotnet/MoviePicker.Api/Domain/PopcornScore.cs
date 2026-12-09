@@ -10,6 +10,10 @@ public static class PopcornScore
     public static bool IsPlausible(int score, int seconds) =>
         score <= ((long)seconds * MaxPointsPerSecond) + Allowance;
 
-    public static string DayOf(DateTimeOffset utcNow) =>
-        EventRecurrence.TodayInParis(utcNow).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    public static string WeekOf(DateTimeOffset utcNow)
+    {
+        var today = EventRecurrence.TodayInParis(utcNow);
+        var sinceMonday = ((int)today.DayOfWeek + 6) % 7;
+        return today.AddDays(-sinceMonday).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    }
 }

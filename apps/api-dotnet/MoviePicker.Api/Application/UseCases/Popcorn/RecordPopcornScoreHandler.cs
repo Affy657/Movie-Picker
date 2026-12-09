@@ -17,9 +17,9 @@ public sealed class RecordPopcornScoreHandler(
             throw Errors.PopcornScoreImplausible();
 
         await users.RequireAccountAsync(userId, ct);
-        var today = PopcornScore.DayOf(clock.GetUtcNow());
-        var day = request.Day == today ? today : null;
-        await users.RecordPopcornScoreAsync(userId, request.Score, day, ct);
+        var thisWeek = PopcornScore.WeekOf(clock.GetUtcNow());
+        var week = request.Week == thisWeek ? thisWeek : null;
+        await users.RecordPopcornScoreAsync(userId, request.Score, week, ct);
         return await scores.HandleAsync(userId, ct);
     }
 }

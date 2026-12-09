@@ -13,30 +13,30 @@ export function recordPopcornScore(score: number): boolean {
   return true;
 }
 
-export const POPCORN_DAY_KEY = 'mp.popcorn-day';
+export const POPCORN_WEEK_KEY = 'mp.popcorn-week';
 
-type StoredDay = { day: string; best: number };
+type StoredWeek = { week: string; best: number };
 
-function readStoredDay(): StoredDay | null {
+function readStoredWeek(): StoredWeek | null {
   try {
-    const parsed: unknown = JSON.parse(safeLocalStorageGet(POPCORN_DAY_KEY) ?? 'null');
+    const parsed: unknown = JSON.parse(safeLocalStorageGet(POPCORN_WEEK_KEY) ?? 'null');
     if (typeof parsed !== 'object' || parsed === null) return null;
-    const { day, best } = parsed as Record<string, unknown>;
-    return typeof day === 'string' && typeof best === 'number' && best > 0
-      ? { day, best: Math.floor(best) }
+    const { week, best } = parsed as Record<string, unknown>;
+    return typeof week === 'string' && typeof best === 'number' && best > 0
+      ? { week, best: Math.floor(best) }
       : null;
   } catch {
     return null;
   }
 }
 
-export function readPopcornDayBest(day: string): number {
-  const stored = readStoredDay();
-  return stored?.day === day ? stored.best : 0;
+export function readPopcornWeekBest(week: string): number {
+  const stored = readStoredWeek();
+  return stored?.week === week ? stored.best : 0;
 }
 
-export function recordPopcornDayScore(day: string, score: number): boolean {
-  if (score <= readPopcornDayBest(day)) return false;
-  safeLocalStorageSet(POPCORN_DAY_KEY, JSON.stringify({ day, best: score }));
+export function recordPopcornWeekScore(week: string, score: number): boolean {
+  if (score <= readPopcornWeekBest(week)) return false;
+  safeLocalStorageSet(POPCORN_WEEK_KEY, JSON.stringify({ week, best: score }));
   return true;
 }

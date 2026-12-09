@@ -10,8 +10,8 @@ namespace MoviePicker.Api.Tests.UseCases.Popcorn;
 
 public sealed class PopcornScoreHandlersTests
 {
-    private const string Today = "2026-12-09";
-    private const string Yesterday = "2026-12-08";
+    private const string ThisWeek = "2026-12-07";
+    private const string LastWeek = "2026-11-30";
 
     private readonly InMemoryUserRepository _users = new();
     private readonly InMemoryFollowRepository _follows = new();
@@ -36,46 +36,48 @@ public sealed class PopcornScoreHandlersTests
             IsProfilePublic = isPublic
         });
 
-    private static RecordPopcornScoreRequest Run(int score, int seconds = 60, string? day = Today) =>
-        new() { Score = score, Seconds = seconds, Day = day };
+    private static RecordPopcornScoreRequest Run(int score, int seconds = 60, string? week = ThisWeek) =>
+        new() { Score = score, Seconds = seconds, Week = week };
 
     [Fact]
-    public async Task Record_KeepsTheBestScoreAndTheBestOfToday()
+    public async Task Record_KeepsTheBestScoreAndTheBestOfThisWeek()
     {
         var me = await UserAsync("lea");
 
         await _record.HandleAsync(me.Id, Run(500));
         var result = await _record.HandleAsync(me.Id, Run(300));
 
-        Assert.Equal(Today, result.Day);
+        Assert.Equal(ThisWeek, result.Week);
         var mine = Assert.Single(result.Players);
         Assert.True(mine.IsMe);
         Assert.Equal(500, mine.Best);
-        Assert.Equal(500, mine.DayBest);
+        Assert.Equal(500, mine.WeekBest);
     }
 
     [Fact]
-    public async Task Record_CountsAScoreFromAnotherDayOnlyForTheBest()
+    public async Task Record_CountsAScoreFromAnotherWeekOnlyForTheBest()
     {
         var me = await UserAsync("lea");
 
-        var result = await _record.HandleAsync(me.Id, Run(400, day: Yesterday));
+        var result = await _record.HandleAsync(me.Id, Run(400, week: LastWeek));
 
         var mine = Assert.Single(result.Players);
         Assert.Equal(400, mine.Best);
-        Assert.Equal(0, mine.DayBest);
+        Assert.Equal(0, mine.WeekBest);
     }
 
     [Fact]
-    public async Task Record_UsesTheParisDayAfterMidnightUtcOffset()
+    public async Task Record_StartsTheWeekOnMondayMidnightInParis()
     {
         var me = await UserAsync("lea");
-        _clock.Advance(TimeSpan.FromHours(1));
+        var sundayLateInParis = await _get.HandleAsync(me.Id);
+        _clock.Advance(TimeSpan.FromDays(4) + TimeSpan.FromHours(1));
 
-        var result = await _record.HandleAsync(me.Id, Run(400, day: "2026-12-10"));
+        var result = await _record.HandleAsync(me.Id, Run(400, week: "2026-12-14"));
 
-        Assert.Equal("2026-12-10", result.Day);
-        Assert.Equal(400, Assert.Single(result.Players).DayBest);
+        Assert.Equal(ThisWeek, sundayLateInParis.Week);
+        Assert.Equal("2026-12-14", result.Week);
+        Assert.Equal(400, Assert.Single(result.Players).WeekBest);
     }
 
     [Fact]
@@ -127,14 +129,14 @@ public sealed class PopcornScoreHandlersTests
             Members = [new FriendGroupMember(me.Id, _clock.GetUtcNow()), new FriendGroupMember(groupMember.Id, _clock.GetUtcNow())]
         });
         await _users.RecordPopcornScoreAsync(followed.Id, 300, null);
-        await _users.RecordPopcornScoreAsync(groupOwner.Id, 900, Yesterday);
-        await _users.RecordPopcornScoreAsync(groupMember.Id, 120, Today);
-        await _users.RecordPopcornScoreAsync(stranger.Id, 5000, Today);
+        await _users.RecordPopcornScoreAsync(groupOwner.Id, 900, LastWeek);
+        await _users.RecordPopcornScoreAsync(groupMember.Id, 120, ThisWeek);
+        await _users.RecordPopcornScoreAsync(stranger.Id, 5000, ThisWeek);
 
         var result = await _get.HandleAsync(me.Id);
 
         Assert.Equal(["ines", "hugo", "jules"], result.Players.Select(player => player.DisplayName));
-        Assert.Equal([0, 0, 120], result.Players.Select(player => player.DayBest));
+        Assert.Equal([0, 0, 120], result.Players.Select(player => player.WeekBest));
         Assert.DoesNotContain(result.Players, player => player.IsMe);
     }
 

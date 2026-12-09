@@ -59,8 +59,8 @@ public static class UserDocumentMapper
             LetterboxdWatchlistCount = doc.LetterboxdWatchlistCount,
             LetterboxdWatchedCount = doc.LetterboxdWatchedCount,
             PopcornBest = doc.PopcornBest,
-            PopcornDay = doc.PopcornDay,
-            PopcornDayBest = doc.PopcornDayBest,
+            PopcornWeek = doc.PopcornWeek,
+            PopcornWeekBest = doc.PopcornWeekBest,
             CreatedAt = new DateTimeOffset(doc.CreatedAt, TimeSpan.Zero),
             UpdatedAt = new DateTimeOffset(doc.UpdatedAt, TimeSpan.Zero),
             Version = doc.Version
@@ -121,8 +121,8 @@ public static class UserDocumentMapper
             LetterboxdWatchlistCount = user.LetterboxdWatchlistCount,
             LetterboxdWatchedCount = user.LetterboxdWatchedCount,
             PopcornBest = user.PopcornBest,
-            PopcornDay = user.PopcornDay,
-            PopcornDayBest = user.PopcornDayBest,
+            PopcornWeek = user.PopcornWeek,
+            PopcornWeekBest = user.PopcornWeekBest,
             CreatedAt = user.CreatedAt.UtcDateTime,
             UpdatedAt = user.UpdatedAt.UtcDateTime,
             Version = user.Version

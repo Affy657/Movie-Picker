@@ -94,7 +94,7 @@ describe('AccountPage — zone de danger (MSW)', () => {
             letterboxdSyncWatchlist: true,
             letterboxdSyncWatched: true,
             popcornBest: 0,
-            popcornDayBest: 0,
+            popcornWeekBest: 0,
             eventTemplates: [],
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',

@@ -21,18 +21,18 @@ import {
   type PopcornStageId,
 } from './popcornRun';
 
-export type PopcornMode = 'free' | 'day';
+export type PopcornMode = 'free' | 'week';
 
 export type PopcornLabels = {
   best: string;
-  dayBest: string;
+  weekBest: string;
   start: string;
   replay: string;
   resume: string;
   pause: string;
   over: string;
   newBest: string;
-  newDayBest: string;
+  newWeekBest: string;
   streak: (multiplier: number) => string;
   passed: (name: string) => string;
   stages: Record<PopcornStageId, string>;
@@ -45,9 +45,9 @@ export type PopcornScene = {
   labels: PopcornLabels;
   mode: PopcornMode;
   best: number;
-  dayBest: number;
+  weekBest: number;
   newBest: boolean;
-  newDayBest: boolean;
+  newWeekBest: boolean;
   passed: string | null;
   effects: PopcornEffects;
 };
@@ -102,12 +102,12 @@ function drawCounters(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   ctx.textAlign = 'right';
   ctx.textBaseline = 'top';
   ctx.font = `600 14px ${fonts.mono}`;
-  const day = scene.mode === 'day';
-  const record = day ? scene.dayBest : scene.best;
+  const week = scene.mode === 'week';
+  const record = week ? scene.weekBest : scene.best;
   if (record > 0) {
     ctx.fillStyle = palette.textDim;
     ctx.fillText(
-      `${day ? labels.dayBest : labels.best} ${popcornCounter(record)}`,
+      `${week ? labels.weekBest : labels.best} ${popcornCounter(record)}`,
       right - RECORD_GAP,
       12
     );
@@ -148,8 +148,8 @@ function drawOverResult(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   centredLine(ctx, labels.over, centre, top, `800 22px ${fonts.body}`, palette.text);
   let headline = popcornCounter(state.score);
   if (scene.newBest) headline = `${labels.newBest} ${headline}`;
-  else if (scene.newDayBest) headline = `${labels.newDayBest} ${headline}`;
-  const good = scene.newBest || scene.newDayBest;
+  else if (scene.newWeekBest) headline = `${labels.newWeekBest} ${headline}`;
+  const good = scene.newBest || scene.newWeekBest;
   centredLine(
     ctx,
     headline,

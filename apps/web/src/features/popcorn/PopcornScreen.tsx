@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from '@/shared/i18n';
 import type { PopcornLabels, PopcornMode } from './drawPopcornRun';
-import { popcornDailyRandom, popcornDayKey } from './popcornDaily';
+import { popcornWeeklyRandom, popcornWeekKey } from './popcornWeekly';
 import {
   startPopcornLoop,
   type PopcornLoop,
@@ -32,7 +32,7 @@ type PopcornScreenProps = {
 
 function courseRandom(mode: PopcornMode) {
   if (mode === 'free') return () => Math.random;
-  return () => popcornDailyRandom(popcornDayKey(new Date()));
+  return () => popcornWeeklyRandom(popcornWeekKey(new Date()));
 }
 
 export default function PopcornScreen({

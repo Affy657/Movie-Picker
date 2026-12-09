@@ -47,14 +47,14 @@ function texts(calls: Call[]): string[] {
 
 const labels: PopcornLabels = {
   best: 'Record',
-  dayBest: 'Jour',
+  weekBest: 'Jour',
   start: 'Espace pour commencer',
   replay: 'Espace pour rejouer',
   resume: 'Espace pour reprendre',
   pause: 'Pause',
   over: 'Fin de la séance',
   newBest: 'Nouveau record',
-  newDayBest: 'Meilleur score du jour',
+  newWeekBest: 'Record de la semaine',
   streak: (multiplier) => `Série x${multiplier}`,
   passed: (name) => `Vous passez devant ${name}`,
   stages: {
@@ -75,9 +75,9 @@ function scene(overrides: Partial<PopcornScene> = {}): PopcornScene {
     labels,
     mode: 'free',
     best: 0,
-    dayBest: 0,
+    weekBest: 0,
     newBest: false,
-    newDayBest: false,
+    newWeekBest: false,
     passed: null,
     effects: createPopcornEffects(),
     ...overrides,
@@ -131,13 +131,13 @@ describe('drawPopcornRun', () => {
 
   it.each([
     ['free', `${labels.best} 01240`],
-    ['day', `${labels.dayBest} 00300`],
+    ['week', `${labels.weekBest} 00300`],
   ] as const)('shows the record of the %s show', (mode, expected) => {
     const { context, calls } = recordingContext();
     drawPopcornRun(
       context,
       stateWith({ phase: 'play', score: 75 }),
-      scene({ mode, best: 1240, dayBest: 300 })
+      scene({ mode, best: 1240, weekBest: 300 })
     );
     expect(texts(calls)).toContain(expected);
   });
@@ -150,7 +150,7 @@ describe('drawPopcornRun', () => {
 
   it.each([
     [{ newBest: true }, `${labels.newBest} 01385`],
-    [{ newDayBest: true }, `${labels.newDayBest} 01385`],
+    [{ newWeekBest: true }, `${labels.newWeekBest} 01385`],
     [{}, '01385'],
   ])('sums up the run once it is over (%o)', (flags, headline) => {
     const { context, calls } = recordingContext();
