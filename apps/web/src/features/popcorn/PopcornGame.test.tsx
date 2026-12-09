@@ -1,35 +1,111 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { LocaleProvider } from '@/shared/i18n';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { setupServer } from 'msw/node';
+import { http } from 'msw';
+import { apiErrorJson, apiJson } from '@/mocks/apiJson';
+import { TEST_API_V1 } from '@/mocks/handlers';
+import { resetSessionHintMemoryForTests } from '@/features/auth/session-hint';
+import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
+import { buildUserProfile } from '@/test-utils/userProfile';
 import PopcornGame from './PopcornGame';
+import { POPCORN_BEST_KEY } from './popcornBest';
 import { startPopcornLoop, type PopcornResult } from './popcornLoop';
+import type { PopcornPlayer, PopcornScores } from './popcornApi';
+import { POPCORN_SKIN_KEY } from './popcornSkins';
+import { POPCORN_SOUND_KEY } from './popcornSound';
 
 vi.mock('./popcornLoop', () => ({ startPopcornLoop: vi.fn() }));
+vi.mock('./popcornShare', () => ({
+  POPCORN_SHARE_FILE: 'pop-corn.png',
+  renderPopcornShareImage: vi.fn(async () => new Blob(['png'], { type: 'image/png' })),
+}));
 
-const press = vi.fn();
-const release = vi.fn();
-const stop = vi.fn();
+const loop = {
+  press: vi.fn(),
+  release: vi.fn(),
+  drop: vi.fn(),
+  togglePause: vi.fn(),
+  pause: vi.fn(),
+  setRecords: vi.fn(),
+  setRivals: vi.fn(),
+  setSkin: vi.fn(),
+  stop: vi.fn(),
+};
+
+const server = setupServer();
+
+function player(overrides: Partial<PopcornPlayer>): PopcornPlayer {
+  return {
+    id: 'p1',
+    displayName: 'Hugo',
+    avatarId: 'bolt',
+    handle: null,
+    accentColor: 'default',
+    best: 0,
+    dayBest: 0,
+    isMe: false,
+    ...overrides,
+  };
+}
+
+const BOARD: PopcornScores = {
+  day: '2026-12-09',
+  players: [
+    player({ id: 'me', displayName: 'Léa', best: 900, dayBest: 120, isMe: true }),
+    player({ id: 'hugo', displayName: 'Hugo', best: 4210, dayBest: 0, handle: 'hugo' }),
+    player({ id: 'ines', displayName: 'Inès', best: 300, dayBest: 860 }),
+  ],
+};
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
+afterAll(() => server.close());
 
 beforeEach(() => {
+  resetSessionHintMemoryForTests();
+  localStorage.setItem('moviepicker-locale', 'fr');
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.mocked(startPopcornLoop).mockReturnValue({
     state: {} as ReturnType<typeof startPopcornLoop>['state'],
-    press,
-    release,
-    stop,
+    ...loop,
   });
+  server.use(http.get(`${TEST_API_V1}/auth/me`, () => apiErrorJson(401, 'unauthorized')));
 });
 
 afterEach(() => {
+  server.resetHandlers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
+  localStorage.clear();
+  resetSessionHintMemoryForTests();
 });
+
+function signIn(board: PopcornScores = BOARD) {
+  localStorage.setItem('mp.session-hint', '1');
+  const recorded: unknown[] = [];
+  server.use(
+    http.get(`${TEST_API_V1}/auth/me`, () => apiJson<'UserProfileResponse'>(buildUserProfile())),
+    http.get(`${TEST_API_V1}/users/me/popcorn-scores`, () =>
+      apiJson<'PopcornScoresResponse'>(board)
+    ),
+    http.post(`${TEST_API_V1}/users/me/popcorn-scores`, async ({ request }) => {
+      recorded.push(await request.json());
+      return apiJson<'PopcornScoresResponse'>(board);
+    })
+  );
+  return recorded;
+}
 
 function renderGame() {
   return render(
-    <LocaleProvider>
-      <PopcornGame />
-    </LocaleProvider>
+    <AppTestProviders>
+      <MemoryRouter initialEntries={['/films']}>
+        <PopcornGame />
+      </MemoryRouter>
+    </AppTestProviders>
   );
 }
 
@@ -41,76 +117,180 @@ function lastLoopOptions() {
   return vi.mocked(startPopcornLoop).mock.calls.at(-1)![0];
 }
 
+function result(overrides: Partial<PopcornResult> = {}): PopcornResult {
+  return {
+    score: 42,
+    seconds: 9,
+    mode: 'free',
+    newBest: false,
+    newDayBest: false,
+    passed: null,
+    ...overrides,
+  };
+}
+
 describe('PopcornGame', () => {
   it('offers the touch controls on a screen without a mouse', () => {
     renderGame();
     expect(gameButton()).toHaveAttribute('data-autofocus');
     expect(gameButton()).toHaveAccessibleDescription(
-      'Touchez pour sauter, maintenez pour sauter plus haut.'
-    );
-    expect(lastLoopOptions().labels).toEqual({
-      best: 'Record',
-      start: 'Touchez pour commencer',
-      over: 'Fin de la séance',
-      newBest: 'Nouveau record',
-      replay: 'Touchez pour rejouer',
-    });
-  });
-
-  it('offers the keyboard controls on a screen with a mouse', () => {
-    stubHoverCapability();
-    renderGame();
-    expect(gameButton()).toHaveAccessibleDescription(
-      'Espace pour sauter, maintenez pour sauter plus haut.'
+      'Touchez pour sauter, maintenez pour aller plus haut, glissez vers le bas pour retomber.'
     );
     expect(lastLoopOptions().labels).toMatchObject({
-      start: 'Espace pour commencer',
-      replay: 'Espace pour rejouer',
+      start: 'Touchez pour commencer',
+      replay: 'Touchez pour rejouer',
+      resume: 'Touchez pour reprendre',
     });
+    expect(lastLoopOptions().labels.streak(2)).toBe('Série x2');
+    expect(lastLoopOptions().labels.passed('Hugo')).toBe('Vous passez devant Hugo');
   });
 
-  it('jumps with Space, the up arrow or Enter and lets go on key up', () => {
+  it('jumps, drops and pauses from the keyboard on a screen with a mouse', () => {
+    stubHoverCapability();
     renderGame();
+    expect(lastLoopOptions().labels.start).toBe('Espace pour commencer');
     for (const key of [' ', 'ArrowUp', 'Enter']) {
       expect(fireEvent.keyDown(gameButton(), { key })).toBe(false);
       expect(fireEvent.keyUp(gameButton(), { key })).toBe(false);
     }
-    expect(press).toHaveBeenCalledTimes(3);
-    expect(release).toHaveBeenCalledTimes(3);
-  });
-
-  it('ignores a held key repeating and keys that are not controls', () => {
-    renderGame();
+    fireEvent.keyDown(gameButton(), { key: 'ArrowDown' });
+    fireEvent.keyDown(gameButton(), { key: 'p' });
     fireEvent.keyDown(gameButton(), { key: ' ', repeat: true });
     expect(fireEvent.keyDown(gameButton(), { key: 'Tab' })).toBe(true);
-    expect(fireEvent.keyUp(gameButton(), { key: 'Tab' })).toBe(true);
-    expect(press).not.toHaveBeenCalled();
-    expect(release).not.toHaveBeenCalled();
+    expect(loop.press).toHaveBeenCalledTimes(3);
+    expect(loop.release).toHaveBeenCalledTimes(3);
+    expect(loop.drop).toHaveBeenCalledTimes(1);
+    expect(loop.togglePause).toHaveBeenCalledTimes(1);
   });
 
-  it('jumps on a touch and lets go when the finger lifts or leaves', () => {
+  it('jumps on a touch, drops on a swipe down and lets go when the finger lifts', () => {
     renderGame();
-    fireEvent.pointerDown(gameButton());
-    expect(press).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(gameButton(), { clientY: 100 });
+    expect(loop.press).toHaveBeenCalledTimes(1);
     expect(gameButton()).toHaveFocus();
+    fireEvent.pointerMove(gameButton(), { clientY: 110 });
+    expect(loop.drop).not.toHaveBeenCalled();
+    fireEvent.pointerMove(gameButton(), { clientY: 140 });
+    fireEvent.pointerMove(gameButton(), { clientY: 160 });
+    expect(loop.drop).toHaveBeenCalledTimes(1);
     fireEvent.pointerUp(gameButton());
-    fireEvent.pointerCancel(gameButton());
     fireEvent.pointerLeave(gameButton());
-    expect(release).toHaveBeenCalledTimes(3);
+    expect(loop.release).toHaveBeenCalledTimes(2);
   });
 
-  it('announces the score at the end of a run', () => {
+  it('plays the show of the day on the same course for everyone', async () => {
+    const user = userEvent.setup();
     renderGame();
-    const report = (result: PopcornResult) => act(() => lastLoopOptions().onOver(result));
-    report({ score: 42, newBest: false });
-    expect(screen.getByRole('status')).toHaveTextContent('Fin de la séance, 42 points.');
-    report({ score: 120, newBest: true });
-    expect(screen.getByRole('status')).toHaveTextContent('Nouveau record, 120 points.');
+    expect(lastLoopOptions().mode).toBe('free');
+    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    expect(loop.stop).toHaveBeenCalled();
+    expect(lastLoopOptions().mode).toBe('day');
+    const first = lastLoopOptions().createCourseRandom!();
+    const second = lastLoopOptions().createCourseRandom!();
+    expect([first(), first()]).toEqual([second(), second()]);
+  });
+
+  it('keeps the record of a visitor on the device and invites to create an account', async () => {
+    localStorage.setItem(POPCORN_BEST_KEY, '700');
+    renderGame();
+    expect(lastLoopOptions().records).toEqual({ best: 700, dayBest: 0 });
+    expect(screen.getByText(/Votre record reste sur cet appareil/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('returnTo=%2Ffilms')
+    );
+    act(() => lastLoopOptions().onOver(result({ score: 1200, newBest: true })));
+    expect(localStorage.getItem(POPCORN_BEST_KEY)).toBe('1200');
+    expect(screen.getByRole('status')).toHaveTextContent('Nouveau record, 1200 points.');
+    expect(await screen.findByRole('button', { name: 'Partager le score' })).toBeInTheDocument();
+  });
+
+  it('compares the runs of a signed-in player with friends', async () => {
+    signIn();
+    renderGame();
+    const board = await screen.findByRole('region', { name: 'Entre amis' });
+    const rows = await within(board).findAllByRole('listitem');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringContaining('Hugo'),
+      expect.stringContaining('Vous'),
+      expect.stringContaining('Inès'),
+    ]);
+    expect(within(board).getByRole('link', { name: /Hugo/ })).toHaveAttribute('href', '/u/hugo');
+    await waitFor(() =>
+      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, dayBest: 120 })
+    );
+    expect(loop.setRivals).toHaveBeenLastCalledWith([
+      { name: 'Hugo', best: 4210, dayBest: 0 },
+      { name: 'Inès', best: 300, dayBest: 860 },
+    ]);
+  });
+
+  it('sends the run of the day with its day, and a free run without', async () => {
+    const recorded = signIn();
+    const user = userEvent.setup();
+    renderGame();
+    await screen.findByRole('region', { name: 'Entre amis' });
+    act(() => lastLoopOptions().onOver(result({ score: 640, seconds: 30 })));
+    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    expect(
+      await screen.findByRole('region', { name: 'Entre amis, aujourd’hui' })
+    ).toBeInTheDocument();
+    act(() =>
+      lastLoopOptions().onOver(result({ score: 500, seconds: 25, mode: 'day', newDayBest: true }))
+    );
+    await waitFor(() => expect(recorded).toHaveLength(2));
+    expect(recorded[0]).toEqual({ score: 640, seconds: 30 });
+    expect(recorded[1]).toEqual({
+      score: 500,
+      seconds: 25,
+      day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
+  });
+
+  it('says so when no friend has played yet', async () => {
+    signIn({ day: '2026-12-09', players: [player({ id: 'me', isMe: true, best: 50 })] });
+    renderGame();
+    expect(await screen.findByText('Aucun ami n’a encore joué.')).toBeInTheDocument();
+  });
+
+  it('tells the player when a score could not be saved', async () => {
+    signIn();
+    server.use(
+      http.post(`${TEST_API_V1}/users/me/popcorn-scores`, () =>
+        apiErrorJson(400, 'popcorn_score_implausible')
+      )
+    );
+    renderGame();
+    await screen.findByRole('region', { name: 'Entre amis' });
+    act(() => lastLoopOptions().onOver(result({ score: 640 })));
+    expect(await screen.findByText('Ce score n’a pas pu être enregistré.')).toBeInTheDocument();
+  });
+
+  it('unlocks the buckets with the record and remembers the one chosen', async () => {
+    localStorage.setItem(POPCORN_BEST_KEY, '3000');
+    const user = userEvent.setup();
+    renderGame();
+    expect(screen.getByRole('radio', { name: /Lunettes 3D/ })).toBeDisabled();
+    expect(screen.getByText('Atteindre le grand final')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Caramel/ }));
+    expect(localStorage.getItem(POPCORN_SKIN_KEY)).toBe('caramel');
+    expect(loop.setSkin).toHaveBeenLastCalledWith('caramel');
+  });
+
+  it('turns the sound on and remembers it', async () => {
+    const user = userEvent.setup();
+    renderGame();
+    await user.click(screen.getByRole('button', { name: 'Activer le son' }));
+    expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('1');
+    expect(screen.getByRole('button', { name: 'Couper le son' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
   });
 
   it('stops the game when it closes', () => {
     const { unmount } = renderGame();
     unmount();
-    expect(stop).toHaveBeenCalled();
+    expect(loop.stop).toHaveBeenCalled();
   });
 });

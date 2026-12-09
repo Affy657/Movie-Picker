@@ -1,17 +1,16 @@
-import { downloadBlob } from '@/shared/utils/downloadBlob';
-import { STORY_MIME } from './renderStoryImage';
+import { downloadBlob } from './downloadBlob';
 
-export type ShareStoryOutcome = 'shared' | 'downloaded' | 'cancelled';
+export type ShareImageOutcome = 'shared' | 'downloaded' | 'cancelled';
 
-export type ShareStoryInput = {
+export type ShareImageInput = {
   blob: Blob;
   fileName: string;
 };
 
 const NOT_A_FAILURE = new Set(['AbortError', 'InvalidStateError']);
 
-function storyFile(blob: Blob, fileName: string): File {
-  return new File([blob], fileName, { type: blob.type || STORY_MIME });
+function imageFile(blob: Blob, fileName: string): File {
+  return new File([blob], fileName, { type: blob.type });
 }
 
 function canShareFile(file: File): boolean {
@@ -23,15 +22,15 @@ function canShareFile(file: File): boolean {
   }
 }
 
-export function canShareStoryFile(blob: Blob, fileName: string): boolean {
-  return canShareFile(storyFile(blob, fileName));
+export function canShareImageFile(blob: Blob, fileName: string): boolean {
+  return canShareFile(imageFile(blob, fileName));
 }
 
-export async function shareStoryImage({
+export async function shareImageFile({
   blob,
   fileName,
-}: ShareStoryInput): Promise<ShareStoryOutcome> {
-  const file = storyFile(blob, fileName);
+}: ShareImageInput): Promise<ShareImageOutcome> {
+  const file = imageFile(blob, fileName);
   if (canShareFile(file)) {
     try {
       await navigator.share({ files: [file] });

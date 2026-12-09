@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { canShareStoryFile, shareStoryImage } from './shareStoryImage';
+import { canShareImageFile, shareImageFile } from './shareImageFile';
 import * as download from '@/shared/utils/downloadBlob';
 
 const blob = new Blob(['png'], { type: 'image/png' });
@@ -30,29 +30,29 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'canShare');
 });
 
-describe('canShareStoryFile', () => {
+describe('canShareImageFile', () => {
   it('is false without a browser share sheet', () => {
-    expect(canShareStoryFile(blob, 'story.jpg')).toBe(false);
+    expect(canShareImageFile(blob, 'story.jpg')).toBe(false);
   });
 
   it('is false when the sheet refuses files', () => {
     withShare(false);
 
-    expect(canShareStoryFile(blob, 'story.jpg')).toBe(false);
+    expect(canShareImageFile(blob, 'story.jpg')).toBe(false);
   });
 
   it('is true when the sheet takes files', () => {
     withShare(true);
 
-    expect(canShareStoryFile(blob, 'story.jpg')).toBe(true);
+    expect(canShareImageFile(blob, 'story.jpg')).toBe(true);
   });
 });
 
-describe('shareStoryImage', () => {
+describe('shareImageFile', () => {
   it('sends the image alone, so the story apps of the phone take it', async () => {
     withShare(true);
 
-    expect(await shareStoryImage(input)).toBe('shared');
+    expect(await shareImageFile(input)).toBe('shared');
     const call = share.mock.calls[0]?.[0] as Record<string, unknown> & { files: File[] };
     expect(Object.keys(call)).toEqual(['files']);
     expect(call.files[0]?.name).toBe('movie-picker-story-abc-films.jpg');
@@ -64,7 +64,7 @@ describe('shareStoryImage', () => {
     withShare(true);
     share.mockRejectedValueOnce(Object.assign(new Error('nope'), { name: 'AbortError' }));
 
-    expect(await shareStoryImage(input)).toBe('cancelled');
+    expect(await shareImageFile(input)).toBe('cancelled');
     expect(downloaded).not.toHaveBeenCalled();
   });
 
@@ -76,7 +76,7 @@ describe('shareStoryImage', () => {
       })
     );
 
-    expect(await shareStoryImage(input)).toBe('cancelled');
+    expect(await shareImageFile(input)).toBe('cancelled');
     expect(downloaded).not.toHaveBeenCalled();
   });
 
@@ -84,12 +84,12 @@ describe('shareStoryImage', () => {
     withShare(true);
     share.mockRejectedValueOnce(new Error('boom'));
 
-    expect(await shareStoryImage(input)).toBe('downloaded');
+    expect(await shareImageFile(input)).toBe('downloaded');
     expect(downloaded).toHaveBeenCalledWith(blob, input.fileName);
   });
 
   it('downloads the image when the browser cannot share files', async () => {
-    expect(await shareStoryImage(input)).toBe('downloaded');
+    expect(await shareImageFile(input)).toBe('downloaded');
     expect(downloaded).toHaveBeenCalledWith(blob, input.fileName);
   });
 });

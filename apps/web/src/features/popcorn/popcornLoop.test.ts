@@ -1,14 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { POPCORN_BEST_KEY } from './popcornBest';
+import type { PopcornLabels, PopcornMode } from './drawPopcornRun';
 import { POPCORN_PLAYER } from './popcornRun';
-import { POPCORN_RESTART_DELAY_MS, startPopcornLoop } from './popcornLoop';
+import { passedRival, POPCORN_RESTART_DELAY_MS, startPopcornLoop } from './popcornLoop';
+import { createPopcornSound } from './popcornSound';
 
-const labels = {
+const labels: PopcornLabels = {
   best: 'Record',
+  dayBest: 'Jour',
   start: 'Espace pour commencer',
+  replay: 'Espace pour rejouer',
+  resume: 'Espace pour reprendre',
+  pause: 'Pause',
   over: 'Fin de la séance',
   newBest: 'Nouveau record',
-  replay: 'Espace pour rejouer',
+  newDayBest: 'Meilleur score du jour',
+  streak: (multiplier) => `Série x${multiplier}`,
+  passed: (name) => `Vous passez devant ${name}`,
+  stages: { lobby: 'a', trailers: 'b', feature: 'c', finale: 'd', credits: 'e' },
 };
 
 let frames: FrameRequestCallback[] = [];
@@ -22,12 +30,6 @@ function runFrame(advanceMs = 16) {
   for (const callback of pending) callback(clock);
 }
 
-function canvasOfSize(width: number, height: number) {
-  const canvas = document.createElement('canvas');
-  resizeCanvas(canvas, width, height);
-  return canvas;
-}
-
 function resizeCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
   Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: width });
   Object.defineProperty(canvas, 'clientHeight', { configurable: true, value: height });
@@ -38,7 +40,10 @@ function silentContext() {
   return new Proxy(
     {},
     {
-      get: (_, key) => (key === 'createLinearGradient' ? () => gradient : () => undefined),
+      get: (_, key) =>
+        key === 'createLinearGradient' || key === 'createRadialGradient'
+          ? () => gradient
+          : () => undefined,
       set: () => true,
     }
   ) as CanvasRenderingContext2D;
@@ -60,12 +65,34 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   cancelAnimationFrameSpy.mockReset();
-  localStorage.clear();
 });
 
-function startLoop(onOver = vi.fn()) {
-  const canvas = canvasOfSize(560, 230);
-  const loop = startPopcornLoop({ canvas, labels, onOver, random: () => 0.5, now: () => clock });
+function startLoop({
+  mode = 'free',
+  best = 0,
+  dayBest = 0,
+  sound = createPopcornSound(false),
+}: {
+  mode?: PopcornMode;
+  best?: number;
+  dayBest?: number;
+  sound?: ReturnType<typeof createPopcornSound>;
+} = {}) {
+  const canvas = document.createElement('canvas');
+  resizeCanvas(canvas, 560, 230);
+  const onOver = vi.fn();
+  const loop = startPopcornLoop({
+    canvas,
+    labels,
+    mode,
+    skin: 'classic',
+    records: { best, dayBest },
+    sound,
+    onOver,
+    random: () => 0.5,
+    createCourseRandom: () => () => 0.5,
+    now: () => clock,
+  });
   return { canvas, loop, onOver };
 }
 
@@ -76,6 +103,7 @@ function crash(loop: ReturnType<typeof startPopcornLoop>) {
     width: 36,
     height: 30,
     lift: 0,
+    factor: 1,
   });
   runFrame();
 }
@@ -92,10 +120,7 @@ describe('startPopcornLoop', () => {
   it('measures the screen on the first frame, once the window is open', () => {
     const { canvas, loop } = startLoop();
     resizeCanvas(canvas, 360, 240);
-    loop.press();
     runFrame();
-    expect(loop.state.phase).toBe('play');
-    expect(canvas.width).toBe(360);
     expect(loop.state.width).toBe(360);
     expect(loop.state.height).toBe(240);
   });
@@ -112,34 +137,73 @@ describe('startPopcornLoop', () => {
     expect(loop.state.distance).toBeGreaterThan(0);
   });
 
-  it('jumps while the press is held and lets go on release', () => {
+  it('drops the bucket back down and pauses on demand', () => {
     const { loop } = startLoop();
     loop.press();
+    runFrame();
     loop.press();
     runFrame();
-    expect(loop.state.vy).toBeLessThan(0);
-    loop.release();
-    expect(loop.state.holding).toBe(false);
+    loop.drop();
+    expect(loop.state.dropping).toBe(true);
+    loop.togglePause();
+    expect(loop.state.phase).toBe('pause');
+    loop.togglePause();
+    expect(loop.state.phase).toBe('resume');
   });
 
-  it('saves a new record and reports it when the run ends', () => {
-    const { loop, onOver } = startLoop();
+  it('pauses the run when the page is hidden', () => {
+    const { loop } = startLoop();
+    loop.press();
+    runFrame();
+    window.dispatchEvent(new Event('blur'));
+    expect(loop.state.phase).toBe('pause');
+  });
+
+  it('reports a new record of all time and of the day', () => {
+    const { loop, onOver } = startLoop({ mode: 'day', best: 40, dayBest: 10 });
     loop.press();
     runFrame();
     loop.state.distance = 1200;
     crash(loop);
-    expect(onOver).toHaveBeenCalledWith({ score: 100, newBest: true });
-    expect(localStorage.getItem(POPCORN_BEST_KEY)).toBe('100');
+    expect(onOver).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: 'day', newBest: true, newDayBest: true, seconds: 1 })
+    );
+    expect(onOver.mock.calls[0]?.[0].score).toBeGreaterThan(40);
+  });
+
+  it('names the friend the run overtook', () => {
+    const { loop, onOver } = startLoop({ best: 10 });
+    loop.setRivals([
+      { name: 'Hugo', best: 30, dayBest: 0 },
+      { name: 'Inès', best: 60, dayBest: 0 },
+      { name: 'Jules', best: 5000, dayBest: 0 },
+    ]);
+    loop.press();
+    runFrame();
+    loop.state.distance = 1200;
+    crash(loop);
+    expect(onOver).toHaveBeenCalledWith(expect.objectContaining({ newBest: true, passed: 'Inès' }));
   });
 
   it('reports a run that does not beat the record', () => {
-    localStorage.setItem(POPCORN_BEST_KEY, '5000');
-    const { loop, onOver } = startLoop();
+    const { loop, onOver } = startLoop({ best: 5000 });
     loop.press();
     runFrame();
     crash(loop);
-    expect(onOver).toHaveBeenCalledWith({ score: expect.any(Number), newBest: false });
-    expect(localStorage.getItem(POPCORN_BEST_KEY)).toBe('5000');
+    expect(onOver).toHaveBeenCalledWith(
+      expect.objectContaining({ newBest: false, newDayBest: false, passed: null })
+    );
+  });
+
+  it('plays the sound of each event when the sound is on', () => {
+    const sound = createPopcornSound(true, () => null);
+    const play = vi.spyOn(sound, 'play');
+    const { loop } = startLoop({ sound });
+    loop.press();
+    runFrame();
+    loop.press();
+    runFrame();
+    expect(play).toHaveBeenCalledWith({ type: 'jump' });
   });
 
   it('waits a moment after a crash before a press starts a new run', () => {
@@ -155,11 +219,14 @@ describe('startPopcornLoop', () => {
     expect(loop.state.score).toBe(0);
   });
 
-  it('stops drawing once stopped', () => {
+  it('stops drawing and listening once stopped', () => {
     const { loop } = startLoop();
+    loop.press();
     runFrame();
     loop.stop();
+    window.dispatchEvent(new Event('blur'));
     expect(cancelAnimationFrameSpy).toHaveBeenCalled();
+    expect(loop.state.phase).toBe('play');
   });
 
   it('does nothing when the canvas cannot draw', () => {
@@ -168,5 +235,21 @@ describe('startPopcornLoop', () => {
     loop.press();
     expect(frames).toHaveLength(0);
     expect(() => loop.stop()).not.toThrow();
+  });
+});
+
+describe('passedRival', () => {
+  const rivals = [
+    { name: 'Hugo', best: 300, dayBest: 50 },
+    { name: 'Inès', best: 800, dayBest: 0 },
+  ];
+
+  it('names the best friend between the old record and the new score', () => {
+    expect(passedRival(rivals, 'free', 100, 900)).toBe('Inès');
+    expect(passedRival(rivals, 'free', 900, 1000)).toBeNull();
+  });
+
+  it('compares the scores of the day in the show of the day', () => {
+    expect(passedRival(rivals, 'day', 0, 60)).toBe('Hugo');
   });
 });
