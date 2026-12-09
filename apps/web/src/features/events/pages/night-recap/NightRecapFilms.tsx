@@ -93,6 +93,7 @@ export default function NightRecapFilms({
       date={event.date}
       participantAvatars={participantAvatars}
       scale={scale}
+      letterboxdRatings={!!event.config?.letterboxdRatings}
       renderRating={(movie) => (
         <RecapRatings movie={movie} event={event} myParticipantId={myParticipantId} scale={scale} />
       )}

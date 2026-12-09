@@ -43,6 +43,7 @@ type NightOptions = {
   theme?: string | null;
   date?: string;
   lifecycle?: 'upcoming' | 'live' | 'finished';
+  letterboxdRatings?: boolean;
 };
 
 function recapPayload(options: NightOptions): ApiSchemas['NightRecapResponse'] {
@@ -86,7 +87,10 @@ function recapPayload(options: NightOptions): ApiSchemas['NightRecapResponse'] {
         { _id: 'p-sofia', pseudo: 'Sofia', avatarId: 'gamma' },
       ],
     }).participants,
-    config: buildEventConfig({ theme: options.theme ?? 'Thriller des années 90' }),
+    config: buildEventConfig({
+      theme: options.theme ?? 'Thriller des années 90',
+      letterboxdRatings: options.letterboxdRatings ?? false,
+    }),
   };
 }
 
@@ -192,6 +196,23 @@ describe('NightRecapPage (MSW)', () => {
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain(
       'noindex'
     );
+  });
+
+  it('gives the Letterboxd rating of the chosen movie when the night shows Letterboxd ratings', async () => {
+    serveNight({ letterboxdRatings: true });
+    server.use(
+      http.get(`${TEST_API_V1}/movies/tmdb/949/letterboxd-rating`, () =>
+        apiJson<'LetterboxdRatingResponse'>({
+          rating: { average: 4.2, count: 900, url: 'https://letterboxd.com/film/heat/' },
+        })
+      )
+    );
+
+    renderRecap();
+
+    const card = await screen.findByRole('region', { name: 'Le film de la soirée' });
+    expect(await within(card).findByTitle('Note moyenne Letterboxd')).toBeInTheDocument();
+    expect(within(card).queryByTitle('Note moyenne TMDB (indicatif)')).not.toBeInTheDocument();
   });
 
   it('puts the night above its chosen movie, the way back and sharing outside its card', async () => {

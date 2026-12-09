@@ -95,8 +95,8 @@ function compareMovies(
     case 'score':
       return a.score - b.score;
     case 'voteAverage': {
-      const va = ratingOf(a) ?? -Infinity;
-      const vb = ratingOf(b) ?? -Infinity;
+      const va = ratingOf(a) ?? 0;
+      const vb = ratingOf(b) ?? 0;
       return va - vb;
     }
     case 'duration': {
@@ -115,6 +115,18 @@ function compareMovies(
   }
 }
 
+function unratedLast(
+  a: MovieData,
+  b: MovieData,
+  sortBy: MovieRowSortKey,
+  ratingOf: RatingOf
+): number {
+  if (sortBy !== 'voteAverage') return 0;
+  const aUnrated = ratingOf(a) === null;
+  if (aUnrated === (ratingOf(b) === null)) return 0;
+  return aUnrated ? 1 : -1;
+}
+
 function sortMovies(
   movies: MovieData[],
   sortBy: MovieRowSortKey,
@@ -125,7 +137,9 @@ function sortMovies(
   if (hidesAddedOrder && sortBy === 'createdAt')
     return sortDir === 'desc' ? [...movies].reverse() : [...movies];
   const dir = sortDir === 'desc' ? -1 : 1;
-  return [...movies].sort((a, b) => compareMovies(a, b, sortBy, ratingOf) * dir);
+  return [...movies].sort(
+    (a, b) => unratedLast(a, b, sortBy, ratingOf) || compareMovies(a, b, sortBy, ratingOf) * dir
+  );
 }
 
 export type EventMoviesSectionProps = {

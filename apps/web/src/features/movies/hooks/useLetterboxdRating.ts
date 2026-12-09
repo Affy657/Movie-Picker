@@ -7,6 +7,7 @@ import type { MovieMediaType } from '@/shared/types/movie';
 export const LETTERBOXD_TO_RATING = 2;
 
 const LETTERBOXD_RATING_CACHE_MS = 1000 * 60 * 60;
+const MISSING_RATING_RETRY_MS = 1000 * 60 * 2;
 const LETTERBOXD_FILM_PAGE = /^https:\/\/letterboxd\.com\/film\/[a-z0-9-]+\/$/;
 
 type RatedTitle = { tmdbId: number; mediaType?: MovieMediaType };
@@ -16,10 +17,15 @@ function letterboxdRatingQuery(tmdbId: number, enabled: boolean) {
     queryKey: queryKeys.movies.letterboxdRating(tmdbId),
     queryFn: ({ signal }: { signal: AbortSignal }) => fetchLetterboxdRating(tmdbId, { signal }),
     enabled,
-    staleTime: LETTERBOXD_RATING_CACHE_MS,
+    staleTime: (query: { state: { data: LetterboxdRating | null | undefined } }) =>
+      letterboxdRatingFreshFor(query.state.data),
     gcTime: LETTERBOXD_RATING_CACHE_MS,
     retry: false,
   };
+}
+
+export function letterboxdRatingFreshFor(answer: LetterboxdRating | null | undefined): number {
+  return answer ? LETTERBOXD_RATING_CACHE_MS : MISSING_RATING_RETRY_MS;
 }
 
 function trustedRating(data: LetterboxdRating | null | undefined): LetterboxdRating | null {

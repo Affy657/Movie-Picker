@@ -540,6 +540,17 @@ public sealed class UpdateEventTemplateHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_RequestWithoutTheRatingSource_KeepsTheStoredOne()
+    {
+        HasUser(TemplateFixtures.WithTemplates(
+            TemplateFixtures.Template("t1", "Soirée horreur", new EventConfig { LetterboxdRatings = true })));
+
+        await _sut.HandleAsync("u1", "t1", TemplateFixtures.Request(name: "Soirée frissons"));
+
+        Assert.True(_replaced!.Config.LetterboxdRatings);
+    }
+
+    [Fact]
     public async Task HandleAsync_ReplacesInPlaceThroughTheRepository()
     {
         HasUser(TemplateFixtures.WithTemplates(

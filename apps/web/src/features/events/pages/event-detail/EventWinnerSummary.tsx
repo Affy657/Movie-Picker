@@ -6,7 +6,7 @@ import Button, { buttonClass } from '@/shared/components/Button';
 import PosterBackdrop from '@/shared/components/PosterBackdrop';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ProposerBadge } from '@/features/events/components/eventMovieCardParts';
-import MovieFacts, { LetterboxdMovieFacts } from '@/features/movies/components/MovieFacts';
+import { NightMovieFacts } from '@/features/movies/components/MovieFacts';
 import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
@@ -421,11 +421,12 @@ function WinnerBody({
       <p className={styles.overline}>{heading}</p>
       <h2 className={styles.title}>{keepPunctuationAttached(movie.title)}</h2>
       <div className={styles.meta}>
-        {letterboxdRatings ? (
-          <LetterboxdMovieFacts movie={movie} scale={scale} className={styles.facts} />
-        ) : (
-          <MovieFacts movie={movie} scale={scale} className={styles.facts} />
-        )}
+        <NightMovieFacts
+          movie={movie}
+          scale={scale}
+          letterboxd={letterboxdRatings}
+          className={styles.facts}
+        />
         <ProposerBadge
           avatarId={avatarId}
           pseudo={movie.proposerPseudo}

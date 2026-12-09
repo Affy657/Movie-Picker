@@ -659,11 +659,14 @@ describe('EventMoviesSection (MSW)', () => {
       });
       await waitFor(() => expect(screen.getAllByTitle('Note moyenne Letterboxd')).toHaveLength(2));
 
-      await userEvent.setup().click(screen.getByRole('button', { name: /^note$/i }));
+      const user = userEvent.setup();
+      const titles = () =>
+        screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+      await user.click(screen.getByRole('button', { name: /^note$/i }));
+      expect(titles()).toEqual(['Whiplash', 'Matrix', 'Amélie']);
 
-      expect(
-        screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
-      ).toEqual(['Whiplash', 'Matrix', 'Amélie']);
+      await user.click(screen.getByRole('button', { name: /^note$/i }));
+      expect(titles()).toEqual(['Matrix', 'Whiplash', 'Amélie']);
     });
 
     it('keeps the TMDB rating in a night that did not pick Letterboxd', async () => {
