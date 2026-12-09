@@ -57,8 +57,8 @@ public sealed class ReminderDelivery
         if (!await _dedup.TryClaimAsync(inApp.UserId, inApp.Type, dedupKey, NotificationDedupChannel.InApp, ct))
             return new ReminderDeliveryResult(false, false);
 
-        var pushed = await PushOnceAsync(inApp, dedupKey, subscriptions, push, ct);
         await AddToInboxAsync(inApp, dedupKey, ct);
+        var pushed = await PushOnceAsync(inApp, dedupKey, subscriptions, push, ct);
         return new ReminderDeliveryResult(true, pushed == PushOutcome.Failed);
     }
 

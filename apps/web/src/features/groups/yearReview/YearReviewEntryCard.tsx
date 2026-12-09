@@ -3,7 +3,7 @@ import { buttonClass } from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import { posterImageSrc } from '@/shared/utils/posterUrl';
 import type { YearReviewFilm } from './yearReviewApi';
-import styles from './GroupYearReviewCard.module.css';
+import styles from './YearReviewEntryCard.module.css';
 
 const SHOWN_POSTERS = 3;
 

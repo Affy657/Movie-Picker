@@ -257,14 +257,29 @@ public sealed class EventReminderPassTests
     }
 
     [Fact]
-    public async Task RunAsync_AnnouncesTheYearReviews_AndCountsTheirFailedDeliveries()
+    public async Task RunAsync_AnnouncesTheYearReviews_WithoutAskingToRetryAPushThatWillNotBeResent()
     {
         _yearReviews.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new YearReviewAnnouncementResult(3, 1));
 
         var result = await CreatePass().RunAsync();
 
-        Assert.Equal(new EventReminderPassResult(0, 0, 0, 0, DeliveryFailures: 1, YearReviewsAnnounced: 3), result);
+        Assert.Equal(new EventReminderPassResult(0, 0, 0, 0, YearReviewsAnnounced: 3), result);
+    }
+
+    [Fact]
+    public async Task RunAsync_YearReviewAnnouncementFails_StillAnswersForTheReminders()
+    {
+        GivenOpenEvents(EventStartingAt("e1", Now.AddHours(1)));
+        GivenParticipants("e1", "u1");
+        GivenUsers(Subscriber("u1"));
+        _yearReviews.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException());
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal(1, result.Reminders1h);
+        Assert.Equal(0, result.YearReviewsAnnounced);
     }
 
     [Fact]

@@ -103,16 +103,32 @@ public sealed class EventReminderPass : IEventReminderPass
 
         var pending = await ProcessPendingEventsAsync(openEvents, now, failures, ct);
 
-        var yearReviews = await _yearReviews.RunAsync(ct);
+        var yearReviews = await AnnounceYearReviewsAsync(ct);
 
         return new EventReminderPassResult(
             openEvents.Count,
             sent1h,
             sent24h,
             pending,
-            failures.Count + yearReviews.DeliveryFailures,
+            failures.Count,
             wheelWinnersAnnounced,
             yearReviews.Announced);
+    }
+
+    private async Task<YearReviewAnnouncementResult> AnnounceYearReviewsAsync(CancellationToken ct)
+    {
+        try
+        {
+            var result = await _yearReviews.RunAsync(ct);
+            if (result.DeliveryFailures > 0)
+                _logger.LogWarning("Year review pushes not delivered: {Count}", result.DeliveryFailures);
+            return result;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Year review announcement failed");
+            return new YearReviewAnnouncementResult(0, 0);
+        }
     }
 
     private async Task<int> AnnounceWheelPicksTheHostPageLeftAsync(

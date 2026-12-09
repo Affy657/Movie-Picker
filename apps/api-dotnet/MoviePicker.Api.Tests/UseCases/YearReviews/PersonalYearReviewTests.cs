@@ -210,9 +210,9 @@ public sealed class PersonalYearReviewTests
     public void Build_BreaksATieOnTheAccountsRatingByWhatTheOthersThought()
     {
         RatedWin("a", "2026-01-13", "Aimé des autres", 8, 9, 9);
-        RatedWin("b", "2026-02-13", "Boudé des autres", 8, 3);
+        RatedWin("b", "2026-02-13", "Boudé des autres", 4, 3);
         RatedWin("c", March, "Personne d'autre", 8);
-        RatedWin("d", April, "Tiède", 8, 6);
+        RatedWin("d", April, "Tiède", 4, 6);
 
         var review = Build();
 
@@ -225,11 +225,24 @@ public sealed class PersonalYearReviewTests
     {
         RatedWin("a", "2026-01-13", "Ancien", 7, 5);
         RatedWin("b", "2026-02-13", Recent, 7, 5);
+        RatedWin("c", March, "Déçu", 2);
 
         var review = Build();
 
         Assert.Equal(Recent, review.Best?.Film.Title);
-        Assert.Equal(Recent, review.Worst?.Film.Title);
+        Assert.Equal("Déçu", review.Worst?.Film.Title);
+    }
+
+    [Fact]
+    public void Build_LeavesOutTheBestAndWorstWhenEveryFilmGotTheSameRating()
+    {
+        RatedWin("a", "2026-01-13", "Aimé des autres", 8, 9, 9);
+        RatedWin("b", "2026-02-13", "Boudé des autres", 8, 3);
+
+        var review = Build();
+
+        Assert.Null(review.Best);
+        Assert.Null(review.Worst);
     }
 
     [Fact]

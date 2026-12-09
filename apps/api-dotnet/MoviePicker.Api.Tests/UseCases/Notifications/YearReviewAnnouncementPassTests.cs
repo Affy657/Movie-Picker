@@ -233,7 +233,7 @@ public sealed class YearReviewAnnouncementPassTests
     }
 
     [Fact]
-    public async Task RunAsync_ARecipientInError_DoesNotStopTheOthers()
+    public async Task RunAsync_APushInError_DoesNotStopTheOthers_NorLoseTheInboxNotice()
     {
         await AccountAsync(Lea);
         await AccountAsync(Sam);
@@ -244,7 +244,7 @@ public sealed class YearReviewAnnouncementPassTests
         var result = await Pass().RunAsync();
 
         Assert.Equal(new YearReviewAnnouncementResult(1, 1), result);
-        Assert.Empty(await InboxOfAsync(Lea));
+        Assert.Single(await InboxOfAsync(Lea));
         Assert.Single(await InboxOfAsync(Sam));
     }
 }

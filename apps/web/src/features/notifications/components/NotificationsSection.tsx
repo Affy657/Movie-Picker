@@ -63,14 +63,13 @@ const PREF_GROUPS: readonly PrefGroup[] = [
       'eventpending',
       'groupnight',
       'grouppoll',
-      'yearreview',
       'removedfromevent',
       'hostrolereceived',
     ],
   },
   {
     legendKey: 'notifications.groupReminders',
-    types: ['eventreminder1h', 'eventreminder24h', 'ratingreminder'],
+    types: ['eventreminder1h', 'eventreminder24h', 'ratingreminder', 'yearreview'],
   },
   {
     legendKey: 'notifications.groupSocial',

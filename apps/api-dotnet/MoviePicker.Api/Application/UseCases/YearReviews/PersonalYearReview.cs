@@ -31,6 +31,7 @@ public static class PersonalYearReview
             .Select(film => JudgedFilm.Of(film, mySeats))
             .OfType<JudgedFilm>()
             .ToList();
+        var ranked = judged.Select(film => film.Mine).Distinct().Skip(1).Any() ? judged : [];
 
         return new PersonalYearReviewResponse
         {
@@ -40,8 +41,8 @@ public static class PersonalYearReview
             FilmCount = films.All.Count,
             RuntimeMinutes = films.RuntimeMinutes,
             Films = films.Responses(),
-            Best = YearReviewFilms.ExtremeOf(judged, BestFirst)?.Rated(),
-            Worst = YearReviewFilms.ExtremeOf(judged, WorstFirst)?.Rated(),
+            Best = YearReviewFilms.ExtremeOf(ranked, BestFirst)?.Rated(),
+            Worst = YearReviewFilms.ExtremeOf(ranked, WorstFirst)?.Rated(),
             Contrarian = ContrarianOf(judged),
             Companions = CompanionsOf(data, nights, participantsByNight)
         };
