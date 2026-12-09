@@ -4295,7 +4295,6 @@ export const en: BaseLocale = {
     shareCaption: 'points at Popcorn',
     shareCaptionNewBest: 'New best at Popcorn',
     shareFooter: 'The hidden game of movie-picker.fr',
-    soundOn: 'Turn sound on',
-    soundOff: 'Turn sound off',
+    sound: 'Sound',
   },
 };

@@ -70,6 +70,7 @@ export default function PopcornSkinPicker({
               key={skin.id}
               value={skin.id}
               layout="tile"
+              className={styles.skinCard}
               disabled={!unlocked}
               title={t(`popcorn.skins.${skin.id}`)}
               description={

@@ -5,7 +5,7 @@ import {
   drawPopcornParticle,
 } from './drawPopcornActors';
 import { drawPopcornRoom } from './drawPopcornRoom';
-import { clamp01, withAlpha, type Ctx } from './drawPopcornShapes';
+import { clamp01, roundRect, withAlpha, type Ctx } from './drawPopcornShapes';
 import {
   popcornOverlayShown,
   type PopcornEffects,
@@ -53,6 +53,8 @@ export type PopcornScene = {
 };
 
 const MARGIN = 14;
+const PASSED_NAME_MAX = 20;
+const PANEL = { width: 440, margin: 12, top: 0.2, bottom: 0.66, radius: 14 } as const;
 const RECORD_GAP = 74;
 const STAGE_TITLE_SECONDS = 2.8;
 const RESUME_STEP_SECONDS = 0.35;
@@ -160,7 +162,7 @@ function drawOverResult(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   if (scene.passed) {
     centredLine(
       ctx,
-      labels.passed(scene.passed),
+      labels.passed(shortName(scene.passed)),
       centre,
       next,
       `700 13px ${fonts.body}`,
@@ -171,12 +173,35 @@ function drawOverResult(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   centredLine(ctx, labels.replay, centre, next, `600 13px ${fonts.body}`, palette.textDim);
 }
 
+function shortName(name: string): string {
+  const characters = Array.from(name);
+  if (characters.length <= PASSED_NAME_MAX) return name;
+  return `${characters
+    .slice(0, PASSED_NAME_MAX - 1)
+    .join('')
+    .trimEnd()}…`;
+}
+
+function drawTextPanel(ctx: Ctx, state: PopcornRunState) {
+  const width = Math.min(state.width - PANEL.margin * 2, PANEL.width);
+  const top = state.height * PANEL.top;
+  roundRect(
+    ctx,
+    (state.width - width) / 2,
+    top,
+    width,
+    state.height * PANEL.bottom - top,
+    PANEL.radius
+  );
+}
+
 function drawOverlay(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   if (!popcornOverlayShown(state, scene.effects)) return;
   const { palette, fonts, labels } = scene;
   const centre = state.width / 2;
   ctx.fillStyle = palette.scrim;
   ctx.fillRect(0, 0, state.width, state.height);
+  if (state.phase === 'over' || state.phase === 'pause') drawTextPanel(ctx, state);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   switch (state.phase) {

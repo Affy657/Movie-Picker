@@ -163,6 +163,16 @@ describe('drawPopcornRun', () => {
     expect(texts(calls)).toContain('Vous passez devant Hugo');
   });
 
+  it('shortens a long friend name so it stays inside the screen', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'over', score: 900 }),
+      overScene({ passed: 'Marie-Charlotte de La Tour du Pin' })
+    );
+    expect(texts(calls)).toContain('Vous passez devant Marie-Charlotte de…');
+  });
+
   it('shows the pause and then counts down before the run goes on', () => {
     const paused = recordingContext();
     drawPopcornRun(paused.context, stateWith({ phase: 'pause' }), scene());

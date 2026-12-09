@@ -1,4 +1,4 @@
-const PARIS_DAY = new Intl.DateTimeFormat('en-CA', {
+const PARIS_DAY = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Europe/Paris',
   year: 'numeric',
   month: '2-digit',
@@ -6,7 +6,10 @@ const PARIS_DAY = new Intl.DateTimeFormat('en-CA', {
 });
 
 export function popcornDayKey(now: Date): string {
-  return PARIS_DAY.format(now);
+  const parts = PARIS_DAY.formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((entry) => entry.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
 function hashDay(day: string): number {

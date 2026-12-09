@@ -2,6 +2,8 @@ import { dot, roundRect, withAlpha, type Ctx } from './drawPopcornShapes';
 import type { PopcornPalette } from './popcornPalette';
 import { POPCORN_STAGES } from './popcornRun';
 
+const ROOM_DARKNESS = 0.55;
+
 type Screen = { x: number; y: number; width: number; height: number };
 
 export type PopcornRoomView = {
@@ -236,6 +238,24 @@ function drawFloor(ctx: Ctx, palette: PopcornPalette, view: PopcornRoomView) {
     ctx.fillRect(x, groundY + 14, 1, height - groundY - 28);
 }
 
+function drawDarkness(
+  ctx: Ctx,
+  palette: PopcornPalette,
+  view: PopcornRoomView,
+  screen: Screen,
+  light: number
+) {
+  const darkness = ROOM_DARKNESS * (1 - light);
+  if (darkness <= 0) return;
+  ctx.fillStyle = palette.sky;
+  withAlpha(ctx, darkness, () => {
+    ctx.beginPath();
+    ctx.rect(0, 0, view.width, view.height);
+    ctx.rect(screen.x, screen.y, screen.width, screen.height);
+    ctx.fill('evenodd');
+  });
+}
+
 export function drawPopcornRoom(ctx: Ctx, palette: PopcornPalette, view: PopcornRoomView) {
   const light = lightOf(view);
   const sky = ctx.createLinearGradient(0, 0, 0, view.groundY);
@@ -253,6 +273,7 @@ export function drawPopcornRoom(ctx: Ctx, palette: PopcornPalette, view: Popcorn
     height: view.groundY * 0.42,
   };
   drawScreen(ctx, palette, view, screen, light);
-  drawBeam(ctx, palette, view, screen, light);
   drawFloor(ctx, palette, view);
+  drawDarkness(ctx, palette, view, screen, light);
+  drawBeam(ctx, palette, view, screen, light);
 }

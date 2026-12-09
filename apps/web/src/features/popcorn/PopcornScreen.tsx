@@ -50,15 +50,15 @@ export default function PopcornScreen({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loopRef = useRef<PopcornLoop | null>(null);
   const swipeRef = useRef<{ startY: number; dropped: boolean } | null>(null);
-  const latest = useRef({ skin, records, rivals, onOver });
-  latest.current = { skin, records, rivals, onOver };
+  const latest = useRef({ labels, skin, records, rivals, onOver });
+  latest.current = { labels, skin, records, rivals, onOver };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const loop = startPopcornLoop({
       canvas,
-      labels,
+      labels: latest.current.labels,
       mode,
       skin: latest.current.skin,
       records: latest.current.records,
@@ -73,7 +73,9 @@ export default function PopcornScreen({
       loop.stop();
       loopRef.current = null;
     };
-  }, [labels, mode, reducedMotion, sound]);
+  }, [mode, reducedMotion, sound]);
+
+  useEffect(() => loopRef.current?.setLabels(labels), [labels]);
 
   useEffect(() => loopRef.current?.setSkin(skin), [skin]);
   useEffect(() => loopRef.current?.setRecords(records), [records]);

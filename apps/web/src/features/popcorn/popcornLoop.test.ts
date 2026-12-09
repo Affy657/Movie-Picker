@@ -125,6 +125,31 @@ describe('startPopcornLoop', () => {
     expect(loop.state.height).toBe(240);
   });
 
+  it('fits a waiting game to the new size of the window', () => {
+    const { canvas, loop } = startLoop();
+    runFrame();
+    resizeCanvas(canvas, 380, 220);
+    window.dispatchEvent(new Event('resize'));
+    runFrame();
+    expect(loop.state.width).toBe(380);
+    loop.press();
+    resizeCanvas(canvas, 600, 230);
+    window.dispatchEvent(new Event('resize'));
+    runFrame();
+    expect(loop.state.width).toBe(380);
+  });
+
+  it('resumes with the key up, so the next jump stays short', () => {
+    const { loop } = startLoop();
+    loop.press();
+    loop.release();
+    runFrame();
+    loop.togglePause();
+    loop.togglePause();
+    expect(loop.state.phase).toBe('resume');
+    expect(loop.state.down).toBe(false);
+  });
+
   it('keeps the game waiting until the first press', () => {
     const { loop } = startLoop();
     runFrame();

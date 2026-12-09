@@ -70,6 +70,20 @@ public abstract class PopcornScoreContract
     }
 
     [Fact]
+    public async Task RecordPopcornScoreAsync_KeepsTheNewerDayWhenALateScoreOfTheDayBeforeArrives()
+    {
+        var user = await NewUserAsync();
+
+        await Users.RecordPopcornScoreAsync(user.Id, 150, Tomorrow);
+        await Users.RecordPopcornScoreAsync(user.Id, 800, Today);
+
+        var reloaded = await ReloadAsync(user);
+        Assert.Equal(Tomorrow, reloaded.PopcornDay);
+        Assert.Equal(150, reloaded.PopcornDayBest);
+        Assert.Equal(800, reloaded.PopcornBest);
+    }
+
+    [Fact]
     public async Task RecordPopcornScoreAsync_IgnoresAnUnknownAccount()
     {
         await Users.RecordPopcornScoreAsync("0123456789abcdef01234567", 100, Today);

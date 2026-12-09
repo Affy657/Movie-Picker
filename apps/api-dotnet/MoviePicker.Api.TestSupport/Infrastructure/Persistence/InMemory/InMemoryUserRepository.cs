@@ -182,18 +182,21 @@ public sealed class InMemoryUserRepository : IUserRepository
         _byId.SwapIfPresent(userId, user => user with
         {
             PopcornBest = Math.Max(user.PopcornBest, score),
-            PopcornDay = day ?? user.PopcornDay,
+            PopcornDay = StartsNewerDay(user, day) ? day : user.PopcornDay,
             PopcornDayBest = PopcornDayBestAfter(user, score, day),
             Version = user.Version + 1
         });
         return Task.CompletedTask;
     }
 
+    private static bool StartsNewerDay(User user, string? day) =>
+        day is not null && (user.PopcornDay is null || string.CompareOrdinal(user.PopcornDay, day) < 0);
+
     private static int PopcornDayBestAfter(User user, int score, string? day)
     {
-        if (day is null)
-            return user.PopcornDayBest;
-        return user.PopcornDay == day ? Math.Max(user.PopcornDayBest, score) : score;
+        if (user.PopcornDay == day && day is not null)
+            return Math.Max(user.PopcornDayBest, score);
+        return StartsNewerDay(user, day) ? score : user.PopcornDayBest;
     }
 
     public Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default)

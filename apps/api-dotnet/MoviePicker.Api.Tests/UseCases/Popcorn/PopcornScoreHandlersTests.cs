@@ -90,6 +90,16 @@ public sealed class PopcornScoreHandlersTests
     }
 
     [Fact]
+    public async Task Record_RefusesMoreThanTopSpeedAndEveryKernelCanGive()
+    {
+        var me = await UserAsync("lea");
+
+        var error = await Assert.ThrowsAsync<BadRequestException>(() => _record.HandleAsync(me.Id, Run(18_000, seconds: 60)));
+
+        Assert.Equal(ErrorCodes.PopcornScoreImplausible, error.Reason);
+    }
+
+    [Fact]
     public async Task Record_RefusesADeletedAccount()
     {
         var error = await Assert.ThrowsAsync<NotFoundException>(() => _record.HandleAsync("0123456789abcdef01234567", Run(100)));

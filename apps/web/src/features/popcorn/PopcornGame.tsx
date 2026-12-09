@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, Share2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import Button from '@/shared/components/Button';
@@ -44,6 +44,11 @@ function accountRecords(scores: PopcornScores | undefined): PopcornRecords {
   return { best: me?.best ?? 0, dayBest: me?.dayBest ?? 0 };
 }
 
+function beatsAccount(result: PopcornResult, account: PopcornRecords): boolean {
+  if (result.score > account.best) return true;
+  return result.mode === 'day' && result.score > account.dayBest;
+}
+
 function rivalsOf(scores: PopcornScores | undefined): PopcornRival[] {
   return (scores?.players ?? [])
     .filter((player) => !player.isMe)
@@ -75,13 +80,14 @@ export default function PopcornGame() {
   const [reducedMotion] = useState(prefersReducedMotion);
   const [announcement, setAnnouncement] = useState('');
   const [shareImage, setShareImage] = useState<Blob | null>(null);
+  const shareTicket = useRef(0);
   const scores = usePopcornScores(signedIn);
   const recordRun = useRecordPopcornRun();
 
   useEffect(() => () => sound.close(), [sound]);
 
   const account = useMemo(() => accountRecords(scores.data), [scores.data]);
-  const records = signedIn ? account : device;
+  const records = signedIn && scores.isSuccess ? account : device;
   const rivals = useMemo(() => rivalsOf(scores.data), [scores.data]);
   const unlockBest = Math.max(device.best, account.best);
   const skin = wornPopcornSkin(chosenSkin, unlockBest);
@@ -116,7 +122,7 @@ export default function PopcornGame() {
       recordPopcornScore(result.score);
       if (result.mode === 'day') recordPopcornDayScore(day, result.score);
       setDevice(readDeviceRecords());
-      if (signedIn && result.score > 0)
+      if (signedIn && beatsAccount(result, account))
         recordRun.mutate({
           score: result.score,
           seconds: result.seconds,
@@ -124,6 +130,8 @@ export default function PopcornGame() {
         });
       setAnnouncement(t(announcementKey(result), { score: result.score }));
       setShareImage(null);
+      shareTicket.current += 1;
+      const ticket = shareTicket.current;
       void renderPopcornShareImage({
         text: {
           score: new Intl.NumberFormat(locale).format(result.score),
@@ -133,9 +141,11 @@ export default function PopcornGame() {
         highlight: result.newBest,
         skin,
         element: document.documentElement,
-      }).then(setShareImage);
+      }).then((image) => {
+        if (ticket === shareTicket.current) setShareImage(image);
+      });
     },
-    [locale, recordRun, signedIn, skin, t]
+    [account, locale, recordRun, signedIn, skin, t]
   );
 
   const chooseSkin = (next: PopcornSkinId) => {
@@ -155,6 +165,7 @@ export default function PopcornGame() {
   };
 
   const changeMode = (next: PopcornMode) => {
+    shareTicket.current += 1;
     setMode(next);
     setShareImage(null);
   };
@@ -193,11 +204,7 @@ export default function PopcornGame() {
                 {t('popcorn.share')}
               </Button>
             ) : null}
-            <IconButton
-              ariaLabel={t(soundOn ? 'popcorn.soundOff' : 'popcorn.soundOn')}
-              onClick={toggleSound}
-              aria-pressed={soundOn}
-            >
+            <IconButton ariaLabel={t('popcorn.sound')} onClick={toggleSound} aria-pressed={soundOn}>
               {soundOn ? <Volume2 size={ICON_SIZE.md} /> : <VolumeX size={ICON_SIZE.md} />}
             </IconButton>
           </div>

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Le jeu caché prend de l’ampleur** : la séance avance jusqu’au générique et devient bien plus difficile, des grains dorés se ramassent en série, une séance du jour propose le même parcours à tout le monde, des pots se débloquent et, avec un compte, vos records se comparent à ceux de vos amis.
+
 ## [1.52.0] - 2026-12-09
 
 ### Added

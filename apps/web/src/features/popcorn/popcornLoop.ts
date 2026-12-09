@@ -47,6 +47,7 @@ export type PopcornLoop = {
   setRecords: (records: PopcornRecords) => void;
   setRivals: (rivals: ReadonlyArray<PopcornRival>) => void;
   setSkin: (skin: PopcornSkinId) => void;
+  setLabels: (labels: PopcornLabels) => void;
   stop: () => void;
 };
 
@@ -105,6 +106,7 @@ function idleLoop(state: PopcornRunState): PopcornLoop {
     setRecords: nothing,
     setRivals: nothing,
     setSkin: nothing,
+    setLabels: nothing,
     stop: nothing,
   };
 }
@@ -206,6 +208,10 @@ export function startPopcornLoop({
   };
   document.addEventListener('visibilitychange', pauseWhenHidden);
   window.addEventListener('blur', pause);
+  const refitWhileWaiting = () => {
+    if (run.state.phase === 'ready') sized = false;
+  };
+  window.addEventListener('resize', refitWhileWaiting);
 
   return {
     get state() {
@@ -227,8 +233,12 @@ export function startPopcornLoop({
     release: () => run.release(),
     drop: () => run.drop(),
     togglePause() {
-      if (run.state.phase === 'pause') run.press();
-      else run.pause();
+      if (run.state.phase !== 'pause') {
+        run.pause();
+        return;
+      }
+      run.press();
+      run.release();
     },
     pause,
     setRecords(next) {
@@ -241,10 +251,14 @@ export function startPopcornLoop({
     setSkin(next) {
       scene.skin = readPopcornSkinPalette(next, canvas);
     },
+    setLabels(next) {
+      scene.labels = next;
+    },
     stop() {
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', pauseWhenHidden);
       window.removeEventListener('blur', pause);
+      window.removeEventListener('resize', refitWhileWaiting);
     },
   };
 }

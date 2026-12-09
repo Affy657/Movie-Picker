@@ -11,11 +11,14 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import PopcornGame from './PopcornGame';
+import PopcornScreen from './PopcornScreen';
+import type { PopcornLabels } from './drawPopcornRun';
 import { POPCORN_BEST_KEY } from './popcornBest';
 import { startPopcornLoop, type PopcornResult } from './popcornLoop';
 import type { PopcornPlayer, PopcornScores } from './popcornApi';
+import { renderPopcornShareImage } from './popcornShare';
 import { POPCORN_SKIN_KEY } from './popcornSkins';
-import { POPCORN_SOUND_KEY } from './popcornSound';
+import { createPopcornSound, POPCORN_SOUND_KEY } from './popcornSound';
 
 vi.mock('./popcornLoop', () => ({ startPopcornLoop: vi.fn() }));
 vi.mock('./popcornShare', () => ({
@@ -32,6 +35,7 @@ const loop = {
   setRecords: vi.fn(),
   setRivals: vi.fn(),
   setSkin: vi.fn(),
+  setLabels: vi.fn(),
   stop: vi.fn(),
 };
 
@@ -115,6 +119,23 @@ function gameButton() {
 
 function lastLoopOptions() {
   return vi.mocked(startPopcornLoop).mock.calls.at(-1)![0];
+}
+
+function labelsWith(best: string): PopcornLabels {
+  return {
+    best,
+    dayBest: 'Jour',
+    start: 'Commencer',
+    replay: 'Rejouer',
+    resume: 'Reprendre',
+    pause: 'Pause',
+    over: 'Fin',
+    newBest: 'Nouveau record',
+    newDayBest: 'Record du jour',
+    streak: (multiplier) => `x${multiplier}`,
+    passed: (name) => name,
+    stages: { lobby: 'a', trailers: 'b', feature: 'c', finale: 'd', credits: 'e' },
+  };
 }
 
 function result(overrides: Partial<PopcornResult> = {}): PopcornResult {
@@ -230,7 +251,7 @@ describe('PopcornGame', () => {
     const user = userEvent.setup();
     renderGame();
     await screen.findByRole('region', { name: 'Entre amis' });
-    act(() => lastLoopOptions().onOver(result({ score: 640, seconds: 30 })));
+    act(() => lastLoopOptions().onOver(result({ score: 1000, seconds: 30 })));
     await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
     expect(
       await screen.findByRole('region', { name: 'Entre amis, aujourd’hui' })
@@ -239,12 +260,60 @@ describe('PopcornGame', () => {
       lastLoopOptions().onOver(result({ score: 500, seconds: 25, mode: 'day', newDayBest: true }))
     );
     await waitFor(() => expect(recorded).toHaveLength(2));
-    expect(recorded[0]).toEqual({ score: 640, seconds: 30 });
+    expect(recorded[0]).toEqual({ score: 1000, seconds: 30 });
     expect(recorded[1]).toEqual({
       score: 500,
       seconds: 25,
       day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     });
+  });
+
+  it('sends nothing when the run beats neither record of the account', async () => {
+    const recorded = signIn();
+    const user = userEvent.setup();
+    renderGame();
+    await waitFor(() =>
+      expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, dayBest: 120 })
+    );
+    act(() => lastLoopOptions().onOver(result({ score: 640 })));
+    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    act(() => lastLoopOptions().onOver(result({ score: 100, mode: 'day' })));
+    act(() => lastLoopOptions().onOver(result({ score: 300, mode: 'day' })));
+    await waitFor(() => expect(recorded).toHaveLength(1));
+    expect(recorded[0]).toEqual(expect.objectContaining({ score: 300 }));
+  });
+
+  it('plays against the records of the device until the account answers', async () => {
+    localStorage.setItem(POPCORN_BEST_KEY, '700');
+    signIn();
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/popcorn-scores`, () => apiErrorJson(500, 'internal'))
+    );
+    renderGame();
+    expect(await screen.findByText('Le classement n’a pas pu être chargé.')).toBeInTheDocument();
+    expect(lastLoopOptions().records).toEqual({ best: 700, dayBest: 0 });
+    expect(loop.setRecords).not.toHaveBeenCalledWith({ best: 0, dayBest: 0 });
+  });
+
+  it('keeps the run going when the labels change', () => {
+    const props = {
+      mode: 'free' as const,
+      skin: 'classic' as const,
+      records: { best: 0, dayBest: 0 },
+      rivals: [],
+      sound: createPopcornSound(false, () => null),
+      hintId: 'hint',
+      reducedMotion: false,
+      onOver: vi.fn(),
+    };
+    const first = labelsWith('Record');
+    const { rerender } = render(<PopcornScreen {...props} labels={first} />, {
+      wrapper: AppTestProviders,
+    });
+    const next = labelsWith('Best');
+    rerender(<PopcornScreen {...props} labels={next} />);
+    expect(startPopcornLoop).toHaveBeenCalledTimes(1);
+    expect(loop.setLabels).toHaveBeenLastCalledWith(next);
   });
 
   it('says so when no friend has played yet', async () => {
@@ -280,12 +349,24 @@ describe('PopcornGame', () => {
   it('turns the sound on and remembers it', async () => {
     const user = userEvent.setup();
     renderGame();
-    await user.click(screen.getByRole('button', { name: 'Activer le son' }));
+    const toggle = screen.getByRole('button', { name: 'Son' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
     expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('1');
-    expect(screen.getByRole('button', { name: 'Couper le son' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
+    expect(screen.getByRole('button', { name: 'Son' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('drops the picture of a run left behind for another show', async () => {
+    let finish: (blob: Blob) => void = () => undefined;
+    vi.mocked(renderPopcornShareImage).mockImplementationOnce(
+      () => new Promise<Blob>((resolve) => (finish = resolve))
     );
+    const user = userEvent.setup();
+    renderGame();
+    act(() => lastLoopOptions().onOver(result()));
+    await user.click(screen.getByRole('tab', { name: 'Séance du jour' }));
+    await act(async () => finish(new Blob(['png'], { type: 'image/png' })));
+    expect(screen.queryByRole('button', { name: 'Partager le score' })).not.toBeInTheDocument();
   });
 
   it('stops the game when it closes', () => {

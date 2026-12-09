@@ -4361,8 +4361,7 @@ export const fr = {
     shareCaption: 'points au Pop-corn',
     shareCaptionNewBest: 'Nouveau record au Pop-corn',
     shareFooter: 'Le jeu caché de movie-picker.fr',
-    soundOn: 'Activer le son',
-    soundOff: 'Couper le son',
+    sound: 'Son',
   },
 } as const;
 

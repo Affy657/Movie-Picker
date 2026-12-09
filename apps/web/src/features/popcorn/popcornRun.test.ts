@@ -139,8 +139,8 @@ describe('createPopcornRun', () => {
     const computer = startedRun(() => 0.5, 800);
     phone.state.obstacles = [];
     computer.state.obstacles = [];
-    phone.state.nextGap = Number.POSITIVE_INFINITY;
-    computer.state.nextGap = Number.POSITIVE_INFINITY;
+    phone.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    computer.state.nextSpawnAt = Number.POSITIVE_INFINITY;
     stepFor(phone, 2);
     stepFor(computer, 2);
     expect(Math.abs(phone.state.score - computer.state.score)).toBeLessThanOrEqual(1);
@@ -234,9 +234,35 @@ describe('createPopcornRun', () => {
     expect(kinds(360).slice(0, 12)).toEqual(kinds(800).slice(0, 12));
   });
 
+  it('keeps the course of the day identical whatever the kernels caught and the frame rate', () => {
+    const groups = ({ bonus, frame }: { bonus: number; frame: number }) => {
+      let seed = 11;
+      const seeded = () => () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+      const run = createPopcornRun({ width: 600, height: 230, createRandom: seeded });
+      run.press();
+      run.release();
+      const seen: string[] = [];
+      for (let elapsed = 0; elapsed < 60; elapsed += frame) {
+        const before = run.state.obstacles.length;
+        run.state.bonus = bonus;
+        run.step(frame);
+        if (run.state.phase === 'over') run.state.phase = 'play';
+        for (const obstacle of run.state.obstacles.slice(before)) seen.push(obstacle.kind);
+      }
+      return seen;
+    };
+    const plain = groups({ bonus: 0, frame: FRAME });
+    expect(plain.length).toBeGreaterThan(20);
+    expect(groups({ bonus: 3000, frame: FRAME }).slice(0, 20)).toEqual(plain.slice(0, 20));
+    expect(groups({ bonus: 0, frame: 1 / 30 }).slice(0, 20)).toEqual(plain.slice(0, 20));
+  });
+
   it('announces each stage of the screening as the score reaches it', () => {
     const run = startedRun();
-    run.state.nextGap = Number.POSITIVE_INFINITY;
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
     run.state.distance = TRAILERS_AT * POPCORN_TUNING.distancePerPoint - 1;
     run.step(FRAME);
     expect(run.state.stage).toBe(1);
@@ -277,7 +303,7 @@ describe('golden kernels', () => {
   it('adds points with a multiplier that grows with the streak', () => {
     expect([0, 1, 2, 3, 5, 6, 9, 20].map(popcornMultiplier)).toEqual([1, 1, 1, 2, 2, 3, 4, 4]);
     const run = startedRun();
-    run.state.nextGap = Number.POSITIVE_INFINITY;
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
     run.state.streak = 3;
     run.state.kernels.push(
       kernelAt(POPCORN_PLAYER.x + POPCORN_PLAYER.width / 2, playerCentreLift())
@@ -293,7 +319,7 @@ describe('golden kernels', () => {
 
   it('breaks the streak when a kernel goes past the bucket', () => {
     const run = startedRun();
-    run.state.nextGap = Number.POSITIVE_INFINITY;
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
     run.state.streak = 5;
     run.state.kernels.push(kernelAt(POPCORN_PLAYER.x - 12, 140));
     run.step(FRAME);

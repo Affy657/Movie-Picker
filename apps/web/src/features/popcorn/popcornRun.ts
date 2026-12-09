@@ -49,7 +49,7 @@ export type PopcornRunState = {
   stage: number;
   obstacles: PopcornObstacle[];
   kernels: PopcornKernel[];
-  nextGap: number;
+  nextSpawnAt: number;
   events: PopcornEvent[];
 };
 
@@ -144,6 +144,8 @@ const HITBOX_INSET = 5;
 const OBSTACLE_INSET = 3;
 const OFFSCREEN_MARGIN = 20;
 const SPAWN_MARGIN = 10;
+const BISECT_STEPS = 40;
+const DRAWS_PER_GROUP = 10;
 const KERNEL_MISS_MARGIN = 8;
 const VIEWER_RISE = { from: 0.62, span: 0.32 } as const;
 
@@ -155,6 +157,32 @@ function unscaledSpeed(elapsed: number): number {
   const { startSpeed, boost, boostSeconds, creep, maxSpeed } = POPCORN_TUNING;
   const climb = boost * (1 - Math.exp(-elapsed / boostSeconds)) + creep * elapsed;
   return Math.min(startSpeed + climb, maxSpeed);
+}
+
+function unscaledDistanceUncapped(elapsed: number): number {
+  const { startSpeed, boost, boostSeconds, creep } = POPCORN_TUNING;
+  const boosted = boost * (elapsed - boostSeconds * (1 - Math.exp(-elapsed / boostSeconds)));
+  return startSpeed * elapsed + boosted + (creep * elapsed * elapsed) / 2;
+}
+
+function bisect(target: number, measure: (seconds: number) => number): number {
+  let low = 0;
+  let high = 1;
+  while (measure(high) < target) high *= 2;
+  for (let step = 0; step < BISECT_STEPS; step += 1) {
+    const middle = (low + high) / 2;
+    if (measure(middle) < target) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
+
+const TOP_SPEED_AT = bisect(POPCORN_TUNING.maxSpeed, unscaledSpeed);
+const TOP_SPEED_DISTANCE = unscaledDistanceUncapped(TOP_SPEED_AT);
+
+function courseSpeedAt(courseDistance: number): number {
+  if (courseDistance >= TOP_SPEED_DISTANCE) return POPCORN_TUNING.maxSpeed;
+  return unscaledSpeed(bisect(courseDistance, unscaledDistanceUncapped));
 }
 
 export function popcornSpeed(elapsed: number, width: number): number {
@@ -299,7 +327,7 @@ function freshState(width: number, height: number, phase: PopcornPhase): Popcorn
     stage: 0,
     obstacles: [],
     kernels: [],
-    nextGap: POPCORN_TUNING.startSpeed * POPCORN_TUNING.firstGapSeconds,
+    nextSpawnAt: POPCORN_TUNING.startSpeed * POPCORN_TUNING.firstGapSeconds,
     events: [],
   };
 }
@@ -355,17 +383,31 @@ function updateScore(state: PopcornRunState, runPace: number) {
   state.events.push({ type: 'stage', stage });
 }
 
-function spawnAhead(state: PopcornRunState, travelled: number, runPace: number, random: Random) {
-  state.nextGap -= travelled / runPace;
-  if (state.nextGap > 0) return;
-  const group = spawnObstacleGroup(state.score, random, state.width + SPAWN_MARGIN);
+function drawsFor(random: Random): Random {
+  const draws = Array.from({ length: DRAWS_PER_GROUP }, () => random());
+  let index = 0;
+  return () => {
+    const value = draws[index % DRAWS_PER_GROUP] ?? 0;
+    index += 1;
+    return value;
+  };
+}
+
+function spawnAhead(state: PopcornRunState, runPace: number, random: Random) {
+  const course = state.distance / runPace;
+  if (course < state.nextSpawnAt) return;
+  const spawnAt = state.nextSpawnAt;
+  const points = Math.floor(spawnAt / POPCORN_TUNING.distancePerPoint);
+  const draw = drawsFor(random);
+  const group = spawnObstacleGroup(points, draw, state.width + SPAWN_MARGIN);
   state.obstacles.push(...group);
   const first = group[0];
   const last = group.at(-1);
   const groupWidth = first && last ? last.x + last.width - first.x : 0;
-  state.nextGap = groupWidth + gapAfterGroup(state.speed / runPace, state.score, random);
-  if (state.score < POPCORN_UNLOCKS.kernels || random() >= CHANCES.kernel) return;
-  const kernel = placeKernel(group, random);
+  const gap = gapAfterGroup(courseSpeedAt(spawnAt), points, draw);
+  state.nextSpawnAt = Math.max(spawnAt + groupWidth + gap, course);
+  if (points < POPCORN_UNLOCKS.kernels || draw() >= CHANCES.kernel) return;
+  const kernel = placeKernel(group, draw);
   if (kernel) state.kernels.push(kernel);
 }
 
@@ -430,7 +472,7 @@ export function createPopcornRun({
     state.distance += travelled;
     updateScore(state, runPace);
     moveBucket(state, seconds);
-    spawnAhead(state, travelled, runPace, random);
+    spawnAhead(state, runPace, random);
     moveObstacles(state, travelled);
     moveKernels(state, travelled);
     if (!state.obstacles.some((target) => collides(state, target))) return;

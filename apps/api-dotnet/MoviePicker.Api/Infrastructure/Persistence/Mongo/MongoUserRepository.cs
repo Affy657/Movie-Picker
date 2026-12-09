@@ -254,15 +254,21 @@ public sealed class MongoUserRepository : IUserRepository
         if (kept.MatchedCount > 0)
             return;
 
-        var otherDay = filters.And(filters.Eq(x => x.Id, userId), filters.Ne(x => x.PopcornDay, day));
+        var olderDay = filters.And(
+            filters.Eq(x => x.Id, userId),
+            filters.Or(filters.Eq(x => x.PopcornDay, null), filters.Lt(x => x.PopcornDay, day)));
         var started = await _collection.UpdateOneAsync(
-            otherDay,
+            olderDay,
             recordBest.Set(x => x.PopcornDay, day).Set(x => x.PopcornDayBest, score),
             cancellationToken: ct);
         if (started.MatchedCount > 0)
             return;
 
-        await _collection.UpdateOneAsync(sameDay, keepDayBest, cancellationToken: ct);
+        var keptLate = await _collection.UpdateOneAsync(sameDay, keepDayBest, cancellationToken: ct);
+        if (keptLate.MatchedCount > 0)
+            return;
+
+        await _collection.UpdateOneAsync(x => x.Id == userId, recordBest, cancellationToken: ct);
     }
 
     public async Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default)
