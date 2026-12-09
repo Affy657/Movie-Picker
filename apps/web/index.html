@@ -95,6 +95,7 @@
         } catch {}
         document.documentElement.lang = stored === 'en' ? 'en' : 'fr';
         if (location.pathname === '/') document.documentElement.dataset.startRoute = 'home';
+        if (location.hash !== '') document.documentElement.dataset.startAnchor = '';
       })();
     </script>
     <style>

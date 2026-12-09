@@ -218,6 +218,17 @@ Toute sonde `mongosh` lancée par `docker exec` passe donc `-e HOME=/tmp` : `mon
 
 L'`ErrorBoundary` à clé `pathname` et le `Suspense` des pages vivent dans `AppShell`, autour de l'`<Outlet />`. Remonter la clé au-dessus d'`AppShell` démonte toute l'application à chaque navigation : synchronisation Letterboxd relancée à chaque page (des 429 en production le 2026-11-16 et le 17), service worker réenregistré, en-tête effacé derrière le chargeur. Un état tenu par la coquille (dialogues compris) survit donc à une navigation : ce qui doit se fermer au changement de page le fait explicitement.
 
+## C19 les sections de `/tech` se mettent en page à la demande, et un saut d'ancre doit les lever avant
+
+`TechPage` pose `data-section-layout="deferred"` sur le contenu, et `techShared.module.css` y met chaque section en `content-visibility: auto` : la page prérendue (430 Ko de HTML, 195 SVG) n'est pas mise en page hors de l'écran, ni au chargement ni quand React la remplace. Mesuré en throttling appliqué (Lighthouse `devtools`) : TBT de 540 à 720 ms vers 230 à 300 ms, score de 82 à 87 vers 94 à 96. Une section non mise en page vaut la taille estimée de `contain-intrinsic-size`, donc un saut vers une ancre calculé sur ces estimations atterrit à côté (jusqu'à 1 500 px mesurés). Quatre gardes, chacune dans `TechPage.test.tsx` :
+
+1. **Un lien d'ancre pressé lève le mode avant le saut** : `pointerdown` et `keydown` en capture sur `a[href^="#"]`, avec `flushSync`, pour que l'attribut tombe avant le `click`. Un lien vers une section ajouté hors du sommaire est couvert tant qu'il reste un `<a href="#…">` natif ; un défilement programmatique (`scrollIntoView`) ne l'est pas et doit lever le mode lui-même.
+2. **Le premier défilement le lève aussi** : la position gardée pour le retour arrière (`ScrollToTop`) se mesure alors sur la page réelle. Le défilement par le compositeur ne bloque pas sur la mise en page qui suit.
+3. **Une adresse qui vise une section ou une position gardée l'empêche d'emblée** : `hash` non vide ou `storedScrollY` de l'entrée (`app/components/storedScrollPosition.ts`).
+4. **Le document prérendu ouvert sur une ancre ne l'applique pas avant React** : le script de tête de `index.html` pose `data-start-anchor` quand `location.hash` n'est pas vide, et la règle CSS exige `:root:not([data-start-anchor])`, sinon le navigateur saute vers l'ancre dans le HTML statique avec les tailles estimées.
+
+Lighthouse ne défile ni ne clique : la porte mesure la page en mode différé, comme le premier écran d'un lecteur.
+
 ---
 
 # Impasses

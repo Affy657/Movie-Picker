@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
-import { readHistoryEntryValue, writeHistoryEntryValue } from '@/shared/hooks/useHistoryEntryState';
+import { writeHistoryEntryValue } from '@/shared/hooks/useHistoryEntryState';
+import { SCROLL_POSITION_NAME, storedScrollY } from './storedScrollPosition';
 
-const SCROLL_POSITION_NAME = 'scrollY';
 const RESTORE_TIMEOUT_MS = 2000;
 const READER_SCROLL_INTENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
@@ -10,11 +10,6 @@ interface VisitedEntry {
   key: string;
   pathname: string;
   search: string;
-}
-
-function storedScrollY(entryKey: string): number | null {
-  const value = readHistoryEntryValue(entryKey, SCROLL_POSITION_NAME);
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 function maxScrollY(): number {

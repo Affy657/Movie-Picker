@@ -10,6 +10,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ### Changed
 
+- **Le dossier technique répond plus vite sur téléphone** : la page ne prépare plus d’un coup les sections qui ne sont pas encore à l’écran.
 - **L’accueil affiche son accroche dès le démarrage**, sous le titre, au lieu d’attendre le reste de la page.
 
 ## [1.53.0] - 2026-12-09

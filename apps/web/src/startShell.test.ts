@@ -132,6 +132,23 @@ describe('coquille de demarrage', () => {
     expect(rule).not.toMatch(/text-wrap:\s*balance/);
   });
 
+  it.each([
+    ['#infra', true],
+    ['', false],
+  ])('marks a document opened on the anchor "%s" before the body is parsed', (hash, marked) => {
+    const parsed = new DOMParser().parseFromString(indexHtml, 'text/html');
+    const startScript = [...parsed.querySelectorAll('script')]
+      .map((element) => element.textContent ?? '')
+      .find((code) => code.includes('startRoute'));
+    window.history.replaceState(null, '', `/tech${hash}`);
+
+    new Function(startScript!)();
+
+    expect('startAnchor' in document.documentElement.dataset).toBe(marked);
+    window.history.replaceState(null, '', '/');
+    delete document.documentElement.dataset.startAnchor;
+  });
+
   it('ne pose la coquille que sur la route racine', () => {
     expect(indexHtml).toContain("location.pathname === '/'");
   });
