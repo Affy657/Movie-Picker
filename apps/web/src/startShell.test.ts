@@ -81,7 +81,46 @@ describe('entry graph failure fallback', () => {
   });
 });
 
+function homeShellScript(): string {
+  const parsed = new DOMParser().parseFromString(indexHtml, 'text/html');
+  const script = [...parsed.querySelectorAll('script')]
+    .map((element) => element.textContent ?? '')
+    .find((code) => code.includes("getElementById('splash-title')"));
+  expect(script).toBeDefined();
+  return script!;
+}
+
+function paintHomeShell(lang: 'fr' | 'en'): HTMLElement {
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.startRoute = 'home';
+  document.body.innerHTML =
+    '<div id="splash"><span id="splash-brand"></span><p id="splash-title"></p></div>';
+  new Function(homeShellScript())();
+  return document.getElementById('splash-title')!;
+}
+
 describe('coquille de demarrage', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    document.documentElement.lang = 'fr';
+    delete document.documentElement.dataset.startRoute;
+  });
+
+  it.each([
+    ['fr', fr],
+    ['en', en],
+  ] as const)(
+    'paints the home title and intro in one text block, so a phone first poster stays smaller, in %s',
+    (lang, locale) => {
+      const title = paintHomeShell(lang);
+
+      expect(title.firstChild?.textContent).toBe(locale.home.title);
+      expect(title.querySelector('br')).not.toBeNull();
+      expect(title.querySelector('.splash-intro')).toHaveTextContent(locale.home.intro);
+      expect(title.querySelector('.splash-intro')?.tagName).toBe('SPAN');
+    }
+  );
+
   it('reprend mot pour mot le titre de la page d accueil dans les deux langues', () => {
     expect(indexHtml).toContain(fr.home.title);
     expect(indexHtml).toContain(en.home.title);
@@ -91,6 +130,23 @@ describe('coquille de demarrage', () => {
     const rule = /#splash-title\s*\{([^}]*)\}/.exec(indexHtml)?.[1] ?? '';
     expect(rule).toContain('font-size: 32px');
     expect(rule).not.toMatch(/text-wrap:\s*balance/);
+  });
+
+  it.each([
+    ['#infra', true],
+    ['', false],
+  ])('marks a document opened on the anchor "%s" before the body is parsed', (hash, marked) => {
+    const parsed = new DOMParser().parseFromString(indexHtml, 'text/html');
+    const startScript = [...parsed.querySelectorAll('script')]
+      .map((element) => element.textContent ?? '')
+      .find((code) => code.includes('startRoute'));
+    window.history.replaceState(null, '', `/tech${hash}`);
+
+    new Function(startScript!)();
+
+    expect('startAnchor' in document.documentElement.dataset).toBe(marked);
+    window.history.replaceState(null, '', '/');
+    delete document.documentElement.dataset.startAnchor;
   });
 
   it('ne pose la coquille que sur la route racine', () => {

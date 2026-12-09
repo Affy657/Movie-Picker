@@ -95,6 +95,7 @@
         } catch {}
         document.documentElement.lang = stored === 'en' ? 'en' : 'fr';
         if (location.pathname === '/') document.documentElement.dataset.startRoute = 'home';
+        if (location.hash !== '') document.documentElement.dataset.startAnchor = '';
       })();
     </script>
     <style>
@@ -239,6 +240,14 @@
         text-align: center;
         color: #0f172a;
       }
+      .splash-intro {
+        font-size: 16px;
+        font-weight: 400;
+        color: #475569;
+      }
+      [data-theme='dark'] .splash-intro {
+        color: #94a3b8;
+      }
       #splash-title:empty {
         display: none;
       }
@@ -287,10 +296,19 @@
       (function () {
         if (document.documentElement.dataset.startRoute !== 'home') return;
         document.getElementById('splash-brand').hidden = true;
-        document.getElementById('splash-title').textContent =
-          document.documentElement.lang === 'en'
-            ? 'What are we watching tonight?'
-            : 'Qu’est-ce qu’on regarde ce soir ?';
+        var english = document.documentElement.lang === 'en';
+        var intro = document.createElement('span');
+        intro.className = 'splash-intro';
+        intro.textContent = english
+          ? 'Search for a film or browse the selections.'
+          : 'Cherchez un film ou parcourez les sélections.';
+        document
+          .getElementById('splash-title')
+          .append(
+            english ? 'What are we watching tonight?' : 'Qu’est-ce qu’on regarde ce soir ?',
+            document.createElement('br'),
+            intro
+          );
       })();
     </script>
     <div id="root"></div>

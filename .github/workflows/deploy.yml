@@ -198,11 +198,12 @@ jobs:
   # does not depend on the stage (a local build, `scripts/lighthouse-run.mjs`), and a front reaches
   # production only once the staging served it, which this gate decided (header).
   # Trade-off: a performance regression is no longer seen at push time but at deployment time.
-  # Seven runners, two pages each (`LH_SHARD`, every seventh page of `scripts/lighthouse-run.mjs`):
-  # the 14 pages times 5 passes took 8 min 30 one after the other on a single runner, the whole
-  # critical path of a staging deployment. Each page still gets its 5 passes on one runner, alone
-  # on its CPU, so the measurement is the same; only the wall clock changes. A page added to the
-  # script lands in a shard by itself. The matrix result is `success` only when every shard is.
+  # Seven runners, two or three pages each (`LH_SHARD`, every seventh page of
+  # `scripts/lighthouse-run.mjs`): 14 pages times 5 passes took 8 min 30 one after the other on a
+  # single runner, the whole critical path of a staging deployment. Each page still gets its 5
+  # passes on one runner, alone on its CPU, so the measurement is the same; only the wall clock
+  # changes. A page added to the script lands in a shard by itself. The matrix result is `success`
+  # only when every shard is.
   lighthouse:
     name: 💡 Lighthouse web (shard ${{ matrix.shard }}/7)
     needs: verify-ci
