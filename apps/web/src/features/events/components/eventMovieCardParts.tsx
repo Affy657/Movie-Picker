@@ -98,6 +98,8 @@ export interface MovieCardCommonProps {
   participantAvatars?: Record<string, string>;
   participantAvatarsByPseudo?: Record<string, string>;
   ratingScale?: RatingScale;
+  shownRating?: number | null;
+  letterboxdRatings?: boolean;
   eager?: boolean;
   isInWatchlist?: boolean;
   onToggleWatchlist?: (movie: MovieData) => void;
@@ -178,6 +180,7 @@ export function useMovieCardState({
   isHost,
   participantAvatars,
   ratingScale,
+  shownRating = m.voteAverage,
   refresh,
   onRemove,
   onActionError,
@@ -193,6 +196,7 @@ export function useMovieCardState({
   isHost: boolean;
   participantAvatars?: Record<string, string>;
   ratingScale?: RatingScale;
+  shownRating?: number | null;
   refresh: () => void;
   onRemove: (movie: MovieData) => void;
   onActionError: (message: string) => void;
@@ -222,7 +226,7 @@ export function useMovieCardState({
   const votingAvailable = canVote ?? actions.canAct;
   const others = (m.seenByPseudos ?? []).filter((p) => p !== participantPseudo);
   const othersHint = othersAlreadySeenHint(m.seenByPseudos, participantPseudo, t);
-  const voteValue = formatTmdbVote(m.voteAverage, ratingScale, locale, false);
+  const voteValue = formatTmdbVote(shownRating, ratingScale, locale, false);
   const runtimeLabel = formatRuntimeMinutes(m.runtimeMinutes);
   const posterSrc = posterImageSrc(m.posterPath);
   const posterSrcSet = tmdbPosterSrcSetForList(posterSrc);

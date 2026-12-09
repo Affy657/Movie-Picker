@@ -20,6 +20,7 @@ export const DEFAULT_EVENT_CONFIG: EventConfigData = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  letterboxdRatings: false,
   maxAgeRating: null,
   imposedTheme: null,
   recurrence: null,
@@ -46,6 +47,7 @@ export type EventConfigPatchPayload = {
   richSharePreview?: boolean;
   allowSeries?: boolean;
   anonymousProposals?: boolean;
+  letterboxdRatings?: boolean;
   maxAgeRating?: number;
   clearMaxAgeRating?: boolean;
   imposedTheme?: ApiSchemas['ImposedThemeRequest'];

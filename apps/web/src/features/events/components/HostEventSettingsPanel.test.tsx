@@ -140,6 +140,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: false,
             anonymousProposals: false,
+            letterboxdRatings: false,
             hideAdultTitles: false,
             maxAgeRating: null,
           })
@@ -226,6 +227,29 @@ describe('HostEventSettingsPanel', () => {
     await user.click(screen.getByRole('switch', { name: 'Propositions anonymes' }));
 
     await waitFor(() => expect(bodies).toEqual([{ anonymousProposals: true }]));
+  });
+
+  it('shows the Letterboxd ratings in the night once the host picks them', async () => {
+    const user = userEvent.setup();
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.patch(`${TEST_API_V1}/events/${slug}/config`, async ({ request }) => {
+        bodies.push((await request.json()) as Record<string, unknown>);
+        return apiJson<'EventConfigResponse'>(
+          buildEventConfig({ ...baseEvent.config, letterboxdRatings: true })
+        );
+      })
+    );
+
+    renderWithRouter(
+      <HostEventSettingsPanel slug={slug} event={baseEvent} open onClose={() => {}} />
+    );
+    const source = screen.getByRole('radiogroup', { name: 'Note affichée' });
+
+    expect(within(source).getByRole('radio', { name: 'TMDB' })).toBeChecked();
+    await user.click(within(source).getByRole('radio', { name: 'Letterboxd' }));
+
+    await waitFor(() => expect(bodies).toEqual([{ letterboxdRatings: true }]));
   });
 
   it('keeps anonymous proposals on once a movie has been proposed', () => {
@@ -1123,6 +1147,7 @@ describe('HostEventSettingsPanel', () => {
     richSharePreview: false,
     allowSeries: true,
     anonymousProposals: false,
+    letterboxdRatings: false,
     hideAdultTitles: false,
     maxAgeRating: null,
     imposedTheme: null,
@@ -1169,6 +1194,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: true,
             anonymousProposals: false,
+            letterboxdRatings: false,
             hideAdultTitles: false,
             maxAgeRating: null,
           })
@@ -1210,6 +1236,7 @@ describe('HostEventSettingsPanel', () => {
             wheelMode: templateFixture.wheelMode,
             allowSeries: templateFixture.allowSeries,
             anonymousProposals: true,
+            letterboxdRatings: false,
             hideAdultTitles: false,
             maxAgeRating: null,
           })
@@ -1379,6 +1406,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: true,
             anonymousProposals: false,
+            letterboxdRatings: false,
             hideAdultTitles: false,
             maxAgeRating: null,
           })
@@ -1412,6 +1440,7 @@ describe('HostEventSettingsPanel', () => {
       richSharePreview: false,
       allowSeries: true,
       anonymousProposals: false,
+      letterboxdRatings: false,
       maxAgeRating: null,
     });
   });
@@ -1437,6 +1466,7 @@ describe('HostEventSettingsPanel', () => {
             richSharePreview: false,
             allowSeries: true,
             anonymousProposals: false,
+            letterboxdRatings: false,
             hideAdultTitles: false,
             maxAgeRating: null,
           })

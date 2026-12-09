@@ -11,6 +11,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Added
 
 - **La note Letterboxd sur la fiche d’un film** : sa moyenne et son nombre de notes s’affichent à côté de la note TMDB, dans votre échelle de notation, avec un lien vers la page du film sur Letterboxd.
+- **Notes Letterboxd dans une soirée** : l’hôte choisit, dans les règles de la soirée, la note affichée sur les films proposés, TMDB ou Letterboxd ; le tri par note et le film tiré suivent ce choix.
 
 ## [1.52.0] - 2026-12-09
 

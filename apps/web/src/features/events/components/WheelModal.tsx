@@ -4,7 +4,7 @@ import { Disc3, Film, X } from 'lucide-react';
 import type { MovieData } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
-import MovieFacts from '@/features/movies/components/MovieFacts';
+import MovieFacts, { LetterboxdMovieFacts } from '@/features/movies/components/MovieFacts';
 import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import { keepPunctuationAttached } from '@/shared/utils/keepPunctuationAttached';
 import { posterImageSrc } from '@/shared/utils/posterUrl';
@@ -67,6 +67,7 @@ interface WheelModalProps {
   winnerCount?: number;
   remainingDraws?: number;
   ratingScale?: RatingScale;
+  letterboxdRatings?: boolean;
 }
 
 export default function WheelModal({
@@ -87,6 +88,7 @@ export default function WheelModal({
   winnerCount = 1,
   remainingDraws = 0,
   ratingScale,
+  letterboxdRatings = false,
 }: Readonly<WheelModalProps>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -297,7 +299,15 @@ export default function WheelModal({
               )}
               <div className={styles.info}>
                 <p className={styles.winnerTitle}>{keepPunctuationAttached(winner.title)}</p>
-                <MovieFacts movie={winner} scale={ratingScale} className={styles.winnerFacts} />
+                {letterboxdRatings ? (
+                  <LetterboxdMovieFacts
+                    movie={winner}
+                    scale={ratingScale}
+                    className={styles.winnerFacts}
+                  />
+                ) : (
+                  <MovieFacts movie={winner} scale={ratingScale} className={styles.winnerFacts} />
+                )}
                 <TriggerWarnings
                   tmdbId={winner.tmdbId}
                   mediaType={winner.mediaType ?? 'movie'}

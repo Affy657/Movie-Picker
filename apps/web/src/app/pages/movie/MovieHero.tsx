@@ -13,6 +13,7 @@ import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
 import type { ContentWarning } from '@/features/movies/utils/contentWarnings';
+import { LETTERBOXD_TO_RATING } from '@/features/movies/hooks/useLetterboxdRating';
 import { countLabel, scoreParts, type Audience } from '@/app/pages/movie/moviePageFacts';
 import { HERO_POSTER_SIZES } from '@/app/pages/movie/heroPoster';
 import styles from './MovieHero.module.css';
@@ -51,8 +52,6 @@ interface MovieHeroProps {
   actions: ReactNode;
   triggerWarnings?: ReactNode;
 }
-
-const LETTERBOXD_TO_RATING = 2;
 
 export function audienceShort(audience: Audience, t: Translate): string {
   return audience.kind === 'all'

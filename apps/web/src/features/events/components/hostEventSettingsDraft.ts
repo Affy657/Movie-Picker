@@ -87,6 +87,7 @@ export function normalizeConfig(c: EventConfigData | undefined): EventConfigData
     richSharePreview: c?.richSharePreview ?? DEFAULT_EVENT_CONFIG.richSharePreview,
     allowSeries: c?.allowSeries ?? DEFAULT_EVENT_CONFIG.allowSeries,
     anonymousProposals: c?.anonymousProposals ?? DEFAULT_EVENT_CONFIG.anonymousProposals,
+    letterboxdRatings: c?.letterboxdRatings ?? DEFAULT_EVENT_CONFIG.letterboxdRatings,
     maxAgeRating: c?.maxAgeRating ?? DEFAULT_EVENT_CONFIG.maxAgeRating,
     imposedTheme: imposedThemeOf(c),
     recurrence: c?.recurrence ?? null,
@@ -105,6 +106,7 @@ export type SavedSettings = {
   wheelMode: WheelMode;
   allowSeries: boolean;
   anonymousProposals: boolean;
+  letterboxdRatings: boolean;
   maxAgeRating: number | null;
   imposedTheme: ImposedTheme | null;
   richSharePreview: boolean;
@@ -125,6 +127,7 @@ export function savedSettingsOf(event: EventData): SavedSettings {
     wheelMode: cfg.wheelMode,
     allowSeries: cfg.allowSeries ?? false,
     anonymousProposals: cfg.anonymousProposals ?? false,
+    letterboxdRatings: cfg.letterboxdRatings ?? false,
     maxAgeRating: cfg.maxAgeRating ?? null,
     imposedTheme: cfg.imposedTheme ?? null,
     richSharePreview: cfg.richSharePreview ?? true,
@@ -149,6 +152,7 @@ function valuePatch(
     | 'wheelMode'
     | 'allowSeries'
     | 'anonymousProposals'
+    | 'letterboxdRatings'
     | 'richSharePreview'
     | 'winnerCount',
   next: SavedSettings,
@@ -186,6 +190,7 @@ export function settingsPatch(
     ...valuePatch('wheelMode', next, saved),
     ...valuePatch('allowSeries', next, saved),
     ...valuePatch('anonymousProposals', next, saved),
+    ...valuePatch('letterboxdRatings', next, saved),
     ...ageLimitPatch(next.maxAgeRating, saved.maxAgeRating),
     ...imposedThemePatch(next.imposedTheme, saved.imposedTheme),
     ...valuePatch('richSharePreview', next, saved),

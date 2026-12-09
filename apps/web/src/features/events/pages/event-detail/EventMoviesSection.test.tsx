@@ -595,6 +595,87 @@ describe('EventMoviesSection (MSW)', () => {
     expect(await screen.findByText('Âge maximal : Tous publics.')).toBeInTheDocument();
   });
 
+  describe('night that shows the Letterboxd ratings', () => {
+    const LETTERBOXD_NIGHT: EventData = {
+      ...EVENT,
+      config: {
+        theme: null,
+        maxProposalsPerParticipant: null,
+        maxParticipants: null,
+        wheelMode: 'weightedByVotes',
+        winnerCount: 1,
+        letterboxdRatings: true,
+      },
+    };
+    const letterboxdHandler = (averages: Record<number, number | null>) =>
+      http.get(`${TEST_API_V1}/movies/tmdb/:tmdbId/letterboxd-rating`, ({ params }) => {
+        const average = averages[Number(params.tmdbId)] ?? null;
+        return apiJson<'LetterboxdRatingResponse'>({
+          rating:
+            average === null
+              ? null
+              : {
+                  average,
+                  count: 1000,
+                  url: `https://letterboxd.com/film/film-${String(params.tmdbId)}/`,
+                },
+        });
+      });
+
+    it('shows the Letterboxd rating of each movie instead of the TMDB one', async () => {
+      server.use(authedUserHandler, watchlistHandler([]), letterboxdHandler({ 42: 3.9 }));
+      renderSection({ event: LETTERBOXD_NIGHT, viewMode: 'grid' });
+
+      await waitFor(() =>
+        expect(screen.getByTitle('Note moyenne Letterboxd')).toHaveTextContent('7,8')
+      );
+      expect(screen.queryByTitle('Note moyenne TMDB (indicatif)')).not.toBeInTheDocument();
+    });
+
+    it('sorts by the Letterboxd rating, a movie without one last', async () => {
+      server.use(
+        authedUserHandler,
+        watchlistHandler([]),
+        letterboxdHandler({ 42: 3.1, 43: 4.4, 44: null })
+      );
+      const whiplash: MovieData = {
+        ...MOVIE,
+        id: 'm2',
+        tmdbId: 43,
+        title: 'Whiplash',
+        voteAverage: 5,
+      };
+      const amelie: MovieData = {
+        ...MOVIE,
+        id: 'm3',
+        tmdbId: 44,
+        title: 'Amélie',
+        voteAverage: 9.9,
+      };
+      renderSection({
+        event: LETTERBOXD_NIGHT,
+        movies: [MOVIE, whiplash, amelie],
+        viewMode: 'grid',
+      });
+      await waitFor(() => expect(screen.getAllByTitle('Note moyenne Letterboxd')).toHaveLength(2));
+
+      await userEvent.setup().click(screen.getByRole('button', { name: /^note$/i }));
+
+      expect(
+        screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+      ).toEqual(['Whiplash', 'Matrix', 'Amélie']);
+    });
+
+    it('keeps the TMDB rating in a night that did not pick Letterboxd', async () => {
+      server.use(authedUserHandler, watchlistHandler([]));
+      renderSection({ viewMode: 'grid' });
+
+      await waitFor(() =>
+        expect(screen.getByTitle('Note moyenne TMDB (indicatif)')).toHaveTextContent('8,3')
+      );
+    });
+  });
+
   describe('night that hides who proposed what', () => {
     const ANONYMOUS_NIGHT: EventData = {
       ...EVENT,

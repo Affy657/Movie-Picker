@@ -26,6 +26,7 @@ const body: SaveEventTemplateBody = {
   richSharePreview: false,
   allowSeries: false,
   anonymousProposals: false,
+  letterboxdRatings: false,
   maxAgeRating: null,
   imposedTheme: null,
   winnerCount: 1,

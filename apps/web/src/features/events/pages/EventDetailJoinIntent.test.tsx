@@ -208,6 +208,7 @@ function nightWithBob(): ApiSchemas['EventDetailResponse'] {
       richSharePreview: false,
       allowSeries: false,
       anonymousProposals: false,
+      letterboxdRatings: false,
       hideAdultTitles: false,
       maxAgeRating: null,
       imposedTheme: null,
