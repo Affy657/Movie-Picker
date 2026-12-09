@@ -30,6 +30,19 @@ describe('wrapLines', () => {
     ]);
   });
 
+  it.each([':', ';', '!', '?', '»'])(
+    'never starts a line with a French %s set apart by a space',
+    (mark) => {
+      expect(
+        wrapLines(`Le Seigneur des anneaux ${mark} le retour`, {
+          maxWidth: 230,
+          maxLines: 3,
+          measure,
+        })
+      ).toEqual(['Le Seigneur des', `anneaux ${mark} le retour`]);
+    }
+  );
+
   it('ends the last allowed line with an ellipsis when the text keeps going', () => {
     const lines = wrapLines('Une soirée au titre vraiment très long', {
       maxWidth: 100,

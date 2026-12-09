@@ -24,8 +24,21 @@ function withEllipsis(text: string, maxWidth: number, measure: Measure): string 
   return cut.trimEnd() + ELLIPSIS;
 }
 
+const SPACED_PUNCTUATION = /^[:;!?»]+$/;
+
+function wordsOf(text: string): string[] {
+  const words: string[] = [];
+  for (const word of text.trim().split(/\s+/)) {
+    const previous = words.at(-1);
+    if (previous !== undefined && SPACED_PUNCTUATION.test(word))
+      words[words.length - 1] = `${previous} ${word}`;
+    else words.push(word);
+  }
+  return words;
+}
+
 export function wrapLines(text: string, { maxWidth, maxLines, measure }: WrapOptions): string[] {
-  const words = text.trim().split(/\s+/);
+  const words = wordsOf(text);
   const lines: string[] = [];
   let current = '';
 
