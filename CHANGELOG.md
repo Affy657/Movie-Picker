@@ -12,6 +12,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Le dossier technique dit ce que son auteur referait autrement** : quatre leçons du projet, de la migration du serveur à l’application mobile gelée, et l’usage réel du service en ouverture. La page « Comment ça marche » se termine par le nom de son auteur et un lien vers ce dossier.
 
+## [1.53.1] - 2026-12-10
+
+### Changed
+
+- **Le dossier technique répond plus vite sur téléphone** : la page ne prépare plus d’un coup les sections qui ne sont pas encore à l’écran.
+- **L’accueil affiche son accroche dès le démarrage**, sous le titre, au lieu d’attendre le reste de la page.
+
 ## [1.53.0] - 2026-12-09
 
 ### Added
@@ -1443,7 +1450,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.53.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.53.1...HEAD
+[1.53.1]: https://github.com/Affy657/Movie-Picker/compare/v1.53.0...v1.53.1
 [1.53.0]: https://github.com/Affy657/Movie-Picker/compare/v1.52.0...v1.53.0
 [1.52.0]: https://github.com/Affy657/Movie-Picker/compare/v1.51.2...v1.52.0
 [1.51.2]: https://github.com/Affy657/Movie-Picker/compare/v1.51.1...v1.51.2

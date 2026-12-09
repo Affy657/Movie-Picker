@@ -50,7 +50,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { startTransition, useEffect, useState, type ComponentType } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router';
+import { storedScrollY } from '@/app/components/storedScrollPosition';
 import Card from '@/shared/components/Card';
 import PageLayout from '@/shared/components/PageLayout';
 import { usePageSeo } from '@/shared/hooks/usePageSeo';
@@ -286,6 +288,35 @@ function useRenderedSectionCount() {
   return count;
 }
 
+const SECTION_LINK = 'a[href^="#"]';
+
+function useSectionLayout(): 'deferred' | undefined {
+  const { hash, key } = useLocation();
+  const [deferred, setDeferred] = useState(() => hash === '' && storedScrollY(key) === null);
+
+  useEffect(() => {
+    if (!deferred) return;
+    const layOutEverySection = () => setDeferred(false);
+    const layOutBeforeFollowingLink = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest(SECTION_LINK)) {
+        flushSync(layOutEverySection);
+      }
+    };
+    document.addEventListener('pointerdown', layOutBeforeFollowingLink, true);
+    document.addEventListener('keydown', layOutBeforeFollowingLink, true);
+    window.addEventListener('hashchange', layOutEverySection);
+    window.addEventListener('scroll', layOutEverySection, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', layOutBeforeFollowingLink, true);
+      document.removeEventListener('keydown', layOutBeforeFollowingLink, true);
+      window.removeEventListener('hashchange', layOutEverySection);
+      window.removeEventListener('scroll', layOutEverySection);
+    };
+  }, [deferred]);
+
+  return deferred && hash === '' ? 'deferred' : undefined;
+}
+
 const ARCHITECTURE_RULES = [
   'ruleComment',
   'ruleLiteral',
@@ -299,6 +330,7 @@ export default function TechPage() {
   const { t } = useTranslation();
   const format = useTechFormat();
   const renderedSections = useRenderedSectionCount();
+  const sectionLayout = useSectionLayout();
   const complete = renderedSections === TECH_SECTIONS.length;
   const rendered = (id: TechSectionId) => TECH_SECTIONS.indexOf(id) < renderedSections;
 
@@ -336,7 +368,11 @@ export default function TechPage() {
       <div className={styles.shell}>
         <TechRail />
 
-        <div className={styles.content} data-render-pending={complete ? undefined : 'true'}>
+        <div
+          className={styles.content}
+          data-render-pending={complete ? undefined : 'true'}
+          data-section-layout={sectionLayout}
+        >
           <Card
             as="aside"
             padding="md"

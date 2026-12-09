@@ -1,6 +1,6 @@
 import { Profiler } from 'react';
 import { afterEach, describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -26,12 +26,13 @@ import { techFr } from '@/shared/i18n/locales/techFr';
 import { techEn } from '@/shared/i18n/locales/techEn';
 import { SITE_URL } from '@/shared/seo/siteMeta';
 import { ROUTES } from '@/app/routes';
+import { writeHistoryEntryValue } from '@/shared/hooks/useHistoryEntryState';
 import roadmap from '../../../../../docs/roadmap.md?raw';
 
-function renderTechPage() {
+function renderTechPage(initialEntry: string = ROUTES.tech) {
   return render(
     <AppTestProviders>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[initialEntry]}>
         <TechPage />
       </MemoryRouter>
     </AppTestProviders>
@@ -54,7 +55,12 @@ function techTexts(node: unknown): string[] {
 
 afterEach(() => {
   localStorage.removeItem('moviepicker-locale');
+  sessionStorage.clear();
 });
+
+function deferredSectionLayout(container: HTMLElement): Element | null {
+  return container.querySelector('[data-section-layout="deferred"]');
+}
 
 describe('TechPage', () => {
   it('affiche le titre principal et le canonical de /tech', () => {
@@ -505,6 +511,56 @@ describe('TechPage', () => {
 
     await user.click(within(rail).getAllByRole('link')[3] as HTMLElement);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('lays out the sections below the fold on demand until a section link is pressed', () => {
+    const { container } = renderTechPage();
+    const rail = screen.getByRole('navigation', { name: /sommaire/i });
+
+    expect(deferredSectionLayout(container)).not.toBeNull();
+
+    fireEvent.pointerDown(within(rail).getAllByRole('link')[5] as HTMLElement);
+
+    expect(deferredSectionLayout(container)).toBeNull();
+  });
+
+  it('lays out every section before following a link chosen from the keyboard', () => {
+    const { container } = renderTechPage();
+    const rail = screen.getByRole('navigation', { name: /sommaire/i });
+
+    fireEvent.keyDown(within(rail).getAllByRole('link')[2] as HTMLElement, { key: 'Enter' });
+
+    expect(deferredSectionLayout(container)).toBeNull();
+  });
+
+  it('lays out every section once the reader scrolls, so a position kept for the way back is exact', () => {
+    const { container } = renderTechPage();
+
+    fireEvent.scroll(window);
+
+    expect(deferredSectionLayout(container)).toBeNull();
+  });
+
+  it('keeps the deferred layout while the reader presses anything else', () => {
+    const { container } = renderTechPage();
+
+    fireEvent.pointerDown(screen.getByRole('heading', { level: 1 }));
+
+    expect(deferredSectionLayout(container)).not.toBeNull();
+  });
+
+  it('lays out every section at once when the address names one', () => {
+    const { container } = renderTechPage(`${ROUTES.tech}#infra`);
+
+    expect(deferredSectionLayout(container)).toBeNull();
+  });
+
+  it('lays out every section at once when the reader comes back to a scrolled position', () => {
+    writeHistoryEntryValue('default', 'scrollY', 2400);
+
+    const { container } = renderTechPage();
+
+    expect(deferredSectionLayout(container)).toBeNull();
   });
 
   it('no longer contains the removed sections nor an incident block', () => {
