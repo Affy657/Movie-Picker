@@ -26,6 +26,13 @@
     alt="Dernière version publiée"></a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/demo.gif"
+    alt="Une soirée dans Movie Picker : la liste des films proposés, les votes, puis la roue qui tire le film au sort"
+    width="880"><br>
+  <sub>Une soirée en 40 secondes : les films proposés, les votes, puis la roue qui tranche.</sub>
+</p>
+
 ## L’auteur
 
 **Adrien Morand**, développeur backend .NET / C# à Bordeaux, **en recherche d’un CDI**.
