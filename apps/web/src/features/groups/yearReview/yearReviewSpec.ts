@@ -20,6 +20,8 @@ export type YearReviewCardKind =
 
 export const MAX_COVER_POSTERS = 3;
 export const MAX_FILM_POSTERS = 12;
+const FILM_MOSAIC_COUNTS = [MAX_FILM_POSTERS, 6, 3];
+const MIN_FILMS_FOR_SMALL_POSTERS = 6;
 export const MAX_PROPOSERS = 5;
 export const MAX_SUMMARY_POSTERS = 3;
 const LARGE_POSTER_SIZE = 'w780';
@@ -95,7 +97,12 @@ function nightsPerMonth(review: GroupYearReview): number[] {
 function hasBusiestMonth(review: GroupYearReview): boolean {
   const counts = nightsPerMonth(review);
   const nights = counts.reduce((sum, count) => sum + count, 0);
-  return nights >= MIN_NIGHTS_FOR_MONTHS && counts.filter((count) => count > 0).length > 1;
+  const record = Math.max(...counts);
+  return (
+    nights >= MIN_NIGHTS_FOR_MONTHS &&
+    counts.filter((count) => count > 0).length > 1 &&
+    counts.filter((count) => count === record).length === 1
+  );
 }
 
 type DatedFilm = { film: YearReviewFilm; year: number };
@@ -127,6 +134,12 @@ export function yearReviewCardKinds(review: GroupYearReview): YearReviewCardKind
 
 function posterOf(film: YearReviewFilm | null | undefined): string | null {
   return posterImageSrc(film?.posterPath) ?? null;
+}
+
+function mosaicPosters(films: readonly YearReviewFilm[]): (string | null)[] {
+  const count = FILM_MOSAIC_COUNTS.find((size) => size <= films.length) ?? films.length;
+  const shown = films.slice(0, count);
+  return shown.map(count < MIN_FILMS_FOR_SMALL_POSTERS ? largePosterOf : posterOf);
 }
 
 function largePosterOf(film: YearReviewFilm | null | undefined): string | null {
@@ -367,7 +380,7 @@ function cardContent(
             : 'groups.yearReview.seenTogether'
         ),
         detail: filmsDetail(review, t),
-        posters: review.films.slice(0, MAX_FILM_POSTERS).map(posterOf),
+        posters: mosaicPosters(review.films),
       };
     case 'months':
       return monthsContent(review, options);

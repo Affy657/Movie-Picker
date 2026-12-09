@@ -61,7 +61,8 @@ const STAR_SIZE = 48;
 const RATING_FONT = boldFont(60);
 
 const MOSAIC_COLUMNS = 4;
-const MOSAIC_MAX_ROWS = 3;
+const MOSAIC_NARROW_COLUMNS = 3;
+const MOSAIC_NARROW_BELOW = 12;
 
 const LEADER_AVATAR_SIZE = 420;
 const LEADER_AVATAR_TOP = 390;
@@ -72,6 +73,7 @@ const ROW_COUNT_FONT = boldFont(45);
 const LIST_BOTTOM = STORY_FOOT_CENTER_Y - 100;
 
 const SPLIT_LINE_GAP = 150;
+const SPLIT_LINE_LOWEST = STORY_FOOT_CENTER_Y - 180;
 const SPLIT_DOT_RADIUS = 21;
 const SPLIT_DOT_STACK = 48;
 const SPLIT_LABEL_GAP = 66;
@@ -158,16 +160,21 @@ function drawStrip(
 function drawMosaic(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: StoryAssets) {
   const total = spec.posters.length;
   if (total === 0) return;
-  const columns = Math.min(total, MOSAIC_COLUMNS);
-  const rows = Math.min(Math.ceil(total / columns), MOSAIC_MAX_ROWS);
-  const height = YEAR_REVIEW_HERO_HEIGHT / rows;
-  for (let index = 0; index < total; index += 1) {
-    const row = Math.floor(index / columns);
-    const inRow = Math.min(columns, total - row * columns);
-    const width = STORY_WIDTH / inRow;
-    const box = { x: (index % columns) * width, y: row * height, width, height };
-    fillPoster(ctx, spec.posters[index] ?? null, assets, box);
-  }
+  const columns = Math.min(
+    total,
+    total < MOSAIC_NARROW_BELOW ? MOSAIC_NARROW_COLUMNS : MOSAIC_COLUMNS
+  );
+  const width = STORY_WIDTH / columns;
+  const height = YEAR_REVIEW_HERO_HEIGHT / Math.ceil(total / columns);
+  spec.posters.forEach((src, index) => {
+    const box = {
+      x: (index % columns) * width,
+      y: Math.floor(index / columns) * height,
+      width,
+      height,
+    };
+    fillPoster(ctx, src, assets, box);
+  });
 }
 
 function drawLeaderAvatar(
@@ -391,20 +398,31 @@ function spreadX(value: number): number {
   return SIDE + SPLIT_DOT_RADIUS + share * (CONTENT_WIDTH - SPLIT_DOT_RADIUS * 2);
 }
 
-function drawSpread(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, lineY: number): void {
-  const spread = spec.spread;
-  if (!spread || spread.values.length === 0) return;
-  ctx.fillStyle = colors(ctx).rowLine;
-  ctx.fillRect(SIDE, lineY - 1, CONTENT_WIDTH, 3);
+function stackLevels(values: readonly number[]): number[] {
   const stacked = new Map<number, number>();
-  ctx.fillStyle = colors(ctx).star;
-  for (const value of spread.values) {
+  return values.map((value) => {
     const level = stacked.get(value) ?? 0;
     stacked.set(value, level + 1);
+    return level;
+  });
+}
+
+function drawSpread(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, top: number): void {
+  const spread = spec.spread;
+  if (!spread || spread.values.length === 0) return;
+  const levels = stackLevels(spread.values);
+  const highest = Math.max(...levels);
+  const lineY = Math.min(top + SPLIT_LINE_GAP + highest * SPLIT_DOT_STACK, SPLIT_LINE_LOWEST);
+  const pitch =
+    highest > 0 ? Math.min(SPLIT_DOT_STACK, (lineY - top - SPLIT_LINE_GAP) / highest) : 0;
+  ctx.fillStyle = colors(ctx).rowLine;
+  ctx.fillRect(SIDE, lineY - 1, CONTENT_WIDTH, 3);
+  ctx.fillStyle = colors(ctx).star;
+  spread.values.forEach((value, index) => {
     ctx.beginPath();
-    ctx.arc(spreadX(value), lineY - level * SPLIT_DOT_STACK, SPLIT_DOT_RADIUS, 0, Math.PI * 2);
+    ctx.arc(spreadX(value), lineY - (levels[index] ?? 0) * pitch, SPLIT_DOT_RADIUS, 0, Math.PI * 2);
     ctx.fill();
-  }
+  });
   const low = spread.values[0] ?? RATING_MIN;
   const high = spread.values.at(-1) ?? RATING_MAX;
   const style = {
@@ -421,7 +439,7 @@ function drawDivisive(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void
   const top = drawOverline(ctx, spec.headline);
   const titleBottom = drawTitle(ctx, spec.film?.title ?? '', TITLE_SIZES, top + 36, 2);
   const detailBottom = drawDetail(ctx, spec.detail, titleBottom + 48);
-  drawSpread(ctx, spec, detailBottom + SPLIT_LINE_GAP);
+  drawSpread(ctx, spec, detailBottom);
 }
 
 function drawRows(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, top: number): void {

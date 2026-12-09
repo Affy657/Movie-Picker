@@ -119,6 +119,14 @@ describe('the cards of a year review', () => {
     expect(yearReviewCardKinds({ ...full, films: march })).not.toContain('months');
   });
 
+  it('skips the busiest month when two months tie for the most nights', () => {
+    const tied = ['2026-03-06', '2026-03-13', '2026-06-05', '2026-06-12'].map((date, index) =>
+      dated(`Film ${index}`, date, '2024')
+    );
+
+    expect(yearReviewCardKinds({ ...full, films: tied })).not.toContain('months');
+  });
+
   it('skips the time travel when every film comes out the same year', () => {
     expect(
       yearReviewCardKinds({ ...rich, films: rich.films.map((item) => ({ ...item, year: '2024' })) })
@@ -162,6 +170,18 @@ describe('the spec of a card', () => {
     expect(spec.detail).toBe('En 14 soirées et 45 min de film.');
   });
 
+  it.each([
+    [15, 12],
+    [11, 6],
+    [5, 3],
+    [2, 2],
+  ])('fills whole rows of the mosaic with %i films', (count, shown) => {
+    const many = Array.from({ length: count }, (_, index) => film(`Film ${index}`));
+    const spec = yearReviewSpec({ ...full, films: many, filmCount: count }, 'films', options);
+
+    expect(spec.posters).toHaveLength(shown);
+  });
+
   it('keeps the posters of the first twelve films', () => {
     const many = Array.from({ length: 15 }, (_, index) => film(`Film ${index}`));
     const spec = yearReviewSpec({ ...full, films: many, filmCount: 15 }, 'films', options);
@@ -190,7 +210,11 @@ describe('the spec of a card', () => {
 
     expect(yearReviewSpec(year, 'best', options).posters[0]).toContain('/tmdb/w780/past-lives.jpg');
     expect(yearReviewSpec(year, 'cover', options).posters[0]).toContain('/tmdb/w780/');
-    expect(yearReviewSpec(year, 'films', options).posters[0]).toContain('/tmdb/w500/');
+    expect(yearReviewSpec(year, 'films', options).posters[0]).toContain('/tmdb/w780/');
+    const many = Array.from({ length: 12 }, () => relayed);
+    expect(yearReviewSpec({ ...year, films: many }, 'films', options).posters[0]).toContain(
+      '/tmdb/w500/'
+    );
   });
 
   it('opens the summary on the posters of the best, the worst and the divisive film', () => {

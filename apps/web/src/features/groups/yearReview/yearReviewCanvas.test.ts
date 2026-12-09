@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { STORY_LOGO_SRC } from '@/features/events/story/storyAssets';
-import { STORY_SAFE_TOP, STORY_WIDTH } from '@/features/events/story/storyLayout';
+import {
+  STORY_FOOT_CENTER_Y,
+  STORY_SAFE_TOP,
+  STORY_WIDTH,
+} from '@/features/events/story/storyLayout';
 import { t as translate, type Translate } from '@/shared/i18n';
 import { recordingContext } from '@/test-utils/recordingCanvas';
 import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
@@ -96,6 +100,20 @@ describe('the image of a year review card', () => {
     expect(new Set(tiles.map((box) => box.width))).toEqual(new Set([STORY_WIDTH / 4]));
   });
 
+  it.each([
+    [5, 3, YEAR_REVIEW_HERO_HEIGHT],
+    [7, 6, YEAR_REVIEW_HERO_HEIGHT / 2],
+  ])('lays %i films out in whole rows of posters', (count, tiles, height) => {
+    const films = Array.from({ length: count }, (_, index) => film(`Film ${index}`));
+    const { drawn } = draw('films', review(films));
+
+    const boxes = drawn.boxes.filter(inHero);
+    expect(boxes).toHaveLength(tiles);
+    expect(new Set(boxes.map((box) => `${box.width}x${box.height}`))).toEqual(
+      new Set([`${STORY_WIDTH / 3}x${height}`])
+    );
+  });
+
   it('shows the best film full width above its title, its rating and who proposed it', () => {
     const { drawn } = draw('best');
 
@@ -149,6 +167,23 @@ describe('the image of a year review card', () => {
     expect(drawn.texts.filter((line) => line === '2')).toHaveLength(1);
     expect(drawn.texts.filter((line) => line === '9')).toHaveLength(1);
     expect(drawn.texts).toContain('De 2 à 9');
+  });
+
+  it('keeps a pile of equal ratings below the text of the divisive card', () => {
+    const data = { ...fullYear, mostDivisive: { film: split, ratings: [2, 2, 2, 2, 2, 2, 2, 9] } };
+    const spec = yearReviewSpec(data, 'divisive', { t: fr, locale: 'fr', scale: 'ten' });
+    const { ctx, drawn } = recordingContext();
+    const arc = vi.spyOn(ctx, 'arc');
+
+    drawYearReview(ctx, spec, new Map());
+
+    const detail = drawn.placed.find((placed) => placed.text === 'De 2 à 9');
+    const highestDot = Math.min(...arc.mock.calls.map(([, y, radius]) => y - radius));
+    expect(highestDot).toBeGreaterThan((detail?.y ?? 0) + (detail?.size ?? 0));
+    const lowestLabel = Math.max(
+      ...drawn.placed.filter((placed) => placed.align === 'center').map((placed) => placed.y)
+    );
+    expect(lowestLabel).toBeLessThan(STORY_FOOT_CENTER_Y - 60);
   });
 
   it('lists every figure on the summary under the posters of the year', () => {
