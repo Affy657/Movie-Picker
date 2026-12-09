@@ -87,6 +87,14 @@ const SUMMARY_VALUE_FONT = boldFont(48);
 const SUMMARY_NOTE_FONT: Font = { size: 36, weight: 600 };
 const SUMMARY_GAP = 32;
 
+const BARS_BASELINE = CONTENT_TOP - 156;
+const BARS_MAX_HEIGHT = 480;
+const BAR_EMPTY_HEIGHT = 3;
+const BAR_SHARE = 0.68;
+const BAR_LABEL_GAP = 48;
+const BAR_LABEL_FONT: Font = { size: 33, weight: 700 };
+const DECADES_ROWS_GAP = 60;
+
 type Box = { x: number; y: number; width: number; height: number };
 
 function imageSize(image: CanvasImageSource): { width: number; height: number } | null {
@@ -183,6 +191,7 @@ function drawHero(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: S
       drawMosaic(ctx, spec, assets);
       return;
     case 'proposers':
+    case 'months':
       ctx.fillStyle = colors(ctx).heroGround;
       ctx.fillRect(0, 0, STORY_WIDTH, YEAR_REVIEW_HERO_HEIGHT);
       return;
@@ -192,6 +201,7 @@ function drawHero(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: S
       drawStrip(ctx, spec.posters.slice(0, 1), assets);
       return;
     case 'cover':
+    case 'decades':
     case 'summary':
       drawStrip(ctx, spec.posters, assets);
   }
@@ -298,17 +308,20 @@ function drawCover(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
   drawTitle(ctx, spec.subline ?? '', GROUP_SIZES, yearBottom + 66, 2);
 }
 
+function drawFigure(
+  ctx: CanvasRenderingContext2D,
+  overline: string,
+  figure: string,
+  detail: string | null
+): void {
+  const top = drawOverline(ctx, overline);
+  const fit = fitted(ctx, figure, GIANT_SIZES, 1);
+  const bottom = capLine(ctx, fit.lines[0] ?? '', top + 36, boldFont(fit.size), colors(ctx).ink);
+  drawDetail(ctx, detail, bottom + 66);
+}
+
 function drawFilms(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
-  const top = drawOverline(ctx, spec.subline ?? '');
-  const count = fitted(ctx, spec.headline, GIANT_SIZES, 1);
-  const bottom = capLine(
-    ctx,
-    count.lines[0] ?? '',
-    top + 36,
-    boldFont(count.size),
-    colors(ctx).ink
-  );
-  drawDetail(ctx, spec.detail, bottom + 66);
+  drawFigure(ctx, spec.subline ?? '', spec.headline, spec.detail);
 }
 
 function drawRatingLine(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, top: number): number {
@@ -411,8 +424,7 @@ function drawDivisive(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void
   drawSpread(ctx, spec, detailBottom + SPLIT_LINE_GAP);
 }
 
-function drawSummary(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
-  const top = drawOverline(ctx, spec.headline) + SUMMARY_TOP_GAP;
+function drawRows(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, top: number): void {
   const right = STORY_WIDTH - SIDE;
   spec.rows.forEach((row, index) => {
     const rowTop = top + index * SUMMARY_ROW_HEIGHT;
@@ -443,6 +455,39 @@ function drawSummary(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void 
   });
 }
 
+function drawSummary(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  drawRows(ctx, spec, drawOverline(ctx, spec.headline) + SUMMARY_TOP_GAP);
+}
+
+function drawBars(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  const record = Math.max(1, ...spec.bars.map((bar) => bar.value));
+  const slot = CONTENT_WIDTH / Math.max(spec.bars.length, 1);
+  const width = Math.round(slot * BAR_SHARE);
+  spec.bars.forEach((bar, index) => {
+    const height = Math.max(BAR_EMPTY_HEIGHT, (bar.value / record) * BARS_MAX_HEIGHT);
+    const center = SIDE + slot * index + slot / 2;
+    ctx.fillStyle = bar.highlighted ? colors(ctx).accent : colors(ctx).placeholder;
+    ctx.fillRect(center - width / 2, BARS_BASELINE - height, width, height);
+    text(ctx, bar.label, center, BARS_BASELINE + BAR_LABEL_GAP, {
+      ...BAR_LABEL_FONT,
+      color: bar.highlighted ? colors(ctx).ink : colors(ctx).soft,
+      align: 'center',
+      baseline: 'middle',
+    });
+  });
+}
+
+function drawMonths(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  drawBars(ctx, spec);
+  drawFigure(ctx, spec.headline, spec.subline ?? '', spec.detail);
+}
+
+function drawDecades(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  const top = drawOverline(ctx, spec.headline);
+  const titleBottom = drawTitle(ctx, spec.subline ?? '', TITLE_SIZES, top + 36, 1);
+  drawRows(ctx, spec, titleBottom + DECADES_ROWS_GAP);
+}
+
 function drawFoot(ctx: CanvasRenderingContext2D, footer: string, assets: StoryAssets): void {
   const logo = assets.get(STORY_LOGO_SRC);
   const logoWidth = logo ? FOOT_LOGO_SIZE + FOOT_LOGO_GAP : 0;
@@ -469,10 +514,12 @@ const CARDS: Record<
 > = {
   cover: drawCover,
   films: drawFilms,
+  months: drawMonths,
   best: drawFilm,
   worst: drawFilm,
   proposers: drawProposers,
   divisive: drawDivisive,
+  decades: drawDecades,
   summary: drawSummary,
 };
 

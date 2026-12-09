@@ -160,6 +160,66 @@ describe('the image of a year review card', () => {
     expect(drawn.boxes.filter((box) => box.y === 0 && inHero(box))).toHaveLength(3);
   });
 
+  it('charts the nights of every month and names the busiest one', () => {
+    const nights = ['2026-01-10', '2026-03-06', '2026-03-13', '2026-03-20', '2026-10-09'];
+    const data = review(nights.map((nightDate, index) => film(`Film ${index}`, { nightDate })));
+    const spec = yearReviewSpec(data, 'months', { t: fr, locale: 'fr', scale: 'ten' });
+    const { ctx, drawn } = recordingContext();
+    const fillRect = vi.spyOn(ctx, 'fillRect');
+
+    drawYearReview(ctx, spec, new Map());
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining(['LE MOIS LE PLUS CHARGÉ', 'Mars', '3 soirées'])
+    );
+    const monthLabels = drawn.placed.filter((placed) => placed.align === 'center');
+    expect(monthLabels.map((placed) => placed.text)).toEqual([
+      'J',
+      'F',
+      'M',
+      'A',
+      'M',
+      'J',
+      'J',
+      'A',
+      'S',
+      'O',
+      'N',
+      'D',
+    ]);
+    const bars = fillRect.mock.calls.filter(
+      ([x, y, width]) => width < STORY_WIDTH / 12 && x > 0 && y < YEAR_REVIEW_HERO_HEIGHT
+    );
+    const heights = bars.map(([, , , height]) => height);
+    expect(heights).toHaveLength(12);
+    expect(Math.max(...heights)).toBe(heights[2]);
+    expect(heights[0]).toBeCloseTo((heights[2] ?? 0) / 3);
+  });
+
+  it('travels from the oldest to the newest film under both posters', () => {
+    const years = ['1975', '1995', '2010', '2011', '2024'];
+    const data = review(years.map((year) => film(`Film ${year}`, { year })));
+    const { drawn } = draw('decades', data);
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining([
+        'VOYAGE DANS LE TEMPS',
+        'Les années 2010',
+        'Le plus ancien',
+        'Film 1975',
+        '1975',
+        'Le plus récent',
+        'Film 2024',
+        '2024',
+      ])
+    );
+    const strip = drawn.boxes.filter((box) => box.y === 0 && inHero(box));
+    expect(strip.map((box) => [box.x, box.width])).toEqual([
+      [0, STORY_WIDTH / 2],
+      [STORY_WIDTH / 2, STORY_WIDTH / 2],
+    ]);
+  });
+
   it('loads the logo and the poster once', () => {
     const { spec } = draw('best');
 

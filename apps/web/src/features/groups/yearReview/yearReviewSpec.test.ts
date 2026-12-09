@@ -62,6 +62,22 @@ const sparse: GroupYearReview = {
   mostDivisive: null,
 };
 
+const dated = (title: string, nightDate: string, year: string) => film(title, { nightDate, year });
+
+const rich: GroupYearReview = {
+  ...full,
+  nightCount: 5,
+  filmCount: 6,
+  films: [
+    dated('Jaws', '2026-01-10', '1975'),
+    dated('Heat', '2026-03-06', '1995'),
+    dated('Inception', '2026-03-13', '2010'),
+    dated('Drive', '2026-03-20', '2011'),
+    dated('Her', '2026-03-20', '2013'),
+    dated('Anora', '2026-10-09', '2024'),
+  ],
+};
+
 const options = { t: fr, locale: 'fr' as const, scale: 'ten' as const };
 
 describe('the cards of a year review', () => {
@@ -79,6 +95,34 @@ describe('the cards of a year review', () => {
 
   it('leaves out a card without enough data', () => {
     expect(yearReviewCardKinds(sparse)).toEqual(['cover', 'films', 'summary']);
+  });
+
+  it('adds the busiest month and the time travel when the year has enough nights and eras', () => {
+    expect(yearReviewCardKinds(rich)).toEqual([
+      'cover',
+      'films',
+      'months',
+      'best',
+      'worst',
+      'proposers',
+      'divisive',
+      'decades',
+      'summary',
+    ]);
+  });
+
+  it('skips the busiest month when every night falls in the same month', () => {
+    const march = ['2026-03-06', '2026-03-13', '2026-03-20'].map((date, index) =>
+      dated(`Film ${index}`, date, '2024')
+    );
+
+    expect(yearReviewCardKinds({ ...full, films: march })).not.toContain('months');
+  });
+
+  it('skips the time travel when every film comes out the same year', () => {
+    expect(
+      yearReviewCardKinds({ ...rich, films: rich.films.map((item) => ({ ...item, year: '2024' })) })
+    ).not.toContain('decades');
   });
 });
 
@@ -192,6 +236,35 @@ describe('the spec of a card', () => {
     expect(spec.film?.title).toBe('The Substance');
     expect(spec.spread).toEqual({ values: [2, 5, 6, 9], minText: '2', maxText: '9' });
     expect(spec.detail).toBe('De 2 à 9');
+  });
+
+  it('names the month with the most nights and counts the nights of every month', () => {
+    const spec = yearReviewSpec(rich, 'months', options);
+
+    expect(spec.headline).toBe('Le mois le plus chargé');
+    expect(spec.subline).toBe('Mars');
+    expect(spec.detail).toBe('3 soirées');
+    expect(spec.bars.map((bar) => bar.value)).toEqual([1, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0]);
+    expect(spec.bars.filter((bar) => bar.highlighted).map((bar) => bar.label)).toEqual(['M']);
+  });
+
+  it('travels from the oldest to the newest film of the year', () => {
+    const spec = yearReviewSpec(rich, 'decades', options);
+
+    expect(spec.headline).toBe('Voyage dans le temps');
+    expect(spec.subline).toBe('Les années 2010');
+    expect(spec.rows).toEqual([
+      { label: 'Le plus ancien', value: 'Jaws', detail: '1975' },
+      { label: 'Le plus récent', value: 'Anora', detail: '2024' },
+    ]);
+    expect(spec.posters.map((src) => src?.split('/').pop())).toEqual(['Jaws.jpg', 'Anora.jpg']);
+  });
+
+  it('writes the new cards in English', () => {
+    const english = { t: en, locale: 'en' as const, scale: 'ten' as const };
+
+    expect(yearReviewSpec(rich, 'months', english).subline).toBe('March');
+    expect(yearReviewSpec(rich, 'decades', english).subline).toBe('The 2010s');
   });
 
   it('gathers every figure on the summary', () => {
