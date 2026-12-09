@@ -17,7 +17,7 @@ export const techEn: TechStrings = {
     sourceLinkAria: 'Source code on GitHub, new tab',
     lead: 'Movie Picker helps a group pick a film without spending the evening on it: everyone proposes, everyone votes, a wheel settles it. I started it in February 2026 for a real need among the people around me, and it was never meant to go beyond a small tool. It became a platform, then my final master project, and the service is now live, open to the public, and maintained by me alone.',
     leadIntent:
-      "It also serves as my sandbox: I try out technologies and methods, I explore, I read the documentation. The goal is not to build the project of a lifetime but to gain experience, and to enjoy running a product that evolves with its users' feedback, covering the whole chain from business need to production.",
+      'Since April, my group of friends has used it almost every week: more than 40 movie nights so far. It is also my testing ground: I cover the whole chain, from business need to production, and the product evolves with the feedback of the people who use it.',
     metricLines: 'lines of code',
     metricLinesDetail: 'of which {{share}}% tests',
     metricLinesHint:
@@ -158,6 +158,19 @@ export const techEn: TechStrings = {
     scopedAccess: 'Three accesses wider than their use',
     scopedAccessHint:
       'The GitHub token the server uses to open issues, the database user the API and the backup share, and the publishing right of the staging, which the hosting cannot confine to one site, exceed what they serve. All three fixes go through a console and are written down step by step.',
+    hindsightHeading: 'What I would do differently',
+    hindsightStackTitle: 'Start on .NET from day one',
+    hindsightStackText:
+      'The server started in Node and Express, then was rewritten in ASP.NET Core a month later. The same-contract rewrite went well, but that month would have served the product.',
+    hindsightMobileTitle: 'One app before two',
+    hindsightMobileText:
+      'An Expo app was brought to parity with the website, then frozen in May 2026: the PWA already covered the use, and every feature was paid for twice.',
+    hindsightAccountsTitle: 'The host is an account, not a link',
+    hindsightAccountsText:
+      'The first movie nights gave host rights to a token carried in the URL. Replacing it with accounts took a migration, and the API still ignores the old header so that cached front ends keep working.',
+    hindsightNamingTitle: 'Settle the API conventions before the first client',
+    hindsightNamingText:
+      'Movie night responses still carry _id, inherited from the Node API, where newer ones say id: a published route can no longer be renamed without living twice for a release.',
     techLead: 'What is not done, named rather than left unsaid.',
     mvpWhen: 'February 2026',
     mvpWhat: 'MVP',

@@ -17,7 +17,7 @@ export const techFr = {
     sourceLinkAria: 'Code source sur GitHub, nouvel onglet',
     lead: 'Movie Picker aide un groupe à choisir un film sans y passer la soirée : chacun propose, tout le monde vote, une roue tranche. Je l’ai commencé en février 2026 pour un besoin réel dans mon entourage, et ça ne devait pas dépasser le stade du petit outil. C’est devenu une plateforme, puis mon projet de fin de master, et le service est aujourd’hui en ligne, ouvert au public, maintenu par moi seul.',
     leadIntent:
-      'Il me sert aussi de bac à sable : j’y essaie des technologies et des méthodes, j’explore, je lis les documentations. Le but n’est pas d’en faire le projet d’une vie, mais d’y gagner de l’expérience et de prendre plaisir à faire vivre un produit qui évolue avec les retours de ses utilisateurs, en couvrant toute la chaîne, du besoin métier à la mise en production.',
+      'Depuis avril, mon groupe d’amis s’en sert presque chaque semaine : plus de 40 soirées à ce jour. C’est aussi mon terrain d’essai : j’y couvre toute la chaîne, du besoin métier à la mise en production, et le produit évolue avec les retours de ceux qui s’en servent.',
     metricLines: 'lignes de code',
     metricLinesDetail: 'dont {{share}} % de tests',
     metricLinesHint:
@@ -160,6 +160,19 @@ export const techFr = {
     scopedAccess: 'Trois accès plus larges que leur usage',
     scopedAccessHint:
       'Le jeton GitHub que le serveur utilise pour ouvrir les issues, l’utilisateur de base que l’API et la sauvegarde partagent, et le droit de publication de la recette, que l’hébergement ne sait pas borner à un site, dépassent ce qu’ils servent. Les trois corrections passent par une console et sont écrites pas à pas.',
+    hindsightHeading: 'Ce que je referais autrement',
+    hindsightStackTitle: 'Partir sur .NET dès le premier jour',
+    hindsightStackText:
+      'Le serveur a commencé en Node et Express, puis a été réécrit en ASP.NET Core un mois plus tard. La réécriture à contrat identique s’est bien passée, mais ce mois aurait servi le produit.',
+    hindsightMobileTitle: 'Une seule application avant deux',
+    hindsightMobileText:
+      'Une application Expo a été menée à parité avec le site, puis gelée en mai 2026 : la PWA couvrait déjà l’usage, et chaque fonctionnalité se payait deux fois.',
+    hindsightAccountsTitle: 'L’hôte est un compte, pas un lien',
+    hindsightAccountsText:
+      'Les premières soirées confiaient les droits d’hôte à un jeton glissé dans l’adresse. Le remplacer par des comptes a demandé une migration, et l’API ignore encore l’ancien en-tête pour ne pas casser les fronts gardés en cache.',
+    hindsightNamingTitle: 'Fixer les conventions de l’API avant le premier client',
+    hindsightNamingText:
+      'Les réponses de soirée portent encore _id, hérité de l’API Node, quand les nouvelles disent id : une route publiée ne se renomme plus sans vivre en double pendant une version.',
     techLead: 'Ce qui n’est pas fait, et qui est nommé plutôt que passé sous silence.',
     mvpWhen: 'Février 2026',
     mvpWhat: 'MVP',

@@ -6,7 +6,7 @@
 
 <p align="center">
   Choisir un film à plusieurs sans y passer la soirée.<br>
-  <a href="https://www.movie-picker.fr/"><strong>Ouvrir l’application</strong></a>
+  <a href="https://www.movie-picker.fr/decouvrir"><strong>Voir l’application</strong></a>
   &nbsp;&nbsp;&nbsp;
   <a href="https://www.movie-picker.fr/tech"><strong>Lire le dossier technique</strong></a>
 </p>
@@ -30,7 +30,13 @@
 
 **Adrien Morand**, développeur backend .NET / C# à Bordeaux, **en recherche d’un CDI**.
 Movie Picker est mon projet personnel, conçu, développé et exploité seul, en production depuis
-2026. Ce qu’il montre de mon travail :
+2026. Mon groupe d’amis s’en sert presque chaque semaine depuis avril : plus de 40 soirées à ce
+jour.
+
+| 10 800 tests | 86 % de couverture exigée | 95 versions en production | 0 issue SonarCloud |
+| :---: | :---: | :---: | :---: |
+
+Ce qu’il montre de mon travail :
 
 - une API ASP.NET Core sur .NET 10 en architecture hexagonale, dont les frontières sont vérifiées
   à chaque build, testée contre une vraie MongoDB ;
@@ -43,11 +49,22 @@ Movie Picker est mon projet personnel, conçu, développé et exploité seul, en
 &nbsp;&nbsp;&nbsp;
 [LinkedIn](https://www.linkedin.com/in/adrien-morand/)
 
+### Par où lire le code
+
+| Fichier | Ce qu’il montre |
+| --- | --- |
+| [`JoinEventHandler.cs`](apps/api-dotnet/MoviePicker.Api/Application/UseCases/JoinEvent/JoinEventHandler.cs) | Un cas d’usage complet : transaction, plafond de participants, conflit de pseudo rejoué hors transaction |
+| [`HostedEvent.cs`](apps/api-dotnet/MoviePicker.Api/Application/UseCases/Shared/HostedEvent.cs) | Une règle métier écrite à un seul endroit : qui peut agir en hôte, et sur quelle soirée |
+| [`LayerDependencyTests.cs`](apps/api-dotnet/MoviePicker.Api.Tests/Architecture/LayerDependencyTests.cs) | Les couches de l’architecture hexagonale vérifiées sur l’assembly compilé |
+| [`EventCapacityRaceTests.cs`](apps/api-dotnet/MoviePicker.Api.IntegrationTests/EventCapacityRaceTests.cs) | Inscriptions, propositions et votes simultanés qui ne dépassent jamais leur plafond, rejoués contre une vraie MongoDB |
+| [`deploy.yml`](.github/workflows/deploy.yml) | La mise en production : recette d’abord, révision sans trafic, sondes, puis promotion |
+
 ### In English
 
 Movie Picker is a web app to pick a film as a group: create a movie night, share the link,
-everyone suggests and votes, the wheel decides. It is the personal project of Adrien Morand, a
-backend .NET / C# developer based in Bordeaux, France, looking for a permanent position. Under the
+everyone suggests and votes, the wheel decides. My group of friends has used it almost every
+week since April. It is the personal project of Adrien Morand, a backend .NET / C# developer
+based in Bordeaux, France, looking for a permanent position. Under the
 hood: an ASP.NET Core API on .NET 10 with a hexagonal architecture checked at build time, MongoDB
 Atlas, a React and TypeScript front end, Google Cloud (Cloud Run, Firebase Hosting) described in
 Terraform, and a CI/CD chain with blocking quality gates (SonarCloud, coverage thresholds,
@@ -177,16 +194,15 @@ dépôt) est dans [`docs/development.md`](docs/development.md).
 
 ## Qualité
 
-La CI de `master` joue toutes les portes sur chaque commit, et le déploiement refuse un commit
-dont la CI n’est pas verte. Chaque porte s’appelle par le même `pnpm run` sur le poste et en CI,
-donc chaque outil n’est épinglé qu’à un endroit. Ce que la chaîne empêche, plutôt que ce qu’elle
-mesure :
+En bref : un commit dont la CI n’est pas verte ne peut pas partir en production, et la CI refuse
+une couche d’architecture traversée, un avertissement de compilation, une couverture sous son
+seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
 
 - **`check:architecture`** refuse un commentaire dans le code, un `using` qui traverse une couche
-  de l’hexagone, une écriture dans une soirée qui ne fait pas avancer son compteur `writeSeq`, une
-  dépendance entre features absente de `FEATURE_EDGES`, une valeur littérale dans un CSS module, un
-  point de rupture hors de l’échelle fermée, une cible tactile sous 44 px. Chaque règle vit dans un
-  module de `scripts/architecture/`, avec un cas qui doit échouer et un qui doit passer.
+  de l’hexagone, une écriture dans une soirée que les autres participants ne verraient pas
+  passer, une dépendance entre features non déclarée, une valeur littérale dans un CSS module, une
+  cible tactile sous 44 px. Chaque règle vit dans un module de `scripts/architecture/`, avec un
+  cas qui doit échouer et un qui doit passer.
 - **Les tests d’architecture .NET** (`LayerDependencyTests`, NetArchTest) reprennent les règles de
   couches sur l’assembly compilé : le domaine ne dépend que de lui-même et de la bibliothèque de
   base, l’application ne connaît ni ASP.NET Core, ni MongoDB, ni les adaptateurs.

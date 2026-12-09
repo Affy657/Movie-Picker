@@ -522,6 +522,8 @@ export const en: BaseLocale = {
       title: 'Your next movie night starts here.',
       lead: 'Create the first one in under a minute. The only debate left will be who brings the popcorn.',
       note: 'Free, no ads, no commitment.',
+      author: 'A project by Adrien Morand, .NET developer.',
+      authorLink: 'Technical write-up',
     },
   },
   auth: {

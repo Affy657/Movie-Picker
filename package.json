@@ -55,7 +55,8 @@
     "test:e2e:ci": "cross-env VITE_API_URL=http://127.0.0.1:5010 pnpm --filter \"./apps/web\" run build && cross-env CI=1 pnpm run test:e2e",
     "verify:local": "node scripts/verify-local.cjs",
     "lighthouse": "node scripts/lighthouse-run.mjs",
-    "capture:screenshots": "node scripts/capture-screenshots.mjs"
+    "capture:screenshots": "node scripts/capture-screenshots.mjs",
+    "record:demo": "node scripts/record-demo.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -48,6 +48,12 @@ export default function LandingFinalCta() {
           )}
         </div>
         <p className={styles.note}>{t('landing.final.note')}</p>
+        <p className={styles.note}>
+          {t('landing.final.author')}{' '}
+          <Link to={ROUTES.tech} className={styles.authorLink}>
+            {t('landing.final.authorLink')}
+          </Link>
+        </p>
       </div>
     </section>
   );
