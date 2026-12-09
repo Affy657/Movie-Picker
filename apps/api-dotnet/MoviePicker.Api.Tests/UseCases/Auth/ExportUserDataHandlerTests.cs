@@ -690,6 +690,18 @@ public sealed class ExportUserDataHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_ExportsThePopcornScores()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(new User { Email = "neo@example.com", DisplayName = "Neo", Handle = "neo" });
+        await f.Users.RecordPopcornScoreAsync(user.Id, 1200, "2026-12-09");
+
+        var export = await f.CreateHandler().HandleAsync(user.Id);
+
+        Assert.Equal((1200, "2026-12-09", 1200), (export.Profile.PopcornBest, export.Profile.PopcornDay, export.Profile.PopcornDayBest));
+    }
+
+    [Fact]
     public async Task HandleAsync_ExportsTheLetterboxdSyncTogglesAndWhereEachWatchedTitleAndRatingComesFrom()
     {
         var f = new Fixture();

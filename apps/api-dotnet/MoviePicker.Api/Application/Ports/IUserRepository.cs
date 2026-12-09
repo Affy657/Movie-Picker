@@ -61,6 +61,7 @@ public interface IUserRepository
         int watchlistCount,
         int watchedCount,
         CancellationToken ct = default);
+    Task RecordPopcornScoreAsync(string userId, int score, string? day, CancellationToken ct = default);
     Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default);
     Task<bool> MarkEmailVerifiedAsync(string userId, DateTimeOffset verifiedAt, CancellationToken ct = default);
     Task<bool> AddEventTemplateAsync(

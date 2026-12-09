@@ -398,6 +398,9 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         LetterboxdUsername = user.LetterboxdUsername,
         LetterboxdSyncWatchlist = user.LetterboxdSyncWatchlist,
         LetterboxdSyncWatched = user.LetterboxdSyncWatched,
+        PopcornBest = user.PopcornBest,
+        PopcornDay = user.PopcornDay,
+        PopcornDayBest = user.PopcornDayBest,
         EventTemplates = user.EventTemplates
             .Select(t => new ExportedEventTemplate { Name = t.Name, Theme = t.Config.Theme, CreatedAt = t.CreatedAt })
             .ToList(),

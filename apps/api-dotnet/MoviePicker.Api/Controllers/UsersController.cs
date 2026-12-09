@@ -8,6 +8,7 @@ using MoviePicker.Api.Application.UseCases.Auth.Sessions;
 using MoviePicker.Api.Application.UseCases.AvatarPhotos;
 using MoviePicker.Api.Application.UseCases.EventTemplates;
 using MoviePicker.Api.Application.UseCases.Favorites;
+using MoviePicker.Api.Application.UseCases.Popcorn;
 using MoviePicker.Api.Application.UseCases.Follow;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.ProfileBanners;
@@ -344,6 +345,38 @@ public sealed class UsersController : ControllerBase
         [FromQuery] MovieMediaType mediaType = MovieMediaType.Movie)
     {
         return Ok(await handler.HandleAsync(userId, tmdbId, mediaType, ct));
+    }
+
+    [HttpGet("me/popcorn-scores")]
+    [EnableRateLimiting(RateLimitingExtensions.PopcornScorePolicy)]
+    [Authorize]
+    [ProducesResponseType(typeof(PopcornScoresResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetPopcornScores(
+        [FromServices] IGetPopcornScoresHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        return Ok(await handler.HandleAsync(userId, ct));
+    }
+
+    [HttpPost("me/popcorn-scores")]
+    [EnableRateLimiting(RateLimitingExtensions.PopcornScorePolicy)]
+    [Authorize]
+    [ProducesResponseType(typeof(PopcornScoresResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> RecordPopcornScore(
+        [FromBody] RecordPopcornScoreRequest request,
+        [FromServices] IRecordPopcornScoreHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        return Ok(await handler.HandleAsync(userId, request, ct));
     }
 
     [HttpPut("me/avatar-photo")]

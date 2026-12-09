@@ -3320,6 +3320,7 @@ export const en: BaseLocale = {
       'Your username can only contain lowercase letters, digits and underscores.',
     handle_reserved: 'This username is reserved.',
     bio_too_long: 'Bio cannot exceed {{max}} characters.',
+    popcorn_score_implausible: 'This score was not saved.',
     invalid_reset_token: 'Invalid or expired link.',
     invalid_email_verification_token: 'Invalid or expired confirmation link.',
     letterboxd_username_invalid:

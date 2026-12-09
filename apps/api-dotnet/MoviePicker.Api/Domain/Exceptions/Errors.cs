@@ -445,6 +445,9 @@ public static class Errors
     public static BadRequestException HandleReserved() =>
         new("This handle is reserved", ErrorCodes.HandleReserved);
 
+    public static BadRequestException PopcornScoreImplausible() =>
+        new("This score does not match the length of the run", ErrorCodes.PopcornScoreImplausible);
+
     public static BadRequestException BioTooLong(int max) =>
         new($"Bio cannot exceed {max} characters", ErrorCodes.BioTooLong, Params(("max", max)));
 

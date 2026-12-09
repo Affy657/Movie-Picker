@@ -3371,6 +3371,7 @@ export const fr = {
       'Le pseudo ne peut contenir que des lettres minuscules, des chiffres et des tirets bas.',
     handle_reserved: 'Ce pseudo est réservé.',
     bio_too_long: 'La bio ne peut pas dépasser {{max}} caractères.',
+    popcorn_score_implausible: 'Ce score n’a pas été enregistré.',
     invalid_reset_token: 'Lien invalide ou expiré.',
     invalid_email_verification_token: 'Lien de confirmation invalide ou expiré.',
     letterboxd_username_invalid:

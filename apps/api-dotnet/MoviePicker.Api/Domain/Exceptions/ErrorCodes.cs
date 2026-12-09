@@ -156,6 +156,7 @@ public static class ErrorCodes
     public const string HandleInvalidCharacters = "handle_invalid_characters";
     public const string HandleReserved = "handle_reserved";
     public const string BioTooLong = "bio_too_long";
+    public const string PopcornScoreImplausible = "popcorn_score_implausible";
     public const string InvalidResetToken = "invalid_reset_token";
     public const string InvalidEmailVerificationToken = "invalid_email_verification_token";
     public const string LetterboxdUsernameInvalid = "letterboxd_username_invalid";

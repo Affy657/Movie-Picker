@@ -177,6 +177,25 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+    public Task RecordPopcornScoreAsync(string userId, int score, string? day, CancellationToken ct = default)
+    {
+        _byId.SwapIfPresent(userId, user => user with
+        {
+            PopcornBest = Math.Max(user.PopcornBest, score),
+            PopcornDay = day ?? user.PopcornDay,
+            PopcornDayBest = PopcornDayBestAfter(user, score, day),
+            Version = user.Version + 1
+        });
+        return Task.CompletedTask;
+    }
+
+    private static int PopcornDayBestAfter(User user, int score, string? day)
+    {
+        if (day is null)
+            return user.PopcornDayBest;
+        return user.PopcornDay == day ? Math.Max(user.PopcornDayBest, score) : score;
+    }
+
     public Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default)
     {
         var marked = _byId.SwapIfPresent(userId, user => user.SupporterSince is not null
