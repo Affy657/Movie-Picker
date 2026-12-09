@@ -15614,6 +15614,7 @@ export interface components {
             richSharePreview: boolean;
             allowSeries: boolean;
             anonymousProposals: boolean;
+            letterboxdRatings: boolean;
             hideAdultTitles: boolean;
             /** Format: int32 */
             maxAgeRating: number | null;
@@ -15701,6 +15702,7 @@ export interface components {
             richSharePreview: boolean;
             allowSeries: boolean;
             anonymousProposals: boolean;
+            letterboxdRatings: boolean;
             hideAdultTitles: boolean;
             /** Format: int32 */
             maxAgeRating: number | null;
@@ -17156,6 +17158,7 @@ export interface components {
             richSharePreview?: boolean | null;
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
+            letterboxdRatings?: boolean | null;
             hideAdultTitles?: boolean | null;
             /** Format: int32 */
             maxAgeRating?: number | null;
@@ -17357,6 +17360,7 @@ export interface components {
             richSharePreview?: boolean | null;
             allowSeries?: boolean | null;
             anonymousProposals?: boolean | null;
+            letterboxdRatings?: boolean | null;
             hideAdultTitles?: boolean | null;
             /** Format: int32 */
             maxAgeRating?: number | null;

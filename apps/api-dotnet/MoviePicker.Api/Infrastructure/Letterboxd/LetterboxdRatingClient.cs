@@ -13,7 +13,7 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
     private const string QuotaSubject = "outbound";
     private const string MinuteQuotaScope = "letterboxd-rating-minute";
     private const string DayQuotaScope = "letterboxd-rating-day";
-    private const int LookupsPerMinute = 30;
+    private const int LookupsPerMinute = 60;
     private const int LookupsPerDay = 600;
     private const double LowestRating = 0.5;
     private const double HighestRating = 5;

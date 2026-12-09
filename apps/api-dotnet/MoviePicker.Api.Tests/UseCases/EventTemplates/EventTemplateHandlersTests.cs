@@ -113,12 +113,14 @@ public sealed class ListEventTemplatesHandlerTests
                     MaxVotesPerParticipant = 2,
                     WheelMode = WheelMode.StrictRandom,
                     AllowSeries = true,
-                    AnonymousProposals = true
+                    AnonymousProposals = true,
+                    LetterboxdRatings = true
                 })));
 
         var listed = await _sut.HandleAsync("u1");
         var item = Assert.Single(listed.Items);
         Assert.True(item.AnonymousProposals);
+        Assert.True(item.LetterboxdRatings);
 
         Assert.Equal("t1", item.Id);
         Assert.Equal("🎃 Halloween", item.Theme);
@@ -195,6 +197,22 @@ public sealed class CreateEventTemplateHandlerTests
         });
 
         Assert.True(_added!.Config.AnonymousProposals);
+    }
+
+    [Fact]
+    public async Task HandleAsync_KeepsTheLetterboxdRatingsChoice()
+    {
+        HasUser(new User { Id = "u1" });
+        var request = TemplateFixtures.Request();
+
+        await _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = request.Name,
+            Theme = request.Theme,
+            LetterboxdRatings = true
+        });
+
+        Assert.True(_added!.Config.LetterboxdRatings);
     }
 
     [Fact]

@@ -68,7 +68,7 @@ une source factice répond à la place (le titre 999002 a deux avertissements).
 
 Sans clé ni compte : la note moyenne Letterboxd d'un film se lit sur sa page publique
 (`letterboxd.com/tmdb/<id>/` redirige vers `/film/<slug>/`, dont les données structurées portent la
-moyenne et le nombre de notes), gardée trois jours par film côté API et plafonnée à 30 lectures par
+moyenne et le nombre de notes), gardée trois jours par film côté API et plafonnée à 60 lectures par
 minute et 600 par jour. Letterboxd n'a pas d'API publique et ses conditions d'utilisation interdisent
 la lecture automatisée sans accord, comme pour la synchronisation des listes. Avec
 `E2E_STUB_LETTERBOXD=1`, une source factice répond à la place (le film 999001 est noté 3,87). Le

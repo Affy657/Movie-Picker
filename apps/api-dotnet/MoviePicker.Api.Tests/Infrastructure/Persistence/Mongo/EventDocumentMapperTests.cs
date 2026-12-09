@@ -42,6 +42,25 @@ public sealed class EventDocumentMapperTests
     }
 
     [Fact]
+    public void LetterboxdRatings_SurviveTheRoundTrip_AndOlderEventsShowTmdb()
+    {
+        var evt = new EventEntityBuilder().WithId(ObjectId.GenerateNewId().ToString()).Build() with
+        {
+            Config = new EventConfig { LetterboxdRatings = true }
+        };
+        var legacy = new BsonDocument
+        {
+            { "wheelMode", "strictRandom" },
+            { "richSharePreview", true }
+        };
+
+        var written = EventDocumentMapper.ToDocument(evt);
+
+        Assert.True(EventDocumentMapper.ToDomain(written).Config!.LetterboxdRatings);
+        Assert.False(BsonSerializer.Deserialize<EventConfigDocument>(legacy).LetterboxdRatings);
+    }
+
+    [Fact]
     public void ToDomain_WithoutConfig_MapsBasicFields()
     {
         var doc = new EventDocument

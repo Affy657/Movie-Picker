@@ -140,6 +140,10 @@ public sealed class EventConfigDocument
     [BsonIgnoreIfDefault]
     public bool AnonymousProposals { get; set; }
 
+    [BsonElement("letterboxdRatings")]
+    [BsonIgnoreIfDefault]
+    public bool LetterboxdRatings { get; set; }
+
     [BsonElement("hideAdultTitles")]
     [BsonIgnoreIfDefault]
     public bool HideAdultTitles { get; set; }

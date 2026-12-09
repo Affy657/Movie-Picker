@@ -336,6 +336,35 @@ public sealed class PatchEventConfigHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_LetterboxdRatings_TurnsOnAndKeepsTheOtherSettings()
+    {
+        var evt = Evt() with { Config = new EventConfig { AllowSeries = true, WinnerCount = 2 } };
+        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Event e, CancellationToken _) => e);
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { LetterboxdRatings = true });
+
+        Assert.True(res.LetterboxdRatings);
+        _events.Verify(r => r.UpdateAsync(
+            It.Is<Event>(e => e.Config!.LetterboxdRatings && e.Config.AllowSeries && e.Config.WinnerCount == 2),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OtherSetting_KeepsTheLetterboxdRatings()
+    {
+        var evt = Evt() with { Config = new EventConfig { LetterboxdRatings = true } };
+        _events.Setup(r => r.GetBySlugAsync("s", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
+        _events.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Event e, CancellationToken _) => e);
+
+        var res = await _sut.HandleAsync("s", new PatchEventConfigRequest { AllowSeries = true });
+
+        Assert.True(res.LetterboxdRatings);
+    }
+
+    [Fact]
     public async Task HandleAsync_AnonymousProposals_CannotTurnOffOnceAMovieWasProposed()
     {
         var evt = Evt() with { Config = new EventConfig { AnonymousProposals = true } };

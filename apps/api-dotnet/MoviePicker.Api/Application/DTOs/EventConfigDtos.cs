@@ -67,6 +67,7 @@ public sealed class EventConfigResponse
     public bool RichSharePreview { get; init; }
     public bool AllowSeries { get; init; }
     public bool AnonymousProposals { get; init; }
+    public bool LetterboxdRatings { get; init; }
     public bool HideAdultTitles { get; init; }
     public int? MaxAgeRating { get; init; }
     public ImposedThemeResponse? ImposedTheme { get; init; }
@@ -91,6 +92,7 @@ public sealed class EventConfigResponse
             RichSharePreview = c?.RichSharePreview ?? EventConfig.SavedWithoutSettings.RichSharePreview,
             AllowSeries = c?.AllowSeries ?? false,
             AnonymousProposals = c?.AnonymousProposals ?? false,
+            LetterboxdRatings = c?.LetterboxdRatings ?? false,
             HideAdultTitles = evt.LimitsAgeRating,
             MaxAgeRating = evt.MaxAgeRating,
             ImposedTheme = ImposedThemeResponse.From(c?.ImposedTheme),
@@ -133,6 +135,7 @@ public sealed class PatchEventConfigRequest
     public bool? RichSharePreview { get; init; }
     public bool? AllowSeries { get; init; }
     public bool? AnonymousProposals { get; init; }
+    public bool? LetterboxdRatings { get; init; }
     public bool? HideAdultTitles { get; init; }
     public int? MaxAgeRating { get; init; }
     public bool? ClearMaxAgeRating { get; init; }

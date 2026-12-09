@@ -199,7 +199,7 @@ public sealed class LetterboxdRatingClientTests
 
         Assert.Equal(
             [
-                new SharedQuotaCall("letterboxd-rating-minute", "outbound", 30, TimeSpan.FromMinutes(1)),
+                new SharedQuotaCall("letterboxd-rating-minute", "outbound", 60, TimeSpan.FromMinutes(1)),
                 new SharedQuotaCall("letterboxd-rating-day", "outbound", 600, TimeSpan.FromDays(1)),
             ],
             _quota.Calls);
