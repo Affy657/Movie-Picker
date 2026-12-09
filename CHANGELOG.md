@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.53.1] - 2026-12-10
+
 ### Changed
 
 - **Le dossier technique répond plus vite sur téléphone** : la page ne prépare plus d’un coup les sections qui ne sont pas encore à l’écran.
@@ -1444,7 +1446,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.53.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.53.1...HEAD
+[1.53.1]: https://github.com/Affy657/Movie-Picker/compare/v1.53.0...v1.53.1
 [1.53.0]: https://github.com/Affy657/Movie-Picker/compare/v1.52.0...v1.53.0
 [1.52.0]: https://github.com/Affy657/Movie-Picker/compare/v1.51.2...v1.52.0
 [1.51.2]: https://github.com/Affy657/Movie-Picker/compare/v1.51.1...v1.51.2
