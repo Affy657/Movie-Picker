@@ -11,7 +11,7 @@ import {
   type ChangeGroup,
   type TimelineEntry,
   type TimelineLine,
-} from './releaseTimeline';
+} from './releaseTimelineModel';
 import styles from './ReleaseTimeline.module.css';
 
 export const PREVIEW_LINES = 3;

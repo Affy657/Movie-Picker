@@ -14,7 +14,7 @@ import {
   type ChangeGroup,
   type ReleaseFilter,
   type TimelineMonth,
-} from './releaseTimeline';
+} from './releaseTimelineModel';
 import ReleaseEntry, { releaseAnchor } from './ReleaseEntry';
 import styles from './ReleaseTimeline.module.css';
 

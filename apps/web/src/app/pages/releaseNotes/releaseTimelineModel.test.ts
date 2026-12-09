@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { parseChangelog, type InlinePart } from './parseChangelog';
-import { buildTimeline, countReleasesByGroup, isNewerVersion, splitLine } from './releaseTimeline';
+import {
+  buildTimeline,
+  countReleasesByGroup,
+  isNewerVersion,
+  splitLine,
+} from './releaseTimelineModel';
 
 const CHANGELOG = [
   '## [1.9.1] - 2026-12-02',

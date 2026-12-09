@@ -17,6 +17,7 @@ import {
   readSafariFloor,
 } from './architecture/browserSupport.mjs';
 import { FOUNDATION } from './architecture/cssSyntax.mjs';
+import { caseOnlyNameViolations } from './architecture/fileNames.mjs';
 import { designTokenViolations } from './architecture/cssValues.mjs';
 import {
   deadGlobalClassViolations,
@@ -84,6 +85,9 @@ function collectViolations(sources) {
   const eachPath = (texts, rule) => eachFile(texts, (file, text) => rule(rel(file), text));
 
   for (const texts of [web, api, e2e]) eachPath(texts, commentViolations);
+  violations.push(
+    ...caseOnlyNameViolations([...web.keys(), ...api.keys(), ...e2e.keys()].map(rel))
+  );
   eachFile(scripts, sharedLeafViolations);
   eachFile(scripts, featureLayerViolations);
   eachFile(scripts, appLayerViolations);
@@ -143,7 +147,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    'Architecture: no violation (comments, API layers, writeSeq of the event view, front paths and generic error messages written once, shared/ as a leaf, feature layers, app/ above features and shared, import cycles through import() included, design system tokens, CSS and browser APIs the oldest supported Safari knows, tokens read by ::backdrop, colours in TypeScript, hover and reduced motion, icon, avatar and size scales, Modal, Button and ARIA primitives, typed fake API answers in tests, tap targets, dead CSS classes, :global targets and tokens).'
+    'Architecture: no violation (comments, file names that only differ by case, API layers, writeSeq of the event view, front paths and generic error messages written once, shared/ as a leaf, feature layers, app/ above features and shared, import cycles through import() included, design system tokens, CSS and browser APIs the oldest supported Safari knows, tokens read by ::backdrop, colours in TypeScript, hover and reduced motion, icon, avatar and size scales, Modal, Button and ARIA primitives, typed fake API answers in tests, tap targets, dead CSS classes, :global targets and tokens).'
   );
   if (cssModulesExcluded.length > 0)
     console.log(
