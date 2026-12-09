@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Le dossier technique dit ce que son auteur referait autrement** : quatre leçons du projet, de la migration du serveur à l’application mobile gelée, et l’usage réel du service en ouverture. La page « Comment ça marche » se termine par le nom de son auteur et un lien vers ce dossier.
+
 ## [1.53.0] - 2026-12-09
 
 ### Added

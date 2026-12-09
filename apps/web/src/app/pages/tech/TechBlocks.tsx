@@ -56,7 +56,7 @@ export type FactItem = {
   icon: ReactNode;
   term: string;
   detail: string;
-  hint: string;
+  hint?: string;
   emphasis?: boolean;
   trade?: { label: string; text: string };
 };
@@ -80,7 +80,7 @@ export function FactGrid({
                 {item.icon}
               </span>
               <h3 className={styles.factTerm}>
-                <TechHint label={item.hint}>{item.term}</TechHint>
+                {item.hint ? <TechHint label={item.hint}>{item.term}</TechHint> : item.term}
               </h3>
               <p className={styles.factDetail}>{item.detail}</p>
               {item.trade ? (

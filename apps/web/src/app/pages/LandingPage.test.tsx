@@ -52,6 +52,16 @@ describe('LandingPage', () => {
     for (const link of login) expect(link).toHaveAttribute('href', '/login');
   });
 
+  it('names its author and leads to the technical write-up', () => {
+    renderLanding();
+    const final = document.getElementById('landing-final')?.closest('section') as HTMLElement;
+    expect(final.textContent).toMatch(/Adrien Morand/);
+    expect(within(final).getByRole('link', { name: /dossier technique/i })).toHaveAttribute(
+      'href',
+      '/tech'
+    );
+  });
+
   it('unfolds the nine sections of the page', () => {
     renderLanding();
     const main = screen.getByRole('main');

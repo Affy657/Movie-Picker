@@ -525,6 +525,8 @@ export const fr = {
       title: 'Votre prochaine soirée commence ici.',
       lead: 'Créez la première en moins d’une minute. Le seul débat qui restera, c’est de savoir qui apporte le pop-corn.',
       note: 'Gratuit, sans publicité, sans engagement.',
+      author: 'Un projet d’Adrien Morand, développeur .NET.',
+      authorLink: 'Dossier technique',
     },
   },
   auth: {

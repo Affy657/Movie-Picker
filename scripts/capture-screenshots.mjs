@@ -1,26 +1,21 @@
-import { chromium, request } from '@playwright/test';
+import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import {
+  GUESTS,
+  HOST,
+  PICKS,
+  eventDate,
+  json,
+  listOf,
+  login,
+  presentHost,
+} from './demo-session.mjs';
 
 const WEB = process.env.CAPTURE_WEB_URL ?? 'http://localhost:5173';
-const API = process.env.CAPTURE_API_URL ?? 'http://localhost:4000';
 const OUT = path.resolve(process.env.CAPTURE_OUT ?? 'docs/screenshots');
 const VIEWPORT = { width: 1280, height: 800 };
 
-const HOST = { email: 'david@test.local', password: 'DavidTest123!' };
-const GUESTS = [
-  { email: 'alice@test.local', password: 'AliceTest123!', pseudo: 'Alice' },
-  { email: 'bob@test.local', password: 'BobTest12345!', pseudo: 'Bob' },
-  { email: 'carla@test.local', password: 'CarlaTest123!', pseudo: 'Carla' },
-];
-const PICKS = [
-  'Dune',
-  'Interstellar',
-  'Parasite',
-  'Blade Runner 2049',
-  'Whiplash',
-  'Le Voyage de Chihiro',
-];
 const WATCHLIST = [
   'Premier contact',
   'La La Land',
@@ -35,34 +30,6 @@ const WATCHLIST = [
   'Le Grand Budapest Hotel',
   'Mad Max: Fury Road',
 ];
-
-function eventDate() {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  return date.toISOString().slice(0, 10);
-}
-
-async function login(user) {
-  const context = await request.newContext({ baseURL: API });
-  const res = await context.post('/api/v1/auth/login', {
-    data: { email: user.email, password: user.password },
-  });
-  if (!res.ok()) throw new Error(`login ${user.email}: ${res.status()}`);
-  return context;
-}
-
-async function json(promise, label) {
-  const res = await promise;
-  if (!res.ok()) throw new Error(`${label}: ${res.status()} ${await res.text()}`);
-  return res.status() === 204 ? null : res.json();
-}
-
-function listOf(payload) {
-  if (Array.isArray(payload)) return payload;
-  if (!payload || typeof payload !== 'object') return [];
-  const found = Object.values(payload).find((value) => Array.isArray(value));
-  return found ?? [];
-}
 
 async function seedWatchlist(host) {
   const existing = listOf(await json(host.get('/api/v1/watchlist'), 'list watchlist'));
@@ -95,20 +62,7 @@ async function seedWatchlist(host) {
 }
 
 async function seedEvent(host) {
-  await json(
-    host.patch('/api/v1/auth/me', {
-      data: {
-        displayName: 'Adrien',
-        handle: 'adrien',
-        bio: 'Soirées ciné entre amis, un vendredi sur deux.',
-        uiTheme: 'light',
-        accentColor: 'default',
-        isProfilePublic: true,
-        isWatchlistPublic: true,
-      },
-    }),
-    'patch profile'
-  );
+  await presentHost(host);
 
   const created = await json(
     host.post('/api/v1/events', {

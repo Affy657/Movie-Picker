@@ -33,3 +33,7 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+
+.authorLink {
+  composes: quietLink from './LandingHero.module.css';
+}

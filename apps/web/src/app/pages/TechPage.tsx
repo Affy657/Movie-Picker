@@ -238,6 +238,13 @@ const INFRA_KEYS = [
 
 const OPEN_TECH_WORK = ['sharedCache', 'containerTwice', 'sentryToken', 'scopedAccess'] as const;
 
+const HINDSIGHT_LESSONS = [
+  { key: 'Stack', Icon: ServerCog },
+  { key: 'Mobile', Icon: MonitorSmartphone },
+  { key: 'Accounts', Icon: KeyRound },
+  { key: 'Naming', Icon: Braces },
+] as const;
+
 const QUALITY_BLOCKING_KEYS = [
   { key: 'coverage', Icon: FlaskConical },
   { key: 'lighthouse', Icon: Gauge },
@@ -758,6 +765,15 @@ export default function TechPage() {
                   </li>
                 ))}
               </ul>
+              <FactGrid
+                heading={t('tech.trajectory.hindsightHeading')}
+                items={HINDSIGHT_LESSONS.map(({ key, Icon }) => ({
+                  key,
+                  icon: <Icon size={ICON_SIZE.md} />,
+                  term: t(`tech.trajectory.hindsight${key}Title`),
+                  detail: t(`tech.trajectory.hindsight${key}Text`),
+                }))}
+              />
             </TechSection>
           ) : null}
 

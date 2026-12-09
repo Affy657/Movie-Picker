@@ -779,6 +779,23 @@ describe('TechPage', () => {
     );
   });
 
+  it('names what would be done differently, in plain sight', () => {
+    const { container } = renderTechPage();
+    const section = container.querySelector('#trajectory') as HTMLElement;
+
+    expect(section.textContent).toContain(techFr.trajectory.hindsightHeading);
+    for (const lesson of ['Stack', 'Mobile', 'Accounts', 'Naming'] as const) {
+      expect(section.textContent).toContain(techFr.trajectory[`hindsight${lesson}Title`]);
+      expect(section.textContent).toContain(techFr.trajectory[`hindsight${lesson}Text`]);
+    }
+  });
+
+  it('opens on real use rather than on a sandbox', () => {
+    expect(techFr.hero.leadIntent).toMatch(/40 soirées/);
+    expect(techFr.hero.leadIntent).not.toMatch(/bac à sable|projet d’une vie/);
+    expect(techEn.hero.leadIntent).toMatch(/40 movie nights/);
+  });
+
   it('describes the staging, the infrastructure as code and the keyless identities', () => {
     const { container } = renderTechPage();
     const section = container.querySelector('#infra') as HTMLElement;
