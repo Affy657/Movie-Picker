@@ -274,6 +274,74 @@ describe('MoviePage', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows the Letterboxd rating next to the TMDB one, in the scale of the reader, with a link to the film there', async () => {
+    server.use(
+      authMeGuestHandler,
+      detailsHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/letterboxd-rating`, () =>
+        apiJson<'LetterboxdRatingResponse'>({
+          rating: { average: 3.92, count: 1204512, url: 'https://letterboxd.com/film/dune-2021/' },
+        })
+      )
+    );
+    renderPage();
+
+    const scores = await screen.findByLabelText('Notes');
+    const link = await within(scores).findByRole('link', { name: 'Letterboxd' });
+    expect(link).toHaveAttribute('href', 'https://letterboxd.com/film/dune-2021/');
+    expect(link).toHaveAttribute('target', '_blank');
+    const letterboxd = link.closest('div')!;
+    expect(letterboxd).toHaveTextContent('3,9/5');
+    expect(letterboxd).toHaveTextContent('1 204 512 notes');
+    expect(inDocumentOrder([within(scores).getByText('TMDB'), link])).toBe(true);
+  });
+
+  it('shows no Letterboxd rating for a film Letterboxd does not rate', async () => {
+    const asked = vi.fn();
+    server.use(
+      authMeGuestHandler,
+      detailsHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/letterboxd-rating`, () => {
+        asked();
+        return apiJson<'LetterboxdRatingResponse'>({ rating: null });
+      })
+    );
+    renderPage();
+
+    const scores = await screen.findByLabelText('Notes');
+    await waitFor(() => expect(asked).toHaveBeenCalled());
+    expect(within(scores).queryByText('Letterboxd')).not.toBeInTheDocument();
+  });
+
+  it('never asks Letterboxd about a series', async () => {
+    const asked = vi.fn();
+    server.use(
+      authMeGuestHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/1399/details`, () =>
+        apiJson<'MovieDetailsResponse'>({
+          ...dune,
+          tmdbId: 1399,
+          mediaType: 'tv',
+          title: 'Game of Thrones',
+        })
+      ),
+      http.get(`${TEST_API_V1}/movies/tmdb/1399/letterboxd-rating`, () => {
+        asked();
+        return apiJson<'LetterboxdRatingResponse'>({
+          rating: { average: 4.5, count: 10, url: 'https://letterboxd.com/film/x/' },
+        });
+      })
+    );
+    renderPage('/serie/1399');
+
+    const scores = await screen.findByLabelText('Notes');
+    expect(within(scores).queryByText('Letterboxd')).not.toBeInTheDocument();
+    expect(asked).not.toHaveBeenCalled();
+  });
+
   it('shows no warning for a film without any', async () => {
     server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
     renderPage();

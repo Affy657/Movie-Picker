@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **La note Letterboxd sur la fiche d’un film** : sa moyenne et son nombre de notes s’affichent à côté de la note TMDB, dans votre échelle de notation, avec un lien vers la page du film sur Letterboxd.
+
 ## [1.52.0] - 2026-12-09
 
 ### Added

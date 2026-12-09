@@ -2039,6 +2039,7 @@ export const en: BaseLocale = {
     audienceShow: 'Not advised under {{age}}',
     scoresAria: 'Ratings',
     scoreTmdb: 'TMDB',
+    scoreLetterboxd: 'Letterboxd',
     scoreNights: 'Your nights',
     votesOne: '1 vote',
     votesMany: '{{count}} votes',

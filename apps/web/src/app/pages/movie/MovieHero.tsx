@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { Film, Tv } from 'lucide-react';
-import type { MovieNights } from '@/features/movies/api/moviesApi';
+import { ExternalLink, Film, Tv } from 'lucide-react';
+import type { LetterboxdRating, MovieNights } from '@/features/movies/api/moviesApi';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation, type Translate } from '@/shared/i18n';
@@ -44,12 +44,15 @@ export interface PersonalScore {
 interface MovieHeroProps {
   view: MovieHeroView;
   nights: MovieNights | undefined;
+  letterboxd?: LetterboxdRating | null;
   scale: RatingScale;
   personalScore?: PersonalScore | null;
   topLink: ReactNode;
   actions: ReactNode;
   triggerWarnings?: ReactNode;
 }
+
+const LETTERBOXD_TO_RATING = 2;
 
 export function audienceShort(audience: Audience, t: Translate): string {
   return audience.kind === 'all'
@@ -61,17 +64,31 @@ function Score({
   value,
   label,
   detail,
+  href,
   highlight = false,
 }: Readonly<{
   value: { value: string; max: number };
   label: string;
   detail: string | null;
+  href?: string;
   highlight?: boolean;
 }>) {
   return (
     <div className={clsx(styles.score, highlight && styles.scoreHighlight)}>
       <dt className={styles.scoreLabel}>
-        <span className={styles.scoreSource}>{label}</span>
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className={clsx(styles.scoreSource, styles.scoreLink)}
+          >
+            {label}
+            <ExternalLink aria-hidden size={ICON_SIZE.xs} />
+          </a>
+        ) : (
+          <span className={styles.scoreSource}>{label}</span>
+        )}
         {detail ? <span className={styles.scoreDetail}>{detail}</span> : null}
       </dt>
       <dd className={styles.scoreValue}>
@@ -85,6 +102,7 @@ function Score({
 function Scores({
   view,
   nights,
+  letterboxd,
   scale,
   personal,
   locale,
@@ -92,6 +110,7 @@ function Scores({
 }: Readonly<{
   view: MovieHeroView;
   nights: MovieNights | undefined;
+  letterboxd: LetterboxdRating | null | undefined;
   scale: RatingScale;
   personal: PersonalScore | null | undefined;
   locale: LocaleCode;
@@ -99,7 +118,10 @@ function Scores({
 }>) {
   const tmdb = scoreParts(view.voteAverage, scale, locale);
   const mine = scoreParts(nights?.rating?.average, scale, locale);
-  if (!tmdb && !mine && !personal) {
+  const community = letterboxd
+    ? scoreParts(letterboxd.average * LETTERBOXD_TO_RATING, scale, locale)
+    : null;
+  if (!tmdb && !community && !mine && !personal) {
     return view.detailsPending ? <Skeleton className={styles.scoresPending} /> : null;
   }
   const votes = view.voteCount
@@ -113,6 +135,22 @@ function Scores({
   return (
     <dl className={styles.scores} aria-label={t('moviePage.scoresAria')}>
       {tmdb ? <Score value={tmdb} label={t('moviePage.scoreTmdb')} detail={votes} /> : null}
+      {community && letterboxd ? (
+        <Score
+          value={community}
+          label={t('moviePage.scoreLetterboxd')}
+          detail={pluralizeCount(
+            letterboxd.count,
+            'moviePage.ratingsOne',
+            'moviePage.ratingsMany',
+            t,
+            {
+              count: countLabel(letterboxd.count, locale),
+            }
+          )}
+          href={letterboxd.url}
+        />
+      ) : null}
       {mine ? (
         <Score value={mine} label={t('moviePage.scoreNights')} detail={ratings} highlight />
       ) : null}
@@ -201,6 +239,7 @@ function Poster({ view }: Readonly<{ view: MovieHeroView }>) {
 export default function MovieHero({
   view,
   nights,
+  letterboxd,
   scale,
   personalScore,
   topLink,
@@ -251,6 +290,7 @@ export default function MovieHero({
             <Scores
               view={view}
               nights={nights}
+              letterboxd={letterboxd}
               scale={scale}
               personal={personalScore}
               locale={locale}

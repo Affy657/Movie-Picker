@@ -2065,6 +2065,7 @@ export const fr = {
     audienceShow: 'Déconseillé aux moins de {{age}} ans',
     scoresAria: 'Notes',
     scoreTmdb: 'TMDB',
+    scoreLetterboxd: 'Letterboxd',
     scoreNights: 'Vos soirées',
     votesOne: '1 vote',
     votesMany: '{{count}} votes',

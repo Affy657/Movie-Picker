@@ -108,6 +108,28 @@ public sealed class ServiceCollectionExtensionsBranchTests
     }
 
     [Fact]
+    public void LetterboxdStubFlag_ReplacesTheRealRatingSource()
+    {
+        var services = Wire(new Dictionary<string, string?> { ["E2E_STUB_LETTERBOXD"] = "1" });
+
+        Assert.Equal(typeof(StubLetterboxdRatingSource), ImplOf<ILetterboxdRatingSource>(services));
+    }
+
+    [Fact]
+    public void LetterboxdRatingSource_ReadsLetterboxdWithAShortTimeoutAndNeverFollowsARedirectItself()
+    {
+        using var provider = Wire([]).BuildServiceProvider();
+
+        var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ILetterboxdRatingSource));
+        HttpMessageHandler handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(nameof(ILetterboxdRatingSource));
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+
+        Assert.Equal(TimeSpan.FromSeconds(5), client.Timeout);
+        Assert.False(Assert.IsType<SocketsHttpHandler>(handler).AllowAutoRedirect);
+    }
+
+    [Fact]
     public void WithoutTheLetterboxdStubFlag_TheRealClientIsWiredOnHttp()
     {
         var services = Wire([]);
