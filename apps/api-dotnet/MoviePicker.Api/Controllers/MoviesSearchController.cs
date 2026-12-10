@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieDetails;
+using MoviePicker.Api.Application.UseCases.LetterboxdRatings;
 using MoviePicker.Api.Application.UseCases.ProfileBanners;
 using MoviePicker.Api.Application.UseCases.SearchMovies;
 using MoviePicker.Api.Application.UseCases.TriggerWarnings;
@@ -105,4 +106,14 @@ public sealed class MoviesSearchController : ControllerBase
         [FromServices] IGetTriggerWarningsHandler handler,
         CancellationToken ct) =>
         Ok(await handler.HandleAsync(tmdbId, mediaType, ct));
+
+    [HttpGet("tmdb/{tmdbId:int:min(1)}/letterboxd-rating")]
+    [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
+    [ProducesResponseType(typeof(LetterboxdRatingResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetLetterboxdRating(
+        int tmdbId,
+        [FromServices] IGetLetterboxdRatingHandler handler,
+        CancellationToken ct) =>
+        Ok(await handler.HandleAsync(tmdbId, ct));
 }

@@ -22,6 +22,10 @@ import type { EventData } from '@/features/events/types';
 import type { MovieData } from '@/shared/types/movie';
 import MovieList, { type MovieRowSortKey } from '@/features/events/components/MovieList';
 import SortControl from '@/features/movies/components/SortControl';
+import {
+  LETTERBOXD_TO_RATING,
+  useLetterboxdRatings,
+} from '@/features/movies/hooks/useLetterboxdRating';
 import type { MovieCardSelection } from '@/features/events/components/eventMovieCardParts';
 import EmptyState from '@/shared/components/EmptyState';
 import Button from '@/shared/components/Button';
@@ -75,15 +79,24 @@ function pinWinnersFirst(movies: MovieData[], winnerMovieIds?: string[]): MovieD
   return [...pinned, ...movies.filter((m) => !pinnedIds.has(m.id))];
 }
 
-function compareMovies(a: MovieData, b: MovieData, sortBy: MovieRowSortKey): number {
+type RatingOf = (movie: MovieData) => number | null;
+
+const tmdbRating: RatingOf = (movie) => movie.voteAverage ?? null;
+
+function compareMovies(
+  a: MovieData,
+  b: MovieData,
+  sortBy: MovieRowSortKey,
+  ratingOf: RatingOf
+): number {
   switch (sortBy) {
     case 'title':
       return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
     case 'score':
       return a.score - b.score;
     case 'voteAverage': {
-      const va = a.voteAverage ?? -Infinity;
-      const vb = b.voteAverage ?? -Infinity;
+      const va = ratingOf(a) ?? 0;
+      const vb = ratingOf(b) ?? 0;
       return va - vb;
     }
     case 'duration': {
@@ -102,16 +115,31 @@ function compareMovies(a: MovieData, b: MovieData, sortBy: MovieRowSortKey): num
   }
 }
 
+function unratedLast(
+  a: MovieData,
+  b: MovieData,
+  sortBy: MovieRowSortKey,
+  ratingOf: RatingOf
+): number {
+  if (sortBy !== 'voteAverage') return 0;
+  const aUnrated = ratingOf(a) === null;
+  if (aUnrated === (ratingOf(b) === null)) return 0;
+  return aUnrated ? 1 : -1;
+}
+
 function sortMovies(
   movies: MovieData[],
   sortBy: MovieRowSortKey,
   sortDir: 'asc' | 'desc',
-  hidesAddedOrder: boolean
+  hidesAddedOrder: boolean,
+  ratingOf: RatingOf
 ) {
   if (hidesAddedOrder && sortBy === 'createdAt')
     return sortDir === 'desc' ? [...movies].reverse() : [...movies];
   const dir = sortDir === 'desc' ? -1 : 1;
-  return [...movies].sort((a, b) => compareMovies(a, b, sortBy) * dir);
+  return [...movies].sort(
+    (a, b) => unratedLast(a, b, sortBy, ratingOf) || compareMovies(a, b, sortBy, ratingOf) * dir
+  );
 }
 
 export type EventMoviesSectionProps = {
@@ -191,6 +219,17 @@ function useMovieSort() {
     [setSortState]
   );
   return { sortBy: sort.by, sortDir: sort.dir, setSort };
+}
+
+function useNightRatingOf(movies: MovieData[], letterboxdRatings: boolean): RatingOf {
+  const ratings = useLetterboxdRatings(movies, letterboxdRatings);
+  return useMemo(() => {
+    if (!letterboxdRatings) return tmdbRating;
+    return (movie) => {
+      const rating = movie.mediaType === 'tv' ? undefined : ratings.get(movie.tmdbId);
+      return rating ? rating.average * LETTERBOXD_TO_RATING : null;
+    };
+  }, [letterboxdRatings, ratings]);
 }
 
 type SharedMovieListProps = Omit<
@@ -295,9 +334,10 @@ export default function EventMoviesSection({
     requestAnimationFrame(() => addMovieTriggerRef.current?.focus());
   }, [onAddMovieOpenChange, addMovieTriggerRef]);
 
+  const ratingOf = useNightRatingOf(movies, !!event.config?.letterboxdRatings);
   const sortedMovies = useMemo(
-    () => sortMovies(movies, sortBy, sortDir, hidesAddedOrder),
-    [movies, sortBy, sortDir, hidesAddedOrder]
+    () => sortMovies(movies, sortBy, sortDir, hidesAddedOrder, ratingOf),
+    [movies, sortBy, sortDir, hidesAddedOrder, ratingOf]
   );
   const inWheelMovies = useMemo(
     () =>
@@ -378,6 +418,8 @@ export default function EventMoviesSection({
     participantAvatars,
     participantAvatarsByPseudo,
     ratingScale,
+    ratingOf,
+    letterboxdRatings: !!event.config?.letterboxdRatings,
     viewMode: layout,
     isMobile: compactRows,
     isInWatchlist: user ? isInWatchlist : undefined,

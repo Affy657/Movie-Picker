@@ -410,6 +410,7 @@ function event(slug) {
       richSharePreview: false,
       allowSeries: false,
       anonymousProposals: false,
+      letterboxdRatings: false,
       hideAdultTitles: false,
       maxAgeRating: null,
       imposedTheme: null,

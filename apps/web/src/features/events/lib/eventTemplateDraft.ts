@@ -27,6 +27,7 @@ export interface TemplateConfigDraft {
   richSharePreview: boolean;
   allowSeries: boolean;
   anonymousProposals: boolean;
+  letterboxdRatings: boolean;
   maxAgeRating: number | null;
   imposedTheme: ImposedTheme | null;
   winnerCount: number;
@@ -42,6 +43,7 @@ export type ApplicableConfig = Pick<
   | 'richSharePreview'
   | 'allowSeries'
   | 'anonymousProposals'
+  | 'letterboxdRatings'
   | 'maxAgeRating'
   | 'imposedTheme'
   | 'winnerCount'
@@ -60,6 +62,7 @@ export interface TemplateFormFields {
   richSharePreview: boolean;
   allowSeries: boolean;
   anonymousProposals: boolean;
+  letterboxdRatings: boolean;
   maxAgeRating: number | null;
   imposedTheme: ImposedTheme | null;
   winnerCount: string;
@@ -108,6 +111,7 @@ export function buildTemplateDraft(fields: TemplateFormFields): TemplateConfigDr
     richSharePreview: fields.richSharePreview,
     allowSeries: fields.allowSeries,
     anonymousProposals: fields.anonymousProposals,
+    letterboxdRatings: fields.letterboxdRatings,
     maxAgeRating: fields.maxAgeRating,
     imposedTheme: fields.imposedTheme,
     winnerCount: parseWinnerCount(fields.winnerCount),
@@ -131,6 +135,7 @@ export function configToFields(config: ApplicableConfig): TemplateFormFields {
     richSharePreview: config.richSharePreview ?? true,
     allowSeries: config.allowSeries ?? false,
     anonymousProposals: config.anonymousProposals ?? false,
+    letterboxdRatings: config.letterboxdRatings ?? false,
     maxAgeRating: config.maxAgeRating ?? null,
     imposedTheme: imposedThemeOf(config),
     winnerCount: String(config.winnerCount),
@@ -155,6 +160,7 @@ export function draftToConfigPatch(draft: TemplateConfigDraft): EventConfigPatch
     richSharePreview: draft.richSharePreview,
     allowSeries: draft.allowSeries,
     anonymousProposals: draft.anonymousProposals,
+    letterboxdRatings: draft.letterboxdRatings,
     ...(draft.maxAgeRating === null
       ? { clearMaxAgeRating: true }
       : { maxAgeRating: draft.maxAgeRating }),
@@ -173,6 +179,7 @@ export function templateToDraft(template: EventTemplateData): TemplateConfigDraf
     richSharePreview: template.richSharePreview,
     allowSeries: template.allowSeries,
     anonymousProposals: template.anonymousProposals,
+    letterboxdRatings: template.letterboxdRatings,
     maxAgeRating: template.maxAgeRating,
     imposedTheme: imposedThemeOf(template),
     winnerCount: template.winnerCount,
@@ -189,6 +196,7 @@ export function isSameTemplateConfig(a: TemplateConfigDraft, b: TemplateConfigDr
     a.richSharePreview === b.richSharePreview &&
     a.allowSeries === b.allowSeries &&
     a.anonymousProposals === b.anonymousProposals &&
+    a.letterboxdRatings === b.letterboxdRatings &&
     a.maxAgeRating === b.maxAgeRating &&
     isSameImposedTheme(a.imposedTheme, b.imposedTheme) &&
     a.winnerCount === b.winnerCount

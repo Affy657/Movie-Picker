@@ -90,6 +90,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
             RichSharePreview = request.RichSharePreview ?? current.RichSharePreview,
             AllowSeries = request.AllowSeries ?? current.AllowSeries,
             AnonymousProposals = request.AnonymousProposals ?? current.AnonymousProposals,
+            LetterboxdRatings = request.LetterboxdRatings ?? current.LetterboxdRatings,
             MaxAgeRating = EventConfigLimits.ResolveMaxAgeRating(
                 new AgeLimitChange(request.MaxAgeRating, request.ClearMaxAgeRating == true, request.HideAdultTitles),
                 current.MaxAgeRating),
@@ -165,6 +166,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         || request.RichSharePreview.HasValue
         || request.AllowSeries.HasValue
         || request.AnonymousProposals.HasValue
+        || request.LetterboxdRatings.HasValue
         || request.HideAdultTitles.HasValue
         || request.MaxAgeRating.HasValue
         || request.ClearMaxAgeRating == true

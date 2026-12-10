@@ -11,9 +11,10 @@
 #     layers production serves, with no identity. The Terraform tree gets its misconfiguration
 #     scan on the same cron, `check:terraform` only reads its syntax.
 # The same cron carries the Letterboxd canary: the real watchlist client reads the witness
-# account named by the LETTERBOXD_CANARY_USERNAME variable, so a markup change on their side
-# opens a ticket here within the week instead of silently killing every sync. The job does not
-# exist while the variable is unset.
+# account named by the LETTERBOXD_CANARY_USERNAME variable, and the real rating client reads the
+# film page of Inception, so a markup change on their side opens a ticket here within the week
+# instead of silently killing every sync or every rating. The job does not exist while the
+# variable is unset.
 
 name: 🛡️ Security scan (scheduled)
 
@@ -138,18 +139,18 @@ jobs:
         if: failure() && steps.canary.outcome == 'failure'
         run: |
           gh label create letterboxd-canary --force --color B60205 \
-            --description "The Letterboxd watchlist markup no longer matches the sync client" >/dev/null
+            --description "The Letterboxd markup no longer matches the sync or rating client" >/dev/null
           existing="$(gh issue list --label letterboxd-canary --state open --json number --jq '.[0].number')"
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "Still failing on $(date -u +%F): $RUN_URL"
           else
-            body="The weekly canary could not read the witness watchlist with the real client, so"
-            body="$body LetterboxdWatchlistClient reads nothing for every user until its GeneratedRegex"
-            body="$body patterns follow the new markup."
+            body="The weekly canary could not read Letterboxd with the real clients, so"
+            body="$body LetterboxdWatchlistClient or LetterboxdRatingClient reads nothing for every user"
+            body="$body until its GeneratedRegex patterns follow the new markup (the failing test says which)."
             gh issue create --label letterboxd-canary \
-              --title "Letterboxd watchlist markup changed, every sync now fails" \
+              --title "Letterboxd markup changed, every sync or rating now fails" \
               --body "$(printf '%s\n\nRun: %s\nFile: %s' "$body" "$RUN_URL" \
-                apps/api-dotnet/MoviePicker.Api/Infrastructure/Letterboxd/LetterboxdWatchlistClient.cs)"
+                apps/api-dotnet/MoviePicker.Api/Infrastructure/Letterboxd/)"
           fi
         env:
           GH_TOKEN: ${{ github.token }}

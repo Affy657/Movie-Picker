@@ -113,12 +113,14 @@ public sealed class ListEventTemplatesHandlerTests
                     MaxVotesPerParticipant = 2,
                     WheelMode = WheelMode.StrictRandom,
                     AllowSeries = true,
-                    AnonymousProposals = true
+                    AnonymousProposals = true,
+                    LetterboxdRatings = true
                 })));
 
         var listed = await _sut.HandleAsync("u1");
         var item = Assert.Single(listed.Items);
         Assert.True(item.AnonymousProposals);
+        Assert.True(item.LetterboxdRatings);
 
         Assert.Equal("t1", item.Id);
         Assert.Equal("🎃 Halloween", item.Theme);
@@ -195,6 +197,22 @@ public sealed class CreateEventTemplateHandlerTests
         });
 
         Assert.True(_added!.Config.AnonymousProposals);
+    }
+
+    [Fact]
+    public async Task HandleAsync_KeepsTheLetterboxdRatingsChoice()
+    {
+        HasUser(new User { Id = "u1" });
+        var request = TemplateFixtures.Request();
+
+        await _sut.HandleAsync("u1", new SaveEventTemplateRequest
+        {
+            Name = request.Name,
+            Theme = request.Theme,
+            LetterboxdRatings = true
+        });
+
+        Assert.True(_added!.Config.LetterboxdRatings);
     }
 
     [Fact]
@@ -519,6 +537,17 @@ public sealed class UpdateEventTemplateHandlerTests
         Assert.Equal("Soirée frissons", updated.Name);
         Assert.Equal("t1", _replaced!.Id);
         Assert.Equal(original.CreatedAt, _replaced.CreatedAt);
+    }
+
+    [Fact]
+    public async Task HandleAsync_RequestWithoutTheRatingSource_KeepsTheStoredOne()
+    {
+        HasUser(TemplateFixtures.WithTemplates(
+            TemplateFixtures.Template("t1", "Soirée horreur", new EventConfig { LetterboxdRatings = true })));
+
+        await _sut.HandleAsync("u1", "t1", TemplateFixtures.Request(name: "Soirée frissons"));
+
+        Assert.True(_replaced!.Config.LetterboxdRatings);
     }
 
     [Fact]

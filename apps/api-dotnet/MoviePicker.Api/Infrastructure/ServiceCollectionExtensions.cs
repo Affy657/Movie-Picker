@@ -138,6 +138,7 @@ public static class ServiceCollectionExtensions
             services.AddHostedService<EventReminderService>();
 
         RegisterLetterboxdClient(services, configuration);
+        RegisterLetterboxdRatingSource(services, configuration);
 
         services.AddHttpClient<IGitHubIssueClient, GitHubIssueClient>((sp, client) =>
         {
@@ -405,6 +406,22 @@ public static class ServiceCollectionExtensions
 
         services.AddHttpClient<ILetterboxdWatchlistClient, LetterboxdWatchlistClient>(
             LetterboxdWatchlistClient.ConfigureHttpClient);
+    }
+
+    private static void RegisterLetterboxdRatingSource(IServiceCollection services, IConfiguration configuration)
+    {
+        if (string.Equals(configuration["E2E_STUB_LETTERBOXD"], "1", StringComparison.Ordinal))
+        {
+            services.AddSingleton<ILetterboxdRatingSource, StubLetterboxdRatingSource>();
+            return;
+        }
+
+        services.AddHttpClient<ILetterboxdRatingSource, LetterboxdRatingClient>(LetterboxdRatingClient.ConfigureHttpClient)
+            .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = System.Net.DecompressionMethods.All,
+            });
     }
 
     private static readonly TimeSpan TmdbConnectionLifetime = TimeSpan.FromMinutes(10);

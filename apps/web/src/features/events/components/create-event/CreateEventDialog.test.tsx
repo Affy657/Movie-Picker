@@ -36,6 +36,7 @@ const HORROR_TEMPLATE = {
   richSharePreview: true,
   allowSeries: true,
   anonymousProposals: false,
+  letterboxdRatings: false,
   hideAdultTitles: false,
   maxAgeRating: null,
   winnerCount: 1,

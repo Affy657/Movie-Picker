@@ -29,6 +29,8 @@ export type NightRuleErrors = RuleErrors;
 
 const NO_AGE_LIMIT = 'none';
 
+type RatingSource = 'tmdb' | 'letterboxd';
+
 function ageLimitOfChoice(choice: string): number | null {
   return choice === NO_AGE_LIMIT ? null : readAgeLimit(Number(choice));
 }
@@ -70,6 +72,7 @@ export default function NightRules({
   const seriesLabelId = useId();
   const anonymousLabelId = useId();
   const anonymousHintId = useId();
+  const ratingSourceLabelId = useId();
   const ageLimitLabelId = useId();
   const ageLimitHintId = useId();
   const unlimitedLabel = t('events.create.rules.unlimited');
@@ -118,6 +121,11 @@ export default function NightRules({
   const drawOptions: { value: WheelMode; label: string }[] = [
     { value: 'weightedByVotes', label: t('events.create.rules.drawWeighted') },
     { value: 'strictRandom', label: t('events.create.rules.drawRandom') },
+  ];
+
+  const ratingSourceOptions: { value: RatingSource; label: string }[] = [
+    { value: 'tmdb', label: t('moviePage.scoreTmdb') },
+    { value: 'letterboxd', label: t('moviePage.scoreLetterboxd') },
   ];
 
   return (
@@ -208,6 +216,19 @@ export default function NightRules({
               {t('events.create.rules.anonymousLocked')}
             </p>
           ) : null}
+        </div>
+        <div className={clsx(styles.ruleRow, lockedRow)}>
+          <span id={ratingSourceLabelId} className={styles.ruleLabel}>
+            {t('events.create.rules.ratingSource')}
+          </span>
+          <SegmentedRadioGroup
+            options={ratingSourceOptions}
+            value={fields.letterboxdRatings ? 'letterboxd' : 'tmdb'}
+            onChange={(source) => onChange({ letterboxdRatings: source === 'letterboxd' })}
+            ariaLabelledBy={ratingSourceLabelId}
+            disabled={locked}
+            size="sm"
+          />
         </div>
         <div className={clsx(styles.ruleRow, styles.ruleRowStacked, lockedRow)}>
           <span id={ageLimitLabelId} className={styles.ruleLabel}>

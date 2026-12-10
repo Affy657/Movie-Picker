@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using MoviePicker.Api.Infrastructure.Letterboxd;
+using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure.Letterboxd;
@@ -45,5 +46,20 @@ public sealed class LetterboxdWatchlistCanaryTests
         Assert.True(snapshot.IsComplete, $"the watched films of {username} could not be read completely");
         Assert.NotEmpty(snapshot.Films);
         Assert.Contains(snapshot.Films, film => film.Rating is not null);
+    }
+
+    [CanaryFact]
+    public async Task TheLiveFilmPageMarkup_StillGivesTheLetterboxdRating()
+    {
+        using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false });
+        LetterboxdRatingClient.ConfigureHttpClient(http);
+        var sut = new LetterboxdRatingClient(http, new RecordingSharedQuota(), NullLogger<LetterboxdRatingClient>.Instance);
+
+        var lookup = await sut.FindAsync(27205);
+
+        var rating = lookup.Rating;
+        Assert.NotNull(rating);
+        Assert.True(rating.Average > 3 && rating.Count > 1000, $"unlikely rating of Inception: {rating}");
+        Assert.Equal("https://letterboxd.com/film/inception/", rating.Url);
     }
 }

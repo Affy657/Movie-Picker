@@ -108,6 +108,19 @@ export async function fetchTriggerWarnings(
   return Array.isArray(raw.warnings) ? raw.warnings : [];
 }
 
+export type LetterboxdRating = ApiSchemas['LetterboxdRatingDto'];
+
+export async function fetchLetterboxdRating(
+  tmdbId: number,
+  opts?: { signal?: AbortSignal }
+): Promise<LetterboxdRating | null> {
+  const raw = await fetchApi<ApiSchemas['LetterboxdRatingResponse']>(
+    apiPath('movies', 'tmdb', tmdbId, 'letterboxd-rating'),
+    opts?.signal ? { signal: opts.signal } : undefined
+  );
+  return raw.rating ?? null;
+}
+
 export async function fetchMovieDetails(
   tmdbId: number,
   opts?: { signal?: AbortSignal; mediaType?: MovieMediaType }

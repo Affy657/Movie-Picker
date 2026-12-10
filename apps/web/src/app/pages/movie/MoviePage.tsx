@@ -18,6 +18,7 @@ import TrailerModal from '@/features/movies/components/TrailerModal';
 import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
 import { useMovieNights } from '@/features/movies/hooks/useMovieNights';
+import { useLetterboxdRating } from '@/features/movies/hooks/useLetterboxdRating';
 import {
   readMoviePageState,
   useOpenMoviePage,
@@ -438,6 +439,7 @@ function MoviePageContent({
   const detailsQuery = useMovieDetails(tmdbId, true, mediaType);
   const details = detailsQuery.data;
   const nightsQuery = useMovieNights(tmdbId, mediaType, signedIn);
+  const letterboxdRating = useLetterboxdRating(tmdbId, mediaType);
   const watchlist = useWatchlistToggle(signedIn);
   const hasHover = useHasHoverCapability();
   const [proposeTarget, setProposeTarget] = useState<ProposableMovie | null>(null);
@@ -511,6 +513,7 @@ function MoviePageContent({
         <MovieHero
           view={view}
           nights={nightsQuery.data}
+          letterboxd={letterboxdRating}
           scale={scale}
           personalScore={
             hasWatchedRating(watched.status)

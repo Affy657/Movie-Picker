@@ -113,6 +113,7 @@ export default function EventWinnerStage({
       participantAvatars={participantAvatars}
       rating={rating}
       nightSlug={event.slug}
+      letterboxdRatings={!!event.config?.letterboxdRatings}
       action={
         event.isFinished && event.recapSlug ? (
           <Link
