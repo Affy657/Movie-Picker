@@ -3,15 +3,14 @@ import { formatRating } from '@/shared/utils/formatRating';
 import type { PersonalYearReview } from './personalYearReviewApi';
 import {
   cardSpec,
+  coverContent,
   decadesContent,
-  filmsDetail,
+  filmsContent,
   hasBusiestMonth,
   hasTimeTravel,
   largePosterOf,
-  MAX_COVER_POSTERS,
   MAX_PROPOSERS,
   monthsContent,
-  mosaicPosters,
   personOf,
   ratingText,
   seenText,
@@ -114,28 +113,17 @@ function cardContent(
   const { t } = options;
   switch (kind) {
     case 'cover':
-      return {
-        headline: String(review.year),
-        subline: review.me.displayName,
-        detail: t('groups.yearReview.coverSubtitle'),
-        posters: review.films.slice(0, MAX_COVER_POSTERS).map(largePosterOf),
-      };
+      return coverContent(review, review.me.displayName, t);
     case 'films':
-      return {
-        headline: pluralizeCount(
-          review.filmCount,
-          'groups.yearReview.filmsOne',
-          'groups.yearReview.films',
-          t
-        ),
-        subline: t(
+      return filmsContent(
+        review,
+        t(
           review.filmCount === 1
             ? 'groups.yearReview.seenAtNightsOne'
             : 'groups.yearReview.seenAtNights'
         ),
-        detail: filmsDetail(review, t),
-        posters: mosaicPosters(review.films),
-      };
+        t
+      );
     case 'months':
       return monthsContent(review, options);
     case 'decades':

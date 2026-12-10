@@ -35,27 +35,10 @@ public sealed class YearReviewNightsReader
         if (nights.Count == 0)
             return new YearReviewNights([], [], [], []);
 
-        var nightIds = nights.Select(night => night.Id).ToList();
-        var participantsTask = _participants.ListByEventIdsAsync(nightIds, ct);
-        var moviesTask = _movies.ListByEventIdsAsync(nightIds, ct);
-        var ratingsTask = _ratings.ListByEventIdsAsync(nightIds, ct);
-        await Task.WhenAll(participantsTask, moviesTask, ratingsTask);
-        return new YearReviewNights(nights, participantsTask.Result, moviesTask.Result, ratingsTask.Result);
+        var records = await AccountNights.RecordsOfAsync(_participants, _movies, _ratings, nights.Select(night => night.Id).ToList(), ct);
+        return new YearReviewNights(nights, records.Participants, records.Movies, records.Ratings);
     }
 
-    private async Task<List<Event>> HeldNightsOfAsync(IReadOnlyList<string> accountIds, int year, DateTimeOffset now, CancellationToken ct)
-    {
-        var joined = await Task.WhenAll(accountIds.Select(accountId =>
-            _participants.ListByUserIdAsync(accountId, GetFriendGroupRankingHandler.NightsPerMemberCap, ct)));
-        var nightIds = joined.SelectMany(participants => participants)
-            .Select(participant => participant.EventId)
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        if (nightIds.Count == 0)
-            return [];
-
-        return (await _events.ListByIdsAsync(nightIds, ct))
-            .Where(night => YearReviewCalendar.Holds(night, year, now))
-            .ToList();
-    }
+    private Task<List<Event>> HeldNightsOfAsync(IReadOnlyList<string> accountIds, int year, DateTimeOffset now, CancellationToken ct) =>
+        AccountNights.JoinedByAsync(_participants, _events, accountIds, night => YearReviewCalendar.Holds(night, year, now), ct);
 }

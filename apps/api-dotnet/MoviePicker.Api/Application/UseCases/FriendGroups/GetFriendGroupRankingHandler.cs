@@ -6,8 +6,6 @@ namespace MoviePicker.Api.Application.UseCases.FriendGroups;
 
 public sealed class GetFriendGroupRankingHandler : IGetFriendGroupRankingHandler
 {
-    public const int NightsPerMemberCap = 500;
-
     private readonly IFriendGroupRepository _groups;
     private readonly IEventRepository _events;
     private readonly IParticipantRepository _participants;
@@ -51,42 +49,33 @@ public sealed class GetFriendGroupRankingHandler : IGetFriendGroupRankingHandler
         };
     }
 
-    private async Task<List<Event>> FinishedNightsOfAsync(List<FriendGroupMember> members, CancellationToken ct)
+    private Task<List<Event>> FinishedNightsOfAsync(List<FriendGroupMember> members, CancellationToken ct)
     {
-        var joined = await Task.WhenAll(members.Select(member =>
-            _participants.ListByUserIdAsync(member.UserId, NightsPerMemberCap, ct)));
-        var nightIds = joined.SelectMany(participants => participants)
-            .Select(participant => participant.EventId)
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        if (nightIds.Count == 0)
-            return [];
-
         var now = _clock.GetUtcNow();
-        return (await _events.ListByIdsAsync(nightIds, ct))
-            .Where(night => night.HasWinner && night.IsOver(now))
-            .ToList();
+        return AccountNights.JoinedByAsync(
+            _participants,
+            _events,
+            members.Select(member => member.UserId),
+            night => night.HasWinner && night.IsOver(now),
+            ct);
     }
 
     private async Task<FriendGroupHistory> LoadHistoryAsync(List<Event> nights, CancellationToken ct)
     {
         var nightIds = nights.Select(night => night.Id).ToList();
-        var participantsTask = _participants.ListByEventIdsAsync(nightIds, ct);
-        var moviesTask = _movies.ListByEventIdsAsync(nightIds, ct);
-        var ratingsTask = _ratings.ListByEventIdsAsync(nightIds, ct);
-        await Task.WhenAll(participantsTask, moviesTask, ratingsTask);
+        var records = await AccountNights.RecordsOfAsync(_participants, _movies, _ratings, nightIds, ct);
 
-        var participantIds = participantsTask.Result.Select(participant => participant.Id).ToList();
+        var participantIds = records.Participants.Select(participant => participant.Id).ToList();
         var votesTask = _votes.ListByParticipantIdsAsync(participantIds, ct);
         var seenTask = _seenMarks.ListByParticipantIdsAsync(participantIds, ct);
         await Task.WhenAll(votesTask, seenTask);
 
         return new FriendGroupHistory(
             nights,
-            participantsTask.Result,
-            moviesTask.Result,
+            records.Participants,
+            records.Movies,
             votesTask.Result,
             seenTask.Result,
-            ratingsTask.Result);
+            records.Ratings);
     }
 }

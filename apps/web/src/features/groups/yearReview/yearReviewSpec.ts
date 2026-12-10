@@ -22,7 +22,7 @@ export type YearReviewCardKind = GroupYearReviewCardKind | 'companions' | 'contr
 
 type FilmsOfYear = Pick<GroupYearReview, 'films'>;
 
-export const MAX_COVER_POSTERS = 3;
+const MAX_COVER_POSTERS = 3;
 export const MAX_FILM_POSTERS = 12;
 const FILM_MOSAIC_COUNTS = [MAX_FILM_POSTERS, 6, 3];
 const MIN_FILMS_FOR_SMALL_POSTERS = 6;
@@ -146,7 +146,7 @@ function posterOf(film: YearReviewFilm | null | undefined): string | null {
   return posterImageSrc(film?.posterPath) ?? null;
 }
 
-export function mosaicPosters(films: readonly YearReviewFilm[]): (string | null)[] {
+function mosaicPosters(films: readonly YearReviewFilm[]): (string | null)[] {
   const count = FILM_MOSAIC_COUNTS.find((size) => size <= films.length) ?? films.length;
   const shown = films.slice(0, count);
   return shown.map(count < MIN_FILMS_FOR_SMALL_POSTERS ? largePosterOf : posterOf);
@@ -201,7 +201,7 @@ function runtimeText(minutes: number, t: Translate): string {
     : t('groups.yearReview.runtimeHours', { count: Math.round(minutes / MINUTES_PER_HOUR) });
 }
 
-export function filmsDetail(
+function filmsDetail(
   review: Pick<GroupYearReview, 'nightCount' | 'runtimeMinutes'>,
   t: Translate
 ): string {
@@ -354,6 +354,37 @@ export type CardContent = Partial<
   headline: string;
 };
 
+export function coverContent(
+  review: Pick<GroupYearReview, 'year' | 'films'>,
+  name: string,
+  t: Translate
+): CardContent {
+  return {
+    headline: String(review.year),
+    subline: name,
+    detail: t('groups.yearReview.coverSubtitle'),
+    posters: review.films.slice(0, MAX_COVER_POSTERS).map(largePosterOf),
+  };
+}
+
+export function filmsContent(
+  review: Pick<GroupYearReview, 'filmCount' | 'nightCount' | 'runtimeMinutes' | 'films'>,
+  subline: string,
+  t: Translate
+): CardContent {
+  return {
+    headline: pluralizeCount(
+      review.filmCount,
+      'groups.yearReview.filmsOne',
+      'groups.yearReview.films',
+      t
+    ),
+    subline,
+    detail: filmsDetail(review, t),
+    posters: mosaicPosters(review.films),
+  };
+}
+
 function filmCard(
   label: string,
   film: YearReviewFilm | null,
@@ -376,28 +407,17 @@ function cardContent(
   const { t } = options;
   switch (kind) {
     case 'cover':
-      return {
-        headline: String(review.year),
-        subline: review.groupName,
-        detail: t('groups.yearReview.coverSubtitle'),
-        posters: review.films.slice(0, MAX_COVER_POSTERS).map(largePosterOf),
-      };
+      return coverContent(review, review.groupName, t);
     case 'films':
-      return {
-        headline: pluralizeCount(
-          review.filmCount,
-          'groups.yearReview.filmsOne',
-          'groups.yearReview.films',
-          t
-        ),
-        subline: t(
+      return filmsContent(
+        review,
+        t(
           review.filmCount === 1
             ? 'groups.yearReview.seenTogetherOne'
             : 'groups.yearReview.seenTogether'
         ),
-        detail: filmsDetail(review, t),
-        posters: mosaicPosters(review.films),
-      };
+        t
+      );
     case 'months':
       return monthsContent(review, options);
     case 'decades':
