@@ -7,6 +7,11 @@
   );
 }
 
+:root:not([data-start-anchor]) [data-section-layout='deferred'] .section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+
 @media (min-width: 80rem) {
   .section {
     scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + var(--space-8));
