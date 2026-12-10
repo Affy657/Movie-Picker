@@ -72,6 +72,9 @@ public static class ServerCopy
         public static PushText RatingReminder(string movieTitle, string eventTitle) =>
             new("Alors, ce film ? ⭐", $"{movieTitle}, vu pendant {eventTitle} : donnez-lui votre note !");
 
+        public static PushText YearReviewReady(int year) =>
+            new($"Votre bilan {year} est prêt", "Vos films, vos notes et vos partenaires de ciné de l'année.");
+
         public static string WinnerProgramme(string winnerTitle, string eventTitle) =>
             $"« {winnerTitle} » pour « {eventTitle} »";
 

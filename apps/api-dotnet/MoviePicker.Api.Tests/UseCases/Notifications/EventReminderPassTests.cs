@@ -33,6 +33,7 @@ public sealed class EventReminderPassTests
     private readonly Mock<IUserNotificationRepository> _notifications = new();
     private readonly Mock<INotificationDedupRepository> _dedup = new();
     private readonly Mock<IWheelWinnerAnnouncement> _wheelAnnouncement = new();
+    private readonly Mock<IYearReviewAnnouncementPass> _yearReviews = new();
 
     public EventReminderPassTests()
     {
@@ -57,6 +58,8 @@ public sealed class EventReminderPassTests
             .ReturnsAsync(true);
         _sender.Setup(s => s.SendAsync(It.IsAny<PushSubscription>(), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
+        _yearReviews.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new YearReviewAnnouncementResult(0, 0));
     }
 
     private EventReminderPass CreatePass(DateTimeOffset? now = null) => new(
@@ -69,6 +72,7 @@ public sealed class EventReminderPassTests
         _notifications.Object,
         _dedup.Object,
         _wheelAnnouncement.Object,
+        _yearReviews.Object,
         new FakeTimeProvider(now ?? Now),
         NullLogger<EventReminderPass>.Instance);
 
@@ -250,6 +254,32 @@ public sealed class EventReminderPassTests
         Assert.Equal(new EventReminderPassResult(0, 0, 0, 0), result);
         _sender.Verify(s => s.SendAsync(It.IsAny<PushSubscription>(), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()), Times.Never);
         _notifications.Verify(n => n.AddAsync(It.IsAny<UserNotification>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RunAsync_AnnouncesTheYearReviews_WithoutAskingToRetryAPushThatWillNotBeResent()
+    {
+        _yearReviews.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new YearReviewAnnouncementResult(3, 1));
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal(new EventReminderPassResult(0, 0, 0, 0, YearReviewsAnnounced: 3), result);
+    }
+
+    [Fact]
+    public async Task RunAsync_YearReviewAnnouncementFails_StillAnswersForTheReminders()
+    {
+        GivenOpenEvents(EventStartingAt("e1", Now.AddHours(1)));
+        GivenParticipants("e1", "u1");
+        GivenUsers(Subscriber("u1"));
+        _yearReviews.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException());
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal(1, result.Reminders1h);
+        Assert.Equal(0, result.YearReviewsAnnounced);
     }
 
     [Fact]

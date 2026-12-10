@@ -13387,6 +13387,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/year-reviews/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    year: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PersonalYearReviewResponse"];
+                        "application/json": components["schemas"]["PersonalYearReviewResponse"];
+                        "text/json": components["schemas"]["PersonalYearReviewResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/event-templates": {
         parameters: {
             query?: never;
@@ -15829,6 +15904,8 @@ export interface components {
             deliveryFailures: number;
             /** Format: int32 */
             wheelWinnersAnnounced: number;
+            /** Format: int32 */
+            yearReviewsAnnounced: number;
         };
         EventTemplateListResponse: {
             items: components["schemas"]["EventTemplateResponse"][];
@@ -15986,7 +16063,7 @@ export interface components {
         };
         ExportedNotification: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
             actorHandle?: string | null;
             actorDisplayName?: string | null;
             eventTitle?: string | null;
@@ -17225,12 +17302,12 @@ export interface components {
         };
         NotificationTypePreference: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
             enabled: boolean;
         };
         NotificationTypePreferencePatch: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
             enabled: boolean;
         };
         NotificationUnreadCountResponse: {
@@ -17363,6 +17440,22 @@ export interface components {
             profileUrl: string | null;
             directs: boolean;
             knownFor: string | null;
+        };
+        PersonalYearReviewResponse: {
+            /** Format: int32 */
+            year: number;
+            me: components["schemas"]["YearReviewPersonResponse"];
+            /** Format: int32 */
+            nightCount: number;
+            /** Format: int32 */
+            filmCount: number;
+            /** Format: int32 */
+            runtimeMinutes: number | null;
+            films: components["schemas"]["YearReviewFilmResponse"][];
+            best: components["schemas"]["YearReviewRatedFilmResponse"] | null;
+            worst: components["schemas"]["YearReviewRatedFilmResponse"] | null;
+            contrarian: components["schemas"]["YearReviewContrarianResponse"] | null;
+            companions: components["schemas"]["YearReviewCompanionResponse"][];
         };
         PopcornPlayerResponse: {
             id: string;
@@ -17722,7 +17815,7 @@ export interface components {
         UserNotificationItem: {
             id: string;
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
             actorHandle: string | null;
             actorDisplayName: string | null;
             actorAvatarId: string | null;
@@ -17951,6 +18044,20 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        YearReviewCompanionResponse: {
+            userId: string | null;
+            displayName: string;
+            avatarId: string | null;
+            /** Format: int32 */
+            nightCount: number;
+        };
+        YearReviewContrarianResponse: {
+            film: components["schemas"]["YearReviewFilmResponse"];
+            /** Format: int32 */
+            rating: number;
+            /** Format: double */
+            othersAverage: number;
+        };
         YearReviewFilmResponse: {
             movieId: string;
             /** Format: int32 */
@@ -17977,6 +18084,11 @@ export interface components {
             avatarId: string | null;
             /** Format: int32 */
             winningCount: number;
+        };
+        YearReviewRatedFilmResponse: {
+            film: components["schemas"]["YearReviewFilmResponse"];
+            /** Format: int32 */
+            rating: number;
         };
         YearReviewShareResponse: {
             slug: string;

@@ -113,6 +113,7 @@ export const queryKeys = {
     ranking: (id: string) => ['groups', 'ranking', id] as const,
     yearReview: (id: string, year: number) => ['groups', 'year-review', id, year] as const,
     sharedYearReview: (slug: string) => ['groups', 'shared-year-review', slug] as const,
+    personalYearReview: (year: number) => ['groups', 'personal-year-review', year] as const,
     members: (id: string) => ['groups', 'members', id] as const,
     invitable: (id: string) => ['groups', 'invitable', id] as const,
     invitePreview: (token: string, viewerId: string | null) =>

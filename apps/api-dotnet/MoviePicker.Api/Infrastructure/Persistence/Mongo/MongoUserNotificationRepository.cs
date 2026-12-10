@@ -115,6 +115,23 @@ public sealed class MongoUserNotificationRepository : IUserNotificationRepositor
         return count > 0;
     }
 
+    public async Task<IReadOnlySet<string>> ListUserIdsNotifiedSinceAsync(
+        IReadOnlyCollection<string> userIds,
+        UserNotificationType type,
+        DateTimeOffset since,
+        CancellationToken ct = default)
+    {
+        if (userIds.Count == 0)
+            return new HashSet<string>(StringComparer.Ordinal);
+
+        var sinceUtc = since.UtcDateTime;
+        var notified = await _collection
+            .Find(x => userIds.Contains(x.UserId) && x.Type == (int)type && x.CreatedAt >= sinceUtc)
+            .Project(x => x.UserId)
+            .ToListAsync(ct);
+        return notified.ToHashSet(StringComparer.Ordinal);
+    }
+
     public async Task<bool> ExistsFromActorAsync(
         string userId,
         UserNotificationType type,

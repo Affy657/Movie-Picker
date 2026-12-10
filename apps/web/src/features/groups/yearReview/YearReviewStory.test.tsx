@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { groupYearReview } from '@/test-utils/yearReview';
 import { renderYearReviewImage } from './yearReviewCanvas';
-import YearReviewStory from './YearReviewStory';
+import GroupYearReviewStory from './GroupYearReviewStory';
 
 vi.mock('./yearReviewCanvas', () => ({ renderYearReviewImage: vi.fn() }));
 
@@ -27,7 +27,7 @@ afterEach(() => {
 function setup(onClose = vi.fn()) {
   render(
     <AppTestProviders>
-      <YearReviewStory review={groupYearReview()} onClose={onClose} />
+      <GroupYearReviewStory review={groupYearReview()} onClose={onClose} />
     </AppTestProviders>
   );
   return { onClose };

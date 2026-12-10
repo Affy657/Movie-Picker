@@ -198,6 +198,7 @@ function drawHero(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: S
       drawMosaic(ctx, spec, assets);
       return;
     case 'proposers':
+    case 'companions':
     case 'months':
       ctx.fillStyle = colors(ctx).heroGround;
       ctx.fillRect(0, 0, STORY_WIDTH, YEAR_REVIEW_HERO_HEIGHT);
@@ -205,6 +206,7 @@ function drawHero(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: S
     case 'best':
     case 'worst':
     case 'divisive':
+    case 'contrarian':
       drawStrip(ctx, spec.posters.slice(0, 1), assets);
       return;
     case 'cover':
@@ -536,6 +538,8 @@ const CARDS: Record<
   best: drawFilm,
   worst: drawFilm,
   proposers: drawProposers,
+  companions: drawProposers,
+  contrarian: drawFilm,
   divisive: drawDivisive,
   decades: drawDecades,
   summary: drawSummary,

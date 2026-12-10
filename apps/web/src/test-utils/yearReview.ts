@@ -1,4 +1,5 @@
 import type { GroupYearReview, YearReviewFilm } from '@/features/groups/yearReview/yearReviewApi';
+import type { PersonalYearReview } from '@/features/groups/yearReview/personalYearReviewApi';
 
 export function yearReviewFilm(
   title: string,
@@ -39,6 +40,26 @@ export function groupYearReview(overrides: Partial<GroupYearReview> = {}): Group
     topProposers: [{ userId: 'lea', displayName: 'Léa', avatarId: null, winningCount: 2 }],
     mostDivisive: { film: split, ratings: [2, 5, 9] },
     shareSlug: null,
+    ...overrides,
+  };
+}
+
+export function personalYearReview(
+  overrides: Partial<PersonalYearReview> = {}
+): PersonalYearReview {
+  const best = yearReviewFilm('Past Lives', { averageRating: 8.67 });
+  const worst = yearReviewFilm('Megalopolis', { averageRating: 3, nightDate: '2026-10-09' });
+  return {
+    year: 2026,
+    me: { userId: 'lea', displayName: 'Léa', avatarId: null },
+    nightCount: 2,
+    filmCount: 2,
+    runtimeMinutes: 240,
+    films: [best, worst],
+    best: { film: best, rating: 9 },
+    worst: { film: worst, rating: 2 },
+    contrarian: null,
+    companions: [{ userId: 'hugo', displayName: 'Hugo', avatarId: null, nightCount: 2 }],
     ...overrides,
   };
 }

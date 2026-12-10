@@ -1,3 +1,4 @@
+using System.Globalization;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application;
@@ -23,6 +24,7 @@ public static class FrontRoutes
     public const string EventDetailPattern = "/e/:slug";
     public const string NightRecapPattern = "/r/:slug";
     public const string YearReviewPattern = "/b/:slug";
+    public const string PersonalYearReviewPattern = "/bilan/:year";
     public const string ProfilePattern = "/u/:handle";
     public const string MoviePagePattern = "/film/:movieRef";
     public const string ShowPagePattern = "/serie/:movieRef";
@@ -90,6 +92,8 @@ public static class FrontRoutes
     public static string NightRecap(string recapSlug) => Fill(NightRecapPattern, recapSlug);
 
     public static string YearReview(string slug) => Fill(YearReviewPattern, slug);
+
+    public static string PersonalYearReview(int year) => Fill(PersonalYearReviewPattern, year.ToString(CultureInfo.InvariantCulture));
 
     public static string Group(string groupId) => Fill(GroupPattern, Uri.EscapeDataString(groupId));
 

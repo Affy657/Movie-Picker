@@ -25,6 +25,7 @@ import {
 } from '@/features/library/hooks/useWatchlistToggle';
 import ProposeToEventModal from '@/features/events/components/ProposeToEventModal';
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
+import PersonalYearReviewCard from '@/features/groups/yearReview/PersonalYearReviewCard';
 import HomeHero from './home/HomeHero';
 import HomeShowcaseRow from './home/HomeShowcaseRow';
 import HomeCollectionsRow from './home/HomeCollectionsRow';
@@ -129,6 +130,7 @@ export default function HomePage() {
   return (
     <PageLayout className={styles.home}>
       <HomeHero />
+      {user ? <PersonalYearReviewCard /> : null}
 
       {watchlist.error ? (
         <p className="error" role="alert">

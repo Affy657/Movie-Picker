@@ -94,6 +94,7 @@ describe('routeChunkForPath', () => {
       '/groupes/abc/a-voir-ensemble': 'groupWatchlist',
       '/groupes/abc/bilan/2026': 'groupYearReview',
       '/g/token/rejoindre': 'joinGroup',
+      '/bilan/2026': 'personalYearReview',
       '/notifications': 'notifications',
       [ROUTES.eventDetail('soiree')]: 'eventDetail',
       [ROUTES.nightRecapPattern.replace(':slug', 'soiree')]: 'nightRecap',

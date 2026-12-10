@@ -6,4 +6,3 @@
 .backLink {
   margin: 0 0 var(--space-3-5) clamp(var(--space-2), 2vw, var(--space-4));
 }
-

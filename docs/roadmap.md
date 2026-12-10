@@ -34,10 +34,9 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 ## ⏭️ Prochainement
 
-1. `M` **Bilan de l'année** : après le bilan de chaque groupe, chaque membre reçoit aussi le sien, à partager en story, et une notification annonce les bilans début décembre.
-2. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
-3. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
-4. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
+1. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
+2. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
+3. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
 
 ---
 

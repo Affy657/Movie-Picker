@@ -12,6 +12,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { resetPwaInstallRuntime } from '@/shared/hooks/usePwaInstall';
 import type { UserProfile } from '@/features/auth/types';
 import { buildUserProfile } from '@/test-utils/userProfile';
+import { personalYearReview } from '@/test-utils/yearReview';
 
 const baseUser = buildUserProfile({
   userId: 'u1',
@@ -147,6 +148,42 @@ describe('UserMenu', () => {
       expect(groups).toHaveAccessibleName('Mes groupes, 2 invitations en attente')
     );
     expect(groups).toHaveTextContent('2');
+  });
+
+  it.each([
+    ['in December', '2026-12-10T12:00:00Z', 2026, 2],
+    ['in January', '2027-01-15T12:00:00Z', 2026, 2],
+    ['without any film', '2026-12-10T12:00:00Z', 2026, 0],
+    ['in March', '2026-03-10T12:00:00Z', 2025, 2],
+  ])('offers my year review %s only when it holds films', async (_when, now, year, films) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(now));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/year-reviews/${year}`, () =>
+        apiJson<'PersonalYearReviewResponse'>(
+          personalYearReview({ year, filmCount: films, films: [] })
+        )
+      )
+    );
+    const user = userEvent.setup();
+    renderMenu();
+
+    await user.click(screen.getByRole('button', { name: /menu du compte/i }));
+    await screen.findByRole('menuitem', { name: /mes groupes/i });
+
+    const shown = films > 0 && !now.startsWith('2026-03');
+    if (shown) {
+      expect(await screen.findByRole('menuitem', { name: `Mon bilan ${year}` })).toHaveAttribute(
+        'href',
+        `/bilan/${year}`
+      );
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(screen.queryByRole('menuitem', { name: /mon bilan/i })).not.toBeInTheDocument();
+    }
   });
 
   it('shows no count on My groups when no invitation is waiting', async () => {

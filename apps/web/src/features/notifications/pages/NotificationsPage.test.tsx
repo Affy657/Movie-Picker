@@ -327,6 +327,22 @@ describe('NotificationsPage (MSW)', () => {
     );
   });
 
+  it('announces the year review of the year it was sent and opens it', async () => {
+    server.use(
+      authedUserHandler,
+      serveTypedInbox([
+        inboxItem({ ...base, id: 'yr', type: 'yearreview', createdAt: '2026-12-10T17:30:00Z' }),
+      ])
+    );
+
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: /votre bilan 2026 est prêt/i })).toHaveAttribute(
+      'href',
+      ROUTES.personalYearReview(2026)
+    );
+  });
+
   it("a 'movie night cancelled' notification is not clickable to a destination", async () => {
     server.use(
       authedUserHandler,

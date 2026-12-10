@@ -38,6 +38,7 @@ const PREF_LABEL_KEYS: Readonly<Record<NotificationTypeKey, TranslationKey>> = {
   groupinvitation: 'notifications.prefGroupInvitation',
   groupnight: 'notifications.prefGroupNight',
   grouppoll: 'notifications.prefGroupPoll',
+  yearreview: 'notifications.prefYearReview',
   removedfromevent: 'notifications.prefRemovedFromEvent',
   hostrolereceived: 'notifications.prefHostRoleReceived',
   newfollower: 'notifications.prefNewFollower',
@@ -68,7 +69,7 @@ const PREF_GROUPS: readonly PrefGroup[] = [
   },
   {
     legendKey: 'notifications.groupReminders',
-    types: ['eventreminder1h', 'eventreminder24h', 'ratingreminder'],
+    types: ['eventreminder1h', 'eventreminder24h', 'ratingreminder', 'yearreview'],
   },
   {
     legendKey: 'notifications.groupSocial',

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/shared/hooks/queryKeys';
+import { fetchPersonalYearReview } from './personalYearReviewApi';
 import {
   fetchGroupYearReview,
   fetchSharedYearReview,
@@ -13,6 +14,15 @@ export function useGroupYearReview(groupId: string, year: number, { enabled = tr
     queryKey: queryKeys.groups.yearReview(groupId, year),
     queryFn: ({ signal }) => fetchGroupYearReview(groupId, year, signal),
     enabled: enabled && !!groupId,
+    retry: false,
+  });
+}
+
+export function usePersonalYearReview(year: number, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: queryKeys.groups.personalYearReview(year),
+    queryFn: ({ signal }) => fetchPersonalYearReview(year, signal),
+    enabled,
     retry: false,
   });
 }

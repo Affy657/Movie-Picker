@@ -3,6 +3,7 @@ import {
   ChevronDown,
   ChevronRight,
   Download,
+  GalleryVerticalEnd,
   Globe,
   HeartHandshake,
   LogOut,
@@ -36,6 +37,8 @@ import {
 import type { UiThemePreference } from '@/shared/types/theme';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useMyGroups } from '@/features/events/hooks/useMyGroups';
+import { usePersonalYearReview } from '@/features/groups/yearReview/useYearReview';
+import { reviewYearShownOn } from '@/features/groups/yearReview/yearReviewWindow';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { useMenuState } from '@/shared/hooks/useMenuState';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
@@ -110,6 +113,22 @@ function MyGroupsItem({ onClose }: Readonly<{ onClose: () => void }>) {
           {pluralizeCount(pending, 'groups.pendingInvitationsOne', 'groups.pendingInvitations', t)}
         </span>
       ) : null}
+    </MenuItem>
+  );
+}
+
+function MyYearReviewItem({ onClose }: Readonly<{ onClose: () => void }>) {
+  const { t } = useTranslation();
+  const [year] = useState(() => reviewYearShownOn(new Date()));
+  const { data: review } = usePersonalYearReview(year ?? 0, { enabled: year !== null });
+  if (year === null || !review || review.filmCount === 0) return null;
+  return (
+    <MenuItem
+      to={ROUTES.personalYearReview(year)}
+      icon={menuIcon(GalleryVerticalEnd)}
+      onClick={onClose}
+    >
+      {t('groups.yearReview.mineTitle', { year })}
     </MenuItem>
   );
 }
@@ -194,6 +213,7 @@ function UserMenuPanel({
       <ProfileHeader user={user} onClose={onClose} />
       <MenuSeparator />
       <MyGroupsItem onClose={onClose} />
+      <MyYearReviewItem onClose={onClose} />
       <MenuItem to={ROUTES.account} icon={menuIcon(Settings)} onClick={onClose}>
         {t('nav.account')}
       </MenuItem>

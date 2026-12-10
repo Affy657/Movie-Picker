@@ -5,12 +5,13 @@ import Button from '@/shared/components/Button';
 import IconButton from '@/shared/components/IconButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation } from '@/shared/i18n';
-import type { GroupYearReview } from './yearReviewApi';
 import { useYearReviewCards, type YearReviewCards } from './useYearReviewCards';
+import type { YearReviewCardKind, YearReviewDeck } from './yearReviewSpec';
 import styles from './YearReviewStory.module.css';
 
-type Props = {
-  review: GroupYearReview;
+type Props<Kind extends YearReviewCardKind> = {
+  deck: YearReviewDeck<Kind>;
+  ariaLabel: string;
   onClose: () => void;
   renderActions?: (cards: YearReviewCards) => ReactNode;
   renderFooter?: (cards: YearReviewCards) => ReactNode;
@@ -62,23 +63,21 @@ function Card({ cards }: Readonly<{ cards: YearReviewCards }>) {
   return <output className={styles.waiting}>{t('groups.yearReview.preparing')}</output>;
 }
 
-export default function YearReviewStory({
-  review,
+export default function YearReviewStory<Kind extends YearReviewCardKind>({
+  deck,
+  ariaLabel,
   onClose,
   renderActions,
   renderFooter,
-}: Readonly<Props>) {
+}: Readonly<Props<Kind>>) {
   const { t } = useTranslation();
-  const cards = useYearReviewCards(review);
+  const cards = useYearReviewCards(deck);
   const { slides, index, go } = cards;
   useStoryKeys(cards, onClose);
   const last = slides.length - 1;
 
   return (
-    <section
-      className={styles.viewer}
-      aria-label={t('groups.yearReview.viewerAria', { name: review.groupName, year: review.year })}
-    >
+    <section className={styles.viewer} aria-label={ariaLabel}>
       <IconButton
         className={clsx(styles.side, styles.sideLeft)}
         ariaLabel={t('groups.yearReview.previous')}

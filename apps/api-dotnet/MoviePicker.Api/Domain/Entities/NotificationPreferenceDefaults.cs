@@ -24,6 +24,7 @@ public static class NotificationPreferenceDefaults
             [UserNotificationType.RemovedFromEvent] = true,
             [UserNotificationType.HostRoleReceived] = true,
             [UserNotificationType.GroupPoll] = true,
+            [UserNotificationType.YearReview] = true,
         };
 
     public static bool For(UserNotificationType type)

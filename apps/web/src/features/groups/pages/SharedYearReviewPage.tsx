@@ -12,7 +12,7 @@ import { usePageSeo } from '@/shared/hooks/usePageSeo';
 import { absoluteUrl } from '@/shared/seo/siteMeta';
 import { useTranslation } from '@/shared/i18n';
 import YearReviewShareDialog from '@/features/groups/yearReview/YearReviewShareDialog';
-import YearReviewStory from '@/features/groups/yearReview/YearReviewStory';
+import GroupYearReviewStory from '@/features/groups/yearReview/GroupYearReviewStory';
 import {
   YearReviewLoadError,
   YearReviewLoading,
@@ -91,7 +91,7 @@ export default function SharedYearReviewPage() {
   const invite = !isLoading && !user;
 
   return (
-    <YearReviewStory
+    <GroupYearReviewStory
       review={review}
       onClose={() => navigate(user ? ROUTES.groups : ROUTES.home)}
       renderActions={(cards) => <VisitorShare slug={slug} review={review} cards={cards} />}

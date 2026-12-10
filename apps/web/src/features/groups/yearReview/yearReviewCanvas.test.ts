@@ -9,7 +9,11 @@ import { t as translate, type Translate } from '@/shared/i18n';
 import { recordingContext } from '@/test-utils/recordingCanvas';
 import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
 import { drawYearReview, YEAR_REVIEW_HERO_HEIGHT, yearReviewSources } from './yearReviewCanvas';
-import { yearReviewCardKinds, yearReviewSpec, type YearReviewCardKind } from './yearReviewSpec';
+import {
+  yearReviewCardKinds,
+  yearReviewSpec,
+  type GroupYearReviewCardKind,
+} from './yearReviewSpec';
 
 const fr: Translate = (key, vars) => translate(key, vars, 'fr');
 
@@ -51,7 +55,7 @@ const review = (films: YearReviewFilm[]): GroupYearReview => ({
 
 const fullYear = review([best, split, worst]);
 
-function draw(kind: YearReviewCardKind, data = fullYear) {
+function draw(kind: GroupYearReviewCardKind, data = fullYear) {
   const spec = yearReviewSpec(data, kind, { t: fr, locale: 'fr', scale: 'ten' });
   const image = {} as CanvasImageSource;
   const assets = new Map(yearReviewSources(spec).map((src) => [src, image]));

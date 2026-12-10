@@ -2,14 +2,8 @@ import { useMemo, useState } from 'react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useRenderedImage, type StoryImageState } from '@/features/events/story/useStoryImage';
 import { useTranslation } from '@/shared/i18n';
-import type { GroupYearReview } from './yearReviewApi';
 import { renderYearReviewImage } from './yearReviewCanvas';
-import {
-  yearReviewAlt,
-  yearReviewCardKinds,
-  yearReviewSpec,
-  type YearReviewCardKind,
-} from './yearReviewSpec';
+import { yearReviewAlt, type YearReviewCardKind, type YearReviewDeck } from './yearReviewSpec';
 
 export type YearReviewSlide = { key: YearReviewCardKind; index: number };
 
@@ -21,23 +15,22 @@ export type YearReviewCards = {
   alt: string;
 };
 
-export function useYearReviewCards(review: GroupYearReview): YearReviewCards {
+export function useYearReviewCards<Kind extends YearReviewCardKind>(
+  deck: YearReviewDeck<Kind>
+): YearReviewCards {
   const { t, locale } = useTranslation();
   const { user } = useAuth();
   const scale = user?.ratingScale ?? 'five';
-  const slides = useMemo(
-    () => yearReviewCardKinds(review).map((key, index) => ({ key, index })),
-    [review]
-  );
+  const slides = useMemo(() => deck.kinds.map((key, index) => ({ key, index })), [deck]);
   const [position, setPosition] = useState(0);
   const index = Math.min(position, slides.length - 1);
-  const kind = slides[index]?.key ?? 'cover';
+  const kind = slides[index]?.key ?? deck.kinds[0];
   const spec = useMemo(
-    () => yearReviewSpec(review, kind, { t, locale, scale }),
-    [review, kind, t, locale, scale]
+    () => (kind ? deck.spec(kind, { t, locale, scale }) : null),
+    [deck, kind, t, locale, scale]
   );
   const image = useRenderedImage(
-    `${review.year}-${review.groupName}-${review.filmCount}-${kind}-${locale}-${scale}`,
+    `${deck.id}-${kind}-${locale}-${scale}`,
     spec,
     renderYearReviewImage
   );
@@ -47,5 +40,5 @@ export function useYearReviewCards(review: GroupYearReview): YearReviewCards {
     setPosition(next);
   };
 
-  return { slides, index, go, image, alt: yearReviewAlt(spec) };
+  return { slides, index, go, image, alt: spec ? yearReviewAlt(spec) : '' };
 }

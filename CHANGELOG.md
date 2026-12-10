@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Votre bilan de l’année** : vos films de l’année, votre meilleure et votre pire note, le film où vous étiez à contre-courant et avec qui vous avez vu le plus de soirées, à partager en story. Une notification l’annonce en décembre.
+
+### Changed
+
+- **La frise du dossier technique** : le bilan personnel quitte ce qui vient ensuite.
+
 ## [1.55.0] - 2026-12-10
 
 ### Added

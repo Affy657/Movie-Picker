@@ -20,7 +20,8 @@ public enum UserNotificationType
     GroupNight = 16,
     RemovedFromEvent = 17,
     HostRoleReceived = 18,
-    GroupPoll = 19
+    GroupPoll = 19,
+    YearReview = 20
 }
 
 public sealed record UserNotification

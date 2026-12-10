@@ -60,12 +60,17 @@ function awaitsAnswer(item: UserNotificationItem, answered: ReadonlySet<string>)
   return false;
 }
 
+function announcedYear(item: UserNotificationItem): number {
+  return new Date(item.createdAt).getUTCFullYear();
+}
+
 function notifDestination(item: UserNotificationItem): string | null {
   if (item.type === 'newfollower')
     return item.actorHandle ? ROUTES.profile(item.actorHandle) : null;
   if (item.type === 'listinvitation') return ROUTES.lists;
   if (item.type === 'groupinvitation') return ROUTES.groups;
   if (item.type === 'grouppoll') return item.groupId ? ROUTES.group(item.groupId) : ROUTES.groups;
+  if (item.type === 'yearreview') return ROUTES.personalYearReview(announcedYear(item));
   if (item.type === 'eventdeleted') return null;
   if (item.type === 'letterboxdreconciliationpending') return ROUTES.accountIntegrations;
   if (!item.eventSlug) return null;
@@ -112,6 +117,7 @@ const NOTIFICATION_TEXT_KEYS = {
   groupinvitation: { plain: 'notifications.groupInvitationText' },
   groupnight: { plain: 'notifications.groupNightText' },
   grouppoll: { plain: 'notifications.groupPollText' },
+  yearreview: { plain: 'notifications.yearReviewText' },
   removedfromevent: { plain: 'notifications.removedFromEventText' },
   hostrolereceived: { plain: 'notifications.hostRoleReceivedText' },
   eventpending: {
@@ -141,6 +147,7 @@ function notifText(item: UserNotificationItem, t: Translate, withinEventGroup = 
     eventTitle: item.eventTitle ?? '',
     listName: item.listName ?? '',
     groupName: item.groupName ?? '',
+    year: String(announcedYear(item)),
   });
 }
 
