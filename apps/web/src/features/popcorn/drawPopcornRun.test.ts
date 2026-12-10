@@ -286,6 +286,24 @@ describe('drawPopcornRun', () => {
     );
   });
 
+  it('keeps no copy of the room while the light changes between two parts of the show', () => {
+    let painted = 0;
+    const layers = cachedPopcornLayers(2, () => {
+      painted += 1;
+      return { getContext: () => recordingContext().context } as unknown as HTMLCanvasElement;
+    });
+    const blending = { ...createPopcornEffects(), stageFrom: 0, stageTo: 1 };
+    for (const stageBlend of [0.2, 0.4, 0.6, 0.8]) {
+      const { context } = recordingContext();
+      drawPopcornRun(
+        context,
+        stateWith({ phase: 'play' }),
+        scene({ layers, effects: { ...blending, stageBlend } })
+      );
+    }
+    expect(painted).toBe(0);
+  });
+
   it('crosses out the eyes of the bucket when the run is over', () => {
     const { context, calls } = recordingContext();
     drawPopcornRun(context, stateWith({ phase: 'over' }), scene());

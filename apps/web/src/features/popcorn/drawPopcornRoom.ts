@@ -1,5 +1,5 @@
 import { dot, roundRect, withAlpha, type Ctx } from './drawPopcornShapes';
-import type { PopcornLayers } from './popcornLayers';
+import { directPopcornLayers, type PopcornLayers } from './popcornLayers';
 import type { PopcornPalette } from './popcornPalette';
 import { POPCORN_STAGES } from './popcornRun';
 
@@ -19,10 +19,10 @@ export type PopcornRoomView = {
 };
 
 const TRAILER_CUT_SECONDS = 0.7;
-const LIGHT_STEPS = 24;
 const SEAT_PITCH = 46;
 const SEAT = { width: 40, height: 22, rise: 20 } as const;
 const HOLE_PITCH = 24;
+const PAINTED_EACH_FRAME = directPopcornLayers();
 const FRAME_PITCH = 120;
 
 function drawCurtain(ctx: Ctx, palette: PopcornPalette, screen: Screen) {
@@ -148,7 +148,7 @@ function drawScreenContent(
 function lightOf(view: PopcornRoomView): number {
   const from = POPCORN_STAGES[view.stageFrom]?.light ?? 1;
   const to = POPCORN_STAGES[view.stageTo]?.light ?? 1;
-  return Math.round((from + (to - from) * view.stageBlend) * LIGHT_STEPS) / LIGHT_STEPS;
+  return from + (to - from) * view.stageBlend;
 }
 
 function darknessOf(light: number): number {
@@ -312,9 +312,10 @@ export function drawPopcornRoom(
   ctx: Ctx,
   palette: PopcornPalette,
   view: PopcornRoomView,
-  layers: PopcornLayers
+  cached: PopcornLayers
 ) {
   const light = lightOf(view);
+  const layers = view.stageBlend < 1 ? PAINTED_EACH_FRAME : cached;
   layers.draw(
     ctx,
     {

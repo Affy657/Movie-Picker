@@ -201,6 +201,7 @@ export function startPopcornLoop({
     if (lighter === density) return;
     density = lighter;
     fitCanvas(canvas, ctx, density);
+    scene.layers.release();
     scene.layers = cachedPopcornLayers(density);
   };
 
@@ -291,6 +292,7 @@ export function startPopcornLoop({
     },
     stop() {
       cancelAnimationFrame(frame);
+      scene.layers.release();
       document.removeEventListener('visibilitychange', pauseWhenHidden);
       window.removeEventListener('blur', pause);
       window.removeEventListener('resize', refitWhileWaiting);

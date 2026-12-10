@@ -119,6 +119,13 @@ describe('startPopcornLoop', () => {
 
   it('draws with fewer pixels when the phone cannot keep up', () => {
     vi.stubGlobal('devicePixelRatio', 3);
+    const create = document.createElement.bind(document);
+    const made: HTMLCanvasElement[] = [];
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const element = create(tag);
+      if (element instanceof HTMLCanvasElement) made.push(element);
+      return element;
+    });
     const { canvas, loop } = startLoop();
     runFrame();
     loop.press();
@@ -129,6 +136,7 @@ describe('startPopcornLoop', () => {
     }
     expect(canvas.width).toBe(840);
     expect(canvas.height).toBe(345);
+    expect(made.filter((layer) => layer.width === 0)).not.toHaveLength(0);
   });
 
   it('keeps the sharpness at a steady thirty frames per second', () => {

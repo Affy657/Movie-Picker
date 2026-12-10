@@ -73,6 +73,22 @@ describe('cachedPopcornLayers', () => {
     for (let index = 0; index < 80; index++) layers.draw(screen, sprite(`key:${index}`), 0, 0);
     layers.draw(screen, sprite('key:0'), 0, 0);
     expect(made).toHaveLength(81);
+    expect(made[0]).toMatchObject({ width: 0, height: 0 });
+  });
+
+  it('gives the memory of every layer back once released', () => {
+    const { create, made } = fakeCanvasFactory();
+    const layers = cachedPopcornLayers(2, create);
+    const screen = fakeContext() as unknown as CanvasRenderingContext2D;
+    layers.draw(screen, sprite('room'), 0, 0);
+    layers.draw(screen, sprite('seat'), 0, 0);
+    layers.release();
+    expect(made.map(({ width, height }) => [width, height])).toEqual([
+      [0, 0],
+      [0, 0],
+    ]);
+    layers.draw(screen, sprite('room'), 0, 0);
+    expect(made).toHaveLength(3);
   });
 
   it('paints straight onto the screen when no layer can be made', () => {

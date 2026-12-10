@@ -9,9 +9,10 @@ export type PopcornSprite = {
 
 export type PopcornLayers = {
   draw: (ctx: Ctx, sprite: PopcornSprite, x: number, y: number) => void;
+  release: () => void;
 };
 
-const MAX_LAYERS = 64;
+const MAX_LAYERS = 32;
 
 function paintInPlace(ctx: Ctx, sprite: PopcornSprite, x: number, y: number) {
   ctx.save();
@@ -21,7 +22,13 @@ function paintInPlace(ctx: Ctx, sprite: PopcornSprite, x: number, y: number) {
 }
 
 export function directPopcornLayers(): PopcornLayers {
-  return { draw: paintInPlace };
+  return { draw: paintInPlace, release: () => undefined };
+}
+
+function freeMemory(canvas: HTMLCanvasElement | null | undefined) {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
 }
 
 export function cachedPopcornLayers(
@@ -46,7 +53,10 @@ export function cachedPopcornLayers(
     if (known !== undefined) return known;
     if (layers.size >= MAX_LAYERS) {
       const oldest = layers.keys().next().value;
-      if (oldest !== undefined) layers.delete(oldest);
+      if (oldest !== undefined) {
+        freeMemory(layers.get(oldest));
+        layers.delete(oldest);
+      }
     }
     const made = render(sprite);
     layers.set(sprite.key, made);
@@ -58,6 +68,10 @@ export function cachedPopcornLayers(
       const layer = layerFor(sprite);
       if (layer) ctx.drawImage(layer, x, y, sprite.width, sprite.height);
       else paintInPlace(ctx, sprite, x, y);
+    },
+    release() {
+      layers.forEach(freeMemory);
+      layers.clear();
     },
   };
 }
