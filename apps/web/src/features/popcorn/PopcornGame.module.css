@@ -4,6 +4,12 @@
   gap: var(--space-3);
 }
 
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .screen {
   display: block;
   width: 100%;
@@ -32,9 +38,68 @@
   height: 100%;
 }
 
-.hint {
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.board,
+.skins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.boardTitle {
+  composes: sectionLabel from '@/shared/components/typography.module.css';
+  margin: 0;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-  text-align: center;
+}
+
+.guestActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.skinGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.skinPreview {
+  display: block;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin-inline: auto;
+}
+
+@media (max-width: 29.9375rem) {
+  .skinGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

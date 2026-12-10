@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   createPopcornRun,
+  placeKernel,
   POPCORN_PLAYER,
   POPCORN_TUNING,
   POPCORN_UNLOCKS,
+  popcornMultiplier,
   popcornSpeed,
+  popcornStageAt,
+  popcornViewerHeight,
   spawnObstacleGroup,
+  type PopcornKernel,
   type PopcornObstacle,
+  type PopcornRun,
 } from './popcornRun';
 
 const FRAME = 1 / 60;
+const TRAILERS_AT = 1000;
 
 function sequence(values: number[]): () => number {
   let index = 0;
@@ -20,17 +27,18 @@ function sequence(values: number[]): () => number {
   };
 }
 
-function startedRun(random: () => number = () => 0.5) {
-  const run = createPopcornRun({ width: 600, height: 230, random });
+function startedRun(random: () => number = () => 0.5, width = 600) {
+  const run = createPopcornRun({ width, height: 230, createRandom: () => random });
   run.press();
+  run.release();
   return run;
 }
 
-function stepFor(run: ReturnType<typeof createPopcornRun>, seconds: number) {
+function stepFor(run: PopcornRun, seconds: number) {
   for (let elapsed = 0; elapsed < seconds; elapsed += FRAME) run.step(FRAME);
 }
 
-function highestPoint(run: ReturnType<typeof createPopcornRun>, holdSeconds: number) {
+function highestPoint(run: PopcornRun, holdSeconds: number) {
   run.press();
   let apex = 0;
   let elapsed = 0;
@@ -43,13 +51,33 @@ function highestPoint(run: ReturnType<typeof createPopcornRun>, holdSeconds: num
   return -apex;
 }
 
+function airTime(run: PopcornRun, dropAfter: number | null) {
+  run.press();
+  run.release();
+  let elapsed = 0;
+  do {
+    if (dropAfter !== null && elapsed >= dropAfter) run.drop();
+    run.step(FRAME);
+    elapsed += FRAME;
+  } while (run.state.y < 0);
+  return elapsed;
+}
+
 function obstacleAt(x: number, overrides: Partial<PopcornObstacle> = {}): PopcornObstacle {
-  return { kind: 'clap', x, width: 36, height: 30, lift: 0, ...overrides };
+  return { kind: 'clap', x, width: 36, height: 30, lift: 0, factor: 1, ...overrides };
+}
+
+function kernelAt(x: number, lift: number): PopcornKernel {
+  return { x, lift, seed: 0, factor: 1, missed: false };
+}
+
+function playerCentreLift() {
+  return POPCORN_PLAYER.height / 2;
 }
 
 describe('createPopcornRun', () => {
   it('waits for a first press before anything moves', () => {
-    const run = createPopcornRun({ width: 600, height: 230, random: () => 0.5 });
+    const run = createPopcornRun({ width: 600, height: 230, createRandom: () => () => 0.5 });
     run.step(1);
     expect(run.state.phase).toBe('ready');
     expect(run.state.distance).toBe(0);
@@ -58,7 +86,7 @@ describe('createPopcornRun', () => {
     expect(run.state.y).toBe(0);
   });
 
-  it('jumps on a press while on the ground and ignores a press in the air', () => {
+  it('jumps on a press while on the ground and ignores a press high in the air', () => {
     const run = startedRun();
     run.press();
     expect(run.state.vy).toBe(-POPCORN_TUNING.jumpSpeed);
@@ -68,13 +96,6 @@ describe('createPopcornRun', () => {
     expect(run.state.vy).toBe(vyInTheAir);
   });
 
-  it('keeps a fresh jump through a frame that lasts no time', () => {
-    const run = startedRun();
-    run.press();
-    run.step(0);
-    expect(run.state.vy).toBe(-POPCORN_TUNING.jumpSpeed);
-  });
-
   it('jumps higher when the press is held than when it is tapped', () => {
     const tapped = highestPoint(startedRun(), 0);
     const held = highestPoint(startedRun(), 0.4);
@@ -82,27 +103,56 @@ describe('createPopcornRun', () => {
     expect(tapped).toBeGreaterThan(POPCORN_PLAYER.height * 0.4);
   });
 
-  it('lands back on the ground and can jump again', () => {
+  it('jumps again on landing when the press came just before touching the ground', () => {
     const run = startedRun();
-    highestPoint(run, 0.1);
-    expect(run.state.y).toBe(0);
-    expect(run.state.vy).toBe(0);
     run.press();
-    expect(run.state.vy).toBe(-POPCORN_TUNING.jumpSpeed);
+    run.release();
+    while (run.state.vy <= 0 || run.state.y < -8) run.step(FRAME);
+    run.press();
+    run.release();
+    while (run.state.y < 0) run.step(FRAME);
+    run.step(FRAME);
+    expect(run.state.y).toBeLessThan(0);
+    expect(run.state.events.filter((event) => event.type === 'jump')).toHaveLength(2);
   });
 
-  it('scores the distance travelled', () => {
+  it('ignores a press made long before landing', () => {
     const run = startedRun();
-    run.step(1);
-    expect(run.state.score).toBe(Math.floor(run.state.distance / POPCORN_TUNING.distancePerPoint));
-    expect(run.state.score).toBeGreaterThan(20);
+    run.press();
+    stepFor(run, 0.2);
+    run.release();
+    run.press();
+    run.release();
+    while (run.state.y < 0) run.step(FRAME);
+    stepFor(run, 0.1);
+    expect(run.state.y).toBe(0);
   });
 
-  it('ends the run when the bucket hits an obstacle', () => {
+  it('falls back faster when the player drops mid-air', () => {
+    const normal = airTime(startedRun(), null);
+    const dropped = airTime(startedRun(), 0.1);
+    expect(dropped).toBeLessThan(normal - 0.05);
+  });
+
+  it('scores the same points per second on a phone and on a computer', () => {
+    const phone = startedRun(() => 0.5, 360);
+    const computer = startedRun(() => 0.5, 800);
+    phone.state.obstacles = [];
+    computer.state.obstacles = [];
+    phone.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    computer.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    stepFor(phone, 2);
+    stepFor(computer, 2);
+    expect(Math.abs(phone.state.score - computer.state.score)).toBeLessThanOrEqual(1);
+    expect(phone.state.distance).toBeLessThan(computer.state.distance);
+  });
+
+  it('ends the run when the bucket hits an obstacle and freezes the score', () => {
     const run = startedRun();
     run.state.obstacles.push(obstacleAt(POPCORN_PLAYER.x + 4));
     run.step(FRAME);
     expect(run.state.phase).toBe('over');
+    expect(run.state.events.at(-1)?.type).toBe('over');
     const score = run.state.score;
     run.step(1);
     expect(run.state.score).toBe(score);
@@ -129,40 +179,218 @@ describe('createPopcornRun', () => {
   });
 
   it('spawns obstacles ahead and drops them once they leave the screen', () => {
-    const run = startedRun(() => 0.5);
+    const run = startedRun();
     stepFor(run, 1.5);
     expect(run.state.obstacles.length).toBeGreaterThan(0);
     for (const obstacle of run.state.obstacles)
       expect(obstacle.x + obstacle.width).toBeGreaterThan(-20);
   });
 
-  it('starts over from zero after a restart', () => {
-    const run = startedRun();
+  it('starts over from zero with a fresh random sequence after a restart', () => {
+    let created = 0;
+    const run = createPopcornRun({
+      width: 600,
+      height: 230,
+      createRandom: () => {
+        created += 1;
+        return () => 0.5;
+      },
+    });
+    run.press();
     run.state.obstacles.push(obstacleAt(POPCORN_PLAYER.x + 4));
     run.step(FRAME);
     run.restart();
-    expect(run.state).toMatchObject({ phase: 'play', score: 0, distance: 0, elapsed: 0, y: 0 });
+    expect(run.state).toMatchObject({
+      phase: 'play',
+      score: 0,
+      distance: 0,
+      elapsed: 0,
+      y: 0,
+      streak: 0,
+    });
     expect(run.state.obstacles).toEqual([]);
+    expect(created).toBe(2);
   });
 
-  it('places the ground near the bottom of the screen', () => {
-    const run = createPopcornRun({ width: 600, height: 230, random: () => 0.5 });
-    expect(run.state.groundY).toBeLessThan(230);
-    expect(run.state.groundY).toBeGreaterThan(230 - 60);
+  it('plays the same obstacles for two runs that share a seed, whatever the screen', () => {
+    const kinds = (width: number) => {
+      let seed = 7;
+      const seeded = () => () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+      const run = createPopcornRun({ width, height: 230, createRandom: seeded });
+      run.press();
+      run.release();
+      const seen: string[] = [];
+      for (let elapsed = 0; elapsed < 20; elapsed += FRAME) {
+        const before = run.state.obstacles.length;
+        run.step(FRAME);
+        if (run.state.phase === 'over') run.state.phase = 'play';
+        for (const obstacle of run.state.obstacles.slice(before)) seen.push(obstacle.kind);
+      }
+      return seen;
+    };
+    expect(kinds(360).slice(0, 12)).toEqual(kinds(800).slice(0, 12));
+  });
+
+  it('keeps the course of the week identical whatever the kernels caught and the frame rate', () => {
+    const groups = ({ bonus, frame }: { bonus: number; frame: number }) => {
+      let seed = 11;
+      const seeded = () => () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+      const run = createPopcornRun({ width: 600, height: 230, createRandom: seeded });
+      run.press();
+      run.release();
+      const known = new Set<PopcornObstacle>();
+      const seen: string[] = [];
+      for (let elapsed = 0; elapsed < 60; elapsed += frame) {
+        run.state.bonus = bonus;
+        run.step(frame);
+        if (run.state.phase === 'over') run.state.phase = 'play';
+        for (const obstacle of run.state.obstacles) {
+          if (known.has(obstacle)) continue;
+          known.add(obstacle);
+          const place = Math.round((obstacle.x + run.state.distance) / 2);
+          seen.push(obstacle.factor === 1 ? `${obstacle.kind}@${place}` : obstacle.kind);
+        }
+      }
+      return seen;
+    };
+    const plain = groups({ bonus: 0, frame: FRAME });
+    expect(plain.length).toBeGreaterThan(20);
+    expect(groups({ bonus: 3000, frame: FRAME }).slice(0, 20)).toEqual(plain.slice(0, 20));
+    expect(groups({ bonus: 0, frame: 1 / 30 }).slice(0, 20)).toEqual(plain.slice(0, 20));
+  });
+
+  it('announces each stage of the screening as the score reaches it', () => {
+    const run = startedRun();
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    run.state.distance = TRAILERS_AT * POPCORN_TUNING.distancePerPoint - 1;
+    run.step(FRAME);
+    expect(run.state.stage).toBe(1);
+    expect(run.state.events).toContainEqual({ type: 'stage', stage: 1 });
+  });
+});
+
+describe('pause', () => {
+  it('stops everything until the player presses, then counts down before going on', () => {
+    const run = startedRun();
+    stepFor(run, 0.5);
+    run.pause();
+    const distance = run.state.distance;
+    stepFor(run, 1);
+    expect(run.state.phase).toBe('pause');
+    expect(run.state.distance).toBe(distance);
+    run.press();
+    expect(run.state.phase).toBe('resume');
+    stepFor(run, 0.5);
+    expect(run.state.distance).toBe(distance);
+    stepFor(run, 0.7);
+    expect(run.state.phase).toBe('play');
+  });
+
+  it('does nothing before the run starts or after it ends', () => {
+    const ready = createPopcornRun({ width: 600, height: 230, createRandom: () => () => 0.5 });
+    ready.pause();
+    expect(ready.state.phase).toBe('ready');
+    const over = startedRun();
+    over.state.obstacles.push(obstacleAt(POPCORN_PLAYER.x + 4));
+    over.step(FRAME);
+    over.pause();
+    expect(over.state.phase).toBe('over');
+  });
+});
+
+describe('golden kernels', () => {
+  it('adds points with a multiplier that grows with the streak', () => {
+    expect([0, 1, 2, 3, 5, 6, 9, 20].map(popcornMultiplier)).toEqual([1, 1, 1, 2, 2, 3, 4, 4]);
+    const run = startedRun();
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    run.state.streak = 3;
+    run.state.kernels.push(
+      kernelAt(POPCORN_PLAYER.x + POPCORN_PLAYER.width / 2, playerCentreLift())
+    );
+    run.step(FRAME);
+    expect(run.state.bonus).toBe(POPCORN_TUNING.kernelPoints * 2);
+    expect(run.state.streak).toBe(4);
+    expect(run.state.kernels).toEqual([]);
+    expect(run.state.events).toContainEqual(
+      expect.objectContaining({ type: 'pickup', points: POPCORN_TUNING.kernelPoints * 2 })
+    );
+  });
+
+  it('breaks the streak when a kernel goes past the bucket', () => {
+    const run = startedRun();
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    run.state.streak = 5;
+    run.state.kernels.push(kernelAt(POPCORN_PLAYER.x - 12, 140));
+    run.step(FRAME);
+    expect(run.state.streak).toBe(0);
+    expect(run.state.events).toContainEqual({ type: 'streakLost' });
+  });
+
+  it('floats above a ground obstacle, never in an empty gap', () => {
+    const group = [obstacleAt(600), obstacleAt(640)];
+    for (const roll of [0, 0.5, 0.99]) {
+      const kernel = placeKernel(group, () => roll) as PopcornKernel;
+      expect(kernel.x).toBeCloseTo(600 + (36 * 2 + 4) / 2, 0);
+      expect(kernel.lift).toBeGreaterThan(30 + 20);
+      expect(kernel.lift).toBeLessThanOrEqual(POPCORN_TUNING.kernelHighest);
+    }
+  });
+
+  it('sits low under a flying ticket and travels with it', () => {
+    const ticket = obstacleAt(600, {
+      kind: 'ticket',
+      width: 30,
+      height: 16,
+      lift: 58,
+      factor: 1.12,
+    });
+    const kernel = placeKernel([ticket], () => 0.5) as PopcornKernel;
+    expect(kernel.x).toBe(615);
+    expect(kernel.lift).toBeLessThan(ticket.lift - 20);
+    expect(kernel.factor).toBe(1.12);
   });
 });
 
 describe('popcornSpeed', () => {
-  it('speeds up over time until it reaches the maximum', () => {
+  it('keeps speeding up for minutes before reaching the maximum', () => {
     expect(popcornSpeed(0, 600)).toBe(POPCORN_TUNING.startSpeed);
-    expect(popcornSpeed(10, 600)).toBeGreaterThan(popcornSpeed(5, 600));
-    expect(popcornSpeed(600, 600)).toBe(POPCORN_TUNING.maxSpeed);
+    expect(popcornSpeed(60, 600)).toBeGreaterThan(popcornSpeed(42, 600));
+    expect(popcornSpeed(120, 600)).toBeGreaterThan(popcornSpeed(60, 600) + 100);
+    expect(popcornSpeed(150, 600)).toBeLessThan(POPCORN_TUNING.maxSpeed);
+    expect(popcornSpeed(240, 600)).toBe(POPCORN_TUNING.maxSpeed);
+    expect(POPCORN_TUNING.maxSpeed).toBeGreaterThan(1000);
   });
 
   it('runs slower on a narrow screen', () => {
     expect(popcornSpeed(0, 340)).toBeLessThan(POPCORN_TUNING.startSpeed);
     expect(popcornSpeed(600, 340)).toBeLessThan(POPCORN_TUNING.maxSpeed);
     expect(popcornSpeed(0, 900)).toBe(POPCORN_TUNING.startSpeed);
+  });
+});
+
+describe('popcornStageAt', () => {
+  it('follows the screening from the lobby to the credits', () => {
+    expect(popcornStageAt(TRAILERS_AT)).toBe(1);
+    expect([0, 999, 1000, 2500, 4999, 5000, 8000, 20000].map(popcornStageAt)).toEqual([
+      0, 0, 1, 2, 2, 3, 4, 4,
+    ]);
+  });
+});
+
+describe('popcornViewerHeight', () => {
+  it('stands up as the viewer gets closer', () => {
+    const far = popcornViewerHeight(600, 600);
+    const mid = popcornViewerHeight(300, 600);
+    const near = popcornViewerHeight(100, 600);
+    expect(far).toBeLessThan(mid);
+    expect(mid).toBeLessThan(near);
+    expect(near).toBe(popcornViewerHeight(-50, 600));
   });
 });
 
@@ -187,14 +415,35 @@ describe('spawnObstacleGroup', () => {
   });
 
   it('throws flying tickets once the score unlocks them', () => {
+    expect(spawnObstacleGroup(POPCORN_UNLOCKS.tickets - 1, () => 0, 600).at(0)?.kind).not.toBe(
+      'ticket'
+    );
     const [ticket] = spawnObstacleGroup(POPCORN_UNLOCKS.tickets, () => 0, 600) as [PopcornObstacle];
     expect(ticket.kind).toBe('ticket');
     expect(ticket.lift).toBeGreaterThan(POPCORN_PLAYER.height);
+    expect(ticket.factor).toBeGreaterThan(1);
   });
 
   it('throws obstacles in threes once the score unlocks trios', () => {
     const group = spawnObstacleGroup(POPCORN_UNLOCKS.trios, sequence([0.5, 0, 0, 0]), 600);
     expect(group.map((o) => o.kind)).toEqual(['clap', 'clap', 'clap']);
+  });
+
+  it('sends a viewer who stands up once the score unlocks viewers', () => {
+    expect(spawnObstacleGroup(POPCORN_UNLOCKS.viewers - 1, () => 0.25, 600).at(0)?.kind).not.toBe(
+      'viewer'
+    );
+    expect(spawnObstacleGroup(POPCORN_UNLOCKS.viewers, () => 0.25, 600).map((o) => o.kind)).toEqual(
+      ['viewer']
+    );
+  });
+
+  it('throws pairs of reels once the score unlocks them', () => {
+    const roll = sequence([0.5, 0, 0.9, 0.1, 0]);
+    expect(spawnObstacleGroup(POPCORN_UNLOCKS.pairs, roll, 600).map((o) => o.kind)).toEqual([
+      'reels',
+      'reels',
+    ]);
   });
 
   it('starts every group just past the right edge', () => {

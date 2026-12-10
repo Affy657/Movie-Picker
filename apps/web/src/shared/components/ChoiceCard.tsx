@@ -135,6 +135,7 @@ type ChoiceCardProps = Omit<
   description?: ReactNode;
   indicator?: boolean;
   layout?: 'row' | 'tile';
+  tileAlign?: 'center' | 'top';
   dashed?: boolean;
   children?: ReactNode;
 };
@@ -146,6 +147,7 @@ export function ChoiceCard({
   description,
   indicator = false,
   layout = 'row',
+  tileAlign = 'center',
   dashed = false,
   className,
   children,
@@ -166,6 +168,7 @@ export function ChoiceCard({
       className={clsx(
         styles.card,
         layout === 'tile' && styles.tile,
+        layout === 'tile' && tileAlign === 'top' && styles.tileTop,
         dashed && styles.dashed,
         selected && styles.selected,
         className

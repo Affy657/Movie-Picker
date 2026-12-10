@@ -193,6 +193,8 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
 
         public Task SetLetterboxdLinkedCountsAsync(string userId, int watchlistCount, int watchedCount, CancellationToken ct = default) =>
             inner.SetLetterboxdLinkedCountsAsync(userId, watchlistCount, watchedCount, ct);
+        public Task RecordPopcornScoreAsync(string userId, int score, string? day, CancellationToken ct = default) =>
+            inner.RecordPopcornScoreAsync(userId, score, day, ct);
         public Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default) => inner.MarkSupporterAsync(userId, since, ct);
         public Task<bool> MarkEmailVerifiedAsync(string userId, DateTimeOffset verifiedAt, CancellationToken ct = default) => inner.MarkEmailVerifiedAsync(userId, verifiedAt, ct);
         public Task<bool> AddEventTemplateAsync(string userId, EventTemplate template, int maxPerUser, DateTimeOffset now, CancellationToken ct = default) =>

@@ -340,14 +340,14 @@ export function AppRoutesWithErrorBoundary() {
   useMoviePagePrefetch();
   useEventPagePrefetch();
   return (
-    <>
+    <PopcornHost>
       <ScrollToTop />
       <ErrorBoundary>
         <Suspense fallback={<PageFallback />}>
           <AppRoutes />
         </Suspense>
       </ErrorBoundary>
-    </>
+    </PopcornHost>
   );
 }
 
@@ -364,7 +364,7 @@ export function AppProviders({ children }: Readonly<{ children: ReactNode }>) {
               <LocaleQuerySync />
               <AnalyticsSync />
               <PushSubscriptionSync />
-              <PopcornHost>{children}</PopcornHost>
+              {children}
             </AuthProvider>
           </ConsentProvider>
         </ThemeProvider>

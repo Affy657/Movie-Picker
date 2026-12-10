@@ -177,6 +177,28 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+    public Task RecordPopcornScoreAsync(string userId, int score, string? week, CancellationToken ct = default)
+    {
+        _byId.SwapIfPresent(userId, user => user with
+        {
+            PopcornBest = Math.Max(user.PopcornBest, score),
+            PopcornWeek = StartsNewerWeek(user, week) ? week : user.PopcornWeek,
+            PopcornWeekBest = PopcornWeekBestAfter(user, score, week),
+            Version = user.Version + 1
+        });
+        return Task.CompletedTask;
+    }
+
+    private static bool StartsNewerWeek(User user, string? week) =>
+        week is not null && (user.PopcornWeek is null || string.CompareOrdinal(user.PopcornWeek, week) < 0);
+
+    private static int PopcornWeekBestAfter(User user, int score, string? week)
+    {
+        if (user.PopcornWeek == week && week is not null)
+            return Math.Max(user.PopcornWeekBest, score);
+        return StartsNewerWeek(user, week) ? score : user.PopcornWeekBest;
+    }
+
     public Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default)
     {
         var marked = _byId.SwapIfPresent(userId, user => user.SupporterSince is not null

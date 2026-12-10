@@ -8,7 +8,7 @@ import type { ShareSurface } from '@/shared/hooks/useShareAction';
 import { useTranslation } from '@/shared/i18n';
 import { copyTextToClipboard } from '@/shared/utils/copyTextToClipboard';
 import { downloadBlob } from '@/shared/utils/downloadBlob';
-import { canShareStoryFile, shareStoryImage } from './shareStoryImage';
+import { canShareImageFile, shareImageFile } from '@/shared/utils/shareImageFile';
 import type { StoryImageState } from './useStoryImage';
 import styles from './Story.module.css';
 
@@ -35,7 +35,7 @@ export function useStoryFileShare({
   const { track } = useAnalytics();
   const [linkCopied, setLinkCopied] = useState(false);
   const canShareFile = useMemo(
-    () => image.blob !== null && canShareStoryFile(image.blob, fileName),
+    () => image.blob !== null && canShareImageFile(image.blob, fileName),
     [image.blob, fileName]
   );
 
@@ -48,7 +48,7 @@ export function useStoryFileShare({
   const share = async () => {
     if (!image.blob) return;
     const copied = copyTextToClipboard(url);
-    const outcome = await shareStoryImage({ blob: image.blob, fileName });
+    const outcome = await shareImageFile({ blob: image.blob, fileName });
     if (outcome === 'cancelled') return;
     track('link_shared', { method: 'story', surface });
     setLinkCopied(await copied);

@@ -1,28 +1,40 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPopcornRun, type PopcornRunState } from './popcornRun';
+import { createPopcornRun, type PopcornObstacle, type PopcornRunState } from './popcornRun';
 import {
   drawPopcornRun,
-  POPCORN_PALETTE_TOKENS,
-  readPopcornPalette,
+  popcornCounter,
+  type PopcornLabels,
   type PopcornScene,
 } from './drawPopcornRun';
+import { createPopcornEffects } from './popcornEffects';
+import {
+  POPCORN_PALETTE_TOKENS,
+  readPopcornPalette,
+  readPopcornSkinPalette,
+} from './popcornPalette';
 
 type Call = { name: string; args: unknown[] };
+
+const GLYPH_WIDTH = 8;
 
 function recordingContext() {
   const calls: Call[] = [];
   const gradient = { addColorStop: () => undefined };
-  const target: Record<string, unknown> = {};
+  const target: Record<string, unknown> = {
+    globalAlpha: 1,
+    measureText: (text: string) => ({ width: text.length * GLYPH_WIDTH }),
+  };
   const context = new Proxy(target, {
     get(store, key: string) {
       if (key in store) return store[key];
-      if (key === 'createLinearGradient') return () => gradient;
+      if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => gradient;
       return (...args: unknown[]) => {
         calls.push({ name: key, args });
       };
     },
     set(store, key: string, value) {
       store[key] = value;
+      if (key === 'fillStyle') calls.push({ name: 'fillStyle', args: [value] });
       return true;
     },
   });
@@ -33,29 +45,61 @@ function texts(calls: Call[]): string[] {
   return calls.filter((call) => call.name === 'fillText').map((call) => String(call.args[0]));
 }
 
-const labels = {
+const labels: PopcornLabels = {
   best: 'Record',
+  weekBest: 'Jour',
   start: 'Espace pour commencer',
+  replay: 'Espace pour rejouer',
+  resume: 'Espace pour reprendre',
+  pause: 'Pause',
   over: 'Fin de la séance',
   newBest: 'Nouveau record',
-  replay: 'Espace pour rejouer',
+  newWeekBest: 'Record de la semaine',
+  streak: (multiplier) => `Série x${multiplier}`,
+  passed: (name) => `Vous passez devant ${name}`,
+  stages: {
+    lobby: 'Avant la séance',
+    trailers: 'Bandes-annonces',
+    feature: 'Le film',
+    finale: 'Le grand final',
+    credits: 'Générique',
+  },
 };
 
 function scene(overrides: Partial<PopcornScene> = {}): PopcornScene {
+  const root = document.documentElement;
   return {
-    palette: readPopcornPalette(document.documentElement),
+    palette: readPopcornPalette(root),
+    skin: readPopcornSkinPalette('classic', root),
     fonts: { body: 'Overpass', mono: 'Overpass Mono' },
-    idle: 0,
-    best: 0,
-    newBest: false,
     labels,
+    mode: 'free',
+    best: 0,
+    weekBest: 0,
+    newBest: false,
+    newWeekBest: false,
+    passed: null,
+    effects: createPopcornEffects(),
     ...overrides,
   };
 }
 
 function stateWith(overrides: Partial<PopcornRunState>): PopcornRunState {
-  const run = createPopcornRun({ width: 560, height: 230, random: () => 0.5 });
+  const run = createPopcornRun({ width: 560, height: 230, createRandom: () => () => 0.5 });
   return Object.assign(run.state, overrides);
+}
+
+function overScene(overrides: Partial<PopcornScene> = {}): PopcornScene {
+  return scene({ effects: { ...createPopcornEffects(), deathTime: 1 }, ...overrides });
+}
+
+function obstacle(
+  kind: PopcornObstacle['kind'],
+  x: number,
+  height: number,
+  lift = 0
+): PopcornObstacle {
+  return { kind, x, width: 30, height, lift, factor: 1 };
 }
 
 beforeEach(() => {
@@ -85,38 +129,106 @@ describe('drawPopcornRun', () => {
     expect(texts(calls).some((text) => text.startsWith(labels.best))).toBe(false);
   });
 
-  it('shows the record of the device once there is one', () => {
-    const { context, calls } = recordingContext();
-    drawPopcornRun(context, stateWith({ phase: 'play', score: 75 }), scene({ best: 1240 }));
-    expect(texts(calls)).toContain(`${labels.best} 01240`);
-  });
-
-  it('announces a new record at the end of the run', () => {
+  it.each([
+    ['free', `${labels.best} 01240`],
+    ['week', `${labels.weekBest} 00300`],
+  ] as const)('shows the record of the %s show', (mode, expected) => {
     const { context, calls } = recordingContext();
     drawPopcornRun(
       context,
-      stateWith({ phase: 'over', score: 1385 }),
-      scene({ best: 1385, newBest: true })
+      stateWith({ phase: 'play', score: 75 }),
+      scene({ mode, best: 1240, weekBest: 300 })
     );
-    expect(texts(calls)).toEqual(
-      expect.arrayContaining([labels.over, `${labels.newBest} 01385`, labels.replay])
+    expect(texts(calls)).toContain(expected);
+  });
+
+  it('waits for the bucket to fall before covering the room', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(context, stateWith({ phase: 'over', score: 42 }), scene());
+    expect(texts(calls)).not.toContain(labels.over);
+  });
+
+  it.each([
+    [{ newBest: true }, `${labels.newBest} 01385`],
+    [{ newWeekBest: true }, `${labels.newWeekBest} 01385`],
+    [{}, '01385'],
+  ])('sums up the run once it is over (%o)', (flags, headline) => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(context, stateWith({ phase: 'over', score: 1385 }), overScene(flags));
+    expect(texts(calls)).toEqual(expect.arrayContaining([labels.over, headline, labels.replay]));
+  });
+
+  it('names the friend the run just overtook', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'over', score: 900 }),
+      overScene({ passed: 'Hugo' })
     );
+    expect(texts(calls)).toContain('Vous passez devant Hugo');
   });
 
-  it('shows the plain score when the run did not beat the record', () => {
+  it('shortens a long friend name so it stays inside the screen', () => {
     const { context, calls } = recordingContext();
-    drawPopcornRun(context, stateWith({ phase: 'over', score: 42 }), scene({ best: 900 }));
-    expect(texts(calls)).toContain('00042');
-    expect(texts(calls).some((text) => text.startsWith(labels.newBest))).toBe(false);
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'over', score: 900 }),
+      overScene({ passed: 'Marie-Charlotte de La Tour du Pin' })
+    );
+    expect(texts(calls)).toContain('Vous passez devant Marie-Charlotte de…');
   });
 
-  it('blinks the counter right after each 500 points', () => {
+  it('shortens the friend name further on a narrow phone', () => {
     const { context, calls } = recordingContext();
-    drawPopcornRun(context, stateWith({ phase: 'play', score: 500, elapsed: 0 }), scene());
-    expect(texts(calls)).not.toContain('00500');
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'over', score: 900, width: 280 }),
+      overScene({ passed: 'Marie-Charlotte de La Tour du Pin' })
+    );
+    const line = texts(calls).find((text) => text.startsWith('Vous passez devant'));
+    expect(line).toMatch(/^Vous passez devant Marie.*…$/);
+    expect((line ?? '').length * GLYPH_WIDTH).toBeLessThanOrEqual(280 - 48);
   });
 
-  it('draws every kind of obstacle and a bucket in the air', () => {
+  it('shows the pause and then counts down before the run goes on', () => {
+    const paused = recordingContext();
+    drawPopcornRun(paused.context, stateWith({ phase: 'pause' }), scene());
+    expect(texts(paused.calls)).toEqual(expect.arrayContaining([labels.pause, labels.resume]));
+    const resuming = recordingContext();
+    drawPopcornRun(resuming.context, stateWith({ phase: 'resume', resumeLeft: 0.9 }), scene());
+    expect(texts(resuming.calls)).toContain('3');
+  });
+
+  it('shows the streak multiplier while the kernels keep coming', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(context, stateWith({ phase: 'play', streak: 6 }), scene());
+    expect(texts(calls)).toContain('Série x3');
+  });
+
+  it('names the part of the show that just started', () => {
+    const { context, calls } = recordingContext();
+    const effects = { ...createPopcornEffects(), stageTo: 2, stageShownAt: 0, clock: 1 };
+    drawPopcornRun(context, stateWith({ phase: 'play' }), scene({ effects }));
+    expect(texts(calls)).toContain('Le film');
+  });
+
+  it('shows the points of a kernel that was just caught', () => {
+    const { context, calls } = recordingContext();
+    const effects = {
+      ...createPopcornEffects(),
+      popups: [{ x: 100, y: 80, points: 50, life: 0.5 }],
+    };
+    drawPopcornRun(context, stateWith({ phase: 'play' }), scene({ effects }));
+    expect(texts(calls)).toContain('+50');
+  });
+
+  it('blinks the counter right after each thousand points', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(context, stateWith({ phase: 'play', score: 1000, elapsed: 0 }), scene());
+    expect(texts(calls)).not.toContain('01000');
+  });
+
+  it('draws every kind of obstacle, a kernel and a bucket in the air', () => {
     const { context, calls } = recordingContext();
     drawPopcornRun(
       context,
@@ -124,15 +236,17 @@ describe('drawPopcornRun', () => {
         phase: 'play',
         y: -40,
         obstacles: [
-          { kind: 'clap', x: 120, width: 36, height: 30, lift: 0 },
-          { kind: 'cup', x: 200, width: 24, height: 40, lift: 0 },
-          { kind: 'reels', x: 300, width: 30, height: 54, lift: 0 },
-          { kind: 'ticket', x: 400, width: 30, height: 16, lift: 60 },
+          obstacle('clap', 120, 30),
+          obstacle('cup', 200, 40),
+          obstacle('reels', 260, 54),
+          obstacle('viewer', 320, 52),
+          obstacle('ticket', 400, 16, 60),
         ],
+        kernels: [{ x: 330, lift: 90, seed: 0, factor: 1, missed: false }],
       }),
       scene()
     );
-    expect(calls.filter((call) => call.name === 'arc').length).toBeGreaterThan(20);
+    expect(calls.filter((call) => call.name === 'arc').length).toBeGreaterThan(30);
     expect(calls.some((call) => call.name === 'fill' && call.args.length === 1)).toBe(true);
   });
 
@@ -141,18 +255,39 @@ describe('drawPopcornRun', () => {
     drawPopcornRun(context, stateWith({ phase: 'over' }), scene());
     expect(calls.filter((call) => call.name === 'stroke')).toHaveLength(2);
   });
+
+  it('puts the 3D glasses on the bucket that wears them', () => {
+    const root = document.documentElement;
+    root.style.setProperty('--color-popcorn-lens-left', '#ef4444');
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'play' }),
+      scene({ skin: readPopcornSkinPalette('glasses', root) })
+    );
+    expect(calls.some((call) => call.name === 'fillStyle' && call.args[0] === '#ef4444')).toBe(
+      true
+    );
+    root.style.removeProperty('--color-popcorn-lens-left');
+  });
+});
+
+describe('popcornCounter', () => {
+  it('pads the score to five digits', () => {
+    expect(popcornCounter(42)).toBe('00042');
+    expect(popcornCounter(123456)).toBe('123456');
+  });
 });
 
 describe('readPopcornPalette', () => {
   it('reads every colour of the game from the foundation tokens', () => {
     const root = document.documentElement;
     root.style.setProperty('--color-popcorn-sky', '#0a0f1c');
-    root.style.setProperty('--color-popcorn-stripe', '#3b82f6');
-    const palette = readPopcornPalette(root);
-    expect(palette.sky).toBe('#0a0f1c');
-    expect(palette.stripe).toBe('#3b82f6');
-    expect(Object.keys(palette)).toEqual(Object.keys(POPCORN_PALETTE_TOKENS));
+    root.style.setProperty('--color-popcorn-caramel-stripe', '#b45309');
+    expect(readPopcornPalette(root).sky).toBe('#0a0f1c');
+    expect(Object.keys(readPopcornPalette(root))).toEqual(Object.keys(POPCORN_PALETTE_TOKENS));
+    expect(readPopcornSkinPalette('caramel', root).stripe).toBe('#b45309');
     root.style.removeProperty('--color-popcorn-sky');
-    root.style.removeProperty('--color-popcorn-stripe');
+    root.style.removeProperty('--color-popcorn-caramel-stripe');
   });
 });

@@ -28,7 +28,7 @@ Tous dans `apps/web/src/styles/01-foundation.css`, sauf ceux propres à la page 
 | Teintes de surface | `--color-surface-hover` (6 %), `-hover-strong` (10 %), `-active` (12 %), `-sunken`, `-translucent`, `--color-bg-tint`, `--color-bg-translucent`, `--color-bg-scrim` (80 %), `--color-bg-veil` (35 %) | remplacent tout `color-mix()` maison sur le texte, le fond ou la surface |
 | Sur affiche | `--color-on-poster-*` | texte, bordures et voiles posés sur une image sombre |
 | Roue | `--color-wheel-0` à `-11` (segments), `--color-wheel-label`, `-label-shadow`, `-divider`, `-hub`, `-hub-stroke`, `-hub-shadow`, `-pointer`, `-pointer-stroke`, `-pointer-shadow` | le canvas les lit par `readCssToken` (`shared/utils/cssToken.ts`) au moment de dessiner, les confettis et la démo de la page d'accueil aussi |
-| Pop-corn | `--color-popcorn-*` (salle, sièges, pellicule, pot, obstacles, compteur et voile) | le mini-jeu caché les lit par `readCssToken` au lancement de la partie ; même salle sombre en thème clair, le jeu se joue toujours dans le noir |
+| Pop-corn | `--color-popcorn-*` (salle, appliques, écran à chaque étape de la séance, sièges, pellicule, pots débloquables, obstacles, grains dorés, compteur et voile) | le mini-jeu caché les lit par `readCssToken` au lancement de la partie ; même salle sombre en thème clair, le jeu se joue toujours dans le noir |
 | Série | `--color-streak`, `-soft`, `-bg`, `-border`, `-fg`, `--color-streak-flame-base`, `-middle`, `-tip` | la pastille de série du profil, visible seulement quand la série est en cours |
 | Pastilles d'accent | `--color-accent-swatch-*` | la couleur d'aperçu de chaque accent dans le sélecteur, indépendante de l'accent actif |
 | Dégradés | `--gradient-accent` (barre d'accent des cartes de formulaire), `--gradient-hero` (fonds sombres de la page d'accueil et de `/tech`) | |
@@ -259,6 +259,7 @@ Un choix exclusif entre des cartes, quand `SegmentedRadioGroup` est trop étroit
 | `children` | `ReactNode` | une vignette, une image, avant le texte |
 | `indicator` | `boolean` | dessine la puce ronde cochée |
 | `layout` | `row` / `tile` | `tile` centre le contenu et porte le cadre de 2 px des grilles d'images |
+| `tileAlign` | `center` / `top` | `top` aligne les tuiles d'une grille par le haut quand certaines ont une description et d'autres non (pots du jeu Pop-corn) |
 | `dashed` | `boolean` | la carte « aucun de ces choix » |
 | `ariaLabel` | `string` | `aria-label` quand le contenu ne nomme pas la carte |
 | `disabled` | `boolean` | `--opacity-disabled`, les flèches la sautent |

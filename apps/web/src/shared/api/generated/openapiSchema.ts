@@ -13992,6 +13992,151 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/popcorn-scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PopcornScoresResponse"];
+                        "application/json": components["schemas"]["PopcornScoresResponse"];
+                        "text/json": components["schemas"]["PopcornScoresResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RecordPopcornScoreRequest"];
+                    "text/json": components["schemas"]["RecordPopcornScoreRequest"];
+                    "application/*+json": components["schemas"]["RecordPopcornScoreRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PopcornScoresResponse"];
+                        "application/json": components["schemas"]["PopcornScoresResponse"];
+                        "text/json": components["schemas"]["PopcornScoresResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/avatar-photo": {
         parameters: {
             query?: never;
@@ -15903,6 +16048,11 @@ export interface components {
             letterboxdUsername?: string | null;
             letterboxdSyncWatchlist: boolean;
             letterboxdSyncWatched: boolean;
+            /** Format: int32 */
+            popcornBest: number;
+            popcornWeek?: string | null;
+            /** Format: int32 */
+            popcornWeekBest: number;
             eventTemplates: components["schemas"]["ExportedEventTemplate"][];
             /** Format: date-time */
             createdAt: string;
@@ -17214,6 +17364,22 @@ export interface components {
             directs: boolean;
             knownFor: string | null;
         };
+        PopcornPlayerResponse: {
+            id: string;
+            displayName: string;
+            avatarId: string;
+            handle: string | null;
+            accentColor: components["schemas"]["AccentColor"];
+            /** Format: int32 */
+            best: number;
+            /** Format: int32 */
+            weekBest: number;
+            isMe: boolean;
+        };
+        PopcornScoresResponse: {
+            week: string;
+            players: components["schemas"]["PopcornPlayerResponse"][];
+        };
         PresenceRequest: {
             proposing: boolean;
         };
@@ -17295,6 +17461,13 @@ export interface components {
         };
         /** @enum {string} */
         RatingScale: "five" | "ten";
+        RecordPopcornScoreRequest: {
+            /** Format: int32 */
+            score: number;
+            /** Format: int32 */
+            seconds: number;
+            week?: string | null;
+        };
         /** @enum {string} */
         RecurrenceFrequency: "weekly" | "biweekly" | "monthly";
         RecurringEventPassResult: {

@@ -171,6 +171,18 @@ public sealed class UserDocument
     [BsonIgnoreIfDefault]
     public int LetterboxdWatchedCount { get; set; }
 
+    [BsonElement("popcornBest")]
+    [BsonIgnoreIfDefault]
+    public int PopcornBest { get; set; }
+
+    [BsonElement("popcornWeek")]
+    [BsonIgnoreIfNull]
+    public string? PopcornWeek { get; set; }
+
+    [BsonElement("popcornWeekBest")]
+    [BsonIgnoreIfDefault]
+    public int PopcornWeekBest { get; set; }
+
     [BsonElement("notificationPreferences")]
     [BsonIgnoreIfNull]
     public List<NotificationPreferenceEntryDocument>? NotificationPreferences { get; set; }

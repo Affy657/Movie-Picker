@@ -106,4 +106,15 @@ describe('ChoiceGroup and ChoiceCard', () => {
       screen.getByRole('radio', { name: /Pondérée/ }).querySelector(`.${styles.indicator!}`)
     ).not.toBeNull();
   });
+
+  it('lines tiles up from the top when their texts differ', () => {
+    render(
+      <ChoiceGroup value="a" onChange={() => undefined} ariaLabel="Pots">
+        <ChoiceCard value="a" title="A" layout="tile" tileAlign="top" />
+        <ChoiceCard value="b" title="B" description="Plus tard" layout="tile" />
+      </ChoiceGroup>
+    );
+    expect(screen.getByRole('radio', { name: 'A' })).toHaveClass(styles.tileTop!);
+    expect(screen.getByRole('radio', { name: /B/ })).not.toHaveClass(styles.tileTop!);
+  });
 });

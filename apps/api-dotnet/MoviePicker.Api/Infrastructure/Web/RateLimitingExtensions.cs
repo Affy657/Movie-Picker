@@ -54,6 +54,7 @@ public static class RateLimitingExtensions
     public const string SavedListMutationPolicy = "saved-list-mutation";
     public const string WatchedReadPolicy = "watched-read";
     public const string WatchedMutationPolicy = "watched-mutation";
+    public const string PopcornScorePolicy = "popcorn-score";
     public const string LetterboxdImportPolicy = "letterboxd-import";
     public const string LetterboxdExportImportPolicy = "letterboxd-export-import";
     public const string KofiWebhookPolicy = "kofi-webhook";
@@ -138,6 +139,7 @@ public static class RateLimitingExtensions
         new(SavedListMutationPolicy, 60, 1),
         new(WatchedReadPolicy, 120, 1),
         new(WatchedMutationPolicy, 60, 1),
+        new(PopcornScorePolicy, 30, 1),
         new(LetterboxdImportPolicy, 10, 1),
         new(LetterboxdExportImportPolicy, 60, 1),
         new(KofiWebhookPolicy, 20, 1, QuotaScope.Address),

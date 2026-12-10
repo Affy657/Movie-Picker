@@ -99,6 +99,9 @@ public sealed record ExportedProfile
     public string? LetterboxdUsername { get; init; }
     public bool LetterboxdSyncWatchlist { get; init; }
     public bool LetterboxdSyncWatched { get; init; }
+    public int PopcornBest { get; init; }
+    public string? PopcornWeek { get; init; }
+    public int PopcornWeekBest { get; init; }
     public IReadOnlyList<ExportedEventTemplate> EventTemplates { get; init; } = Array.Empty<ExportedEventTemplate>();
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; }

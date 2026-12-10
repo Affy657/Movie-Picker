@@ -236,6 +236,41 @@ public sealed class MongoUserRepository : IUserRepository
         await _collection.UpdateOneAsync(x => x.Id == userId, update, cancellationToken: ct);
     }
 
+    public async Task RecordPopcornScoreAsync(string userId, int score, string? week, CancellationToken ct = default)
+    {
+        var filters = Builders<UserDocument>.Filter;
+        var recordBest = Builders<UserDocument>.Update
+            .Max(x => x.PopcornBest, score)
+            .Inc(x => x.Version, 1);
+        if (week is null)
+        {
+            await _collection.UpdateOneAsync(x => x.Id == userId, recordBest, cancellationToken: ct);
+            return;
+        }
+
+        var sameWeek = filters.And(filters.Eq(x => x.Id, userId), filters.Eq(x => x.PopcornWeek, week));
+        var keepWeekBest = recordBest.Max(x => x.PopcornWeekBest, score);
+        var kept = await _collection.UpdateOneAsync(sameWeek, keepWeekBest, cancellationToken: ct);
+        if (kept.MatchedCount > 0)
+            return;
+
+        var olderWeek = filters.And(
+            filters.Eq(x => x.Id, userId),
+            filters.Or(filters.Eq(x => x.PopcornWeek, null), filters.Lt(x => x.PopcornWeek, week)));
+        var started = await _collection.UpdateOneAsync(
+            olderWeek,
+            recordBest.Set(x => x.PopcornWeek, week).Set(x => x.PopcornWeekBest, score),
+            cancellationToken: ct);
+        if (started.MatchedCount > 0)
+            return;
+
+        var keptLate = await _collection.UpdateOneAsync(sameWeek, keepWeekBest, cancellationToken: ct);
+        if (keptLate.MatchedCount > 0)
+            return;
+
+        await _collection.UpdateOneAsync(x => x.Id == userId, recordBest, cancellationToken: ct);
+    }
+
     public async Task<bool> MarkSupporterAsync(string userId, DateTimeOffset since, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(userId))

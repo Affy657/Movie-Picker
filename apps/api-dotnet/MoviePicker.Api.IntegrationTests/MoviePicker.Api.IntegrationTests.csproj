@@ -34,6 +34,7 @@
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\FriendGroupMembershipContract.cs" Link="Contracts\FriendGroupMembershipContract.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\FriendGroupAvailabilityPollContract.cs" Link="Contracts\FriendGroupAvailabilityPollContract.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\FriendGroupWatchlistContract.cs" Link="Contracts\FriendGroupWatchlistContract.cs" />
+    <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\PopcornScoreContract.cs" Link="Contracts\PopcornScoreContract.cs" />
   </ItemGroup>
 
 </Project>
