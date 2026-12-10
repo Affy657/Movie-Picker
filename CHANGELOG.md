@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.55.0] - 2026-12-10
+
 ### Added
 
 - **Le jeu caché prend de l’ampleur** : la séance avance jusqu’au générique et devient bien plus difficile, des grains dorés se ramassent en série, une séance de la semaine propose le même parcours à tout le monde, des pots se débloquent et, avec un compte, vos records se comparent à ceux de vos amis.
@@ -1463,7 +1465,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.54.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.55.0...HEAD
+[1.55.0]: https://github.com/Affy657/Movie-Picker/compare/v1.54.1...v1.55.0
 [1.54.1]: https://github.com/Affy657/Movie-Picker/compare/v1.54.0...v1.54.1
 [1.54.0]: https://github.com/Affy657/Movie-Picker/compare/v1.53.1...v1.54.0
 [1.53.1]: https://github.com/Affy657/Movie-Picker/compare/v1.53.0...v1.53.1
