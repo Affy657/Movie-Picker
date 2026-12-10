@@ -7,6 +7,7 @@ import {
   type PopcornScene,
 } from './drawPopcornRun';
 import { createPopcornEffects } from './popcornEffects';
+import { cachedPopcornLayers, directPopcornLayers } from './popcornLayers';
 import {
   POPCORN_PALETTE_TOKENS,
   readPopcornPalette,
@@ -80,6 +81,7 @@ function scene(overrides: Partial<PopcornScene> = {}): PopcornScene {
     newWeekBest: false,
     passed: null,
     effects: createPopcornEffects(),
+    layers: directPopcornLayers(),
     ...overrides,
   };
 }
@@ -248,6 +250,40 @@ describe('drawPopcornRun', () => {
     );
     expect(calls.filter((call) => call.name === 'arc').length).toBeGreaterThan(30);
     expect(calls.some((call) => call.name === 'fill' && call.args.length === 1)).toBe(true);
+  });
+
+  it('copies the still parts of the room, the obstacles and the kernels from layers painted once', () => {
+    const layerContexts: CanvasRenderingContext2D[] = [];
+    const layers = cachedPopcornLayers(2, () => {
+      const { context } = recordingContext();
+      layerContexts.push(context);
+      return { getContext: () => context } as unknown as HTMLCanvasElement;
+    });
+    const busy = () =>
+      stateWith({
+        phase: 'play',
+        obstacles: [
+          obstacle('clap', 120, 30),
+          obstacle('cup', 200, 40),
+          obstacle('reels', 260, 54),
+        ],
+        kernels: [{ x: 330, lift: 90, seed: 0, factor: 1, missed: false }],
+      });
+    const first = recordingContext();
+    drawPopcornRun(first.context, busy(), scene({ layers }));
+    const painted = layerContexts.length;
+    const second = recordingContext();
+    drawPopcornRun(second.context, busy(), scene({ layers }));
+    const direct = recordingContext();
+    drawPopcornRun(direct.context, busy(), scene());
+    const arcs = (calls: Call[]) => calls.filter((call) => call.name === 'arc').length;
+    expect(painted).toBeGreaterThan(0);
+    expect(layerContexts).toHaveLength(painted);
+    expect(second.calls.filter((call) => call.name === 'drawImage').length).toBeGreaterThan(5);
+    expect(arcs(second.calls)).toBeLessThan(arcs(direct.calls) - 20);
+    expect(second.calls.some((call) => call.name === 'fill' && call.args[0] === 'evenodd')).toBe(
+      false
+    );
   });
 
   it('crosses out the eyes of the bucket when the run is over', () => {

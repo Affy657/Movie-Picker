@@ -11,7 +11,9 @@ import {
   resetPopcornEffects,
   stepPopcornEffects,
 } from './popcornEffects';
+import { cachedPopcornLayers } from './popcornLayers';
 import { readPopcornPalette, readPopcornSkinPalette } from './popcornPalette';
+import { createPopcornFrameWatch, nextPopcornDensity, popcornStartDensity } from './popcornQuality';
 import { createPopcornRun, type PopcornRun, type PopcornRunState } from './popcornRun';
 import type { PopcornSkinId } from './popcornSkins';
 import type { PopcornSound } from './popcornSound';
@@ -19,8 +21,8 @@ import type { PopcornSound } from './popcornSound';
 export const POPCORN_RESTART_DELAY_MS = 600;
 
 const FALLBACK_SIZE = { width: 560, height: 230 } as const;
-const MAX_STEP_SECONDS = 1 / 30;
-const MAX_DENSITY = 2;
+const MAX_FRAME_SECONDS = 1 / 10;
+const STEP_SECONDS = 1 / 60;
 
 type Random = () => number;
 
@@ -85,11 +87,10 @@ function canvasSize(canvas: HTMLCanvasElement) {
   };
 }
 
-function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, density: number) {
   const size = canvasSize(canvas);
-  const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY);
-  canvas.width = size.width * density;
-  canvas.height = size.height * density;
+  canvas.width = Math.round(size.width * density);
+  canvas.height = Math.round(size.height * density);
   ctx.setTransform(density, 0, 0, density, 0, 0);
   return size;
 }
@@ -131,7 +132,9 @@ export function startPopcornLoop({
   const ctx = canvas.getContext('2d');
   if (!ctx) return idleLoop(run.state);
 
-  fitCanvas(canvas, ctx);
+  let density = popcornStartDensity(window.devicePixelRatio);
+  const frameWatch = createPopcornFrameWatch();
+  fitCanvas(canvas, ctx, density);
   const scene: PopcornScene = {
     palette: readPopcornPalette(canvas),
     skin: readPopcornSkinPalette(skin, canvas),
@@ -147,6 +150,7 @@ export function startPopcornLoop({
     newWeekBest: false,
     passed: null,
     effects: createPopcornEffects(),
+    layers: cachedPopcornLayers(density),
   };
   let rivals: ReadonlyArray<PopcornRival> = [];
   let frame = 0;
@@ -186,18 +190,40 @@ export function startPopcornLoop({
   const sizeRun = (): boolean => {
     sized = true;
     resized = false;
-    const { width, height } = fitCanvas(canvas, ctx);
+    const { width, height } = fitCanvas(canvas, ctx, density);
     if (width === run.state.width && height === run.state.height) return false;
     run = createPopcornRun({ width, height, createRandom: createCourseRandom });
     return true;
   };
 
+  const lighten = () => {
+    const lighter = nextPopcornDensity(density);
+    if (lighter === density) return;
+    density = lighter;
+    fitCanvas(canvas, ctx, density);
+    scene.layers = cachedPopcornLayers(density);
+  };
+
+  const watchFrame = (intervalMs: number) => {
+    if (run.state.phase === 'play' && frameWatch.record(intervalMs)) lighten();
+  };
+
+  const advance = (seconds: number) => {
+    let left = seconds;
+    while (left > 0) {
+      const step = Math.min(left, STEP_SECONDS);
+      run.step(step);
+      left -= step;
+    }
+  };
+
   const tick = (timestamp: number) => {
     if (!sized) sizeRun();
-    const seconds =
-      lastFrame === null ? 0 : Math.min((timestamp - lastFrame) / 1000, MAX_STEP_SECONDS);
+    const interval = lastFrame === null ? 0 : timestamp - lastFrame;
+    const seconds = Math.min(interval / 1000, MAX_FRAME_SECONDS);
     lastFrame = timestamp;
-    run.step(seconds);
+    if (interval > 0) watchFrame(interval);
+    advance(seconds);
     drainEvents();
     stepPopcornEffects(scene.effects, run.state, seconds, random);
     drawPopcornRun(ctx, run.state, scene);

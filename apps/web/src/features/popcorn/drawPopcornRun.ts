@@ -11,6 +11,7 @@ import {
   type PopcornEffects,
   type PopcornParticleColor,
 } from './popcornEffects';
+import type { PopcornLayers } from './popcornLayers';
 import type { PopcornPalette, PopcornSkinPalette } from './popcornPalette';
 import {
   POPCORN_STAGES,
@@ -50,6 +51,7 @@ export type PopcornScene = {
   newWeekBest: boolean;
   passed: string | null;
   effects: PopcornEffects;
+  layers: PopcornLayers;
 };
 
 const MARGIN = 14;
@@ -253,24 +255,29 @@ function drawOverlay(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
 }
 
 export function drawPopcornRun(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
-  const { effects, palette, skin } = scene;
+  const { effects, palette, skin, layers } = scene;
   const time = effects.idle + state.elapsed;
   ctx.save();
   ctx.translate(effects.shakeX, effects.shakeY);
-  drawPopcornRoom(ctx, palette, {
-    width: state.width,
-    height: state.height,
-    groundY: state.groundY,
-    scroll: state.distance + effects.drift,
-    time,
-    stageFrom: effects.stageFrom,
-    stageTo: effects.stageTo,
-    stageBlend: effects.stageBlend,
-  });
+  drawPopcornRoom(
+    ctx,
+    palette,
+    {
+      width: state.width,
+      height: state.height,
+      groundY: state.groundY,
+      scroll: state.distance + effects.drift,
+      time,
+      stageFrom: effects.stageFrom,
+      stageTo: effects.stageTo,
+      stageBlend: effects.stageBlend,
+    },
+    layers
+  );
   for (const kernel of state.kernels)
-    drawPopcornKernel(ctx, palette, kernel, popcornKernelY(state, kernel));
+    drawPopcornKernel(ctx, palette, kernel, popcornKernelY(state, kernel), layers);
   for (const obstacle of state.obstacles)
-    drawPopcornObstacle(ctx, palette, obstacle, state.groundY, time);
+    drawPopcornObstacle(ctx, palette, obstacle, state.groundY, time, layers);
   drawPopcornBucket(
     ctx,
     palette,
