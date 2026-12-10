@@ -24,7 +24,7 @@ Le flow est le même partout, seuls les moyens changent :
 
 | | Poste local (`C:\dev\movie-picker`) | Fil de projet dans le cloud |
 |---|---|---|
-| Lancer l'app | `.claude/launch.json` par `preview_start`, voir `/verify` | `/verify` § Conteneur cloud (Mongo en replica set, .NET à installer) |
+| Lancer l'app | `.claude/launch.json` par `preview_start`, voir `/verify` | `/verify` § Conteneur cloud (Mongo en replica set à lancer) |
 | Voir l'app | Browser pane (Chromium) + Playwright WebKit pour l'iPhone | Playwright Chromium seul, captures et vidéo |
 | Ce que l'utilisateur teste | les serveurs de dev laissés allumés | les captures et la vidéo du dossier partagé du projet |
 | Maquettes, captures | Artifact + fichiers dans le dépôt ignorés | Artifact + `/mnt/project-files/<slug>/` |

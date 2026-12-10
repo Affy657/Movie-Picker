@@ -57,13 +57,12 @@ Le `.env` de la racine est lu par `EnvLoader`, qui ne remplit que les variables 
 
 ## Conteneur cloud (fil de projet)
 
-Le conteneur n'a ni .NET ni Mongo au démarrage, et le proxy bloque `dot.net` et le script `dotnet-install`.
+L'environnement cloud « Movie Picker complet » prépare le conteneur avant la session : son script de démarrage installe .NET 10 (`apt-get install dotnet-sdk-10.0`, le proxy bloque `dotnet-install`), fait `pnpm install --frozen-lockfile`, `dotnet restore` et `dotnet tool restore`, installe Chromium et WebKit à la version de Playwright épinglée (`playwright install --with-deps chromium webkit`) et tire l'image MongoDB de `scripts/mongo-replica-set.mjs`. Il ouvre aussi la prod, la recette et leurs API, `sonarcloud.io`, `letterboxd.com`, `api.themoviedb.org` et `image.tmdb.org`. `dotnet --version` absent veut dire que le fil tourne sur un autre environnement : refaire ces étapes à la main, et sans WebKit l'iPhone ne se vérifie que par la CI (`e2e/iphone-layout.spec.ts`).
 
-- .NET 10 : `apt-get update && apt-get install -y dotnet-sdk-10.0`. NuGet passe.
-- Mongo en replica set (sinon toute création de soirée renvoie 500 « Standalone servers do not support transactions ») : `nohup dockerd > /tmp/dockerd.log 2>&1 &`, puis `node scripts/mongo-replica-set.mjs --container mp-mongo --port 27017`. Tests d'intégration avec `MONGODB_TEST_URI='mongodb://127.0.0.1:27017/?directConnection=true'`.
-- API : variables de `e2e/apiServer.ts`, `MONGODB_URI='mongodb://127.0.0.1:27017/moviepicker_dev?directConnection=true'`, `ASPNETCORE_ENVIRONMENT=Development` (le seed Debug crée `dev@test.local`), `dotnet run --project apps/api-dotnet/MoviePicker.Api --no-launch-profile`.
-- Front : `pnpm install --frozen-lockfile`, puis `VITE_API_URL=<URL de l'API> pnpm --filter web exec vite --host localhost --port 5173`. Un seul serveur Vite à la fois (verrou `vite:command-lock`).
-- Navigateur : Chromium seul, pas de WebKit. La version de Playwright épinglée par le dépôt n'a pas son navigateur : une config locale non versionnée avec `launchOptions.executablePath: '/opt/pw-browsers/chromium'` et le seul projet chromium.
+- Mongo en replica set (sinon toute création de soirée renvoie 500 « Standalone servers do not support transactions ») : le démon Docker ne tourne pas au démarrage, `nohup dockerd > /tmp/dockerd.log 2>&1 &`, puis `node scripts/mongo-replica-set.mjs --container mp-mongo --port 27017`. Tests d'intégration avec `MONGODB_TEST_URI='mongodb://127.0.0.1:27017/?directConnection=true'`.
+- API : variables de `e2e/apiServer.ts`, `MONGODB_URI='mongodb://127.0.0.1:27017/moviepicker_dev?directConnection=true'`, `ASPNETCORE_ENVIRONMENT=Development` (le seed Debug crée `dev@test.local`), `dotnet run --project apps/api-dotnet/MoviePicker.Api --no-launch-profile`. Pour de vrais résultats TMDB au lieu du faux (`E2E_STUB_TMDB`), `TMDB_READ_ACCESS_TOKEN` se pose dans les variables de l'environnement.
+- Front : `VITE_API_URL=<URL de l'API> pnpm --filter web exec vite --host localhost --port 5173`. Un seul serveur Vite à la fois (verrou `vite:command-lock`).
+- Navigateur : Chromium et WebKit de Playwright, contexte `devices['iPhone 13']` pour l'iPhone (section « Compatibilité iPhone et iPad » d'`AGENTS.md`). Sans le script de démarrage, la version épinglée n'a pas son navigateur : une config locale non versionnée avec `launchOptions.executablePath: '/opt/pw-browsers/chromium'` et le seul projet chromium.
 - Passkeys : authentificateur virtuel CDP (`WebAuthn.addVirtualAuthenticator`), seulement sur `http://localhost:5173`.
 - L'utilisateur ne voit pas ce conteneur : ce qu'il doit regarder part en captures ou en vidéo dans le dossier partagé du projet.
 
