@@ -54,7 +54,7 @@ public sealed class PopcornScoresEndpointsTests : IClassFixture<MoviePickerAppli
         var response = await client.PostAsJsonAsync(Route, new RecordPopcornScoreRequest { Score = 90_000, Seconds = 3 }, Json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var reason = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("reason").GetString();
+        var reason = JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("reason").GetString();
         Assert.Equal(ErrorCodes.PopcornScoreImplausible, reason);
     }
 

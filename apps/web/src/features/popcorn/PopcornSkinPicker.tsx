@@ -36,7 +36,7 @@ function SkinPreview({ skin }: Readonly<{ skin: PopcornSkinId }>) {
       1
     );
   }, [skin]);
-  return <canvas ref={canvasRef} className={styles.skinPreview} aria-hidden="true" />;
+  return <canvas ref={canvasRef} className={styles.skinPreview} />;
 }
 
 type PopcornSkinPickerProps = {
