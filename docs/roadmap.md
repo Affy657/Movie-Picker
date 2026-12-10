@@ -37,6 +37,7 @@ Aucune entrée : la suivante est la première de Prochainement.
 1. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
 2. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
 3. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
+4. `?` **Retravailler la page d'ajout de film** : la fenêtre où l'on cherche et propose un film dans une soirée est reprise, et la pioche ne tire plus que parmi les films que les filtres choisis laissent affichés (genres, décennie, durée), au lieu de toute la liste « À voir ensemble » du groupe. Périmètre à cadrer.
 
 ---
 

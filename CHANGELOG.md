@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **La frise du dossier technique** : une page d’ajout de film revue, avec une pioche qui ne tire que parmi les films filtrés, rejoint ce qui vient ensuite.
+
 ## [1.56.0] - 2026-12-10
 
 ### Added
