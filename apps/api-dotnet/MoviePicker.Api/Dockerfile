@@ -13,7 +13,7 @@
 #   ASPNETCORE_ENVIRONMENT   (optional, defaults to Production)
 #   PORT                     (Cloud Run injects 8080; Kestrel listens on 8080 through ASPNETCORE_HTTP_PORTS)
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
 WORKDIR /src
 
 COPY Directory.Build.props ./
@@ -28,7 +28,7 @@ RUN dotnet publish MoviePicker.Api/MoviePicker.Api.csproj -c Release -r linux-x6
 # Chiseled runtime: no shell, no package manager, non-root by default. The `-extra` variant is
 # required, it ships ICU and tzdata: EventSchedule resolves Europe/Paris and the API talks to TMDB
 # in fr-FR. ProductionStartupValidation refuses to start when tzdata is missing.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:cae5b962bfb786606def03d250c6a645cc98839095c89e806e4bd8978a68115b
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:ec3eec864c197dc642d95cb0c5439cf4c8b8b2d12a1de3d93438580f3dace63e
 WORKDIR /app
 
 COPY --from=build /app/publish .
