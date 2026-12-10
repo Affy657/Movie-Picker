@@ -72,13 +72,23 @@ function CardPoster({
 
 type CardState = ReturnType<typeof useMovieCardState>;
 
-function CardFacts({ m, s, t }: Readonly<{ m: MovieData; s: CardState; t: Translate }>) {
+function CardFacts({
+  m,
+  s,
+  letterboxdRatings,
+  t,
+}: Readonly<{ m: MovieData; s: CardState; letterboxdRatings: boolean; t: Translate }>) {
   return (
     <p className={styles.facts}>
       {m.year ? <span>{m.year}</span> : null}
       {s.runtimeLabel ? <span title={t('movies.list.runtimeTitle')}>{s.runtimeLabel}</span> : null}
       {s.voteValue ? (
-        <span className={styles.rating} title={t('movies.list.tmdbVoteTitle')}>
+        <span
+          className={styles.rating}
+          title={t(
+            letterboxdRatings ? 'movies.list.letterboxdVoteTitle' : 'movies.list.tmdbVoteTitle'
+          )}
+        >
           <Star aria-hidden size={ICON_SIZE.xs} className={styles.star} />
           {s.voteValue}
         </span>
@@ -182,6 +192,8 @@ export const EventMovieCard = memo(function EventMovieCard({
   participantAvatars,
   participantAvatarsByPseudo,
   ratingScale,
+  shownRating,
+  letterboxdRatings = false,
   eager = false,
   isInWatchlist,
   onToggleWatchlist,
@@ -203,6 +215,7 @@ export const EventMovieCard = memo(function EventMovieCard({
     isHost,
     participantAvatars,
     ratingScale,
+    shownRating,
     refresh,
     onRemove,
     onActionError,
@@ -248,7 +261,7 @@ export const EventMovieCard = memo(function EventMovieCard({
           <h3 className={styles.title} title={m.title}>
             {m.title}
           </h3>
-          <CardFacts m={m} s={s} t={t} />
+          <CardFacts m={m} s={s} letterboxdRatings={letterboxdRatings} t={t} />
           <ContentWarningChips warnings={warningsBesideAgeLimit(m)} size="sm" />
           <OutOfTheDrawChip m={m} t={t} />
           <div className={styles.offers}>

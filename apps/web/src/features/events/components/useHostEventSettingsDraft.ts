@@ -101,6 +101,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
   const [wheelMode, setWheelMode] = useState<WheelMode>(initialFields.wheelMode);
   const [allowSeries, setAllowSeries] = useState(initialFields.allowSeries);
   const [anonymousProposals, setAnonymousProposals] = useState(initialFields.anonymousProposals);
+  const [letterboxdRatings, setLetterboxdRatings] = useState(initialFields.letterboxdRatings);
   const [maxAgeRating, setMaxAgeRating] = useState(initialFields.maxAgeRating);
   const [imposedTheme, setImposedTheme] = useState(initialFields.imposedTheme);
   const [richSharePreview, setRichSharePreview] = useState(initialFields.richSharePreview);
@@ -138,6 +139,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     richSharePreview,
     allowSeries,
     anonymousProposals: anonymousRule,
+    letterboxdRatings,
     maxAgeRating,
     imposedTheme,
     winnerCount,
@@ -157,6 +159,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     setWheelMode(next.wheelMode);
     setAllowSeries(next.allowSeries);
     setAnonymousProposals(next.anonymousProposals);
+    setLetterboxdRatings(next.letterboxdRatings);
     setMaxAgeRating(next.maxAgeRating);
     setImposedTheme(next.imposedTheme);
     setRichSharePreview(next.richSharePreview);
@@ -197,25 +200,33 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
     saveTimerRef.current = setTimeout(() => performSaveRef.current(), immediate ? 0 : 600);
   }, []);
 
-  const setRuleFields = useCallback((patch: Partial<TemplateFormFields>) => {
-    if (patch.participantLimitEnabled !== undefined)
-      setParticipantLimitEnabled(patch.participantLimitEnabled);
-    if (patch.maxParticipants !== undefined) setMaxParticipants(patch.maxParticipants);
-    if (patch.proposalLimitEnabled !== undefined)
-      setProposalLimitEnabled(patch.proposalLimitEnabled);
-    if (patch.maxProposals !== undefined) setMaxProp(patch.maxProposals);
-    if (patch.voteLimitEnabled !== undefined) setVoteLimitEnabled(patch.voteLimitEnabled);
-    if (patch.maxVotes !== undefined) setMaxVotes(patch.maxVotes);
+  const setChoiceFields = useCallback((patch: Partial<TemplateFormFields>) => {
     if (patch.wheelMode !== undefined) setWheelMode(patch.wheelMode);
     if (patch.allowSeries !== undefined) setAllowSeries(patch.allowSeries);
     if (patch.anonymousProposals !== undefined) setAnonymousProposals(patch.anonymousProposals);
+    if (patch.letterboxdRatings !== undefined) setLetterboxdRatings(patch.letterboxdRatings);
     if (patch.maxAgeRating !== undefined) setMaxAgeRating(patch.maxAgeRating);
     if (patch.imposedTheme !== undefined) setImposedTheme(patch.imposedTheme);
     if (patch.richSharePreview !== undefined) setRichSharePreview(patch.richSharePreview);
-    if (patch.winnerCount !== undefined) setWinnerCount(patch.winnerCount);
-    if (patch.themeEmoji !== undefined) setThemeEmoji(patch.themeEmoji);
-    if (patch.themeText !== undefined) setThemeText(patch.themeText);
   }, []);
+
+  const setRuleFields = useCallback(
+    (patch: Partial<TemplateFormFields>) => {
+      setChoiceFields(patch);
+      if (patch.participantLimitEnabled !== undefined)
+        setParticipantLimitEnabled(patch.participantLimitEnabled);
+      if (patch.maxParticipants !== undefined) setMaxParticipants(patch.maxParticipants);
+      if (patch.proposalLimitEnabled !== undefined)
+        setProposalLimitEnabled(patch.proposalLimitEnabled);
+      if (patch.maxProposals !== undefined) setMaxProp(patch.maxProposals);
+      if (patch.voteLimitEnabled !== undefined) setVoteLimitEnabled(patch.voteLimitEnabled);
+      if (patch.maxVotes !== undefined) setMaxVotes(patch.maxVotes);
+      if (patch.winnerCount !== undefined) setWinnerCount(patch.winnerCount);
+      if (patch.themeEmoji !== undefined) setThemeEmoji(patch.themeEmoji);
+      if (patch.themeText !== undefined) setThemeText(patch.themeText);
+    },
+    [setChoiceFields]
+  );
 
   const applyRulesPatch = useCallback(
     (patch: Partial<TemplateFormFields>) => {
@@ -342,6 +353,7 @@ export function useHostEventSettingsDraft({ slug, event, open }: HostEventSettin
       wheelMode,
       allowSeries,
       anonymousProposals: anonymousRule,
+      letterboxdRatings,
       maxAgeRating,
       imposedTheme,
       richSharePreview,

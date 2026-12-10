@@ -61,6 +61,7 @@ public static class EventTemplatePolicy
         RichSharePreview = request.RichSharePreview ?? true,
         AllowSeries = request.AllowSeries ?? false,
         AnonymousProposals = request.AnonymousProposals ?? false,
+        LetterboxdRatings = request.LetterboxdRatings ?? stored?.LetterboxdRatings ?? false,
         MaxAgeRating = EventConfigLimits.ResolveMaxAgeRating(
             new AgeLimitChange(request.MaxAgeRating, false, request.HideAdultTitles),
             request.HideAdultTitles == true ? stored?.MaxAgeRating : null),

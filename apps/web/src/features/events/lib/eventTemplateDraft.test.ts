@@ -30,6 +30,7 @@ const baseFields = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  letterboxdRatings: false,
   maxAgeRating: null,
   imposedTheme: null,
   winnerCount: '1',
@@ -44,6 +45,7 @@ const baseDraft: TemplateConfigDraft = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  letterboxdRatings: false,
   maxAgeRating: null,
   imposedTheme: null,
   winnerCount: 1,
@@ -120,6 +122,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: false,
       allowSeries: true,
       anonymousProposals: false,
+      letterboxdRatings: false,
       winnerCount: 3,
     });
 
@@ -136,6 +139,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: false,
       allowSeries: true,
       anonymousProposals: false,
+      letterboxdRatings: false,
       maxAgeRating: null,
       imposedTheme: null,
       winnerCount: '3',
@@ -168,6 +172,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: true,
       allowSeries: false,
       anonymousProposals: false,
+      letterboxdRatings: false,
       winnerCount: 1,
     });
 
@@ -185,6 +190,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: true,
       allowSeries: false,
       anonymousProposals: false,
+      letterboxdRatings: false,
       clearMaxAgeRating: true,
       imposedTheme: { genreIds: [] },
       winnerCount: 1,
@@ -211,6 +217,7 @@ describe('buildTemplateDraft', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
+      letterboxdRatings: false,
     });
 
     expect(draft.wheelMode).toBe('strictRandom');
@@ -285,6 +292,7 @@ describe('templateToDraft', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
+      letterboxdRatings: false,
       hideAdultTitles: true,
       maxAgeRating: 12,
       imposedTheme: horrorOfThe80s,
@@ -300,6 +308,7 @@ describe('templateToDraft', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
+      letterboxdRatings: false,
       maxAgeRating: 12,
       imposedTheme: horrorOfThe80s,
       winnerCount: 2,

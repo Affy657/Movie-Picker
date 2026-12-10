@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import type { MovieData } from '@/shared/types/movie';
 import { LocaleProvider } from '@/shared/i18n';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { queryKeys } from '@/shared/hooks/queryKeys';
 import buttonStyles from '@/shared/components/Button.module.css';
 import WheelModal, { confettiPalettes } from './WheelModal';
 
@@ -308,6 +310,36 @@ describe('WheelModal', () => {
     fireEvent.click(screen.getByTestId('spin-done-trigger'));
     expect(screen.getByTitle('Durée du film')).toHaveTextContent('2h49');
     expect(screen.getByTitle('Note moyenne TMDB (indicatif)')).toHaveTextContent('8,4/10');
+  });
+
+  it('gives the Letterboxd rating of the drawn movie when the night shows Letterboxd ratings', () => {
+    const drawn: MovieData = { ...baseMovie, tmdbId: 157336, voteAverage: 8.4 };
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.movies.letterboxdRating(157336), {
+      average: 4.4,
+      count: 1000,
+      url: 'https://letterboxd.com/film/interstellar/',
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <LocaleProvider>
+          <WheelModal
+            open
+            movies={[drawn, alien]}
+            winnerIndex={0}
+            winner={drawn}
+            wheelKey={1}
+            onClose={vi.fn()}
+            ratingScale="ten"
+            letterboxdRatings
+          />
+        </LocaleProvider>
+      </QueryClientProvider>
+    );
+    fireEvent.click(screen.getByTestId('spin-done-trigger'));
+
+    expect(screen.getByTitle('Note moyenne Letterboxd')).toHaveTextContent('8,8/10');
+    expect(screen.queryByTitle('Note moyenne TMDB (indicatif)')).toBeNull();
   });
 
   it('leaves out the facts TMDB does not know', () => {

@@ -192,6 +192,8 @@ public sealed record EventConfig
 
     public bool AnonymousProposals { get; init; }
 
+    public bool LetterboxdRatings { get; init; }
+
     public int? MaxAgeRating { get; init; }
 
     public ImposedTheme? ImposedTheme { get; init; }

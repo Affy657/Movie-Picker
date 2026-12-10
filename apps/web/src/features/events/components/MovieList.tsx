@@ -35,6 +35,8 @@ interface MovieListProps {
   participantAvatars?: Record<string, string>;
   participantAvatarsByPseudo?: Record<string, string>;
   ratingScale?: RatingScale;
+  ratingOf?: (movie: MovieData) => number | null;
+  letterboxdRatings?: boolean;
   viewMode?: 'grid' | 'list';
   isInWatchlist?: (movie: MovieData) => boolean;
   onToggleWatchlist?: (movie: MovieData) => void;
@@ -71,6 +73,8 @@ export default function MovieList({
   participantAvatars,
   participantAvatarsByPseudo,
   ratingScale,
+  ratingOf,
+  letterboxdRatings = false,
   viewMode = 'list',
   isInWatchlist,
   onToggleWatchlist,
@@ -125,6 +129,8 @@ export default function MovieList({
     participantAvatars,
     participantAvatarsByPseudo,
     ratingScale,
+    shownRating: ratingOf ? ratingOf(m) : m.voteAverage,
+    letterboxdRatings,
     isInWatchlist: isInWatchlist?.(m),
     onToggleWatchlist,
     onToggleWheelExclusion,

@@ -18,6 +18,7 @@ function makeTemplate(overrides: Partial<EventTemplateData> = {}): EventTemplate
     richSharePreview: true,
     allowSeries: false,
     anonymousProposals: false,
+    letterboxdRatings: false,
     hideAdultTitles: false,
     maxAgeRating: null,
     imposedTheme: null,

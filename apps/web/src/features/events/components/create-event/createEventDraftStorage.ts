@@ -82,6 +82,7 @@ function readFields(raw: unknown): TemplateFormFields {
     richSharePreview: pick(raw, fields, 'richSharePreview'),
     allowSeries: pick(raw, fields, 'allowSeries'),
     anonymousProposals: pick(raw, fields, 'anonymousProposals'),
+    letterboxdRatings: pick(raw, fields, 'letterboxdRatings'),
     maxAgeRating:
       readAgeLimit(raw.maxAgeRating) ?? ageLimitOfHiddenAdultTitles(raw.hideAdultTitles),
     imposedTheme: readImposedTheme(raw.imposedTheme),

@@ -12,6 +12,7 @@ const defaults: TemplateConfigDraft = {
   richSharePreview: true,
   allowSeries: false,
   anonymousProposals: false,
+  letterboxdRatings: false,
   maxAgeRating: null,
   imposedTheme: null,
   winnerCount: 1,
@@ -32,6 +33,7 @@ describe('describeTemplateConfig', () => {
       richSharePreview: true,
       allowSeries: true,
       anonymousProposals: false,
+      letterboxdRatings: false,
       maxAgeRating: null,
       imposedTheme: null,
       winnerCount: 3,
@@ -39,6 +41,12 @@ describe('describeTemplateConfig', () => {
 
     expect(describeTemplateConfig(draft, t)).toBe(
       '🍿 Marathon, 6 films par personne, 20 participants max, 2 votes par personne, 3 films gagnants, aléatoire strict, séries autorisées'
+    );
+  });
+
+  it('names the Letterboxd ratings when the night shows them', () => {
+    expect(describeTemplateConfig({ ...defaults, letterboxdRatings: true }, t)).toBe(
+      'notes Letterboxd'
     );
   });
 

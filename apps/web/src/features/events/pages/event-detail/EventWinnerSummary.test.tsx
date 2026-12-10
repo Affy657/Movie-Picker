@@ -6,6 +6,8 @@ import EventWinnerSummary, {
   type WinnerRatingContext,
 } from '@/features/events/pages/event-detail/EventWinnerSummary';
 import { LocaleProvider } from '@/shared/i18n';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { MovieData } from '@/shared/types/movie';
 
 vi.mock('@/features/movies/components/TriggerWarnings', () => ({
@@ -127,6 +129,33 @@ describe('EventWinnerSummary', () => {
     const card = screen.getByRole('region', { name: 'Ce soir, vous regardez' });
     expect(within(card).getByTitle('Note moyenne TMDB (indicatif)')).toHaveTextContent('7,6/10');
     expect(within(card).getByTitle('Durée du film')).toHaveTextContent('2h16');
+  });
+
+  it('gives the Letterboxd rating of the movie when the night shows Letterboxd ratings', () => {
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.movies.letterboxdRating(42), {
+      average: 3.9,
+      count: 1000,
+      url: 'https://letterboxd.com/film/the-matrix/',
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <LocaleProvider>
+          <MemoryRouter>
+            <EventWinnerSummary
+              winners={[movie({ tmdbId: 42, voteAverage: 7.6 })]}
+              isFinished={false}
+              rating={ratingContext({ scale: 'ten' })}
+              letterboxdRatings
+            />
+          </MemoryRouter>
+        </LocaleProvider>
+      </QueryClientProvider>
+    );
+    const card = screen.getByRole('region', { name: 'Ce soir, vous regardez' });
+
+    expect(within(card).getByTitle('Note moyenne Letterboxd')).toHaveTextContent('7,8/10');
+    expect(within(card).queryByTitle('Note moyenne TMDB (indicatif)')).not.toBeInTheDocument();
   });
 
   it('shows where to stream the drawn movie', () => {

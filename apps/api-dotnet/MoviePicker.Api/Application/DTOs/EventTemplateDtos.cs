@@ -21,6 +21,8 @@ public sealed class EventTemplateResponse
 
     public bool AnonymousProposals { get; init; }
 
+    public bool LetterboxdRatings { get; init; }
+
     public bool HideAdultTitles { get; init; }
 
     public int? MaxAgeRating { get; init; }
@@ -44,6 +46,7 @@ public sealed class EventTemplateResponse
             RichSharePreview = config.RichSharePreview,
             AllowSeries = config.AllowSeries,
             AnonymousProposals = config.AnonymousProposals,
+            LetterboxdRatings = config.LetterboxdRatings,
             HideAdultTitles = config.MaxAgeRating is not null,
             MaxAgeRating = config.MaxAgeRating,
             ImposedTheme = ImposedThemeResponse.From(config.ImposedTheme),
@@ -74,6 +77,8 @@ public sealed class SaveEventTemplateRequest
     public bool? AllowSeries { get; init; }
 
     public bool? AnonymousProposals { get; init; }
+
+    public bool? LetterboxdRatings { get; init; }
 
     public bool? HideAdultTitles { get; init; }
 

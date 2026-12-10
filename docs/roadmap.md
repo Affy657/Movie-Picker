@@ -64,7 +64,6 @@ Aucune entrée : la suivante est la première de Prochainement.
 ### Fiches films
 
 - `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
-- `S` **Note Letterboxd sur la fiche d'un film** : la fiche d'un film affiche sa note moyenne Letterboxd et son nombre de notes à côté de la note TMDB, avec un lien vers sa page Letterboxd.
 - `XL` **Vrai support des séries (progression par épisode)** : suivre la saison et l'épisode en cours d'une série et le prochain à voir, via les endpoints TMDB dédiés. Remplace le traitement actuel d'une série comme un simple film.
 
 ### Profil et social

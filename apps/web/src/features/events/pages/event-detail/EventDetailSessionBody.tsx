@@ -18,7 +18,10 @@ import type {
   WheelApi,
 } from './eventDetailSessionTypes';
 
-function EventWheelModalGate({ wheel }: Readonly<{ wheel: WheelApi }>) {
+function EventWheelModalGate({
+  wheel,
+  letterboxdRatings,
+}: Readonly<{ wheel: WheelApi; letterboxdRatings: boolean }>) {
   const { user } = useAuth();
   if (!wheel.isModalOpen || wheel.winnerIndex < 0 || !wheel.spinWinner) return null;
   return (
@@ -41,6 +44,7 @@ function EventWheelModalGate({ wheel }: Readonly<{ wheel: WheelApi }>) {
         winnerCount={wheel.winnerCount}
         remainingDraws={wheel.remainingDraws}
         ratingScale={user?.ratingScale}
+        letterboxdRatings={letterboxdRatings}
       />
     </Suspense>
   );
@@ -82,7 +86,7 @@ export default function EventDetailSessionBody({
           panel={participantsPanel}
         />
       ) : null}
-      <EventWheelModalGate wheel={wheel} />
+      <EventWheelModalGate wheel={wheel} letterboxdRatings={!!event.config?.letterboxdRatings} />
       <div ref={moviesSection.ref} className={styles.moviesSection}>
         {moviesSection.titled ? (
           <div className={styles.moviesToolbar}>

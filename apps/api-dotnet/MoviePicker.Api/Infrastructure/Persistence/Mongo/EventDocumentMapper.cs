@@ -98,6 +98,7 @@ public static class EventDocumentMapper
         RichSharePreview = doc.RichSharePreview,
         AllowSeries = doc.AllowSeries,
         AnonymousProposals = doc.AnonymousProposals,
+        LetterboxdRatings = doc.LetterboxdRatings,
         MaxAgeRating = doc.MaxAgeRating ?? (doc.HideAdultTitles ? AgeRating.NoAdultTitles : null),
         ImposedTheme = ToImposedTheme(doc.ImposedTheme),
         WinnerCount = doc.WinnerCount ?? EventConfig.DefaultWinnerCount
@@ -114,6 +115,7 @@ public static class EventDocumentMapper
         RichSharePreview = config.RichSharePreview,
         AllowSeries = config.AllowSeries,
         AnonymousProposals = config.AnonymousProposals,
+        LetterboxdRatings = config.LetterboxdRatings,
         HideAdultTitles = config.MaxAgeRating is not null,
         MaxAgeRating = config.MaxAgeRating,
         ImposedTheme = ToImposedThemeDocument(config.ImposedTheme),

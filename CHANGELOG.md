@@ -12,6 +12,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Le dossier technique dit ce que son auteur referait autrement** : quatre leçons du projet, de la migration du serveur à l’application mobile gelée, et l’usage réel du service en ouverture. La page « Comment ça marche » se termine par le nom de son auteur et un lien vers ce dossier.
 
+## [1.54.0] - 2026-12-10
+
+### Added
+
+- **La note Letterboxd sur la fiche d’un film** : sa moyenne et son nombre de notes s’affichent à côté de la note TMDB, dans votre échelle de notation, avec un lien vers la page du film sur Letterboxd.
+- **Notes Letterboxd dans une soirée** : l’hôte choisit, dans les règles de la soirée, la note affichée sur les films proposés, TMDB ou Letterboxd ; le tri par note et le film tiré suivent ce choix.
+
 ## [1.53.1] - 2026-12-10
 
 ### Changed
@@ -1450,7 +1457,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.53.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.54.0...HEAD
+[1.54.0]: https://github.com/Affy657/Movie-Picker/compare/v1.53.1...v1.54.0
 [1.53.1]: https://github.com/Affy657/Movie-Picker/compare/v1.53.0...v1.53.1
 [1.53.0]: https://github.com/Affy657/Movie-Picker/compare/v1.52.0...v1.53.0
 [1.52.0]: https://github.com/Affy657/Movie-Picker/compare/v1.51.2...v1.52.0
