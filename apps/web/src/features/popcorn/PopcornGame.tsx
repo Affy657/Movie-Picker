@@ -198,6 +198,7 @@ export default function PopcornGame() {
           sound={sound}
           hintId={hintId}
           reducedMotion={reducedMotion}
+          touchPad={!keyboard}
           onOver={handleOver}
         />
         <div className={styles.toolbar}>
