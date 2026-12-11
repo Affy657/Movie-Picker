@@ -6627,6 +6627,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{id}/watchlist/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WatchlistAvailabilityResponse"];
+                        "application/json": components["schemas"]["WatchlistAvailabilityResponse"];
+                        "text/json": components["schemas"]["WatchlistAvailabilityResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups/{id}/watchlist/items": {
         parameters: {
             query?: never;
@@ -17562,7 +17637,7 @@ export interface components {
             dimWatched?: boolean | null;
             hiddenTriggerWarnings?: components["schemas"]["TriggerWarning"][] | null;
             /** @enum {string|null} */
-            avatarId?: "alpha" | "beta" | "bolt" | "byte" | "crux" | "delta" | "flux" | "forge" | "gamma" | "jolt" | "kilo" | "laser" | "dex" | "sigma" | "droid" | "theta" | "chip" | "vibe" | "cute" | "wink" | "hero" | "halo" | "grin" | "cool" | "keen" | "jazz" | "fizz" | "zest" | "bold" | "epic" | "bask" | "nod" | "glow" | "zoom" | "snap" | "luxe" | null;
+            avatarId?: "sheriff" | "outlaw" | "pioneer" | "gambler" | "bounty-hunter" | "prospector" | "saloon-owner" | "rider" | "astronaut" | "android" | "alien" | "pilot" | "cyborg" | "time-traveler" | "captain" | "mechanic" | "vampire" | "witch" | "mummy" | "werewolf" | "ghost" | "zombie" | "white-lady" | "mad-scientist" | "detective" | "femme-fatale" | "gangster" | "inspector" | "reporter" | "singer" | "spy" | "burglar" | "wizard" | "elf" | "knight" | "dwarf" | "fairy" | "orc" | "queen" | "bard" | "explorer" | "pirate" | "musketeer" | "diver" | "aviator" | "archer" | "castaway" | "sea-captain" | "masked-hero" | "heroine" | "villain" | "sidekick" | "speedster" | "strongwoman" | "inventor" | "vigilante" | "gladiator" | "nile-queen" | "emperor" | "hoplite" | "pharaoh" | "priestess" | "centurion" | "oracle" | "tap-dancer" | "showgirl" | "crooner" | "silent-star" | "mime" | "conductor" | "starlet" | "sailor" | "samurai" | "ninja" | "kunoichi" | "old-master" | "monk" | "fighter" | "ronin" | "swordswoman" | "action-hero" | "punk" | "skater" | "aerobics" | "rocker" | "gamer" | "cop" | "breakdancer" | "fox" | "rabbit" | "bear" | "cat" | "owl" | "panda" | "mouse" | "penguin" | "alpha" | "beta" | "bolt" | "byte" | "crux" | "delta" | "flux" | "forge" | "gamma" | "jolt" | "kilo" | "laser" | "dex" | "sigma" | "droid" | "theta" | "chip" | "vibe" | "cute" | "wink" | "hero" | "halo" | "grin" | "cool" | "keen" | "jazz" | "fizz" | "zest" | "bold" | "epic" | "bask" | "nod" | "glow" | "zoom" | "snap" | "luxe" | null;
             useAvatarPhoto?: boolean | null;
             handle?: string | null;
             bio?: string | null;

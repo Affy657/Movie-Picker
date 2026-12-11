@@ -192,6 +192,25 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
     }
 
     [Fact]
+    public async Task WatchlistAvailability_AnswersMembers_AndHidesTheGroupFromOthers()
+    {
+        var (_, member, groupId) = await SharedGroupAsync("Streaming");
+        var stranger = await NewUserAsync("IntrusStreaming");
+        var added = await member.Client.PostAsJsonAsync($"{Route}/{groupId}/watchlist/items", new { tmdbId = 603, title = "Matrix", year = "1999" });
+        Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+
+        var answered = await member.Client.GetAsync($"{Route}/{groupId}/watchlist/availability");
+        var refused = await stranger.Client.GetAsync($"{Route}/{groupId}/watchlist/availability");
+
+        Assert.Equal(HttpStatusCode.OK, answered.StatusCode);
+        var body = await BodyOfAsync(answered);
+        Assert.Equal(JsonValueKind.Array, body.GetProperty("items").ValueKind);
+        Assert.False(body.GetProperty("hasMore").GetBoolean());
+        Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
+        Assert.Equal(ErrorCodes.GroupNotFound, await ReasonOfAsync(refused));
+    }
+
+    [Fact]
     public async Task Rename_ChangesTheNameForEveryMember()
     {
         var (owner, member, groupId) = await SharedGroupAsync("Rename");

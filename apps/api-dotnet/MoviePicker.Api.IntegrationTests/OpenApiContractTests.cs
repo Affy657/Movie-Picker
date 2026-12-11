@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Domain;
 using Xunit;
 
 namespace MoviePicker.Api.IntegrationTests;
@@ -270,6 +271,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(["system", "light", "dark"], EnumOf(schemas, "PatchUserProfileRequest", "uiTheme"));
         Assert.Equal(["five", "ten"], EnumOf(schemas, "PatchUserProfileRequest", "ratingScale"));
         Assert.Contains("purple", EnumOf(schemas, "PatchUserProfileRequest", "accentColor"));
+        Assert.Equal(AvatarCatalog.Selectable, EnumOf(schemas, "PatchUserProfileRequest", "avatarId"));
         Assert.Equal(["film", "photo"], EnumOf(schemas, "SetProfileBannerRequest", "source"));
         Assert.Equal(ShowcaseSections, ParameterEnumOf(contract, "/api/v1/movies/showcase", "get", "section"));
         Assert.Equal(ListSourceTypes, ParameterEnumOf(contract, "/api/v1/saved-lists", "get", "sourceType"));

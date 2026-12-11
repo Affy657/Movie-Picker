@@ -21,4 +21,5 @@ export const PRECACHE_IGNORES = [
   'assets/posthog-*.js',
   'assets/ReleaseNotesPage-*',
   'og-image.png',
+  'avatars/**',
 ];

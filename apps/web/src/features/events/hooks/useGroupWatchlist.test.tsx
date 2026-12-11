@@ -1,4 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { http } from 'msw';
+import { apiJson } from '@/mocks/apiJson';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { setupServer } from 'msw/node';
@@ -8,6 +10,7 @@ import { createGroupWatchlistHandlers, MOCK_LIST_OWNER } from '@/mocks/handlers'
 import {
   useAddGroupWatchlistItem,
   useGroupWatchlist,
+  useGroupWatchlistAvailability,
   useGroupWatchlistMembershipToggle,
   useRemoveGroupWatchlistItem,
 } from './useGroupWatchlist';
@@ -55,6 +58,67 @@ describe('useGroupWatchlist', () => {
       result.current.remove.mutateAsync({ groupId: 'g1', tmdbId: 976573, mediaType: 'movie' })
     );
     await waitFor(() => expect(result.current.list.data?.items).toEqual([]));
+  });
+});
+
+describe('useGroupWatchlistAvailability', () => {
+  it('reads where the films of the group list stream', async () => {
+    const netflix = { providerId: 8, name: 'Netflix', logoPath: null, type: 'flatrate' as const };
+    server.use(
+      ...createGroupWatchlistHandlers([
+        {
+          groupId: 'g1',
+          groupName: 'Les jeudis',
+          items: [{ ...perfectDays, addedBy: sam }],
+          availability: [
+            {
+              tmdbId: 976573,
+              mediaType: 'movie',
+              watchProviders: [netflix],
+              tmdbWatchPageUrl: null,
+              voteAverage: 7.6,
+              runtimeMinutes: 124,
+            },
+          ],
+        },
+      ])
+    );
+
+    const { result } = renderHook(() => useGroupWatchlistAvailability('g1'), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.items[0]?.watchProviders).toEqual([netflix]));
+  });
+
+  it('asks again while the platforms of some films are still missing', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let calls = 0;
+    server.use(
+      http.get('*/api/v1/groups/g1/watchlist/availability', () => {
+        calls += 1;
+        return apiJson<'WatchlistAvailabilityResponse'>({
+          items: [],
+          partial: calls === 1,
+          hasMore: false,
+        });
+      })
+    );
+    try {
+      const { result } = renderHook(() => useGroupWatchlistAvailability('g1'), { wrapper });
+      await waitFor(() => expect(result.current.data?.partial).toBe(true));
+
+      await vi.advanceTimersByTimeAsync(2000);
+
+      await waitFor(() => expect(result.current.data?.partial).toBe(false));
+      expect(calls).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('asks nothing without a group', () => {
+    const { result } = renderHook(() => useGroupWatchlistAvailability(undefined), { wrapper });
+
+    expect(result.current.fetchStatus).toBe('idle');
   });
 });
 

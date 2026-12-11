@@ -8,9 +8,25 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.58.0] - 2026-12-11
+
+### Added
+
+- **Des personnages de cinéma comme avatar** : 96 portraits dessinés pour Movie Picker, rangés en douze univers (western, science-fiction, épouvante, film noir, années 80…), remplacent les robots et les emoji dans le choix d’avatar. Votre photo reste possible, et un robot ou un emoji déjà choisi reste affiché.
+
 ### Changed
 
-- **La frise du dossier technique** : une alerte d’arrivée en streaming, le top 500 Letterboxd, l’ouverture d’un film sur sa plateforme, trois cartes de plus au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée rejoignent ce qui vient ensuite.
+- **La frise du dossier technique** : les avatars de personnages quittent ce qui vient ensuite.
+
+## [1.57.0] - 2026-12-11
+
+### Added
+
+- **La pioche suit vos filtres** : dans la fenêtre « Proposer un film », la pioche ne tire plus que parmi les films que les filtres laissent affichés (genre, époque, durée, note, streaming), dans la liste choisie. « À voir ensemble » et « Ma liste » deviennent deux onglets, et le filtre « En streaming » trie aussi la liste du groupe.
+
+### Changed
+
+- **La frise du dossier technique** : une alerte d’arrivée en streaming, le top 500 Letterboxd, l’ouverture d’un film sur sa plateforme, trois cartes de plus au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée rejoignent ce qui vient ensuite, et la page d’ajout de film reprise en sort.
 
 ## [1.56.1] - 2026-12-11
 
@@ -1486,7 +1502,9 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.56.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.58.0...HEAD
+[1.58.0]: https://github.com/Affy657/Movie-Picker/compare/v1.57.0...v1.58.0
+[1.57.0]: https://github.com/Affy657/Movie-Picker/compare/v1.56.1...v1.57.0
 [1.56.1]: https://github.com/Affy657/Movie-Picker/compare/v1.56.0...v1.56.1
 [1.56.0]: https://github.com/Affy657/Movie-Picker/compare/v1.55.0...v1.56.0
 [1.55.0]: https://github.com/Affy657/Movie-Picker/compare/v1.54.1...v1.55.0

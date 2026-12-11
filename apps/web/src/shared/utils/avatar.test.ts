@@ -3,6 +3,10 @@ import { apiUrl } from '@/shared/api/client';
 import { avatarUrl, isAvatarPhotoId } from '@/shared/utils/avatar';
 
 describe('avatarUrl', () => {
+  it('serves a character portrait from the site itself', () => {
+    expect(avatarUrl('femme-fatale')).toBe('/avatars/characters/femme-fatale.svg');
+  });
+
   it('serves a robot from DiceBear', () => {
     expect(avatarUrl('bolt')).toBe(
       'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=bolt&radius=50'

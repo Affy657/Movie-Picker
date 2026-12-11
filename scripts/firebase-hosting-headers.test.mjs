@@ -41,6 +41,15 @@ describe('firebase-hosting.json headers', () => {
   });
 });
 
+describe('firebase-hosting.json cache headers', () => {
+  it('lets browsers keep the character portraits for a day', () => {
+    assert.equal(
+      servedHeader('/avatars/characters/sheriff.svg', 'Cache-Control'),
+      'public, max-age=86400, must-revalidate'
+    );
+  });
+});
+
 describe('firebase-hosting.json indexing headers', () => {
   const noindexPaths = [
     '/statut',
