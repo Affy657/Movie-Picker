@@ -109,8 +109,8 @@ public sealed class StreamingArrivalPassTests
             ]
         });
 
-    private Task PersonalListAsync(string userId, int tmdbId, string title) =>
-        _watchlists.AddAsync(new WatchlistItem
+    private async Task PersonalListAsync(string userId, int tmdbId, string title) =>
+        await _watchlists.AddAsync(new WatchlistItem
         {
             UserId = userId,
             TmdbId = tmdbId,

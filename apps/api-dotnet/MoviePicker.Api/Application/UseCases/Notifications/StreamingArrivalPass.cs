@@ -182,7 +182,7 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
         item.TmdbId == title.TmdbId && item.MediaType == title.MediaType;
 
     private async Task<int> TellAsync(
-        IReadOnlyList<string> userIds,
+        List<string> userIds,
         StreamingArrival arrival,
         FriendGroup? group,
         DateTimeOffset now,
