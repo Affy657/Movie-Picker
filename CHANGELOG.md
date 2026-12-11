@@ -8,9 +8,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Des personnages de cinéma comme avatar** : 96 portraits dessinés pour Movie Picker, rangés en douze univers (western, science-fiction, épouvante, film noir, années 80…), remplacent les robots et les emoji dans le choix d’avatar. Votre photo reste possible, et un robot ou un emoji déjà choisi reste affiché.
+
 ### Changed
 
-- **La frise du dossier technique** : une alerte d’arrivée en streaming, le top 500 Letterboxd, l’ouverture d’un film sur sa plateforme, trois cartes de plus au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée rejoignent ce qui vient ensuite.
+- **La frise du dossier technique** : une alerte d’arrivée en streaming, le top 500 Letterboxd, l’ouverture d’un film sur sa plateforme, trois cartes de plus au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée rejoignent ce qui vient ensuite, que les avatars de personnages quittent.
 
 ## [1.56.1] - 2026-12-11
 
