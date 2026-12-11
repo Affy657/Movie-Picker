@@ -64,16 +64,16 @@ describe('AccountPage (MSW)', () => {
       })
     );
 
-    renderAccount('/settings/preferences');
+    renderAccount('/settings/apparence');
 
-    expect(await screen.findByRole('heading', { name: 'Préférences' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Apparence' })).toBeInTheDocument();
 
     const darkRadio = await screen.findByRole('radio', { name: /sombre/i });
     await user.click(darkRadio);
     await waitFor(() => expect(patchedTheme).toBe('dark'));
   });
 
-  it('names my colour in the preferences and sends me to my profile to change it', async () => {
+  it('lets me pick my colour in the appearance', async () => {
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () =>
         apiJson<'UserProfileResponse'>(
@@ -89,14 +89,10 @@ describe('AccountPage (MSW)', () => {
       )
     );
 
-    renderAccount('/settings/preferences');
+    renderAccount('/settings/apparence');
 
-    expect(await screen.findByText('Turquoise')).toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup', { name: /couleur/i })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Changer dans mon profil' })).toHaveAttribute(
-      'href',
-      '/settings/profil#couleur'
-    );
+    const colours = await screen.findByRole('radiogroup', { name: 'Couleur d’accent' });
+    expect(within(colours).getByRole('radio', { name: 'Turquoise' })).toBeInTheDocument();
   });
 
   it('shows the rating scale and sends ratingScale to the profile PATCH', async () => {
@@ -132,9 +128,9 @@ describe('AccountPage (MSW)', () => {
       })
     );
 
-    renderAccount('/settings/preferences');
+    renderAccount('/settings/apparence');
 
-    expect(await screen.findByRole('heading', { name: 'Préférences' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Apparence' })).toBeInTheDocument();
 
     const tenRadio = await screen.findByRole('radio', { name: 'Sur 10' });
     await user.click(tenRadio);
@@ -159,9 +155,9 @@ describe('AccountPage (MSW)', () => {
       })
     );
 
-    renderAccount('/settings/preferences');
+    renderAccount('/settings/contenu');
 
-    const section = await screen.findByRole('group', { name: 'Trigger warnings' });
+    const section = await screen.findByRole('region', { name: 'Avertissements affichés' });
     const switches = within(section).getAllByRole('switch');
     expect(switches).toHaveLength(8);
     expect(switches.every((toggle) => toggle.getAttribute('aria-checked') === 'true')).toBe(true);
@@ -199,7 +195,7 @@ describe('AccountPage (MSW)', () => {
       })
     );
 
-    renderAccount('/settings/preferences');
+    renderAccount('/settings/contenu');
 
     const animalDeath = await screen.findByRole('switch', { name: 'Mort d’un animal' });
     expect(animalDeath).toHaveAttribute('aria-checked', 'false');
@@ -207,6 +203,36 @@ describe('AccountPage (MSW)', () => {
     await user.click(animalDeath);
 
     await waitFor(() => expect(patchedHidden).toEqual(['vomiting']));
+  });
+
+  it('hides every trigger warning at once, then shows them all again', async () => {
+    const user = userEvent.setup();
+    const patches: (string[] | undefined)[] = [];
+    let hidden: UserProfile['hiddenTriggerWarnings'] = [];
+    const profile = { userId: 'u-acc', displayName: 'Pat', emailMasked: 'p***@test.local' };
+
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(
+          buildUserProfile({ ...profile, hiddenTriggerWarnings: hidden })
+        )
+      ),
+      http.patch(`${TEST_API_V1}/auth/me`, async ({ request }) => {
+        const body = (await request.json()) as Pick<UserProfile, 'hiddenTriggerWarnings'>;
+        patches.push(body.hiddenTriggerWarnings);
+        hidden = body.hiddenTriggerWarnings ?? [];
+        return apiJson<'UserProfileResponse'>(
+          buildUserProfile({ ...profile, hiddenTriggerWarnings: hidden })
+        );
+      })
+    );
+
+    renderAccount('/settings/contenu');
+
+    await user.click(await screen.findByRole('button', { name: 'Tout masquer' }));
+    await waitFor(() => expect(patches[0]).toHaveLength(8));
+    await user.click(await screen.findByRole('button', { name: 'Tout afficher' }));
+    await waitFor(() => expect(patches[1]).toEqual([]));
   });
 
   it('does not show the rating scale control for a signed-out visitor', async () => {
@@ -248,7 +274,7 @@ describe('AccountPage (MSW)', () => {
     expect(screen.getByRole('link', { name: /retour à l.accueil/i })).toHaveAttribute('href', '/');
   });
 
-  it('sends an unknown section to the preferences without stacking segments', async () => {
+  it('sends an unknown section to the profile without stacking segments', async () => {
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () =>
         apiJson<'UserProfileResponse'>(
@@ -274,8 +300,8 @@ describe('AccountPage (MSW)', () => {
       </AppTestProviders>
     );
 
-    expect(await screen.findByRole('heading', { name: 'Préférences' })).toBeInTheDocument();
-    expect(screen.getByTestId('location').textContent).toBe('/settings/preferences');
+    expect(await screen.findByRole('heading', { name: 'Profil' })).toBeInTheDocument();
+    expect(screen.getByTestId('location').textContent).toBe('/settings/profil');
   });
 });
 

@@ -26,7 +26,7 @@ const ME = buildUserProfile({
   avatarId: 'alpha',
 });
 
-function renderAccount(initialPath = '/settings/securite', client?: QueryClient) {
+function renderAccount(initialPath = '/settings/donnees', client?: QueryClient) {
   return render(
     <AppTestProviders client={client}>
       <MemoryRouter initialEntries={[initialPath]}>
@@ -181,7 +181,7 @@ describe('AccountPage — zone de danger (MSW)', () => {
     client.setQueryData(queryKeys.watchlist.list, [{ tmdbId: 603 }]);
     setStoredParticipant('soiree-danger', 'p1', 'Danger Tester');
 
-    renderAccount('/settings/securite', client);
+    renderAccount('/settings/donnees', client);
 
     await user.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
     await user.type(

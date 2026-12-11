@@ -15,7 +15,7 @@ function refreshPublicCollections(queryClient: QueryClient): Promise<void> {
   ).then(() => undefined);
 }
 
-export function useCollectionVisibility(field: CollectionVisibilityField) {
+export function useCollectionVisibility(field: CollectionVisibilityField, onSaved?: () => void) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { error, apply } = useOptimisticProfilePatch('lists.visibility.error');
@@ -23,7 +23,10 @@ export function useCollectionVisibility(field: CollectionVisibilityField) {
 
   const change = (next: boolean) => {
     if (!user) return;
-    apply({ [field]: next }, () => refreshPublicCollections(queryClient));
+    apply({ [field]: next }, () => {
+      onSaved?.();
+      return refreshPublicCollections(queryClient);
+    });
   };
 
   return { ready: !!user, isPublic, error, change };

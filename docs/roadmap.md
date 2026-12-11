@@ -35,9 +35,8 @@ Aucune entrée : la suivante est la première de Prochainement.
 ## ⏭️ Prochainement
 
 1. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
-2. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
-3. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
-4. `?` **Retravailler la page d'ajout de film** : la fenêtre où l'on cherche et propose un film dans une soirée est reprise, et la pioche ne tire plus que parmi les films que les filtres choisis laissent affichés (genres, décennie, durée), au lieu de toute la liste « À voir ensemble » du groupe. Périmètre à cadrer.
+2. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
+3. `?` **Retravailler la page d'ajout de film** : la fenêtre où l'on cherche et propose un film dans une soirée est reprise, et la pioche ne tire plus que parmi les films que les filtres choisis laissent affichés (genres, décennie, durée), au lieu de toute la liste « À voir ensemble » du groupe. Périmètre à cadrer.
 
 ---
 
@@ -50,6 +49,8 @@ Aucune entrée : la suivante est la première de Prochainement.
 - `M` **Notes à l'aveugle, révélées ensemble** : les notes d'un film restent cachées jusqu'à ce que tous les participants aient noté, ou 48 h après la soirée. Une notification annonce alors leur révélation, avec la moyenne, le plus grand écart, qui a adoré et qui a détesté.
 - `M` **Un agenda des soirées à suivre** : un lien à coller une fois dans Google Agenda ou le Calendrier d'Apple, où chaque soirée rejointe et chaque soirée de ses groupes apparaît d'elle-même et suit ses changements de date.
 - `M` **Soirée à distance synchronisée** : une fois le film gagnant désigné, la page soirée guide l'hôte pour lancer une session de visionnage synchronisé avec une extension existante (Teleparty, Scener…) et en partage le lien aux participants.
+- `M` **Rappels de soirée par e-mail** : le rappel d'une soirée (la veille, une heure avant) arrive aussi par e-mail, à activer dans Paramètres, Notifications. Utile sur un iPhone où l'app n'est pas installée et ne reçoit donc aucun push.
+- `M` **Réglages par défaut de mes soirées** : l'hôte choisit dans ses paramètres le modèle de soirée appliqué d'office à chaque nouvelle soirée, et y gère ses modèles enregistrés (renommer, supprimer).
 
 ### Accueil, aide et contact
 

@@ -25,7 +25,7 @@ vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) 
 function renderAccount(client = createTestQueryClient()) {
   return render(
     <AppTestProviders client={client}>
-      <MemoryRouter initialEntries={['/settings/integrations']}>
+      <MemoryRouter initialEntries={['/settings/letterboxd']}>
         <Routes>
           <Route path="/settings/*" element={<AccountPage />} />
         </Routes>

@@ -317,13 +317,12 @@ export const techFr = {
     nextWhen: 'Ensuite',
     nextWhat: 'Prochainement',
     nextDetail:
-      'Les entrées en file, dans l’ordre où elles se prennent : la page d’un groupe d’abord, puis les paramètres revus, des avatars de cinéma et une page d’ajout de film reprise, avec une pioche qui suit les filtres.',
+      'Les entrées en file, dans l’ordre où elles se prennent : la page d’un groupe d’abord, puis des avatars de cinéma et une page d’ajout de film reprise, avec une pioche qui suit les filtres.',
     nextHint:
       'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
     nextItem1: 'Page d’un groupe',
-    nextItem2: 'Paramètres revus',
-    nextItem3: 'Avatars de cinéma',
-    nextItem4: 'Ajout de film et pioche filtrée',
+    nextItem2: 'Avatars de cinéma',
+    nextItem3: 'Ajout de film et pioche filtrée',
     v2When: 'Sans date annoncée',
     v2What: 'V2',
     v2Detail:
