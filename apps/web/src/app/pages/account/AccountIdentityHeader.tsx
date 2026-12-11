@@ -20,7 +20,7 @@ export default function AccountIdentityHeader({
   const { patchProfile } = useAuth();
   const { uploadPhoto, deletePhoto } = useAvatarPhotoActions();
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
-  const avatarSize = 'lg';
+  const avatarSize = variant === 'desktop' ? 'md' : 'lg';
   const ownProfile = ownProfileDestination(user);
 
   return (
@@ -42,13 +42,6 @@ export default function AccountIdentityHeader({
           <p className={styles.identityName}>{user.displayName}</p>
           {user.handle && <p className={styles.identityHandle}>@{user.handle}</p>}
         </div>
-
-        {ownProfile.isPublicProfile && variant === 'desktop' && (
-          <Link to={ownProfile.path} className={styles.identityLink}>
-            <Globe size={ICON_SIZE.md} aria-hidden />
-            <span>{t('profile.settings.viewMyProfile')}</span>
-          </Link>
-        )}
       </div>
 
       {avatarModalOpen && (

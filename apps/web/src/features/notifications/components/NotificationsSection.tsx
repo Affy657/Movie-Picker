@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import clsx from 'clsx';
-import { Bell, BellOff } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff } from 'lucide-react';
 import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
 import {
   fetchNotificationPreferences,
@@ -17,6 +17,7 @@ import InstallPwaDialog from '@/shared/components/InstallPwaDialog';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import Toggle from '@/shared/components/Toggle';
+import ToggleRow from '@/shared/components/ToggleRow';
 import { getErrorMessage } from '@/shared/api/apiError';
 import sharedStyles from '@/shared/components/SettingsSection.module.css';
 import styles from './NotificationsSection.module.css';
@@ -88,7 +89,8 @@ function NotificationsUnsupported() {
   const install = usePwaInstallClick('notifications');
   const needsHomeScreen = isIosRuntime() && !isStandaloneRuntime();
 
-  if (!needsHomeScreen) return <p className="hint">{t('notifications.unsupported')}</p>;
+  if (!needsHomeScreen)
+    return <p className={clsx('hint', styles.unsupported)}>{t('notifications.unsupported')}</p>;
 
   return (
     <div className={styles.unsupportedIos}>
@@ -105,6 +107,75 @@ function NotificationsUnsupported() {
   );
 }
 
+type Preferences = Record<NotificationTypeKey, boolean>;
+type PreferenceUpdate = { type: NotificationTypeKey; enabled: boolean };
+
+function preferencesOf(list: ReadonlyArray<PreferenceUpdate>): Preferences {
+  return Object.fromEntries(list.map((p) => [p.type, p.enabled])) as Preferences;
+}
+
+function isEnabled(prefs: Preferences, type: NotificationTypeKey): boolean {
+  return prefs[type] ?? true;
+}
+
+function PreferenceGroup({
+  group,
+  prefs,
+  saving,
+  onChange,
+}: Readonly<{
+  group: PrefGroup;
+  prefs: Preferences;
+  saving: boolean;
+  onChange: (updates: PreferenceUpdate[]) => void;
+}>) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const countId = useId();
+  const enabledCount = group.types.filter((type) => isEnabled(prefs, type)).length;
+
+  return (
+    <Card
+      as="section"
+      aria-labelledby={titleId}
+      padding="none"
+      elevation="sm"
+      className={sharedStyles.card}
+    >
+      <div className={sharedStyles.groupHead}>
+        <div className={sharedStyles.rowMain}>
+          <h3 id={titleId} className={sharedStyles.groupTitle}>
+            {t(group.legendKey)}
+          </h3>
+          <p id={countId} className={sharedStyles.rowSub}>
+            {t('notifications.groupCount', {
+              count: String(enabledCount),
+              total: String(group.types.length),
+            })}
+          </p>
+        </div>
+        <Toggle
+          checked={enabledCount > 0}
+          ariaLabelledBy={titleId}
+          ariaDescribedBy={countId}
+          disabled={saving}
+          onChange={(enabled) => onChange(group.types.map((type) => ({ type, enabled })))}
+        />
+      </div>
+      {group.types.map((type) => (
+        <ToggleRow
+          key={type}
+          title={t(PREF_LABEL_KEYS[type])}
+          checked={isEnabled(prefs, type)}
+          disabled={saving}
+          onChange={(enabled) => onChange([{ type, enabled }])}
+          className={sharedStyles.toggleRow}
+        />
+      ))}
+    </Card>
+  );
+}
+
 export default function NotificationsSection({ onSaved }: Readonly<{ onSaved?: () => void }> = {}) {
   const { t } = useTranslation();
   const {
@@ -117,44 +188,31 @@ export default function NotificationsSection({ onSaved }: Readonly<{ onSaved?: (
     unsubscribe,
   } = usePushNotifications();
 
-  const [prefs, setPrefs] = useState<Record<NotificationTypeKey, boolean> | null>(null);
-  const [savingPref, setSavingPref] = useState<NotificationTypeKey | null>(null);
+  const [prefs, setPrefs] = useState<Preferences | null>(null);
+  const [saving, setSaving] = useState(false);
   const [prefsError, setPrefsError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchNotificationPreferences()
-      .then((res) =>
-        setPrefs(
-          Object.fromEntries(res.preferences.map((p) => [p.type, p.enabled])) as Record<
-            NotificationTypeKey,
-            boolean
-          >
-        )
-      )
+      .then((res) => setPrefs(preferencesOf(res.preferences)))
       .catch((err) => setPrefsError(getErrorMessage(err, t('notifications.prefsLoadError'))));
   }, [t]);
 
-  const handleTogglePref = useCallback(
-    async (type: NotificationTypeKey) => {
-      if (!prefs) return;
-      setSavingPref(type);
+  const savePreferences = useCallback(
+    async (updates: PreferenceUpdate[]) => {
+      setSaving(true);
       try {
-        const updated = await patchNotificationPreferences([{ type, enabled: !prefs[type] }]);
-        setPrefs(
-          Object.fromEntries(updated.preferences.map((p) => [p.type, p.enabled])) as Record<
-            NotificationTypeKey,
-            boolean
-          >
-        );
+        const updated = await patchNotificationPreferences(updates);
+        setPrefs(preferencesOf(updated.preferences));
         setPrefsError(null);
         onSaved?.();
       } catch (err) {
         setPrefsError(getErrorMessage(err, t('notifications.prefsSaveError')));
       } finally {
-        setSavingPref(null);
+        setSaving(false);
       }
     },
-    [prefs, t, onSaved]
+    [t, onSaved]
   );
 
   const togglePush = () => {
@@ -175,8 +233,6 @@ export default function NotificationsSection({ onSaved }: Readonly<{ onSaved?: (
           {prefsError}
         </p>
       )}
-
-      {permission === 'denied' && <p className="hint">{t('notifications.permissionDenied')}</p>}
 
       {supported ? (
         <Card padding="none" elevation="sm" className={sharedStyles.card}>
@@ -200,33 +256,29 @@ export default function NotificationsSection({ onSaved }: Readonly<{ onSaved?: (
               }
             />
           </div>
+          {permission === 'denied' && (
+            <div className={clsx(sharedStyles.attention, sharedStyles.cardAttention)}>
+              <AlertTriangle size={ICON_SIZE.sm} aria-hidden />
+              <span className={sharedStyles.attentionText}>
+                {t('notifications.permissionDenied')}
+              </span>
+            </div>
+          )}
         </Card>
       ) : (
         <NotificationsUnsupported />
       )}
 
-      {prefs && (
-        <Card padding="none" elevation="sm" className={sharedStyles.card}>
-          {PREF_GROUPS.map((group) => (
-            <fieldset className={styles.prefGroup} key={group.legendKey}>
-              <legend className={styles.prefGroupLegend}>{t(group.legendKey)}</legend>
-              {group.types.map((type) => (
-                <div className={styles.prefRow} key={type}>
-                  <span id={`notif-pref-${type}`} className={styles.prefLabel}>
-                    {t(PREF_LABEL_KEYS[type])}
-                  </span>
-                  <Toggle
-                    checked={prefs[type] ?? true}
-                    ariaLabelledBy={`notif-pref-${type}`}
-                    disabled={savingPref === type}
-                    onChange={() => handleTogglePref(type)}
-                  />
-                </div>
-              ))}
-            </fieldset>
-          ))}
-        </Card>
-      )}
+      {prefs &&
+        PREF_GROUPS.map((group) => (
+          <PreferenceGroup
+            key={group.legendKey}
+            group={group}
+            prefs={prefs}
+            saving={saving}
+            onChange={(updates) => void savePreferences(updates)}
+          />
+        ))}
     </>
   );
 }

@@ -286,12 +286,28 @@ describe('ProfileEditPage (MSW)', () => {
     expect(patchBody!.isProfilePublic).toBe(false);
   });
 
-  it('leaves the visibility of À voir to the ⋯ menu of the list, not to the settings', async () => {
+  it('groups the visibility of my profile, my watchlist and my watched films', async () => {
+    const user = userEvent.setup();
+    let patchBody: Record<string, unknown> | null = null;
+    server.use(
+      http.patch(`${TEST_API_V1}/auth/me`, async ({ request }) => {
+        patchBody = (await request.json()) as Record<string, unknown>;
+        return apiJson<'UserProfileResponse'>({ ...baseUser, isWatchedPublic: false });
+      })
+    );
+
     renderProfile();
     await screen.findByDisplayValue('Alice');
 
-    expect(screen.queryByRole('switch', { name: /watchlist/i })).toBeNull();
-    expect(screen.queryByText(/movie-picker\.fr\/u\/alice\/watchlist/i)).toBeNull();
+    const visibility = screen.getByRole('region', { name: 'Visibilité' });
+    expect(within(visibility).getByRole('switch', { name: 'Profil public' })).toBeInTheDocument();
+    expect(within(visibility).getByRole('switch', { name: 'Ma liste À voir' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await user.click(within(visibility).getByRole('switch', { name: 'Mes films vus' }));
+
+    await waitFor(() => expect(patchBody).toEqual({ isWatchedPublic: false }));
   });
 
   it('refreshes my cached public profile after a save', async () => {
@@ -339,15 +355,16 @@ describe('ProfileEditPage (MSW)', () => {
     });
   });
 
-  it('edits the profile on a page of its own, outside the settings menu, with a way back', async () => {
+  it('edits the profile inside the settings, with a link to my public profile', async () => {
     renderProfile();
     await screen.findByDisplayValue('Alice');
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Modifier le profil' })
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Mon profil' })).toHaveAttribute('href', '/u/alice');
-    expect(screen.queryByRole('navigation', { name: /rubriques/i })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Profil' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Voir mon profil public' })).toHaveAttribute(
+      'href',
+      '/u/alice'
+    );
+    expect(screen.queryByRole('radiogroup', { name: /couleur/i })).toBeNull();
   });
 
   it('shows the name and the bio being typed in the preview of the profile', async () => {
@@ -370,12 +387,6 @@ describe('ProfileEditPage (MSW)', () => {
     expect(within(preview).getByText('Alicia')).toBeInTheDocument();
     expect(within(preview).getByText('Cinéphile')).toBeInTheDocument();
     expect(within(preview).getByText('@alice')).toBeInTheDocument();
-  });
-
-  it('lets me pick my colour on the page', async () => {
-    renderProfile();
-
-    expect(await screen.findByRole('radiogroup', { name: 'Couleur' })).toBeInTheDocument();
   });
 
   describe('handle', () => {

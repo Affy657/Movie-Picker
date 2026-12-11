@@ -8,6 +8,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Des paramètres plus clairs** : sept rubriques (Profil, Apparence, Notifications, Contenu sensible, Connexion et sécurité, Letterboxd, Données et compte), et le profil se modifie dans le même gabarit. La couleur d’accent passe dans Apparence, Google et GitHub dans Connexion et sécurité, et la visibilité de votre liste À voir et de vos films vus se règle dans Profil.
+- **Les notifications par groupe** : un interrupteur coupe ou rallume tout un groupe d’un geste, avec le nombre de notifications actives.
+- **Les avertissements de contenu** : un bouton les masque ou les affiche tous d’un coup.
+- **La frise du dossier technique** : les paramètres revus quittent ce qui vient ensuite.
+
 ## [1.59.0] - 2026-12-11
 
 ### Added
