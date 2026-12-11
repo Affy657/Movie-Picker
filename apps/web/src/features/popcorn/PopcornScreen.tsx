@@ -1,4 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { ChevronUp } from 'lucide-react';
+import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation } from '@/shared/i18n';
 import type { PopcornLabels, PopcornMode } from './drawPopcornRun';
 import { popcornWeeklyRandom, popcornWeekKey } from './popcornWeekly';
@@ -27,6 +29,7 @@ type PopcornScreenProps = {
   sound: PopcornSound;
   hintId: string;
   reducedMotion: boolean;
+  touchPad: boolean;
   onOver: (result: PopcornResult) => void;
 };
 
@@ -44,6 +47,7 @@ export default function PopcornScreen({
   sound,
   hintId,
   reducedMotion,
+  touchPad,
   onOver,
 }: Readonly<PopcornScreenProps>) {
   const { t } = useTranslation();
@@ -138,7 +142,14 @@ export default function PopcornScreen({
       onPointerCancel={release}
       onPointerLeave={release}
     >
-      <canvas ref={canvasRef} className={styles.canvas} />
+      <span className={styles.view}>
+        <canvas ref={canvasRef} className={styles.canvas} />
+      </span>
+      {touchPad ? (
+        <span className={styles.pad} data-testid="popcorn-pad">
+          <ChevronUp size={ICON_SIZE['3xl']} aria-hidden="true" />
+        </span>
+      ) : null}
     </button>
   );
 }

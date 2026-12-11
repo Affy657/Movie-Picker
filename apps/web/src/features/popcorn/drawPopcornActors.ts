@@ -1,5 +1,6 @@
 import { CLAP } from '@/shared/brand/brandArt';
 import { dot, FULL_TURN, roundRect, withAlpha, type Ctx } from './drawPopcornShapes';
+import type { PopcornLayers } from './popcornLayers';
 import type { PopcornPalette, PopcornSkinPalette } from './popcornPalette';
 import {
   POPCORN_PLAYER,
@@ -31,6 +32,8 @@ const DEATH_TILT = 1.15;
 const DEATH_TILT_SECONDS = 0.22;
 const BLINK_PERIOD = 3.2;
 const BLINK_SECONDS = 0.12;
+const SPRITE_MARGIN = 10;
+const KERNEL_GLOW = 14;
 
 let clapPaths: { play: Path2D; stripes: Path2D } | null = null;
 
@@ -153,17 +156,7 @@ function drawViewer(ctx: Ctx, palette: PopcornPalette, obstacle: PopcornObstacle
   dot(ctx, centreX + 3.6, top + 7.4, 1.1);
 }
 
-function drawTicket(
-  ctx: Ctx,
-  palette: PopcornPalette,
-  obstacle: PopcornObstacle,
-  top: number,
-  time: number
-) {
-  const { width, height } = obstacle;
-  ctx.save();
-  ctx.translate(Math.round(obstacle.x) + width / 2, top + height / 2);
-  ctx.rotate(Math.sin(time * 9) * 0.18);
+function paintTicket(ctx: Ctx, palette: PopcornPalette, width: number, height: number) {
   ctx.fillStyle = palette.ticket;
   roundRect(ctx, -width / 2, -height / 2, width, height, 3);
   ctx.fillStyle = palette.sky;
@@ -175,7 +168,44 @@ function drawTicket(
   ctx.fillRect(-9, -3, 10, 2);
   ctx.fillRect(-9, 1, 7, 2);
   ctx.fillRect(6, -6, 1, 12);
+}
+
+function drawTicket(
+  ctx: Ctx,
+  palette: PopcornPalette,
+  obstacle: PopcornObstacle,
+  top: number,
+  time: number,
+  layers: PopcornLayers
+) {
+  const { width, height } = obstacle;
+  ctx.save();
+  ctx.translate(Math.round(obstacle.x) + width / 2, top + height / 2);
+  ctx.rotate(Math.sin(time * 9) * 0.18);
+  layers.draw(
+    ctx,
+    {
+      key: `ticket:${width}x${height}`,
+      width: width + SPRITE_MARGIN * 2,
+      height: height + SPRITE_MARGIN * 2,
+      paint: (layer) => {
+        layer.translate(width / 2 + SPRITE_MARGIN, height / 2 + SPRITE_MARGIN);
+        paintTicket(layer, palette, width, height);
+      },
+    },
+    -width / 2 - SPRITE_MARGIN,
+    -height / 2 - SPRITE_MARGIN
+  );
   ctx.restore();
+}
+
+function paintStillObstacle(layer: Ctx, palette: PopcornPalette, obstacle: PopcornObstacle) {
+  const top = SPRITE_MARGIN;
+  const base = top + obstacle.height;
+  const placed = { ...obstacle, x: SPRITE_MARGIN };
+  if (obstacle.kind === 'clap') drawClap(layer, palette, placed, top);
+  else if (obstacle.kind === 'cup') drawCup(layer, palette, placed, top, base);
+  else drawReels(layer, palette, placed, base);
 }
 
 export function drawPopcornObstacle(
@@ -183,7 +213,8 @@ export function drawPopcornObstacle(
   palette: PopcornPalette,
   obstacle: PopcornObstacle,
   groundY: number,
-  time: number
+  time: number,
+  layers: PopcornLayers
 ) {
   const base = groundY - obstacle.lift;
   const top = base - obstacle.height;
@@ -196,44 +227,64 @@ export function drawPopcornObstacle(
       obstacle.width * 0.55
     );
   switch (obstacle.kind) {
-    case 'clap':
-      drawClap(ctx, palette, obstacle, top);
-      return;
-    case 'cup':
-      drawCup(ctx, palette, obstacle, top, base);
-      return;
-    case 'reels':
-      drawReels(ctx, palette, obstacle, base);
-      return;
     case 'viewer':
       drawViewer(ctx, palette, obstacle, top);
       return;
+    case 'ticket':
+      drawTicket(ctx, palette, obstacle, top, time, layers);
+      return;
     default:
-      drawTicket(ctx, palette, obstacle, top, time);
+      layers.draw(
+        ctx,
+        {
+          key: `${obstacle.kind}:${obstacle.width}x${obstacle.height}`,
+          width: obstacle.width + SPRITE_MARGIN * 2,
+          height: obstacle.height + SPRITE_MARGIN * 2,
+          paint: (layer) => paintStillObstacle(layer, palette, obstacle),
+        },
+        Math.round(obstacle.x) - SPRITE_MARGIN,
+        top - SPRITE_MARGIN
+      );
   }
+}
+
+function paintKernel(layer: Ctx, palette: PopcornPalette) {
+  const x = KERNEL_GLOW;
+  const y = KERNEL_GLOW;
+  const glow = layer.createRadialGradient(x, y, 1, x, y, KERNEL_GLOW);
+  glow.addColorStop(0, palette.glow);
+  glow.addColorStop(1, palette.glowFade);
+  layer.fillStyle = glow;
+  layer.fillRect(0, 0, KERNEL_GLOW * 2, KERNEL_GLOW * 2);
+  layer.fillStyle = palette.kernelShade;
+  dot(layer, x - 3, y + 1, 4.2);
+  dot(layer, x + 3, y + 1, 4.2);
+  layer.fillStyle = palette.kernel;
+  dot(layer, x, y - 2, 4.6);
+  dot(layer, x - 3, y, 3.6);
+  dot(layer, x + 3, y, 3.6);
+  layer.fillStyle = palette.kernelLight;
+  dot(layer, x - 1.5, y - 3.5, 1.4);
 }
 
 export function drawPopcornKernel(
   ctx: Ctx,
   palette: PopcornPalette,
   kernel: PopcornKernel,
-  y: number
+  y: number,
+  layers: PopcornLayers
 ) {
-  const { x } = kernel;
-  const glow = ctx.createRadialGradient(x, y, 1, x, y, 14);
-  glow.addColorStop(0, palette.glow);
-  glow.addColorStop(1, palette.glowFade);
-  ctx.fillStyle = glow;
-  ctx.fillRect(x - 14, y - 14, 28, 28);
-  ctx.fillStyle = palette.kernelShade;
-  dot(ctx, x - 3, y + 1, 4.2);
-  dot(ctx, x + 3, y + 1, 4.2);
-  ctx.fillStyle = palette.kernel;
-  dot(ctx, x, y - 2, 4.6);
-  dot(ctx, x - 3, y, 3.6);
-  dot(ctx, x + 3, y, 3.6);
-  ctx.fillStyle = palette.kernelLight;
-  dot(ctx, x - 1.5, y - 3.5, 1.4);
+  layers.draw(
+    ctx,
+    {
+      key: 'kernel',
+      width: KERNEL_GLOW * 2,
+      height: KERNEL_GLOW * 2,
+      paint: (layer) => paintKernel(layer, palette),
+    },
+    kernel.x - KERNEL_GLOW,
+    y - KERNEL_GLOW
+  );
 }
 
 function drawCrown(ctx: Ctx, skin: PopcornSkinPalette, x: number, y: number) {

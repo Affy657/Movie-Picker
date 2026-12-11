@@ -11,14 +11,15 @@
 }
 
 .screen {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   width: 100%;
-  height: 15rem;
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--color-popcorn-sky);
+  background: none;
+  color: var(--color-text-muted);
   cursor: pointer;
   touch-action: none;
   user-select: none;
@@ -32,10 +33,32 @@
   outline-offset: var(--outline-offset);
 }
 
+.view {
+  display: block;
+  height: 15rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-popcorn-sky);
+}
+
 .canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.pad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-20);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.screen:active .pad {
+  background: var(--color-surface-active);
 }
 
 .toolbar {

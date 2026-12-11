@@ -202,6 +202,23 @@ describe('PopcornGame', () => {
     expect(loop.release).toHaveBeenCalledTimes(2);
   });
 
+  it('puts a jump pad under the screen of a phone, so the thumb leaves the game in view', () => {
+    renderGame();
+    const pad = within(gameButton()).getByTestId('popcorn-pad');
+    fireEvent.pointerDown(pad, { clientY: 300 });
+    expect(loop.press).toHaveBeenCalledTimes(1);
+    fireEvent.pointerMove(pad, { clientY: 340 });
+    expect(loop.drop).toHaveBeenCalledTimes(1);
+    fireEvent.pointerUp(pad);
+    expect(loop.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the whole screen for the game on a computer', () => {
+    stubHoverCapability();
+    renderGame();
+    expect(screen.queryByTestId('popcorn-pad')).not.toBeInTheDocument();
+  });
+
   it('plays the show of the week on the same course for everyone', async () => {
     const user = userEvent.setup();
     renderGame();
@@ -309,6 +326,7 @@ describe('PopcornGame', () => {
       sound: createPopcornSound(false, () => null),
       hintId: 'hint',
       reducedMotion: false,
+      touchPad: true,
       onOver: vi.fn(),
     };
     const first = labelsWith('Record');

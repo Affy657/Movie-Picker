@@ -117,6 +117,53 @@ describe('startPopcornLoop', () => {
     expect(canvas.height).toBe(460);
   });
 
+  it('draws with fewer pixels when the phone cannot keep up', () => {
+    vi.stubGlobal('devicePixelRatio', 3);
+    const create = document.createElement.bind(document);
+    const made: HTMLCanvasElement[] = [];
+    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const element = create(tag);
+      if (element instanceof HTMLCanvasElement) made.push(element);
+      return element;
+    });
+    const { canvas, loop } = startLoop();
+    runFrame();
+    loop.press();
+    loop.release();
+    for (let index = 0; index < 70; index++) {
+      loop.state.obstacles.length = 0;
+      runFrame(index % 2 ? 50 : 16);
+    }
+    expect(canvas.width).toBe(840);
+    expect(canvas.height).toBe(345);
+    expect(made.filter((layer) => layer.width === 0)).not.toHaveLength(0);
+  });
+
+  it('keeps the sharpness at a steady thirty frames per second', () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    const { canvas, loop } = startLoop();
+    runFrame();
+    loop.press();
+    loop.release();
+    for (let index = 0; index < 200; index++) {
+      loop.state.obstacles.length = 0;
+      runFrame(33);
+    }
+    expect(canvas.width).toBe(1120);
+  });
+
+  it('keeps the run at its true pace when frames come late', () => {
+    const { loop } = startLoop();
+    runFrame();
+    loop.press();
+    loop.release();
+    for (let index = 0; index < 5; index++) {
+      loop.state.obstacles.length = 0;
+      runFrame(100);
+    }
+    expect(loop.state.elapsed).toBeCloseTo(0.5, 5);
+  });
+
   it('measures the screen on the first frame, once the window is open', () => {
     const { canvas, loop } = startLoop();
     resizeCanvas(canvas, 360, 240);
