@@ -40,6 +40,22 @@ function moviePagePath({ tmdbId, mediaType = 'movie', title }: MoviePageRef, nig
 
 export const RATE_QUERY_PARAM = 'rate';
 
+export const PROPOSED_MOVIE_QUERY_PARAM = 'movie';
+
+export const PROPOSED_MEDIA_TYPE_QUERY_PARAM = 'mediaType';
+
+export const GROUP_QUERY_PARAM = 'group';
+
+export interface ProposedTitle {
+  tmdbId: number;
+  mediaType: MovieMediaType;
+}
+
+function createEventProposing({ tmdbId, mediaType }: ProposedTitle, groupId?: string | null) {
+  const proposing = `/new?${PROPOSED_MOVIE_QUERY_PARAM}=${tmdbId}&${PROPOSED_MEDIA_TYPE_QUERY_PARAM}=${mediaType}`;
+  return groupId ? `${proposing}&${GROUP_QUERY_PARAM}=${encodeURIComponent(groupId)}` : proposing;
+}
+
 export const JOIN_QUERY_PARAM = 'rejoindre';
 
 export const FAVORITES_ANCHOR = 'favoris';
@@ -47,6 +63,7 @@ export const FAVORITES_ANCHOR = 'favoris';
 export const ROUTES = {
   home: '/',
   createEvent: '/new',
+  createEventProposing,
   login: '/login',
   register: '/register',
   forgotPassword: '/forgot-password',

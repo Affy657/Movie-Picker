@@ -34,6 +34,7 @@ public sealed class EventReminderPassTests
     private readonly Mock<INotificationDedupRepository> _dedup = new();
     private readonly Mock<IWheelWinnerAnnouncement> _wheelAnnouncement = new();
     private readonly Mock<IYearReviewAnnouncementPass> _yearReviews = new();
+    private readonly Mock<IStreamingArrivalPass> _streamingArrivals = new();
 
     public EventReminderPassTests()
     {
@@ -60,6 +61,8 @@ public sealed class EventReminderPassTests
             .ReturnsAsync(true);
         _yearReviews.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new YearReviewAnnouncementResult(0, 0));
+        _streamingArrivals.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StreamingArrivalResult(0, 0, 0));
     }
 
     private EventReminderPass CreatePass(DateTimeOffset? now = null) => new(
@@ -73,6 +76,7 @@ public sealed class EventReminderPassTests
         _dedup.Object,
         _wheelAnnouncement.Object,
         _yearReviews.Object,
+        _streamingArrivals.Object,
         new FakeTimeProvider(now ?? Now),
         NullLogger<EventReminderPass>.Instance);
 
@@ -280,6 +284,31 @@ public sealed class EventReminderPassTests
 
         Assert.Equal(1, result.Reminders1h);
         Assert.Equal(0, result.YearReviewsAnnounced);
+    }
+
+    [Fact]
+    public async Task RunAsync_TellsTheStreamingArrivals()
+    {
+        _streamingArrivals.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StreamingArrivalResult(40, 2, 5));
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal(new EventReminderPassResult(0, 0, 0, 0, StreamingArrivalsNotified: 5), result);
+    }
+
+    [Fact]
+    public async Task RunAsync_StreamingArrivalPassFails_StillAnswersForTheReminders()
+    {
+        GivenOpenEvents(EventStartingAt("e1", Now.AddHours(1)));
+        GivenParticipants("e1", "u1");
+        GivenUsers(Subscriber("u1"));
+        _streamingArrivals.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("TMDB down"));
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal((1, 0), (result.Reminders1h, result.StreamingArrivalsNotified));
     }
 
     [Fact]

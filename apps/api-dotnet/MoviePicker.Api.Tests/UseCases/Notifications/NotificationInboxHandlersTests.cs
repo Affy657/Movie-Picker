@@ -72,6 +72,34 @@ public sealed class GetInboxHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_AStreamingArrival_CarriesTheTitleToProposeAndItsPlatforms()
+    {
+        _notifications.Setup(n => n.ListByUserIdAsync("u1", 31, 0, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new UserNotification
+                {
+                    Id = "n1",
+                    UserId = "u1",
+                    Type = UserNotificationType.StreamingArrival,
+                    MovieTitle = "Severance",
+                    TmdbId = 95396,
+                    MediaType = MovieMediaType.Tv,
+                    Providers = [new StreamingProvider("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png")],
+                    GroupId = "g1",
+                    GroupName = "Les cinéphiles"
+                }
+            ]);
+
+        var result = await _sut.HandleAsync("u1", limit: null, offset: null);
+
+        var item = Assert.Single(result.Items);
+        Assert.Equal(("streamingarrival", "Severance", 95396, MovieMediaType.Tv, "g1"), (item.Type, item.MovieTitle, item.MovieTmdbId, item.MovieMediaType, item.GroupId));
+        var provider = Assert.Single(item.Providers);
+        Assert.Equal(("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png"), (provider.Name, provider.LogoPath));
+    }
+
+    [Fact]
     public async Task HandleAsync_AGroupInvitation_CarriesItsGroup_AndOffersAnAnswerOnlyWhileItIsPending()
     {
         _notifications.Setup(n => n.ListByUserIdAsync("u1", 31, 0, It.IsAny<CancellationToken>()))

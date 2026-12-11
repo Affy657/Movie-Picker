@@ -15981,6 +15981,8 @@ export interface components {
             wheelWinnersAnnounced: number;
             /** Format: int32 */
             yearReviewsAnnounced: number;
+            /** Format: int32 */
+            streamingArrivalsNotified: number;
         };
         EventTemplateListResponse: {
             items: components["schemas"]["EventTemplateResponse"][];
@@ -16138,7 +16140,7 @@ export interface components {
         };
         ExportedNotification: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             actorHandle?: string | null;
             actorDisplayName?: string | null;
             eventTitle?: string | null;
@@ -17377,12 +17379,12 @@ export interface components {
         };
         NotificationTypePreference: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             enabled: boolean;
         };
         NotificationTypePreferencePatch: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             enabled: boolean;
         };
         NotificationUnreadCountResponse: {
@@ -17798,6 +17800,10 @@ export interface components {
             email: string;
             displayName: string;
         };
+        StreamingProviderResponse: {
+            name: string;
+            logoPath: string | null;
+        };
         SubscribePushRequest: {
             /** Format: uri */
             endpoint: string;
@@ -17890,7 +17896,7 @@ export interface components {
         UserNotificationItem: {
             id: string;
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             actorHandle: string | null;
             actorDisplayName: string | null;
             actorAvatarId: string | null;
@@ -17903,6 +17909,10 @@ export interface components {
             groupId: string | null;
             groupName: string | null;
             groupInvitationPending: boolean;
+            /** Format: int32 */
+            movieTmdbId: number | null;
+            movieMediaType: components["schemas"]["MovieMediaType"] | null;
+            providers: components["schemas"]["StreamingProviderResponse"][];
             isRead: boolean;
             /** Format: date-time */
             createdAt: string;

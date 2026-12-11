@@ -187,6 +187,27 @@ public sealed class MongoWatchlistRepository : IWatchlistRepository
         return docs.ConvertAll(ToDomain);
     }
 
+    public async Task<IReadOnlyList<TrackedTitle>> ListTrackedTitlesAsync(CancellationToken ct = default)
+    {
+        var rows = await _collection.Aggregate()
+            .Group(x => new { x.TmdbId, x.MediaType }, g => new { g.Key.TmdbId, g.Key.MediaType, g.First().Title })
+            .ToListAsync(ct);
+        return rows
+            .Select(row => new TrackedTitle(row.TmdbId, MovieMapper.ParseMediaType(row.MediaType), row.Title))
+            .DistinctBy(title => title.Key)
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<string>> ListUserIdsWithTitleAsync(MovieListTitle title, CancellationToken ct = default)
+    {
+        var mediaTypeValue = MovieMapper.MediaTypeToString(title.MediaType);
+        var userIds = await _collection
+            .Find(x => x.TmdbId == title.TmdbId && x.MediaType == mediaTypeValue)
+            .Project(x => x.UserId)
+            .ToListAsync(ct);
+        return userIds.Distinct(StringComparer.Ordinal).ToList();
+    }
+
     private static WatchlistItem ToDomain(WatchlistItemDocument d) => new()
     {
         Id = d.Id,

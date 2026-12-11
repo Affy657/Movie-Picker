@@ -85,6 +85,7 @@ const allPrefs: NotificationPreferences = {
     { type: 'eventpending', enabled: true },
     { type: 'letterboxdreconciliationpending', enabled: true },
     { type: 'ratingreminder', enabled: true },
+    { type: 'streamingarrival', enabled: true },
   ],
 };
 
@@ -121,7 +122,7 @@ describe('NotificationsSection', () => {
       await screen.findByRole('switch', { name: 'notifications.prefNewFollower' })
     ).toBeInTheDocument();
     expect(mockFetchPrefs).toHaveBeenCalled();
-    expect(screen.getAllByRole('switch')).toHaveLength(20);
+    expect(screen.getAllByRole('switch')).toHaveLength(21);
   });
 
   it('on an iPhone in Safari, points to the home screen and opens the install guide', async () => {
@@ -193,7 +194,23 @@ describe('NotificationsSection', () => {
     );
   });
 
-  it('loads and renders the 20 preference toggles even when not subscribed to push', async () => {
+  it('offers the streaming arrival of a listed title right after the date poll of a group', async () => {
+    mockUsePush.mockReturnValue(pushState({ subscribed: false }));
+
+    render(<NotificationsSection />);
+
+    const arrival = await screen.findByRole('switch', {
+      name: 'notifications.prefStreamingArrival',
+    });
+    const names = [...(arrival.closest('fieldset')?.querySelectorAll('[role="switch"]') ?? [])].map(
+      (toggle) => document.getElementById(toggle.getAttribute('aria-labelledby') ?? '')?.textContent
+    );
+    expect(names.indexOf('notifications.prefStreamingArrival')).toBe(
+      names.indexOf('notifications.prefGroupPoll') + 1
+    );
+  });
+
+  it('loads and renders the 21 preference toggles even when not subscribed to push', async () => {
     mockUsePush.mockReturnValue(pushState({ subscribed: false }));
     mockFetchPrefs.mockResolvedValue(allPrefs);
 
@@ -206,7 +223,7 @@ describe('NotificationsSection', () => {
     expect(
       screen.getByRole('switch', { name: 'notifications.prefRatingReminder' })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('switch')).toHaveLength(21);
+    expect(screen.getAllByRole('switch')).toHaveLength(22);
   });
 
   it('shows the push error message', () => {

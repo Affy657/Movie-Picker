@@ -132,6 +132,47 @@ describe('CreateEvent route', () => {
     );
   });
 
+  it('opens on the group and the title of a streaming arrival, the title to be proposed', async () => {
+    const fallback = mockFetchApi.getMockImplementation()!;
+    mockFetchApi.mockImplementation((path: unknown, init?: unknown) => {
+      if (path === '/groups')
+        return Promise.resolve({
+          groups: [
+            {
+              id: 'g1',
+              name: 'Les Cinéphiles',
+              role: 'member',
+              ownerId: 'u2',
+              ownerDisplayName: 'Léa',
+              memberCount: 3,
+              memberPreview: [],
+              createdAt: '2026-11-01T10:00:00Z',
+              updatedAt: '2026-11-01T10:00:00Z',
+            },
+          ],
+          invitations: [],
+          nextNights: [],
+        });
+      if (typeof path === 'string' && path.startsWith('/movies/tmdb/95396/details?mediaType=tv'))
+        return Promise.resolve({ tmdbId: 95396, mediaType: 'tv', title: 'Severance' });
+      return fallback(path, init);
+    });
+
+    renderAt('/new?movie=95396&mediaType=tv&group=g1');
+
+    const dialog = await screen.findByRole('dialog', { name: 'Nouvelle soirée' });
+    expect(
+      await within(dialog).findByText(
+        (_, element) =>
+          element?.firstElementChild?.tagName === 'STRONG' &&
+          element.textContent === 'Severance sera proposé dès la création.'
+      )
+    ).toBeInTheDocument();
+    expect(
+      await within(dialog).findByRole('button', { name: 'Les Cinéphiles', pressed: true })
+    ).toBeInTheDocument();
+  });
+
   it('waits for the session before opening the window', async () => {
     mockAuth.current = CHECKING;
     const view = renderAt('/new');

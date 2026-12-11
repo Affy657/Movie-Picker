@@ -72,6 +72,16 @@ public static class ServerCopy
         public static PushText RatingReminder(string movieTitle, string eventTitle) =>
             new("Alors, ce film ? ⭐", $"{movieTitle}, vu pendant {eventTitle} : donnez-lui votre note !");
 
+        public static PushText StreamingArrival(string movieTitle, string platforms, string? groupName) =>
+            new(
+                $"{movieTitle} arrive sur {platforms}",
+                groupName is null ? "Dans votre liste à voir." : $"Dans la liste « {groupName} ».");
+
+        internal static string Platforms(IReadOnlyList<string> names) =>
+            names.Count <= 1
+                ? string.Concat(names)
+                : $"{string.Join(", ", names.Take(names.Count - 1))} et {names[^1]}";
+
         public static PushText YearReviewReady(int year) =>
             new($"Votre bilan {year} est prêt", "Vos films, vos notes et vos partenaires de ciné de l'année.");
 

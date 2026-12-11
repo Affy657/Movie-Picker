@@ -125,6 +125,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISchedulerCallerAuthenticator, SchedulerCallerAuthenticator>();
         services.AddScoped<IEventReminderPass, EventReminderPass>();
         services.AddScoped<IYearReviewAnnouncementPass, YearReviewAnnouncementPass>();
+        services.AddScoped<IStreamingArrivalPass, StreamingArrivalPass>();
         services.AddScoped<IRatingReminderPass, RatingReminderPass>();
         services.AddScoped<IRecurringEventPass, RecurringEventPass>();
         services.AddScoped<IFinishedEventWatchlistPass, FinishedEventWatchlistPass>();
@@ -378,6 +379,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPushSubscriptionRepository, MongoPushSubscriptionRepository>();
         services.AddScoped<IFollowRepository, MongoFollowRepository>();
         services.AddScoped<IWatchlistRepository, MongoWatchlistRepository>();
+        services.AddScoped<IStreamingTitleRepository, MongoStreamingTitleRepository>();
         services.AddScoped<IMovieListRepository, MongoMovieListRepository>();
         services.AddScoped<IFriendGroupRepository, MongoFriendGroupRepository>();
         services.AddScoped<IWatchedTitleRepository, MongoWatchedTitleRepository>();

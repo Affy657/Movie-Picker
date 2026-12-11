@@ -72,6 +72,9 @@ public sealed class MongoFriendGroupRepository : IFriendGroupRepository
             ? ListAsync(Filter.Eq(WatchlistAuthorField, ObjectId.Parse(userId)), ct)
             : Task.FromResult<IReadOnlyList<FriendGroup>>([]);
 
+    public Task<IReadOnlyList<FriendGroup>> ListWithWatchlistAsync(CancellationToken ct = default) =>
+        ListAsync(Filter.Exists($"{WatchlistField}.0"), ct);
+
     public async Task<IReadOnlySet<string>> ListPendingInvitationIdsAsync(
         string userId,
         IReadOnlyCollection<string> groupIds,

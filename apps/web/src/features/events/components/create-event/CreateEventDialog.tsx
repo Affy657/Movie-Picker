@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useNavigate } from 'react-router';
 import clsx from 'clsx';
 import { Users } from 'lucide-react';
@@ -16,6 +16,7 @@ import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
 import { setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { formatEventTitleDate } from '@/shared/utils/formatMyEventsListDate';
 import { ROUTES } from '@/app/routes';
+import { renderWithBold } from '@/shared/utils/renderWithBold';
 import { useCloseOnPageChange } from '@/shared/hooks/useCloseOnPageChange';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import {
@@ -65,6 +66,10 @@ import NightRules from '@/features/events/components/night-form/NightRules';
 import NightThemeField from '@/features/events/components/night-form/NightThemeField';
 import nightStyles from '@/features/events/components/night-form/NightForm.module.css';
 import { useMyGroups } from '@/features/events/hooks/useMyGroups';
+import { addProposalToEvent } from '@/features/events/hooks/useProposeMovieToEvent';
+import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
+import type { MovieDetails } from '@/features/movies/api/moviesApi';
+import type { MovieMediaType, TitleSummary } from '@/shared/types/movie';
 import CreateEventInvitation, { type CreatedNight } from './CreateEventInvitation';
 import {
   forgetCreateEventDraft,
@@ -83,12 +88,15 @@ export type CreateEventFromPoll = {
   time: string;
 };
 
+export type CreateEventProposedTitle = { tmdbId: number; mediaType: MovieMediaType };
+
 type CreateEventDialogProps = {
   open: boolean;
   onClose: () => void;
   reuse?: CreateEventReuse | null;
   groupId?: string | null;
   fromPoll?: CreateEventFromPoll | null;
+  proposedTitle?: CreateEventProposedTitle | null;
 };
 
 type Step = 'form' | 'invitation';
@@ -236,6 +244,62 @@ function openingDraft(
   return startingCreateEventDraft(readCreateEventDraft(), reusing, presetGroupId, now);
 }
 
+function openToProposedSeries(
+  fields: TemplateFormFields,
+  proposedTitle: CreateEventProposedTitle | null
+): TemplateFormFields {
+  return proposedTitle?.mediaType === 'tv' ? { ...fields, allowSeries: true } : fields;
+}
+
+function titleSummary(details: MovieDetails): TitleSummary {
+  return {
+    tmdbId: details.tmdbId,
+    mediaType: details.mediaType,
+    title: details.title,
+    year: details.releaseDate?.slice(0, 4) ?? '',
+    posterPath: details.posterPath,
+  };
+}
+
+function useTitleToPropose(proposed: CreateEventProposedTitle | null): TitleSummary | null {
+  const details = useMovieDetails(proposed?.tmdbId, proposed !== null, proposed?.mediaType).data;
+  return details?.title ? titleSummary(details) : null;
+}
+
+async function proposeOnCreatedNight(
+  slug: string,
+  participantId: string | undefined,
+  title: TitleSummary | null
+): Promise<string | null> {
+  if (!title) return null;
+  try {
+    if (!participantId) throw new Error('missing creator participant');
+    await addProposalToEvent(slug, title, participantId);
+    return null;
+  } catch {
+    return title.title;
+  }
+}
+
+function dateNotice(
+  {
+    pastDateHint,
+    keptPollId,
+    titleToPropose,
+  }: Readonly<{
+    pastDateHint: string | undefined;
+    keptPollId: string | null;
+    titleToPropose: TitleSummary | null;
+  }>,
+  t: Translate
+): ReactNode {
+  if (pastDateHint) return pastDateHint;
+  if (keptPollId) return t('events.create.fromPoll');
+  if (titleToPropose)
+    return renderWithBold(t('events.create.titleProposed', { title: titleToPropose.title }));
+  return undefined;
+}
+
 function pollKeptIn(
   fromPoll: CreateEventFromPoll | null,
   groupIdToSend: string | null,
@@ -251,6 +315,7 @@ export default function CreateEventDialog({
   reuse = null,
   groupId: presetGroupId = null,
   fromPoll = null,
+  proposedTitle = null,
 }: Readonly<CreateEventDialogProps>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
@@ -270,7 +335,9 @@ export default function CreateEventDialog({
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.time);
   const [typedTitle, setTypedTitle] = useState<string | null>(initial.typedTitle);
-  const [fields, setFields] = useState<TemplateFormFields>(initial.fields);
+  const [fields, setFields] = useState<TemplateFormFields>(() =>
+    openToProposedSeries(initial.fields, proposedTitle)
+  );
   const [origin, setOrigin] = useState<RulesOrigin>({ kind: 'defaults' });
   const [reuseTarget, setReuseTarget] = useState<CreateEventReuse | null>(reuse);
   const [pickedGroupId, setPickedGroupId] = useState<string | null>(initial.groupId);
@@ -280,6 +347,7 @@ export default function CreateEventDialog({
   const chosenGroup = myGroups.find((group) => group.id === pickedGroupId) ?? null;
   const groupIdToSend = myGroupsQuery.isSuccess ? (chosenGroup?.id ?? null) : pickedGroupId;
   const keptPollId = pollKeptIn(fromPoll, groupIdToSend, presetGroupId);
+  const titleToPropose = useTitleToPropose(open ? proposedTitle : null);
   const [step, setStep] = useState<Step>('form');
   const [rulesOpen, setRulesOpen] = useState(false);
   const [managing, setManaging] = useState(false);
@@ -406,6 +474,11 @@ export default function CreateEventDialog({
     } catch {
       configNotSaved = true;
     }
+    const titleNotProposed = await proposeOnCreatedNight(
+      res.slug,
+      res.creatorParticipant?.id,
+      titleToPropose
+    );
     void invalidateMyNights(queryClient);
     setCreated({
       slug: res.slug,
@@ -414,6 +487,7 @@ export default function CreateEventDialog({
       time,
       url: `${globalThis.location.origin}${ROUTES.eventDetail(res.slug)}`,
       configNotSaved,
+      titleNotProposed,
       group: chosenGroup
         ? {
             name: chosenGroup.name,
@@ -423,7 +497,18 @@ export default function CreateEventDialog({
         : null,
     });
     setStep('invitation');
-  }, [title, date, time, chosenGroup, groupIdToSend, keptPollId, configPatch, queryClient, track]);
+  }, [
+    title,
+    date,
+    time,
+    chosenGroup,
+    groupIdToSend,
+    keptPollId,
+    configPatch,
+    titleToPropose,
+    queryClient,
+    track,
+  ]);
 
   const {
     run: submit,
@@ -521,7 +606,7 @@ export default function CreateEventDialog({
         max={dateBounds.max}
         today={today}
         error={dateError ?? fieldErrors.time}
-        notice={pastDateHint ?? (keptPollId ? t('events.create.fromPoll') : undefined)}
+        notice={dateNotice({ pastDateHint, keptPollId, titleToPropose }, t)}
       />
       <div className={nightStyles.block}>
         <Field

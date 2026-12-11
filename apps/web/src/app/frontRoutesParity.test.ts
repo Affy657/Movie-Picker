@@ -10,7 +10,14 @@ import {
   TWO_FACTOR_QUERY_PARAM,
   TWO_FACTOR_REQUIRED_VALUE,
 } from '@/features/auth/oauthQueryParams';
-import { RATE_QUERY_PARAM, ROUTES, withReturnTo } from './routes';
+import {
+  GROUP_QUERY_PARAM,
+  PROPOSED_MEDIA_TYPE_QUERY_PARAM,
+  PROPOSED_MOVIE_QUERY_PARAM,
+  RATE_QUERY_PARAM,
+  ROUTES,
+  withReturnTo,
+} from './routes';
 
 const declaredByTheApi = Object.fromEntries(
   Array.from(
@@ -90,6 +97,9 @@ const routesOfTheWebApp = {
   OAuthOutcomeQueryParam: OAUTH_OUTCOME_QUERY_PARAM,
   TwoFactorQueryParam: TWO_FACTOR_QUERY_PARAM,
   TwoFactorRequiredValue: TWO_FACTOR_REQUIRED_VALUE,
+  ProposedMovieQueryParam: PROPOSED_MOVIE_QUERY_PARAM,
+  ProposedMediaTypeQueryParam: PROPOSED_MEDIA_TYPE_QUERY_PARAM,
+  GroupQueryParam: GROUP_QUERY_PARAM,
 };
 
 describe('front routes built by the API', () => {
@@ -111,6 +121,9 @@ describe('front routes built by the API', () => {
     expect(fill(ROUTES.moviePagePattern, '27205')).toBe(ROUTES.moviePage({ tmdbId: 27205 }));
     expect(fill(ROUTES.showPagePattern, '1399')).toBe(
       ROUTES.moviePage({ tmdbId: 1399, mediaType: 'tv' })
+    );
+    expect(ROUTES.createEventProposing({ tmdbId: 693134, mediaType: 'movie' }, 'g 1')).toBe(
+      '/new?movie=693134&mediaType=movie&group=g%201'
     );
     expect(`${ROUTES.eventDetail('soiree')}?${RATE_QUERY_PARAM}`).toBe(
       ROUTES.eventDetailRating('soiree')

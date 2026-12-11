@@ -66,6 +66,15 @@ const THURSDAY_GROUP = {
   updatedAt: '2026-11-01T10:00:00Z',
 };
 
+const DUNE_DETAILS = {
+  tmdbId: 693134,
+  mediaType: 'movie',
+  title: 'Dune : Deuxième partie',
+  releaseDate: '2024-02-27',
+  posterPath: '/dune2.jpg',
+  genres: ['Science-Fiction'],
+};
+
 const FAMILY_GROUP = { ...THURSDAY_GROUP, id: 'g2', name: 'Famille', memberCount: 4 };
 
 type Routes = {
@@ -76,6 +85,7 @@ type Routes = {
   config?: () => Promise<unknown>;
   reusedConfig?: unknown;
   limits?: unknown;
+  propose?: () => Promise<unknown>;
 };
 
 function routeApi({
@@ -91,6 +101,7 @@ function routeApi({
   config = () => Promise.resolve({}),
   reusedConfig = {},
   limits = { maxParticipants: 50, maxProposalsPerParticipant: 15 },
+  propose = () => Promise.resolve({ _id: 'm1' }),
 }: Routes = {}) {
   mockFetchApi.mockImplementation((path: unknown, init?: { method?: string }) => {
     if (typeof path !== 'string') return Promise.resolve({});
@@ -110,6 +121,8 @@ function routeApi({
       });
     }
     if (path === '/events') return create();
+    if (path.startsWith('/movies/tmdb/693134/details')) return Promise.resolve(DUNE_DETAILS);
+    if (path === '/events/abc/movies') return propose();
     if (path === '/events/abc/config') return config();
     if (path.endsWith('/config')) return Promise.resolve(reusedConfig);
     return Promise.resolve({});
@@ -578,6 +591,92 @@ describe('CreateEventDialog', () => {
       await waitFor(() => expect(createBodies()).toHaveLength(1));
       expect(createBodies()[0]).toMatchObject({ date: '2026-11-20', groupId: null });
       expect(createBodies()[0]).not.toHaveProperty('availabilityPollId');
+    });
+  });
+
+  describe('title already proposed', () => {
+    const DUNE = { tmdbId: 693134, mediaType: 'movie' } as const;
+
+    function proposalBodies(): Record<string, unknown>[] {
+      return mockFetchApi.mock.calls
+        .filter(([path]) => path === '/events/abc/movies')
+        .map(([, init]) => JSON.parse((init as { body: string }).body) as Record<string, unknown>);
+    }
+
+    it('says under the date that the title will be proposed, then proposes it once the night exists', async () => {
+      const user = userEvent.setup();
+      routeApi({ groups: [THURSDAY_GROUP] });
+      renderDialog({ groupId: 'g1', proposedTitle: DUNE });
+
+      expect(
+        await screen.findByText(
+          (_, element) =>
+            element?.firstElementChild?.tagName === 'STRONG' &&
+            element.textContent === 'Dune : Deuxième partie sera proposé dès la création.'
+        )
+      ).toBeInTheDocument();
+      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+      await screen.findByRole('heading', { name: 'Soirée créée' });
+
+      expect(proposalBodies()).toEqual([
+        {
+          tmdbId: 693134,
+          mediaType: 'movie',
+          title: 'Dune : Deuxième partie',
+          year: '2024',
+          posterPath: '/dune2.jpg',
+          participantId: 'p1',
+        },
+      ]);
+      expect(createBodies()[0]).toMatchObject({ groupId: 'g1' });
+    });
+
+    it('still proposes the title when the night goes out of the group', async () => {
+      const user = userEvent.setup();
+      routeApi({ groups: [THURSDAY_GROUP] });
+      renderDialog({ groupId: 'g1', proposedTitle: DUNE });
+
+      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
+      await user.click(screen.getByRole('button', { name: 'Aucun' }));
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+      await screen.findByRole('heading', { name: 'Soirée créée' });
+
+      expect(createBodies()[0]).toMatchObject({ groupId: null });
+      expect(proposalBodies()).toHaveLength(1);
+    });
+
+    it('opens the night to series when the title to propose is a series', async () => {
+      const user = userEvent.setup();
+      routeApi();
+      mockFetchApi.mockImplementation(
+        ((fallback) => (path: unknown, init?: unknown) =>
+          typeof path === 'string' && path.startsWith('/movies/tmdb/95396/details')
+            ? Promise.resolve({ tmdbId: 95396, mediaType: 'tv', title: 'Severance' })
+            : fallback(path, init))(mockFetchApi.getMockImplementation()!)
+      );
+      renderDialog({ proposedTitle: { tmdbId: 95396, mediaType: 'tv' } });
+
+      await screen.findByText(/sera proposé dès la création/);
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+      await screen.findByRole('heading', { name: 'Soirée créée' });
+
+      expect(configBody()).toMatchObject({ allowSeries: true });
+      expect(proposalBodies()[0]).toMatchObject({ tmdbId: 95396, mediaType: 'tv' });
+    });
+
+    it('tells the host when the night is created but the title could not be proposed', async () => {
+      const user = userEvent.setup();
+      routeApi({ propose: () => Promise.reject(new Error('down')) });
+      renderDialog({ proposedTitle: DUNE });
+
+      await screen.findByText(/sera proposé dès la création/);
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+      await screen.findByRole('heading', { name: 'Soirée créée' });
+
+      expect(dialog()).toHaveTextContent(
+        'La soirée est créée, mais Dune : Deuxième partie n’a pas pu être proposé. Proposez-le depuis la soirée.'
+      );
     });
   });
 
