@@ -317,19 +317,9 @@ export const techFr = {
     nextWhen: 'Ensuite',
     nextWhat: 'Prochainement',
     nextDetail:
-      'Les entrées en file, dans l’ordre où elles se prennent : la page d’un groupe d’abord, puis les paramètres revus, des avatars de cinéma, et ensuite des films suivis jusqu’aux plateformes, plus de cartes au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée.',
+      'Les entrées en file, dans l’ordre où elles se prennent. La liste suit le board de la roadmap et se met à jour à chaque livraison.',
     nextHint:
       'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
-    nextItem1: 'Page d’un groupe',
-    nextItem2: 'Paramètres revus',
-    nextItem3: 'Avatars de cinéma',
-    nextItem4: 'Alerte d’arrivée en streaming',
-    nextItem5: 'Top 500 Letterboxd',
-    nextItem6: 'Film ouvert sur sa plateforme',
-    nextItem7: 'Trois cartes de plus au bilan',
-    nextItem8: 'Cadres d’avatar',
-    nextItem9: 'Plus de choses sans compte',
-    nextItem10: 'Inscription et accueil revus',
     v2When: 'Sans date annoncée',
     v2What: 'V2',
     v2Detail:
