@@ -204,6 +204,7 @@ public static class ErrorCodes
     public const string AvatarPhotoNotFound = "avatar_photo_not_found";
     public const string AvatarPhotoStorageFull = "avatar_photo_storage_full";
     public const string ProfileBannerInvalid = "profile_banner_invalid";
+    public const string AvatarFrameLocked = "avatar_frame_locked";
     public const string BannerPhotoInvalid = "banner_photo_invalid";
     public const string BannerPhotoNotFound = "banner_photo_not_found";
     public const string BannerPhotoStorageFull = "banner_photo_storage_full";

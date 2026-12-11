@@ -20,6 +20,7 @@ public static class UserProfileMapping
         AvatarId = user.DisplayedAvatarId,
         AvatarPhotoId = user.AvatarPhoto?.AvatarId,
         GeneratedAvatarId = user.AvatarId,
+        AvatarFrame = user.AvatarFrame,
         Handle = user.Handle,
         Bio = user.Bio,
         IsProfilePublic = user.IsProfilePublic,

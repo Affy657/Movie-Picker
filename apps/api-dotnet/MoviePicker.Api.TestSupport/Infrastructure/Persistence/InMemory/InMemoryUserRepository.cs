@@ -412,6 +412,7 @@ public sealed class InMemoryUserRepository : IUserRepository
             HiddenTriggerWarnings = user.HiddenTriggerWarnings,
             AvatarId = user.AvatarId,
             AvatarPhoto = user.AvatarPhoto,
+            AvatarFrame = user.AvatarFrame,
             Banner = user.Banner,
             BannerPhoto = user.BannerPhoto,
             NotificationPreferences = user.NotificationPreferences,

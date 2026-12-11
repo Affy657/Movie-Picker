@@ -1,3 +1,4 @@
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.TriggerWarnings;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
@@ -101,6 +102,37 @@ public sealed class UserDocumentMapperMappingTests
 
         Assert.Equal(["animalDeath", "suicide"], doc.HiddenTriggerWarnings);
         Assert.Equal([TriggerWarning.AnimalDeath, TriggerWarning.Suicide], UserDocumentMapper.ToDomain(doc).HiddenTriggerWarnings);
+    }
+
+    [Theory]
+    [InlineData(AvatarFrame.FilmGold, "filmGold")]
+    [InlineData(AvatarFrame.Patron, "patron")]
+    [InlineData(null, null)]
+    public void AvatarFrame_RoundTripsThroughDocument(AvatarFrame? frame, string? stored)
+    {
+        var user = new User
+        {
+            Id = "1",
+            Email = "a@b.c",
+            PasswordHash = "x",
+            DisplayName = "n",
+            AvatarFrame = frame,
+            CreatedAt = new DateTimeOffset(Utc),
+            UpdatedAt = new DateTimeOffset(Utc)
+        };
+
+        var doc = UserDocumentMapper.ToDocument(user);
+
+        Assert.Equal(stored, doc.AvatarFrame);
+        Assert.Equal(frame, UserDocumentMapper.ToDomain(doc).AvatarFrame);
+    }
+
+    [Theory]
+    [InlineData("somethingRemoved")]
+    [InlineData("")]
+    public void AvatarFrame_UnknownStoredName_ReadsAsNoFrame(string stored)
+    {
+        Assert.Null(UserDocumentMapper.ParseAvatarFrame(stored));
     }
 
     [Fact]
