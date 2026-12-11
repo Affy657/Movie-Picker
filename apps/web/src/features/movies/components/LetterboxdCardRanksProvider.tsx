@@ -9,6 +9,8 @@ export default function LetterboxdCardRanksProvider({
 }: Readonly<{ children: ReactNode }>) {
   const ranks = useLetterboxdCardRanksSource();
   return (
-    <LetterboxdCardRanksContext.Provider value={ranks}>{children}</LetterboxdCardRanksContext.Provider>
+    <LetterboxdCardRanksContext.Provider value={ranks}>
+      {children}
+    </LetterboxdCardRanksContext.Provider>
   );
 }

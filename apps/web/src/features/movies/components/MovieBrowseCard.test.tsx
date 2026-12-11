@@ -79,10 +79,7 @@ describe('MovieBrowseCard, Letterboxd top 500', () => {
   );
 
   it('shows nothing for a film outside the top, nor for a series that shares its id', () => {
-    renderRankedCard(
-      { item: { ...dune, mediaType: 'tv' } },
-      new Map([[dune.tmdbId, 42]])
-    );
+    renderRankedCard({ item: { ...dune, mediaType: 'tv' } }, new Map([[dune.tmdbId, 42]]));
 
     expect(screen.queryByText('#42')).toBeNull();
   });

@@ -7,11 +7,7 @@ import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
-import {
-  LETTERBOXD_TOP_URL,
-  letterboxdTop,
-  letterboxdTopItem,
-} from '@/test-utils/letterboxdTop';
+import { LETTERBOXD_TOP_URL, letterboxdTop, letterboxdTopItem } from '@/test-utils/letterboxdTop';
 import {
   authMeGuestHandler,
   createSavedListsHandlers,
@@ -61,12 +57,15 @@ describe('LetterboxdTopPage', () => {
       name: 'Films de « Top 500 Letterboxd »',
     });
     expect(within(grid).getAllByRole('listitem')).toHaveLength(2);
-    expect(within(grid).getAllByText(/^#\d+$/).map((rank) => rank.textContent)).toEqual([
-      '#1',
-      '#2',
-    ]);
+    expect(
+      within(grid)
+        .getAllByText(/^#\d+$/)
+        .map((rank) => rank.textContent)
+    ).toEqual(['#1', '#2']);
     expect(within(grid).getByText('Place 1 du top 500 Letterboxd')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Top 500 Letterboxd' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Top 500 Letterboxd' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Mis à jour par Letterboxd le 7 déc.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Voir sur Letterboxd/ })).toHaveAttribute(
       'href',
@@ -98,9 +97,17 @@ describe('LetterboxdTopPage', () => {
       http.post(`${TEST_API_V1}/saved-lists`, async ({ request }) => {
         saved = await request.clone().json();
       }),
-      ...createSavedListsHandlers([], [
-        { id: 'top', sourceType: 'letterboxdTop', sourceId: 'top-500', name: 'Top 500 Letterboxd' },
-      ]),
+      ...createSavedListsHandlers(
+        [],
+        [
+          {
+            id: 'top',
+            sourceType: 'letterboxdTop',
+            sourceId: 'top-500',
+            name: 'Top 500 Letterboxd',
+          },
+        ]
+      ),
       ...createWatchedHandlers()
     );
     const user = userEvent.setup();
@@ -111,6 +118,8 @@ describe('LetterboxdTopPage', () => {
     await user.click(save);
 
     expect(await screen.findByRole('button', { name: 'Enregistrée' })).toBeInTheDocument();
-    await waitFor(() => expect(saved).toEqual({ sourceType: 'letterboxdTop', sourceId: 'top-500' }));
+    await waitFor(() =>
+      expect(saved).toEqual({ sourceType: 'letterboxdTop', sourceId: 'top-500' })
+    );
   });
 });

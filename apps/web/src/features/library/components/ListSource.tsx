@@ -59,9 +59,7 @@ const CATALOG_KINDS: Record<ExplorerSourceType, 'saga' | 'selection' | 'letterbo
   letterboxdTop: 'letterboxd',
 };
 
-export function CatalogSource({
-  kind,
-}: Readonly<{ kind: 'saga' | 'selection' | 'letterboxd' }>) {
+export function CatalogSource({ kind }: Readonly<{ kind: 'saga' | 'selection' | 'letterboxd' }>) {
   const { t } = useTranslation();
   if (kind === 'letterboxd') {
     return (

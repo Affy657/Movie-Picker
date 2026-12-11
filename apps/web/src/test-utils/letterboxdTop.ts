@@ -4,7 +4,11 @@ export const LETTERBOXD_TOP_URL = 'https://letterboxd.com/official/list/letterbo
 
 type TopItem = ApiSchemas['MovieShowcaseItemResponse'];
 
-export function letterboxdTopItem(rank: number, id: number, overrides: Partial<TopItem> = {}): TopItem {
+export function letterboxdTopItem(
+  rank: number,
+  id: number,
+  overrides: Partial<TopItem> = {}
+): TopItem {
   return {
     id,
     mediaType: 'movie',
@@ -20,10 +24,7 @@ export function letterboxdTopItem(rank: number, id: number, overrides: Partial<T
   };
 }
 
-export function letterboxdTop(
-  items: TopItem[],
-  ready = true
-): ApiSchemas['LetterboxdTopResponse'] {
+export function letterboxdTop(items: TopItem[], ready = true): ApiSchemas['LetterboxdTopResponse'] {
   return {
     ready,
     updatedAt: ready ? '2026-12-07T15:44:19Z' : null,

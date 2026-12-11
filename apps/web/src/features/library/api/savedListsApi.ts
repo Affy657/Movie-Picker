@@ -45,7 +45,10 @@ export async function saveList(source: SavedListSource): Promise<SavedListSummar
   });
 }
 
-export async function setSavedListRanksOnCards(id: string, showsRanksOnCards: boolean): Promise<void> {
+export async function setSavedListRanksOnCards(
+  id: string,
+  showsRanksOnCards: boolean
+): Promise<void> {
   const body: ApiSchemas['PatchSavedListRequest'] = { showsRanksOnCards };
   await fetchApi(apiPath('saved-lists', id), { method: 'PATCH', body: JSON.stringify(body) });
 }

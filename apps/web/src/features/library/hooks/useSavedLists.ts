@@ -56,7 +56,8 @@ export function useSavedListRanksOnCards(id: string | undefined) {
   const [error, setError] = useState<string | null>(null);
   const detailKey = queryKeys.lists.savedDetail(id);
   const mutation = useMutation({
-    mutationFn: (showsRanksOnCards: boolean) => setSavedListRanksOnCards(id ?? '', showsRanksOnCards),
+    mutationFn: (showsRanksOnCards: boolean) =>
+      setSavedListRanksOnCards(id ?? '', showsRanksOnCards),
     onMutate: async (showsRanksOnCards: boolean) => {
       setError(null);
       await queryClient.cancelQueries({ queryKey: detailKey });
