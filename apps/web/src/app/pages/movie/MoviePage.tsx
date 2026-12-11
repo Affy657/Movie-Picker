@@ -19,6 +19,8 @@ import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
 import { useMovieNights } from '@/features/movies/hooks/useMovieNights';
 import { useLetterboxdRating } from '@/features/movies/hooks/useLetterboxdRating';
+import { letterboxdRankOf, useLetterboxdTopRanks } from '@/features/movies/hooks/useLetterboxdTop';
+import { LetterboxdTopMention } from '@/features/movies/components/LetterboxdRank';
 import {
   readMoviePageState,
   useOpenMoviePage,
@@ -440,6 +442,10 @@ function MoviePageContent({
   const details = detailsQuery.data;
   const nightsQuery = useMovieNights(tmdbId, mediaType, signedIn);
   const letterboxdRating = useLetterboxdRating(tmdbId, mediaType);
+  const topRank = letterboxdRankOf(useLetterboxdTopRanks(mediaType === 'movie'), {
+    tmdbId,
+    mediaType,
+  });
   const watchlist = useWatchlistToggle(signedIn);
   const hasHover = useHasHoverCapability();
   const [proposeTarget, setProposeTarget] = useState<ProposableMovie | null>(null);
@@ -527,6 +533,7 @@ function MoviePageContent({
           }
           topLink={nightSlug ? null : <BackLink onClick={goBack}>{t('moviePage.back')}</BackLink>}
           triggerWarnings={<TriggerWarnings tmdbId={tmdbId} mediaType={mediaType} />}
+          rankMention={topRank == null ? null : <LetterboxdTopMention rank={topRank} />}
           actions={
             <HeroActions
               view={view}

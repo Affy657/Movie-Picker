@@ -31,6 +31,7 @@ Tous dans `apps/web/src/styles/01-foundation.css`, sauf ceux propres à la page 
 | Pop-corn | `--color-popcorn-*` (salle, appliques, écran à chaque étape de la séance, sièges, pellicule, pots débloquables, obstacles, grains dorés, compteur et voile) | le mini-jeu caché les lit par `readCssToken` au lancement de la partie ; même salle sombre en thème clair, le jeu se joue toujours dans le noir |
 | Série | `--color-streak`, `-soft`, `-bg`, `-border`, `-fg`, `--color-streak-flame-base`, `-middle`, `-tip` | la pastille de série du profil, visible seulement quand la série est en cours |
 | Pastilles d'accent | `--color-accent-swatch-*` | la couleur d'aperçu de chaque accent dans le sélecteur, indépendante de l'accent actif |
+| Marque Letterboxd | `--color-letterboxd-orange`, `-green`, `-blue` | les trois points de Letterboxd (`LetterboxdDots`), identiques en clair et en sombre |
 | Dégradés | `--gradient-accent` (barre d'accent des cartes de formulaire), `--gradient-hero` (fonds sombres de la page d'accueil et de `/tech`) | |
 | Profondeur | `--z-below` à `--z-skip-link` | jamais un nombre, ni en CSS ni dans un objet `style` |
 | Largeurs | `--container-xs` (28 rem), `-sm` (32), `-md` (36), `-lg` (40), `-xl` (56), `-2xl` (64), `-3xl` (72), `-4xl` (84) ; `--layout-max` (`--container-lg`, la largeur de page par défaut, qu'une page change en posant `--page-max-width`), `--layout-max-landing` (`--container-3xl`, consommé tel quel par la page d'accueil et `/tech`) | les tailles de `Modal` portent les mêmes noms |

@@ -9458,7 +9458,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    limit?: number;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -9474,6 +9476,15 @@ export interface paths {
                         "text/plain": components["schemas"]["LetterboxdTopResponse"];
                         "application/json": components["schemas"]["LetterboxdTopResponse"];
                         "text/json": components["schemas"]["LetterboxdTopResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
                 /** @description Too Many Requests */

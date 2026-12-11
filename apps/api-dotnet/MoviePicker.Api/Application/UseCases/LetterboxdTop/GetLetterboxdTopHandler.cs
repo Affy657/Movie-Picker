@@ -6,7 +6,7 @@ namespace MoviePicker.Api.Application.UseCases.LetterboxdTop;
 
 public interface IGetLetterboxdTopHandler
 {
-    Task<LetterboxdTopResponse> HandleAsync(CatalogLanguage language, CancellationToken ct = default);
+    Task<LetterboxdTopResponse> HandleAsync(CatalogLanguage language, int? limit = null, CancellationToken ct = default);
 }
 
 public sealed class GetLetterboxdTopHandler : IGetLetterboxdTopHandler
@@ -22,7 +22,10 @@ public sealed class GetLetterboxdTopHandler : IGetLetterboxdTopHandler
         _refresher = refresher;
     }
 
-    public async Task<LetterboxdTopResponse> HandleAsync(CatalogLanguage language, CancellationToken ct = default)
+    public async Task<LetterboxdTopResponse> HandleAsync(
+        CatalogLanguage language,
+        int? limit = null,
+        CancellationToken ct = default)
     {
         var ranking = await _repository.GetRankingAsync(ct);
         if (_refresher.IsStale(ranking)
@@ -34,7 +37,9 @@ public sealed class GetLetterboxdTopHandler : IGetLetterboxdTopHandler
             Ready = ranking is not null,
             UpdatedAt = ranking?.ListUpdatedAt,
             Url = LetterboxdTopRanking.ListUrl,
-            Items = ranking is null ? [] : [.. ranking.Entries.Select(entry => ItemOf(entry, language))]
+            Items = ranking is null
+                ? []
+                : [.. ranking.Entries.Take(limit ?? ranking.Entries.Count).Select(entry => ItemOf(entry, language))]
         };
     }
 

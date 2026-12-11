@@ -3,12 +3,13 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Infrastructure.Letterboxd;
 
 public sealed partial class LetterboxdTopClient : ILetterboxdTopSource
 {
-    public const int ListSize = 500;
+    public const int ListSize = LetterboxdTopRanking.Size;
     public const int FilmsPerPage = 100;
 
     private const string SiteHost = "letterboxd.com";

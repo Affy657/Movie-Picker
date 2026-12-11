@@ -22,6 +22,8 @@ import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
 import type { TitleSummary, WatchProviderOffer } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import { genreLabel } from '@/shared/utils/tmdbGenres';
+import { LetterboxdInlineRank, LetterboxdPosterRank } from './LetterboxdRank';
+import { useLetterboxdCardRank } from '@/features/movies/hooks/useLetterboxdTop';
 import badgeStyles from './MovieBrowseCard.module.css';
 
 const MAX_ROW_GENRES = 3;
@@ -59,6 +61,7 @@ interface MovieBrowseCardProps {
   meta?: ReactNode;
   eager?: boolean;
   rank?: number;
+  letterboxdRank?: number | null;
   showListBadge?: boolean;
   contributor?: MovieContributor | null;
   showCaption?: boolean;
@@ -157,6 +160,25 @@ function PosterLibraryActions({
   );
 }
 
+function useShownLetterboxdRank(
+  item: MovieBrowseCardItem,
+  given: number | null | undefined
+): number | null {
+  const cardRank = useLetterboxdCardRank(item);
+  return given === undefined ? cardRank : given;
+}
+
+function rowBadge(item: MovieBrowseCardItem, topRank: number | null, t: Translate): ReactNode {
+  if (item.mediaType === 'tv') {
+    return (
+      <Chip size="sm" tone="muted">
+        {t('movies.list.tvBadge')}
+      </Chip>
+    );
+  }
+  return topRank == null ? undefined : <LetterboxdInlineRank rank={topRank} />;
+}
+
 function rowGenres(genreIds: number[] | undefined, tmdbLanguage: string): string[] {
   const labels = (genreIds ?? []).map((id) => genreLabel(id, tmdbLanguage));
   return [...new Set(labels)].slice(0, MAX_ROW_GENRES);
@@ -178,9 +200,11 @@ function BrowseMovieRow({
   ratingScale,
   eager,
   contributor,
+  letterboxdRank,
 }: Readonly<MovieBrowseCardProps>) {
   const { t } = useTranslation();
   const { tmdbLanguage } = useLocale();
+  const topRank = useShownLetterboxdRank(item, letterboxdRank);
 
   const kebab =
     hasHover && !isMobile ? (
@@ -206,13 +230,7 @@ function BrowseMovieRow({
       ratingScale={ratingScale}
       runtimeMinutes={item.runtimeMinutes}
       genres={rowGenres(item.genreIds, tmdbLanguage)}
-      badge={
-        item.mediaType === 'tv' ? (
-          <Chip size="sm" tone="muted">
-            {t('movies.list.tvBadge')}
-          </Chip>
-        ) : undefined
-      }
+      badge={rowBadge(item, topRank, t)}
       availability={
         availability ? (
           <RowAvailability
@@ -255,10 +273,12 @@ function BrowseMoviePoster({
   dimmed,
   contributor,
   showCaption = false,
+  letterboxdRank,
 }: Readonly<MovieBrowseCardProps>) {
   const { t } = useTranslation();
+  const topRank = useShownLetterboxdRank(item, letterboxdRank);
   const isTv = item.mediaType === 'tv';
-  const hasBadges = isTv || leadingBadge != null;
+  const hasBadges = isTv || leadingBadge != null || topRank != null;
   const showWatchlistBadge = showListBadge && isLoggedIn && inWatchlist;
 
   return (
@@ -279,6 +299,7 @@ function BrowseMoviePoster({
       badges={
         hasBadges && (
           <div className={badgeStyles.badgeGroup}>
+            {topRank != null && <LetterboxdPosterRank rank={topRank} />}
             {leadingBadge}
             {isTv && (
               <span className={clsx(styles.badge, styles.badgeStacked)}>

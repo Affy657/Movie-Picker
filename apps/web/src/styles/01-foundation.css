@@ -200,6 +200,9 @@
   --color-accent-swatch-gold: var(--amber-400);
   --color-accent-swatch-orange: var(--orange-500);
   --color-accent-swatch-pink: var(--pink-500);
+  --color-letterboxd-orange: #ff8000;
+  --color-letterboxd-green: #00e054;
+  --color-letterboxd-blue: #40bcf4;
   --color-accent-swatch-purple: var(--violet-500);
 
   --color-wheel-0: var(--blue-600);

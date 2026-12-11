@@ -8,6 +8,8 @@ import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import Chip from '@/shared/components/Chip';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import MovieFacts from '@/features/movies/components/MovieFacts';
+import { LetterboxdInlineRank } from '@/features/movies/components/LetterboxdRank';
+import { useLetterboxdCardRank } from '@/features/movies/hooks/useLetterboxdTop';
 import StreamingStatus from '@/features/movies/components/StreamingStatus';
 import styles from './MovieSearchRow.module.css';
 
@@ -31,6 +33,7 @@ export default function MovieSearchRow({
   const { t } = useTranslation();
   const rawPoster = posterImageSrc(item.posterPath);
   const poster = rawPoster ? tmdbPosterSrcForListDisplay(rawPoster) : undefined;
+  const topRank = useLetterboxdCardRank({ tmdbId: item.id, mediaType: item.mediaType });
   const title = (
     <>
       <span className={styles.titleText}>{item.title}</span>
@@ -39,6 +42,11 @@ export default function MovieSearchRow({
           {t('movies.list.tvBadge')}
         </Chip>
       ) : null}
+      {topRank == null ? null : (
+        <span className={styles.tvBadge}>
+          <LetterboxdInlineRank rank={topRank} />
+        </span>
+      )}
     </>
   );
 

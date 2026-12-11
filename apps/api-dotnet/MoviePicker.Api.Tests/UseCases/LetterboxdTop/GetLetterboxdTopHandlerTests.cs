@@ -94,4 +94,14 @@ public sealed class GetLetterboxdTopHandlerTests
         Assert.Single(response.Items);
         _source.Verify(s => s.ReadListingAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    [Fact]
+    public async Task HandleAsync_WithALimit_GivesOnlyTheHeadOfTheRanking()
+    {
+        await _repository.SaveRankingAsync(new LetterboxdTopRanking(ListUpdatedAt, Now.AddHours(-2), [Entry(1, 14537), Entry(2, 25237), Entry(3, 346)]));
+
+        var response = await Build().HandleAsync(CatalogLanguage.French, limit: 2);
+
+        Assert.Equal([14537, 25237], response.Items.Select(item => item.Id));
+    }
 }

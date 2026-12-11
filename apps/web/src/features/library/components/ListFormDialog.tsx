@@ -76,6 +76,7 @@ const COPY_HINT_KEYS: Record<SavedListSourceType, TranslationKey> = {
   memberWatched: 'lists.copy.hintMemberList',
   memberProposals: 'lists.copy.hintMemberList',
   memberWinningProposals: 'lists.copy.hintMemberList',
+  letterboxdTop: 'lists.copy.hintTheme',
 };
 
 const VISIBILITY_HINT_KEYS: Record<ListVisibility, TranslationKey> = {

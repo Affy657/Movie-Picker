@@ -2,7 +2,7 @@ import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { BookmarkX, CloudOff, Compass, Copy, Layers, UserRound } from 'lucide-react';
 import Button from '@/shared/components/Button';
-import { MenuItem, MenuSeparator } from '@/shared/components/Menu';
+import { MenuCheckboxItem, MenuItem, MenuSeparator } from '@/shared/components/Menu';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { getErrorMessage, isNotFoundError } from '@/shared/api/apiError';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
@@ -19,11 +19,16 @@ import ListFormDialog from '@/features/library/components/ListFormDialog';
 import ListNotFound from '@/features/library/components/ListNotFound';
 import { SavedListSource } from '@/features/library/components/ListSource';
 import SavedToggleButton from '@/features/library/components/SavedToggleButton';
-import { useSavedList, useUnsaveList } from '@/features/library/hooks/useSavedLists';
+import {
+  useSavedList,
+  useSavedListRanksOnCards,
+  useUnsaveList,
+} from '@/features/library/hooks/useSavedLists';
 import { useListItemsView } from '@/features/library/hooks/useListItemsView';
 import { listCountLabel, withWatchedCount } from '@/features/library/utils/listCount';
 import { watchedPercent } from '@/features/library/utils/listProgress';
 import { useMovieCollection } from '@/features/movies/hooks/useMovieShowcase';
+import { letterboxdRankOf, useLetterboxdTopRanks } from '@/features/movies/hooks/useLetterboxdTop';
 import {
   canCopySavedList,
   isGoneMemberList,
@@ -38,7 +43,13 @@ function SavedListActionsMenu({
   list,
   onCopy,
   onUnsave,
-}: Readonly<{ list: SavedListDetail; onCopy: () => void; onUnsave: () => void }>) {
+  onShowRanks,
+}: Readonly<{
+  list: SavedListDetail;
+  onCopy: () => void;
+  onUnsave: () => void;
+  onShowRanks: (showsRanksOnCards: boolean) => void;
+}>) {
   const { t } = useTranslation();
   const sourceLink = savedListSourceLink(list, t);
   const SourceIcon = isMemberSource(list.sourceType) ? UserRound : Compass;
@@ -46,6 +57,18 @@ function SavedListActionsMenu({
     <ListActionsMenu>
       {(pick) => (
         <>
+          {list.sourceType === 'letterboxdTop' ? (
+            <>
+              <MenuCheckboxItem
+                checked={list.showsRanksOnCards}
+                onChange={onShowRanks}
+                description={t('letterboxdTop.rankSettingHint')}
+              >
+                {t('letterboxdTop.rankSetting')}
+              </MenuCheckboxItem>
+              <MenuSeparator />
+            </>
+          ) : null}
           {canCopySavedList(list) ? (
             <MenuItem
               icon={<Copy aria-hidden size={ICON_SIZE.sm} />}
@@ -118,6 +141,9 @@ function unsaveButtonSlot(
 }
 
 function emptyTexts(list: SavedListDetail | undefined, t: Translate): ListEmptyTexts {
+  if (list?.unavailable && list.sourceType === 'letterboxdTop') {
+    return { title: t('letterboxdTop.pendingTitle'), message: t('letterboxdTop.pendingMessage') };
+  }
   if (!list?.unavailable) {
     return { title: t('lists.saved.emptyTitle'), message: t('lists.saved.emptyMessage') };
   }
@@ -152,6 +178,9 @@ export default function SavedListPage() {
 
   const watchlistToggle = useWatchlistToggle(!!user);
   const unsave = useUnsaveList();
+  const ranksOnCards = useSavedListRanksOnCards(list?.id);
+  const isLetterboxdTop = list?.sourceType === 'letterboxdTop';
+  const topRanks = useLetterboxdTopRanks(isLetterboxdTop);
   const [actionError, setActionError] = useState<string | null>(null);
   const [copyOpen, setCopyOpen] = useState(false);
 
@@ -234,6 +263,7 @@ export default function SavedListPage() {
             list={list}
             onCopy={() => setCopyOpen(true)}
             onUnsave={() => void stopSaving()}
+            onShowRanks={ranksOnCards.set}
           />
         ) : null,
       }}
@@ -242,8 +272,9 @@ export default function SavedListPage() {
         inWatchlist: (entry) => watchlistToggle.has(entry),
         isWatched,
         showListBadge: true,
+        letterboxdRank: isLetterboxdTop ? (entry) => letterboxdRankOf(topRanks, entry) : undefined,
         onToggleWatchlist: (entry) => watchlistToggle.toggle(entry),
-        error: actionError ?? watchlistToggle.error,
+        error: actionError ?? ranksOnCards.error ?? watchlistToggle.error,
       }}
     >
       {copyOpen && list && name ? (

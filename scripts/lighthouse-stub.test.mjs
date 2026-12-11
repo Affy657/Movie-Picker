@@ -118,6 +118,8 @@ const PAGE_REQUESTS = [
   `/api/v1/movies/showcase?section=recommendations&seedTmdbId=${STUB_MOVIE_ID}`,
   '/api/v1/movies/showcase?section=director&personId=2381985',
   '/api/v1/movies/showcase/themes',
+  '/api/v1/movies/letterboxd-top?limit=3',
+  '/api/v1/movies/letterboxd-top',
   '/api/v1/movies/collections',
   `/api/v1/movies/tmdb/${STUB_MOVIE_ID}/details?mediaType=movie`,
   '/api/v1/events/slug/lighthouse-smoke',

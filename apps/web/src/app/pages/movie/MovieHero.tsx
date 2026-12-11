@@ -51,6 +51,7 @@ interface MovieHeroProps {
   topLink: ReactNode;
   actions: ReactNode;
   triggerWarnings?: ReactNode;
+  rankMention?: ReactNode;
 }
 
 export function audienceShort(audience: Audience, t: Translate): string {
@@ -245,6 +246,7 @@ export default function MovieHero({
   topLink,
   actions,
   triggerWarnings,
+  rankMention,
 }: Readonly<MovieHeroProps>) {
   const { t, locale } = useTranslation();
   const [backdropLoaded, setBackdropLoaded] = useState(false);
@@ -285,6 +287,7 @@ export default function MovieHero({
           </div>
           <div className={styles.details}>
             <Genres view={view} />
+            {rankMention}
             <ContentWarningChips warnings={view.contentWarnings} />
             {triggerWarnings}
             <Scores

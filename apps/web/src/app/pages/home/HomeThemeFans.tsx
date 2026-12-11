@@ -9,6 +9,8 @@ import { useShowcaseThemes } from '@/features/movies/hooks/useMovieShowcase';
 import { THEME_KEYS, THEME_LABEL_KEYS } from '@/features/movies/showcaseSections';
 import type { ShowcaseTheme, ShowcaseThemePreview } from '@/features/movies/api/showcaseApi';
 import PosterFan from '@/features/movies/components/PosterFan';
+import { LetterboxdDots } from '@/features/movies/components/LetterboxdRank';
+import { useLetterboxdTopPreview } from '@/features/movies/hooks/useLetterboxdTop';
 import styles from './HomeThemeFans.module.css';
 
 const SKELETON_FANS = 5;
@@ -21,6 +23,26 @@ function orderedThemes(previews: ShowcaseThemePreview[]) {
     );
     return posters.length > 0 ? [{ theme, posters }] : [];
   });
+}
+
+function LetterboxdTopFan() {
+  const { t } = useTranslation();
+  const { data } = useLetterboxdTopPreview();
+  const posters = (data?.ready ? data.items : [])
+    .map((item) => posterImageSrc(item.posterPath))
+    .filter(Boolean);
+  if (posters.length === 0) return null;
+  return (
+    <li>
+      <Link to={ROUTES.letterboxdTop} className={styles.themeLink}>
+        <PosterFan layout="spread" srcs={posters} className={styles.fan} />
+        <span className={styles.markedName}>
+          <LetterboxdDots />
+          {t('letterboxdTop.title')}
+        </span>
+      </Link>
+    </li>
+  );
 }
 
 export default function HomeThemeFans() {
@@ -53,6 +75,7 @@ export default function HomeThemeFans() {
   } else {
     body = (
       <ul className={styles.grid}>
+        <LetterboxdTopFan />
         {items.map(({ theme, posters }) => (
           <li key={theme}>
             <Link to={ROUTES.showcaseTheme(theme)} className={styles.themeLink}>

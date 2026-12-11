@@ -6,6 +6,7 @@ import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
+import { letterboxdTop, letterboxdTopItem } from '@/test-utils/letterboxdTop';
 import HomeThemeFans from './HomeThemeFans';
 
 function posters(prefix: string, count: number) {
@@ -53,6 +54,50 @@ describe('HomeThemeFans', () => {
     expect(links.map((link) => link.textContent)).toEqual(['Frissons d’automne', 'Années 80']);
     expect(links[0]).toHaveAttribute('href', '/films/theme/frissons');
     expect((links[0] as HTMLElement).querySelectorAll('img')).toHaveLength(3);
+  });
+
+  it('puts the Letterboxd top 500 first once its ranking is ready', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/movies/showcase/themes`, () =>
+        apiJson<'MovieShowcaseThemeListResponse'>({
+          items: [{ theme: 'frissons', posters: posters('chills', 3) }],
+        })
+      ),
+      http.get(`${TEST_API_V1}/movies/letterboxd-top`, ({ request }) => {
+        expect(new URL(request.url).searchParams.get('limit')).toBe('3');
+        return apiJson<'LetterboxdTopResponse'>(
+          letterboxdTop(
+            posters('top', 3).map((poster, index) =>
+              letterboxdTopItem(index + 1, 100 + index, poster)
+            )
+          )
+        );
+      })
+    );
+    renderFans();
+
+    const top = await screen.findByRole('link', { name: 'Top 500 Letterboxd' });
+    const links = screen.getAllByRole('link');
+    expect(links[0]).toBe(top);
+    expect(top).toHaveAttribute('href', '/films/top-500-letterboxd');
+    expect(top.querySelectorAll('img')).toHaveLength(3);
+  });
+
+  it('leaves the Letterboxd top 500 out while its first ranking is being fetched', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/movies/showcase/themes`, () =>
+        apiJson<'MovieShowcaseThemeListResponse'>({
+          items: [{ theme: 'frissons', posters: posters('chills', 3) }],
+        })
+      ),
+      http.get(`${TEST_API_V1}/movies/letterboxd-top`, () =>
+        apiJson<'LetterboxdTopResponse'>(letterboxdTop([], false))
+      )
+    );
+    renderFans();
+
+    await screen.findByRole('link', { name: 'Frissons d’automne' });
+    expect(screen.queryByRole('link', { name: 'Top 500 Letterboxd' })).not.toBeInTheDocument();
   });
 
   it('leaves out a theme without poster and a theme the app does not know', async () => {

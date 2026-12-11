@@ -18,7 +18,7 @@
     { "glob": "/settings", "path": "/index.html" },
     { "glob": "/settings/**", "path": "/index.html" },
     {
-      "glob": "/films/@(recherche|collections|tendances|au-cinema|les-plus-proposes)",
+      "glob": "/films/@(recherche|collections|tendances|au-cinema|les-plus-proposes|top-500-letterboxd)",
       "path": "/index.html"
     },
     { "glob": "/films/@(similaires|streaming|theme|collection)/*", "path": "/index.html" },
@@ -63,7 +63,7 @@
       "headers": { "X-Robots-Tag": "noindex, nofollow" }
     },
     {
-      "glob": "/films/recherche",
+      "glob": "/films/@(recherche|top-500-letterboxd)",
       "headers": { "X-Robots-Tag": "noindex, nofollow" }
     },
     {

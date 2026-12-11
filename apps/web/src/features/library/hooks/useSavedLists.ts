@@ -6,7 +6,9 @@ import {
   fetchSavedListBySource,
   fetchSavedLists,
   saveList,
+  setSavedListRanksOnCards,
   unsaveList,
+  type SavedListDetail,
   type SavedListSource,
   type SavedListSummary,
 } from '@/features/library/api/savedListsApi';
@@ -48,6 +50,29 @@ export function useUnsaveList() {
   });
 }
 
+export function useSavedListRanksOnCards(id: string | undefined) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const detailKey = queryKeys.lists.savedDetail(id);
+  const mutation = useMutation({
+    mutationFn: (showsRanksOnCards: boolean) => setSavedListRanksOnCards(id ?? '', showsRanksOnCards),
+    onMutate: async (showsRanksOnCards: boolean) => {
+      setError(null);
+      await queryClient.cancelQueries({ queryKey: detailKey });
+      const previous = queryClient.getQueryData<SavedListDetail>(detailKey);
+      if (previous) queryClient.setQueryData(detailKey, { ...previous, showsRanksOnCards });
+      return { previous };
+    },
+    onError: (err, _value, context) => {
+      if (context?.previous) queryClient.setQueryData(detailKey, context.previous);
+      setError(getErrorMessage(err, t('letterboxdTop.rankSettingError')));
+    },
+    onSettled: () => invalidateSavedLists(queryClient),
+  });
+  return { set: (value: boolean) => mutation.mutate(value), isPending: mutation.isPending, error };
+}
+
 export function useCopySavedList() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -72,6 +97,7 @@ function pendingSummary(source: SavedListSource): SavedListSummary {
     unavailable: false,
     unavailableReason: null,
     copyAvailable: false,
+    showsRanksOnCards: source.sourceType === 'letterboxdTop',
   };
 }
 

@@ -512,6 +512,7 @@ export interface MockSavedList {
   unavailable?: boolean;
   unavailableReason?: Schemas['ListSourceUnavailableReason'] | null;
   copyAvailable?: boolean;
+  showsRanksOnCards?: boolean;
 }
 
 type StoredSavedList = Required<MockSavedList>;
@@ -525,6 +526,7 @@ function withSavedDefaults(list: MockSavedList): StoredSavedList {
     unavailable: false,
     unavailableReason: null,
     copyAvailable: !list.unavailable,
+    showsRanksOnCards: list.sourceType === 'letterboxdTop',
     ...list,
   };
 }
@@ -545,6 +547,7 @@ function mockSavedSummary(list: StoredSavedList): Schemas['SavedListSummaryRespo
     unavailable: list.unavailable,
     unavailableReason: list.unavailableReason ?? null,
     copyAvailable: list.copyAvailable,
+    showsRanksOnCards: list.showsRanksOnCards,
   };
 }
 
@@ -621,6 +624,13 @@ export function createSavedListsHandlers(
       const list = find(params.id);
       if (!list) return apiErrorJson(404, 'saved_list_not_found');
       return apiJson<'SavedListResponse'>(mockSavedDetail(list));
+    }),
+    http.patch(`${V1}/saved-lists/:id`, async ({ params, request }) => {
+      const list = find(params.id);
+      if (!list) return apiErrorJson(404, 'saved_list_not_found');
+      const body = (await request.json()) as Schemas['PatchSavedListRequest'];
+      if (body.showsRanksOnCards != null) list.showsRanksOnCards = body.showsRanksOnCards;
+      return new HttpResponse(null, { status: 204 });
     }),
     http.delete(`${V1}/saved-lists/:id`, ({ params }) => {
       const list = find(params.id);

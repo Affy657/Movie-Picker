@@ -22,6 +22,7 @@ public sealed record LetterboxdTopRanking(
     DateTimeOffset RefreshedAt,
     IReadOnlyList<LetterboxdTopEntry> Entries)
 {
+    public const int Size = 500;
     public const string ListId = "top-500";
     public const string ListName = "Top 500 Letterboxd";
 

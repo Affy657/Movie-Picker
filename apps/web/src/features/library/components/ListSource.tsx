@@ -12,7 +12,8 @@ import {
   listCompanions,
   membersPhrase,
 } from '@/features/library/utils/listMembers';
-import { isMemberSource } from '@/features/library/utils/savedListSource';
+import { isMemberSource, type ExplorerSourceType } from '@/features/library/utils/savedListSource';
+import { LetterboxdDots } from '@/features/movies/components/LetterboxdRank';
 import styles from './ListSource.module.css';
 
 interface ListCreator {
@@ -52,8 +53,24 @@ export function CreatorSource({ creator }: Readonly<{ creator: ListCreator }>) {
   );
 }
 
-export function CatalogSource({ kind }: Readonly<{ kind: 'saga' | 'selection' }>) {
+const CATALOG_KINDS: Record<ExplorerSourceType, 'saga' | 'selection' | 'letterboxd'> = {
+  tmdbCollection: 'saga',
+  explorerTheme: 'selection',
+  letterboxdTop: 'letterboxd',
+};
+
+export function CatalogSource({
+  kind,
+}: Readonly<{ kind: 'saga' | 'selection' | 'letterboxd' }>) {
   const { t } = useTranslation();
+  if (kind === 'letterboxd') {
+    return (
+      <>
+        <LetterboxdDots />
+        <span className={styles.text}>{t('letterboxdTop.sourceTag')}</span>
+      </>
+    );
+  }
   const Icon = kind === 'saga' ? Layers : Compass;
   return (
     <>
@@ -71,7 +88,7 @@ export function SavedListSource({
   if (isMemberSource(list.sourceType)) {
     return list.creator ? <CreatorSource creator={list.creator} /> : null;
   }
-  return <CatalogSource kind={list.sourceType === 'tmdbCollection' ? 'saga' : 'selection'} />;
+  return <CatalogSource kind={CATALOG_KINDS[list.sourceType]} />;
 }
 
 export function SavedMark() {

@@ -67,6 +67,18 @@ public sealed class LetterboxdTopEndpointsTests : IClassFixture<MoviePickerAppli
         Assert.Equal(LetterboxdTopRanking.ListUrl, top.Url);
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("501")]
+    public async Task GetTop_LimitOutsideTheRanking_IsRefused(string limit)
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.GetAsync($"{TopRoute}?limit={limit}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task SavingTheTop_ThenTurningRanksOff_IsKeptOnTheSavedList()
     {

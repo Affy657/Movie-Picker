@@ -2246,6 +2246,24 @@ export const en: BaseLocale = {
     },
   },
 
+  letterboxdTop: {
+    title: 'Letterboxd Top 500',
+    seoDescription:
+      'The official ranking of the 500 highest-rated films on Letterboxd, updated every week.',
+    sortRank: 'Ranking',
+    updatedOn: 'Updated by Letterboxd on {{date}}',
+    viewOnLetterboxd: 'View on Letterboxd',
+    viewRanking: 'View the ranking',
+    sourceTag: 'Letterboxd ranking',
+    pendingTitle: 'Fetching the ranking',
+    pendingMessage: 'Come back in a few hours.',
+    rankShort: '#{{rank}}',
+    rankLabel: 'Number {{rank}} in the Letterboxd Top 500',
+    filmMention: '#{{rank}} in the Letterboxd Top 500',
+    rankSetting: 'Show the rank on cards',
+    rankSettingHint: 'Everywhere in the app, only you see it',
+    rankSettingError: 'The setting could not be saved.',
+  },
   lists: {
     title: 'My lists',
     signedOutTitle: 'Sort your films into lists',
