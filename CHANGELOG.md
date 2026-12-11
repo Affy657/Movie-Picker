@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Des cadres d’avatar à débloquer** : neuf cadres se gagnent en jouant (record de semaines de suite, soirées suivies ou organisées, films proposés tirés au sort, films notés en soirée, record au Pop-corn) ou en soutenant Movie Picker sur Ko-fi. Choisissez le vôtre dans l’onglet Cadre de la fenêtre Avatar : tout le monde le voit, sur votre profil comme dans les soirées, avec une petite animation à l’ouverture.
+
+### Changed
+
+- **La frise du dossier technique** : les cadres d’avatar quittent ce qui vient ensuite.
+
 ## [1.58.0] - 2026-12-11
 
 ### Added
