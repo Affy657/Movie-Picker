@@ -18,21 +18,6 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 
 const PATCH_DEBOUNCE_MS = 400;
 
-export function AccentColorSummary({ color }: Readonly<{ color: AccentColor }>) {
-  const { t } = useTranslation();
-  const shown = toPickerColor(color);
-  return (
-    <span className={styles.summary}>
-      <span
-        className={clsx(styles.disc, styles.summaryDisc)}
-        style={{ ['--swatch-color' as string]: SWATCH_COLORS[shown] }}
-        aria-hidden="true"
-      />
-      {t(ACCENT_LABEL_KEY[shown])}
-    </span>
-  );
-}
-
 export default function AccentColorPicker({
   id,
   ariaLabelledBy,

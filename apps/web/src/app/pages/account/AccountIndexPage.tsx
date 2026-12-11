@@ -14,7 +14,7 @@ export default function AccountIndexPage({ user }: Readonly<{ user: UserProfile 
   const isMobile = useIsMobile();
 
   if (!isMobile) {
-    return <Navigate to={ROUTES.accountPreferences} replace />;
+    return <Navigate to={ROUTES.accountProfile} replace />;
   }
 
   return (
@@ -29,10 +29,7 @@ export default function AccountIndexPage({ user }: Readonly<{ user: UserProfile 
             <li key={rubrique.key}>
               <Link to={rubrique.to} className={styles.navItem}>
                 <Icon size={ICON_SIZE.lg} aria-hidden className={styles.navIcon} />
-                <span className={styles.navText}>
-                  <span className={styles.navLabel}>{t(rubrique.labelKey)}</span>
-                  <span className={styles.navSummary}>{t(rubrique.summaryKey)}</span>
-                </span>
+                <span className={styles.navLabel}>{t(rubrique.labelKey)}</span>
                 {showDot && (
                   <>
                     <span className={styles.navDot} aria-hidden="true" />

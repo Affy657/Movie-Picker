@@ -6,7 +6,9 @@ import {
   coverContent,
   decadesContent,
   filmsContent,
+  genresContent,
   hasBusiestMonth,
+  hasFavoriteGenres,
   hasTimeTravel,
   largePosterOf,
   MAX_PROPOSERS,
@@ -22,7 +24,10 @@ import {
   type YearReviewSpecOptions,
 } from './yearReviewSpec';
 
-export type PersonalYearReviewCardKind = Exclude<YearReviewCardKind, 'proposers' | 'divisive'>;
+export type PersonalYearReviewCardKind = Exclude<
+  YearReviewCardKind,
+  'proposers' | 'divisive' | 'agreed' | 'regulars'
+>;
 
 type RatedFilm = NonNullable<PersonalYearReview['best']>;
 
@@ -33,6 +38,7 @@ function personalCardKinds(review: PersonalYearReview): PersonalYearReviewCardKi
   if (review.companions.length > 0) kinds.push('companions');
   if (review.contrarian) kinds.push('contrarian');
   if (hasTimeTravel(review)) kinds.push('decades');
+  if (hasFavoriteGenres(review)) kinds.push('genres');
   kinds.push('summary');
   return kinds;
 }
@@ -128,6 +134,8 @@ function cardContent(
       return monthsContent(review, options);
     case 'decades':
       return decadesContent(review, options);
+    case 'genres':
+      return genresContent(review, options);
     case 'best':
       return ratedFilmCard(t('groups.yearReview.best'), review.best, options);
     case 'worst':

@@ -1,20 +1,16 @@
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import Card from '@/shared/components/Card';
+import Field from '@/shared/components/Field';
 import { useTranslation } from '@/shared/i18n';
-import ThemeToggle from '@/app/components/ThemeToggle';
+import AccentColorPicker from '@/app/components/AccentColorPicker';
 import LanguageSelector from '@/app/components/LanguageSelector';
-import { Link } from 'react-router';
-import { AccentColorSummary } from '@/app/components/AccentColorPicker';
-import { ROUTES } from '@/app/routes';
-import prefStyles from './AccountPreferencesPage.module.css';
 import RatingScaleToggle from '@/app/components/RatingScaleToggle';
+import ThemeToggle from '@/app/components/ThemeToggle';
+import styles from '@/shared/components/SettingsSection.module.css';
 import AccountSavedChip from './AccountSavedChip';
 import { useSavedFlash } from './useSavedFlash';
-import styles from '@/shared/components/SettingsSection.module.css';
-import Field from '@/shared/components/Field';
-import TriggerWarningPreferences from './TriggerWarningPreferences';
 
-export default function AccountPreferencesPage() {
+export default function AccountAppearancePage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [saved, flashSaved] = useSavedFlash();
@@ -22,8 +18,8 @@ export default function AccountPreferencesPage() {
   return (
     <>
       <div className={styles.panelHead}>
-        <h2 id="account-preferences-heading" className={styles.panelHeading}>
-          {t('auth.account.preferencesTitle')}
+        <h2 id="account-appearance-heading" className={styles.panelHeading}>
+          {t('auth.account.appearanceTitle')}
         </h2>
         <AccountSavedChip visible={saved} />
       </div>
@@ -47,13 +43,14 @@ export default function AccountPreferencesPage() {
         </div>
 
         <div className={styles.field}>
-          <span className="label">{t('auth.account.accentColorLabel')}</span>
-          <div className={prefStyles.colorRow}>
-            <AccentColorSummary color={user?.accentColor ?? 'default'} />
-            <Link to={`${ROUTES.accountProfile}#couleur`} className={prefStyles.colorLink}>
-              {t('auth.account.accentColorProfileLink')}
-            </Link>
-          </div>
+          <span className="label" id="account-accent-label">
+            {t('auth.account.accentColorLabel')}
+          </span>
+          <AccentColorPicker
+            id="account-accent"
+            ariaLabelledBy="account-accent-label"
+            onSaved={flashSaved}
+          />
         </div>
 
         {user && (
@@ -69,8 +66,6 @@ export default function AccountPreferencesPage() {
           </div>
         )}
       </Card>
-
-      {user && <TriggerWarningPreferences onSaved={flashSaved} />}
     </>
   );
 }

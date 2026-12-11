@@ -65,7 +65,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
   afterAll(() => server.close());
 
   it('shows Google as linked, the only sign-in method, and offers to link GitHub', async () => {
-    renderAccount('/settings/integrations');
+    renderAccount('/settings/securite');
 
     expect(await screen.findByText('Google')).toBeInTheDocument();
     expect(
@@ -88,7 +88,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
   it.each(['constructor', '__proto__'])(
     'shows %s from the URL as plain text, never as a property of an object',
     async (oauthLinked) => {
-      renderAccount(`/settings/integrations?oauthLinked=${oauthLinked}`);
+      renderAccount(`/settings/securite?oauthLinked=${oauthLinked}`);
 
       await screen.findByText('Google');
       const banner = screen.getByRole('status');
@@ -111,7 +111,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
       })
     );
 
-    renderAccount('/settings/integrations');
+    renderAccount('/settings/securite');
 
     await screen.findByText('Google');
     const unlinkButtons = await screen.findAllByRole('button', { name: 'Délier' });
@@ -135,7 +135,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
       )
     );
 
-    renderAccount('/settings/integrations');
+    renderAccount('/settings/securite');
 
     await screen.findByText('Google');
     const unlinkButtons = await screen.findAllByRole('button', { name: 'Délier' });
@@ -273,7 +273,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
       })
     );
 
-    renderAccount('/settings/securite');
+    renderAccount('/settings/donnees');
 
     const openButton = await screen.findByRole('button', { name: 'Supprimer mon compte' });
     await user.click(openButton);
@@ -294,7 +294,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
       http.delete(`${TEST_API_V1}/auth/me`, () => apiErrorJson(403, 'reauthentication_required'))
     );
 
-    renderAccount('/settings/securite');
+    renderAccount('/settings/donnees');
 
     await user.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }));
     await user.type(

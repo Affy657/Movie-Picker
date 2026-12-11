@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Bookmark, Check, Globe } from 'lucide-react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useTranslation } from '@/shared/i18n';
 import { getErrorMessage } from '@/shared/api/apiError';
-import BackLink from '@/shared/components/BackLink';
+import Card from '@/shared/components/Card';
 import Field from '@/shared/components/Field';
-import PageLayout from '@/shared/components/PageLayout';
 import Toggle from '@/shared/components/Toggle';
-import AccentColorPicker from '@/app/components/AccentColorPicker';
+import { ICON_SIZE } from '@/shared/components/iconSize';
+import sharedStyles from '@/shared/components/SettingsSection.module.css';
+import { useCollectionVisibility } from '@/features/library/hooks/useCollectionVisibility';
 import type { UserProfile } from '@/features/auth/types';
 import { ownProfileDestination } from '@/features/auth/utils/ownProfileDestination';
 import AccountSavedChip from './AccountSavedChip';
@@ -16,13 +18,13 @@ import ProfileEditHandle from './ProfileEditHandle';
 import ProfileEditPreview from './ProfileEditPreview';
 import ProfileEditSection from './ProfileEditSection';
 import { useSavedFlash } from './useSavedFlash';
+import clsx from 'clsx';
 import { forgetProfileDraft, keepProfileDraft, readProfileDraft } from './profileDraftStorage';
 import styles from './ProfileEditPage.module.css';
 
 const BIO_MAX_LENGTH = 140;
 const BIO_HINT_THRESHOLD = 20;
 const AUTOSAVE_DELAY_MS = 800;
-const COLOR_ANCHOR = 'couleur';
 
 type ProfileDraft = {
   displayName: string;
@@ -63,18 +65,37 @@ function keepUnsavedEdits(
   };
 }
 
-function useAnchorScroll(anchor: string) {
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (hash === `#${anchor}`) document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
-  }, [hash, anchor]);
+function VisibilityRow({
+  icon,
+  label,
+  hint,
+  checked,
+  onChange,
+}: Readonly<{
+  icon: ReactNode;
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}>) {
+  const labelId = useId();
+  return (
+    <div className={sharedStyles.row}>
+      {icon}
+      <div className={sharedStyles.rowMain}>
+        <p id={labelId} className={sharedStyles.rowLabel}>
+          {label}
+        </p>
+        <p className={sharedStyles.rowSub}>{hint}</p>
+      </div>
+      <Toggle checked={checked} ariaLabelledBy={labelId} onChange={onChange} />
+    </div>
+  );
 }
 
 export default function ProfileEditPage({ user }: Readonly<{ user: UserProfile }>) {
   const { t } = useTranslation();
   const { patchProfile } = useAuth();
-  const colorLabelId = useId();
-  useAnchorScroll(COLOR_ANCHOR);
 
   const [draft, setDraft] = useState(() => withUnsavedText(draftOf(user), user.userId));
   const draftRef = useRef(draft);
@@ -83,6 +104,10 @@ export default function ProfileEditPage({ user }: Readonly<{ user: UserProfile }
   const [nameError, setNameError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, flashSaved] = useSavedFlash();
+  const watchlistVisibility = useCollectionVisibility('isWatchlistPublic', flashSaved);
+  const watchedVisibility = useCollectionVisibility('isWatchedPublic', flashSaved);
+  const visibilityTitleId = useId();
+  const ownProfile = ownProfileDestination(user);
   const timerRef = useRef<number | undefined>(undefined);
   const savingRef = useRef(false);
   const pendingRetryRef = useRef(false);
@@ -170,22 +195,28 @@ export default function ProfileEditPage({ user }: Readonly<{ user: UserProfile }
   const errorMsg = nameError ?? saveError;
 
   return (
-    <PageLayout className={styles.page}>
-      <div className={styles.topBar}>
-        <BackLink to={ownProfileDestination(user).path}>{t('profile.edit.back')}</BackLink>
+    <>
+      <div className={sharedStyles.panelHead}>
+        <h2 id="account-profile-heading" className={sharedStyles.panelHeading}>
+          {t('auth.account.profileTitle')}
+        </h2>
+        {ownProfile.isPublicProfile && (
+          <Link to={ownProfile.path} className={styles.publicLink}>
+            {t('profile.settings.viewMyProfile')}
+          </Link>
+        )}
         <AccountSavedChip visible={saved} />
       </div>
-      <h1 className="visually-hidden">{t('profile.edit.title')}</h1>
 
-      <ProfileEditPreview user={user} displayName={displayName} bio={bio} onSaved={flashSaved} />
+      <Card padding="none" elevation="sm" className={clsx(sharedStyles.card, styles.profileCard)}>
+        <ProfileEditPreview user={user} displayName={displayName} bio={bio} onSaved={flashSaved} />
 
-      {errorMsg && (
-        <p id="profile-displayName-error" className="error" role="alert">
-          {errorMsg}
-        </p>
-      )}
+        {errorMsg && (
+          <p id="profile-displayName-error" className="error" role="alert">
+            {errorMsg}
+          </p>
+        )}
 
-      <div className={styles.sections}>
         <ProfileEditSection title={t('profile.edit.identity')}>
           <div className={styles.identityRow}>
             <Field label={t('profile.edit.name')} htmlFor="profile-displayName">
@@ -235,34 +266,49 @@ export default function ProfileEditPage({ user }: Readonly<{ user: UserProfile }
           </div>
         </ProfileEditSection>
 
-        <ProfileEditSection
-          id={COLOR_ANCHOR}
-          labelId={colorLabelId}
-          title={t('profile.edit.color')}
-        >
-          <AccentColorPicker
-            id="profile-color"
-            ariaLabelledBy={colorLabelId}
-            onSaved={flashSaved}
-          />
-        </ProfileEditSection>
-
         <ProfileEditFavorites user={user} onSaved={flashSaved} />
+      </Card>
 
-        <ProfileEditSection title={t('profile.edit.visibility')}>
-          <div className={styles.toggleRow}>
-            <span className={styles.toggleLabel}>{t('profile.settings.visibilityLabel')}</span>
-            <Toggle
-              checked={isPublic}
-              ariaLabel={t('profile.settings.visibilityLabel')}
-              onChange={(checked) => {
-                editDraft({ isPublic: checked });
-                void flush();
-              }}
-            />
-          </div>
-        </ProfileEditSection>
-      </div>
-    </PageLayout>
+      <Card
+        as="section"
+        aria-labelledby={visibilityTitleId}
+        padding="none"
+        elevation="sm"
+        className={sharedStyles.card}
+      >
+        <h3 id={visibilityTitleId} className={sharedStyles.cardTitle}>
+          <span>{t('profile.edit.visibility')}</span>
+        </h3>
+        <VisibilityRow
+          icon={<Globe size={ICON_SIZE.lg} aria-hidden className={sharedStyles.rowIcon} />}
+          label={t('profile.settings.visibilityLabel')}
+          hint={t('auth.account.profileVisibilityShortHint')}
+          checked={isPublic}
+          onChange={(checked) => {
+            editDraft({ isPublic: checked });
+            void flush();
+          }}
+        />
+        <VisibilityRow
+          icon={<Bookmark size={ICON_SIZE.lg} aria-hidden className={sharedStyles.rowIcon} />}
+          label={t('auth.account.watchlistVisibilityLabel')}
+          hint={t('auth.account.watchlistVisibilityHint')}
+          checked={watchlistVisibility.isPublic}
+          onChange={watchlistVisibility.change}
+        />
+        <VisibilityRow
+          icon={<Check size={ICON_SIZE.lg} aria-hidden className={sharedStyles.rowIcon} />}
+          label={t('auth.account.watchedVisibilityLabel')}
+          hint={t('auth.account.watchedVisibilityHint')}
+          checked={watchedVisibility.isPublic}
+          onChange={watchedVisibility.change}
+        />
+        {(watchlistVisibility.error ?? watchedVisibility.error) && (
+          <p className={`error ${sharedStyles.cardError}`} role="alert">
+            {watchlistVisibility.error ?? watchedVisibility.error}
+          </p>
+        )}
+      </Card>
+    </>
   );
 }
