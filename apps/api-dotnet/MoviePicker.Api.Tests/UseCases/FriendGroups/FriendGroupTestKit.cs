@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
@@ -9,6 +10,7 @@ using MoviePicker.Api.Application.UseCases.ListMyEvents;
 using MoviePicker.Api.Application.UseCases.MovieLists;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Application.UseCases.UserMovies;
+using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
@@ -126,6 +128,12 @@ internal sealed class FriendGroupTestKit
         Clock);
 
     public GetGroupWatchlistHandler GetWatchlistHandler() => new(Groups, WatchlistReader(), History(), Users);
+
+    public GetGroupWatchlistAvailabilityHandler GetWatchlistAvailabilityHandler(string? tmdbApiKey = "key") => new(
+        Groups,
+        WatchlistReader(),
+        Tmdb.Object,
+        Options.Create(new MoviePickerOptions { TmdbApiKey = tmdbApiKey, TmdbWatchProvidersRegion = "FR" }));
 
     public RemoveGroupWatchlistItemHandler RemoveWatchlistItemHandler() => new(Groups);
 

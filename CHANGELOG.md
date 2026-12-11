@@ -8,9 +8,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **La pioche suit vos filtres** : dans la fenêtre « Proposer un film », la pioche ne tire plus que parmi les films que les filtres laissent affichés (genre, époque, durée, note, streaming), dans la liste choisie. « À voir ensemble » et « Ma liste » deviennent deux onglets, et le filtre « En streaming » trie aussi la liste du groupe.
+
 ### Changed
 
-- **La frise du dossier technique** : une alerte d’arrivée en streaming, le top 500 Letterboxd, l’ouverture d’un film sur sa plateforme, trois cartes de plus au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée rejoignent ce qui vient ensuite.
+- **La frise du dossier technique** : une alerte d’arrivée en streaming, le top 500 Letterboxd, l’ouverture d’un film sur sa plateforme, trois cartes de plus au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée rejoignent ce qui vient ensuite, et la page d’ajout de film reprise en sort.
 
 ## [1.56.1] - 2026-12-11
 

@@ -119,6 +119,7 @@ export const queryKeys = {
     invitePreview: (token: string, viewerId: string | null) =>
       ['groups', 'invite', token, viewerId ?? '$anonymous'] as const,
     watchlist: (id: string) => ['groups', 'watchlist', id] as const,
+    watchlistAvailability: (id: string) => ['groups', 'watchlist', id, 'availability'] as const,
     watchlistsAll: ['groups', 'watchlists'] as const,
     watchlistsContaining: (tmdbId: number, mediaType: string) =>
       ['groups', 'watchlists', tmdbId, mediaType] as const,

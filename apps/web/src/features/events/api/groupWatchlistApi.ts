@@ -15,12 +15,25 @@ export interface GroupWatchlistRef {
 
 type GroupWatchlistsResponse = ApiSchemas['FriendGroupWatchlistsResponse'];
 
+export type GroupWatchlistAvailability = ApiSchemas['WatchlistAvailabilityResponse'];
+
 export async function fetchGroupWatchlist(
   groupId: string,
   signal?: AbortSignal
 ): Promise<GroupWatchlist> {
   const list = await fetchApi<GroupWatchlist>(apiPath('groups', groupId, 'watchlist'), { signal });
   return { ...list, items: Array.isArray(list.items) ? list.items : [] };
+}
+
+export async function fetchGroupWatchlistAvailability(
+  groupId: string,
+  signal?: AbortSignal
+): Promise<GroupWatchlistAvailability> {
+  const availability = await fetchApi<GroupWatchlistAvailability>(
+    apiPath('groups', groupId, 'watchlist', 'availability'),
+    { signal }
+  );
+  return { ...availability, items: Array.isArray(availability.items) ? availability.items : [] };
 }
 
 export async function fetchMyGroupWatchlists(

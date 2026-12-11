@@ -3,7 +3,6 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Configuration;
-using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.UseCases.Watchlist;
 
@@ -37,34 +36,11 @@ public sealed class GetWatchlistAvailabilityHandler : IGetWatchlistAvailabilityH
         var items = await _watchlist.ListPageByUserIdAsync(userId, effectiveSkip, effectiveTake, ct);
         var total = await _watchlist.CountByUserIdAsync(userId, ct);
         var hasMore = effectiveSkip + items.Count < total;
-        if (items.Count == 0)
-            return new WatchlistAvailabilityResponse { HasMore = hasMore };
-
-        var region = WatchRegion.Of(_options.TmdbWatchProvidersRegion);
-        var keys = items.Select(item => (item.TmdbId, item.MediaType)).Distinct().ToList();
-        var enrichments = await _tmdbMovieSearch.GetEnrichmentsAsync(keys, region, CatalogLanguage.French, ct);
-        var resolved = items.Where(item => enrichments.ContainsKey((item.TmdbId, item.MediaType))).ToList();
-
-        return new WatchlistAvailabilityResponse
-        {
-            Items = resolved.Select(item => ToResponse(item, enrichments[(item.TmdbId, item.MediaType)])).ToList(),
-            Partial = resolved.Count < items.Count,
-            HasMore = hasMore
-        };
-    }
-
-    private static WatchlistAvailabilityItemResponse ToResponse(WatchlistItem item, TmdbMovieEnrichment? enrichment)
-    {
-        return new WatchlistAvailabilityItemResponse
-        {
-            TmdbId = item.TmdbId,
-            MediaType = item.MediaType,
-            WatchProviders = enrichment is null
-                ? Array.Empty<WatchProviderOfferResponse>()
-                : WatchProviderMapping.ToDto(enrichment.WatchProviders),
-            TmdbWatchPageUrl = enrichment?.TmdbWatchPageUrl,
-            VoteAverage = enrichment?.VoteAverage,
-            RuntimeMinutes = enrichment?.RuntimeMinutes
-        };
+        return await TitleAvailability.ResolveAsync(
+            _tmdbMovieSearch,
+            _options,
+            [.. items.Select(item => (item.TmdbId, item.MediaType))],
+            hasMore,
+            ct);
     }
 }
