@@ -61,6 +61,15 @@ public sealed class ApiCrawlerAndCacheHeadersTests : IClassFixture<MoviePickerAp
     }
 
     [Fact]
+    public async Task RobotsTxt_KeepsCrawlersOffTheStreamingLinksThatSpendAPaidQuota()
+    {
+        var res = await _factory.CreateClient().GetAsync("/robots.txt");
+
+        var lines = (await res.Content.ReadAsStringAsync()).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Contains("Disallow: /api/v1/movies/tmdb/*/streaming-links", lines);
+    }
+
+    [Fact]
     public async Task MethodTheRouteDoesNotServe_AnswersTheJsonErrorEnvelope()
     {
         var res = await _factory.CreateClient().PutAsync("/health", new StringContent(string.Empty));

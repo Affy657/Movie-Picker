@@ -274,7 +274,7 @@ describe('MoviePage', () => {
       await screen.findByRole('link', { name: 'Ouvrir sur Max (nouvel onglet)' })
     ).toHaveAttribute('href', 'https://play.hbomax.com/movie/dune');
     expect(
-      screen.getByRole('link', { name: 'Ouvrir sur Canal+, avec HBO Max (nouvel onglet)' })
+      screen.getByRole('link', { name: 'Ouvrir Canal+ avec HBO Max (nouvel onglet)' })
     ).toHaveAttribute('href', 'https://www.canalplus.com/cinema/dune/h/1_50001');
     expect(screen.getByText('Canal+ avec HBO Max')).toBeInTheDocument();
   });
@@ -292,6 +292,11 @@ describe('MoviePage', () => {
       'Apple TV3,99\u00a0€',
       'Apple TV9,99\u00a0€',
       'Toutes les offres sur TMDB',
+    ]);
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Apple TV, Location, 3,99\u00a0€ (nouvel onglet)',
+      'Apple TV, Achat, 9,99\u00a0€ (nouvel onglet)',
+      null,
     ]);
     expect(items[0]).toHaveAttribute('href', 'https://tv.apple.com/fr/movie/dune/rent');
     expect(items[1]).toHaveAttribute('href', 'https://tv.apple.com/fr/movie/dune/buy');

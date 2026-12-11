@@ -13,6 +13,7 @@ import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
 import {
   flatrateHref,
+  hasStoreOffers,
   visibleBundles,
   type StreamingBundle,
   type StreamingLinks,
@@ -203,7 +204,7 @@ function Streaming({
   const href = safeTmdbWatchUrl(view.watchPageUrl);
   const flatrate = view.providers.filter((p) => p.type === 'flatrate');
   const bundles = visibleBundles(links, flatrate);
-  const hasOtherOffers = view.providers.some((p) => p.type === 'rent' || p.type === 'buy');
+  const hasOtherOffers = hasStoreOffers(view.providers, links, href);
   return (
     <div className={styles.streaming}>
       {flatrate.length > 0 || bundles.length > 0 ? (

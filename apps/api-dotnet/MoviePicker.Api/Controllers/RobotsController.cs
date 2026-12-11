@@ -16,6 +16,7 @@ public sealed class RobotsController : ControllerBase
         "User-agent: *\n"
         + string.Concat(CrawlableApiPrefixes.Select(prefix => $"Allow: /{ApiRoutePrefix.V1}/{prefix}/\n"))
         + $"Disallow: /{ApiRoutePrefix.V1}/users/me/\n"
+        + $"Disallow: /{ApiRoutePrefix.V1}/movies/tmdb/*/streaming-links\n"
         + "Disallow: /\n";
 
     [HttpGet("robots.txt")]

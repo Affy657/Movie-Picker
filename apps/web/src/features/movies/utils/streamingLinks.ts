@@ -88,6 +88,16 @@ export function storeRows(
     .map(({ row }) => row);
 }
 
+export function hasStoreOffers(
+  providers: readonly WatchProviderOffer[],
+  links: StreamingLinks | undefined,
+  watchPageHref: string | null
+): boolean {
+  return (['rent', 'buy'] as const).some(
+    (access) => storeRows(providers, links, watchPageHref, access).length > 0
+  );
+}
+
 export function formatPrice(price: Price, locale: LocaleCode): string {
   try {
     return new Intl.NumberFormat(PRICE_LOCALE[locale], {

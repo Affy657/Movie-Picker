@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using Moq;
 using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.StreamingLinks;
+using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Streaming;
 using Xunit;
@@ -17,11 +19,22 @@ public sealed class GetStreamingLinksHandlerTests
     private const string CanalUrl = "https://www.canalplus.com/cinema/barbie/h/1_50001";
 
     private readonly Mock<IStreamingLinkSource> _source = new();
+    private readonly Mock<ITmdbMovieSearch> _tmdb = new();
     private readonly Mock<ISharedCache> _shared = new();
     private readonly MemoryCache _memory = new(new MemoryCacheOptions());
 
+    public GetStreamingLinksHandlerTests() => TmdbLists([new TmdbWatchProviderOffer(1899, "HBO Max", null, "flatrate")]);
+
     private GetStreamingLinksHandler Build() =>
-        new(_source.Object, new SharedCacheReadThrough(_memory, _shared.Object, new SingleFlight()));
+        new(
+            _source.Object,
+            _tmdb.Object,
+            Options.Create(new MoviePickerOptions()),
+            new SharedCacheReadThrough(_memory, _shared.Object, new SingleFlight()));
+
+    private void TmdbLists(IReadOnlyList<TmdbWatchProviderOffer>? providers) =>
+        _tmdb.Setup(t => t.GetEnrichmentAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), "FR", CatalogLanguage.French, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(providers is null ? null : new TmdbMovieEnrichment(7.0, providers, null, 120));
 
     private void SourceAnswers(IReadOnlyList<StreamingOffer>? offers) =>
         _source.Setup(s => s.FindAsync(TmdbId, MovieMediaType.Movie, It.IsAny<CancellationToken>())).ReturnsAsync(offers);
@@ -118,5 +131,31 @@ public sealed class GetStreamingLinksHandlerTests
 
         Assert.Equal(8, series.Links[0].ProviderId);
         Assert.Equal(1899, film.Links[0].ProviderId);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TitleTmdbListsNowhere_NeverSpendsACallAndIsKept()
+    {
+        TmdbLists([]);
+
+        var response = await Build().HandleAsync(TmdbId, MovieMediaType.Movie);
+
+        Assert.Empty(response.Links);
+        _source.Verify(s => s.FindAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CancellationToken>()), Times.Never);
+        _shared.Verify(c => c.SetAsync(
+            It.IsAny<string>(), It.IsAny<StreamingLinksResponse>(), TimeSpan.FromDays(1), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TmdbUnavailable_NeverSpendsACallAndIsNotShared()
+    {
+        TmdbLists(null);
+
+        var response = await Build().HandleAsync(TmdbId, MovieMediaType.Movie);
+
+        Assert.Empty(response.Links);
+        _source.Verify(s => s.FindAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CancellationToken>()), Times.Never);
+        _shared.Verify(c => c.SetAsync(
+            It.IsAny<string>(), It.IsAny<StreamingLinksResponse>(), It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

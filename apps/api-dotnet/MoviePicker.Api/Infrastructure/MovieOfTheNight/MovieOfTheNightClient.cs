@@ -63,7 +63,7 @@ public sealed class MovieOfTheNightClient : IStreamingLinkSource
                 HttpMethod.Get,
                 $"shows/{type}%2F{tmdbId.ToString(CultureInfo.InvariantCulture)}?country={Country}");
             request.Headers.Add(ApiKeyHeader, _options.MovieOfTheNightApiKey);
-            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var response = await _http.SendAsync(request, ct);
             if (response.StatusCode == HttpStatusCode.NotFound)
                 return [];
             if (!response.IsSuccessStatusCode)

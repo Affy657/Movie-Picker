@@ -517,9 +517,6 @@ jobs:
             if gcloud secrets versions describe latest --secret=DOES_THE_DOG_DIE_API_KEY >/dev/null 2>&1; then
               SECRETS="$SECRETS,DOES_THE_DOG_DIE_API_KEY=DOES_THE_DOG_DIE_API_KEY:latest"
             fi
-            if gcloud secrets versions describe latest --secret=MOVIE_OF_THE_NIGHT_API_KEY >/dev/null 2>&1; then
-              SECRETS="$SECRETS,MOVIE_OF_THE_NIGHT_API_KEY=MOVIE_OF_THE_NIGHT_API_KEY:latest"
-            fi
           fi
           # --set-env-vars dict parsing treats ':' and ',' specially; ^##^ sets an alternate delimiter (gcloud topic escaping).
           # PUBLIC_WEB_BASE_URL is the first allowed origin, the web app of this stage: the API

@@ -3,6 +3,7 @@ import type { WatchProviderOffer } from '@/shared/types/movie';
 import {
   flatrateHref,
   formatPrice,
+  hasStoreOffers,
   storeRows,
   visibleBundles,
   type StreamingLinks,
@@ -122,6 +123,17 @@ describe('storeRows', () => {
 
   it('skips an offer that has no link at all', () => {
     expect(storeRows(providers, undefined, null, 'rent')).toEqual([]);
+  });
+});
+
+describe('hasStoreOffers', () => {
+  it.each([
+    ['a rental listed by TMDB with its page', [orange], undefined, TMDB_PAGE, true],
+    ['a rental with a direct link and no TMDB page', [apple], links, null, true],
+    ['a rental without any link', [orange], undefined, null, false],
+    ['streaming only', [hbo], links, TMDB_PAGE, false],
+  ])('tells %s', (_case, providers, streamingLinks, page, expected) => {
+    expect(hasStoreOffers(providers, streamingLinks, page)).toBe(expected);
   });
 });
 

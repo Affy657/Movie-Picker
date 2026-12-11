@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Streaming;
+using MoviePicker.Api.Infrastructure.Tmdb;
 using Xunit;
 
 namespace MoviePicker.Api.IntegrationTests;
@@ -24,6 +25,8 @@ public sealed class StreamingLinksEndpointTests : IClassFixture<MoviePickerAppli
         {
             services.RemoveAll<IStreamingLinkSource>();
             services.AddSingleton(source);
+            services.RemoveAll<ITmdbMovieSearch>();
+            services.AddSingleton<ITmdbMovieSearch, StubTmdbMovieSearch>();
         })).CreateClient();
 
     [Fact]

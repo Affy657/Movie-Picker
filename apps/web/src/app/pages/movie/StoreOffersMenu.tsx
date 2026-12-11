@@ -59,11 +59,17 @@ function StoreItems({
           <MenuLabel>{t(SECTION_LABEL[section.access])}</MenuLabel>
           {section.rows.map((row) => {
             const detail = rowDetail(row, watchPageHref, locale, t);
+            const names = { provider: row.provider.name, access: t(SECTION_LABEL[section.access]) };
             return (
               <MenuItem
                 key={row.provider.providerId}
                 href={row.href}
                 external
+                ariaLabel={
+                  detail
+                    ? t('moviePage.storeItemDetailAria', { ...names, detail })
+                    : t('moviePage.storeItemAria', names)
+                }
                 onClick={onPick}
                 icon={<ProviderLogo provider={row.provider} />}
                 trailing={detail ? <span className={styles.price}>{detail}</span> : null}

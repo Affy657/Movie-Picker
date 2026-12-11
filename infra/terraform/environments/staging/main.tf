@@ -15,17 +15,11 @@ locals {
   shared_secret_names = toset([
     "DOES_THE_DOG_DIE_API_KEY",
     "GITHUB_TOKEN",
-    "MOVIE_OF_THE_NIGHT_API_KEY",
     "RESEND_API_KEY",
     "SENTRY_DSN",
     "TMDB_API_KEY",
     "VAPID_PRIVATE_KEY",
     "VAPID_PUBLIC_KEY",
-  ])
-
-  optional_secret_names = toset([
-    "DOES_THE_DOG_DIE_API_KEY",
-    "MOVIE_OF_THE_NIGHT_API_KEY",
   ])
 }
 
@@ -98,17 +92,10 @@ resource "google_secret_manager_secret_iam_member" "shared" {
 }
 
 resource "google_secret_manager_secret_iam_member" "ci_sees_optional_versions" {
-  for_each = local.optional_secret_names
-
   project   = var.project_id
-  secret_id = each.value
+  secret_id = "DOES_THE_DOG_DIE_API_KEY"
   role      = "roles/secretmanager.viewer"
   member    = "serviceAccount:${module.ci.email}"
-}
-
-moved {
-  from = google_secret_manager_secret_iam_member.ci_sees_optional_versions
-  to   = google_secret_manager_secret_iam_member.ci_sees_optional_versions["DOES_THE_DOG_DIE_API_KEY"]
 }
 
 module "api" {

@@ -4,7 +4,4 @@ public sealed record StreamingLink(int ProviderId, StreamingAccess Access, strin
 
 public sealed record StreamingBundle(int HostProviderId, string HostName, int IncludedProviderId, string IncludedName, string Url);
 
-public sealed record StreamingLinks(IReadOnlyList<StreamingLink> Links, IReadOnlyList<StreamingBundle> Bundles)
-{
-    public static readonly StreamingLinks None = new([], []);
-}
+public sealed record StreamingLinks(IReadOnlyList<StreamingLink> Links, IReadOnlyList<StreamingBundle> Bundles);

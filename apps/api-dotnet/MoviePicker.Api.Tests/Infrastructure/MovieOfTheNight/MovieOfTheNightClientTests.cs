@@ -63,14 +63,18 @@ public sealed class MovieOfTheNightClientTests
     private readonly List<HttpRequestMessage> _requests = [];
     private readonly RecordingSharedQuota _quota = new();
 
-    private MovieOfTheNightClient Build(Func<HttpRequestMessage, HttpResponseMessage> answer, string? apiKey = ApiKey)
+    private MovieOfTheNightClient Build(Func<HttpRequestMessage, HttpResponseMessage> answer, string? apiKey = ApiKey, TimeSpan? timeout = null)
     {
         var handler = new RecordingHandler(request =>
         {
             _requests.Add(request);
             return answer(request);
         });
-        var http = new HttpClient(handler) { BaseAddress = new Uri("https://api.movieofthenight.com/v4/") };
+        var http = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://api.movieofthenight.com/v4/"),
+            Timeout = timeout ?? TimeSpan.FromSeconds(100),
+        };
         return new MovieOfTheNightClient(
             http,
             Options.Create(new MoviePickerOptions { MovieOfTheNightApiKey = apiKey }),
@@ -162,6 +166,16 @@ public sealed class MovieOfTheNightClientTests
         Assert.Null(offers);
     }
 
+    [Fact(Timeout = 10_000)]
+    public async Task FindAsync_BodyThatStallsPastTheTimeout_IsUnavailable()
+    {
+        var client = Build(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StallingContent() }, timeout: TimeSpan.FromMilliseconds(200));
+
+        var offers = await client.FindAsync(Barbie, MovieMediaType.Movie);
+
+        Assert.Null(offers);
+    }
+
     [Fact]
     public async Task FindAsync_TakesFromTheSharedQuotaPerMinuteAndPerDay()
     {
@@ -190,5 +204,20 @@ public sealed class MovieOfTheNightClientTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(answer(request));
+    }
+
+    private sealed class StallingContent : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context, CancellationToken cancellationToken) =>
+            Task.Delay(Timeout.Infinite, cancellationToken);
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
     }
 }

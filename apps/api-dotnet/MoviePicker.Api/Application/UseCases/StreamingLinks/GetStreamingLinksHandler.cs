@@ -1,6 +1,9 @@
+using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Shared;
+using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Streaming;
 
@@ -18,12 +21,22 @@ public sealed class GetStreamingLinksHandler : IGetStreamingLinksHandler
     private const string TmdbLogoBase = "https://image.tmdb.org/t/p/w45";
     private const string CanalPlusLogoFile = "gliWKhLJVdm7QwL1braBCRko5dx.png";
 
+    private static readonly StreamingLinksResponse Nothing = new();
+
     private readonly IStreamingLinkSource _source;
+    private readonly ITmdbMovieSearch _tmdb;
+    private readonly string _region;
     private readonly SharedCacheReadThrough _cache;
 
-    public GetStreamingLinksHandler(IStreamingLinkSource source, SharedCacheReadThrough cache)
+    public GetStreamingLinksHandler(
+        IStreamingLinkSource source,
+        ITmdbMovieSearch tmdb,
+        IOptions<MoviePickerOptions> options,
+        SharedCacheReadThrough cache)
     {
         _source = source;
+        _tmdb = tmdb;
+        _region = WatchRegion.Of(options.Value.TmdbWatchProvidersRegion);
         _cache = cache;
     }
 
@@ -31,14 +44,22 @@ public sealed class GetStreamingLinksHandler : IGetStreamingLinksHandler
         _cache.GetOrLoadCheckedAsync(
             CacheKey(tmdbId, mediaType),
             KeptFor,
-            async token =>
-            {
-                var offers = await _source.FindAsync(tmdbId, mediaType, token).ConfigureAwait(false);
-                return new CacheLoad<StreamingLinksResponse>(
-                    ToResponse(StreamingLinkResolver.Resolve(offers ?? [])),
-                    IsComplete: offers is not null);
-            },
+            token => LoadAsync(tmdbId, mediaType, token),
             ct: ct);
+
+    private async Task<CacheLoad<StreamingLinksResponse>> LoadAsync(int tmdbId, MovieMediaType mediaType, CancellationToken ct)
+    {
+        var enrichment = await _tmdb.GetEnrichmentAsync(tmdbId, mediaType, _region, CatalogLanguage.French, ct).ConfigureAwait(false);
+        if (enrichment is null)
+            return new CacheLoad<StreamingLinksResponse>(Nothing, IsComplete: false);
+        if (enrichment.WatchProviders.Count == 0)
+            return new CacheLoad<StreamingLinksResponse>(Nothing, IsComplete: true);
+
+        var offers = await _source.FindAsync(tmdbId, mediaType, ct).ConfigureAwait(false);
+        return new CacheLoad<StreamingLinksResponse>(
+            ToResponse(StreamingLinkResolver.Resolve(offers ?? [])),
+            IsComplete: offers is not null);
+    }
 
     private static StreamingLinksResponse ToResponse(Domain.Streaming.StreamingLinks resolved) => new()
     {
