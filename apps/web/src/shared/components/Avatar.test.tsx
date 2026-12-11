@@ -96,4 +96,37 @@ describe('Avatar', () => {
 
     expect(container.firstElementChild).toHaveClass(styles.halo!);
   });
+
+  it('draws the chosen frame around a medium or larger avatar, still once', () => {
+    const { container } = render(<Avatar avatarId="cat-3" size="md" frame="flame" />);
+
+    const frame = container.querySelector('[data-frame]');
+    expect(frame).toHaveAttribute('data-frame', 'flame');
+    expect(frame).toHaveAttribute('aria-hidden', 'true');
+    expect(frame).not.toHaveAttribute('data-animated');
+    expect(container.querySelector('img')).toHaveAttribute('width', '36');
+  });
+
+  it.each(['xs', 'sm'] as const)('leaves the frame out of a %s avatar', (size) => {
+    const { container } = render(<Avatar avatarId="cat-3" size={size} frame="patron" />);
+
+    expect(container.querySelector('[data-frame]')).toBeNull();
+  });
+
+  it('plays the frame animation only when asked', () => {
+    const { container } = render(
+      <Avatar pseudo="Léa" avatarId={null} size="xl" frame="filmGold" animateFrame />
+    );
+
+    const frame = container.querySelector('[data-frame]');
+    expect(frame).toHaveAttribute('data-animated', 'true');
+    expect(frame).toHaveTextContent('30');
+  });
+
+  it('draws no frame without a chosen one', () => {
+    const { container } = render(<Avatar avatarId="cat-3" size="xl" frame={null} />);
+
+    expect(container.querySelector('[data-frame]')).toBeNull();
+    expect(container.firstElementChild?.tagName).toBe('IMG');
+  });
 });

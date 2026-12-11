@@ -32,7 +32,12 @@ export default function AccountIdentityHeader({
           onClick={() => setAvatarModalOpen(true)}
           aria-label={t('auth.account.avatarLabel')}
         >
-          <Avatar avatarId={user.avatarId} pseudo={user.displayName} size={avatarSize} />
+          <Avatar
+            avatarId={user.avatarId}
+            pseudo={user.displayName}
+            size={avatarSize}
+            frame={user.avatarFrame}
+          />
           <span className={styles.avatarEditOverlay} aria-hidden>
             <Pencil size={ICON_SIZE.sm} />
           </span>
@@ -57,6 +62,8 @@ export default function AccountIdentityHeader({
           currentAvatarId={user.avatarId}
           photoAvatarId={user.avatarPhotoId ?? null}
           generatedAvatarId={user.generatedAvatarId ?? ''}
+          pseudo={user.displayName}
+          currentFrame={user.avatarFrame ?? null}
           onSelect={async (id) => {
             await patchProfile(isAvatarPhotoId(id) ? { useAvatarPhoto: true } : { avatarId: id });
           }}

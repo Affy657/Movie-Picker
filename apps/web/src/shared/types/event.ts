@@ -35,7 +35,10 @@ type ServedParticipant = ApiSchemas['EventParticipantSummaryResponse'];
 
 export type EventParticipantSummary = Pick<ServedParticipant, 'pseudo'> &
   Partial<
-    Pick<ServedParticipant, 'isCreator' | 'isCoHost' | 'avatarId' | 'handle' | 'accentColor'>
+    Pick<
+      ServedParticipant,
+      'isCreator' | 'isCoHost' | 'avatarId' | 'handle' | 'accentColor' | 'avatarFrame'
+    >
   > & {
     id: string;
   };

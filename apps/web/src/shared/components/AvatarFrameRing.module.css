@@ -1,0 +1,265 @@
+.ring {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  height: 150%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ring[data-frame='flame'] {
+  --frame-start: var(--color-frame-flame-start);
+  --frame-middle: var(--color-frame-flame-middle);
+  --frame-end: var(--color-frame-flame-end);
+  --frame-glyph: var(--color-frame-flame-glyph);
+}
+.ring[data-frame='patron'] {
+  --frame-start: var(--color-frame-patron-start);
+  --frame-middle: var(--color-frame-patron-middle);
+  --frame-end: var(--color-frame-patron-end);
+  --frame-glyph: var(--color-frame-patron-glyph);
+}
+.ring[data-frame='filmBronze'] {
+  --frame-start: var(--color-frame-bronze-start);
+  --frame-middle: var(--color-frame-bronze-middle);
+  --frame-end: var(--color-frame-bronze-end);
+  --frame-glyph: var(--color-frame-bronze-glyph);
+}
+.ring[data-frame='filmSilver'] {
+  --frame-start: var(--color-frame-silver-start);
+  --frame-middle: var(--color-frame-silver-middle);
+  --frame-end: var(--color-frame-silver-end);
+  --frame-glyph: var(--color-frame-silver-glyph);
+}
+.ring[data-frame='filmGold'] {
+  --frame-start: var(--color-frame-gold-start);
+  --frame-middle: var(--color-frame-gold-middle);
+  --frame-end: var(--color-frame-gold-end);
+  --frame-glyph: var(--color-frame-gold-glyph);
+}
+.ring[data-frame='clap'] {
+  --frame-start: var(--color-frame-clap-start);
+  --frame-middle: var(--color-frame-clap-middle);
+  --frame-end: var(--color-frame-clap-end);
+  --frame-glyph: var(--color-frame-clap-glyph);
+}
+.ring[data-frame='wheel'] {
+  --frame-start: var(--color-frame-wheel-start);
+  --frame-middle: var(--color-frame-wheel-middle);
+  --frame-end: var(--color-frame-wheel-end);
+  --frame-glyph: var(--color-frame-wheel-glyph);
+}
+.ring[data-frame='critic'] {
+  --frame-start: var(--color-frame-critic-start);
+  --frame-middle: var(--color-frame-critic-middle);
+  --frame-end: var(--color-frame-critic-end);
+  --frame-glyph: var(--color-frame-critic-glyph);
+}
+.ring[data-frame='popcorn'] {
+  --frame-start: var(--color-frame-popcorn-start);
+  --frame-middle: var(--color-frame-popcorn-middle);
+  --frame-end: var(--color-frame-popcorn-end);
+  --frame-glyph: var(--color-frame-popcorn-glyph);
+}
+
+.stopStart {
+  stop-color: var(--frame-start);
+}
+.stopMiddle {
+  stop-color: var(--frame-middle);
+}
+.stopEnd {
+  stop-color: var(--frame-end);
+}
+
+.glyph {
+  fill: var(--frame-glyph);
+}
+
+.tier {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-extrabold);
+}
+
+.draw {
+  stroke-dasharray: 100;
+  animation: frame-draw var(--duration-spin) var(--ease-reveal) both;
+}
+
+.pop,
+.popLate,
+.flicker,
+.twinkle,
+.bounce,
+.clap,
+.turn,
+.fall {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.pop {
+  animation: frame-pop var(--duration-reveal) var(--ease-spring) var(--duration-reveal) both;
+}
+
+.popLate {
+  animation: frame-pop var(--duration-reveal) var(--ease-spring) var(--duration-spin) both;
+}
+
+.flicker {
+  transform-origin: 50% 100%;
+  animation: frame-flicker var(--duration-pulse) var(--ease-out) var(--duration-reveal) both;
+}
+
+.twinkle {
+  animation: frame-twinkle var(--duration-reveal) var(--ease-spring) var(--duration-reveal) both;
+}
+
+.bounce {
+  transform-origin: 50% 100%;
+  animation: frame-bounce var(--duration-spin) var(--ease-out) var(--duration-reveal) both;
+}
+
+.clap {
+  transform-origin: 5% 90%;
+  animation: frame-clap var(--duration-reveal) var(--ease-spring) var(--duration-reveal) both;
+}
+
+.turn {
+  animation: frame-turn var(--duration-pulse) var(--ease-reveal) var(--duration-enter) both;
+}
+
+.fall {
+  animation: frame-fall var(--duration-breathe) var(--ease-in) both;
+}
+
+.fallFirst {
+  animation-delay: var(--duration-spin);
+}
+
+.fallSecond {
+  animation-delay: var(--duration-pulse);
+}
+
+@keyframes frame-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes frame-pop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes frame-flicker {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.15, 1.25);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.95, 0.88);
+  }
+  75% {
+    transform: scale(1.03, 1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes frame-twinkle {
+  from {
+    transform: scale(0) rotate(-144deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+@keyframes frame-bounce {
+  0% {
+    transform: translateY(-40%) scale(0.6);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(0) scale(1.1, 0.85);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-12%) scale(0.97, 1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes frame-clap {
+  0%,
+  40% {
+    transform: rotate(-25deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes frame-turn {
+  from {
+    transform: rotate(-360deg) scale(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(0) scale(1);
+  }
+}
+
+@keyframes frame-fall {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(150%, 1600%) rotate(200deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw,
+  .pop,
+  .popLate,
+  .flicker,
+  .twinkle,
+  .bounce,
+  .clap,
+  .turn {
+    animation: none;
+  }
+
+  .fall {
+    animation: none;
+    display: none;
+  }
+}

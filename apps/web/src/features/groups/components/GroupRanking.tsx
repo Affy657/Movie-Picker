@@ -261,7 +261,12 @@ function RankingBoard({
                 className={clsx(styles.row, member.userId === viewerId && styles.viewer)}
               >
                 <span className={styles.rank}>{entry.rank}</span>
-                <Avatar avatarId={member.avatarId} pseudo={member.displayName} size="md" />
+                <Avatar
+                  avatarId={member.avatarId}
+                  pseudo={member.displayName}
+                  size="md"
+                  frame={member.avatarFrame}
+                />
                 <span className={styles.who}>
                   <MemberName handle={member.handle} className={styles.name}>
                     {nameOf(member)}
@@ -293,7 +298,12 @@ function RankingBoard({
               return (
                 <li key={member.userId} className={clsx(styles.row, styles.off)}>
                   <span className={styles.rank} />
-                  <Avatar avatarId={member.avatarId} pseudo={member.displayName} size="md" />
+                  <Avatar
+                    avatarId={member.avatarId}
+                    pseudo={member.displayName}
+                    size="md"
+                    frame={member.avatarFrame}
+                  />
                   <span className={styles.who}>
                     <MemberName handle={member.handle} className={styles.name}>
                       {nameOf(member)}

@@ -165,7 +165,7 @@ export async function patchAuthProfile(patch: ProfilePatch): Promise<UserProfile
   return withProfileDefaults(profile);
 }
 
-type MyProfileSegment = 'avatar-photo' | 'banner' | 'banner-photo';
+type MyProfileSegment = 'avatar-photo' | 'avatar-frame' | 'banner' | 'banner-photo';
 
 async function sendMyProfileChange(
   segment: MyProfileSegment,
@@ -189,6 +189,20 @@ export function putAvatarPhoto(photo: Blob): Promise<UserProfile> {
 
 export function deleteAvatarPhoto(): Promise<UserProfile> {
   return sendMyProfileChange('avatar-photo', { method: 'DELETE' });
+}
+
+export type AvatarFrames = ApiSchemas['AvatarFramesResponse'];
+
+export function getAvatarFrames(): Promise<AvatarFrames> {
+  return fetchApi<AvatarFrames>(apiPath('users', 'me', 'avatar-frames'));
+}
+
+export function putAvatarFrame(frame: ApiSchemas['AvatarFrame']): Promise<UserProfile> {
+  return sendMyProfileChange('avatar-frame', { method: 'PUT', body: JSON.stringify({ frame }) });
+}
+
+export function deleteAvatarFrame(): Promise<UserProfile> {
+  return sendMyProfileChange('avatar-frame', { method: 'DELETE' });
 }
 
 export type ProfileBannerChoice = ApiSchemas['SetProfileBannerRequest'];

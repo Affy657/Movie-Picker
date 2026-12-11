@@ -3,6 +3,7 @@ export const queryKeys = {
     me: ['auth', 'me'] as const,
     sessions: ['auth', 'sessions'] as const,
     passkeys: ['auth', 'passkeys'] as const,
+    avatarFrames: ['auth', 'avatar-frames'] as const,
   },
   profile: {
     publicAll: ['profile', 'public'] as const,

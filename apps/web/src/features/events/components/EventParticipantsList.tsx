@@ -264,7 +264,15 @@ function ParticipantRows({
             data-testid={`participant-${p.id}`}
             rowRef={focus.targetRef(p.id)}
             tabIndex={-1}
-            avatar={<Avatar avatarId={p.avatarId} pseudo={p.pseudo} size="md" halo={isProposing} />}
+            avatar={
+              <Avatar
+                avatarId={p.avatarId}
+                pseudo={p.pseudo}
+                size="md"
+                halo={isProposing}
+                frame={p.avatarFrame}
+              />
+            }
             name={p.pseudo}
             badges={
               <ParticipantBadges
