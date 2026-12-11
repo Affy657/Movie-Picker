@@ -9,16 +9,12 @@ namespace MoviePicker.Api.Infrastructure.Letterboxd;
 
 public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
 {
-    private const string SiteHost = "letterboxd.com";
-    private const string QuotaSubject = "outbound";
     private const string MinuteQuotaScope = "letterboxd-rating-minute";
     private const string DayQuotaScope = "letterboxd-rating-day";
     private const int LookupsPerMinute = 60;
     private const int LookupsPerDay = 600;
     private const double LowestRating = 0.5;
     private const double HighestRating = 5;
-
-    private static readonly Uri SiteRoot = new($"https://{SiteHost}/");
 
     private readonly HttpClient _http;
     private readonly ISharedQuota _quota;
@@ -68,11 +64,11 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
 
     private async Task<LetterboxdRatingLookup> LookUpAsync(int tmdbId, CancellationToken ct)
     {
-        var lookupUri = new Uri(SiteRoot, $"tmdb/{tmdbId.ToString(CultureInfo.InvariantCulture)}/");
+        var lookupUri = new Uri(LetterboxdSite.Root, $"tmdb/{tmdbId.ToString(CultureInfo.InvariantCulture)}/");
         using var lookup = await _http.GetAsync(lookupUri, ct);
-        if (!IsRedirect(lookup.StatusCode))
+        if (!LetterboxdSite.IsRedirect(lookup.StatusCode))
             return AnswerWithoutPage(lookup.StatusCode, tmdbId);
-        if (FilmPageOf(lookupUri, lookup.Headers.Location) is not { } filmUri)
+        if (LetterboxdSite.FilmPageOf(lookupUri, lookup.Headers.Location) is not { } filmUri)
             return LetterboxdRatingLookup.NotRated;
 
         using var film = await _http.GetAsync(filmUri, ct);
@@ -93,26 +89,6 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
 
         _logger.LogWarning("Letterboxd answered {Status} to the rating lookup of {TmdbId}", (int)status, tmdbId);
         return LetterboxdRatingLookup.Unavailable;
-    }
-
-    private static bool IsRedirect(HttpStatusCode status) =>
-        status is HttpStatusCode.MovedPermanently
-            or HttpStatusCode.Found
-            or HttpStatusCode.SeeOther
-            or HttpStatusCode.TemporaryRedirect
-            or HttpStatusCode.PermanentRedirect;
-
-    private static Uri? FilmPageOf(Uri lookupUri, Uri? location)
-    {
-        if (location is null)
-            return null;
-        var target = location.IsAbsoluteUri ? location : new Uri(lookupUri, location);
-        return target.Scheme == Uri.UriSchemeHttps
-            && string.Equals(target.Host, SiteHost, StringComparison.OrdinalIgnoreCase)
-            && FilmPath().IsMatch(target.AbsolutePath)
-            && string.IsNullOrEmpty(target.Query)
-                ? new Uri(SiteRoot, target.AbsolutePath)
-                : null;
     }
 
     private static LetterboxdRatingLookup LookupIn(string html, string filmUrl)
@@ -163,11 +139,8 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
     }
 
     private async Task<bool> WithinQuotaAsync(CancellationToken ct) =>
-        await _quota.TryConsumeAsync(MinuteQuotaScope, QuotaSubject, LookupsPerMinute, TimeSpan.FromMinutes(1), ct)
-        && await _quota.TryConsumeAsync(DayQuotaScope, QuotaSubject, LookupsPerDay, TimeSpan.FromDays(1), ct);
-
-    [GeneratedRegex("^/film/[a-z0-9-]+/$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
-    private static partial Regex FilmPath();
+        await _quota.TryConsumeAsync(MinuteQuotaScope, LetterboxdSite.QuotaSubject, LookupsPerMinute, TimeSpan.FromMinutes(1), ct)
+        && await _quota.TryConsumeAsync(DayQuotaScope, LetterboxdSite.QuotaSubject, LookupsPerDay, TimeSpan.FromDays(1), ct);
 
     [GeneratedRegex("""<script type="application/ld\+json">(?<json>.*?)</script>""", RegexOptions.Singleline | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex StructuredData();

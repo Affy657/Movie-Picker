@@ -120,4 +120,21 @@ public sealed class SavedLetterboxdTopTests
 
         Assert.True((await _kit.Saved.GetAsync(Owner, summary.Id))!.ShowsRanksOnCards);
     }
+
+    [Fact]
+    public async Task Patching_TheRankSettingOfAnotherKindOfList_StoresNothing()
+    {
+        var saga = await _kit.Saved.AddIfAbsentAsync(new SavedList
+        {
+            OwnerId = Owner,
+            SourceType = ListSourceType.TmdbCollection,
+            SourceId = "1241",
+            Name = "Harry Potter - Saga",
+            CreatedAt = Start
+        });
+
+        await _kit.PatchHandler().HandleAsync(Owner, saga.Id, new PatchSavedListRequest { ShowsRanksOnCards = true });
+
+        Assert.False((await _kit.Saved.GetAsync(Owner, saga.Id))!.ShowsRanksOnCards);
+    }
 }

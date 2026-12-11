@@ -31,6 +31,13 @@ public sealed class LetterboxdTopClientTests
     private static HttpResponseMessage Html(string body, HttpStatusCode status = HttpStatusCode.OK) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "text/html") };
 
+    private static HttpResponseMessage Moved(string location)
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.MovedPermanently);
+        response.Headers.Location = new Uri(location, UriKind.RelativeOrAbsolute);
+        return response;
+    }
+
     private static string Entry(int rank) =>
         $"""
         <li class="posteritem numbered-list-item" data-owner-rating="0" data-object-id="filmListEntry:{rank}" data-object-name="list" > <div class="react-component" data-component-class="LazyPoster" data-item-name="Film {rank} (1962)" data-item-slug="film-{rank}" data-item-link="/film/film-{rank}/" data-list-index="{rank - 1}" > <div class="poster film-poster"> <img src="empty.png" alt="Film {rank}"/> </div> </div> <p class="list-number">{rank}</p> </li>
@@ -82,6 +89,19 @@ public sealed class LetterboxdTopClientTests
                 "https://letterboxd.com/official/list/letterboxds-top-500-films/page/5/"
             ],
             _requests.Select(request => request.RequestUri!.AbsoluteUri).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task ReadListingAsync_PosterOutsideTheList_IsNotTakenForTheFirstFilm()
+    {
+        const string sidebar = """<aside><div data-item-slug="a-sidebar-film"></div></aside>""";
+        var client = Build(Serving(page => page == 1 ? ListPage(page).Replace("<ul", sidebar + "<ul", StringComparison.Ordinal) : ListPage(page)));
+
+        var listing = await client.ReadListingAsync();
+
+        Assert.NotNull(listing);
+        Assert.Equal(new LetterboxdListedFilm(1, "film-1"), listing.Films[0]);
+        Assert.DoesNotContain(listing.Films, film => film.Slug == "a-sidebar-film");
     }
 
     [Fact]
@@ -155,6 +175,33 @@ public sealed class LetterboxdTopClientTests
         var lookup = await Build(_ => Html("not found", HttpStatusCode.NotFound)).FindFilmAsync("gone");
 
         Assert.Equal(LetterboxdFilmLookup.NotAMovie, lookup);
+    }
+
+    [Fact]
+    public async Task FindFilmAsync_PageMovedOnLetterboxd_FollowsItOnce()
+    {
+        var client = Build(request => request.RequestUri!.AbsolutePath == "/film/old-slug/"
+            ? Moved("/film/new-slug/")
+            : Html("""<body class="film" data-tmdb-type="movie" data-tmdb-id="14537"></body>"""));
+
+        var lookup = await client.FindFilmAsync("old-slug");
+
+        Assert.Equal(LetterboxdFilmLookup.Movie(14537), lookup);
+        Assert.Equal(
+            ["https://letterboxd.com/film/old-slug/", "https://letterboxd.com/film/new-slug/"],
+            _requests.Select(request => request.RequestUri!.AbsoluteUri));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/film/new-slug/")]
+    [InlineData("/film/new-slug/?x=1")]
+    [InlineData("/films/popular/")]
+    public async Task FindFilmAsync_MovedOutsideAFilmPage_IsNotAMovieWithoutFollowing(string location)
+    {
+        var lookup = await Build(_ => Moved(location)).FindFilmAsync("old-slug");
+
+        Assert.Equal(LetterboxdFilmLookup.NotAMovie, lookup);
+        Assert.Single(_requests);
     }
 
     [Fact]

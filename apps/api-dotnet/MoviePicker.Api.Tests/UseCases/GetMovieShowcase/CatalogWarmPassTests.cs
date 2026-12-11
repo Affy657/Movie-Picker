@@ -24,18 +24,18 @@ public sealed class CatalogWarmPassTests
 
     [Theory]
     [InlineData(LetterboxdTopRefreshOutcome.Published, 1, 0)]
-    [InlineData(LetterboxdTopRefreshOutcome.Failed, 0, 1)]
+    [InlineData(LetterboxdTopRefreshOutcome.Failed, 0, 0)]
     [InlineData(LetterboxdTopRefreshOutcome.Fresh, 0, 0)]
     [InlineData(LetterboxdTopRefreshOutcome.Pending, 0, 0)]
     [InlineData(LetterboxdTopRefreshOutcome.Skipped, 0, 0)]
-    public async Task RunAsync_RefreshesTheLetterboxdTopWithTheScheduledBudget(
+    public async Task RunAsync_RefreshesTheLetterboxdTopOnTheSchedule(
         LetterboxdTopRefreshOutcome outcome,
         int extraRefreshed,
         int failed)
     {
         CatalogRefreshes();
         _letterboxdTop
-            .Setup(t => t.RefreshIfStaleAsync(LetterboxdTopRefresher.ScheduledFilmBudget, It.IsAny<CancellationToken>()))
+            .Setup(t => t.RefreshAsync(LetterboxdTopRefreshTrigger.Schedule, It.IsAny<CancellationToken>()))
             .ReturnsAsync(outcome);
 
         var result = await Build().RunAsync();

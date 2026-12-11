@@ -67,6 +67,22 @@ public sealed class LetterboxdTopEndpointsTests : IClassFixture<MoviePickerAppli
         Assert.Equal(LetterboxdTopRanking.ListUrl, top.Url);
     }
 
+    [Fact]
+    public async Task GetRanks_ServesOnlyTheTmdbIdAndRankOfEachFilm()
+    {
+        await RankingIsAsync((1, 12_493), (2, 346));
+        using var client = _factory.CreateClient();
+
+        var response = await client.GetAsync($"{TopRoute}/ranks");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = JsonElement.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True(body.GetProperty("ready").GetBoolean());
+        Assert.Equal(
+            ["""{"id":12493,"rank":1}""", """{"id":346,"rank":2}"""],
+            body.GetProperty("ranks").EnumerateArray().Select(rank => rank.GetRawText()));
+    }
+
     [Theory]
     [InlineData("0")]
     [InlineData("501")]

@@ -143,6 +143,7 @@ public static class ServiceCollectionExtensions
         RegisterLetterboxdClient(services, configuration);
         RegisterLetterboxdRatingSource(services, configuration);
         RegisterLetterboxdTopSource(services, configuration);
+        services.AddSingleton<LetterboxdTopRefreshGate>();
         services.AddScoped<ILetterboxdTopRefresher, LetterboxdTopRefresher>();
 
         services.AddHttpClient<IGitHubIssueClient, GitHubIssueClient>((sp, client) =>

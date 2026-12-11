@@ -73,6 +73,20 @@ public sealed class MoviesShowcaseController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("letterboxd-top/ranks")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
+    [ProducesResponseType(typeof(LetterboxdTopRanksResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetLetterboxdTopRanks(
+        [FromServices] IGetLetterboxdTopHandler handler,
+        CancellationToken ct)
+    {
+        var result = await handler.RanksAsync(ct);
+        Response.Headers.CacheControl = result.Ready ? PublicCacheControl : IncompleteCacheControl;
+        return Ok(result);
+    }
+
     [HttpGet("showcase/themes")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]

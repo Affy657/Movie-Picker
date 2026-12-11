@@ -21,6 +21,7 @@ public sealed class LetterboxdTopRefresherTests
     private readonly Mock<ITmdbMovieSearch> _tmdb = new();
     private readonly RecordingSharedQuota _quota = new();
     private readonly MovableClock _clock = new(Now);
+    private readonly LetterboxdTopRefreshGate _gate = new();
     private readonly MoviePickerOptions _options = new() { TmdbReadAccessToken = "token" };
 
     public LetterboxdTopRefresherTests()
@@ -31,7 +32,7 @@ public sealed class LetterboxdTopRefresherTests
     }
 
     private LetterboxdTopRefresher Build() =>
-        new(_source, _repository, _tmdb.Object, new PassThroughPosters(), _quota, Options.Create(_options), _clock, NullLogger<LetterboxdTopRefresher>.Instance);
+        new(_source, _repository, _tmdb.Object, new PassThroughPosters(), _quota, _gate, Options.Create(_options), _clock, NullLogger<LetterboxdTopRefresher>.Instance);
 
     private static TmdbMovieDetails Details(int id, CatalogLanguage language) => new(
         id,
@@ -51,13 +52,13 @@ public sealed class LetterboxdTopRefresherTests
         _source.Listing = new LetterboxdTopListing(ListUpdatedAt, [.. slugs.Select((slug, index) => new LetterboxdListedFilm(index + 1, slug))]);
 
     [Fact]
-    public async Task RefreshIfStaleAsync_EveryFilmFound_PublishesTheRankingWithBothLanguages()
+    public async Task RefreshAsync_EveryFilmFound_PublishesTheRankingWithBothLanguages()
     {
         ListingOf("harakiri", "come-and-see");
         _source.Movies["harakiri"] = 14537;
         _source.Movies["come-and-see"] = 25237;
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Published, outcome);
         var ranking = await _repository.GetRankingAsync();
@@ -75,84 +76,125 @@ public sealed class LetterboxdTopRefresherTests
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_FilmThatIsNotAMovie_IsLeftOutButKeepsTheOthersInPlace()
+    public async Task RefreshAsync_FilmThatIsNotAMovie_IsLeftOutButKeepsTheOthersInPlace()
     {
         ListingOf("harakiri", "a-mini-series", "come-and-see");
         _source.Movies["harakiri"] = 14537;
         _source.Movies["come-and-see"] = 25237;
 
-        await Build().RefreshIfStaleAsync(filmBudget: 10);
+        await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         var ranking = await _repository.GetRankingAsync();
         Assert.Equal([(1, "harakiri"), (3, "come-and-see")], ranking!.Entries.Select(e => (e.Rank, e.Slug)));
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_BudgetSmallerThanTheNewFilms_KeepsWhatItFoundAndPublishesNothingYet()
+    public async Task RefreshAsync_VisitorBudgetSmallerThanTheNewFilms_KeepsWhatItFoundAndPublishesNothingYet()
     {
-        ListingOf("harakiri", "come-and-see", "ikiru");
-        _source.Movies["harakiri"] = 14537;
-        _source.Movies["come-and-see"] = 25237;
-        _source.Movies["ikiru"] = 3782;
+        var slugs = Enumerable.Range(1, LetterboxdTopRefresher.VisitorFilmBudget + 1).Select(n => $"film-{n}").ToArray();
+        ListingOf(slugs);
+        foreach (var (slug, index) in slugs.Select((slug, index) => (slug, index)))
+            _source.Movies[slug] = 1000 + index;
 
-        var first = await Build().RefreshIfStaleAsync(filmBudget: 2);
+        var first = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Visitor);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Pending, first);
         Assert.Null(await _repository.GetRankingAsync());
-        Assert.Equal(["come-and-see", "harakiri"], _source.LookedUp.Order(StringComparer.Ordinal));
+        Assert.Equal(LetterboxdTopRefresher.VisitorFilmBudget, _source.LookedUp.Count);
 
         _clock.Advance(TimeSpan.FromMinutes(11));
-        var second = await Build().RefreshIfStaleAsync(filmBudget: 2);
+        var second = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Visitor);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Published, second);
-        Assert.Equal(["come-and-see", "harakiri", "ikiru"], _source.LookedUp.Order(StringComparer.Ordinal));
-        Assert.Equal(3, (await _repository.GetRankingAsync())!.Entries.Count);
+        Assert.Equal(slugs.Length, _source.LookedUp.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(slugs.Length, (await _repository.GetRankingAsync())!.Entries.Count);
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_LetterboxdUnreadable_KeepsTheLastRanking()
+    public async Task RefreshAsync_LetterboxdUnreadable_KeepsTheLastRanking()
     {
         var kept = new LetterboxdTopRanking(ListUpdatedAt, Now.AddDays(-2), []);
         await _repository.SaveRankingAsync(kept);
         _source.Listing = null;
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Failed, outcome);
         Assert.Same(kept, await _repository.GetRankingAsync());
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_FilmPageUnavailable_PublishesNothingAndRetriesItLater()
+    public async Task RefreshAsync_FilmPageUnavailable_PublishesNothingAndRetriesItLater()
     {
         ListingOf("harakiri", "come-and-see");
         _source.Movies["harakiri"] = 14537;
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Pending, outcome);
         Assert.Null(await _repository.GetRankingAsync());
         Assert.Equal(1, _repository.FilmWrites);
     }
 
-    [Fact]
-    public async Task RefreshIfStaleAsync_RankingRefreshedLessThanADayAgo_DoesNotReadLetterboxd()
+    [Theory]
+    [InlineData(LetterboxdTopRefreshTrigger.Schedule, 19)]
+    [InlineData(LetterboxdTopRefreshTrigger.Visitor, 47)]
+    public async Task RefreshAsync_RankingRecentEnough_DoesNotReadLetterboxd(LetterboxdTopRefreshTrigger trigger, int hoursOld)
     {
-        await _repository.SaveRankingAsync(new LetterboxdTopRanking(ListUpdatedAt, Now.AddHours(-23), []));
+        await _repository.SaveRankingAsync(new LetterboxdTopRanking(ListUpdatedAt, Now.AddHours(-hoursOld), []));
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(trigger);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Fresh, outcome);
         Assert.Equal(0, _source.ListingReads);
         Assert.Empty(_quota.Calls);
     }
 
+    [Theory]
+    [InlineData(LetterboxdTopRefreshTrigger.Schedule, 20)]
+    [InlineData(LetterboxdTopRefreshTrigger.Visitor, 48)]
+    public async Task RefreshAsync_RankingOldEnough_ReadsLetterboxdAgain(LetterboxdTopRefreshTrigger trigger, int hoursOld)
+    {
+        await _repository.SaveRankingAsync(new LetterboxdTopRanking(ListUpdatedAt, Now.AddHours(-hoursOld), []));
+
+        await Build().RefreshAsync(trigger);
+
+        Assert.Equal(1, _source.ListingReads);
+    }
+
     [Fact]
-    public async Task RefreshIfStaleAsync_AnotherAttemptUnderWay_DoesNotReadLetterboxd()
+    public async Task RefreshAsync_AttemptMadeByThisInstanceMinutesAgo_DoesNotReadLetterboxdEvenIfTheSharedCounterAllowsIt()
+    {
+        await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
+        _clock.Advance(TimeSpan.FromMinutes(5));
+
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
+
+        Assert.Equal(LetterboxdTopRefreshOutcome.Skipped, outcome);
+        Assert.Equal(1, _source.ListingReads);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_TmdbUnreachable_KeepsTheFilmToRetryAndDoesNotThrow()
+    {
+        ListingOf("harakiri");
+        _source.Movies["harakiri"] = 14537;
+        _tmdb
+            .Setup(t => t.GetDetailsAsync(14537, MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("TMDB answered 503"));
+
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
+
+        Assert.Equal(LetterboxdTopRefreshOutcome.Pending, outcome);
+        Assert.Equal(0, _repository.FilmWrites);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_AnotherAttemptUnderWay_DoesNotReadLetterboxd()
     {
         _quota.Allows = false;
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Skipped, outcome);
         Assert.Equal(0, _source.ListingReads);
@@ -161,37 +203,37 @@ public sealed class LetterboxdTopRefresherTests
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_WithoutTmdb_DoesNotReadLetterboxd()
+    public async Task RefreshAsync_WithoutTmdb_DoesNotReadLetterboxd()
     {
         _options.TmdbReadAccessToken = null;
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Skipped, outcome);
         Assert.Equal(0, _source.ListingReads);
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_KnownFilms_AreNotLookedUpAgain()
+    public async Task RefreshAsync_KnownFilms_AreNotLookedUpAgain()
     {
         await _repository.SaveFilmAsync(new LetterboxdFilmRecord("harakiri", new LetterboxdTopFilm { TmdbId = 14537 }, Now.AddDays(-3)));
         ListingOf("harakiri", "ikiru");
         _source.Movies["ikiru"] = 3782;
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Published, outcome);
         Assert.Equal(["ikiru"], _source.LookedUp);
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_FilmCheckedLongAgo_IsCheckedAgainButStaysPublishableIfThatFails()
+    public async Task RefreshAsync_FilmCheckedLongAgo_IsCheckedAgainButStaysPublishableIfThatFails()
     {
         var old = new LetterboxdFilmRecord("harakiri", new LetterboxdTopFilm { TmdbId = 14537 }, Now.AddDays(-31));
         await _repository.SaveFilmAsync(old);
         ListingOf("harakiri");
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
         Assert.Equal(LetterboxdTopRefreshOutcome.Published, outcome);
         Assert.Equal(["harakiri"], _source.LookedUp);
@@ -199,18 +241,19 @@ public sealed class LetterboxdTopRefresherTests
     }
 
     [Fact]
-    public async Task RefreshIfStaleAsync_TmdbWithoutTheFilm_IsRetriedLater()
+    public async Task RefreshAsync_TmdbWithoutTheFilm_LeavesItOutInsteadOfHoldingTheRankingBack()
     {
-        ListingOf("harakiri");
+        ListingOf("harakiri", "come-and-see");
         _source.Movies["harakiri"] = 14537;
+        _source.Movies["come-and-see"] = 25237;
         _tmdb
             .Setup(t => t.GetDetailsAsync(14537, MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((TmdbMovieDetails?)null);
 
-        var outcome = await Build().RefreshIfStaleAsync(filmBudget: 10);
+        var outcome = await Build().RefreshAsync(LetterboxdTopRefreshTrigger.Schedule);
 
-        Assert.Equal(LetterboxdTopRefreshOutcome.Pending, outcome);
-        Assert.Equal(0, _repository.FilmWrites);
+        Assert.Equal(LetterboxdTopRefreshOutcome.Published, outcome);
+        Assert.Equal([(2, "come-and-see")], (await _repository.GetRankingAsync())!.Entries.Select(e => (e.Rank, e.Slug)));
     }
 
     private sealed class FakeTopSource : ILetterboxdTopSource

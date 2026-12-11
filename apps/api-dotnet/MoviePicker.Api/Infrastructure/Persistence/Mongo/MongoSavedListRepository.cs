@@ -30,7 +30,7 @@ public sealed class MongoSavedListRepository : ISavedListRepository
     public async Task<IReadOnlyList<SavedList>> ListByOwnerAsync(string ownerId, CancellationToken ct = default)
     {
         var docs = await _collection
-            .Find(Filter.Eq(x => x.OwnerId, ownerId))
+            .Find(Filter.Eq(x => x.OwnerId, ownerId) & KnownSourceType)
             .SortByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
             .ToListAsync(ct);
@@ -42,7 +42,7 @@ public sealed class MongoSavedListRepository : ISavedListRepository
         if (Owned(ownerId, savedListId) is not { } filter)
             return null;
 
-        var doc = await _collection.Find(filter).FirstOrDefaultAsync(ct);
+        var doc = await _collection.Find(filter & KnownSourceType).FirstOrDefaultAsync(ct);
         return doc is null ? null : ToDomain(doc);
     }
 
@@ -155,6 +155,9 @@ public sealed class MongoSavedListRepository : ISavedListRepository
     private static bool IsSourceCollision(MongoWriteException ex) =>
         ex.WriteError?.Category == ServerErrorCategory.DuplicateKey
         && (ex.WriteError.Message ?? string.Empty).Contains(OwnerSourceIndexName, StringComparison.Ordinal);
+
+    private static FilterDefinition<SavedListDocument> KnownSourceType =>
+        Filter.In(x => x.SourceType, SourceTypes.Keys);
 
     private static ListSourceType ParseSourceType(string stored) =>
         SourceTypes.TryGetValue(stored, out var type)

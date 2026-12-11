@@ -56,11 +56,11 @@ public sealed class CatalogWarmPass : ICatalogWarmPass
         else
             failed++;
 
-        var letterboxdTop = await _letterboxdTop.RefreshIfStaleAsync(LetterboxdTopRefresher.ScheduledFilmBudget, ct);
+        var letterboxdTop = await _letterboxdTop.RefreshAsync(LetterboxdTopRefreshTrigger.Schedule, ct);
         if (letterboxdTop == LetterboxdTopRefreshOutcome.Published)
             refreshed++;
         else if (letterboxdTop == LetterboxdTopRefreshOutcome.Failed)
-            failed++;
+            _logger.LogWarning("Letterboxd top 500 could not be refreshed, the last ranking is kept");
 
         if (failed > 0)
             _logger.LogWarning("Catalog warm-up kept {Failed} older snapshot(s), refreshed {Refreshed}", failed, refreshed);

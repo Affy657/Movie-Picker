@@ -12,16 +12,13 @@ public sealed partial class LetterboxdTopClient : ILetterboxdTopSource
     public const int ListSize = LetterboxdTopRanking.Size;
     public const int FilmsPerPage = 100;
 
-    private const string SiteHost = "letterboxd.com";
-    private const string ListPath = "official/list/letterboxds-top-500-films/";
-    private const string QuotaSubject = "outbound";
     private const string MinuteQuotaScope = "letterboxd-top-film-minute";
     private const string DayQuotaScope = "letterboxd-top-film-day";
     private const int FilmLookupsPerMinute = 120;
     private const int FilmLookupsPerDay = 1000;
     private const string MovieType = "movie";
 
-    private static readonly Uri SiteRoot = new($"https://{SiteHost}/");
+    private static readonly Uri ListRoot = new(LetterboxdTopRanking.ListUrl);
 
     private readonly HttpClient _http;
     private readonly ISharedQuota _quota;
@@ -68,16 +65,7 @@ public sealed partial class LetterboxdTopClient : ILetterboxdTopSource
 
         try
         {
-            using var response = await _http.GetAsync(new Uri(SiteRoot, $"film/{slug}/"), ct);
-            if (response.StatusCode == HttpStatusCode.NotFound)
-                return LetterboxdFilmLookup.NotAMovie;
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                _logger.LogWarning("Letterboxd answered {Status} to the film page of {Slug}", (int)response.StatusCode, slug);
-                return LetterboxdFilmLookup.Unavailable;
-            }
-
-            return LookupIn(await response.Content.ReadAsStringAsync(ct));
+            return await LookUpAsync(slug, ct);
         }
         catch (Exception ex) when (IsReadFailure(ex, ct))
         {
@@ -86,10 +74,36 @@ public sealed partial class LetterboxdTopClient : ILetterboxdTopSource
         }
     }
 
+    private async Task<LetterboxdFilmLookup> LookUpAsync(string slug, CancellationToken ct)
+    {
+        var filmUri = new Uri(LetterboxdSite.Root, $"film/{slug}/");
+        using var response = await _http.GetAsync(filmUri, ct);
+        if (!LetterboxdSite.IsRedirect(response.StatusCode))
+            return await LookupOfAsync(response, slug, ct);
+        if (LetterboxdSite.FilmPageOf(filmUri, response.Headers.Location) is not { } moved)
+            return LetterboxdFilmLookup.NotAMovie;
+
+        using var movedResponse = await _http.GetAsync(moved, ct);
+        return await LookupOfAsync(movedResponse, slug, ct);
+    }
+
+    private async Task<LetterboxdFilmLookup> LookupOfAsync(HttpResponseMessage response, string slug, CancellationToken ct)
+    {
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return LetterboxdFilmLookup.NotAMovie;
+        if (response.StatusCode != HttpStatusCode.OK)
+        {
+            _logger.LogWarning("Letterboxd answered {Status} to the film page of {Slug}", (int)response.StatusCode, slug);
+            return LetterboxdFilmLookup.Unavailable;
+        }
+
+        return LookupIn(await response.Content.ReadAsStringAsync(ct));
+    }
+
     private async Task<ListedPage> ReadPageAsync(int page, CancellationToken ct)
     {
-        var path = page == 1 ? ListPath : $"{ListPath}page/{page.ToString(CultureInfo.InvariantCulture)}/";
-        using var response = await _http.GetAsync(new Uri(SiteRoot, path), ct);
+        var pageUri = page == 1 ? ListRoot : new Uri(ListRoot, $"page/{page.ToString(CultureInfo.InvariantCulture)}/");
+        using var response = await _http.GetAsync(pageUri, ct);
         if (response.StatusCode != HttpStatusCode.OK)
             throw new InvalidDataException($"Letterboxd answered {(int)response.StatusCode} to page {page} of the top 500");
 
@@ -140,8 +154,8 @@ public sealed partial class LetterboxdTopClient : ILetterboxdTopSource
     }
 
     private async Task<bool> WithinQuotaAsync(CancellationToken ct) =>
-        await _quota.TryConsumeAsync(MinuteQuotaScope, QuotaSubject, FilmLookupsPerMinute, TimeSpan.FromMinutes(1), ct)
-        && await _quota.TryConsumeAsync(DayQuotaScope, QuotaSubject, FilmLookupsPerDay, TimeSpan.FromDays(1), ct);
+        await _quota.TryConsumeAsync(MinuteQuotaScope, LetterboxdSite.QuotaSubject, FilmLookupsPerMinute, TimeSpan.FromMinutes(1), ct)
+        && await _quota.TryConsumeAsync(DayQuotaScope, LetterboxdSite.QuotaSubject, FilmLookupsPerDay, TimeSpan.FromDays(1), ct);
 
     private static bool IsReadFailure(Exception ex, CancellationToken ct) =>
         ex is HttpRequestException or InvalidDataException or RegexMatchTimeoutException or FormatException or OverflowException
@@ -149,10 +163,10 @@ public sealed partial class LetterboxdTopClient : ILetterboxdTopSource
 
     private sealed record ListedPage(DateTimeOffset? UpdatedAt, IReadOnlyList<LetterboxdListedFilm> Films);
 
-    [GeneratedRegex("^[a-z0-9-]+$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"^[a-z0-9-]+\z", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex SlugShape();
 
-    [GeneratedRegex("""data-item-slug="(?<slug>[a-z0-9-]+)".*?<p class="list-number">(?<rank>\d{1,4})</p>""", RegexOptions.Singleline | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex("""numbered-list-item(?:(?!numbered-list-item).)*?data-item-slug="(?<slug>[a-z0-9-]+)"(?:(?!numbered-list-item).)*?<p class="list-number">(?<rank>\d{1,4})</p>""", RegexOptions.Singleline | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex ListEntry();
 
     [GeneratedRegex("""Updated\s*<time datetime="(?<at>[^"]+)""", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]

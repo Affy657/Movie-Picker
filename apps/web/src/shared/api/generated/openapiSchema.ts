@@ -9590,6 +9590,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movies/letterboxd-top/ranks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdTopRanksResponse"];
+                        "application/json": components["schemas"]["LetterboxdTopRanksResponse"];
+                        "text/json": components["schemas"]["LetterboxdTopRanksResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/movies/showcase/themes": {
         parameters: {
             query?: never;
@@ -16968,6 +17023,16 @@ export interface components {
             watchedTotalOnLetterboxd: number;
             /** Format: int32 */
             watchedTotalTruncated: number;
+        };
+        LetterboxdTopRankResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            rank: number;
+        };
+        LetterboxdTopRanksResponse: {
+            ready: boolean;
+            ranks: components["schemas"]["LetterboxdTopRankResponse"][];
         };
         LetterboxdTopResponse: {
             ready: boolean;

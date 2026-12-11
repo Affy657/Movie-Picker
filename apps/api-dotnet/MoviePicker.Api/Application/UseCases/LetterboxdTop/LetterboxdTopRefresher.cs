@@ -16,18 +16,26 @@ public enum LetterboxdTopRefreshOutcome
     Published
 }
 
+public enum LetterboxdTopRefreshTrigger
+{
+    Schedule,
+    Visitor
+}
+
 public interface ILetterboxdTopRefresher
 {
-    bool IsStale(LetterboxdTopRanking? ranking);
+    bool IsDue(LetterboxdTopRanking? ranking, LetterboxdTopRefreshTrigger trigger);
 
-    Task<LetterboxdTopRefreshOutcome> RefreshIfStaleAsync(int filmBudget, CancellationToken ct = default);
+    Task<LetterboxdTopRefreshOutcome> RefreshAsync(LetterboxdTopRefreshTrigger trigger, CancellationToken ct = default);
 }
 
 public sealed class LetterboxdTopRefresher : ILetterboxdTopRefresher
 {
-    public const int ScheduledFilmBudget = 300;
+    public const int ScheduledFilmBudget = 120;
+    public const int VisitorFilmBudget = 20;
 
-    public static readonly TimeSpan FreshFor = TimeSpan.FromDays(1);
+    public static readonly TimeSpan ScheduledRefreshAfter = TimeSpan.FromHours(20);
+    public static readonly TimeSpan VisitorRefreshAfter = TimeSpan.FromDays(2);
     public static readonly TimeSpan FilmCheckedFor = TimeSpan.FromDays(30);
     public static readonly TimeSpan AttemptWindow = TimeSpan.FromMinutes(10);
 
@@ -40,6 +48,7 @@ public sealed class LetterboxdTopRefresher : ILetterboxdTopRefresher
     private readonly ITmdbMovieSearch _tmdb;
     private readonly IPosterImageStore _posters;
     private readonly ISharedQuota _quota;
+    private readonly LetterboxdTopRefreshGate _gate;
     private readonly MoviePickerOptions _options;
     private readonly TimeProvider _clock;
     private readonly ILogger<LetterboxdTopRefresher> _logger;
@@ -50,6 +59,7 @@ public sealed class LetterboxdTopRefresher : ILetterboxdTopRefresher
         ITmdbMovieSearch tmdb,
         IPosterImageStore posters,
         ISharedQuota quota,
+        LetterboxdTopRefreshGate gate,
         IOptions<MoviePickerOptions> options,
         TimeProvider clock,
         ILogger<LetterboxdTopRefresher> logger)
@@ -59,23 +69,36 @@ public sealed class LetterboxdTopRefresher : ILetterboxdTopRefresher
         _tmdb = tmdb;
         _posters = posters;
         _quota = quota;
+        _gate = gate;
         _options = options.Value;
         _clock = clock;
         _logger = logger;
     }
 
-    public bool IsStale(LetterboxdTopRanking? ranking) =>
-        ranking is null || _clock.GetUtcNow() - ranking.RefreshedAt >= FreshFor;
+    public bool IsDue(LetterboxdTopRanking? ranking, LetterboxdTopRefreshTrigger trigger) =>
+        ranking is null || _clock.GetUtcNow() - ranking.RefreshedAt >= RefreshAfter(trigger);
 
-    public async Task<LetterboxdTopRefreshOutcome> RefreshIfStaleAsync(int filmBudget, CancellationToken ct = default)
+    public async Task<LetterboxdTopRefreshOutcome> RefreshAsync(LetterboxdTopRefreshTrigger trigger, CancellationToken ct = default)
     {
-        if (!IsStale(await _repository.GetRankingAsync(ct)))
+        if (!IsDue(await _repository.GetRankingAsync(ct), trigger))
             return LetterboxdTopRefreshOutcome.Fresh;
-
-        if (!_options.HasTmdbCredentials
-            || !await _quota.TryConsumeAsync(AttemptScope, AttemptSubject, 1, AttemptWindow, ct))
+        if (!_options.HasTmdbCredentials || !_gate.TryEnter(_clock.GetUtcNow(), AttemptWindow))
             return LetterboxdTopRefreshOutcome.Skipped;
 
+        try
+        {
+            return await _quota.TryConsumeAsync(AttemptScope, AttemptSubject, 1, AttemptWindow, ct)
+                ? await RefreshListingAsync(FilmBudget(trigger), ct)
+                : LetterboxdTopRefreshOutcome.Skipped;
+        }
+        finally
+        {
+            _gate.Leave();
+        }
+    }
+
+    private async Task<LetterboxdTopRefreshOutcome> RefreshListingAsync(int filmBudget, CancellationToken ct)
+    {
         var listing = await _source.ReadListingAsync(ct);
         if (listing is null)
             return LetterboxdTopRefreshOutcome.Failed;
@@ -96,6 +119,12 @@ public sealed class LetterboxdTopRefresher : ILetterboxdTopRefresher
         await _repository.SaveRankingAsync(RankingOf(listing, known), ct);
         return LetterboxdTopRefreshOutcome.Published;
     }
+
+    private static TimeSpan RefreshAfter(LetterboxdTopRefreshTrigger trigger) =>
+        trigger == LetterboxdTopRefreshTrigger.Schedule ? ScheduledRefreshAfter : VisitorRefreshAfter;
+
+    private static int FilmBudget(LetterboxdTopRefreshTrigger trigger) =>
+        trigger == LetterboxdTopRefreshTrigger.Schedule ? ScheduledFilmBudget : VisitorFilmBudget;
 
     private List<string> ToCheck(
         IReadOnlyList<string> slugs,
@@ -131,10 +160,22 @@ public sealed class LetterboxdTopRefresher : ILetterboxdTopRefresher
             case LetterboxdFilmLookupOutcome.NotAMovie:
                 return new LetterboxdFilmRecord(slug, null, _clock.GetUtcNow());
             case LetterboxdFilmLookupOutcome.Movie when lookup.TmdbId is int tmdbId:
-                var film = await FilmAsync(tmdbId, ct);
-                return film is null ? null : new LetterboxdFilmRecord(slug, film, _clock.GetUtcNow());
+                return await FilmRecordAsync(slug, tmdbId, ct);
             default:
                 return null;
+        }
+    }
+
+    private async Task<LetterboxdFilmRecord?> FilmRecordAsync(string slug, int tmdbId, CancellationToken ct)
+    {
+        try
+        {
+            return new LetterboxdFilmRecord(slug, await FilmAsync(tmdbId, ct), _clock.GetUtcNow());
+        }
+        catch (Exception ex) when (ex is HttpRequestException || (ex is TaskCanceledException && !ct.IsCancellationRequested))
+        {
+            _logger.LogWarning(ex, "TMDB could not be read for {TmdbId} of the Letterboxd top 500", tmdbId);
+            return null;
         }
     }
 
@@ -144,7 +185,7 @@ public sealed class LetterboxdTopRefresher : ILetterboxdTopRefresher
         var english = await _tmdb.GetDetailsAsync(tmdbId, MovieMediaType.Movie, CatalogLanguage.English, ct);
         if (french is null || english is null)
         {
-            _logger.LogWarning("TMDB gave no details for {TmdbId} of the Letterboxd top 500", tmdbId);
+            _logger.LogWarning("TMDB gave no details for {TmdbId} of the Letterboxd top 500, left out", tmdbId);
             return null;
         }
 
