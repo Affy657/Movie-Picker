@@ -16,7 +16,7 @@ public sealed class GroupYearReviewEndpointsTests : IClassFixture<MoviePickerApp
     private static readonly string[] ReviewFields =
     [
         "year", "groupName", "members", "nightCount", "filmCount", "runtimeMinutes", "films",
-        "best", "worst", "topProposers", "mostDivisive", "shareSlug"
+        "best", "worst", "topProposers", "mostDivisive", "agreed", "regulars", "shareSlug"
     ];
 
     private readonly MoviePickerApplicationFactory _factory;

@@ -56,6 +56,7 @@ public sealed class YearReviewFilms
         Title = movie.Title,
         Year = movie.Year,
         PosterPath = movie.PosterPath,
+        GenreIds = movie.GenreIds,
         NightDate = night.Date,
         ProposerName = proposer?.Pseudo,
         AverageRating = ratings.Count == 0 ? null : Math.Round(ratings.Average(), 2),

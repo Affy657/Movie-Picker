@@ -14,6 +14,7 @@ const film = (title: string, overrides: Partial<YearReviewFilm> = {}): YearRevie
   title,
   year: '2024',
   posterPath: `/${title}.jpg`,
+  genreIds: [],
   nightDate: '2026-03-13',
   proposerName: 'Sarah',
   averageRating: 6,
@@ -21,9 +22,13 @@ const film = (title: string, overrides: Partial<YearReviewFilm> = {}): YearRevie
   ...overrides,
 });
 
-const pastLives = film('Past Lives', { averageRating: 8.67 });
-const megalopolis = film('Megalopolis', { averageRating: 3, nightDate: '2026-10-09' });
-const substance = film('The Substance', { averageRating: 5.5 });
+const pastLives = film('Past Lives', { averageRating: 8.67, genreIds: [18, 10749] });
+const megalopolis = film('Megalopolis', {
+  averageRating: 3,
+  nightDate: '2026-10-09',
+  genreIds: [878, 18],
+});
+const substance = film('The Substance', { averageRating: 5.5, genreIds: [27, 878] });
 
 const full: PersonalYearReview = {
   year: 2026,
@@ -64,6 +69,7 @@ describe('the cards of a personal year review', () => {
       'worst',
       'companions',
       'contrarian',
+      'genres',
       'summary',
     ]);
   });
@@ -118,6 +124,19 @@ describe('the cards of a personal year review', () => {
     expect(spec.headline).toBe('À contre-courant');
     expect(spec.film).toEqual({ title: 'The Substance', ratingValue: 9, ratingText: '9/10' });
     expect(spec.detail).toBe('Les autres\u00a0: 4,3/10.');
+  });
+
+  it('charts the genres the member saw the most', () => {
+    const spec = personalYearReviewDeck(full).spec('genres', options);
+
+    expect(spec.headline).toBe('Genres préférés');
+    expect(spec.subline).toBe('Drame');
+    expect(spec.detail).toBe('2 films sur 3.');
+    expect(spec.bars.map((bar) => [bar.label, bar.value])).toEqual([
+      ['Drame', 2],
+      ['Science-fiction', 2],
+      ['Romance', 1],
+    ]);
   });
 
   it('sums the year up with the ratings of the member and the first companion', () => {

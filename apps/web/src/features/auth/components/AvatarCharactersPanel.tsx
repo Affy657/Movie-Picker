@@ -12,8 +12,8 @@ import styles from './AvatarCharactersPanel.module.css';
 const PORTRAIT_PX = 56;
 const REDUCE_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const SCROLLABLE = /auto|scroll/;
-const FIRST_UNIVERSE = AVATAR_UNIVERSES[0].key;
-const LAST_UNIVERSE = AVATAR_UNIVERSES.at(-1)?.key ?? FIRST_UNIVERSE;
+const FIRST_UNIVERSE = AVATAR_UNIVERSES[0]?.key;
+const LAST_UNIVERSE = AVATAR_UNIVERSES.at(-1)?.key;
 
 type Props = {
   selectedAvatarId: string;
@@ -41,11 +41,11 @@ function universeAt(
   sections: Map<AvatarUniverseKey, HTMLElement>,
   scroller: HTMLElement,
   line: number
-): AvatarUniverseKey {
+): AvatarUniverseKey | undefined {
   if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) {
     return LAST_UNIVERSE;
   }
-  let current: AvatarUniverseKey = FIRST_UNIVERSE;
+  let current = FIRST_UNIVERSE;
   for (const { key } of AVATAR_UNIVERSES) {
     const top = sections.get(key)?.getBoundingClientRect().top;
     if (top !== undefined && top <= line) current = key;
@@ -57,7 +57,7 @@ function useUniverseInView(
   sections: Map<AvatarUniverseKey, HTMLElement>,
   shortcutsRef: RefObject<HTMLElement | null>
 ) {
-  const [inView, setInView] = useState<AvatarUniverseKey>(FIRST_UNIVERSE);
+  const [inView, setInView] = useState<AvatarUniverseKey | undefined>(FIRST_UNIVERSE);
   const pinned = useRef<AvatarUniverseKey | null>(null);
 
   useEffect(() => {

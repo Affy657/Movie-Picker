@@ -15,6 +15,8 @@ public sealed class GroupYearReviewResponse
     public YearReviewFilmResponse? Worst { get; init; }
     public IReadOnlyList<YearReviewProposerResponse> TopProposers { get; init; } = [];
     public YearReviewSplitResponse? MostDivisive { get; init; }
+    public IReadOnlyList<YearReviewFilmResponse> Agreed { get; init; } = [];
+    public IReadOnlyList<YearReviewCompanionResponse> Regulars { get; init; } = [];
     public string? ShareSlug { get; init; }
 
     public GroupYearReviewResponse SharedAs(string? slug) => Copy(slug, keepAccountIds: true);
@@ -45,6 +47,14 @@ public sealed class GroupYearReviewResponse
             WinningCount = person.WinningCount
         }).ToList(),
         MostDivisive = MostDivisive,
+        Agreed = Agreed,
+        Regulars = Regulars.Select(person => new YearReviewCompanionResponse
+        {
+            UserId = keepAccountIds ? person.UserId : null,
+            DisplayName = person.DisplayName,
+            AvatarId = person.AvatarId,
+            NightCount = person.NightCount
+        }).ToList(),
         ShareSlug = slug
     };
 }
@@ -69,6 +79,7 @@ public sealed class YearReviewFilmResponse
     public string Title { get; init; } = string.Empty;
     public string Year { get; init; } = string.Empty;
     public string? PosterPath { get; init; }
+    public IReadOnlyList<int> GenreIds { get; init; } = [];
     public string NightDate { get; init; } = string.Empty;
     public string? ProposerName { get; init; }
     public double? AverageRating { get; init; }

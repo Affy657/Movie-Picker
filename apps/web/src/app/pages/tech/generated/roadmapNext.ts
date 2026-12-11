@@ -6,7 +6,6 @@ export const ROADMAP_NEXT: readonly { fr: string; en: string }[] = [
   { fr: 'Alerte d’arrivée en streaming', en: 'Streaming arrival alert' },
   { fr: 'Top 500 Letterboxd', en: 'Letterboxd Top 500' },
   { fr: 'Film ouvert sur sa plateforme', en: 'Open a movie on its platform' },
-  { fr: 'Trois cartes de plus au bilan', en: 'Three more year review cards' },
   { fr: 'Cadres d’avatar', en: 'Avatar frames' },
   { fr: 'Plus de choses sans compte', en: 'More without an account' },
   { fr: 'Inscription et accueil revus', en: 'Reworked sign-up and onboarding' },
