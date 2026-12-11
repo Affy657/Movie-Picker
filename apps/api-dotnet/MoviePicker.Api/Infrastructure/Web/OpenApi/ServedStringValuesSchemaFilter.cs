@@ -8,6 +8,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
 using MoviePicker.Api.Application.UseCases.SavedLists;
+using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using MvcJsonOptions = Microsoft.AspNetCore.Mvc.JsonOptions;
@@ -47,6 +48,10 @@ public sealed class ServedStringValuesSchemaFilter : ISchemaFilter
         [typeof(SaveListRequest)] = new()
         {
             [nameof(SaveListRequest.SourceType)] = ServedValues.StringConstantsOf(typeof(ListSourceNames))
+        },
+        [typeof(PatchUserProfileRequest)] = new()
+        {
+            [nameof(PatchUserProfileRequest.AvatarId)] = [.. AvatarCatalog.Selectable]
         },
         [typeof(ProfileBannerResponse)] = new()
         {

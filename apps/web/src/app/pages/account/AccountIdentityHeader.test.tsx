@@ -43,20 +43,20 @@ describe('AccountIdentityHeader', () => {
     );
   }
 
-  it('choosing a robot sends the robot', async () => {
+  it('choosing a character sends the character', async () => {
     renderHeader();
     await userEvent.click(screen.getByRole('button', { name: 'Avatar' }));
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Choisir l’avatar alpha' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Le pirate, Aventure' }));
 
-    await waitFor(() => expect(patches).toEqual([{ avatarId: 'alpha' }]));
+    await waitFor(() => expect(patches).toEqual([{ avatarId: 'pirate' }]));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('choosing the kept photo asks to use it again', async () => {
     renderHeader();
     await userEvent.click(screen.getByRole('button', { name: 'Avatar' }));
-    await userEvent.click(screen.getByRole('tab', { name: '📷 Ma photo' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Ma photo' }));
 
     await userEvent.click(screen.getByRole('radio', { name: 'Utiliser ma photo' }));
 
@@ -67,7 +67,7 @@ describe('AccountIdentityHeader', () => {
     renderHeader({ saveFails: true });
     await userEvent.click(screen.getByRole('button', { name: 'Avatar' }));
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Choisir l’avatar beta' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Le chat, Animaux' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'L’avatar n’a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.'

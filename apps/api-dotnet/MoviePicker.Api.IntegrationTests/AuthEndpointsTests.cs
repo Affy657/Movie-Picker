@@ -341,6 +341,28 @@ public sealed class AuthEndpointsTests : IClassFixture<MoviePickerApplicationFac
     }
 
     [Fact]
+    public async Task PatchMe_CharacterAvatar_IsSavedAndReturned()
+    {
+        var client = await IntegrationTestAuth.NewRegisteredClientAsync(_factory, "Character Avatar");
+
+        var patch = await client.PatchAsJsonAsync("/api/v1/auth/me", new PatchUserProfileRequest { AvatarId = "femme-fatale" });
+
+        Assert.Equal(HttpStatusCode.OK, patch.StatusCode);
+        var updated = await patch.Content.ReadFromJsonAsync<UserProfileResponse>(JsonReadOptions);
+        Assert.Equal("femme-fatale", updated!.AvatarId);
+    }
+
+    [Fact]
+    public async Task PatchMe_UnknownAvatar_IsRefused()
+    {
+        var client = await IntegrationTestAuth.NewRegisteredClientAsync(_factory, "Unknown Avatar");
+
+        var patch = await client.PatchAsJsonAsync("/api/v1/auth/me", new PatchUserProfileRequest { AvatarId = "darth-vader" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+    }
+
+    [Fact]
     public async Task PatchMe_AccentColor_UpdatesAndReturns()
     {
         var client = _factory.CreateClient();

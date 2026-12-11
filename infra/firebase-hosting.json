@@ -89,6 +89,10 @@
       }
     },
     {
+      "glob": "/avatars/**",
+      "headers": { "Cache-Control": "public, max-age=86400, must-revalidate" }
+    },
+    {
       "glob": "/@(robots.txt|sitemap.xml|llms.txt)",
       "headers": { "Cache-Control": "public, max-age=3600, must-revalidate" }
     },
