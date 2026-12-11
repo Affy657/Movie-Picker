@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **La frise du dossier technique** : une alerte d’arrivée en streaming, le top 500 Letterboxd, l’ouverture d’un film sur sa plateforme, trois cartes de plus au bilan, des cadres d’avatar, davantage à faire sans compte et une inscription repensée rejoignent ce qui vient ensuite.
+
 ## [1.56.1] - 2026-12-11
 
 ### Changed
