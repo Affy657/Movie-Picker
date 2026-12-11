@@ -1,5 +1,14 @@
 .confirmationReminder {
-  margin-top: var(--space-2-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3-5);
+}
+
+.confirmationReminder .reminderText {
+  flex: 1 1 12rem;
+}
+
+.confirmationReminder > button {
+  margin-left: auto;
 }
 
 .resendStatus {
@@ -9,5 +18,5 @@
 }
 
 .resendStatus:not(:empty) {
-  margin-top: var(--space-0-5);
+  margin: 0 0 var(--space-3-5);
 }

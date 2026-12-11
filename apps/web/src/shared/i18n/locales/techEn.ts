@@ -316,17 +316,9 @@ export const techEn: TechStrings = {
     nextWhen: 'Next',
     nextWhat: 'Coming up',
     nextDetail:
-      'The queued entries, in the order they will be taken: a reworked group page first, then reworked settings, and then movies followed onto streaming platforms, more year review cards, more to do without an account and a reworked sign-up.',
+      'The queued entries, in the order they will be taken. The list follows the roadmap board and refreshes with every release.',
     nextHint:
       'Usage has been measured since 1.16.0: each entry is then judged on what it changes in the numbers.',
-    nextItem1: 'Group page',
-    nextItem2: 'Reworked settings',
-    nextItem3: 'Streaming arrival alert',
-    nextItem4: 'Letterboxd Top 500',
-    nextItem5: 'Open a movie on its platform',
-    nextItem6: 'Three more year review cards',
-    nextItem7: 'More without an account',
-    nextItem8: 'Reworked sign-up and onboarding',
     v2When: 'No date announced',
     v2What: 'V2',
     v2Detail:

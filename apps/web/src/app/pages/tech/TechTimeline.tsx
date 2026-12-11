@@ -5,6 +5,7 @@ import { TechHint } from './TechBlocks';
 import shared from './techShared.module.css';
 import styles from './techPage.module.css';
 import Chip from '@/shared/components/Chip';
+import { ROADMAP_NEXT } from './generated/roadmapNext';
 
 type MilestoneState = 'shipped' | 'current' | 'planned';
 
@@ -21,7 +22,7 @@ const MILESTONES: readonly { key: string; items: number; state: MilestoneState }
   { key: 'v17', items: 7, state: 'shipped' },
   { key: 'since17', items: 7, state: 'shipped' },
   { key: 'flow', items: 3, state: 'current' },
-  { key: 'next', items: 8, state: 'planned' },
+  { key: 'next', items: ROADMAP_NEXT.length, state: 'planned' },
   { key: 'v2', items: 3, state: 'planned' },
 ];
 
@@ -37,7 +38,13 @@ export const CURRENT_MILESTONES = countByState('current');
 export const PLANNED_MILESTONES = countByState('planned');
 
 export default function TechTimeline() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const labelsOf = (key: string, items: number) =>
+    key === 'next'
+      ? ROADMAP_NEXT.map((item) => item[locale])
+      : Array.from({ length: items }, (_, index) =>
+          t(`tech.trajectory.${key}Item${index + 1}` as TranslationKey)
+        );
 
   return (
     <ol className={styles.timeline}>
@@ -74,11 +81,9 @@ export default function TechTimeline() {
             </p>
             {items > 0 ? (
               <ul className={clsx(shared.tags, styles.timelineChips)}>
-                {Array.from({ length: items }, (_, index) => (
-                  <li key={index}>
-                    <span className={shared.tag}>
-                      {t(`tech.trajectory.${key}Item${index + 1}` as TranslationKey)}
-                    </span>
+                {labelsOf(key, items).map((label) => (
+                  <li key={label}>
+                    <span className={shared.tag}>{label}</span>
                   </li>
                 ))}
               </ul>

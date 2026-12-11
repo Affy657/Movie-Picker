@@ -72,7 +72,7 @@ function notifDestination(item: UserNotificationItem): string | null {
   if (item.type === 'grouppoll') return item.groupId ? ROUTES.group(item.groupId) : ROUTES.groups;
   if (item.type === 'yearreview') return ROUTES.personalYearReview(announcedYear(item));
   if (item.type === 'eventdeleted') return null;
-  if (item.type === 'letterboxdreconciliationpending') return ROUTES.accountIntegrations;
+  if (item.type === 'letterboxdreconciliationpending') return ROUTES.accountLetterboxd;
   if (!item.eventSlug) return null;
   if (item.type === 'ratingreminder') return ROUTES.eventDetailRating(item.eventSlug);
   return ROUTES.eventDetail(item.eventSlug);
