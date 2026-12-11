@@ -13,6 +13,7 @@ const film = (title: string, overrides: Partial<YearReviewFilm> = {}): YearRevie
   title,
   year: '2024',
   posterPath: `/${title}.jpg`,
+  genreIds: [],
   nightDate: '2026-03-13',
   proposerName: 'Sarah',
   averageRating: null,
@@ -20,14 +21,24 @@ const film = (title: string, overrides: Partial<YearReviewFilm> = {}): YearRevie
   ...overrides,
 });
 
-const pastLives = film('Past Lives', { averageRating: 8.67, ratingCount: 3 });
+const pastLives = film('Past Lives', {
+  averageRating: 8.67,
+  ratingCount: 3,
+  genreIds: [18, 10749],
+});
 const megalopolis = film('Megalopolis', {
   averageRating: 3,
   ratingCount: 3,
   proposerName: null,
   nightDate: '2026-10-09',
+  genreIds: [878, 18],
 });
-const substance = film('The Substance', { averageRating: 5.5, ratingCount: 4 });
+const substance = film('The Substance', {
+  averageRating: 5.5,
+  ratingCount: 4,
+  genreIds: [27, 878, 18, 18],
+});
+const paddington = film('Paddington', { averageRating: 9.67, ratingCount: 4 });
 
 const full: GroupYearReview = {
   year: 2026,
@@ -47,6 +58,11 @@ const full: GroupYearReview = {
     { userId: 'hugo', displayName: 'Hugo', avatarId: null, winningCount: 1 },
   ],
   mostDivisive: { film: substance, ratings: [2, 5, 6, 9] },
+  agreed: [paddington, pastLives],
+  regulars: [
+    { userId: 'lea', displayName: 'Léa Martin', avatarId: null, nightCount: 14 },
+    { userId: 'hugo', displayName: 'Hugo', avatarId: null, nightCount: 9 },
+  ],
   shareSlug: null,
 };
 
@@ -60,6 +76,8 @@ const sparse: GroupYearReview = {
   worst: null,
   topProposers: [],
   mostDivisive: null,
+  agreed: [],
+  regulars: [],
 };
 
 const dated = (title: string, nightDate: string, year: string) => film(title, { nightDate, year });
@@ -87,8 +105,11 @@ describe('the cards of a year review', () => {
       'films',
       'best',
       'worst',
+      'agreed',
       'proposers',
+      'regulars',
       'divisive',
+      'genres',
       'summary',
     ]);
   });
@@ -104,7 +125,9 @@ describe('the cards of a year review', () => {
       'months',
       'best',
       'worst',
+      'agreed',
       'proposers',
+      'regulars',
       'divisive',
       'decades',
       'summary',
@@ -125,6 +148,27 @@ describe('the cards of a year review', () => {
     );
 
     expect(yearReviewCardKinds({ ...full, films: tied })).not.toContain('months');
+  });
+
+  it('skips the favorite genres when fewer than three films have a genre', () => {
+    const twoWithGenres = [pastLives, megalopolis, film('Sans genre')];
+
+    expect(yearReviewCardKinds({ ...full, films: twoWithGenres })).not.toContain('genres');
+  });
+
+  it('skips the regulars when fewer than two members came', () => {
+    const alone = { ...full, regulars: full.regulars.slice(0, 1) };
+
+    expect(yearReviewCardKinds(alone)).not.toContain('regulars');
+  });
+
+  it('skips the regulars when every member came to every night', () => {
+    const always = {
+      ...full,
+      regulars: full.regulars.map((person) => ({ ...person, nightCount: full.nightCount })),
+    };
+
+    expect(yearReviewCardKinds(always)).not.toContain('regulars');
   });
 
   it('skips the time travel when every film comes out the same year', () => {
@@ -284,11 +328,61 @@ describe('the spec of a card', () => {
     expect(spec.posters.map((src) => src?.split('/').pop())).toEqual(['Jaws.jpg', 'Anora.jpg']);
   });
 
+  it('lists the films everyone agreed on with their number of ratings and their average', () => {
+    const spec = yearReviewSpec(full, 'agreed', options);
+
+    expect(spec.headline).toBe('Tout le monde d’accord');
+    expect(spec.rows).toEqual([
+      { label: '4 notes', value: 'Paddington', detail: '9,7/10' },
+      { label: '3 notes', value: 'Past Lives', detail: '8,7/10' },
+    ]);
+    expect(spec.posters.map((src) => src?.split('/').pop())).toEqual([
+      'Paddington.jpg',
+      'Past Lives.jpg',
+    ]);
+  });
+
+  it('shows a single film everyone agreed on like the best film', () => {
+    const spec = yearReviewSpec({ ...full, agreed: [pastLives] }, 'agreed', options);
+
+    expect(spec.headline).toBe('Tout le monde d’accord');
+    expect(spec.film).toEqual({ title: 'Past Lives', ratingValue: 8.67, ratingText: '8,7/10' });
+    expect(spec.detail).toBe('Proposé par Sarah, vu le 13 mars.');
+    expect(spec.rows).toEqual([]);
+  });
+
+  it('puts the member who came to the most nights first', () => {
+    const spec = yearReviewSpec(full, 'regulars', options);
+
+    expect(spec.headline).toBe('Le plus de soirées');
+    expect(spec.people.map((person) => [person.name, person.countText])).toEqual([
+      ['Léa Martin', '14'],
+      ['Hugo', '9'],
+    ]);
+    expect(spec.detail).toBe('14 soirées sur 14.');
+  });
+
+  it('charts the three genres seen the most and names the first', () => {
+    const spec = yearReviewSpec(full, 'genres', options);
+
+    expect(spec.headline).toBe('Genres préférés');
+    expect(spec.subline).toBe('Drame');
+    expect(spec.detail).toBe('3 films sur 3.');
+    expect(spec.bars).toEqual([
+      { label: 'Drame', value: 3, highlighted: true },
+      { label: 'Science-fiction', value: 2, highlighted: false },
+      { label: 'Romance', value: 1, highlighted: false },
+    ]);
+  });
+
   it('writes the new cards in English', () => {
     const english = { t: en, locale: 'en' as const, scale: 'ten' as const };
 
     expect(yearReviewSpec(rich, 'months', english).subline).toBe('March');
     expect(yearReviewSpec(rich, 'decades', english).subline).toBe('The 2010s');
+    expect(yearReviewSpec(full, 'agreed', english).headline).toBe('Everyone agreed');
+    expect(yearReviewSpec(full, 'regulars', english).detail).toBe('14 nights out of 14.');
+    expect(yearReviewSpec(full, 'genres', english).subline).toBe('Drama');
   });
 
   it('gathers every figure on the summary', () => {

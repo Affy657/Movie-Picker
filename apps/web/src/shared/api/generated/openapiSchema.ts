@@ -16542,6 +16542,8 @@ export interface components {
             worst: components["schemas"]["YearReviewFilmResponse"] | null;
             topProposers: components["schemas"]["YearReviewProposerResponse"][];
             mostDivisive: components["schemas"]["YearReviewSplitResponse"] | null;
+            agreed: components["schemas"]["YearReviewFilmResponse"][];
+            regulars: components["schemas"]["YearReviewCompanionResponse"][];
             shareSlug: string | null;
         };
         HandleAvailabilityResponse: {
@@ -18066,6 +18068,7 @@ export interface components {
             title: string;
             year: string;
             posterPath: string | null;
+            genreIds: number[];
             nightDate: string;
             proposerName: string | null;
             /** Format: double */

@@ -5,6 +5,7 @@ import { avatarUrl } from '@/shared/utils/avatar';
 import { formatRating } from '@/shared/utils/formatRating';
 import { initialsOf } from '@/shared/utils/initials';
 import { posterImageSrc, posterSrcAtSize } from '@/shared/utils/posterUrl';
+import { genreLabel } from '@/shared/utils/tmdbGenres';
 import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
 
 export type GroupYearReviewCardKind =
@@ -13,9 +14,12 @@ export type GroupYearReviewCardKind =
   | 'months'
   | 'best'
   | 'worst'
+  | 'agreed'
   | 'proposers'
+  | 'regulars'
   | 'divisive'
   | 'decades'
+  | 'genres'
   | 'summary';
 
 export type YearReviewCardKind = GroupYearReviewCardKind | 'companions' | 'contrarian';
@@ -93,6 +97,9 @@ const MONTHS_IN_YEAR = 12;
 const MIN_NIGHTS_FOR_MONTHS = 3;
 const MIN_DATED_FILMS_FOR_DECADES = 3;
 const DECADE = 10;
+const MAX_GENRES = 3;
+const MIN_FILMS_WITH_GENRES = 3;
+const MIN_REGULARS = 2;
 
 function nightsPerMonth(review: FilmsOfYear): number[] {
   const nights = new Set(review.films.map((film) => film.nightDate));
@@ -131,13 +138,27 @@ export function hasTimeTravel(review: FilmsOfYear): boolean {
   );
 }
 
+export function hasFavoriteGenres(review: FilmsOfYear): boolean {
+  return review.films.filter((film) => film.genreIds.length > 0).length >= MIN_FILMS_WITH_GENRES;
+}
+
+function hasRegulars(review: GroupYearReview): boolean {
+  const everyoneAlways =
+    review.regulars.length === review.members.length &&
+    review.regulars.every((person) => person.nightCount === review.nightCount);
+  return review.regulars.length >= MIN_REGULARS && !everyoneAlways;
+}
+
 export function yearReviewCardKinds(review: GroupYearReview): GroupYearReviewCardKind[] {
   const kinds: GroupYearReviewCardKind[] = ['cover', 'films'];
   if (hasBusiestMonth(review)) kinds.push('months');
   if (review.best && review.worst) kinds.push('best', 'worst');
+  if (review.agreed.length > 0) kinds.push('agreed');
   if (review.topProposers.length > 0) kinds.push('proposers');
+  if (hasRegulars(review)) kinds.push('regulars');
   if (review.mostDivisive) kinds.push('divisive');
   if (hasTimeTravel(review)) kinds.push('decades');
+  if (hasFavoriteGenres(review)) kinds.push('genres');
   kinds.push('summary');
   return kinds;
 }
@@ -348,6 +369,83 @@ export function decadesContent(review: FilmsOfYear, { t }: YearReviewSpecOptions
   };
 }
 
+function genreCounts(review: FilmsOfYear): Array<{ genreId: number; count: number }> {
+  const counts = new Map<number, number>();
+  for (const film of review.films) {
+    for (const genreId of new Set(film.genreIds)) {
+      counts.set(genreId, (counts.get(genreId) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .map(([genreId, count]) => ({ genreId, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+export function genresContent(
+  review: Pick<GroupYearReview, 'films' | 'filmCount'>,
+  { t, locale }: YearReviewSpecOptions
+): CardContent {
+  const top = genreCounts(review).slice(0, MAX_GENRES);
+  const leader = top[0];
+  return {
+    headline: t('groups.yearReview.genres'),
+    subline: leader ? genreLabel(leader.genreId, locale) : null,
+    detail: leader
+      ? pluralizeCount(
+          leader.count,
+          'groups.yearReview.genreDetailOne',
+          'groups.yearReview.genreDetail',
+          t,
+          { total: review.filmCount }
+        )
+      : null,
+    bars: top.map((genre, index) => ({
+      label: genreLabel(genre.genreId, locale),
+      value: genre.count,
+      highlighted: index === 0,
+    })),
+  };
+}
+
+function agreedContent(review: GroupYearReview, options: YearReviewSpecOptions): CardContent {
+  const { t } = options;
+  const [only, ...others] = review.agreed;
+  if (only && others.length === 0) return filmCard(t('groups.yearReview.agreed'), only, options);
+  return {
+    headline: t('groups.yearReview.agreed'),
+    posters: review.agreed.map(largePosterOf),
+    rows: review.agreed.map((film) => ({
+      label: pluralizeCount(
+        film.ratingCount,
+        'groups.yearReview.ratingsOne',
+        'groups.yearReview.ratings',
+        t
+      ),
+      value: film.title,
+      detail: ratingText(film.averageRating, options) ?? '',
+    })),
+  };
+}
+
+function regularsContent(review: GroupYearReview, t: Translate): CardContent {
+  const leader = review.regulars[0];
+  return {
+    headline: t('groups.yearReview.regulars'),
+    people: review.regulars
+      .slice(0, MAX_PROPOSERS)
+      .map((person) => personOf(person, String(person.nightCount))),
+    detail: leader
+      ? pluralizeCount(
+          leader.nightCount,
+          'groups.yearReview.regularDetailOne',
+          'groups.yearReview.regularDetail',
+          t,
+          { total: review.nightCount }
+        )
+      : null,
+  };
+}
+
 export type CardContent = Partial<
   Omit<YearReviewSpec, 'kind' | 'kicker' | 'footer' | 'headline'>
 > & {
@@ -422,10 +520,16 @@ function cardContent(
       return monthsContent(review, options);
     case 'decades':
       return decadesContent(review, options);
+    case 'genres':
+      return genresContent(review, options);
     case 'best':
       return filmCard(t('groups.yearReview.best'), review.best, options);
     case 'worst':
       return filmCard(t('groups.yearReview.worst'), review.worst, options);
+    case 'agreed':
+      return agreedContent(review, options);
+    case 'regulars':
+      return regularsContent(review, t);
     case 'proposers': {
       const leader = review.topProposers[0];
       return {

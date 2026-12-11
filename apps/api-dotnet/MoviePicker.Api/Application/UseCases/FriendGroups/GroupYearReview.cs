@@ -26,6 +26,10 @@ public static class GroupYearReview
     public const int MinMembersAtANight = 2;
     public const int MinRatingsForASplit = 3;
     public const int MinRatingGapForASplit = 3;
+    public const int MinRatingsForAnAgreement = 3;
+    public const int MaxRatingGapForAnAgreement = 2;
+    public const double MinAverageForAnAgreement = 7;
+    public const int MaxAgreedFilms = 3;
 
     public static bool IsOpen(int year, DateTimeOffset now) => YearReviewCalendar.IsOpen(year, now);
 
@@ -68,7 +72,9 @@ public static class GroupYearReview
             Best = YearReviewFilms.ExtremeOf(rated, BestFirst)?.Response,
             Worst = YearReviewFilms.ExtremeOf(rated, WorstFirst)?.Response,
             TopProposers = TopProposersOf(data, films),
-            MostDivisive = MostDivisiveOf(films)
+            MostDivisive = MostDivisiveOf(films),
+            Agreed = AgreedOf(films),
+            Regulars = RegularsOf(data, nights, participantsByNight)
         };
     }
 
@@ -93,6 +99,37 @@ public static class GroupYearReview
             .ThenByDescending(film => film.Order)
             .FirstOrDefault();
         return split is null ? null : new YearReviewSplitResponse { Film = split.Response, Ratings = split.Values };
+    }
+
+    private static List<YearReviewFilmResponse> AgreedOf(YearReviewFilms films) =>
+        films.All
+            .Where(film => film.Values.Count >= MinRatingsForAnAgreement
+                && GapOf(film) <= MaxRatingGapForAnAgreement
+                && film.Values.Average() >= MinAverageForAnAgreement)
+            .OrderByDescending(film => film.Values.Average())
+            .ThenByDescending(film => film.Values.Count)
+            .ThenByDescending(film => film.Order)
+            .Take(MaxAgreedFilms)
+            .Select(film => film.Response)
+            .ToList();
+
+    private static List<YearReviewCompanionResponse> RegularsOf(
+        GroupYearReviewData data,
+        IEnumerable<Event> nights,
+        ILookup<string, Participant> participantsByNight)
+    {
+        var members = MemberIdsOf(data.Group);
+        return nights
+            .SelectMany(night => participantsByNight[night.Id]
+                .Select(participant => participant.UserId)
+                .OfType<string>()
+                .Where(members.Contains)
+                .Distinct(StringComparer.Ordinal))
+            .GroupBy(userId => userId, StringComparer.Ordinal)
+            .Select(seats => YearReviewPeople.PersonOf(data.People, seats.Key, new YearReviewCompanionResponse { NightCount = seats.Count() }))
+            .OrderByDescending(regular => regular.NightCount)
+            .ThenBy(regular => IndexOf(members, regular.UserId))
+            .ToList();
     }
 
     private static int GapOf(YearReviewFilm film) => film.Values[^1] - film.Values[0];
