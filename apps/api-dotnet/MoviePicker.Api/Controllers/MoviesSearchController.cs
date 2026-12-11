@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.UseCases.GetMovieDetails;
 using MoviePicker.Api.Application.UseCases.LetterboxdRatings;
 using MoviePicker.Api.Application.UseCases.ProfileBanners;
 using MoviePicker.Api.Application.UseCases.SearchMovies;
+using MoviePicker.Api.Application.UseCases.StreamingLinks;
 using MoviePicker.Api.Application.UseCases.TriggerWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Web;
@@ -104,6 +105,17 @@ public sealed class MoviesSearchController : ControllerBase
         int tmdbId,
         [FromQuery] MovieMediaType mediaType,
         [FromServices] IGetTriggerWarningsHandler handler,
+        CancellationToken ct) =>
+        Ok(await handler.HandleAsync(tmdbId, mediaType, ct));
+
+    [HttpGet("tmdb/{tmdbId:int:min(1)}/streaming-links")]
+    [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
+    [ProducesResponseType(typeof(StreamingLinksResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetStreamingLinks(
+        int tmdbId,
+        [FromQuery] MovieMediaType mediaType,
+        [FromServices] IGetStreamingLinksHandler handler,
         CancellationToken ct) =>
         Ok(await handler.HandleAsync(tmdbId, mediaType, ct));
 

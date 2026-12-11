@@ -9310,6 +9310,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movies/tmdb/{tmdbId}/streaming-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    mediaType?: components["schemas"]["MovieMediaType"];
+                };
+                header?: never;
+                path: {
+                    tmdbId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StreamingLinksResponse"];
+                        "application/json": components["schemas"]["StreamingLinksResponse"];
+                        "text/json": components["schemas"]["StreamingLinksResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/movies/tmdb/{tmdbId}/letterboxd-rating": {
         parameters: {
             query?: never;
@@ -17722,6 +17781,31 @@ export interface components {
             /** Format: email */
             email: string;
             displayName: string;
+        };
+        /** @enum {string} */
+        StreamingAccess: "flatrate" | "rent" | "buy";
+        StreamingBundleResponse: {
+            /** Format: int32 */
+            hostProviderId: number;
+            hostName: string;
+            hostLogoPath: string;
+            /** Format: int32 */
+            includedProviderId: number;
+            includedName: string;
+            url: string;
+        };
+        StreamingLinkResponse: {
+            /** Format: int32 */
+            providerId: number;
+            access: components["schemas"]["StreamingAccess"];
+            url: string;
+            /** Format: double */
+            price: number | null;
+            currency: string | null;
+        };
+        StreamingLinksResponse: {
+            links: components["schemas"]["StreamingLinkResponse"][];
+            bundles: components["schemas"]["StreamingBundleResponse"][];
         };
         SubscribePushRequest: {
             /** Format: uri */
