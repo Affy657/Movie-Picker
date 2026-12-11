@@ -360,7 +360,11 @@ describe('the spec of a card', () => {
   });
 
   it('shows a single film everyone agreed on like the best film', () => {
-    const spec = yearReviewSpec({ ...full, agreed: [pastLives], best: substance }, 'agreed', options);
+    const spec = yearReviewSpec(
+      { ...full, agreed: [pastLives], best: substance },
+      'agreed',
+      options
+    );
 
     expect(spec.headline).toBe('Tout le monde d’accord');
     expect(spec.film).toEqual({ title: 'Past Lives', ratingValue: 8.67, ratingText: '8,7/10' });
