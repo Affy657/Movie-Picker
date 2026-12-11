@@ -180,7 +180,7 @@
   color: var(--color-primary-text);
 }
 
-.embedded {
+.panel.embedded {
   position: static;
   min-width: 0;
   max-width: none;
