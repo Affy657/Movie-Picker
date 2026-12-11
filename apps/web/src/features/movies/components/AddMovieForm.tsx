@@ -34,6 +34,7 @@ import MovieSearchQuickFilters from '@/features/movies/components/MovieSearchQui
 import MovieSearchRow from '@/features/movies/components/MovieSearchRow';
 import ActiveFilterChips from '@/features/movies/components/ActiveFilterChips';
 import Chip from '@/shared/components/Chip';
+import { TabPanel } from '@/shared/components/Tabs';
 import { useClickOutside } from '@/shared/hooks/useClickOutside';
 import SearchHistoryDropdown, { HISTORY_ITEM_SELECTOR } from './SearchHistoryDropdown';
 import styles from './AddMovieForm.module.css';
@@ -66,6 +67,22 @@ function itemKey(item: MovieSearchItem): string {
 
 export type MovieSearchItemAside = { status?: ReactNode; action?: ReactNode };
 
+export type SearchFiltersState = ReturnType<typeof useMovieSearchFilters>;
+
+export type MovieSuggestionGroup = {
+  title: string;
+  items: MovieSearchItem[];
+  action?: ReactNode;
+  hideTitle?: boolean;
+};
+
+export type SuggestionsBrowsing = {
+  header?: ReactNode;
+  panel?: { idBase: string; tabKey: string };
+  empty?: ReactNode;
+  onChange?: (browsing: boolean) => void;
+};
+
 export interface AddMovieFormProps {
   slug?: string;
   onAddItem: (item: MovieSearchItem) => Promise<void>;
@@ -88,7 +105,9 @@ export interface AddMovieFormProps {
   historyChips?: boolean;
   flatResults?: boolean;
   hideAttribution?: boolean;
-  suggestions?: ReadonlyArray<{ title: string; items: MovieSearchItem[]; action?: ReactNode }>;
+  suggestions?: ReadonlyArray<MovieSuggestionGroup>;
+  filters?: SearchFiltersState;
+  browsing?: SuggestionsBrowsing;
   renderItemAside?: (item: MovieSearchItem) => MovieSearchItemAside | undefined;
   onOpenItem?: (item: MovieSearchItem, trigger: HTMLElement) => void;
   lockedFilters?: LockedSearchFilters;
@@ -117,6 +136,8 @@ export default function AddMovieForm({
   flatResults = false,
   hideAttribution = false,
   suggestions,
+  filters: sharedFilters,
+  browsing,
   renderItemAside,
   onOpenItem,
   lockedFilters,
@@ -134,7 +155,8 @@ export default function AddMovieForm({
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
 
-  const filters = useMovieSearchFilters(tmdbLanguage, user?.ratingScale);
+  const ownFilters = useMovieSearchFilters(tmdbLanguage, user?.ratingScale);
+  const filters = sharedFilters ?? ownFilters;
   const apiFiltersAlone = (filters.hasApiFilters || !!lockedFilters) && !suggestions?.length;
   const searchFilters = useMemo(
     () => withLockedFilters(filters.activeFilters, lockedFilters),
@@ -143,6 +165,7 @@ export default function AddMovieForm({
   const admits = lockedFilters?.admits;
 
   const trimmedForSearch = useMemo(() => query.trim(), [query]);
+  const browse = useSuggestionsBrowsing(browsing, trimmedForSearch.length === 0);
 
   const immediateSearchRef = useRef(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -383,6 +406,7 @@ export default function AddMovieForm({
         )}
       </div>
 
+      {browse?.header}
       {lockedFilters ? <LockedFilterChips locked={lockedFilters} /> : null}
       <FiltersArea
         quick={quickFilters}
@@ -413,18 +437,24 @@ export default function AddMovieForm({
           {displayedResults.map(renderRow)}
         </ResultsBlock>
       ) : null}
-      {flags.showSuggestions
-        ? shownSuggestions.map((group) => (
-            <SuggestionsSection
-              key={group.title}
-              title={group.title}
-              action={group.action}
-              flat={flatResults}
-            >
-              {group.items.map(renderRow)}
-            </SuggestionsSection>
-          ))
-        : null}
+      <SuggestionsPanel
+        panel={browse?.panel}
+        empty={shownSuggestions.length === 0 ? browse?.empty : null}
+      >
+        {flags.showSuggestions
+          ? shownSuggestions.map((group) => (
+              <SuggestionsSection
+                key={group.title}
+                title={group.title}
+                action={group.action}
+                hideTitle={group.hideTitle}
+                flat={flatResults}
+              >
+                {group.items.map(renderRow)}
+              </SuggestionsSection>
+            ))
+          : null}
+      </SuggestionsPanel>
     </div>
   );
 }
@@ -568,14 +598,12 @@ function AddAction({
   );
 }
 
-type Filters = ReturnType<typeof useMovieSearchFilters>;
-
 function FiltersToggle({
   filters,
   panelId,
   toggleRef,
 }: Readonly<{
-  filters: Filters;
+  filters: SearchFiltersState;
   panelId: string;
   toggleRef: RefObject<HTMLButtonElement | null>;
 }>) {
@@ -623,7 +651,7 @@ function FiltersArea({
   ratingScale,
 }: Readonly<{
   quick: boolean;
-  filters: Filters;
+  filters: SearchFiltersState;
   tmdbLanguage: string;
   panelId: string;
   panelRef: RefObject<HTMLDivElement | null>;
@@ -737,22 +765,66 @@ function ResultsBlock({
   );
 }
 
+function useSuggestionsBrowsing(
+  browsing: SuggestionsBrowsing | undefined,
+  active: boolean
+): SuggestionsBrowsing | undefined {
+  const onChange = browsing?.onChange;
+  useEffect(() => onChange?.(active), [onChange, active]);
+  return active ? browsing : undefined;
+}
+
+function SuggestionsPanel({
+  panel,
+  empty,
+  children,
+}: Readonly<{ panel: SuggestionsBrowsing['panel']; empty: ReactNode; children: ReactNode }>) {
+  if (!panel) {
+    return (
+      <>
+        {children}
+        {empty}
+      </>
+    );
+  }
+  return (
+    <TabPanel idBase={panel.idBase} tabKey={panel.tabKey} active className={styles.panel}>
+      {children}
+      {empty}
+    </TabPanel>
+  );
+}
+
 function SuggestionsSection({
   title,
   action,
+  hideTitle = false,
   flat,
   children,
-}: Readonly<{ title: string; action?: ReactNode; flat: boolean; children: ReactNode[] }>) {
+}: Readonly<{
+  title: string;
+  action?: ReactNode;
+  hideTitle?: boolean;
+  flat: boolean;
+  children: ReactNode[];
+}>) {
   const { t } = useTranslation();
   const titleId = useId();
+  const heading = (
+    <h3 id={titleId} className={hideTitle ? 'visually-hidden' : styles.sectionTitle}>
+      {title}
+    </h3>
+  );
   return (
     <section className={styles.section} aria-labelledby={titleId}>
-      <div className={styles.sectionHead}>
-        <h3 id={titleId} className={styles.sectionTitle}>
-          {title}
-        </h3>
-        {action}
-      </div>
+      {hideTitle && !action ? (
+        heading
+      ) : (
+        <div className={clsx(styles.sectionHead, hideTitle && styles.sectionHeadEnd)}>
+          {heading}
+          {action}
+        </div>
+      )}
       {children.length > 0 ? (
         <ul className={clsx(styles.results, flat && styles.resultsFlat)} aria-label={title}>
           {children}
