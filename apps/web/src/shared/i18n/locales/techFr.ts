@@ -317,7 +317,7 @@ export const techFr = {
     nextWhen: 'Ensuite',
     nextWhat: 'Prochainement',
     nextDetail:
-      'Les entrées en file, dans l’ordre où elles se prennent : la page d’un groupe d’abord, puis les paramètres revus, et ensuite des films suivis jusqu’aux plateformes, des cadres d’avatar, davantage à faire sans compte et une inscription repensée.',
+      'Les entrées en file, dans l’ordre où elles se prennent : la page d’un groupe d’abord, puis les paramètres revus, et ensuite des films suivis jusqu’aux plateformes, des cadres d’avatar, davantage à faire sans compte et une inscription repensée.',
     nextHint:
       'L’usage se mesure depuis la 1.16.0 : chaque entrée se juge ensuite sur ce qu’elle change dans les chiffres.',
     nextItem1: 'Page d’un groupe',
