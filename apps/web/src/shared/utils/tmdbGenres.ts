@@ -49,6 +49,11 @@ function withFilmGenreEquivalents(genreIds: readonly number[]): number[] {
   return genreIds.flatMap((id) => [id, ...(FILM_GENRES_OF_TV_GENRE[id] ?? [])]);
 }
 
+export function chartedGenreIds(genreIds: readonly number[]): number[] {
+  const charted = genreIds.flatMap((id) => FILM_GENRES_OF_TV_GENRE[id] ?? [id]);
+  return [...new Set(charted)].filter((id) => id in TMDB_GENRES);
+}
+
 export function sharesAnyGenre(
   itemGenreIds: readonly number[],
   selectedGenreIds: readonly number[]
