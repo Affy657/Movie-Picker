@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Des personnages de cinéma comme avatar** : 96 portraits dessinés pour Movie Picker, rangés en douze univers (western, science-fiction, épouvante, film noir, années 80…), remplacent les robots et les emoji dans le choix d’avatar. Votre photo reste possible, et un robot ou un emoji déjà choisi reste affiché.
+
+### Changed
+
+- **La frise du dossier technique** : les avatars de personnages quittent ce qui vient ensuite.
+
 ## [1.57.0] - 2026-12-11
 
 ### Added

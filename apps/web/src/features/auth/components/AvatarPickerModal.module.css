@@ -2,23 +2,6 @@
   margin-bottom: var(--space-4);
 }
 
-.grid {
-  grid-template-columns: repeat(6, 1fr);
-}
-
-@media (max-width: 24.9375rem) {
-  .grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.img {
-  display: block;
-  border-radius: var(--radius-pill);
-  width: var(--space-12);
-  height: var(--space-12);
-}
-
 .hint {
   margin: 0;
   font-size: var(--font-size-sm);

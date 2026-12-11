@@ -1,13 +1,11 @@
 import { useId, useState } from 'react';
-import { Check } from 'lucide-react';
 import { useTranslation } from '@/shared/i18n';
-import { BOTTTS_IDS, EMOJI_IDS, avatarUrl, isAvatarPhotoId } from '@/shared/utils/avatar';
+import { isAvatarPhotoId } from '@/shared/utils/avatar';
 import { ApiError } from '@/shared/api/apiError';
 import Modal, { ModalBody } from '@/shared/components/Modal';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import { TabPanel, Tabs } from '@/shared/components/Tabs';
-import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
-import { ICON_SIZE } from '@/shared/components/iconSize';
+import AvatarCharactersPanel from '@/features/auth/components/AvatarCharactersPanel';
 import AvatarPhotoPanel from '@/features/auth/components/AvatarPhotoPanel';
 import AvatarPhotoCropper from '@/features/auth/components/AvatarPhotoCropper';
 import { apiReasonMessage, usePhotoUpload } from '@/features/auth/hooks/usePhotoUpload';
@@ -21,9 +19,8 @@ import {
 import type { Rect } from '@/features/auth/utils/avatarPhotoCrop';
 import styles from './AvatarPickerModal.module.css';
 
-type Category = 'photo' | 'bottts' | 'emoji';
+type Category = 'characters' | 'photo';
 
-const AVATAR_OPTION_PX = 48;
 const TOO_MANY_REQUESTS = 429;
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 
@@ -45,8 +42,7 @@ type Props = {
 };
 
 function initialCategory(currentAvatarId: string): Category {
-  if (!currentAvatarId || isAvatarPhotoId(currentAvatarId)) return 'photo';
-  return EMOJI_IDS.includes(currentAvatarId as never) ? 'emoji' : 'bottts';
+  return isAvatarPhotoId(currentAvatarId) ? 'photo' : 'characters';
 }
 
 export default function AvatarPickerModal({
@@ -86,7 +82,6 @@ export default function AvatarPickerModal({
   });
 
   const photoIsActive = photoAvatarId !== null && currentAvatarId === photoAvatarId;
-  const generatedIds = category === 'emoji' ? EMOJI_IDS : BOTTTS_IDS;
   const selectedAvatarId = browsedAvatarId ?? currentAvatarId;
 
   function closeCrop() {
@@ -141,7 +136,7 @@ export default function AvatarPickerModal({
     <Modal
       open={open}
       onClose={photo.cropPhoto ? closeCrop : handleClose}
-      size="sm"
+      size="lg"
       column
       title={
         photo.cropPhoto ? t('auth.account.avatarPhotoCropTitle') : t('auth.account.avatarLabel')
@@ -167,11 +162,18 @@ export default function AvatarPickerModal({
               active={category}
               onChange={setCategory}
               tabs={[
+                { key: 'characters', label: t('auth.account.avatarCategoryCharacters') },
                 { key: 'photo', label: t('auth.account.avatarCategoryPhoto') },
-                { key: 'bottts', label: t('auth.account.avatarCategoryRobots') },
-                { key: 'emoji', label: t('auth.account.avatarCategoryEmoji') },
               ]}
             />
+
+            <TabPanel idBase={tabsId} tabKey="characters" active={category === 'characters'}>
+              <AvatarCharactersPanel
+                selectedAvatarId={selectedAvatarId}
+                onBrowse={setBrowsedAvatarId}
+                onSelect={(id) => void handleSelect(id)}
+              />
+            </TabPanel>
 
             <TabPanel idBase={tabsId} tabKey="photo" active={category === 'photo'}>
               <AvatarPhotoPanel
@@ -182,42 +184,6 @@ export default function AvatarPickerModal({
                 onSelectPhoto={(id) => void handleSelect(id)}
                 onDeleteRequest={photo.askToDelete}
               />
-            </TabPanel>
-
-            <TabPanel idBase={tabsId} tabKey={category} active={category !== 'photo'}>
-              <ChoiceGroup
-                value={selectedAvatarId}
-                onChange={setBrowsedAvatarId}
-                onSelect={(id) => void handleSelect(id)}
-                ariaLabel={t('auth.account.avatarLabel')}
-                className={styles.grid}
-              >
-                {generatedIds.map((id) => {
-                  const selected = id === selectedAvatarId;
-                  return (
-                    <ChoiceCard
-                      key={id}
-                      value={id}
-                      layout="tile"
-                      ariaLabel={t('auth.account.avatarOptionAriaLabel', { name: id })}
-                    >
-                      <img
-                        src={avatarUrl(id)}
-                        alt=""
-                        aria-hidden="true"
-                        width={AVATAR_OPTION_PX}
-                        height={AVATAR_OPTION_PX}
-                        loading="lazy"
-                        decoding="async"
-                        className={styles.img}
-                      />
-                      {selected && (
-                        <Check size={ICON_SIZE.md} className={styles.check} aria-hidden />
-                      )}
-                    </ChoiceCard>
-                  );
-                })}
-              </ChoiceGroup>
             </TabPanel>
 
             {selectError && (
