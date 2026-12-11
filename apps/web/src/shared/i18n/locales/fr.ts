@@ -3651,7 +3651,8 @@ export const fr = {
       'Base de données : MongoDB Atlas, service de MongoDB, Inc., 1633 Broadway, 38th Floor, New York, NY 10019, États-Unis, sur des serveurs situés en Irlande (Amazon Web Services, région eu-west-1).',
     noticeIpTitle: 'Propriété intellectuelle',
     noticeIpBody:
-      'Les données de films, séries, affiches et disponibilités proviennent de The Movie Database (TMDB) et restent la propriété de leurs ayants droit respectifs. Movie Picker n’est ni produit ni affilié à TMDB. Les trigger warnings proviennent de DoesTheDogDie.com, alimenté par les votes de sa communauté.',
+      'Les données de films, séries, affiches et disponibilités proviennent de The Movie Database (TMDB) et restent la propriété de leurs ayants droit respectifs. Movie Picker n’est ni produit ni affilié à TMDB. Les trigger warnings proviennent de DoesTheDogDie.com, alimenté par les votes de sa communauté. Les liens directs vers les plateformes de streaming et leurs prix sont fournis par Streaming Availability API by Movie of the Night.',
+    noticeStreamingSource: 'Streaming Availability API by Movie of the Night',
     noticeDonationsTitle: 'Dons',
     noticeDonationsBody:
       'Les dons versés via Ko-fi sont libres et sans contrepartie : ils ne donnent droit à aucun bien, service ou avantage fonctionnel sur Movie Picker. Movie Picker n’étant pas un organisme d’intérêt général, ces dons n’ouvrent droit à aucune réduction d’impôt et aucun reçu fiscal n’est délivré. Ils sont perçus par Adrien Morand à titre personnel et servent à couvrir les frais d’hébergement et de fonctionnement du service.',

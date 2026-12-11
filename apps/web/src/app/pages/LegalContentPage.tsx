@@ -24,6 +24,7 @@ export type LegalSection = {
   title: string;
   body: string;
   items?: readonly string[];
+  source?: { label: string; href: string };
 };
 
 type LegalContentPageProps = {
@@ -64,6 +65,13 @@ export default function LegalContentPage({
                 <li key={item.slice(0, 24)}>{withMailtoLinks(item)}</li>
               ))}
             </ul>
+          ) : null}
+          {section.source ? (
+            <p>
+              <a href={section.source.href} target="_blank" rel="noreferrer noopener">
+                {section.source.label}
+              </a>
+            </p>
           ) : null}
         </section>
       ))}

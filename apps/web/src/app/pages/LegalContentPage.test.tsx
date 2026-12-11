@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import LegalNoticePage from '@/app/pages/LegalNoticePage';
@@ -23,5 +23,13 @@ describe('LegalContentPage', () => {
 
   it('describes the privacy policy with its own introduction', () => {
     expect(descriptionOf(<PrivacyPolicyPage />)).toBe(fr.legal.privacyIntro);
+  });
+
+  it('credits Movie of the Night for the streaming links, with a link to its page', () => {
+    descriptionOf(<LegalNoticePage />);
+
+    expect(
+      screen.getByRole('link', { name: 'Streaming Availability API by Movie of the Night' })
+    ).toHaveAttribute('href', 'https://www.movieofthenight.com/about/api');
   });
 });
