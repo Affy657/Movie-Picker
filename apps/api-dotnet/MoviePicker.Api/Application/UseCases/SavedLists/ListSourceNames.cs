@@ -10,6 +10,7 @@ public static class ListSourceNames
     public const string MemberWatched = "memberWatched";
     public const string MemberProposals = "memberProposals";
     public const string MemberWinningProposals = "memberWinningProposals";
+    public const string LetterboxdTop = "letterboxdTop";
 
     public static string Of(ListSourceType type) => type switch
     {
@@ -19,6 +20,7 @@ public static class ListSourceNames
         ListSourceType.MemberWatched => MemberWatched,
         ListSourceType.MemberProposals => MemberProposals,
         ListSourceType.MemberWinningProposals => MemberWinningProposals,
+        ListSourceType.LetterboxdTop => LetterboxdTop,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown list source type")
     };
 

@@ -1,0 +1,97 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Moq;
+using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
+using MoviePicker.Api.Configuration;
+using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Infrastructure.Persistence.InMemory;
+using MoviePicker.Api.Tests.Builders;
+using Xunit;
+
+namespace MoviePicker.Api.Tests.UseCases.LetterboxdTop;
+
+public sealed class GetLetterboxdTopHandlerTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 11, 18, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset ListUpdatedAt = new(2026, 12, 7, 15, 44, 19, TimeSpan.Zero);
+
+    private readonly InMemoryLetterboxdTopRepository _repository = new();
+    private readonly Mock<ILetterboxdTopSource> _source = new();
+    private readonly RecordingSharedQuota _quota = new();
+    private readonly MovableClock _clock = new(Now);
+
+    private GetLetterboxdTopHandler Build()
+    {
+        var refresher = new LetterboxdTopRefresher(
+            _source.Object,
+            _repository,
+            Mock.Of<ITmdbMovieSearch>(),
+            Mock.Of<IPosterImageStore>(),
+            _quota,
+            Options.Create(new MoviePickerOptions { TmdbReadAccessToken = "token" }),
+            _clock,
+            NullLogger<LetterboxdTopRefresher>.Instance);
+        return new GetLetterboxdTopHandler(_repository, refresher);
+    }
+
+    private static LetterboxdTopEntry Entry(int rank, int tmdbId) => new(
+        rank,
+        $"film-{rank}",
+        new LetterboxdTopFilm
+        {
+            TmdbId = tmdbId,
+            Year = "1962",
+            VoteAverage = 8.6,
+            RuntimeMinutes = 133,
+            GenreIds = [18],
+            French = new LetterboxdTopTitle("Hara-kiri", "/posters/tmdb/fr.jpg"),
+            English = new LetterboxdTopTitle("Harakiri", "/posters/tmdb/en.jpg")
+        });
+
+    [Theory]
+    [InlineData(CatalogLanguage.French, "Hara-kiri", "/posters/tmdb/fr.jpg")]
+    [InlineData(CatalogLanguage.English, "Harakiri", "/posters/tmdb/en.jpg")]
+    public async Task HandleAsync_FreshRanking_GivesTheFilmsInRankOrderInTheReadersLanguage(
+        CatalogLanguage language,
+        string title,
+        string poster)
+    {
+        await _repository.SaveRankingAsync(new LetterboxdTopRanking(ListUpdatedAt, Now.AddHours(-2), [Entry(1, 14537), Entry(3, 25237)]));
+
+        var response = await Build().HandleAsync(language);
+
+        Assert.True(response.Ready);
+        Assert.Equal(ListUpdatedAt, response.UpdatedAt);
+        Assert.Equal(LetterboxdTopRanking.ListUrl, response.Url);
+        Assert.Equal([(1, 14537), (3, 25237)], response.Items.Select(item => (item.Rank!.Value, item.Id)));
+        var first = response.Items[0];
+        Assert.Equal((title, poster, "1962", 133, 8.6), (first.Title, first.PosterPath, first.Year, first.RuntimeMinutes!.Value, first.VoteAverage!.Value));
+        Assert.Equal(MovieMediaType.Movie, first.MediaType);
+        Assert.Equal([18], first.GenreIds);
+        _source.Verify(s => s.ReadListingAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_NoRankingYet_IsNotReadyAndTriesToBuildIt()
+    {
+        var response = await Build().HandleAsync(CatalogLanguage.French);
+
+        Assert.False(response.Ready);
+        Assert.Empty(response.Items);
+        Assert.Null(response.UpdatedAt);
+        _source.Verify(s => s.ReadListingAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_StaleRanking_StillServesItWhileLetterboxdIsUnreadable()
+    {
+        await _repository.SaveRankingAsync(new LetterboxdTopRanking(ListUpdatedAt, Now.AddDays(-3), [Entry(1, 14537)]));
+
+        var response = await Build().HandleAsync(CatalogLanguage.French);
+
+        Assert.True(response.Ready);
+        Assert.Single(response.Items);
+        _source.Verify(s => s.ReadListingAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+}

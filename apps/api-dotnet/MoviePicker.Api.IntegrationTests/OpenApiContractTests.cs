@@ -28,7 +28,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         ["trending", "now-playing", "most-proposed", "theme", "collection", "provider", "recommendations", "director"];
 
     private static readonly string[] ListSourceTypes =
-        ["tmdbCollection", "explorerTheme", "memberList", "memberWatched", "memberProposals", "memberWinningProposals"];
+        ["tmdbCollection", "explorerTheme", "memberList", "memberWatched", "memberProposals", "memberWinningProposals", "letterboxdTop"];
 
     private static readonly string[] OAuthProviders = ["google", "github"];
 

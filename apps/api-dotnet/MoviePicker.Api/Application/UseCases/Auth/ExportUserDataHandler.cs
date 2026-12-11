@@ -317,7 +317,8 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         SourceType = list.SourceType,
         SourceId = list.SourceId,
         Name = list.Name,
-        CreatedAt = list.CreatedAt
+        CreatedAt = list.CreatedAt,
+        ShowsRanksOnCards = list.ShowsRanksOnCards
     };
 
     private static ExportedWatchedTitle MapWatchedTitle(WatchedTitle title) => new()

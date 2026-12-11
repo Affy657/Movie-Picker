@@ -66,7 +66,8 @@ public sealed class MongoSavedListRepository : ISavedListRepository
             SourceOwnerId = list.SourceOwnerId,
             Name = list.Name,
             CreatedAt = list.CreatedAt.UtcDateTime,
-            Snapshot = ToDocument(list.Snapshot)
+            Snapshot = ToDocument(list.Snapshot),
+            ShowsRanksOnCards = list.ShowsRanksOnCards
         };
         try
         {
@@ -94,6 +95,22 @@ public sealed class MongoSavedListRepository : ISavedListRepository
         var stillFollowed = owned & Filter.Eq(x => x.SourceOwnerId, sourceOwnerId);
         var update = Update.Set(x => x.Name, name).Set(x => x.Snapshot, ToDocument(snapshot));
         var result = await _collection.UpdateOneAsync(stillFollowed, update, cancellationToken: ct);
+        return result.MatchedCount > 0;
+    }
+
+    public async Task<bool> SetShowsRanksOnCardsAsync(
+        string ownerId,
+        string savedListId,
+        bool showsRanksOnCards,
+        CancellationToken ct = default)
+    {
+        if (Owned(ownerId, savedListId) is not { } filter)
+            return false;
+
+        var result = await _collection.UpdateOneAsync(
+            filter,
+            Update.Set(x => x.ShowsRanksOnCards, showsRanksOnCards),
+            cancellationToken: ct);
         return result.MatchedCount > 0;
     }
 
@@ -163,7 +180,8 @@ public sealed class MongoSavedListRepository : ISavedListRepository
             VoteAverage = title.VoteAverage,
             RuntimeMinutes = title.RuntimeMinutes,
             GenreIds = title.GenreIds is { Count: > 0 } ? [.. title.GenreIds] : []
-        })
+        }),
+        ShowsRanksOnCards = doc.ShowsRanksOnCards
     };
 
     private static List<SavedListTitleDocument>? ToDocument(IReadOnlyList<SavedListTitle> snapshot) =>

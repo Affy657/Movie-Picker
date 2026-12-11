@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 
 namespace MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 
@@ -14,15 +15,18 @@ public sealed class CatalogWarmPass : ICatalogWarmPass
 {
     private readonly IGetMovieShowcaseHandler _showcase;
     private readonly IGetMovieCollectionsHandler _collections;
+    private readonly ILetterboxdTopRefresher _letterboxdTop;
     private readonly ILogger<CatalogWarmPass> _logger;
 
     public CatalogWarmPass(
         IGetMovieShowcaseHandler showcase,
         IGetMovieCollectionsHandler collections,
+        ILetterboxdTopRefresher letterboxdTop,
         ILogger<CatalogWarmPass> logger)
     {
         _showcase = showcase;
         _collections = collections;
+        _letterboxdTop = letterboxdTop;
         _logger = logger;
     }
 
@@ -50,6 +54,12 @@ public sealed class CatalogWarmPass : ICatalogWarmPass
         if (await _collections.RefreshAsync(CatalogLanguage.French, ct))
             refreshed++;
         else
+            failed++;
+
+        var letterboxdTop = await _letterboxdTop.RefreshIfStaleAsync(LetterboxdTopRefresher.ScheduledFilmBudget, ct);
+        if (letterboxdTop == LetterboxdTopRefreshOutcome.Published)
+            refreshed++;
+        else if (letterboxdTop == LetterboxdTopRefreshOutcome.Failed)
             failed++;
 
         if (failed > 0)

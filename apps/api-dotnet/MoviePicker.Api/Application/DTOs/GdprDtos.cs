@@ -273,6 +273,7 @@ public sealed record ExportedSavedList
     public string SourceId { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public DateTimeOffset CreatedAt { get; init; }
+    public bool ShowsRanksOnCards { get; init; }
 }
 
 public sealed record ExportedWatchedTitle
