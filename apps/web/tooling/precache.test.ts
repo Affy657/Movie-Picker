@@ -40,6 +40,11 @@ describe('chunkFileName', () => {
 });
 
 describe('PRECACHE_IGNORES', () => {
+  it('leaves out the character portraits, fetched only when an avatar shows one', () => {
+    expect(precached('avatars/characters/sheriff.svg')).toBe(false);
+    expect(precached('favicon.svg')).toBe(true);
+  });
+
   it('leaves out telemetry, the share image and the release notes', () => {
     for (const file of [
       'assets/sentry-AbC12345.js',

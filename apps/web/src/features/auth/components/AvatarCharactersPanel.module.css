@@ -1,0 +1,55 @@
+.shortcuts {
+  position: sticky;
+  top: calc(var(--space-4) * -1);
+  z-index: var(--z-sticky);
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-block: var(--space-2);
+  margin-bottom: var(--space-2);
+  background: var(--color-surface-raised);
+}
+
+.shortcuts::-webkit-scrollbar {
+  display: none;
+}
+
+.shortcuts > * {
+  flex: 0 0 auto;
+}
+
+.universes {
+  gap: var(--space-5);
+}
+
+.universe {
+  scroll-margin-top: var(--space-14);
+}
+
+.universeTitle {
+  composes: sectionLabel from '@/shared/components/typography.module.css';
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (max-width: 39.9375rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.portrait {
+  display: block;
+  border-radius: var(--radius-pill);
+  width: var(--space-14);
+  height: var(--space-14);
+}
