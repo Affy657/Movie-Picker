@@ -2003,6 +2003,7 @@ export const en: BaseLocale = {
       typeRent: 'Rent',
       typeBuy: 'Buy',
       chipAria: '{{provider}} ({{type}})',
+      chipDirectAria: 'Open on {{provider}} (new tab)',
       chipLinkAria:
         '{{provider}}, {{type}}. Open TMDB’s “where to watch” page for this movie (new tab).',
       showMoreAria: 'Show {{count}} more platforms',
@@ -2054,6 +2055,10 @@ export const en: BaseLocale = {
     streamingOn: 'Streaming on',
     notStreaming: 'Not streaming yet',
     otherOffers: 'Rent and buy',
+    bundle: '{{host}} with {{included}}',
+    bundleAria: 'Open on {{host}}, with {{included}} (new tab)',
+    storeAllOffers: 'All offers on TMDB',
+    storeTmdbPage: 'TMDB page',
     propose: 'Suggest for a night',
     proposeSignedOut: 'Suggest this movie for a night',
     trailer: 'Trailer',

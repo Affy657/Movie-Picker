@@ -89,6 +89,44 @@ const detailsHandler = http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () 
   apiJson<'MovieDetailsResponse'>(dune)
 );
 
+const streamingLinksHandler = http.get(`${TEST_API_V1}/movies/tmdb/438631/streaming-links`, () =>
+  apiJson<'StreamingLinksResponse'>({
+    links: [
+      {
+        providerId: 2,
+        access: 'rent',
+        url: 'https://tv.apple.com/fr/movie/dune/rent',
+        price: 3.99,
+        currency: 'EUR',
+      },
+      {
+        providerId: 2,
+        access: 'buy',
+        url: 'https://tv.apple.com/fr/movie/dune/buy',
+        price: 9.99,
+        currency: 'EUR',
+      },
+      {
+        providerId: 1899,
+        access: 'flatrate',
+        url: 'https://play.hbomax.com/movie/dune',
+        price: null,
+        currency: null,
+      },
+    ],
+    bundles: [
+      {
+        hostProviderId: 381,
+        hostName: 'Canal+',
+        hostLogoPath: 'https://image.tmdb.org/t/p/w45/gliWKhLJVdm7QwL1braBCRko5dx.png',
+        includedProviderId: 1899,
+        includedName: 'HBO Max',
+        url: 'https://www.canalplus.com/cinema/dune/h/1_50001',
+      },
+    ],
+  })
+);
+
 const pendingDetailsHandler = http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, async () => {
   await new Promise(() => undefined);
   return apiJson<'MovieDetailsResponse'>(dune);
@@ -225,7 +263,77 @@ describe('MoviePage', () => {
       'href',
       'https://www.themoviedb.org/movie/438631/watch?locale=FR'
     );
-    expect(screen.getByRole('link', { name: 'Location et achat' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Location et achat' })).toBeInTheDocument();
+  });
+
+  it('opens each streaming logo on its platform and shows what Canal+ includes', async () => {
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler, streamingLinksHandler);
+    renderPage();
+
+    expect(
+      await screen.findByRole('link', { name: 'Ouvrir sur Max (nouvel onglet)' })
+    ).toHaveAttribute('href', 'https://play.hbomax.com/movie/dune');
+    expect(
+      screen.getByRole('link', { name: 'Ouvrir sur Canal+, avec HBO Max (nouvel onglet)' })
+    ).toHaveAttribute('href', 'https://www.canalplus.com/cinema/dune/h/1_50001');
+    expect(screen.getByText('Canal+ avec HBO Max')).toBeInTheDocument();
+  });
+
+  it('lists rental and purchase offers with their price, TMDB last', async () => {
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler, streamingLinksHandler);
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Ouvrir sur Max (nouvel onglet)' });
+    await user.click(screen.getByRole('button', { name: 'Location et achat' }));
+
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Apple TV3,99\u00a0€',
+      'Apple TV9,99\u00a0€',
+      'Toutes les offres sur TMDB',
+    ]);
+    expect(items[0]).toHaveAttribute('href', 'https://tv.apple.com/fr/movie/dune/rent');
+    expect(items[1]).toHaveAttribute('href', 'https://tv.apple.com/fr/movie/dune/buy');
+    expect(items[2]).toHaveAttribute('href', dune.tmdbWatchPageUrl);
+  });
+
+  it('falls back to the TMDB page when the platforms cannot be reached', async () => {
+    server.use(
+      authMeGuestHandler,
+      detailsHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/streaming-links`, () =>
+        apiJson<'StreamingLinksResponse'>({ links: [], bundles: [] })
+      )
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    expect(screen.getByRole('link', { name: /max/i })).toHaveAttribute(
+      'href',
+      dune.tmdbWatchPageUrl
+    );
+    await user.click(screen.getByRole('button', { name: 'Location et achat' }));
+    expect(screen.getByRole('menuitem', { name: /apple tv/i })).toHaveAttribute(
+      'href',
+      dune.tmdbWatchPageUrl
+    );
+  });
+
+  it('shows rental and purchase offers in a sheet on a phone', async () => {
+    stubMatchMedia((query) => query.includes('max-width'));
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler, streamingLinksHandler);
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Ouvrir sur Max (nouvel onglet)' });
+    await user.click(screen.getByRole('button', { name: 'Location et achat' }));
+
+    const sheet = await screen.findByRole('dialog', { name: 'Location et achat' });
+    expect(within(sheet).getAllByRole('menuitem')).toHaveLength(3);
+    vi.unstubAllGlobals();
   });
 
   it('warns about an adult, violent film in its hero, the badge standing for the rating', async () => {

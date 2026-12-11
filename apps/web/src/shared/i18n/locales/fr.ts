@@ -2029,6 +2029,7 @@ export const fr = {
       typeRent: 'Location',
       typeBuy: 'Achat',
       chipAria: '{{provider}} ({{type}})',
+      chipDirectAria: 'Ouvrir sur {{provider}} (nouvel onglet)',
       chipLinkAria:
         '{{provider}}, {{type}}. Ouvrir sur TMDB la page « où regarder ce film » (nouvel onglet).',
       showMoreAria: 'Afficher {{count}} plateformes supplémentaires',
@@ -2080,6 +2081,10 @@ export const fr = {
     streamingOn: 'En streaming sur',
     notStreaming: 'Pas en streaming pour l’instant',
     otherOffers: 'Location et achat',
+    bundle: '{{host}} avec {{included}}',
+    bundleAria: 'Ouvrir sur {{host}}, avec {{included}} (nouvel onglet)',
+    storeAllOffers: 'Toutes les offres sur TMDB',
+    storeTmdbPage: 'page TMDB',
     propose: 'Proposer dans une soirée',
     proposeSignedOut: 'Proposer ce film à une soirée',
     trailer: 'Bande-annonce',

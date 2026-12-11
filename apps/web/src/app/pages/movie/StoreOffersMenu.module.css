@@ -1,0 +1,20 @@
+.logo {
+  display: block;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-xs);
+  object-fit: contain;
+  background: var(--color-input-readonly);
+}
+
+.price {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  transform: translateY(var(--text-optical-nudge));
+}
+
+.panel {
+  min-width: 18rem;
+}

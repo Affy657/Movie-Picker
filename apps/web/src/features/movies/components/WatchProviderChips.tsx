@@ -49,6 +49,7 @@ interface WatchProviderChipsProps {
   chipMaxWidth?: string;
   showTypeIcon?: boolean;
   labelStyle?: 'icon' | 'text';
+  directHref?: (provider: WatchProviderOffer) => string | null;
 }
 
 type OverflowToggleProps = {
@@ -127,6 +128,7 @@ export default function WatchProviderChips({
   chipMaxWidth,
   showTypeIcon = true,
   labelStyle = 'icon',
+  directHref,
 }: Readonly<WatchProviderChipsProps>) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -153,7 +155,10 @@ export default function WatchProviderChips({
     const hasLogo = isSafeTmdbLogoUrl(p.logoPath);
     const typeStr = monetizationLabel(t, p.type);
     const ariaStatic = t('movies.watchProviders.chipAria', { provider: p.name, type: typeStr });
-    const ariaLink = t('movies.watchProviders.chipLinkAria', { provider: p.name, type: typeStr });
+    const direct = directHref?.(p) ?? null;
+    const ariaLink = direct
+      ? t('movies.watchProviders.chipDirectAria', { provider: p.name })
+      : t('movies.watchProviders.chipLinkAria', { provider: p.name, type: typeStr });
 
     const chipInner =
       hasLogo && p.logoPath ? (
@@ -166,7 +171,7 @@ export default function WatchProviderChips({
       styles.provider,
       hasLogo ? styles.providerLogo : styles.providerText
     );
-    const href = safeWatchHref;
+    const href = direct ?? safeWatchHref;
     const key = `${p.providerId}-${p.type}`;
 
     return href ? (

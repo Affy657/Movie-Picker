@@ -2,6 +2,7 @@ import { fetchApi, apiPath } from '@/shared/api/client';
 import type { ApiSchemas } from '@/shared/api/contract';
 import type { MovieMediaType } from '@/shared/types/movie';
 import type { TriggerWarning } from '@/features/movies/utils/triggerWarnings';
+import type { StreamingLinks } from '@/features/movies/utils/streamingLinks';
 
 type QueryString = '' | `?${string}`;
 
@@ -106,6 +107,17 @@ export async function fetchTriggerWarnings(
     opts.signal ? { signal: opts.signal } : undefined
   );
   return Array.isArray(raw.warnings) ? raw.warnings : [];
+}
+
+export async function fetchStreamingLinks(
+  tmdbId: number,
+  opts: { signal?: AbortSignal; mediaType: MovieMediaType }
+): Promise<StreamingLinks> {
+  const raw = await fetchApi<ApiSchemas['StreamingLinksResponse']>(
+    `${apiPath('movies', 'tmdb', tmdbId, 'streaming-links')}?mediaType=${opts.mediaType}`,
+    opts.signal ? { signal: opts.signal } : undefined
+  );
+  return { links: listOrEmpty(raw.links), bundles: listOrEmpty(raw.bundles) };
 }
 
 export type LetterboxdRating = ApiSchemas['LetterboxdRatingDto'];

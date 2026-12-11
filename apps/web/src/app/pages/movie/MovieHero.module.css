@@ -266,11 +266,11 @@
   color: var(--color-text-muted);
 }
 
-.otherOffers {
-  composes: expanded from '@/shared/components/tapTarget.module.css';
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-primary-text);
+.bundleLogo {
+  display: block;
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  border-radius: var(--radius-xs);
 }
 
 .actions {

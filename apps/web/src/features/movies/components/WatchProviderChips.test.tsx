@@ -8,6 +8,28 @@ function renderWithLocale(ui: React.ReactElement) {
 }
 
 describe('WatchProviderChips', () => {
+  it('opens a provider on its own platform when a direct link is known, TMDB otherwise', () => {
+    renderWithLocale(
+      <WatchProviderChips
+        providers={[
+          { providerId: 8, name: 'Netflix', logoPath: null, type: 'flatrate' },
+          { providerId: 1899, name: 'HBO Max', logoPath: null, type: 'flatrate' },
+        ]}
+        watchPageUrl="https://www.themoviedb.org/movie/1/watch"
+        directHref={(provider) =>
+          provider.providerId === 8 ? 'https://www.netflix.com/title/1' : null
+        }
+      />
+    );
+    expect(
+      screen.getByRole('link', { name: 'Ouvrir sur Netflix (nouvel onglet)' })
+    ).toHaveAttribute('href', 'https://www.netflix.com/title/1');
+    expect(screen.getByRole('link', { name: /hbo max.*tmdb/i })).toHaveAttribute(
+      'href',
+      'https://www.themoviedb.org/movie/1/watch'
+    );
+  });
+
   it('sans logo TMDB, affiche le nom du fournisseur', () => {
     renderWithLocale(
       <WatchProviderChips

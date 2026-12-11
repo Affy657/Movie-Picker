@@ -72,6 +72,8 @@ export const queryKeys = {
     triggerWarnings: (tmdbId: number, mediaType: string) =>
       ['movies', 'trigger-warnings', tmdbId, mediaType] as const,
     letterboxdRating: (tmdbId: number) => ['movies', 'letterboxd-rating', tmdbId] as const,
+    streamingLinks: (tmdbId: number, mediaType: string) =>
+      ['movies', 'streaming-links', tmdbId, mediaType] as const,
     peopleSearch: (query: string, lang: string) =>
       ['movies', 'people', 'search', query, lang] as const,
     personCredits: (personId: number, lang: string) =>
