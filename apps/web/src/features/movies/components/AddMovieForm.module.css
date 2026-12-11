@@ -171,6 +171,17 @@
   gap: var(--space-3);
 }
 
+.sectionHeadEnd {
+  justify-content: flex-end;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .sectionTitle {
   composes: sectionLabel from '@/shared/components/typography.module.css';
   margin: 0;
