@@ -5,7 +5,7 @@ import { avatarUrl } from '@/shared/utils/avatar';
 import { formatRating } from '@/shared/utils/formatRating';
 import { initialsOf } from '@/shared/utils/initials';
 import { posterImageSrc, posterSrcAtSize } from '@/shared/utils/posterUrl';
-import { genreLabel } from '@/shared/utils/tmdbGenres';
+import { chartedGenreIds, genreLabel } from '@/shared/utils/tmdbGenres';
 import type { GroupYearReview, YearReviewFilm } from './yearReviewApi';
 
 export type GroupYearReviewCardKind =
@@ -139,7 +139,10 @@ export function hasTimeTravel(review: FilmsOfYear): boolean {
 }
 
 export function hasFavoriteGenres(review: FilmsOfYear): boolean {
-  return review.films.filter((film) => film.genreIds.length > 0).length >= MIN_FILMS_WITH_GENRES;
+  return (
+    review.films.filter((film) => chartedGenreIds(film.genreIds).length > 0).length >=
+    MIN_FILMS_WITH_GENRES
+  );
 }
 
 function hasRegulars(review: GroupYearReview): boolean {
@@ -153,7 +156,7 @@ export function yearReviewCardKinds(review: GroupYearReview): GroupYearReviewCar
   const kinds: GroupYearReviewCardKind[] = ['cover', 'films'];
   if (hasBusiestMonth(review)) kinds.push('months');
   if (review.best && review.worst) kinds.push('best', 'worst');
-  if (review.agreed.length > 0) kinds.push('agreed');
+  if (review.agreed.some((film) => film.movieId !== review.best?.movieId)) kinds.push('agreed');
   if (review.topProposers.length > 0) kinds.push('proposers');
   if (hasRegulars(review)) kinds.push('regulars');
   if (review.mostDivisive) kinds.push('divisive');
@@ -372,7 +375,7 @@ export function decadesContent(review: FilmsOfYear, { t }: YearReviewSpecOptions
 function genreCounts(review: FilmsOfYear): Array<{ genreId: number; count: number }> {
   const counts = new Map<number, number>();
   for (const film of review.films) {
-    for (const genreId of new Set(film.genreIds)) {
+    for (const genreId of chartedGenreIds(film.genreIds)) {
       counts.set(genreId, (counts.get(genreId) ?? 0) + 1);
     }
   }

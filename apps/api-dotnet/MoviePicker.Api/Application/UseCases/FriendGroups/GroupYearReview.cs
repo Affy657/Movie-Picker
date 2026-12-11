@@ -106,7 +106,7 @@ public static class GroupYearReview
             .Where(film => film.Values.Count >= MinRatingsForAnAgreement
                 && GapOf(film) <= MaxRatingGapForAnAgreement
                 && film.Values.Average() >= MinAverageForAnAgreement)
-            .OrderByDescending(film => film.Values.Average())
+            .OrderByDescending(film => film.Response.AverageRating)
             .ThenByDescending(film => film.Values.Count)
             .ThenByDescending(film => film.Order)
             .Take(MaxAgreedFilms)

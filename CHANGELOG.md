@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Trois cartes de plus dans le bilan d’un groupe** : les films qui ont mis tout le monde d’accord, le membre venu au plus de soirées et les genres préférés du groupe. Votre bilan personnel montre aussi vos genres préférés.
+
 ## [1.56.1] - 2026-12-11
 
 ### Changed

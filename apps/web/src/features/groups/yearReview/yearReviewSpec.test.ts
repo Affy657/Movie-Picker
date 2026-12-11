@@ -156,19 +156,36 @@ describe('the cards of a year review', () => {
     expect(yearReviewCardKinds({ ...full, films: twoWithGenres })).not.toContain('genres');
   });
 
-  it('skips the regulars when fewer than two members came', () => {
-    const alone = { ...full, regulars: full.regulars.slice(0, 1) };
-
-    expect(yearReviewCardKinds(alone)).not.toContain('regulars');
+  it.each([
+    ['fewer than two members came', full.regulars.slice(0, 1)],
+    [
+      'every member came to every night',
+      full.regulars.map((person) => ({ ...person, nightCount: full.nightCount })),
+    ],
+  ])('skips the regulars when %s', (_, regulars) => {
+    expect(yearReviewCardKinds({ ...full, regulars })).not.toContain('regulars');
   });
 
-  it('skips the regulars when every member came to every night', () => {
-    const always = {
-      ...full,
-      regulars: full.regulars.map((person) => ({ ...person, nightCount: full.nightCount })),
-    };
+  it('skips the agreed films when the only one is already the best film', () => {
+    expect(yearReviewCardKinds({ ...full, agreed: [pastLives] })).not.toContain('agreed');
+  });
 
-    expect(yearReviewCardKinds(always)).not.toContain('regulars');
+  it('counts a genre of series as the genres of films it stands for', () => {
+    const series = film('Andor', { mediaType: 'tv', genreIds: [10765, 18] });
+    const spec = yearReviewSpec({ ...full, films: [...full.films, series] }, 'genres', options);
+
+    expect(spec.bars.map((bar) => [bar.label, bar.value])).toEqual([
+      ['Drame', 4],
+      ['Science-fiction', 3],
+      ['Romance', 1],
+    ]);
+  });
+
+  it('leaves an unknown genre out of the chart', () => {
+    const odd = full.films.map((item) => ({ ...item, genreIds: [...item.genreIds, 99999] }));
+    const spec = yearReviewSpec({ ...full, films: odd }, 'genres', options);
+
+    expect(spec.bars.map((bar) => bar.label)).not.toContain('Autre');
   });
 
   it('skips the time travel when every film comes out the same year', () => {
@@ -343,7 +360,7 @@ describe('the spec of a card', () => {
   });
 
   it('shows a single film everyone agreed on like the best film', () => {
-    const spec = yearReviewSpec({ ...full, agreed: [pastLives] }, 'agreed', options);
+    const spec = yearReviewSpec({ ...full, agreed: [pastLives], best: substance }, 'agreed', options);
 
     expect(spec.headline).toBe('Tout le monde d’accord');
     expect(spec.film).toEqual({ title: 'Past Lives', ratingValue: 8.67, ratingText: '8,7/10' });
