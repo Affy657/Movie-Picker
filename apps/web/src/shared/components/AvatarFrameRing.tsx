@@ -5,6 +5,22 @@ import styles from './AvatarFrameRing.module.css';
 
 export type AvatarFrameId = ApiSchemas['AvatarFrame'];
 
+const KNOWN_FRAMES: Record<AvatarFrameId, true> = {
+  flame: true,
+  patron: true,
+  filmBronze: true,
+  filmSilver: true,
+  filmGold: true,
+  clap: true,
+  wheel: true,
+  critic: true,
+  popcorn: true,
+};
+
+export function isKnownAvatarFrame(frame: string | null | undefined): frame is AvatarFrameId {
+  return frame != null && Object.hasOwn(KNOWN_FRAMES, frame);
+}
+
 const RING_RADIUS = 45;
 const RING_GAP_DEGREES = 44;
 const GLYPH_TOP = 60 - RING_RADIUS;

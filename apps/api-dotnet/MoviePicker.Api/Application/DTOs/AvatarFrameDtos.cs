@@ -20,5 +20,6 @@ public sealed record AvatarFrameItem
 public sealed class SetAvatarFrameRequest
 {
     [Required(ErrorMessage = "frame is required")]
+    [EnumDataType(typeof(AvatarFrame))]
     public AvatarFrame? Frame { get; init; }
 }

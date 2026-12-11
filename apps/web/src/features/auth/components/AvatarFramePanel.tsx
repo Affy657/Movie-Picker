@@ -3,7 +3,7 @@ import { Lock, RotateCcw } from 'lucide-react';
 import { useTranslation, type TranslationKey } from '@/shared/i18n';
 import type { ApiSchemas } from '@/shared/api/contract';
 import Avatar from '@/shared/components/Avatar';
-import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
+import { isKnownAvatarFrame, type AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 import Chip from '@/shared/components/Chip';
 import IconButton from '@/shared/components/IconButton';
 import InlineError from '@/shared/components/InlineError';
@@ -57,7 +57,7 @@ export default function AvatarFramePanel({ avatarId, pseudo, currentFrame }: Rea
 
   function detailOf(item: FrameItem): string {
     const family = FAMILY[item.id];
-    if (item.unlocked) {
+    if (item.current >= item.target) {
       return t(`auth.account.frames.earned.${family}` as TranslationKey, {
         count: integer.format(item.current),
       });
@@ -69,9 +69,11 @@ export default function AvatarFramePanel({ avatarId, pseudo, currentFrame }: Rea
   }
 
   async function handleSelect(choice: FrameChoice) {
+    if (choose.isPending) return;
     setPreviewed(choice);
     setReplays((count) => count + 1);
     setError(null);
+    if (choice === (currentFrame ?? NO_FRAME)) return;
     try {
       await choose.mutateAsync(choice === NO_FRAME ? null : choice);
     } catch (caught) {
@@ -122,7 +124,9 @@ export default function AvatarFramePanel({ avatarId, pseudo, currentFrame }: Rea
       {frames.data && (
         <ChoiceGroup<FrameChoice>
           value={chosen}
-          onChange={setPreviewed}
+          onChange={(choice) => {
+            if (!choose.isPending) setPreviewed(choice);
+          }}
           onSelect={(choice) => void handleSelect(choice)}
           ariaLabel={t('auth.account.frames.groupLabel')}
           className={styles.grid}
@@ -137,39 +141,45 @@ export default function AvatarFramePanel({ avatarId, pseudo, currentFrame }: Rea
           >
             <Avatar avatarId={avatarId} pseudo={pseudo} size="lg" />
           </ChoiceCard>
-          {frames.data.frames.map((item) => {
-            const name = nameOf(item.id);
-            const detail = detailOf(item);
-            const showProgress = !item.unlocked && item.target > 1;
-            return (
-              <ChoiceCard
-                key={item.id}
-                value={item.id}
-                layout="tile"
-                tileAlign="top"
-                disabled={!item.unlocked}
-                ariaLabel={item.unlocked ? name : t('auth.account.frames.locked', { name, detail })}
-                title={name}
-                description={
-                  showProgress ? (
-                    <ProgressBar
-                      value={(item.current / item.target) * PERCENT}
-                      label={detail}
-                      tone="primary"
-                      layout="stacked"
-                      className={styles.progress}
-                    />
-                  ) : (
-                    detail
-                  )
-                }
-                className={styles.tile}
-              >
-                <Avatar avatarId={avatarId} pseudo={pseudo} size="lg" frame={item.id} />
-                {!item.unlocked && <Lock size={ICON_SIZE.sm} className={styles.lock} aria-hidden />}
-              </ChoiceCard>
-            );
-          })}
+          {frames.data.frames
+            .filter((item) => isKnownAvatarFrame(item.id))
+            .map((item) => {
+              const name = nameOf(item.id);
+              const detail = detailOf(item);
+              const showProgress = item.current < item.target && item.target > 1;
+              return (
+                <ChoiceCard
+                  key={item.id}
+                  value={item.id}
+                  layout="tile"
+                  tileAlign="top"
+                  disabled={!item.unlocked}
+                  ariaLabel={
+                    item.unlocked ? name : t('auth.account.frames.locked', { name, detail })
+                  }
+                  title={name}
+                  description={
+                    showProgress ? (
+                      <ProgressBar
+                        value={(item.current / item.target) * PERCENT}
+                        label={detail}
+                        tone="primary"
+                        layout="stacked"
+                        className={styles.progress}
+                      />
+                    ) : (
+                      detail
+                    )
+                  }
+                  className={styles.tile}
+                >
+                  <Avatar avatarId={avatarId} pseudo={pseudo} size="lg" frame={item.id} />
+                  {!item.unlocked && (
+                    <Lock size={ICON_SIZE.sm} className={styles.lock} aria-hidden />
+                  )}
+                </ChoiceCard>
+              );
+            })}
         </ChoiceGroup>
       )}
 

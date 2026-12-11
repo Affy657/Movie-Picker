@@ -2,7 +2,7 @@ import { useState } from 'react';
 import clsx from 'clsx';
 import { avatarPaletteIndex, avatarUrl } from '@/shared/utils/avatar';
 import { initialsOf } from '@/shared/utils/initials';
-import AvatarFrameRing, { type AvatarFrameId } from './AvatarFrameRing';
+import AvatarFrameRing, { isKnownAvatarFrame, type AvatarFrameId } from './AvatarFrameRing';
 import styles from './Avatar.module.css';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -40,7 +40,7 @@ export default function Avatar({
 }: Readonly<AvatarProps>) {
   const px = SIZE_PX[size];
   const [failedAvatarId, setFailedAvatarId] = useState<string | null>(null);
-  const drawnFrame = frame && FRAMED_SIZES.has(size) ? frame : null;
+  const drawnFrame = isKnownAvatarFrame(frame) && FRAMED_SIZES.has(size) ? frame : null;
   const ring = halo && !drawnFrame ? styles.halo : undefined;
   const faceClassName = drawnFrame ? undefined : className;
 

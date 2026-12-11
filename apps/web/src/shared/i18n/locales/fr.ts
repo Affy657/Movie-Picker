@@ -982,7 +982,7 @@ export const fr = {
           film: '{{count}} soirées',
           clap: '{{count}} soirées organisées',
           wheel: '{{count}} films tirés',
-          critic: '{{count}} films notés',
+          critic: '{{count}} films notés en soirée',
           popcorn: 'Record : {{count}} points',
         },
         toEarn: {
@@ -991,7 +991,7 @@ export const fr = {
           film: '{{current}} / {{target}} soirées',
           clap: '{{current}} / {{target}} organisées',
           wheel: '{{current}} / {{target}} films tirés',
-          critic: '{{current}} / {{target}} films notés',
+          critic: '{{current}} / {{target}} notés en soirée',
           popcorn: '{{current}} / {{target}} points',
         },
       },

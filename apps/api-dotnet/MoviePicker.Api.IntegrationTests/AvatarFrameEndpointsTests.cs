@@ -74,6 +74,7 @@ public sealed class AvatarFrameEndpointsTests : IClassFixture<MoviePickerApplica
     [Theory]
     [InlineData("{\"frame\":\"golden\"}")]
     [InlineData("{}")]
+    [InlineData("{\"frame\":99}")]
     public async Task AvatarFrame_UnknownOrMissingFrame_IsABadRequest(string body)
     {
         var client = await IntegrationTestAuth.NewRegisteredClientAsync(_factory, "Cadre Inconnu");

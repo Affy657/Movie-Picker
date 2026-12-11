@@ -72,8 +72,8 @@ public sealed class SetAvatarFrameHandler : ISetAvatarFrameHandler
     public async Task<UserProfileResponse> HandleAsync(string userId, SetAvatarFrameRequest request, CancellationToken ct = default)
     {
         var frame = request.Frame ?? throw Errors.AvatarFrameLocked();
-        var milestones = await _milestones.ReadAsync(userId, ct);
-        if (!AvatarFrameRules.IsUnlocked(frame, milestones))
+        var current = await _users.GetByIdAsync(userId, ct);
+        if (current?.AvatarFrame != frame && !AvatarFrameRules.IsUnlocked(frame, await _milestones.ReadAsync(userId, ct)))
             throw Errors.AvatarFrameLocked();
 
         return UserProfileMapping.ToResponse(await AvatarFrameWriter.WriteAsync(_users, _unitOfWork, _clock, userId, frame, ct));

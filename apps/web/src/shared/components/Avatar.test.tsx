@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import Avatar from '@/shared/components/Avatar';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 import styles from '@/shared/components/Avatar.module.css';
 import { avatarUrl } from '@/shared/utils/avatar';
 
@@ -123,8 +124,10 @@ describe('Avatar', () => {
     expect(frame).toHaveTextContent('30');
   });
 
-  it('draws no frame without a chosen one', () => {
-    const { container } = render(<Avatar avatarId="cat-3" size="xl" frame={null} />);
+  it.each([null, 'neon'])('draws no frame for %s', (frame) => {
+    const { container } = render(
+      <Avatar avatarId="cat-3" size="xl" frame={frame as AvatarFrameId | null} />
+    );
 
     expect(container.querySelector('[data-frame]')).toBeNull();
     expect(container.firstElementChild?.tagName).toBe('IMG');

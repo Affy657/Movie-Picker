@@ -964,7 +964,7 @@ export const en: BaseLocale = {
           film: '{{count}} nights',
           clap: '{{count}} nights hosted',
           wheel: '{{count}} films drawn',
-          critic: '{{count}} films rated',
+          critic: '{{count}} rated at movie nights',
           popcorn: 'Best: {{count}} points',
         },
         toEarn: {
@@ -973,7 +973,7 @@ export const en: BaseLocale = {
           film: '{{current}} / {{target}} nights',
           clap: '{{current}} / {{target}} hosted',
           wheel: '{{current}} / {{target}} films drawn',
-          critic: '{{current}} / {{target}} films rated',
+          critic: '{{current}} / {{target}} rated at nights',
           popcorn: '{{current}} / {{target}} points',
         },
       },

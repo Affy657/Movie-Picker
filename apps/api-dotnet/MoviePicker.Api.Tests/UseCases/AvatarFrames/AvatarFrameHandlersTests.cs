@@ -264,6 +264,16 @@ public sealed class AvatarFrameHandlersTests
     }
 
     [Fact]
+    public async Task SetFrame_AcceptsTheChosenFrame_EvenWhenItsCountHasDropped()
+    {
+        await SeedUserAsync(u => u with { AvatarFrame = AvatarFrame.Critic });
+
+        var profile = await SetHandler().HandleAsync(UserId, new SetAvatarFrameRequest { Frame = AvatarFrame.Critic });
+
+        Assert.Equal(AvatarFrame.Critic, profile.AvatarFrame);
+    }
+
+    [Fact]
     public async Task SetFrame_UnknownUser_IsNotFound()
     {
         await Assert.ThrowsAsync<NotFoundException>(

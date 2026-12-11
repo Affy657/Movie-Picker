@@ -142,6 +142,89 @@ describe('AvatarFramePanel', () => {
     );
   });
 
+  it('sends nothing when the chosen frame is picked again', async () => {
+    let calls = 0;
+    server.use(
+      framesHandler('flame'),
+      http.put(`${TEST_API_V1}/users/me/avatar-frame`, () => {
+        calls += 1;
+        return apiJson<'UserProfileResponse'>(me);
+      })
+    );
+    const user = userEvent.setup();
+    renderPanel('flame');
+
+    await user.click(await screen.findByRole('radio', { name: /^Flamme/ }));
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(calls).toBe(0);
+  });
+
+  it('ignores another choice while the first one is saving', async () => {
+    const saved: unknown[] = [];
+    let release: () => void = () => undefined;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      framesHandler(),
+      http.put(`${TEST_API_V1}/users/me/avatar-frame`, async ({ request }) => {
+        saved.push(await request.json());
+        await pending;
+        me = buildUserProfile({ avatarFrame: 'flame' });
+        return apiJson<'UserProfileResponse'>(me);
+      })
+    );
+    const user = userEvent.setup();
+    renderPanel();
+
+    await user.click(await screen.findByRole('radio', { name: /^Flamme/ }));
+    await waitFor(() => expect(saved).toHaveLength(1));
+    await user.click(screen.getByRole('radio', { name: /^Pellicule bronze/ }));
+    release();
+
+    await waitFor(() =>
+      expect(
+        screen.getByTestId('avatar-frame-preview').querySelector('[data-frame]')
+      ).toHaveAttribute('data-frame', 'flame')
+    );
+    expect(saved).toEqual([{ frame: 'flame' }]);
+  });
+
+  it('leaves out a frame this version does not know yet', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/avatar-frames`, () =>
+        apiJson<'AvatarFramesResponse'>({
+          selected: null,
+          frames: [
+            ...FRAMES,
+            { id: 'neon' as ApiSchemas['AvatarFrame'], unlocked: true, current: 1, target: 1 },
+          ],
+        })
+      )
+    );
+    renderPanel();
+
+    const group = await screen.findByRole('radiogroup', { name: 'Cadre' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(10);
+  });
+
+  it('shows the progress of a kept frame whose count has dropped', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/avatar-frames`, () =>
+        apiJson<'AvatarFramesResponse'>({
+          selected: 'critic',
+          frames: FRAMES.map((item) => (item.id === 'critic' ? { ...item, unlocked: true } : item)),
+        })
+      )
+    );
+    renderPanel('critic');
+
+    const critic = await screen.findByRole('radio', { name: /^Critique/ });
+    expect(critic).toBeEnabled();
+    expect(critic).toHaveTextContent('7 / 20');
+  });
+
   it('says so when the frames could not be loaded', async () => {
     server.use(
       http.get(
