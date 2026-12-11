@@ -125,6 +125,15 @@ public sealed class GetLetterboxdTopHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_HeadOfTheRankingForTheHome_NeverWaitsOnLetterboxd()
+    {
+        var response = await Build().HandleAsync(CatalogLanguage.French, limit: 3);
+
+        Assert.False(response.Ready);
+        _source.Verify(s => s.ReadListingAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task RanksAsync_GivesEachFilmItsRankWithoutEverReadingLetterboxd()
     {
         await _repository.SaveRankingAsync(new LetterboxdTopRanking(ListUpdatedAt, Now.AddDays(-3), [Entry(1, 14537), Entry(3, 25237)]));

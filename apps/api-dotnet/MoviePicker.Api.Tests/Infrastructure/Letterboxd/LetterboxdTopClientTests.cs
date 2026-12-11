@@ -196,11 +196,11 @@ public sealed class LetterboxdTopClientTests
     [InlineData("https://example.com/film/new-slug/")]
     [InlineData("/film/new-slug/?x=1")]
     [InlineData("/films/popular/")]
-    public async Task FindFilmAsync_MovedOutsideAFilmPage_IsNotAMovieWithoutFollowing(string location)
+    public async Task FindFilmAsync_MovedOutsideAFilmPage_IsRetriedLaterWithoutFollowing(string location)
     {
         var lookup = await Build(_ => Moved(location)).FindFilmAsync("old-slug");
 
-        Assert.Equal(LetterboxdFilmLookup.NotAMovie, lookup);
+        Assert.Equal(LetterboxdFilmLookup.Unavailable, lookup);
         Assert.Single(_requests);
     }
 

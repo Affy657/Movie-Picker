@@ -32,7 +32,7 @@ public sealed class GetLetterboxdTopHandler : IGetLetterboxdTopHandler
         CancellationToken ct = default)
     {
         var ranking = await _repository.GetRankingAsync(ct);
-        if (_refresher.IsDue(ranking, LetterboxdTopRefreshTrigger.Visitor) && await RefreshedAsync())
+        if (limit is null && _refresher.IsDue(ranking, LetterboxdTopRefreshTrigger.Visitor) && await RefreshedAsync())
             ranking = await _repository.GetRankingAsync(ct);
 
         return new LetterboxdTopResponse

@@ -10,9 +10,9 @@ import {
 } from '@/features/movies/hooks/useLetterboxdTop';
 import styles from './LetterboxdRank.module.css';
 
-export function LetterboxdDots() {
+export function LetterboxdDots({ raised = false }: Readonly<{ raised?: boolean }>) {
   return (
-    <span className={styles.dots} aria-hidden>
+    <span className={clsx(styles.dots, raised && styles.raisedDots)} aria-hidden>
       <span className={styles.dot} />
       <span className={styles.dot} />
       <span className={styles.dot} />
@@ -27,10 +27,8 @@ export function LetterboxdPosterRank({
   const { t } = useTranslation();
   return (
     <span className={clsx(styles.posterRank, corner && styles.posterCorner)}>
-      <LetterboxdDots />
-      <span className={styles.posterRankText} aria-hidden>
-        {t('letterboxdTop.rankShort', { rank })}
-      </span>
+      <LetterboxdDots raised />
+      <span aria-hidden>{t('letterboxdTop.rankShort', { rank })}</span>
       <span className="visually-hidden">{t('letterboxdTop.rankLabel', { rank })}</span>
     </span>
   );
@@ -53,7 +51,6 @@ export function LetterboxdTopMention({ rank }: Readonly<{ rank: number }>) {
       href={ROUTES.letterboxdTop}
       size="sm"
       leading={<LetterboxdDots />}
-      ariaLabel={t('letterboxdTop.rankLabel', { rank })}
       className={styles.mention}
     >
       {t('letterboxdTop.filmMention', { rank })}

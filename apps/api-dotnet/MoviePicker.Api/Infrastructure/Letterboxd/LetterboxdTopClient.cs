@@ -81,7 +81,10 @@ public sealed partial class LetterboxdTopClient : ILetterboxdTopSource
         if (!LetterboxdSite.IsRedirect(response.StatusCode))
             return await LookupOfAsync(response, slug, ct);
         if (LetterboxdSite.FilmPageOf(filmUri, response.Headers.Location) is not { } moved)
-            return LetterboxdFilmLookup.NotAMovie;
+        {
+            _logger.LogWarning("Letterboxd moved the film page of {Slug} outside a film page", slug);
+            return LetterboxdFilmLookup.Unavailable;
+        }
 
         using var movedResponse = await _http.GetAsync(moved, ct);
         return await LookupOfAsync(movedResponse, slug, ct);
