@@ -1,20 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Download, KeyRound, Mail, Trash2, TriangleAlert } from 'lucide-react';
+import { KeyRound, Mail, TriangleAlert } from 'lucide-react';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
 import { useTranslation } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { ROUTES } from '@/app/routes';
-import { ACCOUNT_DELETED_STATE } from './accountDeletedState';
 import ActiveSessionsCard from './ActiveSessionsCard';
 import PasskeysCard from './PasskeysCard';
-import {
-  deleteAccount,
-  downloadMyDataExport,
-  patchChangePassword,
-  postEmailVerificationResend,
-} from '@/features/auth/api/authApi';
+import OAuthConnectionsCard from './OAuthConnectionsCard';
+import { patchChangePassword, postEmailVerificationResend } from '@/features/auth/api/authApi';
 import type { UserProfile } from '@/features/auth/types';
 import { isRegisterPasswordCompliant } from '@/shared/utils/authPasswordRules';
 import clsx from 'clsx';
@@ -274,7 +269,9 @@ function EmailConfirmationReminder({ email }: Readonly<{ email: string }>) {
     <>
       <div className={clsx(sharedStyles.attention, styles.confirmationReminder)}>
         <TriangleAlert size={ICON_SIZE.md} aria-hidden />
-        <span className={sharedStyles.attentionText}>{t('auth.account.emailUnconfirmed')}</span>
+        <span className={clsx(sharedStyles.attentionText, styles.reminderText)}>
+          {t('auth.account.emailUnconfirmed')}
+        </span>
         <Button
           type="button"
           size="sm"
@@ -304,155 +301,16 @@ function EmailRow({ user }: Readonly<{ user: UserProfile }>) {
   const email = user.email ?? user.emailMasked;
 
   return (
-    <div className={sharedStyles.row}>
-      <Mail size={ICON_SIZE.xl} aria-hidden className={sharedStyles.rowIcon} />
-      <div className={sharedStyles.rowMain}>
-        <p className={sharedStyles.rowLabel}>{t('auth.account.emailLabel')}</p>
-        <p className={sharedStyles.rowSub}>{email}</p>
-        {user.emailVerifiedAt === null && <EmailConfirmationReminder email={email} />}
+    <>
+      <div className={sharedStyles.row}>
+        <Mail size={ICON_SIZE.xl} aria-hidden className={sharedStyles.rowIcon} />
+        <div className={sharedStyles.rowMain}>
+          <p className={sharedStyles.rowLabel}>{t('auth.account.emailLabel')}</p>
+          <p className={sharedStyles.rowSub}>{email}</p>
+        </div>
       </div>
-    </div>
-  );
-}
-
-function DataExportRow() {
-  const { t } = useTranslation();
-  const exportAction = useCallback(() => downloadMyDataExport(), []);
-  const {
-    run: runExport,
-    loading: exporting,
-    error: exportError,
-  } = useAsyncAction(exportAction, t('auth.account.exportDataError'));
-
-  return (
-    <div className={sharedStyles.row}>
-      <Download size={ICON_SIZE.xl} aria-hidden className={sharedStyles.rowIcon} />
-      <div className={sharedStyles.rowMain}>
-        <p className={sharedStyles.rowLabel}>{t('auth.account.exportDataTitle')}</p>
-        <p className={sharedStyles.rowSub}>{t('auth.account.exportDataDescription')}</p>
-        {exportError && (
-          <p className="error" role="alert">
-            {exportError}
-          </p>
-        )}
-      </div>
-      <Button type="button" disabled={exporting} onClick={() => void runExport()}>
-        {exporting ? t('auth.account.exportDataSubmitting') : t('auth.account.exportDataButton')}
-      </Button>
-    </div>
-  );
-}
-
-function DeleteAccountZone({ hasPassword }: Readonly<{ hasPassword: boolean }>) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { endSession } = useAuth();
-  const [confirming, setConfirming] = useState(false);
-  const [value, setValue] = useState('');
-  const [validationError, setValidationError] = useState<string | null>(null);
-
-  const deleteAction = useCallback(async () => {
-    await deleteAccount(hasPassword ? { password: value } : { confirmation: value });
-    await endSession();
-    void navigate(ROUTES.home, { replace: true, state: ACCOUNT_DELETED_STATE });
-  }, [hasPassword, value, endSession, navigate]);
-
-  const {
-    run: runDelete,
-    loading: deleting,
-    error: apiError,
-    clearError,
-  } = useAsyncAction(
-    deleteAction,
-    t(
-      hasPassword
-        ? 'auth.account.deleteAccountFallbackError'
-        : 'auth.account.deleteAccountConfirmationFallbackError'
-    )
-  );
-
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setValidationError(null);
-    clearError();
-    if (!value) {
-      setValidationError(
-        t(
-          hasPassword
-            ? 'auth.account.deleteAccountPasswordRequired'
-            : 'auth.account.deleteAccountConfirmationRequired'
-        )
-      );
-      return;
-    }
-    void runDelete();
-  };
-
-  const cancel = () => {
-    setConfirming(false);
-    setValue('');
-    setValidationError(null);
-    clearError();
-  };
-
-  const errorMsg = validationError ?? apiError;
-
-  return (
-    <div className={sharedStyles.dangerZone}>
-      <p className={sharedStyles.cardTitle}>
-        <Trash2 size={ICON_SIZE.sm} aria-hidden />
-        <span>{t('auth.account.deleteAccountSectionTitle')}</span>
-      </p>
-      <p>{t('auth.account.deleteAccountDescription')}</p>
-
-      {!confirming ? (
-        <Button type="button" tone="danger" onClick={() => setConfirming(true)}>
-          {t('auth.account.deleteAccountButton')}
-        </Button>
-      ) : (
-        <form onSubmit={handleSubmit} className="form" autoComplete="off">
-          {errorMsg && (
-            <p id="delete-account-error" className="error" role="alert">
-              {errorMsg}
-            </p>
-          )}
-          <Field
-            label={t(
-              hasPassword
-                ? 'auth.account.deleteAccountPasswordLabel'
-                : 'auth.account.deleteAccountConfirmationLabel'
-            )}
-            htmlFor="delete-account-value"
-          >
-            {({ id }) => (
-              <input
-                id={id}
-                type={hasPassword ? 'password' : 'text'}
-                className="input"
-                autoComplete={hasPassword ? 'current-password' : 'off'}
-                value={value}
-                onChange={(e) => {
-                  setValue(e.target.value);
-                  setValidationError(null);
-                  clearError();
-                }}
-                aria-describedby={errorMsg ? 'delete-account-error' : undefined}
-              />
-            )}
-          </Field>
-          <div className="nav-actions">
-            <Button type="submit" tone="danger" loading={deleting}>
-              {deleting
-                ? t('auth.account.deleteAccountSubmitting')
-                : t('auth.account.deleteAccountConfirmButton')}
-            </Button>
-            <Button type="button" onClick={cancel} disabled={deleting}>
-              {t('auth.account.deleteAccountCancel')}
-            </Button>
-          </div>
-        </form>
-      )}
-    </div>
+      {user.emailVerifiedAt === null && <EmailConfirmationReminder email={email} />}
+    </>
   );
 }
 
@@ -472,14 +330,13 @@ export default function AccountSecurityPage({ user }: Readonly<{ user: UserProfi
 
         <PasswordRow user={user} />
         <TwoFactorRow user={user} />
-        <DataExportRow />
       </Card>
 
       <PasskeysCard user={user} />
 
-      <ActiveSessionsCard />
+      <OAuthConnectionsCard user={user} />
 
-      <DeleteAccountZone hasPassword={user.hasPassword} />
+      <ActiveSessionsCard />
     </>
   );
 }

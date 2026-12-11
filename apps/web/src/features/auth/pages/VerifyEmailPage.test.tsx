@@ -106,7 +106,7 @@ describe('VerifyEmailPage', () => {
     expect(
       await screen.findByRole('heading', { name: /lien invalide ou expiré/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/compte et sécurité/i)).toBeInTheDocument();
+    expect(screen.getByText(/depuis connexion et sécurité/i)).toBeInTheDocument();
   });
 
   it('says the link is incomplete when it carries no token, without calling the server', () => {

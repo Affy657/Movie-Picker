@@ -1,18 +1,33 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import PageLayout from '@/shared/components/PageLayout';
 import { useTranslation } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
 import type { UserProfile } from '@/features/auth/types';
+import {
+  OAUTH_ERROR_QUERY_PARAM,
+  OAUTH_LINKED_QUERY_PARAM,
+} from '@/features/auth/oauthQueryParams';
 import AccountLayout from '@/app/pages/account/AccountLayout';
 import AccountIndexPage from '@/app/pages/account/AccountIndexPage';
 import ProfileEditPage from '@/app/pages/account/ProfileEditPage';
-import AccountPreferencesPage from '@/app/pages/account/AccountPreferencesPage';
+import AccountAppearancePage from '@/app/pages/account/AccountAppearancePage';
 import AccountNotificationsPage from '@/app/pages/account/AccountNotificationsPage';
-import AccountIntegrationsPage from '@/app/pages/account/AccountIntegrationsPage';
+import AccountSensitiveContentPage from '@/app/pages/account/AccountSensitiveContentPage';
 import AccountSecurityPage from '@/app/pages/account/AccountSecurityPage';
+import AccountLetterboxdPage from '@/app/pages/account/AccountLetterboxdPage';
+import AccountDataPage from '@/app/pages/account/AccountDataPage';
 import styles from './AccountPage.module.css';
 
-function AccountSettings({ user }: Readonly<{ user: UserProfile }>) {
+function FormerIntegrationsRedirect() {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const carriesOAuthOutcome =
+    params.has(OAUTH_LINKED_QUERY_PARAM) || params.has(OAUTH_ERROR_QUERY_PARAM);
+  const target = carriesOAuthOutcome ? ROUTES.accountSecurity : ROUTES.accountLetterboxd;
+  return <Navigate to={`${target}${search}`} replace />;
+}
+
+export default function AccountSettingsRoutes({ user }: Readonly<{ user: UserProfile }>) {
   const { t } = useTranslation();
 
   return (
@@ -21,22 +36,24 @@ function AccountSettings({ user }: Readonly<{ user: UserProfile }>) {
       <Routes>
         <Route index element={<AccountIndexPage user={user} />} />
         <Route element={<AccountLayout user={user} />}>
-          <Route path="preferences" element={<AccountPreferencesPage />} />
+          <Route path="profil" element={<ProfileEditPage user={user} />} />
+          <Route path="apparence" element={<AccountAppearancePage />} />
           <Route path="notifications" element={<AccountNotificationsPage />} />
-          <Route path="integrations" element={<AccountIntegrationsPage user={user} />} />
+          <Route path="contenu" element={<AccountSensitiveContentPage />} />
           <Route path="securite" element={<AccountSecurityPage user={user} />} />
+          <Route path="letterboxd" element={<AccountLetterboxdPage />} />
+          <Route path="donnees" element={<AccountDataPage user={user} />} />
         </Route>
-        <Route path="*" element={<Navigate to={ROUTES.accountPreferences} replace />} />
+        <Route
+          path={ROUTES.accountFormerPreferences.slice(ROUTES.account.length + 1)}
+          element={<Navigate to={ROUTES.accountAppearance} replace />}
+        />
+        <Route
+          path={ROUTES.accountFormerIntegrations.slice(ROUTES.account.length + 1)}
+          element={<FormerIntegrationsRedirect />}
+        />
+        <Route path="*" element={<Navigate to={ROUTES.accountProfile} replace />} />
       </Routes>
     </PageLayout>
-  );
-}
-
-export default function AccountSettingsRoutes({ user }: Readonly<{ user: UserProfile }>) {
-  return (
-    <Routes>
-      <Route path="profil" element={<ProfileEditPage user={user} />} />
-      <Route path="*" element={<AccountSettings user={user} />} />
-    </Routes>
   );
 }

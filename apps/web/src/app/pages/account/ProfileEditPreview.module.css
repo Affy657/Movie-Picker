@@ -24,7 +24,7 @@
 .bannerFade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 45%, var(--color-bg) 100%);
+  background: linear-gradient(to bottom, transparent 45%, var(--color-surface) 100%);
 }
 
 .tinted {
@@ -32,7 +32,7 @@
     to bottom,
     transparent 35%,
     var(--color-primary-soft) 72%,
-    var(--color-bg) 100%
+    var(--color-surface) 100%
   );
 }
 
@@ -59,7 +59,7 @@
 }
 
 .avatar {
-  box-shadow: 0 0 0 4px var(--color-bg);
+  box-shadow: 0 0 0 4px var(--color-surface);
 }
 
 .avatarEdit {

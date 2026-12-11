@@ -12,9 +12,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Le top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd a sa page, avec la date de sa dernière mise à jour, et s’enregistre dans Mes listes. Une fois enregistré, chaque film classé porte sa place sur ses cartes partout dans l’app, réglable depuis la liste, et sa fiche rappelle sa place dans le top.
 
+## [1.59.1] - 2026-12-11
+
 ### Changed
 
-- **La frise du dossier technique** : le top 500 Letterboxd quitte ce qui vient ensuite.
+- **Des paramètres plus clairs** : sept rubriques (Profil, Apparence, Notifications, Contenu sensible, Connexion et sécurité, Letterboxd, Données et compte), et le profil se modifie dans le même gabarit. La couleur d’accent passe dans Apparence, Google et GitHub dans Connexion et sécurité, et la visibilité de votre liste À voir et de vos films vus se règle dans Profil.
+- **Les notifications par groupe** : un interrupteur coupe ou rallume tout un groupe d’un geste, avec le nombre de notifications actives.
+- **Les avertissements de contenu** : un bouton les masque ou les affiche tous d’un coup.
+- **La frise du dossier technique** : les paramètres revus quittent ce qui vient ensuite.
 
 ## [1.59.0] - 2026-12-11
 
@@ -1520,7 +1525,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.59.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...HEAD
+[1.59.1]: https://github.com/Affy657/Movie-Picker/compare/v1.59.0...v1.59.1
 [1.59.0]: https://github.com/Affy657/Movie-Picker/compare/v1.58.0...v1.59.0
 [1.58.0]: https://github.com/Affy657/Movie-Picker/compare/v1.57.0...v1.58.0
 [1.57.0]: https://github.com/Affy657/Movie-Picker/compare/v1.56.1...v1.57.0

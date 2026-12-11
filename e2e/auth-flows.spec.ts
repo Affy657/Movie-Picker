@@ -34,7 +34,7 @@ test.describe('Authentication journey', () => {
   test('deletes the account (GDPR) from the settings page', async ({ page }) => {
     await registerAccount(page, 'DeleteE2E');
 
-    await page.goto('/settings/securite');
+    await page.goto('/settings/donnees');
     await page.getByRole('button', { name: 'Supprimer mon compte' }).click();
     await page.getByLabel('Saisissez votre mot de passe pour confirmer').fill(TEST_PASSWORD);
     await page.getByRole('button', { name: 'Supprimer définitivement' }).click();

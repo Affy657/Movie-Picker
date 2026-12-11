@@ -16,8 +16,6 @@ export default function AccountLayout({ user }: Readonly<{ user: UserProfile }>)
 
   return (
     <div className={styles.account}>
-      {!isMobile && <AccountIdentityHeader user={user} variant="desktop" />}
-
       {isMobile ? (
         <div className={styles.mobileSubHeader}>
           <BackLink onClick={() => navigate(ROUTES.account)}>
@@ -25,31 +23,34 @@ export default function AccountLayout({ user }: Readonly<{ user: UserProfile }>)
           </BackLink>
         </div>
       ) : (
-        <nav className={styles.rubrics} aria-label={t('auth.account.rubricsNavAriaLabel')}>
-          {ACCOUNT_RUBRIQUES.map((rubrique) => {
-            const Icon = rubrique.icon;
-            const showDot = rubriqueNeedsAttention(rubrique.key, user);
-            return (
-              <NavLink
-                key={rubrique.key}
-                to={rubrique.to}
-                end
-                className={({ isActive }) =>
-                  isActive ? `${styles.rubric} ${styles.rubricActive}` : styles.rubric
-                }
-              >
-                <Icon size={ICON_SIZE.lg} aria-hidden />
-                <span>{t(rubrique.labelKey)}</span>
-                {showDot && (
-                  <>
-                    <span className={styles.rubricDot} aria-hidden="true" />
-                    <span className="visually-hidden">{t('auth.account.attentionSuffix')}</span>
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
+        <div className={styles.rail}>
+          <AccountIdentityHeader user={user} variant="desktop" />
+          <nav className={styles.rubrics} aria-label={t('auth.account.rubricsNavAriaLabel')}>
+            {ACCOUNT_RUBRIQUES.map((rubrique) => {
+              const Icon = rubrique.icon;
+              const showDot = rubriqueNeedsAttention(rubrique.key, user);
+              return (
+                <NavLink
+                  key={rubrique.key}
+                  to={rubrique.to}
+                  end
+                  className={({ isActive }) =>
+                    isActive ? `${styles.rubric} ${styles.rubricActive}` : styles.rubric
+                  }
+                >
+                  <Icon size={ICON_SIZE.lg} aria-hidden />
+                  <span>{t(rubrique.labelKey)}</span>
+                  {showDot && (
+                    <>
+                      <span className={styles.rubricDot} aria-hidden="true" />
+                      <span className="visually-hidden">{t('auth.account.attentionSuffix')}</span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
       )}
 
       <div className={styles.panel}>

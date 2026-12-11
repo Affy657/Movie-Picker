@@ -69,7 +69,7 @@ async function passkeysCard() {
   return card;
 }
 
-describe('Passkeys in Compte et sécurité', () => {
+describe('Passkeys in Connexion et sécurité', () => {
   const server = setupServer(activeSessionsHandler());
   let webAuthn: FakeWebAuthn;
 

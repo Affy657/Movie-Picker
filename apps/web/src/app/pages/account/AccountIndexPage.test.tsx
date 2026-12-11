@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { setupServer } from 'msw/node';
 import { http } from 'msw';
@@ -40,10 +40,10 @@ function stubMatchMedia(matches: boolean) {
   });
 }
 
-function renderAccount() {
+function renderAccount(path = '/settings') {
   return render(
     <AppTestProviders>
-      <MemoryRouter initialEntries={['/settings']}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/settings/*" element={<AccountPage />} />
         </Routes>
@@ -65,13 +65,73 @@ describe('AccountIndexPage (MSW)', () => {
   });
   afterAll(() => server.close());
 
-  it('opens the preferences on a computer, the profile having its own page', async () => {
+  it('opens the profile on a computer, inside the settings menu', async () => {
     stubMatchMedia(false);
 
     renderAccount();
 
     expect(
-      await screen.findByRole('heading', { name: 'Préférences' }, { timeout: 8000 })
+      await screen.findByRole('heading', { name: 'Profil', level: 2 }, { timeout: 8000 })
+    ).toBeInTheDocument();
+    const rubrics = screen.getByRole('navigation', { name: 'Rubriques des paramètres' });
+    expect(within(rubrics).getByRole('link', { name: 'Profil' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+  });
+
+  it('lists the seven sections in the settings menu on a computer', async () => {
+    stubMatchMedia(false);
+
+    renderAccount('/settings/apparence');
+
+    const rubrics = await screen.findByRole(
+      'navigation',
+      { name: 'Rubriques des paramètres' },
+      { timeout: 8000 }
+    );
+    expect(
+      within(rubrics)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual([
+      '/settings/profil',
+      '/settings/apparence',
+      '/settings/notifications',
+      '/settings/contenu',
+      '/settings/securite',
+      '/settings/letterboxd',
+      '/settings/donnees',
+    ]);
+  });
+
+  it.each([
+    ['/settings/preferences', 'Apparence'],
+    ['/settings/integrations', 'Letterboxd'],
+    ['/settings/integrations?oauthLinked=github', 'Connexion et sécurité'],
+    ['/settings/inconnue', 'Profil'],
+  ])('sends the former address %s to the %s section', async (path, heading) => {
+    stubMatchMedia(false);
+
+    renderAccount(path);
+
+    expect(
+      await screen.findByRole('heading', { name: heading, level: 2 }, { timeout: 8000 })
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the banner of a freshly linked provider on the security section', async () => {
+    stubMatchMedia(false);
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>({ ...ME, linkedProviders: ['github'] })
+      )
+    );
+
+    renderAccount('/settings/integrations?oauthLinked=github');
+
+    expect(
+      await screen.findByText('GitHub est maintenant lié à votre compte.')
     ).toBeInTheDocument();
   });
 
@@ -81,12 +141,17 @@ describe('AccountIndexPage (MSW)', () => {
     renderAccount();
 
     expect(await screen.findByText('Idx')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Profil/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /préférences/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /notifications/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /intégrations/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /compte et sécurité/i })).toBeInTheDocument();
-    expect(screen.getByText(', action requise')).toBeInTheDocument();
+    for (const name of [
+      'Profil',
+      'Apparence',
+      'Notifications',
+      'Contenu sensible',
+      'Connexion et sécurité',
+    ]) {
+      expect(screen.getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('link', { name: 'Letterboxd, action requise' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Données et compte' })).toBeInTheDocument();
   });
 
   it('links to my public profile on mobile while it is public', async () => {
@@ -129,7 +194,7 @@ describe('AccountIndexPage (MSW)', () => {
     renderAccount();
 
     expect(
-      await screen.findByRole('link', { name: /compte et sécurité.*action requise/i })
+      await screen.findByRole('link', { name: /connexion et sécurité.*action requise/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(', action requise')).toHaveLength(1);
   });
