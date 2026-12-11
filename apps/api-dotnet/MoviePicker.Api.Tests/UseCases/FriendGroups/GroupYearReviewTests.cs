@@ -122,6 +122,7 @@ public sealed class GroupYearReviewTests
         Assert.Equal(100, review.RuntimeMinutes);
         Assert.Equal([Lea], review.TopProposers.Select(p => p.UserId));
         Assert.Null(review.MostDivisive);
+        Assert.Equal([(Lea, 1), (Hugo, 1)], review.Regulars.Select(p => (p.UserId!, p.NightCount)));
     }
 
     [Fact]
@@ -261,5 +262,57 @@ public sealed class GroupYearReviewTests
         Assert.Equal([Lea, Hugo, Sarah], review.Members.Select(m => m.UserId));
         Assert.Equal(0, review.NightCount);
         Assert.Empty(review.Films);
+    }
+
+    [Fact]
+    public void Build_ListsTheBestLikedFilmsEveryoneAgreedOn()
+    {
+        Win(AddNight("a", "2026-01-08", GroupId, Lea, Hugo), Lea, "Dune", null, 9, 8, 9);
+        Win(AddNight("b", "2026-02-08", GroupId, Lea, Hugo), Hugo, "Past Lives", null, 8, 8, 7, 8);
+        Win(AddNight("c", "2026-03-08", GroupId, Lea, Hugo), Lea, "Paddington", null, 10, 9, 10);
+        Win(AddNight("d", "2026-04-08", GroupId, Lea, Hugo), Lea, "Limite", null, 7, 7, 7);
+        Win(AddNight("e", "2026-05-08", GroupId, Lea, Hugo), Lea, "Flop", null, 2, 3, 2);
+        Win(AddNight("f", "2026-06-08", GroupId, Lea, Hugo), Lea, "Deux notes", null, 9, 9);
+        Win(AddNight("g", "2026-07-08", GroupId, Lea, Hugo), Lea, "Divise", null, 9, 6, 8);
+        Win(AddNight("h", "2026-08-08", GroupId, Lea, Hugo), Lea, "Bof", null, 7, 6, 7);
+
+        var agreed = Build().Agreed;
+
+        Assert.Equal(["Paddington", "Dune", "Past Lives"], agreed.Select(f => f.Title));
+        Assert.Equal(9.67, agreed[0].AverageRating);
+    }
+
+    [Fact]
+    public void Build_HasNoAgreedFilmWhenNoneHasThreeCloseRatings()
+    {
+        Win(AddNight("a", "2026-01-08", GroupId, Lea, Hugo), Lea, "Deux notes", null, 9, 9);
+        Win(AddNight("b", "2026-02-08", GroupId, Lea, Hugo), Lea, "Divise", null, 9, 6, 8);
+
+        Assert.Empty(Build().Agreed);
+    }
+
+    [Fact]
+    public void Build_RanksTheMembersByTheNightsTheyCameTo()
+    {
+        Win(AddNight("a", "2026-01-08", GroupId, Sarah, Hugo, Lea), Sarah, "Un");
+        Win(AddNight("b", "2026-02-08", GroupId, Hugo, Lea, Outsider), Hugo, "Deux");
+        Win(AddNight("c", "2026-03-08", null, Lea, Hugo), Lea, "Trois");
+        Win(AddNight("d", "2026-04-08", null, Sarah, Outsider), Sarah, "Hors bilan");
+        AddNight("e", "2026-05-08", GroupId, Sarah, Lea);
+
+        var review = Build();
+
+        Assert.Equal([(Lea, 3), (Hugo, 3), (Sarah, 1)], review.Regulars.Select(p => (p.UserId!, p.NightCount)));
+        Assert.Equal("Léa Martin", review.Regulars[0].DisplayName);
+        Assert.Equal("a-lea", review.Regulars[0].AvatarId);
+    }
+
+    [Fact]
+    public void Build_GivesEachFilmTheGenresOfTheMovie()
+    {
+        var movie = Win(AddNight("a", "2026-01-08", GroupId, Lea, Hugo), Lea, "Alien");
+        _movies[_movies.IndexOf(movie)] = movie with { GenreIds = [27, 878] };
+
+        Assert.Equal([27, 878], Build().Films[0].GenreIds);
     }
 }
