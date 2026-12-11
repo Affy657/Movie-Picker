@@ -276,19 +276,24 @@ function useSuggestionSources({
 }>): ShownSource[] {
   const { t } = useTranslation();
   const sources = useMemo(() => {
+    const onTheme = (items: MovieSearchItem[]) =>
+      imposedTheme ? items.filter((item) => admitsTitle(imposedTheme, titleFacts(item))) : items;
     const groupKeys = new Set((group?.items ?? []).map((item) => keyOf(item.id, item.mediaType)));
-    const mine = ownSuggestions.filter((item) => !groupKeys.has(keyOf(item.id, item.mediaType)));
+    const mine = onTheme(
+      ownSuggestions.filter((item) => !groupKeys.has(keyOf(item.id, item.mediaType)))
+    );
+    const groupItems = onTheme(group?.items ?? []);
     const all: SuggestionSource[] = [];
     if (filmography) {
       const title = t('events.imposedTheme.personTitles', { name: filmography.name });
       all.push({ key: 'person', tabLabel: title, listTitle: title, items: filmography.items });
     }
-    if (group && group.items.length > 0) {
+    if (group && groupItems.length > 0) {
       all.push({
         key: 'group',
         tabLabel: t('events.propose.tabGroup'),
         listTitle: t('events.propose.groupList', { name: group.groupName }),
-        items: group.items,
+        items: groupItems,
       });
     }
     if (mine.length > 0) {
@@ -300,20 +305,18 @@ function useSuggestionSources({
       });
     }
     return all;
-  }, [filmography, group, ownSuggestions, t]);
+  }, [filmography, group, ownSuggestions, imposedTheme, t]);
 
   const { activeFilters, availabilityFilter } = filters;
   return useMemo(
     () =>
       sources.map((source) => ({
         ...source,
-        kept: source.items.filter(
-          (item) =>
-            matchesSearchFilters(item, activeFilters, availabilityFilter) &&
-            (!imposedTheme || admitsTitle(imposedTheme, titleFacts(item)))
+        kept: source.items.filter((item) =>
+          matchesSearchFilters(item, activeFilters, availabilityFilter)
         ),
       })),
-    [sources, activeFilters, availabilityFilter, imposedTheme]
+    [sources, activeFilters, availabilityFilter]
   );
 }
 
@@ -533,7 +536,9 @@ export default function ProposeMovieDialog({
   };
   const draw = (trigger: HTMLElement) => {
     const item = drawFrom(drawPool, null);
-    if (item) showPreview(item, trigger, drawPool.length);
+    if (!item) return;
+    if (current) setActiveSource(current.key);
+    showPreview(item, trigger, drawPool.length);
   };
   const drawAnother = () => {
     const item = drawFrom(drawPool, preview);
@@ -648,7 +653,7 @@ export default function ProposeMovieDialog({
     };
   };
 
-  const suggestionGroups = suggestionGroupsOf(current, tabbed);
+  const suggestionGroups = suggestionGroupsOf(current, tabbed && browsing);
   const canDraw = browsing && !preview && !limitReached && (current?.kept.length ?? 0) > 0;
   const footerDraw = canDraw ? { count: drawPool.length, onDraw: draw } : null;
   const selection = selectionOf(filters);

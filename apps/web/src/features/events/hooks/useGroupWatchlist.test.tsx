@@ -1,4 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { http } from 'msw';
+import { apiJson } from '@/mocks/apiJson';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { setupServer } from 'msw/node';
@@ -85,6 +87,32 @@ describe('useGroupWatchlistAvailability', () => {
     const { result } = renderHook(() => useGroupWatchlistAvailability('g1'), { wrapper });
 
     await waitFor(() => expect(result.current.data?.items[0]?.watchProviders).toEqual([netflix]));
+  });
+
+  it('asks again while the platforms of some films are still missing', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let calls = 0;
+    server.use(
+      http.get('*/api/v1/groups/g1/watchlist/availability', () => {
+        calls += 1;
+        return apiJson<'WatchlistAvailabilityResponse'>({
+          items: [],
+          partial: calls === 1,
+          hasMore: false,
+        });
+      })
+    );
+    try {
+      const { result } = renderHook(() => useGroupWatchlistAvailability('g1'), { wrapper });
+      await waitFor(() => expect(result.current.data?.partial).toBe(true));
+
+      await vi.advanceTimersByTimeAsync(2000);
+
+      await waitFor(() => expect(result.current.data?.partial).toBe(false));
+      expect(calls).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('asks nothing without a group', () => {

@@ -217,7 +217,7 @@ function renderDialog(
     onVote: vi.fn(() => Promise.resolve()),
     ...overrides,
   };
-  render(
+  const tree = () => (
     <MemoryRouter>
       <QueryClientWrapper client={client}>
         <LocaleProvider>
@@ -226,7 +226,8 @@ function renderDialog(
       </QueryClientWrapper>
     </MemoryRouter>
   );
-  return props;
+  const view = render(tree());
+  return { ...props, rerender: () => view.rerender(tree()) };
 }
 
 async function search(user: ReturnType<typeof userEvent.setup>, term: string) {
@@ -926,6 +927,49 @@ describe('ProposeMovieDialog', () => {
       expect(await screen.findByText('Dune')).toBeInTheDocument();
       expect(screen.queryByRole('tab', { name: /À voir ensemble/ })).toBeNull();
       expect(footer().queryByRole('button', { name: /^Piocher/ })).toBeNull();
+    });
+
+    it('leaves out a list the imposed theme empties, rather than an empty tab', () => {
+      groupList.current = JEUDIS_LIST;
+      renderDialog({
+        groupId: 'g1',
+        imposedTheme: { genreIds: [], yearFrom: 2023, yearTo: 2029, person: null },
+      });
+
+      expect(screen.queryByRole('tab')).toBeNull();
+      expect(
+        screen.getByRole('heading', { name: 'À voir ensemble, Les jeudis ciné' })
+      ).toBeVisible();
+    });
+
+    it('keeps drawing in the list it drew from when the list of the group arrives late', async () => {
+      const user = userEvent.setup();
+      const view = renderDialog({ groupId: 'g1' });
+      await user.click(footer().getByRole('button', { name: 'Piocher parmi 2 films' }));
+      expect(await screen.findByText('Pioché parmi 2 films')).toBeInTheDocument();
+
+      groupList.current = JEUDIS_LIST;
+      view.rerender();
+      await user.click(screen.getByRole('button', { name: 'Retour' }));
+
+      expect(screen.getByRole('tab', { name: /Ma liste/ })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+    });
+
+    it('names the list again when a search finds nothing and falls back on it', async () => {
+      groupList.current = JEUDIS_LIST;
+      api.searchMovies.mockResolvedValue(searchResponse([]));
+      const user = userEvent.setup();
+      renderDialog({ groupId: 'g1' });
+
+      await search(user, 'zzzz');
+
+      const heading = await screen.findByRole('heading', {
+        name: 'À voir ensemble, Les jeudis ciné',
+      });
+      expect(heading).not.toHaveClass('visually-hidden');
     });
 
     it('says there is nothing left to draw once every film of the list is in the night', () => {

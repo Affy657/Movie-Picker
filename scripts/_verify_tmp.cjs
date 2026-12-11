@@ -1,0 +1,40 @@
+const { chromium, webkit, devices } = require('/home/user/Movie-Picker/node_modules/.pnpm/playwright@1.65.1/node_modules/playwright');
+(async () => {
+  const runs = [['tel', webkit, { ...devices['iPhone 13'] }]];
+  for (const [name, engine, opts] of runs) {
+    const browser = await engine.launch();
+    const ctx = await browser.newContext({ ...opts, locale: 'fr-FR', colorScheme: 'dark' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto('http://127.0.0.1:5173/');
+    await page.evaluate(async () => { localStorage.setItem('mp.session-hint','1'); await fetch('http://127.0.0.1:5010/api/v1/auth/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'dev@test.local',password:'DevTest123!'})}); });
+    await page.goto('http://127.0.0.1:5173/e/jZ7EInCnmM'); await page.waitForTimeout(3000);
+    const refuse = page.getByRole('button', { name: 'Tout refuser' }); if (await refuse.isVisible().catch(()=>false)) await refuse.click();
+    await page.getByRole('button', { name: /proposer/i }).first().click(); await page.waitForTimeout(2500);
+    const dlg = page.getByRole('dialog');
+    await page.screenshot({ path: `/tmp/shots/${name}-1-ouverture.png` });
+    const tabs = await dlg.getByRole('tab').allTextContents(); console.log(name, 'tabs', tabs);
+    console.log(name, 'footer', await dlg.getByRole('button', { name: /^Piocher/ }).allTextContents());
+    await dlg.getByRole('button', { name: /^Genre/ }).click(); await page.waitForTimeout(400);
+    await dlg.getByRole('button', { name: 'Drame', exact: true }).click(); await page.waitForTimeout(600);
+    await page.screenshot({ path: `/tmp/shots/${name}-2-filtre-drame.png` });
+    console.log(name, 'after drame', await dlg.getByRole('tab').allTextContents(), await dlg.getByRole('button', { name: /^Piocher/ }).allTextContents());
+    await dlg.getByRole('button', { name: /^Piocher/ }).click(); await page.waitForTimeout(2500);
+    await page.screenshot({ path: `/tmp/shots/${name}-3-pioche.png` });
+    console.log(name, 'drawn', await dlg.getByRole('heading', { level: 3 }).first().textContent());
+    await dlg.getByRole('button', { name: 'Retour' }).click(); await page.waitForTimeout(500);
+    await dlg.getByRole('button', { name: 'Drame', exact: true }).click(); await page.waitForTimeout(300);
+    await dlg.getByRole('button', { name: 'Western', exact: true }).click(); await page.waitForTimeout(600);
+    console.log(name, 'western', await dlg.getByRole('tab').allTextContents());
+    await page.screenshot({ path: `/tmp/shots/${name}-4-aucun-film.png` });
+    await dlg.getByRole('button', { name: 'Effacer les filtres' }).click(); await page.waitForTimeout(400);
+    await dlg.getByRole('tab', { name: /Ma liste/ }).click(); await page.waitForTimeout(800);
+    await page.screenshot({ path: `/tmp/shots/${name}-5-ma-liste.png` });
+    await dlg.getByRole('searchbox').fill('dune'); await page.waitForTimeout(2000);
+    await page.screenshot({ path: `/tmp/shots/${name}-6-recherche.png` });
+    const overflow = await page.evaluate(() => { const d=document.querySelector('dialog[open]'); return d ? d.scrollWidth - d.clientWidth : -1; });
+    console.log(name, 'overflowX', overflow, 'errors', errors.slice(0,5));
+    await browser.close();
+  }
+})().catch((e) => { console.error(e); process.exit(1); });

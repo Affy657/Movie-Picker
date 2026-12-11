@@ -8,6 +8,7 @@ import {
   removeGroupWatchlistItem,
   type GroupWatchlistSummary,
 } from '@/features/events/api/groupWatchlistApi';
+import { availabilityRetryDelay } from '@/features/movies/hooks/useWatchlist';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation } from '@/shared/i18n';
@@ -42,6 +43,10 @@ export function useGroupWatchlistAvailability(
     queryFn: ({ signal }) => fetchGroupWatchlistAvailability(id, signal),
     enabled: enabled && !!groupId,
     staleTime: AVAILABILITY_STALE_MS,
+    refetchInterval: (query) =>
+      query.state.data?.partial
+        ? availabilityRetryDelay(Math.max(0, query.state.dataUpdateCount - 1))
+        : false,
   });
 }
 
