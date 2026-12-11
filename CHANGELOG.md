@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.59.0] - 2026-12-11
+
 ### Added
 
 - **Trois cartes de plus dans le bilan d’un groupe** : les films qui ont mis tout le monde d’accord, le membre venu au plus de soirées et les genres préférés du groupe. Votre bilan personnel montre aussi vos genres préférés.
@@ -1510,7 +1512,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.58.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.59.0...HEAD
+[1.59.0]: https://github.com/Affy657/Movie-Picker/compare/v1.58.0...v1.59.0
 [1.58.0]: https://github.com/Affy657/Movie-Picker/compare/v1.57.0...v1.58.0
 [1.57.0]: https://github.com/Affy657/Movie-Picker/compare/v1.56.1...v1.57.0
 [1.56.1]: https://github.com/Affy657/Movie-Picker/compare/v1.56.0...v1.56.1
