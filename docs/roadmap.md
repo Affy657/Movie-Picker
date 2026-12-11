@@ -37,11 +37,10 @@ Aucune entrée : la suivante est la première de Prochainement.
 1. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
 2. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
 3. `M` **Alerte d'arrivée en streaming** : quand un film de la liste « À voir ensemble » d'un groupe arrive sur une plateforme en France, ses membres sont prévenus, avec un bouton qui crée une soirée du groupe où le film est déjà proposé.
-4. `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
-5. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
-6. `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
-7. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
-8. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
+4. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
+5. `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
+6. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
+7. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
 
 ---
 
