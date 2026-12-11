@@ -116,7 +116,11 @@ export default function StoreOffersMenu(props: Readonly<StoreOffersMenuProps>) {
   const title = t('moviePage.otherOffers');
   return (
     <Menu triggerLabel={title} panelAriaLabel={title} panelClassName={styles.panel} align="left">
-      {(close) => <StoreItems {...props} onPick={close} />}
+      {(close) => (
+        <div className={styles.scroll}>
+          <StoreItems {...props} onPick={close} />
+        </div>
+      )}
     </Menu>
   );
 }

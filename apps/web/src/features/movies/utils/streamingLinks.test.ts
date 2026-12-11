@@ -114,6 +114,12 @@ describe('storeRows', () => {
     ]);
   });
 
+  it('puts the offers with a direct link first', () => {
+    expect(
+      storeRows([orange, apple], links, TMDB_PAGE, 'rent').map((row) => row.provider.name)
+    ).toEqual(['Apple TV Store', 'Orange VOD']);
+  });
+
   it('skips an offer that has no link at all', () => {
     expect(storeRows(providers, undefined, null, 'rent')).toEqual([]);
   });

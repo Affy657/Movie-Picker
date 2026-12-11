@@ -82,8 +82,10 @@ export function storeRows(
       const link = directLink(links, provider.providerId, access);
       if (!link && provider.type !== access) return [];
       const href = link?.url ?? watchPageHref;
-      return href ? [{ provider, href, price: priceOf(link) }] : [];
-    });
+      return href ? [{ row: { provider, href, price: priceOf(link) }, direct: !!link }] : [];
+    })
+    .sort((a, b) => Number(b.direct) - Number(a.direct))
+    .map(({ row }) => row);
 }
 
 export function formatPrice(price: Price, locale: LocaleCode): string {

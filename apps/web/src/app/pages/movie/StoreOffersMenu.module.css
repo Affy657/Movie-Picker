@@ -18,3 +18,11 @@
 .panel {
   min-width: 18rem;
 }
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+  max-height: 22rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
