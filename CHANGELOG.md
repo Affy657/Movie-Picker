@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.60.0] - 2026-12-12
+
 ### Added
 
 - **Prévenu quand un film arrive en streaming** : quand un film de la liste « À voir ensemble » d’un de vos groupes, ou de votre liste « À voir », arrive sur une plateforme d’abonnement en France, une notification le signale. Son bouton « Créer une soirée » ouvre une nouvelle soirée où le film sera proposé dès la création. Un réglage des notifications permet de couper ces alertes.
@@ -1529,7 +1531,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...HEAD
+[1.60.0]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...v1.60.0
 [1.59.1]: https://github.com/Affy657/Movie-Picker/compare/v1.59.0...v1.59.1
 [1.59.0]: https://github.com/Affy657/Movie-Picker/compare/v1.58.0...v1.59.0
 [1.58.0]: https://github.com/Affy657/Movie-Picker/compare/v1.57.0...v1.58.0
