@@ -43,9 +43,16 @@ vi.mock('@/features/events/api/peopleApi', () => ({
   fetchPersonCredits: vi.fn(),
 }));
 
+const groupAvailability = vi.hoisted(() => ({
+  current: null as null | { partial: boolean; items: Array<Record<string, unknown>> },
+}));
+
 vi.mock('@/features/events/hooks/useGroupWatchlist', () => ({
   useGroupWatchlist: (groupId: string | undefined, { enabled = true } = {}) => ({
     data: enabled && groupId ? (groupList.current ?? undefined) : undefined,
+  }),
+  useGroupWatchlistAvailability: (groupId: string | undefined, { enabled = true } = {}) => ({
+    data: enabled && groupId ? (groupAvailability.current ?? undefined) : undefined,
   }),
 }));
 
@@ -226,7 +233,13 @@ async function search(user: ReturnType<typeof userEvent.setup>, term: string) {
   await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), term);
 }
 
-function groupItem(tmdbId: number, title: string, addedBy: string, mediaType = 'movie') {
+function groupItem(
+  tmdbId: number,
+  title: string,
+  addedBy: string,
+  mediaType = 'movie',
+  genreIds: number[] = []
+) {
   return {
     tmdbId,
     mediaType,
@@ -235,7 +248,7 @@ function groupItem(tmdbId: number, title: string, addedBy: string, mediaType = '
     posterPath: null,
     voteAverage: 7.5,
     runtimeMinutes: 110,
-    genreIds: [],
+    genreIds,
     isWatched: false,
     createdAt: '2026-11-20T10:00:00Z',
     addedBy: { userId: `id-${addedBy}`, handle: null, displayName: addedBy, avatarId: '' },
@@ -257,6 +270,7 @@ describe('ProposeMovieDialog', () => {
   beforeEach(() => {
     localStorage.clear();
     groupList.current = null;
+    groupAvailability.current = null;
     api.searchMovies.mockReset();
     api.addMovieToEvent.mockReset();
     api.removeMovieFromEvent.mockReset();
@@ -662,6 +676,7 @@ describe('ProposeMovieDialog', () => {
       screen.getByRole('button', { name: 'Proposer «\u00a0Past Lives\u00a0»' })
     ).toBeDisabled();
     expect(screen.getByText('Limite atteinte : 1 film proposé par personne')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Piocher/ })).toBeNull();
   });
 
   it('shows a vote in progress on its button, then a failed vote in the footer', async () => {
@@ -762,41 +777,155 @@ describe('ProposeMovieDialog', () => {
   });
 
   describe('in a night of a group', () => {
-    it('shows the list of the group first, with who added each film, and leaves it out of mine', () => {
-      groupList.current = JEUDIS_LIST;
-      renderDialog({ groupId: 'g1' });
+    const HORROR_LIST = {
+      ...JEUDIS_LIST,
+      items: [
+        groupItem(976573, 'Perfect Days', 'Sam', 'movie', [18]),
+        groupItem(948, 'Halloween', 'Léa', 'movie', [27]),
+        groupItem(1091, 'The Thing', 'Sam', 'movie', [27]),
+        groupItem(578, 'Les Dents de la mer', 'Léa', 'movie', [27]),
+      ],
+    };
 
-      const lists = screen.getAllByRole('list');
-      expect(lists[0]).toHaveAccessibleName('À voir ensemble, Les jeudis ciné');
-      const group = within(lists[0]!);
-      expect(group.getByText('Perfect Days').closest('li')).toHaveTextContent('Ajouté par Sam');
-      expect(group.getByText('Les Dents de la mer').closest('li')).toHaveTextContent(
-        'Proposé par Léa'
-      );
-      expect(
-        within(screen.getByRole('list', { name: 'Dans ma liste' })).queryByText('Past Lives')
-      ).toBeNull();
-    });
+    function footer() {
+      return within(document.querySelector<HTMLElement>(`.${styles.footer}`)!);
+    }
 
-    it('draws a film not proposed yet, draws another from its preview, and proposes it', async () => {
+    async function pickGenre(user: ReturnType<typeof userEvent.setup>, genre: string) {
+      await user.click(screen.getByRole('button', { name: 'Genre' }));
+      await user.click(screen.getByRole('button', { name: genre }));
+    }
+
+    it('shows the list of the group in a first tab, with who added each film, and my own list in a second', async () => {
       groupList.current = JEUDIS_LIST;
       const user = userEvent.setup();
-      const props = renderDialog({ groupId: 'g1' });
+      renderDialog({ groupId: 'g1' });
 
-      await user.click(screen.getByRole('button', { name: 'Piocher' }));
+      const groupTab = screen.getByRole('tab', { name: /À voir ensemble/ });
+      expect(groupTab).toHaveAttribute('aria-selected', 'true');
+      expect(groupTab).toHaveTextContent('3');
+      const list = screen.getByRole('list', { name: 'À voir ensemble, Les jeudis ciné' });
+      expect(within(list).getByText('Perfect Days').closest('li')).toHaveTextContent(
+        'Ajouté par Sam'
+      );
+      expect(within(list).getByText('Les Dents de la mer').closest('li')).toHaveTextContent(
+        'Proposé par Léa'
+      );
+
+      await user.click(screen.getByRole('tab', { name: /Ma liste/ }));
+
+      const mine = screen.getByRole('list', { name: 'Dans ma liste' });
+      expect(within(mine).queryByText('Past Lives')).toBeNull();
+      expect(within(mine).getByText('Aftersun')).toBeInTheDocument();
+    });
+
+    it('draws from the bottom of the window among the films the filters leave, never one already in the night', async () => {
+      groupList.current = HORROR_LIST;
+      const user = userEvent.setup();
+      const props = renderDialog({ groupId: 'g1' });
+      expect(footer().getByRole('button', { name: 'Piocher parmi 3 films' })).toBeEnabled();
+
+      await pickGenre(user, 'Horreur');
+      expect(screen.getByRole('tab', { name: /À voir ensemble/ })).toHaveTextContent('3');
+      await user.click(footer().getByRole('button', { name: 'Piocher parmi 2 films' }));
+
       const first = await screen.findByRole('heading', { level: 3 });
-      expect(['Perfect Days', 'Past Lives']).toContain(first.textContent);
-      expect(screen.getByText('Pioché dans À voir ensemble')).toBeInTheDocument();
+      expect(['Halloween', 'The Thing']).toContain(first.textContent);
+      expect(screen.getByText('Pioché parmi 2 films')).toBeInTheDocument();
+      expect(screen.getByText('Sélection : Horreur')).toBeInTheDocument();
+      expect(footer().queryByRole('button', { name: /^Piocher/ })).toBeNull();
 
       await user.click(screen.getByRole('button', { name: 'Piocher un autre' }));
-      const second = await screen.findByRole('heading', { level: 3 });
-      await waitFor(() => expect(second.textContent).not.toBe(first.textContent));
-      expect(['Perfect Days', 'Past Lives']).toContain(second.textContent);
+      await waitFor(() =>
+        expect(screen.getByRole('heading', { level: 3 }).textContent).not.toBe(first.textContent)
+      );
+      expect(['Halloween', 'The Thing']).toContain(
+        screen.getByRole('heading', { level: 3 }).textContent
+      );
 
       await user.click(screen.getByRole('button', { name: 'Proposer à la soirée' }));
 
       await waitFor(() => expect(api.addMovieToEvent).toHaveBeenCalledTimes(1));
       expect(props.onChanged).toHaveBeenCalled();
+    });
+
+    it('names the only film left to draw', async () => {
+      groupList.current = HORROR_LIST;
+      const user = userEvent.setup();
+      renderDialog({ groupId: 'g1' });
+
+      await pickGenre(user, 'Drame');
+      await user.click(footer().getByRole('button', { name: 'Piocher le seul film possible' }));
+
+      expect(await screen.findByRole('heading', { level: 3 })).toHaveTextContent('Perfect Days');
+      expect(screen.queryByRole('button', { name: 'Piocher un autre' })).toBeNull();
+    });
+
+    it('says when the filters leave no film of the list, and clears them from there', async () => {
+      groupList.current = HORROR_LIST;
+      const user = userEvent.setup();
+      renderDialog({ groupId: 'g1' });
+
+      await pickGenre(user, 'Western');
+
+      expect(
+        screen.getByText('Aucun film de la liste ne correspond aux filtres.')
+      ).toBeInTheDocument();
+      expect(footer().queryByRole('button', { name: /^Piocher/ })).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
+
+      expect(
+        within(screen.getByRole('list', { name: 'À voir ensemble, Les jeudis ciné' })).getAllByRole(
+          'listitem'
+        )
+      ).toHaveLength(4);
+    });
+
+    it('keeps only the films of the group that stream once that filter is on', async () => {
+      groupList.current = JEUDIS_LIST;
+      groupAvailability.current = {
+        partial: false,
+        items: [
+          {
+            tmdbId: 976573,
+            mediaType: 'movie',
+            tmdbWatchPageUrl: null,
+            voteAverage: 7.5,
+            runtimeMinutes: 124,
+            watchProviders: [{ providerId: 8, name: 'Netflix', logoPath: null, type: 'flatrate' }],
+          },
+          {
+            tmdbId: 501,
+            mediaType: 'movie',
+            tmdbWatchPageUrl: null,
+            voteAverage: 7.8,
+            runtimeMinutes: 106,
+            watchProviders: [],
+          },
+        ],
+      };
+      const user = userEvent.setup();
+      renderDialog({ groupId: 'g1' });
+
+      await user.click(screen.getByRole('button', { name: 'En streaming' }));
+
+      const list = screen.getByRole('list', { name: 'À voir ensemble, Les jeudis ciné' });
+      expect(within(list).getByText('Perfect Days')).toBeInTheDocument();
+      expect(within(list).queryByText('Past Lives')).toBeNull();
+      expect(footer().getByRole('button', { name: 'Piocher le seul film possible' })).toBeEnabled();
+    });
+
+    it('hides the draw while a title is typed', async () => {
+      groupList.current = JEUDIS_LIST;
+      const user = userEvent.setup();
+      renderDialog({ groupId: 'g1' });
+
+      await search(user, 'dune');
+
+      expect(await screen.findByText('Dune')).toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: /À voir ensemble/ })).toBeNull();
+      expect(footer().queryByRole('button', { name: /^Piocher/ })).toBeNull();
     });
 
     it('says there is nothing left to draw once every film of the list is in the night', () => {
@@ -809,17 +938,23 @@ describe('ProposeMovieDialog', () => {
       };
       renderDialog({ groupId: 'g1' });
 
-      expect(screen.queryByRole('button', { name: 'Piocher' })).toBeNull();
-      expect(screen.getByText('Tout est déjà proposé')).toBeInTheDocument();
+      expect(footer().queryByRole('button', { name: /^Piocher/ })).toBeNull();
+      expect(footer().getByText('Tout est déjà proposé')).toBeInTheDocument();
       expect(screen.queryByText('Game of Thrones')).toBeNull();
     });
 
-    it('shows no group list in a night outside any group', () => {
+    it('draws in my own list, without tabs, in a night outside any group', async () => {
       groupList.current = JEUDIS_LIST;
+      const user = userEvent.setup();
       renderDialog();
 
+      expect(screen.queryByRole('tab')).toBeNull();
       expect(screen.queryByRole('list', { name: /à voir ensemble/i })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Piocher' })).toBeNull();
+      await user.click(footer().getByRole('button', { name: 'Piocher parmi 2 films' }));
+
+      expect(['Past Lives', 'Aftersun']).toContain(
+        (await screen.findByRole('heading', { level: 3 })).textContent
+      );
     });
   });
 });

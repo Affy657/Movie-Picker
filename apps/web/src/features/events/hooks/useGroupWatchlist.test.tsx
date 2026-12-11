@@ -8,6 +8,7 @@ import { createGroupWatchlistHandlers, MOCK_LIST_OWNER } from '@/mocks/handlers'
 import {
   useAddGroupWatchlistItem,
   useGroupWatchlist,
+  useGroupWatchlistAvailability,
   useGroupWatchlistMembershipToggle,
   useRemoveGroupWatchlistItem,
 } from './useGroupWatchlist';
@@ -55,6 +56,41 @@ describe('useGroupWatchlist', () => {
       result.current.remove.mutateAsync({ groupId: 'g1', tmdbId: 976573, mediaType: 'movie' })
     );
     await waitFor(() => expect(result.current.list.data?.items).toEqual([]));
+  });
+});
+
+describe('useGroupWatchlistAvailability', () => {
+  it('reads where the films of the group list stream', async () => {
+    const netflix = { providerId: 8, name: 'Netflix', logoPath: null, type: 'flatrate' as const };
+    server.use(
+      ...createGroupWatchlistHandlers([
+        {
+          groupId: 'g1',
+          groupName: 'Les jeudis',
+          items: [{ ...perfectDays, addedBy: sam }],
+          availability: [
+            {
+              tmdbId: 976573,
+              mediaType: 'movie',
+              watchProviders: [netflix],
+              tmdbWatchPageUrl: null,
+              voteAverage: 7.6,
+              runtimeMinutes: 124,
+            },
+          ],
+        },
+      ])
+    );
+
+    const { result } = renderHook(() => useGroupWatchlistAvailability('g1'), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.items[0]?.watchProviders).toEqual([netflix]));
+  });
+
+  it('asks nothing without a group', () => {
+    const { result } = renderHook(() => useGroupWatchlistAvailability(undefined), { wrapper });
+
+    expect(result.current.fetchStatus).toBe('idle');
   });
 });
 
