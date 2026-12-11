@@ -57,6 +57,12 @@ function renderPicker(overrides: Overrides = {}) {
   return props;
 }
 
+function renderPhotoTab(overrides: Overrides = {}) {
+  const props = renderPicker(overrides);
+  fireEvent.click(screen.getByRole('tab', { name: 'Ma photo' }));
+  return props;
+}
+
 function jpeg(name = 'photo.jpg', bytes = 2048, type = 'image/jpeg') {
   return new File([new Uint8Array(bytes)], name, { type });
 }
@@ -67,14 +73,13 @@ async function choose(file: File) {
 }
 
 describe('AvatarPickerModal, photo tab', () => {
-  it('puts the photo tab first, before the robots and the emojis', () => {
+  it('puts the characters first, then the photo', () => {
     renderPicker();
 
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-      '📷 Ma photo',
-      '🤖 Robots',
-      '😄 Emoji',
-      '✨ Cadre',
+      'Personnages',
+      'Ma photo',
+      'Cadre',
     ]);
   });
 
@@ -82,32 +87,28 @@ describe('AvatarPickerModal, photo tab', () => {
     const user = userEvent.setup();
     renderPicker({ currentAvatarId: 'bolt', pseudo: 'Léa', currentFrame: 'flame' });
 
-    await user.click(screen.getByRole('tab', { name: '✨ Cadre' }));
+    await user.click(screen.getByRole('tab', { name: 'Cadre' }));
 
     const preview = screen.getByTestId('avatar-frame-preview');
     expect(preview.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'flame');
     expect(within(preview).getByText('Flamme')).toBeInTheDocument();
   });
 
-  it('opens on the photo tab when there is no avatar yet', () => {
-    renderPicker();
+  it('opens on the photo tab when the photo is the avatar', () => {
+    renderPicker({ currentAvatarId: PHOTO_ID, photoAvatarId: PHOTO_ID });
 
-    expect(screen.getByRole('tab', { name: '📷 Ma photo' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    expect(screen.getByRole('tab', { name: 'Ma photo' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('offers to add a photo on the photo tab', () => {
+    renderPhotoTab();
+
     expect(screen.getByText('Ajoutez votre photo')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Choisir une photo' })).toBeInTheDocument();
   });
 
-  it('opens on the robots when a robot is the avatar', () => {
-    renderPicker({ currentAvatarId: 'bolt' });
-
-    expect(screen.getByRole('tab', { name: '🤖 Robots' })).toHaveAttribute('aria-selected', 'true');
-  });
-
   it('opens the crop step once a photo is chosen', async () => {
-    renderPicker();
+    renderPhotoTab();
 
     await choose(jpeg());
 
@@ -120,7 +121,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('lets the crop step scroll under its title on a short screen', async () => {
-    renderPicker();
+    renderPhotoTab();
 
     await choose(jpeg());
     await screen.findByRole('heading', { name: 'Recadrer la photo' });
@@ -134,7 +135,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('refuses a file over 10 MB before reading it', async () => {
-    renderPicker();
+    renderPhotoTab();
 
     fireEvent.change(screen.getByTestId('avatar-photo-input'), {
       target: { files: [jpeg('big.jpg', 10 * 1024 * 1024 + 1)] },
@@ -147,7 +148,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('refuses an unsupported format', async () => {
-    renderPicker();
+    renderPhotoTab();
 
     fireEvent.change(screen.getByTestId('avatar-photo-input'), {
       target: { files: [jpeg('anim.gif', 2048, 'image/gif')] },
@@ -160,7 +161,7 @@ describe('AvatarPickerModal, photo tab', () => {
 
   it('refuses a photo that is too small', async () => {
     vi.mocked(loadAvatarPhoto).mockRejectedValue(new AvatarPhotoFileRejection('tooSmall'));
-    renderPicker();
+    renderPhotoTab();
 
     await choose(jpeg());
 
@@ -170,7 +171,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('accepts a dropped image', async () => {
-    renderPicker();
+    renderPhotoTab();
 
     fireEvent.drop(screen.getByTestId('avatar-photo-dropzone'), {
       dataTransfer: { files: [jpeg()] },
@@ -180,7 +181,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('keeps the app open when an image is dropped outside the drop zone', () => {
-    renderPicker();
+    renderPhotoTab();
 
     const title = screen.getByRole('heading', { name: 'Avatar' });
     const dragOverKept = fireEvent.dragOver(title, { dataTransfer: { files: [jpeg()] } });
@@ -191,18 +192,18 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('cancelling the crop changes nothing', async () => {
-    const props = renderPicker();
+    const props = renderPhotoTab();
     await choose(jpeg());
 
     await userEvent.click(await screen.findByRole('button', { name: 'Annuler' }));
 
-    expect(screen.getByRole('tab', { name: '📷 Ma photo' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Ma photo' })).toBeInTheDocument();
     expect(props.onUploadPhoto).not.toHaveBeenCalled();
     expect(props.onClose).not.toHaveBeenCalled();
   });
 
   it('uploads the cropped photo and closes', async () => {
-    const props = renderPicker();
+    const props = renderPhotoTab();
     await choose(jpeg());
 
     await userEvent.click(await screen.findByRole('button', { name: 'Utiliser cette photo' }));
@@ -217,7 +218,7 @@ describe('AvatarPickerModal, photo tab', () => {
       .fn()
       .mockRejectedValueOnce(new ApiError('down', { code: 503 }))
       .mockResolvedValueOnce(undefined);
-    const props = renderPicker({ onUploadPhoto });
+    const props = renderPhotoTab({ onUploadPhoto });
     await choose(jpeg());
 
     await userEvent.click(await screen.findByRole('button', { name: 'Utiliser cette photo' }));
@@ -233,7 +234,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('says why the server refused the photo', async () => {
-    renderPicker({
+    renderPhotoTab({
       onUploadPhoto: vi.fn().mockRejectedValue(
         new ApiError('Cette image ne peut pas servir de photo de profil.', {
           code: 400,
@@ -260,7 +261,7 @@ describe('AvatarPickerModal, photo tab', () => {
         width: 800,
         height: 600,
       }));
-    renderPicker();
+    renderPhotoTab();
 
     await choose(jpeg('first.jpg'));
     fireEvent.change(screen.getByTestId('avatar-photo-input'), {
@@ -280,7 +281,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('asks to wait after too many uploads', async () => {
-    renderPicker({
+    renderPhotoTab({
       onUploadPhoto: vi.fn().mockRejectedValue(new ApiError('slow down', { code: 429 })),
     });
     await choose(jpeg());
@@ -322,7 +323,7 @@ describe('AvatarPickerModal, photo tab', () => {
     });
 
     it('scales the photo with the frame, so the circle keeps the same part of it', async () => {
-      renderPicker();
+      renderPhotoTab();
       await choose(jpeg());
       const image = await screen.findByTestId('avatar-photo-crop-image');
       expect(image.style.height).toBe('320px');
@@ -335,7 +336,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('puts the keyboard on the crop area once a photo is chosen', async () => {
-    renderPicker();
+    renderPhotoTab();
     await choose(jpeg());
 
     const area = await screen.findByRole('toolbar', {
@@ -345,7 +346,7 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 
   it('moves the photo with the arrow keys', async () => {
-    renderPicker();
+    renderPhotoTab();
     await choose(jpeg());
     const area = await screen.findByRole('toolbar', {
       name: 'Position de la photo dans le cercle',
@@ -365,7 +366,7 @@ describe('AvatarPickerModal, photo tab', () => {
         throw new DOMException('The object can not be found here.', 'NotFoundError');
       },
     });
-    renderPicker();
+    renderPhotoTab();
     await choose(jpeg());
     const area = await screen.findByRole('toolbar', {
       name: 'Position de la photo dans le cercle',
@@ -382,7 +383,7 @@ describe('AvatarPickerModal, photo tab', () => {
 
   it('stops following the pointer once the button is released outside the frame', async () => {
     Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
-    renderPicker();
+    renderPhotoTab();
     await choose(jpeg());
     const area = await screen.findByRole('toolbar', {
       name: 'Position de la photo dans le cercle',
@@ -432,7 +433,7 @@ describe('AvatarPickerModal, photo tab', () => {
       photoAvatarId: PHOTO_ID,
       generatedAvatarId: 'bolt',
     });
-    await userEvent.click(screen.getByRole('tab', { name: '📷 Ma photo' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Ma photo' }));
 
     const tile = screen.getByRole('radio', { name: 'Utiliser ma photo' });
     expect(tile).toHaveAttribute('aria-checked', 'false');
@@ -456,26 +457,12 @@ describe('AvatarPickerModal, photo tab', () => {
         })
       ),
     });
-    await userEvent.click(screen.getByRole('tab', { name: '📷 Ma photo' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Ma photo' }));
 
     await userEvent.click(screen.getByRole('radio', { name: 'Utiliser ma photo' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Cette photo n’existe plus. Ajoutez-en une nouvelle.'
-    );
-    expect(props.onClose).not.toHaveBeenCalled();
-  });
-
-  it('stays open with a generic message when a robot could not be saved', async () => {
-    const props = renderPicker({
-      currentAvatarId: 'bolt',
-      onSelect: vi.fn().mockRejectedValue(new ApiError('down', { code: 503 })),
-    });
-
-    await userEvent.click(screen.getByRole('radio', { name: 'Choisir l’avatar alpha' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'L’avatar n’a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.'
     );
     expect(props.onClose).not.toHaveBeenCalled();
   });
@@ -496,7 +483,7 @@ describe('AvatarPickerModal, photo tab', () => {
     'confirms before deleting (current %s, generated %s)',
     async (currentAvatarId, generatedAvatarId, message) => {
       const props = renderPicker({ currentAvatarId, photoAvatarId: PHOTO_ID, generatedAvatarId });
-      await userEvent.click(screen.getByRole('tab', { name: '📷 Ma photo' }));
+      await userEvent.click(screen.getByRole('tab', { name: 'Ma photo' }));
 
       await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
       const dialog = await screen.findByTestId('avatar-photo-delete');
@@ -527,51 +514,175 @@ describe('AvatarPickerModal, photo tab', () => {
   });
 });
 
-describe('AvatarPickerModal, robots and emojis', () => {
-  const avatarRadio = (id: string) => screen.getByRole('radio', { name: `Choisir l’avatar ${id}` });
+describe('AvatarPickerModal, characters', () => {
+  const portrait = (name: string) => screen.getByRole('radio', { name });
 
-  it('moves the selection with the arrows without saving or closing', async () => {
+  it.each([
+    ['there is no avatar yet', ''],
+    ['a character is the avatar', 'sheriff'],
+    ['a robot chosen before is the avatar', 'bolt'],
+  ])('opens on the characters when %s', (_case, currentAvatarId) => {
+    renderPicker({ currentAvatarId });
+
+    expect(screen.getByRole('tab', { name: 'Personnages' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+  });
+
+  it('shows the twelve universes in order, eight portraits each', () => {
+    renderPicker();
+
+    const universes = screen.getAllByRole('heading', { level: 3 });
+    expect(universes.map((heading) => heading.textContent)).toEqual([
+      'Western',
+      'Science-fiction',
+      'Épouvante',
+      'Film noir',
+      'Fantasy',
+      'Aventure',
+      'Super-héros',
+      'Péplum',
+      'Comédie musicale',
+      'Arts martiaux',
+      'Années 80',
+      'Animaux',
+    ]);
+    expect(screen.getAllByRole('radio')).toHaveLength(96);
+  });
+
+  it('names each portrait with its universe and draws it from the site', () => {
+    renderPicker();
+
+    const radio = portrait('La femme fatale, Film noir');
+    expect(radio.querySelector('img')).toHaveAttribute(
+      'src',
+      '/avatars/characters/femme-fatale.svg'
+    );
+  });
+
+  it('checks the current character', () => {
+    renderPicker({ currentAvatarId: 'witch' });
+
+    expect(portrait('La sorcière, Épouvante')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('checks no portrait while a robot chosen before is the avatar', () => {
+    renderPicker({ currentAvatarId: 'bolt' });
+
+    expect(
+      screen.getAllByRole('radio').filter((radio) => radio.getAttribute('aria-checked') === 'true')
+    ).toEqual([]);
+  });
+
+  it('saves the clicked portrait and closes', async () => {
     const user = userEvent.setup();
-    const props = renderPicker({ currentAvatarId: 'alpha' });
+    const props = renderPicker();
 
-    avatarRadio('alpha').focus();
+    await user.click(portrait('Le pingouin, Animaux'));
+
+    expect(props.onSelect).toHaveBeenCalledExactlyOnceWith('penguin');
+    await waitFor(() => expect(props.onClose).toHaveBeenCalled());
+  });
+
+  it('moves the selection with the arrows, from one universe to the next, without saving', async () => {
+    const user = userEvent.setup();
+    const props = renderPicker({ currentAvatarId: 'rider' });
+
+    portrait('La cavalière, Western').focus();
     await user.keyboard('{ArrowRight}');
 
-    expect(avatarRadio('beta')).toHaveFocus();
-    expect(avatarRadio('beta')).toHaveAttribute('aria-checked', 'true');
+    expect(portrait('L’astronaute, Science-fiction')).toHaveFocus();
+    expect(portrait('L’astronaute, Science-fiction')).toHaveAttribute('aria-checked', 'true');
     expect(props.onSelect).not.toHaveBeenCalled();
     expect(props.onClose).not.toHaveBeenCalled();
   });
 
-  it('saves the avatar reached with the arrows once it is activated', async () => {
+  it('saves the portrait reached with the arrows once it is activated', async () => {
     const user = userEvent.setup();
-    const props = renderPicker({ currentAvatarId: 'alpha' });
+    const props = renderPicker({ currentAvatarId: 'sheriff' });
 
-    avatarRadio('alpha').focus();
+    portrait('Le shérif, Western').focus();
     await user.keyboard('{ArrowRight}{ArrowRight}{Enter}');
 
-    expect(props.onSelect).toHaveBeenCalledExactlyOnceWith('bolt');
+    expect(props.onSelect).toHaveBeenCalledExactlyOnceWith('pioneer');
   });
 
-  it('saves the clicked avatar', async () => {
+  it('drops the browsed portrait when the dialog is closed without saving', async () => {
     const user = userEvent.setup();
-    const props = renderPicker({ currentAvatarId: 'alpha' });
+    const props = renderPicker({ currentAvatarId: 'sheriff' });
 
-    await user.click(avatarRadio('gamma'));
-
-    expect(props.onSelect).toHaveBeenCalledExactlyOnceWith('gamma');
-  });
-
-  it('drops the browsed avatar when the dialog is closed without saving', async () => {
-    const user = userEvent.setup();
-    const props = renderPicker({ currentAvatarId: 'alpha' });
-
-    avatarRadio('alpha').focus();
+    portrait('Le shérif, Western').focus();
     await user.keyboard('{ArrowRight}');
     await user.click(screen.getByRole('button', { name: 'Fermer' }));
 
     expect(props.onClose).toHaveBeenCalledTimes(1);
     expect(props.onSelect).not.toHaveBeenCalled();
-    expect(avatarRadio('alpha')).toHaveAttribute('aria-checked', 'true');
+    expect(portrait('Le shérif, Western')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('scrolls to a universe from its shortcut', async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    renderPicker();
+
+    await user.click(screen.getByRole('button', { name: 'Animaux' }));
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(
+      screen.getByRole('heading', { level: 3, name: 'Animaux' }).closest('section')
+    );
+  });
+
+  it('marks the shortcut of the universe it goes to', async () => {
+    const user = userEvent.setup();
+    Element.prototype.scrollIntoView = vi.fn();
+    renderPicker();
+    const shortcut = (name: string) => screen.getByRole('button', { name });
+
+    expect(shortcut('Western')).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(shortcut('Années 80'));
+
+    expect(shortcut('Années 80')).toHaveAttribute('aria-pressed', 'true');
+    expect(shortcut('Western')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('opens on the universe of the current portrait', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    renderPicker({ currentAvatarId: 'penguin' });
+
+    await waitFor(() =>
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
+    );
+    expect(scrollIntoView.mock.contexts[0]).toBe(
+      screen.getByRole('heading', { level: 3, name: 'Animaux' }).closest('section')
+    );
+    expect(screen.getByRole('button', { name: 'Animaux' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('opens at the top when the avatar is not a portrait', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    renderPicker({ currentAvatarId: 'bolt' });
+    await new Promise(requestAnimationFrame);
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Western' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('stays open with a generic message when a portrait could not be saved', async () => {
+    const props = renderPicker({
+      onSelect: vi.fn().mockRejectedValue(new ApiError('down', { code: 503 })),
+    });
+
+    await userEvent.click(portrait('Le shérif, Western'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'L’avatar n’a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.'
+    );
+    expect(props.onClose).not.toHaveBeenCalled();
   });
 });

@@ -119,9 +119,7 @@ public sealed class PatchUserProfileRequest
 
     public IReadOnlyList<TriggerWarning>? HiddenTriggerWarnings { get; init; }
 
-    [RegularExpression(
-        "^(alpha|beta|bolt|byte|crux|delta|flux|forge|gamma|jolt|kilo|laser|dex|sigma|droid|theta|chip|vibe|cute|wink|hero|halo|grin|cool|keen|jazz|fizz|zest|bold|epic|bask|nod|glow|zoom|snap|luxe)$",
-        ErrorMessage = "avatarId is invalid")]
+    [SelectableAvatar]
     public string? AvatarId { get; init; }
 
     public bool? UseAvatarPhoto { get; init; }
