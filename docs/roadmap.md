@@ -38,6 +38,13 @@ Aucune entrée : la suivante est la première de Prochainement.
 2. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
 3. `M` **Avatars de personnages de films** : comme sur Netflix, le choix d'avatar propose des portraits de personnages de cinéma, rangés par univers, à la place des robots et des emoji. La photo personnelle reste. Les images doivent être libres d'usage (illustrations maison plutôt que captures de films), point à trancher au cadrage.
 4. `?` **Retravailler la page d'ajout de film** : la fenêtre où l'on cherche et propose un film dans une soirée est reprise, et la pioche ne tire plus que parmi les films que les filtres choisis laissent affichés (genres, décennie, durée), au lieu de toute la liste « À voir ensemble » du groupe. Périmètre à cadrer.
+5. `M` **Alerte d'arrivée en streaming** : quand un film de la liste « À voir ensemble » d'un groupe arrive sur une plateforme en France, ses membres sont prévenus, avec un bouton qui crée une soirée du groupe où le film est déjà proposé.
+6. `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
+7. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
+8. `M` **Trois cartes de plus dans le bilan de l'année** : les films qui ont mis tout le groupe d'accord, le membre le plus assidu aux soirées et les genres préférés du groupe. Les deux dernières demandent des données que le bilan ne renvoie pas encore (présence aux soirées, genres des films).
+9. `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
+10. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
+11. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
 
 ---
 
@@ -45,7 +52,6 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 ### La soirée, du vote à la note
 
-- `L` **Rejoindre une soirée sans compte** : un invité entre dans une soirée avec un simple prénom, propose des films et vote sans s'inscrire. Le compte lui est proposé après le recap, pour garder ses notes et retrouver la soirée.
 - `L` **Plateformes de streaming par compte** : chacun renseigne dans son profil ses abonnements, et une soirée marque disponible un film présent sur la plateforme d'au moins un participant. Un panneau de la soirée liste les plateformes retenues, à cocher ou décocher à la main.
 - `M` **Notes à l'aveugle, révélées ensemble** : les notes d'un film restent cachées jusqu'à ce que tous les participants aient noté, ou 48 h après la soirée. Une notification annonce alors leur révélation, avec la moyenne, le plus grand écart, qui a adoré et qui a détesté.
 - `M` **Un agenda des soirées à suivre** : un lien à coller une fois dans Google Agenda ou le Calendrier d'Apple, où chaque soirée rejointe et chaque soirée de ses groupes apparaît d'elle-même et suit ses changements de date.
@@ -57,23 +63,17 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 ### Bibliothèque de films
 
-- `M` **Alerte d'arrivée en streaming** : quand un film de la liste « À voir ensemble » d'un groupe arrive sur une plateforme en France, ses membres sont prévenus, avec un bouton qui crée une soirée du groupe où le film est déjà proposé.
 - `L` **Listes intelligentes** : une liste qui se remplit toute seule dans tout le catalogue TMDB à partir de règles combinées (genres, décennie, note, durée, acteurs, réalisateur, plateformes) et se met à jour d'elle-même, à enregistrer dans Mes listes comme une saga.
-- `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
 
 ### Fiches films
 
-- `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
 - `XL` **Vrai support des séries (progression par épisode)** : suivre la saison et l'épisode en cours d'une série et le prochain à voir, via les endpoints TMDB dédiés. Remplace le traitement actuel d'une série comme un simple film.
 
 ### Profil et social
 
-- `M` **Une liste en vitrine sur le profil** : un membre épingle l'une de ses listes publiques en haut de son profil, avec ses affiches et son nombre de films, pour la montrer à ceux qui le visitent.
-- `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
 - `M` **Compatibilité ciné** : score de compatibilité avec un ami, calculé sur les films « déjà vu » et les notes en commun.
 - `L` **Badges / achievements** : quatre badges (Organisateur, Cinéphile, Faiseur de rois, Juré assidu), dont le code de calcul a été supprimé ; à concevoir avec un design abouti et réimplémenter.
 - `L` **Fil d'actualité** : un fil qui rassemble l'activité des comptes suivis (soirées créées et terminées, films notés, listes publiées) et les soirées publiques à venir. Il prolonge la rangée « Vos amis ont vu » de l'accueil, limitée aux films vus.
-- `M` **Trois cartes de plus dans le bilan de l'année** : les films qui ont mis tout le groupe d'accord, le membre le plus assidu aux soirées et les genres préférés du groupe. Les deux dernières demandent des données que le bilan ne renvoie pas encore (présence aux soirées, genres des films).
 - `L` **Sondage de soirée dans un groupe** : sur la page d'un groupe, un membre propose plusieurs idées de soirée (thème, lieu, description, horaire) et les membres votent pour celles qui leur plaisent. L'idée retenue devient une soirée du groupe, déjà réglée. Prolonge le sondage de disponibilité.
 - `L` **Chat de groupe** : discussion en temps réel entre les membres d'un groupe, sur la page du groupe (panneau latéral sur ordinateur, onglet sur mobile), pour parler des films vus et organiser la prochaine soirée sans passer par une autre messagerie.
 - `XL` **Messages privés** : messagerie directe entre deux utilisateurs qui se suivent mutuellement, accessible depuis le profil public ou la liste de follows, pour organiser une soirée en dehors d'une soirée existante.
