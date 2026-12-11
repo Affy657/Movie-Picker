@@ -59,6 +59,18 @@
         "path": "apps/api-dotnet/MoviePicker.Api/Application/UseCases/Shared/EventConfigLimits.cs",
         "pattern": "\\bLegacyHideAdultTitles\\b"
       }
+    },
+    {
+      "what": "The robot and emoji avatar ids that PATCH /auth/me still accepts (AvatarCatalog.LegacyGenerated in AvatarCatalog.Selectable): Selectable keeps only Characters, then pnpm run openapi:sync shrinks the avatarId enum of PatchUserProfileRequest. The front keeps drawing these ids for the accounts that already have one (LegacyAvatarId in apps/web/src/shared/utils/avatar.ts)",
+      "why": "The front of 1.57.0 and older only offers robots and emoji, and a service worker keeps an old front for days: the API N serves the front N-1 (AGENTS.md, Compatible avec la version d'avant). The character portraits ship in the first release after v1.57.0",
+      "after": {
+        "firstReleaseAfter": "v1.57.0",
+        "days": 30
+      },
+      "exists": {
+        "path": "apps/api-dotnet/MoviePicker.Api/Domain/AvatarCatalog.cs",
+        "pattern": "Selectable\\s*=\\s*\\[\\.\\. Characters, \\.\\. LegacyGenerated\\]"
+      }
     }
   ],
   "migrationAppliedAt": {}

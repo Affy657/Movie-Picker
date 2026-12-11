@@ -177,7 +177,7 @@ internal static partial class DevelopmentScenarioSeed
             {
                 UiTheme = "light",
                 AccentColor = "pink",
-                AvatarId = "cute",
+                AvatarId = "witch",
                 Bio = "Team comédies & feel-good 🍿",
                 IsProfilePublic = true
             },
@@ -189,7 +189,7 @@ internal static partial class DevelopmentScenarioSeed
             {
                 UiTheme = "system",
                 AccentColor = "blue",
-                AvatarId = "cool",
+                AvatarId = "detective",
                 Bio = "SF, thrillers et popcorn. Watchlist masquée, pour tester le réglage.",
                 IsProfilePublic = true,
                 IsWatchlistPublic = false
@@ -202,7 +202,7 @@ internal static partial class DevelopmentScenarioSeed
             {
                 UiTheme = "dark",
                 AccentColor = "green",
-                AvatarId = "halo",
+                AvatarId = "astronaut",
                 Bio = "Profil privé — sert à tester le 404 et l'impossibilité de suivre.",
                 IsProfilePublic = false
             },
@@ -214,7 +214,7 @@ internal static partial class DevelopmentScenarioSeed
             {
                 UiTheme = "light",
                 AccentColor = "orange",
-                AvatarId = "zest",
+                AvatarId = "fox",
                 IsProfilePublic = true
             },
             ct).ConfigureAwait(false);
@@ -225,7 +225,7 @@ internal static partial class DevelopmentScenarioSeed
             {
                 UiTheme = "system",
                 AccentColor = "purple",
-                AvatarId = "glow",
+                AvatarId = "queen",
                 Bio = "Cinéphile du dimanche. Personne ne me suit : la recherche « zoe » ou « lefevre », sans accent, doit me trouver.",
                 IsProfilePublic = true
             },
