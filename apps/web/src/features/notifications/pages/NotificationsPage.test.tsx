@@ -84,6 +84,9 @@ function inboxItem(
     groupId: null,
     groupName: null,
     groupInvitationPending: false,
+    movieTmdbId: null,
+    movieMediaType: null,
+    providers: [],
     isRead: false,
     createdAt: '2026-06-03T10:00:00Z',
     ...item,
@@ -340,6 +343,82 @@ describe('NotificationsPage (MSW)', () => {
     expect(await screen.findByRole('link', { name: /votre bilan 2026 est prêt/i })).toHaveAttribute(
       'href',
       ROUTES.personalYearReview(2026)
+    );
+  });
+
+  it('tells a title of a group list arrived on streaming and offers a night with it already proposed', async () => {
+    server.use(
+      authedUserHandler,
+      serveTypedInbox([
+        inboxItem({
+          ...base,
+          id: 'sa',
+          type: 'streamingarrival',
+          movieTitle: 'Barbie',
+          movieTmdbId: 346698,
+          movieMediaType: 'movie',
+          providers: [
+            { name: 'Canal+', logoPath: null },
+            { name: 'Amazon Prime Video', logoPath: null },
+          ],
+          groupId: 'g1',
+          groupName: 'Les Cinéphiles',
+        }),
+      ])
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          element.textContent ===
+            'Barbie arrive sur Canal+ et Amazon Prime Video, dans la liste «\u00a0Les Cinéphiles\u00a0»'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Créer une soirée' })).toHaveAttribute(
+      'href',
+      ROUTES.createEventProposing({ tmdbId: 346698, mediaType: 'movie' }, 'g1')
+    );
+    expect(screen.getByRole('link', { name: 'Voir le film' })).toHaveAttribute(
+      'href',
+      ROUTES.moviePage({ tmdbId: 346698, mediaType: 'movie', title: 'Barbie' })
+    );
+  });
+
+  it('tells a title of the personal list arrived on streaming, the night left without a group', async () => {
+    server.use(
+      authedUserHandler,
+      serveTypedInbox([
+        inboxItem({
+          ...base,
+          id: 'sa',
+          type: 'streamingarrival',
+          movieTitle: 'Severance',
+          movieTmdbId: 95396,
+          movieMediaType: 'tv',
+          providers: [{ name: 'Apple TV+', logoPath: null }],
+        }),
+      ])
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          element.textContent === 'Severance arrive sur Apple TV+, dans votre liste à voir'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Créer une soirée' })).toHaveAttribute(
+      'href',
+      '/new?movie=95396&mediaType=tv'
+    );
+    expect(screen.getByRole('link', { name: 'Voir la série' })).toHaveAttribute(
+      'href',
+      ROUTES.moviePage({ tmdbId: 95396, mediaType: 'tv', title: 'Severance' })
     );
   });
 

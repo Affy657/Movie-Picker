@@ -21,6 +21,7 @@ export type CreatedNight = {
   time: string;
   url: string;
   configNotSaved: boolean;
+  titleNotProposed: string | null;
   group: CreatedNightGroup | null;
 };
 
@@ -106,6 +107,11 @@ export default function CreateEventInvitation({
         ) : null}
         {night.configNotSaved ? (
           <output className={styles.configWarning}>{t('events.create.configNotSaved')}</output>
+        ) : null}
+        {night.titleNotProposed ? (
+          <output className={styles.configWarning}>
+            {t('events.create.titleNotProposed', { title: night.titleNotProposed })}
+          </output>
         ) : null}
         {toGroup ? null : linkRow}
         <div className={styles.actionList}>

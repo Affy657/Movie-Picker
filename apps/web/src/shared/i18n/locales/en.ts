@@ -1189,6 +1189,7 @@ export const en: BaseLocale = {
       groupNone: 'None',
       fromPoll:
         'Slot picked from the group poll. Once created, the poll closes and the whole group is notified.',
+      titleProposed: '**{{title}}** will be proposed as soon as the night is created.',
       groupHintAlone: 'You are alone in this group for now: invite your friends from My groups.',
       themeSectionLabel: 'Mood',
       themeLabel: 'Theme',
@@ -1204,6 +1205,8 @@ export const en: BaseLocale = {
       pastDateHint: 'This date is already in the past.',
       dateTooEarly: 'This date is too far in the past: the movie night would already be over.',
       dateTooFar: 'A movie night can be planned at most {{years}} years ahead.',
+      titleNotProposed:
+        'The movie night is created, but {{title}} could not be proposed. Propose it from the movie night.',
       configNotSaved:
         'The movie night is created, but its options could not be saved. Set them from the movie night settings.',
       rules: {
@@ -3490,6 +3493,7 @@ export const en: BaseLocale = {
     prefGroupInvitation: 'Invitation to a group',
     prefGroupNight: 'New night in one of your groups',
     prefGroupPoll: 'Date poll in one of your groups',
+    prefStreamingArrival: 'A title from your lists arrives on streaming',
     prefYearReview: 'Your year in review, in December',
     prefRemovedFromEvent: 'The host removes you from an event',
     prefHostRoleReceived: 'You become the host of a movie night',
@@ -3539,6 +3543,12 @@ export const en: BaseLocale = {
     removedFromEventText: 'The host removed you from **{{eventTitle}}**.',
     hostRoleReceivedText:
       'The host of **{{eventTitle}}** deleted their account: you now host this movie night.',
+    streamingArrivalGroupText:
+      '**{{movie}}** arrives on {{providers}}, in the list “**{{groupName}}**”',
+    streamingArrivalListText: '**{{movie}}** arrives on {{providers}}, in your watchlist',
+    streamingArrivalCreateNight: 'Create a night',
+    streamingArrivalSeeMovie: 'See the movie',
+    streamingArrivalSeeShow: 'See the show',
     unknownText: 'New activity on Movie Picker.',
     groupInvitationAcceptAria: 'Accept the invitation to the group “{{groupName}}”',
     groupInvitationDeclineAria: 'Decline the invitation to the group “{{groupName}}”',

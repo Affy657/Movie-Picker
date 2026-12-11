@@ -17,6 +17,7 @@ import { useLocale, useTranslation, type TranslationKey, type Translate } from '
 import type { LocaleCode } from '@/shared/i18n/locales';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { formatRelativeTime } from '@/shared/utils/formatRelativeTime';
+import { isSafeTmdbLogoUrl, tmdbLogoSrcForUi } from '@/shared/utils/tmdbLogo';
 import {
   acceptGroupInvitation,
   acceptListInvitation,
@@ -30,7 +31,7 @@ import {
 import { notifIcon } from '@/features/notifications/utils/notifIcon';
 import { renderNotificationText } from '@/features/notifications/utils/renderNotificationText';
 import { groupInboxItems, type InboxGroup } from '@/features/notifications/utils/groupInboxItems';
-import Button from '@/shared/components/Button';
+import Button, { buttonClass } from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import styles from './NotificationsPage.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -135,12 +136,31 @@ const NOTIFICATION_TEXT_KEYS = {
   Record<UserNotificationItem['type'], { plain: TranslationKey; grouped?: TranslationKey }>
 >;
 
-function notifText(item: UserNotificationItem, t: Translate, withinEventGroup = false): ReactNode {
+function streamingArrivalTitle(item: UserNotificationItem) {
+  if (item.type !== 'streamingarrival' || item.movieTmdbId === null) return null;
+  return { tmdbId: item.movieTmdbId, mediaType: item.movieMediaType ?? 'movie' } as const;
+}
+
+function textKey(item: UserNotificationItem, withinEventGroup: boolean): TranslationKey | null {
+  if (item.type === 'streamingarrival')
+    return item.groupId
+      ? 'notifications.streamingArrivalGroupText'
+      : 'notifications.streamingArrivalListText';
   const keys = NOTIFICATION_TEXT_KEYS[item.type as keyof typeof NOTIFICATION_TEXT_KEYS] as
     { plain: TranslationKey; grouped?: TranslationKey } | undefined;
-  if (!keys) return t('notifications.unknownText');
+  if (!keys) return null;
+  return withinEventGroup ? (keys.grouped ?? keys.plain) : keys.plain;
+}
 
-  const key = withinEventGroup ? (keys.grouped ?? keys.plain) : keys.plain;
+function notifText(
+  item: UserNotificationItem,
+  t: Translate,
+  locale: LocaleCode,
+  withinEventGroup = false
+): ReactNode {
+  const key = textKey(item, withinEventGroup);
+  if (!key) return t('notifications.unknownText');
+
   return renderNotificationText(t(key), {
     name: item.actorDisplayName ?? '',
     movie: item.movieTitle ?? '',
@@ -148,7 +168,21 @@ function notifText(item: UserNotificationItem, t: Translate, withinEventGroup = 
     listName: item.listName ?? '',
     groupName: item.groupName ?? '',
     year: String(announcedYear(item)),
+    providers: new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(
+      item.providers.map((provider) => provider.name)
+    ),
   });
+}
+
+function NotifIcon({ item }: Readonly<{ item: UserNotificationItem }>) {
+  if (item.actorDisplayName)
+    return (
+      <Avatar avatarId={item.actorAvatarId ?? undefined} pseudo={item.actorDisplayName} size="xs" />
+    );
+  const logoPath = item.providers[0]?.logoPath ?? null;
+  if (isSafeTmdbLogoUrl(logoPath))
+    return <img className={styles.itemLogo} src={tmdbLogoSrcForUi(logoPath)} alt="" />;
+  return notifIcon(item.type);
 }
 
 function InvitationAnswers({
@@ -211,23 +245,14 @@ function NotifRow({
   withinEventGroup?: boolean;
 }>) {
   const to = notifDestination(item);
-  const hasActor = !!item.actorDisplayName;
   const rowClassName = `${styles.item} ${item.isRead ? '' : styles.itemUnread}`;
   const content = (
     <>
       <span className={styles.itemIcon} aria-hidden>
-        {hasActor ? (
-          <Avatar
-            avatarId={item.actorAvatarId ?? undefined}
-            pseudo={item.actorDisplayName ?? undefined}
-            size="xs"
-          />
-        ) : (
-          notifIcon(item.type)
-        )}
+        <NotifIcon item={item} />
       </span>
       <span className={styles.itemBody}>
-        <p className={styles.itemText}>{notifText(item, t, withinEventGroup)}</p>
+        <p className={styles.itemText}>{notifText(item, t, locale, withinEventGroup)}</p>
       </span>
       <span className={styles.itemTime}>{formatRelativeTime(item.createdAt, locale)}</span>
     </>
@@ -236,6 +261,35 @@ function NotifRow({
   const handleClick = () => {
     if (!item.isRead) onRead(item.id);
   };
+
+  const arrivedTitle = streamingArrivalTitle(item);
+  if (arrivedTitle) {
+    return (
+      <div className={`${rowClassName} ${styles.itemWithAnswers}`}>
+        {content}
+        <span className={styles.itemAnswers}>
+          <Link
+            className={buttonClass({ variant: 'primary', size: 'sm' })}
+            to={ROUTES.createEventProposing(arrivedTitle, item.groupId ?? undefined)}
+            onClick={handleClick}
+          >
+            {t('notifications.streamingArrivalCreateNight')}
+          </Link>
+          <Link
+            className={buttonClass({ size: 'sm' })}
+            to={ROUTES.moviePage({ ...arrivedTitle, title: item.movieTitle ?? undefined })}
+            onClick={handleClick}
+          >
+            {t(
+              arrivedTitle.mediaType === 'tv'
+                ? 'notifications.streamingArrivalSeeShow'
+                : 'notifications.streamingArrivalSeeMovie'
+            )}
+          </Link>
+        </span>
+      </div>
+    );
+  }
 
   if (answers && awaitsAnswer(item, answers.answered)) {
     return (

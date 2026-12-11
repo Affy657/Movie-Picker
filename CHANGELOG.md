@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Prévenu quand un film arrive en streaming** : quand un film de la liste « À voir ensemble » d’un de vos groupes, ou de votre liste « À voir », arrive sur une plateforme d’abonnement en France, une notification le signale. Son bouton « Créer une soirée » ouvre une nouvelle soirée où le film sera proposé dès la création. Un réglage des notifications permet de couper ces alertes.
+
+### Changed
+
+- **La frise du dossier technique** : l’alerte d’arrivée en streaming quitte ce qui vient ensuite.
+
 ## [1.57.0] - 2026-12-11
 
 ### Added

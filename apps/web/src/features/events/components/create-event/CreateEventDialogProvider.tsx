@@ -38,6 +38,7 @@ export default function CreateEventDialogProvider({ children }: Readonly<{ child
             reuse={session.options.reuse ?? null}
             groupId={session.options.groupId ?? null}
             fromPoll={session.options.fromPoll ?? null}
+            proposedTitle={session.options.proposedTitle ?? null}
           />
         </Suspense>
       ) : null}
