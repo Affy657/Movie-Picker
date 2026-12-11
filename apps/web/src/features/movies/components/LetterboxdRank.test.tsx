@@ -14,7 +14,7 @@ describe('LetterboxdTopMention', () => {
       </LocaleProvider>
     );
 
-    expect(screen.getByRole('link', { name: '#3 du top 500 Letterboxd' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Place 3 du top 500 Letterboxd' })).toHaveAttribute(
       'href',
       '/films/top-500-letterboxd'
     );

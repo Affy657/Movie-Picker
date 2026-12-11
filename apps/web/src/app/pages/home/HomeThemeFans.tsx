@@ -14,6 +14,7 @@ import { useLetterboxdTopPreview } from '@/features/movies/hooks/useLetterboxdTo
 import styles from './HomeThemeFans.module.css';
 
 const SKELETON_FANS = 5;
+const MAX_FANS = THEME_KEYS.length;
 
 function orderedThemes(previews: ShowcaseThemePreview[]) {
   const byTheme = new Map(previews.map((preview) => [preview.theme, preview.posters]));
@@ -25,13 +26,8 @@ function orderedThemes(previews: ShowcaseThemePreview[]) {
   });
 }
 
-function LetterboxdTopFan() {
+function LetterboxdTopFan({ posters }: Readonly<{ posters: string[] }>) {
   const { t } = useTranslation();
-  const { data } = useLetterboxdTopPreview();
-  const posters = (data?.ready ? data.items : [])
-    .map((item) => posterImageSrc(item.posterPath))
-    .filter(Boolean);
-  if (posters.length === 0) return null;
   return (
     <li>
       <Link to={ROUTES.letterboxdTop} className={styles.themeLink}>
@@ -45,15 +41,30 @@ function LetterboxdTopFan() {
   );
 }
 
+function useHomeFans() {
+  const themes = useShowcaseThemes();
+  const top = useLetterboxdTopPreview();
+  const topPosters = (top.data?.ready ? top.data.items : []).flatMap((item) => {
+    const src = posterImageSrc(item.posterPath);
+    return src ? [src] : [];
+  });
+  const themeRoom = MAX_FANS - (topPosters.length > 0 ? 1 : 0);
+  return {
+    themes,
+    topPosters,
+    items: orderedThemes(themes.data ?? []).slice(0, themeRoom),
+    pending: themes.isPending || top.isPending,
+  };
+}
+
 export default function HomeThemeFans() {
   const { t } = useTranslation();
-  const themes = useShowcaseThemes();
-  const items = orderedThemes(themes.data ?? []);
+  const { themes, topPosters, items, pending } = useHomeFans();
 
-  if (themes.isSuccess && items.length === 0) return null;
+  if (!pending && themes.isSuccess && items.length === 0 && topPosters.length === 0) return null;
 
   let body;
-  if (themes.isPending) {
+  if (pending) {
     body = (
       <SkeletonScreen label={t('showcase.loading')}>
         <div className={styles.grid}>
@@ -75,7 +86,7 @@ export default function HomeThemeFans() {
   } else {
     body = (
       <ul className={styles.grid}>
-        <LetterboxdTopFan />
+        {topPosters.length > 0 && <LetterboxdTopFan posters={topPosters} />}
         {items.map(({ theme, posters }) => (
           <li key={theme}>
             <Link to={ROUTES.showcaseTheme(theme)} className={styles.themeLink}>

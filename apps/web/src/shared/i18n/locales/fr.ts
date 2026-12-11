@@ -2591,6 +2591,8 @@ export const fr = {
         'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la saga : un film ajouté à la saga n’y arrivera pas.',
       hintTheme:
         'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la sélection : un film ajouté à la sélection n’y arrivera pas.',
+      hintRanking:
+        'Une liste à vous, que vous pouvez modifier. Elle ne suit plus le classement : ses mises à jour n’y arriveront pas.',
       submit: 'Créer la copie',
       hintMemberList:
         'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la liste d’origine : un film qui y est ajouté n’arrivera pas dans la copie.',

@@ -74,6 +74,7 @@ export const queryKeys = {
     letterboxdRating: (tmdbId: number) => ['movies', 'letterboxd-rating', tmdbId] as const,
     letterboxdTop: (lang: string) => ['movies', 'letterboxd-top', lang] as const,
     letterboxdTopPreview: (lang: string) => ['movies', 'letterboxd-top-preview', lang] as const,
+    letterboxdTopRanks: () => ['movies', 'letterboxd-top-ranks'] as const,
     peopleSearch: (query: string, lang: string) =>
       ['movies', 'people', 'search', query, lang] as const,
     personCredits: (personId: number, lang: string) =>

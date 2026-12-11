@@ -5,6 +5,8 @@ export const LETTERBOXD_TOP_SOURCE = { sourceType: 'letterboxdTop', sourceId: 't
 
 export type LetterboxdTop = ApiSchemas['LetterboxdTopResponse'];
 
+export type LetterboxdTopRanks = ApiSchemas['LetterboxdTopRanksResponse'];
+
 type SavedTop = ApiSchemas['SavedListSummaryResponse'];
 
 export const LETTERBOXD_TOP_PREVIEW_SIZE = 3;
@@ -17,6 +19,11 @@ export async function fetchLetterboxdTop(
     options.signal ? { signal: options.signal } : undefined
   );
   return { ...top, items: Array.isArray(top.items) ? top.items : [] };
+}
+
+export async function fetchLetterboxdTopRanks(signal?: AbortSignal): Promise<LetterboxdTopRanks> {
+  const top = await fetchApi<LetterboxdTopRanks>('/movies/letterboxd-top/ranks', { signal });
+  return { ...top, ranks: Array.isArray(top.ranks) ? top.ranks : [] };
 }
 
 export async function fetchSavedLetterboxdTop(signal?: AbortSignal): Promise<SavedTop | null> {

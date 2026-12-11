@@ -3,10 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import {
   fetchLetterboxdTop,
+  fetchLetterboxdTopRanks,
   fetchSavedLetterboxdTop,
   LETTERBOXD_TOP_PREVIEW_SIZE,
   LETTERBOXD_TOP_SOURCE,
-  type LetterboxdTop,
+  type LetterboxdTopRanks,
 } from '@/features/movies/api/letterboxdTopApi';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useLocale } from '@/shared/i18n';
@@ -19,25 +20,16 @@ export type LetterboxdRanks = ReadonlyMap<number, number>;
 
 const NO_RANKS: LetterboxdRanks = new Map();
 
-const ranksByTop = new WeakMap<LetterboxdTop, LetterboxdRanks>();
-
-function ranksOf(top: LetterboxdTop | undefined): LetterboxdRanks {
-  if (!top?.ready) return NO_RANKS;
-  const known = ranksByTop.get(top);
-  if (known) return known;
-  const ranks = new Map<number, number>();
-  for (const item of top.items) if (item.rank != null) ranks.set(item.id, item.rank);
-  ranksByTop.set(top, ranks);
-  return ranks;
+function ranksOf(top: LetterboxdTopRanks): LetterboxdRanks {
+  return top.ready ? new Map(top.ranks.map(({ id, rank }) => [id, rank])) : NO_RANKS;
 }
 
-export function useLetterboxdTop(enabled = true) {
+export function useLetterboxdTop() {
   const { tmdbLanguage } = useLocale();
   return useQuery({
     queryKey: queryKeys.movies.letterboxdTop(tmdbLanguage),
     queryFn: ({ signal }) => fetchLetterboxdTop({ signal }),
     staleTime: (query) => (query.state.data?.ready ? READY_TOP_FRESH_MS : PENDING_TOP_FRESH_MS),
-    enabled,
   });
 }
 
@@ -51,8 +43,14 @@ export function useLetterboxdTopPreview() {
 }
 
 export function useLetterboxdTopRanks(enabled = true): LetterboxdRanks {
-  const { data } = useLetterboxdTop(enabled);
-  return ranksOf(data);
+  const { data } = useQuery({
+    queryKey: queryKeys.movies.letterboxdTopRanks(),
+    queryFn: ({ signal }) => fetchLetterboxdTopRanks(signal),
+    select: ranksOf,
+    staleTime: (query) => (query.state.data?.ready ? READY_TOP_FRESH_MS : PENDING_TOP_FRESH_MS),
+    enabled,
+  });
+  return data ?? NO_RANKS;
 }
 
 export function useShowsLetterboxdRanks(): boolean {

@@ -5,16 +5,16 @@ import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { authMeGuestHandler, createSavedListsHandlers, TEST_API_V1 } from '@/mocks/handlers';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
-import { letterboxdTop, letterboxdTopItem } from '@/test-utils/letterboxdTop';
+import { letterboxdTopRanks } from '@/test-utils/letterboxdTop';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { useLetterboxdCardRank } from '@/features/movies/hooks/useLetterboxdTop';
 import LetterboxdCardRanksProvider from './LetterboxdCardRanksProvider';
 
 let topReads = 0;
 
-const topHandler = http.get(`${TEST_API_V1}/movies/letterboxd-top`, () => {
+const topHandler = http.get(`${TEST_API_V1}/movies/letterboxd-top/ranks`, () => {
   topReads += 1;
-  return apiJson<'LetterboxdTopResponse'>(letterboxdTop([letterboxdTopItem(3, 389)]));
+  return apiJson<'LetterboxdTopRanksResponse'>(letterboxdTopRanks([[389, 3]]));
 });
 
 const memberHandler = http.get(`${TEST_API_V1}/auth/me`, () =>

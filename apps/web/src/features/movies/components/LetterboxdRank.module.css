@@ -25,11 +25,22 @@
 
 .posterRank {
   composes: posterBadge from './movieCardParts.module.css';
+  padding: var(--space-0-5) calc(var(--space-1-5) - var(--tracking-wide)) var(--space-0-5)
+    var(--space-1-5);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   text-transform: none;
   font-variant-numeric: tabular-nums;
+}
+
+.posterRankText {
+  display: inline-block;
+  transform: translateY(var(--text-optical-nudge-caps));
+}
+
+.mention {
+  align-self: flex-start;
 }
 
 .posterCorner {

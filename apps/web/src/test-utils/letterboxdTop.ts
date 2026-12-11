@@ -24,6 +24,13 @@ export function letterboxdTopItem(
   };
 }
 
+export function letterboxdTopRanks(
+  ranks: Array<[tmdbId: number, rank: number]>,
+  ready = true
+): ApiSchemas['LetterboxdTopRanksResponse'] {
+  return { ready, ranks: ranks.map(([id, rank]) => ({ id, rank })) };
+}
+
 export function letterboxdTop(items: TopItem[], ready = true): ApiSchemas['LetterboxdTopResponse'] {
   return {
     ready,

@@ -28,7 +28,9 @@ export function LetterboxdPosterRank({
   return (
     <span className={clsx(styles.posterRank, corner && styles.posterCorner)}>
       <LetterboxdDots />
-      <span aria-hidden>{t('letterboxdTop.rankShort', { rank })}</span>
+      <span className={styles.posterRankText} aria-hidden>
+        {t('letterboxdTop.rankShort', { rank })}
+      </span>
       <span className="visually-hidden">{t('letterboxdTop.rankLabel', { rank })}</span>
     </span>
   );
@@ -47,7 +49,13 @@ export function LetterboxdInlineRank({ rank }: Readonly<{ rank: number }>) {
 export function LetterboxdTopMention({ rank }: Readonly<{ rank: number }>) {
   const { t } = useTranslation();
   return (
-    <Chip href={ROUTES.letterboxdTop} size="sm" leading={<LetterboxdDots />}>
+    <Chip
+      href={ROUTES.letterboxdTop}
+      size="sm"
+      leading={<LetterboxdDots />}
+      ariaLabel={t('letterboxdTop.rankLabel', { rank })}
+      className={styles.mention}
+    >
       {t('letterboxdTop.filmMention', { rank })}
     </Chip>
   );

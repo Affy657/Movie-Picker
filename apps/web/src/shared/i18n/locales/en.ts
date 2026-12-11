@@ -2561,6 +2561,8 @@ export const en: BaseLocale = {
         'A list of your own, that you can edit. It no longer follows the saga: a film added to the saga will not show up in it.',
       hintTheme:
         'A list of your own, that you can edit. It no longer follows the selection: a film added to the selection will not show up in it.',
+      hintRanking:
+        'A list of your own, that you can edit. It no longer follows the ranking: its updates will not show up in it.',
       submit: 'Create the copy',
       hintMemberList:
         'A list of your own, that you can edit. It no longer follows the original list: a film added to it will not show up in the copy.',

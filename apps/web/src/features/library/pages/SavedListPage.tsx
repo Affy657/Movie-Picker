@@ -195,7 +195,8 @@ export default function SavedListPage() {
 
   const { items, watchedCount, isWatched } = useListItemsView(list);
   const sagaSummary = useSagaSummary(list);
-  const sorts = useMemo(() => sourceOrderSorts(t), [t]);
+  const ranked = list?.sourceType === 'letterboxdTop';
+  const sorts = useMemo(() => sourceOrderSorts(t, ranked), [t, ranked]);
 
   if (listQuery.isError && isNotFoundError(listQuery.error)) {
     return (

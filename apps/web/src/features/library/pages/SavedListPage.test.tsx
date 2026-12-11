@@ -225,6 +225,12 @@ describe('SavedListPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Top 500 Letterboxd' })
     ).toBeInTheDocument();
     expect(screen.getByText('Classement Letterboxd')).toBeInTheDocument();
+    expect(sortChoices(await openSortMenu(user, 'Classement'))).toEqual([
+      'Classement',
+      'Titre',
+      'Année',
+    ]);
+    await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Actions de la liste' }));
     const setting = screen.getByRole('menuitemcheckbox', {
       name: /Afficher le rang sur les cartes/,

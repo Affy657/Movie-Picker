@@ -162,6 +162,13 @@ function letterboxdTop(limit) {
   };
 }
 
+function letterboxdTopRanks() {
+  return {
+    ready: true,
+    ranks: Array.from({ length: 500 }, (_, index) => ({ id: 1400 + index, rank: index + 1 })),
+  };
+}
+
 function themes() {
   return {
     items: THEMES.map((theme, index) => ({
@@ -497,6 +504,7 @@ export const STUB_JSON_ROUTES = [
     path: '/api/v1/movies/letterboxd-top',
     respond: ({ query }) => letterboxdTop(Number(query.get('limit') ?? 0)),
   },
+  { path: '/api/v1/movies/letterboxd-top/ranks', respond: letterboxdTopRanks },
   { path: '/api/v1/movies/collections', respond: collections },
   {
     path: '/api/v1/movies/tmdb/{tmdbId}/details',

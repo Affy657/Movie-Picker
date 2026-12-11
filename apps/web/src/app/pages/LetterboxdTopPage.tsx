@@ -23,10 +23,18 @@ import { LetterboxdDots } from '@/features/movies/components/LetterboxdRank';
 import {
   letterboxdRankOf,
   useLetterboxdTop,
-  useLetterboxdTopRanks,
+  type LetterboxdRanks,
 } from '@/features/movies/hooks/useLetterboxdTop';
 
 type RankedEntry = LibraryEntry;
+
+function ranksIn(
+  items: ReadonlyArray<{ id: number; rank?: number | null }> | undefined
+): LetterboxdRanks {
+  return new Map(
+    (items ?? []).flatMap((item) => (item.rank == null ? [] : [[item.id, item.rank] as const]))
+  );
+}
 
 function rankSorts(t: Translate): WatchlistSortConfig {
   return {
@@ -66,7 +74,7 @@ export default function LetterboxdTopPage() {
   const isSignedIn = !!user;
 
   const top = useLetterboxdTop();
-  const ranks = useLetterboxdTopRanks();
+  const ranks = useMemo(() => ranksIn(top.data?.items), [top.data?.items]);
   const savedToggle = useSavedListToggle(LETTERBOXD_TOP_SOURCE, isSignedIn);
   const watchedKeys = useWatchedKeys(isSignedIn);
   const watchlistToggle = useWatchlistToggle(isSignedIn);
