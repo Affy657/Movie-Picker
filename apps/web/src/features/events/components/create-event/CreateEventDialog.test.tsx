@@ -646,6 +646,25 @@ describe('CreateEventDialog', () => {
       expect(proposalBodies()).toHaveLength(1);
     });
 
+    it('opens the night to series when the title to propose is a series', async () => {
+      const user = userEvent.setup();
+      routeApi();
+      mockFetchApi.mockImplementation(
+        ((fallback) => (path: unknown, init?: unknown) =>
+          typeof path === 'string' && path.startsWith('/movies/tmdb/95396/details')
+            ? Promise.resolve({ tmdbId: 95396, mediaType: 'tv', title: 'Severance' })
+            : fallback(path, init))(mockFetchApi.getMockImplementation()!)
+      );
+      renderDialog({ proposedTitle: { tmdbId: 95396, mediaType: 'tv' } });
+
+      await screen.findByText(/sera proposé dès la création/);
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+      await screen.findByRole('heading', { name: 'Soirée créée' });
+
+      expect(configBody()).toMatchObject({ allowSeries: true });
+      expect(proposalBodies()[0]).toMatchObject({ tmdbId: 95396, mediaType: 'tv' });
+    });
+
     it('tells the host when the night is created but the title could not be proposed', async () => {
       const user = userEvent.setup();
       routeApi({ propose: () => Promise.reject(new Error('down')) });

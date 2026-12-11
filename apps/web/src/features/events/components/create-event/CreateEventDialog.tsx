@@ -244,6 +244,13 @@ function openingDraft(
   return startingCreateEventDraft(readCreateEventDraft(), reusing, presetGroupId, now);
 }
 
+function openToProposedSeries(
+  fields: TemplateFormFields,
+  proposedTitle: CreateEventProposedTitle | null
+): TemplateFormFields {
+  return proposedTitle?.mediaType === 'tv' ? { ...fields, allowSeries: true } : fields;
+}
+
 function titleSummary(details: MovieDetails): TitleSummary {
   return {
     tmdbId: details.tmdbId,
@@ -328,7 +335,9 @@ export default function CreateEventDialog({
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.time);
   const [typedTitle, setTypedTitle] = useState<string | null>(initial.typedTitle);
-  const [fields, setFields] = useState<TemplateFormFields>(initial.fields);
+  const [fields, setFields] = useState<TemplateFormFields>(() =>
+    openToProposedSeries(initial.fields, proposedTitle)
+  );
   const [origin, setOrigin] = useState<RulesOrigin>({ kind: 'defaults' });
   const [reuseTarget, setReuseTarget] = useState<CreateEventReuse | null>(reuse);
   const [pickedGroupId, setPickedGroupId] = useState<string | null>(initial.groupId);
