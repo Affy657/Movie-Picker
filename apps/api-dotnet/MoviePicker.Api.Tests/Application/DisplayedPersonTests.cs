@@ -1,5 +1,6 @@
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using Xunit;
 
@@ -50,5 +51,22 @@ public sealed class DisplayedPersonTests
 
         Assert.Null(DisplayedPerson.LinkedTo(new Participant { Pseudo = "Invité" }, cards));
         Assert.Equal("fox", DisplayedPerson.LinkedTo(new Participant { Pseudo = "Léa", UserId = "u-lea" }, cards)?.AvatarId);
+    }
+
+    [Fact]
+    public void From_AUserOrACard_CarriesTheChosenFrame()
+    {
+        Assert.Equal(AvatarFrame.FilmGold, DisplayedPerson.From(Lea() with { AvatarFrame = AvatarFrame.FilmGold }).AvatarFrame);
+        Assert.Equal(AvatarFrame.Clap, DisplayedPerson.From(new UserCard("u-sam", "owl", "sam", true, "Sam", AvatarFrame: AvatarFrame.Clap)).AvatarFrame);
+        Assert.Null(DisplayedPerson.Unknown("u-gone").AvatarFrame);
+    }
+
+    [Fact]
+    public void FollowItemsAndGroupMembers_ShowTheFrameOfThePerson()
+    {
+        var person = DisplayedPerson.From(Lea() with { AvatarFrame = AvatarFrame.Patron });
+
+        Assert.Equal(AvatarFrame.Patron, FollowUserItem.From(person, isFollowedByMe: null).AvatarFrame);
+        Assert.Equal(AvatarFrame.Patron, FriendGroupMemberResponse.From(person, FriendGroupRole.Member, DateTimeOffset.UnixEpoch).AvatarFrame);
     }
 }

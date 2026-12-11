@@ -1,4 +1,5 @@
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Passkeys;
 using MoviePicker.Api.Domain.TriggerWarnings;
@@ -87,6 +88,7 @@ public sealed record ExportedProfile
     public UiThemePreference UiTheme { get; init; }
     public AccentColor AccentColor { get; init; }
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public bool HasPassword { get; init; }
     public DateTimeOffset? TwoFactorEnabledAt { get; init; }
     public IReadOnlyList<string> LinkedProviders { get; init; } = Array.Empty<string>();

@@ -905,7 +905,16 @@ export interface MockEventOptions {
 }
 
 function mockParticipant(_id: string, pseudo: string, isCreator = false) {
-  return { _id, pseudo, isCreator, isCoHost: false, avatarId: '', handle: null, accentColor: null };
+  return {
+    _id,
+    pseudo,
+    isCreator,
+    isCoHost: false,
+    avatarId: '',
+    handle: null,
+    accentColor: null,
+    avatarFrame: null,
+  };
 }
 
 export function createEventDetailHandlers(opts: MockEventOptions) {
@@ -1183,6 +1192,7 @@ function mockGroupMember(member: MockGroupMember): Schemas['FriendGroupMemberRes
     handle,
     displayName,
     avatarId,
+    avatarFrame: null,
     role: member.role ?? 'member',
     joinedAt: MOCK_DATE,
   };

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -60,6 +61,7 @@ public sealed class EventParticipantSummaryResponse
 
     public string? Handle { get; init; }
     public AccentColor? AccentColor { get; init; }
+    public AvatarFrame? AvatarFrame { get; init; }
 }
 
 public sealed class RemovedPersonResponse

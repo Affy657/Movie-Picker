@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
@@ -2070,7 +2071,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     {
         using var scope = _factory.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-        var visible = await users.AddAsync(NewUser("cardpublic") with { AvatarId = "avatar-7", AccentColor = AccentColor.Orange });
+        var visible = await users.AddAsync(NewUser("cardpublic") with { AvatarId = "avatar-7", AccentColor = AccentColor.Orange, AvatarFrame = AvatarFrame.Critic });
         var hidden = await users.AddAsync(NewUser("cardprivate") with { IsProfilePublic = false });
 
         var cards = await users.ListCardsByIdsAsync([visible.Id, hidden.Id, ObjectId.GenerateNewId().ToString()]);
@@ -2081,9 +2082,11 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         Assert.Equal(visible.Handle, visibleCard.Handle);
         Assert.True(visibleCard.IsProfilePublic);
         Assert.Equal(AccentColor.Orange, visibleCard.AccentColor);
+        Assert.Equal(AvatarFrame.Critic, visibleCard.AvatarFrame);
         var hiddenCard = cards.Single(c => c.Id == hidden.Id);
         Assert.False(hiddenCard.IsProfilePublic);
         Assert.Equal(AccentColor.Default, hiddenCard.AccentColor);
+        Assert.Null(hiddenCard.AvatarFrame);
     }
 
     [Fact]

@@ -15,6 +15,7 @@ export function buildUserProfile(overrides: Partial<UserProfile> = {}): UserProf
     avatarId: 'bolt',
     avatarPhotoId: null,
     generatedAvatarId: 'bolt',
+    avatarFrame: null,
     handle: 'lea',
     bio: null,
     isProfilePublic: true,

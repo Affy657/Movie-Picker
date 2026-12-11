@@ -1,3 +1,4 @@
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.Ports;
@@ -25,7 +26,8 @@ public sealed record UserCard(
     string? Handle,
     bool IsProfilePublic,
     string DisplayName = "",
-    AccentColor AccentColor = AccentColor.Default);
+    AccentColor AccentColor = AccentColor.Default,
+    AvatarFrame? AvatarFrame = null);
 
 public interface IUserRepository
 {
