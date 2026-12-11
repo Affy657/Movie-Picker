@@ -1,8 +1,14 @@
 .wrapper[data-variant='desktop'] {
-  grid-column: 1 / -1;
-  padding-bottom: var(--space-6);
-  margin-bottom: var(--space-7);
+  padding: 0 var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.wrapper[data-variant='desktop'] .identity {
+  gap: var(--space-3);
+}
+
+.wrapper[data-variant='desktop'] .identityName {
+  font-size: var(--font-size-md);
 }
 
 .wrapper[data-variant='mobile'] {
@@ -79,33 +85,6 @@
   margin: var(--space-0-5) 0 0;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-}
-
-.identityLink {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  padding: var(--space-2) var(--space-3-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  line-height: var(--leading-none);
-  flex-shrink: 0;
-}
-
-.identityLink span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
-@media (hover: hover) {
-  .identityLink:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary-text-hover);
-  }
 }
 
 .identityLinkMobile {

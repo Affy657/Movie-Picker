@@ -2,7 +2,6 @@
 
 export const ROADMAP_NEXT: readonly { fr: string; en: string }[] = [
   { fr: 'Page d’un groupe', en: 'Group page' },
-  { fr: 'Paramètres revus', en: 'Reworked settings' },
   { fr: 'Alerte d’arrivée en streaming', en: 'Streaming arrival alert' },
   { fr: 'Top 500 Letterboxd', en: 'Letterboxd Top 500' },
   { fr: 'Film ouvert sur sa plateforme', en: 'Open a movie on its platform' },
