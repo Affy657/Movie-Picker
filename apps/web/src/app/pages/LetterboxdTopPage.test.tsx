@@ -60,10 +60,12 @@ describe('LetterboxdTopPage', () => {
     const grid = await screen.findByRole('list', {
       name: 'Films de « Top 500 Letterboxd »',
     });
-    const cards = within(grid).getAllByRole('listitem');
-    expect(cards).toHaveLength(2);
-    expect(within(cards[0]).getByText('Place 1 du top 500 Letterboxd')).toBeInTheDocument();
-    expect(within(cards[1]).getByText('#2')).toBeInTheDocument();
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(grid).getAllByText(/^#\d+$/).map((rank) => rank.textContent)).toEqual([
+      '#1',
+      '#2',
+    ]);
+    expect(within(grid).getByText('Place 1 du top 500 Letterboxd')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Top 500 Letterboxd' })).toBeInTheDocument();
     expect(screen.getByText('Mis à jour par Letterboxd le 7 déc.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Voir sur Letterboxd/ })).toHaveAttribute(

@@ -2,6 +2,12 @@ import clsx from 'clsx';
 import Chip from '@/shared/components/Chip';
 import { useTranslation } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
+import type { MovieMediaType } from '@/shared/types/movie';
+import {
+  letterboxdRankOf,
+  useLetterboxdCardRank,
+  useLetterboxdTopRanks,
+} from '@/features/movies/hooks/useLetterboxdTop';
 import styles from './LetterboxdRank.module.css';
 
 export function LetterboxdDots() {
@@ -45,4 +51,22 @@ export function LetterboxdTopMention({ rank }: Readonly<{ rank: number }>) {
       {t('letterboxdTop.filmMention', { rank })}
     </Chip>
   );
+}
+
+type RankedTitle = { tmdbId: number; mediaType?: MovieMediaType };
+
+export function FilmTopMention({ tmdbId, mediaType }: Readonly<RankedTitle>) {
+  const ranks = useLetterboxdTopRanks((mediaType ?? 'movie') === 'movie');
+  const rank = letterboxdRankOf(ranks, { tmdbId, mediaType });
+  return rank == null ? null : <LetterboxdTopMention rank={rank} />;
+}
+
+export function CardCornerRank(title: Readonly<RankedTitle>) {
+  const rank = useLetterboxdCardRank(title);
+  return rank == null ? null : <LetterboxdPosterRank rank={rank} corner />;
+}
+
+export function CardInlineRank(title: Readonly<RankedTitle>) {
+  const rank = useLetterboxdCardRank(title);
+  return rank == null ? null : <LetterboxdInlineRank rank={rank} />;
 }

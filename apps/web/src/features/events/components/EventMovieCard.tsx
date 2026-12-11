@@ -2,8 +2,7 @@ import { memo } from 'react';
 import clsx from 'clsx';
 import { Film, Star } from 'lucide-react';
 import { MovieCardKebab, WatchlistBadge } from '@/features/movies/components/movieCardParts';
-import { LetterboxdPosterRank } from '@/features/movies/components/LetterboxdRank';
-import { useLetterboxdCardRank } from '@/features/movies/hooks/useLetterboxdTop';
+import { CardCornerRank } from '@/features/movies/components/LetterboxdRank';
 import EventProviderLogos from '@/features/events/components/EventProviderLogos';
 import {
   CardNote,
@@ -230,7 +229,6 @@ export const EventMovieCard = memo(function EventMovieCard({
 
   const excluded = !!m.excludedFromWheel;
   const selecting = isSelectable(m, selection) && !excluded;
-  const topRank = useLetterboxdCardRank({ tmdbId: m.tmdbId ?? 0, mediaType: m.mediaType });
 
   return (
     <Card
@@ -258,7 +256,7 @@ export const EventMovieCard = memo(function EventMovieCard({
             t={t}
           />
           <WatchlistBadge inWatchlist={isInWatchlist} t={t} />
-          {topRank != null ? <LetterboxdPosterRank rank={topRank} corner /> : null}
+          <CardCornerRank tmdbId={m.tmdbId ?? 0} mediaType={m.mediaType} />
           <WinnerRibbon isWinner={isWinner} winnerRank={winnerRank} t={t} />
         </div>
         <div className={styles.info}>

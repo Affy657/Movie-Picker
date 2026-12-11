@@ -9,6 +9,7 @@ import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
+import type { MovieMediaType } from '@/shared/types/movie';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useWatchlistToggle } from '@/features/library/hooks/useWatchlistToggle';
 import ListActionsMenu from '@/features/library/components/ListActionsMenu';
@@ -127,6 +128,15 @@ function GoneListActions({
   );
 }
 
+function useSavedTopRank(
+  list: SavedListDetail | undefined
+): ((entry: { tmdbId: number; mediaType?: MovieMediaType }) => number | null) | undefined {
+  const isTop = list?.sourceType === 'letterboxdTop';
+  const ranks = useLetterboxdTopRanks(isTop);
+  if (!isTop) return undefined;
+  return (entry) => letterboxdRankOf(ranks, entry);
+}
+
 type ListMoviesHeader = NonNullable<ComponentProps<typeof ListMoviesPage>['header']>;
 
 function unsaveButtonSlot(
@@ -179,8 +189,7 @@ export default function SavedListPage() {
   const watchlistToggle = useWatchlistToggle(!!user);
   const unsave = useUnsaveList();
   const ranksOnCards = useSavedListRanksOnCards(list?.id);
-  const isLetterboxdTop = list?.sourceType === 'letterboxdTop';
-  const topRanks = useLetterboxdTopRanks(isLetterboxdTop);
+  const savedTopRank = useSavedTopRank(list);
   const [actionError, setActionError] = useState<string | null>(null);
   const [copyOpen, setCopyOpen] = useState(false);
 
@@ -272,7 +281,7 @@ export default function SavedListPage() {
         inWatchlist: (entry) => watchlistToggle.has(entry),
         isWatched,
         showListBadge: true,
-        letterboxdRank: isLetterboxdTop ? (entry) => letterboxdRankOf(topRanks, entry) : undefined,
+        letterboxdRank: savedTopRank,
         onToggleWatchlist: (entry) => watchlistToggle.toggle(entry),
         error: actionError ?? ranksOnCards.error ?? watchlistToggle.error,
       }}
