@@ -73,7 +73,7 @@
 }
 
 .rowMain {
-  flex: 1 1 12rem;
+  flex: 1 1 8rem;
   min-width: 0;
   line-height: var(--leading-snug);
 }
@@ -134,4 +134,36 @@
   font-size: var(--font-size-xs);
   line-height: var(--leading-comfortable);
   color: var(--color-text-muted);
+}
+
+.cardAttention {
+  margin: 0 0 var(--space-3-5);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0 var(--space-3-5);
+}
+
+.groupHead > button {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.toggleRow {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.cardError {
+  margin: 0 0 var(--space-4);
 }

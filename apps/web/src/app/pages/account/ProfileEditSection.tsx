@@ -21,14 +21,14 @@ export default function ProfileEditSection({
 
   return (
     <section id={id} aria-labelledby={headingId} className={styles.section}>
-      <h2
+      <h3
         id={headingId}
         ref={headingRef}
         tabIndex={headingRef ? -1 : undefined}
         className={styles.title}
       >
         {title}
-      </h2>
+      </h3>
       <div className={styles.body}>{children}</div>
     </section>
   );

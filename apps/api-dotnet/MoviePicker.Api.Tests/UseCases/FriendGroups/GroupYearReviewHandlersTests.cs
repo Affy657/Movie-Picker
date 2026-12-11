@@ -136,6 +136,8 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
         Assert.Equal(1, review.FilmCount);
         Assert.All(review.Members, person => Assert.Null(person.UserId));
         Assert.All(review.TopProposers, person => Assert.Null(person.UserId));
+        Assert.NotEmpty(review.Regulars);
+        Assert.All(review.Regulars, person => Assert.Null(person.UserId));
         Assert.Equal(["Léa", "Sam"], review.Members.Select(person => person.DisplayName));
         Assert.Null(review.ShareSlug);
     }

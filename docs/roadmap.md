@@ -1,5 +1,7 @@
 # Roadmap de Movie Picker
 
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-11T23:40:00.000Z.
+
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
 ---
@@ -35,13 +37,11 @@ Aucune entrée : la suivante est la première de Prochainement.
 ## ⏭️ Prochainement
 
 1. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
-2. `?` **Revoir toute la page Paramètres** : la page Paramètres est reprise dans son ensemble, de sa navigation à chacune de ses sections. Périmètre à cadrer.
-3. `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
-4. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
-5. `M` **Trois cartes de plus dans le bilan de l'année** : les films qui ont mis tout le groupe d'accord, le membre le plus assidu aux soirées et les genres préférés du groupe. Les deux dernières demandent des données que le bilan ne renvoie pas encore (présence aux soirées, genres des films).
-6. `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
-7. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
-8. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
+2. `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
+3. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
+4. `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
+5. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
+6. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
 
 ---
 
@@ -53,6 +53,8 @@ Aucune entrée : la suivante est la première de Prochainement.
 - `M` **Notes à l'aveugle, révélées ensemble** : les notes d'un film restent cachées jusqu'à ce que tous les participants aient noté, ou 48 h après la soirée. Une notification annonce alors leur révélation, avec la moyenne, le plus grand écart, qui a adoré et qui a détesté.
 - `M` **Un agenda des soirées à suivre** : un lien à coller une fois dans Google Agenda ou le Calendrier d'Apple, où chaque soirée rejointe et chaque soirée de ses groupes apparaît d'elle-même et suit ses changements de date.
 - `M` **Soirée à distance synchronisée** : une fois le film gagnant désigné, la page soirée guide l'hôte pour lancer une session de visionnage synchronisé avec une extension existante (Teleparty, Scener…) et en partage le lien aux participants.
+- `M` **Rappels de soirée par e-mail** : le rappel d'une soirée (la veille, une heure avant) arrive aussi par e-mail, à activer dans Paramètres, Notifications. Utile sur un iPhone où l'app n'est pas installée et ne reçoit donc aucun push.
+- `M` **Réglages par défaut de mes soirées** : l'hôte choisit dans ses paramètres le modèle de soirée appliqué d'office à chaque nouvelle soirée, et y gère ses modèles enregistrés (renommer, supprimer).
 
 ### Accueil, aide et contact
 

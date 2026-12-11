@@ -198,8 +198,10 @@ function drawHero(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: S
       drawMosaic(ctx, spec, assets);
       return;
     case 'proposers':
+    case 'regulars':
     case 'companions':
     case 'months':
+    case 'genres':
       ctx.fillStyle = colors(ctx).heroGround;
       ctx.fillRect(0, 0, STORY_WIDTH, YEAR_REVIEW_HERO_HEIGHT);
       return;
@@ -210,6 +212,7 @@ function drawHero(ctx: CanvasRenderingContext2D, spec: YearReviewSpec, assets: S
       drawStrip(ctx, spec.posters.slice(0, 1), assets);
       return;
     case 'cover':
+    case 'agreed':
     case 'decades':
     case 'summary':
       drawStrip(ctx, spec.posters, assets);
@@ -493,6 +496,7 @@ function drawBars(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
       color: bar.highlighted ? colors(ctx).ink : colors(ctx).soft,
       align: 'center',
       baseline: 'middle',
+      maxWidth: slot,
     });
   });
 }
@@ -500,6 +504,18 @@ function drawBars(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
 function drawMonths(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
   drawBars(ctx, spec);
   drawFigure(ctx, spec.headline, spec.subline ?? '', spec.detail);
+}
+
+function drawAgreed(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  if (spec.film) drawFilm(ctx, spec);
+  else drawSummary(ctx, spec);
+}
+
+function drawGenres(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
+  drawBars(ctx, spec);
+  const top = drawOverline(ctx, spec.headline);
+  const titleBottom = drawTitle(ctx, spec.subline ?? '', TITLE_SIZES, top + 36, 1);
+  drawDetail(ctx, spec.detail, titleBottom + 54);
 }
 
 function drawDecades(ctx: CanvasRenderingContext2D, spec: YearReviewSpec): void {
@@ -537,11 +553,14 @@ const CARDS: Record<
   months: drawMonths,
   best: drawFilm,
   worst: drawFilm,
+  agreed: drawAgreed,
   proposers: drawProposers,
+  regulars: drawProposers,
   companions: drawProposers,
   contrarian: drawFilm,
   divisive: drawDivisive,
   decades: drawDecades,
+  genres: drawGenres,
   summary: drawSummary,
 };
 

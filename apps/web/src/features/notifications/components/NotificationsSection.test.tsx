@@ -122,7 +122,7 @@ describe('NotificationsSection', () => {
       await screen.findByRole('switch', { name: 'notifications.prefNewFollower' })
     ).toBeInTheDocument();
     expect(mockFetchPrefs).toHaveBeenCalled();
-    expect(screen.getAllByRole('switch')).toHaveLength(21);
+    expect(screen.getAllByRole('switch')).toHaveLength(24);
   });
 
   it('on an iPhone in Safari, points to the home screen and opens the install guide', async () => {
@@ -170,7 +170,7 @@ describe('NotificationsSection', () => {
     const listInvitation = await screen.findByRole('switch', {
       name: 'notifications.prefListInvitation',
     });
-    const group = listInvitation.closest('fieldset');
+    const group = listInvitation.closest('section');
     expect(group).toHaveTextContent('notifications.groupSocial');
     const names = [...(group?.querySelectorAll('[role="switch"]') ?? [])].map(
       (toggle) => document.getElementById(toggle.getAttribute('aria-labelledby') ?? '')?.textContent
@@ -186,7 +186,7 @@ describe('NotificationsSection', () => {
     render(<NotificationsSection />);
 
     const poll = await screen.findByRole('switch', { name: 'notifications.prefGroupPoll' });
-    const names = [...(poll.closest('fieldset')?.querySelectorAll('[role="switch"]') ?? [])].map(
+    const names = [...(poll.closest('section')?.querySelectorAll('[role="switch"]') ?? [])].map(
       (toggle) => document.getElementById(toggle.getAttribute('aria-labelledby') ?? '')?.textContent
     );
     expect(names.indexOf('notifications.prefGroupPoll')).toBe(
@@ -202,7 +202,7 @@ describe('NotificationsSection', () => {
     const arrival = await screen.findByRole('switch', {
       name: 'notifications.prefStreamingArrival',
     });
-    const names = [...(arrival.closest('fieldset')?.querySelectorAll('[role="switch"]') ?? [])].map(
+    const names = [...(arrival.closest('section')?.querySelectorAll('[role="switch"]') ?? [])].map(
       (toggle) => document.getElementById(toggle.getAttribute('aria-labelledby') ?? '')?.textContent
     );
     expect(names.indexOf('notifications.prefStreamingArrival')).toBe(
@@ -223,7 +223,7 @@ describe('NotificationsSection', () => {
     expect(
       screen.getByRole('switch', { name: 'notifications.prefRatingReminder' })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('switch')).toHaveLength(22);
+    expect(screen.getAllByRole('switch')).toHaveLength(25);
   });
 
   it('shows the push error message', () => {
@@ -284,5 +284,64 @@ describe('NotificationsSection', () => {
     await userEvent.click(toggle);
 
     expect(mockPatchPrefs).toHaveBeenCalledWith([{ type: 'participantjoined', enabled: false }]);
+  });
+
+  it('gives each group a switch named by the group, on while one of its notifications is', async () => {
+    mockUsePush.mockReturnValue(pushState({ subscribed: true }));
+
+    render(<NotificationsSection />);
+
+    const events = await screen.findByRole('switch', { name: 'notifications.groupEvents' });
+    expect(events).toHaveAttribute('aria-checked', 'true');
+    expect(events).toHaveAccessibleDescription('notifications.groupCount');
+    expect(events.closest('section')).toHaveAccessibleName('notifications.groupEvents');
+  });
+
+  it('turns a whole group off in one request when one of its notifications is on', async () => {
+    mockUsePush.mockReturnValue(pushState({ subscribed: true }));
+    mockPatchPrefs.mockResolvedValue(allPrefs);
+    const user = userEvent.setup();
+
+    render(<NotificationsSection />);
+
+    await user.click(await screen.findByRole('switch', { name: 'notifications.groupReminders' }));
+
+    expect(mockPatchPrefs).toHaveBeenCalledTimes(1);
+    expect(mockPatchPrefs).toHaveBeenCalledWith([
+      { type: 'eventreminder1h', enabled: false },
+      { type: 'eventreminder24h', enabled: false },
+      { type: 'ratingreminder', enabled: false },
+      { type: 'yearreview', enabled: false },
+    ]);
+  });
+
+  it('turns a whole group back on when all of its notifications are off', async () => {
+    mockUsePush.mockReturnValue(pushState({ subscribed: true }));
+    const remindersOff = new Set([
+      'eventreminder1h',
+      'eventreminder24h',
+      'ratingreminder',
+      'yearreview',
+    ]);
+    mockFetchPrefs.mockResolvedValue({
+      preferences: allPrefs.preferences.map((p) =>
+        remindersOff.has(p.type) ? { ...p, enabled: false } : p
+      ),
+    });
+    mockPatchPrefs.mockResolvedValue(allPrefs);
+    const user = userEvent.setup();
+
+    render(<NotificationsSection />);
+
+    const reminders = await screen.findByRole('switch', { name: 'notifications.groupReminders' });
+    expect(reminders).toHaveAttribute('aria-checked', 'false');
+    await user.click(reminders);
+
+    expect(mockPatchPrefs).toHaveBeenCalledWith([
+      { type: 'eventreminder1h', enabled: true },
+      { type: 'eventreminder24h', enabled: true },
+      { type: 'ratingreminder', enabled: true },
+      { type: 'yearreview', enabled: true },
+    ]);
   });
 });

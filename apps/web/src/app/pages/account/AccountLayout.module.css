@@ -1,16 +1,22 @@
 .account {
   display: grid;
-  grid-template-columns: 14.5rem 1fr;
+  grid-template-columns: 15.5rem 1fr;
   gap: 0 var(--space-7);
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-self: start;
+  position: sticky;
+  top: calc(var(--header-offset) + var(--space-4));
 }
 
 .rubrics {
   display: flex;
   flex-direction: column;
   gap: var(--space-0-5);
-  align-self: start;
-  position: sticky;
-  top: calc(var(--header-offset) + var(--space-4));
 }
 
 .rubric {
@@ -36,6 +42,7 @@
 }
 
 .rubric span:not(.rubricDot) {
+  white-space: nowrap;
   transform: translateY(var(--text-optical-nudge));
 }
 

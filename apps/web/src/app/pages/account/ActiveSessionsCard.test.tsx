@@ -88,7 +88,7 @@ async function devicesCard() {
   return card;
 }
 
-describe('Active sessions in Compte et sécurité', () => {
+describe('Active sessions in Connexion et sécurité', () => {
   const server = setupServer();
 
   beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

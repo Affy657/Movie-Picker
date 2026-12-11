@@ -1,36 +1,27 @@
-.page {
-  --page-max-width: var(--container-2xl);
+.publicLink {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-text);
+  line-height: var(--leading-none);
+  text-decoration: none;
+  transform: translateY(var(--text-optical-nudge));
 }
 
-.topBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: var(--tap-target-min);
-  margin-bottom: var(--space-4);
+@media (hover: hover) {
+  .publicLink:hover {
+    text-decoration: underline;
+  }
 }
 
-.sections {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--space-8);
+.profileCard {
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-1);
 }
 
 .identityRow {
   display: grid;
   gap: var(--space-4);
-}
-
-.toggleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.toggleLabel {
-  font-weight: var(--font-weight-semibold);
 }
 
 @media (min-width: 40rem) {

@@ -24,6 +24,7 @@ const film = (title: string, overrides: Partial<YearReviewFilm> = {}): YearRevie
   title,
   year: '2024',
   posterPath: `https://image.example/${title}.jpg`,
+  genreIds: [18],
   nightDate: '2026-03-13',
   proposerName: 'Sarah',
   averageRating: 7,
@@ -31,14 +32,17 @@ const film = (title: string, overrides: Partial<YearReviewFilm> = {}): YearRevie
   ...overrides,
 });
 
-const best = film('Past Lives', { averageRating: 8.67 });
-const worst = film('Megalopolis', { averageRating: 3 });
-const split = film('The Substance', { averageRating: 5.5 });
+const best = film('Past Lives', { averageRating: 8.67, genreIds: [18, 10749] });
+const worst = film('Megalopolis', { averageRating: 3, genreIds: [878, 18] });
+const split = film('The Substance', { averageRating: 5.5, genreIds: [27, 878] });
 
 const review = (films: YearReviewFilm[]): GroupYearReview => ({
   year: 2026,
   groupName: 'Jeudis ciné',
-  members: [],
+  members: [
+    { userId: 'lea', displayName: 'Léa', avatarId: null },
+    { userId: 'hugo', displayName: 'Hugo', avatarId: null },
+  ],
   nightCount: films.length,
   filmCount: films.length,
   runtimeMinutes: 600,
@@ -50,6 +54,11 @@ const review = (films: YearReviewFilm[]): GroupYearReview => ({
     { userId: 'hugo', displayName: 'Hugo', avatarId: null, winningCount: 1 },
   ],
   mostDivisive: { film: split, ratings: [2, 9, 9, 5] },
+  agreed: [best, split],
+  regulars: [
+    { userId: 'lea', displayName: 'Léa', avatarId: null, nightCount: films.length },
+    { userId: 'hugo', displayName: 'Hugo', avatarId: null, nightCount: 1 },
+  ],
   shareSlug: null,
 });
 
@@ -257,6 +266,68 @@ describe('the image of a year review card', () => {
       [0, STORY_WIDTH / 2],
       [STORY_WIDTH / 2, STORY_WIDTH / 2],
     ]);
+  });
+
+  it('draws the agreed films, the regulars and the genres of a full year', () => {
+    expect(yearReviewCardKinds(fullYear)).toEqual(
+      expect.arrayContaining(['agreed', 'regulars', 'genres'])
+    );
+  });
+
+  it('lists the films everyone agreed on under their posters', () => {
+    const { drawn } = draw('agreed');
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining([
+        'TOUT LE MONDE D’ACCORD',
+        '3 notes',
+        'Past Lives',
+        '8,7/10',
+        'The Substance',
+      ])
+    );
+    const strip = drawn.boxes.filter((box) => box.y === 0 && inHero(box));
+    expect(strip.map((box) => [box.x, box.width])).toEqual([
+      [0, STORY_WIDTH / 2],
+      [STORY_WIDTH / 2, STORY_WIDTH / 2],
+    ]);
+  });
+
+  it('shows a single film everyone agreed on full width with its rating', () => {
+    const { drawn } = draw('agreed', { ...fullYear, agreed: [best] });
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining(['TOUT LE MONDE D’ACCORD', 'Past Lives', '8,7/10'])
+    );
+    expect(drawn.boxes).toContainEqual(
+      expect.objectContaining({ x: 0, y: 0, width: STORY_WIDTH, height: YEAR_REVIEW_HERO_HEIGHT })
+    );
+  });
+
+  it('puts the member who came the most first and lists the others with their nights', () => {
+    const { drawn } = draw('regulars');
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining(['LE PLUS DE SOIRÉES', 'Léa', '3 soirées sur 3.', 'Hugo', '1'])
+    );
+  });
+
+  it('charts the favorite genres and names the first one', () => {
+    const spec = yearReviewSpec(fullYear, 'genres', { t: fr, locale: 'fr', scale: 'ten' });
+    const { ctx, drawn } = recordingContext();
+    const fillRect = vi.spyOn(ctx, 'fillRect');
+
+    drawYearReview(ctx, spec, new Map());
+
+    expect(drawn.texts).toEqual(
+      expect.arrayContaining(['GENRES PRÉFÉRÉS', 'Drame', '2 films sur 3.'])
+    );
+    const labels = drawn.placed.filter((placed) => placed.align === 'center');
+    expect(labels.map((placed) => placed.text)).toEqual(['Drame', 'Science-fiction', 'Romance']);
+    const bars = fillRect.mock.calls.filter(
+      ([x, y, width]) => width < STORY_WIDTH / 3 && x > 0 && y < YEAR_REVIEW_HERO_HEIGHT
+    );
+    expect(bars.map(([, , , height]) => height)).toEqual([480, 480, 240]);
   });
 
   it('loads the logo and the poster once', () => {

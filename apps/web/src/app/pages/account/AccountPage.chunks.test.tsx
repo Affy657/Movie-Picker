@@ -55,9 +55,9 @@ describe('AccountPage chunks', () => {
       )
     );
 
-    renderAccount('/settings/preferences');
+    renderAccount('/settings/apparence');
 
-    expect(await screen.findByRole('heading', { name: 'Préférences' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Apparence' })).toBeInTheDocument();
     expect(loaded.accountSections).toBe(1);
   });
 });

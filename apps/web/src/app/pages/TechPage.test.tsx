@@ -19,6 +19,7 @@ import {
   SKILL_COUNT,
 } from '@/app/pages/tech/TechDiagrams';
 import { TECH_PAGE_LAST_UPDATE } from '@/app/pages/tech/lastUpdate';
+import { ROADMAP_NEXT } from '@/app/pages/tech/generated/roadmapNext';
 import { SOURCE_REPOSITORY_URL } from '@/app/pages/tech/TechHero';
 import { TypeScriptLogo } from '@/app/pages/tech/TechLogos';
 import { techFormat } from '@/app/pages/tech/techFormat';
@@ -331,6 +332,22 @@ describe('TechPage', () => {
 
     expect(entries.length).toBeGreaterThan(0);
     expect(next?.querySelectorAll(':scope > ul > li')).toHaveLength(entries.length);
+  });
+
+  it('labels the next milestone with the queue of the roadmap board, not with locale keys', () => {
+    const { container } = renderTechPage();
+    const next = [...container.querySelectorAll('section#trajectory > ol > li')].find((step) =>
+      step.querySelector('h3')?.textContent?.includes('Prochainement')
+    );
+    const labels = [...(next?.querySelectorAll(':scope > ul > li') ?? [])].map(
+      (item) => item.textContent
+    );
+    const queueKeys = (trajectory: object) =>
+      Object.keys(trajectory).filter((key) => /^nextItem\d+$/.test(key));
+
+    expect(labels).toEqual(ROADMAP_NEXT.map((item) => item.fr));
+    expect(queueKeys(techFr.trajectory)).toEqual([]);
+    expect(queueKeys(techEn.trajectory)).toEqual([]);
   });
 
   it('separates the delivered milestones, the current one and those still to do', () => {

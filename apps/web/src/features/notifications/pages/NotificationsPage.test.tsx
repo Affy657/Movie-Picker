@@ -326,7 +326,7 @@ describe('NotificationsPage (MSW)', () => {
 
     expect(await screen.findByRole('link', { name: /synchro letterboxd/i })).toHaveAttribute(
       'href',
-      ROUTES.accountIntegrations
+      ROUTES.accountLetterboxd
     );
   });
 

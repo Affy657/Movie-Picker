@@ -12,6 +12,7 @@ export function yearReviewFilm(
     title,
     year: '2024',
     posterPath: `/${title}.jpg`,
+    genreIds: [],
     nightDate: '2026-03-13',
     proposerName: 'Sarah',
     averageRating: 7,
@@ -39,6 +40,8 @@ export function groupYearReview(overrides: Partial<GroupYearReview> = {}): Group
     worst,
     topProposers: [{ userId: 'lea', displayName: 'Léa', avatarId: null, winningCount: 2 }],
     mostDivisive: { film: split, ratings: [2, 5, 9] },
+    agreed: [],
+    regulars: [],
     shareSlug: null,
     ...overrides,
   };

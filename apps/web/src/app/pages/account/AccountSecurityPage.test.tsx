@@ -71,7 +71,7 @@ describe('AccountSecurityPage, address confirmation', () => {
 
     expect(await screen.findByText(/adresse non confirmée/i)).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /compte et sécurité.*action requise/i })
+      screen.getByRole('link', { name: /connexion et sécurité.*action requise/i })
     ).toBeInTheDocument();
   });
 
