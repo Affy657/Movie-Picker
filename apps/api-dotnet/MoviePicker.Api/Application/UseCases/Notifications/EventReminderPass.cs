@@ -19,7 +19,8 @@ public sealed record EventReminderPassResult(
     int PendingEvents,
     int DeliveryFailures = 0,
     int WheelWinnersAnnounced = 0,
-    int YearReviewsAnnounced = 0);
+    int YearReviewsAnnounced = 0,
+    int StreamingArrivalsNotified = 0);
 
 public sealed class EventReminderPass : IEventReminderPass
 {
@@ -41,6 +42,7 @@ public sealed class EventReminderPass : IEventReminderPass
     private readonly INotificationDedupRepository _dedup;
     private readonly IWheelWinnerAnnouncement _wheelAnnouncement;
     private readonly IYearReviewAnnouncementPass _yearReviews;
+    private readonly IStreamingArrivalPass _streamingArrivals;
     private readonly TimeProvider _clock;
     private readonly ILogger<EventReminderPass> _logger;
 
@@ -55,6 +57,7 @@ public sealed class EventReminderPass : IEventReminderPass
         INotificationDedupRepository dedup,
         IWheelWinnerAnnouncement wheelAnnouncement,
         IYearReviewAnnouncementPass yearReviews,
+        IStreamingArrivalPass streamingArrivals,
         TimeProvider clock,
         ILogger<EventReminderPass> logger)
     {
@@ -68,6 +71,7 @@ public sealed class EventReminderPass : IEventReminderPass
         _dedup = dedup;
         _wheelAnnouncement = wheelAnnouncement;
         _yearReviews = yearReviews;
+        _streamingArrivals = streamingArrivals;
         _clock = clock;
         _logger = logger;
     }
@@ -105,6 +109,8 @@ public sealed class EventReminderPass : IEventReminderPass
 
         var yearReviews = await AnnounceYearReviewsAsync(ct);
 
+        var streamingArrivals = await TellStreamingArrivalsAsync(ct);
+
         return new EventReminderPassResult(
             openEvents.Count,
             sent1h,
@@ -112,7 +118,21 @@ public sealed class EventReminderPass : IEventReminderPass
             pending,
             failures.Count,
             wheelWinnersAnnounced,
-            yearReviews.Announced);
+            yearReviews.Announced,
+            streamingArrivals.Notified);
+    }
+
+    private async Task<StreamingArrivalResult> TellStreamingArrivalsAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await _streamingArrivals.RunAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Streaming arrival pass failed");
+            return new StreamingArrivalResult(0, 0, 0);
+        }
     }
 
     private async Task<YearReviewAnnouncementResult> AnnounceYearReviewsAsync(CancellationToken ct)

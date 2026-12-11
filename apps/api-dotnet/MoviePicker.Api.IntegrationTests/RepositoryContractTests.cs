@@ -343,6 +343,64 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task StreamingArrivalNotifications_KeepTheTitleAndItsPlatforms()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<IUserNotificationRepository>();
+        var userId = ObjectId.GenerateNewId().ToString();
+        await notifications.AddAsync(new UserNotification
+        {
+            UserId = userId,
+            Type = UserNotificationType.StreamingArrival,
+            MovieTitle = "Severance",
+            TmdbId = 95396,
+            MediaType = MovieMediaType.Tv,
+            Providers = [new StreamingProvider("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png"), new StreamingProvider("Canal+", null)],
+            CreatedAt = Now
+        });
+
+        var stored = Assert.Single(await notifications.ListByUserIdAsync(userId));
+
+        Assert.Equal((95396, MovieMediaType.Tv), (stored.TmdbId, stored.MediaType));
+        Assert.Equal([new StreamingProvider("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png"), new StreamingProvider("Canal+", null)], stored.Providers);
+    }
+
+    [Fact]
+    public async Task StreamingTitles_AreReplacedOnSave_AndListedByTitle()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var titles = scope.ServiceProvider.GetRequiredService<IStreamingTitleRepository>();
+        var tmdbId = Random.Shared.Next(1_000_000, 9_000_000);
+        await titles.SaveAsync(new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8], CheckedAt = Now.AddDays(-1) });
+        await titles.SaveAsync(new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8, 381], CheckedAt = Now });
+
+        var listed = await titles.ListAsync([new MovieListTitle(tmdbId, MovieMediaType.Tv), new MovieListTitle(tmdbId, MovieMediaType.Movie)]);
+
+        var title = Assert.Single(listed);
+        Assert.Equal((tmdbId, MovieMediaType.Tv, Now), (title.TmdbId, title.MediaType, title.CheckedAt));
+        Assert.Equal([8, 381], title.KnownProviderIds);
+    }
+
+    [Fact]
+    public async Task Watchlists_ListEachTrackedTitleOnce_AndWhoKeepsIt()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var watchlists = scope.ServiceProvider.GetRequiredService<IWatchlistRepository>();
+        var lea = ObjectId.GenerateNewId().ToString();
+        var sam = ObjectId.GenerateNewId().ToString();
+        var tmdbId = Random.Shared.Next(1_000_000, 9_000_000);
+        await watchlists.AddAsync(NewWatchlistItem(lea, tmdbId, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(sam, tmdbId, null, null));
+
+        var tracked = (await watchlists.ListTrackedTitlesAsync()).Where(title => title.TmdbId == tmdbId).ToList();
+        var keepers = await watchlists.ListUserIdsWithTitleAsync(new MovieListTitle(tmdbId, MovieMediaType.Movie));
+
+        Assert.Equal([new TrackedTitle(tmdbId, MovieMediaType.Movie, $"Film {tmdbId}")], tracked);
+        Assert.Equal([lea, sam], keepers.Order(StringComparer.Ordinal));
+        Assert.Empty(await watchlists.ListUserIdsWithTitleAsync(new MovieListTitle(tmdbId, MovieMediaType.Tv)));
+    }
+
+    [Fact]
     public async Task ListInvitationNotifications_KeepTheirList_AndAreDeletedByList()
     {
         using var scope = _factory.Services.CreateScope();

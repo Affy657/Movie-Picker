@@ -60,6 +60,18 @@ public sealed class UserNotificationDocument
     [BsonIgnoreIfNull]
     public string? MovieTitle { get; set; }
 
+    [BsonElement("tmdbId")]
+    [BsonIgnoreIfNull]
+    public int? TmdbId { get; set; }
+
+    [BsonElement("mediaType")]
+    [BsonIgnoreIfNull]
+    public string? MediaType { get; set; }
+
+    [BsonElement("providers")]
+    [BsonIgnoreIfNull]
+    public List<StreamingProviderDocument>? Providers { get; set; }
+
     [BsonElement("isRead")]
     public bool IsRead { get; set; }
 
@@ -69,4 +81,15 @@ public sealed class UserNotificationDocument
 
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class StreamingProviderDocument
+{
+    [BsonElement("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [BsonElement("logoPath")]
+    [BsonIgnoreIfNull]
+    public string? LogoPath { get; set; }
 }

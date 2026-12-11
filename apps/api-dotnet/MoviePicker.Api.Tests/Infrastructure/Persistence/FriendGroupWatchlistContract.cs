@@ -69,6 +69,20 @@ public abstract class FriendGroupWatchlistContract
     }
 
     [Fact]
+    public async Task ListWithWatchlist_ListsOnlyTheGroupsWhoseListHoldsATitle()
+    {
+        var owner = NewUserId();
+        var keeping = await GroupAsync(owner);
+        var empty = await GroupAsync(owner);
+        Assert.True(await Groups.AddWatchlistItemAsync(keeping.Id, Title(1, owner), FriendGroup.MaxWatchlistItems));
+
+        var listed = (await Groups.ListWithWatchlistAsync()).Select(group => group.Id).ToList();
+
+        Assert.Contains(keeping.Id, listed);
+        Assert.DoesNotContain(empty.Id, listed);
+    }
+
+    [Fact]
     public async Task AddWatchlistItem_KeepsTheOrderOfAddition()
     {
         var owner = NewUserId();

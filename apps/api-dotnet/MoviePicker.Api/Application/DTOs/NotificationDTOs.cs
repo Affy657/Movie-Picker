@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
 
@@ -62,8 +63,17 @@ public sealed record UserNotificationItem
     public string? GroupId { get; init; }
     public string? GroupName { get; init; }
     public bool GroupInvitationPending { get; init; }
+    public int? MovieTmdbId { get; init; }
+    public MovieMediaType? MovieMediaType { get; init; }
+    public IReadOnlyList<StreamingProviderResponse> Providers { get; init; } = [];
     public bool IsRead { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
+}
+
+public sealed record StreamingProviderResponse
+{
+    public string Name { get; init; } = string.Empty;
+    public string? LogoPath { get; init; }
 }
 
 public sealed record NotificationUnreadCountResponse

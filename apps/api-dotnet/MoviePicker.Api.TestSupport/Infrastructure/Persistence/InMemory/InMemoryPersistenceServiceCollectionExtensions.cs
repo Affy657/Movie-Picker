@@ -27,6 +27,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IPushSubscriptionRepository, InMemoryPushSubscriptionRepository>(services);
         Replace<IFollowRepository, InMemoryFollowRepository>(services);
         Replace<IWatchlistRepository, InMemoryWatchlistRepository>(services);
+        Replace<IStreamingTitleRepository, InMemoryStreamingTitleRepository>(services);
         Replace<IMovieListRepository, InMemoryMovieListRepository>(services);
         Replace<IFriendGroupRepository, InMemoryFriendGroupRepository>(services);
         Replace<IWatchedTitleRepository, InMemoryWatchedTitleRepository>(services);

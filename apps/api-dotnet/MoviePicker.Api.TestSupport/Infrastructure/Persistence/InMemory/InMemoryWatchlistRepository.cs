@@ -170,4 +170,23 @@ public sealed class InMemoryWatchlistRepository : IWatchlistRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    public Task<IReadOnlyList<TrackedTitle>> ListTrackedTitlesAsync(CancellationToken ct = default)
+    {
+        IReadOnlyList<TrackedTitle> result = _store.Values
+            .GroupBy(x => (x.TmdbId, x.MediaType))
+            .Select(titles => new TrackedTitle(titles.Key.TmdbId, titles.Key.MediaType, titles.First().Title))
+            .ToList();
+        return Task.FromResult(result);
+    }
+
+    public Task<IReadOnlyList<string>> ListUserIdsWithTitleAsync(MovieListTitle title, CancellationToken ct = default)
+    {
+        IReadOnlyList<string> result = _store.Values
+            .Where(x => x.TmdbId == title.TmdbId && x.MediaType == title.MediaType)
+            .Select(x => x.UserId)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        return Task.FromResult(result);
+    }
 }
