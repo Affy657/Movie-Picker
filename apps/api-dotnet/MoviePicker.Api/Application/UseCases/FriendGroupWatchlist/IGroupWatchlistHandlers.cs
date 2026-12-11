@@ -27,3 +27,8 @@ public interface IRemoveGroupWatchlistItemHandler
 {
     Task HandleAsync(string userId, string groupId, MovieListTitle title, CancellationToken ct = default);
 }
+
+public interface IGetGroupWatchlistAvailabilityHandler
+{
+    Task<WatchlistAvailabilityResponse> HandleAsync(string userId, string groupId, CancellationToken ct = default);
+}

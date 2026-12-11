@@ -1518,6 +1518,7 @@ export interface MockGroupWatchlist {
   groupName: string;
   role?: Schemas['FriendGroupRole'];
   items?: MockListItem[];
+  availability?: Schemas['WatchlistAvailabilityItemResponse'][];
 }
 
 export function createGroupWatchlistHandlers(
@@ -1553,6 +1554,15 @@ export function createGroupWatchlistHandlers(
         groupName: list.groupName,
         role: list.role,
         items: list.items.map((item) => mockListItem(item)),
+      });
+    }),
+    http.get(`${route}/:id/watchlist/availability`, ({ params }) => {
+      const list = find(params.id);
+      if (!list) return apiErrorJson(404, 'group_not_found');
+      return apiJson<'WatchlistAvailabilityResponse'>({
+        items: list.availability ?? [],
+        partial: false,
+        hasMore: false,
       });
     }),
     http.post(`${route}/:id/watchlist/items`, async ({ params, request }) => {

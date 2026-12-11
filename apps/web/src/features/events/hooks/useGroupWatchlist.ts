@@ -3,10 +3,12 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import {
   addGroupWatchlistItem,
   fetchGroupWatchlist,
+  fetchGroupWatchlistAvailability,
   fetchMyGroupWatchlists,
   removeGroupWatchlistItem,
   type GroupWatchlistSummary,
 } from '@/features/events/api/groupWatchlistApi';
+import { availabilityRetryDelay } from '@/features/movies/hooks/useWatchlist';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation } from '@/shared/i18n';
@@ -26,6 +28,25 @@ export function useGroupWatchlist(groupId: string | undefined, { enabled = true 
     queryKey: queryKeys.groups.watchlist(id),
     queryFn: ({ signal }) => fetchGroupWatchlist(id, signal),
     enabled: enabled && !!groupId,
+  });
+}
+
+const AVAILABILITY_STALE_MS = 60 * 60 * 1000;
+
+export function useGroupWatchlistAvailability(
+  groupId: string | undefined,
+  { enabled = true } = {}
+) {
+  const id = groupId ?? '';
+  return useQuery({
+    queryKey: queryKeys.groups.watchlistAvailability(id),
+    queryFn: ({ signal }) => fetchGroupWatchlistAvailability(id, signal),
+    enabled: enabled && !!groupId,
+    staleTime: AVAILABILITY_STALE_MS,
+    refetchInterval: (query) =>
+      query.state.data?.partial
+        ? availabilityRetryDelay(Math.max(0, query.state.dataUpdateCount - 1))
+        : false,
   });
 }
 
