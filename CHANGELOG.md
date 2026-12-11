@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Le film s’ouvre sur sa plateforme** : sur la fiche d’un film, chaque logo de plateforme ouvre directement le film chez elle, « Canal+ avec HBO Max » s’affiche quand un abonnement Canal+ le donne, et « Location et achat » liste chaque boutique avec son prix.
+
+### Changed
+
+- **La frise du dossier technique** : l’ouverture d’un film sur sa plateforme sort de ce qui vient ensuite.
+
 ## [1.57.0] - 2026-12-11
 
 ### Added
