@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.65.0] - 2026-12-12
+
 ### Added
 
 - **Pop-corn, la grande séance** : le film projeté change à chaque partie parmi huit genres (western, horreur, science-fiction, pirates, dinosaures, film noir, romance, aventure), des bandes-annonces et un générique redessinés, une musique 8 bits discrète à couper d’un bouton, de nouveaux obstacles, des spectateurs qui se lèvent à plusieurs, deux bonus rares (ticket VIP qui encaisse un choc, aimant à pop-corns) et un écran de fin qui détaille la partie. La difficulté monte plus loin, et la séance de la semaine laisse la place à un seul record, celui de tous les temps. En bas de chaque page, un petit pot court sur place : un clic lance la partie.
@@ -1609,7 +1611,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.65.0...HEAD
+[1.65.0]: https://github.com/Affy657/Movie-Picker/compare/v1.64.3...v1.65.0
 [1.64.3]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...v1.64.3
 [1.64.2]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...v1.64.2
 [1.64.1]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...v1.64.1
