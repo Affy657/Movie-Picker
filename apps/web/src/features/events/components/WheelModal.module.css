@@ -24,6 +24,10 @@
   text-wrap: balance;
 }
 
+.spinLabel:focus {
+  outline: none;
+}
+
 .dialogDone.dialogDone {
   width: 100%;
   max-width: 47.5rem;

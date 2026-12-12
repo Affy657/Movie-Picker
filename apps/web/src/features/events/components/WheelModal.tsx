@@ -281,7 +281,7 @@ export default function WheelModal({
               onStop={handleWheelStop}
               onDone={handleWheelDone}
             />
-            <p className={styles.spinLabel} id={titleId}>
+            <p className={styles.spinLabel} id={titleId} tabIndex={-1} data-autofocus>
               {wheelStopped
                 ? keepPunctuationAttached(winner.title)
                 : t('events.wheel.modal.spinningTitle')}

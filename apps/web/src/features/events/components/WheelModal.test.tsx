@@ -222,6 +222,21 @@ describe('WheelModal', () => {
     expect(screen.queryByRole('heading', { name: /film sélectionné/i })).not.toBeInTheDocument();
   });
 
+  it('opens on the draw status rather than on the sound button', () => {
+    wrap(
+      <WheelModal
+        open
+        movies={movies}
+        winnerIndex={0}
+        winner={baseMovie}
+        wheelKey={1}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Tirage en cours…')).toHaveFocus();
+  });
+
   it('clicks at each slice and plays the fanfare when the wheel stops', () => {
     sound.tick.mockClear();
     sound.fanfare.mockClear();

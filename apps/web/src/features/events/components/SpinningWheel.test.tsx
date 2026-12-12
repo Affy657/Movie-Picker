@@ -50,6 +50,7 @@ describe('SpinningWheel', () => {
   let labels: Array<{ text: string; font: string }> = [];
   let fills: string[] = [];
   let drawImageCalls = 0;
+  let measuredCharWidth = 0;
 
   function sliceArcs(): ArcCall[] {
     const sliceRadius = Math.max(
@@ -66,6 +67,7 @@ describe('SpinningWheel', () => {
     labels = [];
     fills = [];
     drawImageCalls = 0;
+    measuredCharWidth = 0;
     document.documentElement.style.setProperty('--color-wheel-dim', 'dim');
     vi.mocked(randomCenteredUnit).mockReturnValue(0);
     HTMLCanvasElement.prototype.getContext = vi.fn(function () {
@@ -91,7 +93,7 @@ describe('SpinningWheel', () => {
         drawImage: () => {
           drawImageCalls++;
         },
-        measureText: () => ({ width: 0 }),
+        measureText: (text: string) => ({ width: text.length * measuredCharWidth }),
       };
       return ctx;
     }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
@@ -249,4 +251,24 @@ describe('SpinningWheel', () => {
 
     expect(fills.filter((fill) => fill === 'dim')).toHaveLength(4);
   });
+
+  it.each([
+    { films: 6, linesPerTitle: 2 },
+    { films: 22, linesPerTitle: 1 },
+  ])(
+    'wraps a long title on two lines only where its slice leaves room ($films films)',
+    ({ films, linesPerTitle }) => {
+      stubMatchMedia(false);
+      stubFrames();
+      measuredCharWidth = 8;
+      const movies = makeMovies(films).map((movie) => ({
+        ...movie,
+        title: 'Le Fabuleux Destin d’Amélie Poulain',
+      }));
+
+      render(<SpinningWheel movies={movies} winnerIndex={0} onDone={vi.fn()} />);
+
+      expect(labels).toHaveLength(films * linesPerTitle);
+    }
+  );
 });

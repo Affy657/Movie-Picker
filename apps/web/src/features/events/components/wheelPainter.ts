@@ -22,7 +22,9 @@ const LABEL_MAX_WIDTH = LABEL_OUTER - LABEL_INNER;
 const LABEL_ARC_SHARE = 0.44;
 const LABEL_LINE_HEIGHT = 1.12;
 const LABEL_OPTICAL_NUDGE = 0.06;
-const TWO_LINES_ROOM = 2.6;
+const ONE_LINE_CLEARANCE = 1.1;
+const TWO_LINES_CLEARANCE = 2.35;
+const TWO_LINES_MIN_WIDTH = LABEL_MAX_WIDTH * 0.6;
 const MAX_FONT = Math.round(WHEEL_SIZE * 0.037);
 const MIN_FONT = 10;
 const WINNER_EDGE_WIDTH = 3;
@@ -81,26 +83,34 @@ function truncateToWidth(ctx: CanvasRenderingContext2D, text: string, maxWidth: 
   return `${kept.trimEnd()}…`;
 }
 
+function widthClearOfNeighbours(sweep: number, font: number, clearance: number): number {
+  return Math.min(LABEL_MAX_WIDTH, LABEL_OUTER - (font * clearance) / sweep);
+}
+
 function labelLines(
   ctx: CanvasRenderingContext2D,
   title: string,
-  allowTwoLines: boolean
+  sweep: number,
+  font: number
 ): string[] {
-  if (!allowTwoLines || ctx.measureText(title).width <= LABEL_MAX_WIDTH) {
-    return [truncateToWidth(ctx, title, LABEL_MAX_WIDTH)];
+  const oneLineWidth = widthClearOfNeighbours(sweep, font, ONE_LINE_CLEARANCE);
+  const twoLinesWidth = widthClearOfNeighbours(sweep, font, TWO_LINES_CLEARANCE);
+  const fitsOnOneLine = ctx.measureText(title).width <= oneLineWidth;
+  if (fitsOnOneLine || twoLinesWidth < TWO_LINES_MIN_WIDTH) {
+    return [truncateToWidth(ctx, title, oneLineWidth)];
   }
   const words = title.split(' ').filter(Boolean);
   let first = '';
   let taken = 0;
   while (taken < words.length) {
     const candidate = first ? `${first} ${words[taken]}` : (words[taken] ?? '');
-    if (ctx.measureText(candidate).width > LABEL_MAX_WIDTH) break;
+    if (ctx.measureText(candidate).width > twoLinesWidth) break;
     first = candidate;
     taken++;
   }
-  if (!first) return [truncateToWidth(ctx, title, LABEL_MAX_WIDTH)];
+  if (!first) return [truncateToWidth(ctx, title, oneLineWidth)];
   const rest = words.slice(taken).join(' ');
-  return rest ? [first, truncateToWidth(ctx, rest, LABEL_MAX_WIDTH)] : [first];
+  return rest ? [first, truncateToWidth(ctx, rest, twoLinesWidth)] : [first];
 }
 
 function fontForArc(sweep: number): number {
@@ -135,8 +145,7 @@ function drawLabel(
   ctx.textBaseline = 'middle';
   ctx.textAlign = readsRightToLeft ? 'left' : 'right';
   ctx.font = `700 ${font}px ${palette.fontFamily}`;
-  const roomAcross = slice.sweep * (LABEL_INNER + LABEL_MAX_WIDTH * 0.45);
-  const lines = labelLines(ctx, title, roomAcross > font * TWO_LINES_ROOM);
+  const lines = labelLines(ctx, title, slice.sweep, font);
   ctx.shadowColor = palette.labelShadow;
   ctx.shadowBlur = 4;
   ctx.fillStyle = palette.label;
