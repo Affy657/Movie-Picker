@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Pop-corn retouché** : le petit pot court maintenant sur la ligne du pied de page, en plus petit et toujours dans sa version de base. La musique est plus discrète, le hall d’entrée plus court, les bandes-annonces prennent leur temps et la salle reste un peu éclairée pendant le film.
+
 ## [1.65.0] - 2026-12-12
 
 ### Added

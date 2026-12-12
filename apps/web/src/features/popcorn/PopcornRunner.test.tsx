@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import PopcornRunner from './PopcornRunner';
+import * as palettes from './popcornPalette';
+import { POPCORN_SKIN_KEY } from './popcornSkins';
 
 const { drawRunner } = vi.hoisted(() => ({ drawRunner: vi.fn() }));
 
@@ -67,6 +69,14 @@ function playFrame(now: number) {
 }
 
 describe('PopcornRunner', () => {
+  it('always runs with the classic bucket, whatever pot the player wears', () => {
+    localStorage.setItem(POPCORN_SKIN_KEY, 'gold');
+    const read = vi.spyOn(palettes, 'readPopcornSkinPalette');
+    render(<PopcornRunner />);
+    expect(read).toHaveBeenCalledWith('classic', document.documentElement);
+    localStorage.removeItem(POPCORN_SKIN_KEY);
+  });
+
   it('draws a still bucket as soon as it mounts', () => {
     render(<PopcornRunner />);
     expect(drawRunner).toHaveBeenCalledOnce();

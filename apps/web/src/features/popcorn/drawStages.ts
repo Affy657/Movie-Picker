@@ -58,7 +58,7 @@ function ridgeLine(
   ctx.fill();
 }
 
-const TRAILER_CUT_SECONDS = 6;
+const TRAILER_CUT_SECONDS = 8;
 
 function trailerCity(ctx: Ctx, paint: PopcornPaint, screen: StageScreen, local: number) {
   const { x, y, width, height } = screen;

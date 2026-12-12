@@ -38,7 +38,7 @@ const FINALE_STAGE = 3;
 const START_SPEED = 300;
 const SPEED_RANGE = 750;
 
-export const POPCORN_MUSIC_LEVEL = 0.14;
+export const POPCORN_MUSIC_LEVEL = 0.08;
 export const POPCORN_MUSIC_TICK_MS = 25;
 const LOOKAHEAD_SECONDS = 0.15;
 const FADE_IN_SECONDS = 0.25;

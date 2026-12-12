@@ -131,20 +131,20 @@ describe('drawTrailersStage', () => {
     drawn((context) => drawTrailersStage(context, paint, screen, stageTime));
 
   it('plays four different cuts, one after the other', () => {
-    const cuts = [1, 7, 13, 19].map((at) => signature(trailers(at)));
+    const cuts = [1, 9, 17, 25].map((at) => signature(trailers(at)));
     expect(new Set(cuts).size).toBe(4);
   });
 
   it('holds the title card once the four cuts have played', () => {
     const shapes = (stageTime: number) =>
       signature(trailers(stageTime).filter((call) => call.name !== 'globalAlpha'));
-    expect(shapes(26)).toBe(shapes(60));
-    expect(signature(trailers(26))).not.toBe(signature(trailers(1)));
+    expect(shapes(34)).toBe(shapes(60));
+    expect(signature(trailers(34))).not.toBe(signature(trailers(1)));
   });
 
   it('opens each cut from black', () => {
-    const start = trailers(6.01).filter((call) => call.name === 'globalAlpha');
-    const middle = trailers(9).filter((call) => call.name === 'globalAlpha');
+    const start = trailers(8.01).filter((call) => call.name === 'globalAlpha');
+    const middle = trailers(12).filter((call) => call.name === 'globalAlpha');
     expect(start.some((call) => Number(call.args[0]) > 0.7)).toBe(true);
     expect(middle.some((call) => Number(call.args[0]) > 0.7 && Number(call.args[0]) < 1)).toBe(
       false

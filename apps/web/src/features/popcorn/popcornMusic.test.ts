@@ -73,6 +73,10 @@ describe('popcorn music', () => {
     expect(popcornDrumsAt(10, 3)).toEqual(['kick', 'hat']);
   });
 
+  it('stays far under the sound effects', () => {
+    expect(POPCORN_MUSIC_LEVEL).toBeLessThanOrEqual(0.08);
+  });
+
   it('fades in quietly while playing, then fades out and stops scheduling', () => {
     const { audio, gains, oscillators } = fakeAudio();
     const music = createPopcornMusic(() => audio);

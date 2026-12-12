@@ -3,6 +3,7 @@ import {
   createPopcornRun,
   placeKernel,
   POPCORN_PLAYER,
+  POPCORN_STAGES,
   POPCORN_TUNING,
   POPCORN_BONUS_TUNING,
   POPCORN_GENRES,
@@ -19,7 +20,7 @@ import {
 } from './popcornRun';
 
 const FRAME = 1 / 60;
-const TRAILERS_AT = 1000;
+const TRAILERS_AT = 600;
 
 function sequence(values: number[]): () => number {
   let index = 0;
@@ -376,9 +377,29 @@ describe('popcornSpeed', () => {
 describe('popcornStageAt', () => {
   it('follows the screening from the lobby to the credits', () => {
     expect(popcornStageAt(TRAILERS_AT)).toBe(1);
-    expect([0, 999, 1000, 2199, 2200, 4999, 5000, 8000, 20000].map(popcornStageAt)).toEqual([
+    expect([0, 599, 600, 1999, 2000, 4999, 5000, 8000, 20000].map(popcornStageAt)).toEqual([
       0, 0, 1, 1, 2, 2, 3, 4, 4,
     ]);
+  });
+
+  it('keeps the room softly lit while the film plays', () => {
+    const [, , feature, finale] = POPCORN_STAGES;
+    expect(feature.light).toBeGreaterThanOrEqual(0.2);
+    expect(finale.light).toBeGreaterThanOrEqual(0.2);
+  });
+
+  it('keeps the lobby short and gives the trailers time to play every cut', () => {
+    const reachedAt = (points: number) => {
+      let distance = 0;
+      for (let step = 1; ; step++) {
+        const elapsed = step / 100;
+        distance += popcornSpeed(elapsed, POPCORN_TUNING.referenceWidth) / 100;
+        if (distance / POPCORN_TUNING.distancePerPoint >= points) return elapsed;
+      }
+    };
+    const [, trailers, feature] = POPCORN_STAGES;
+    expect(reachedAt(trailers.at)).toBeLessThan(21);
+    expect(reachedAt(feature.at) - reachedAt(trailers.at)).toBeGreaterThan(28);
   });
 });
 
