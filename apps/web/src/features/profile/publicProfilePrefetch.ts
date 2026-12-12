@@ -9,11 +9,13 @@ import { DICEBEAR_ORIGIN } from '@/shared/utils/avatar';
 
 export function prefetchPublicProfile(queryClient: QueryClient, handle: string): void {
   preconnect(DICEBEAR_ORIGIN);
-  void queryClient.prefetchQuery({
-    queryKey: queryKeys.profile.public(handle),
-    queryFn: () => fetchPublicProfile(handle),
-    retry: false,
-  });
+  void queryClient
+    .query({
+      queryKey: queryKeys.profile.public(handle),
+      queryFn: () => fetchPublicProfile(handle),
+      retry: false,
+    })
+    .catch(() => undefined);
 }
 
 export function usePublicProfilePrefetch(): void {

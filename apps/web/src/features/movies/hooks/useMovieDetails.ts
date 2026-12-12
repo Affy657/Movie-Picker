@@ -12,13 +12,13 @@ export function prefetchMovieDetails(
 ): Promise<MovieDetails | undefined> {
   const queryKey = queryKeys.movies.details(tmdbId, mediaType);
   return queryClient
-    .prefetchQuery<MovieDetails>({
+    .query<MovieDetails>({
       queryKey,
       queryFn: ({ signal }) => fetchMovieDetails(tmdbId, { signal, mediaType }),
       staleTime: MOVIE_DETAILS_CACHE_MS,
       gcTime: MOVIE_DETAILS_CACHE_MS,
     })
-    .then(() => queryClient.getQueryData<MovieDetails>(queryKey));
+    .catch(() => queryClient.getQueryData<MovieDetails>(queryKey));
 }
 
 export function useMovieDetails(

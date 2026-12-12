@@ -22,22 +22,28 @@ export const HOME_SHOWCASE_QUERIES: ReadonlyArray<ShowcaseQuery> = [
 
 export function prefetchHomeShowcase(queryClient: QueryClient): void {
   for (const query of HOME_SHOWCASE_QUERIES) {
-    void queryClient.prefetchQuery({
-      queryKey: showcaseQueryKey(query),
-      queryFn: ({ signal }) => fetchMovieShowcase(query, signal),
-      staleTime: SHOWCASE_STALE_TIME,
-    });
+    void queryClient
+      .query({
+        queryKey: showcaseQueryKey(query),
+        queryFn: ({ signal }) => fetchMovieShowcase(query, signal),
+        staleTime: SHOWCASE_STALE_TIME,
+      })
+      .catch(() => undefined);
   }
-  void queryClient.prefetchQuery({
-    queryKey: queryKeys.movies.showcaseThemes,
-    queryFn: ({ signal }) => fetchShowcaseThemes(signal),
-    staleTime: SHOWCASE_STALE_TIME,
-  });
-  void queryClient.prefetchQuery({
-    queryKey: queryKeys.movies.collections,
-    queryFn: ({ signal }) => fetchMovieCollections(signal),
-    staleTime: SHOWCASE_STALE_TIME,
-  });
+  void queryClient
+    .query({
+      queryKey: queryKeys.movies.showcaseThemes,
+      queryFn: ({ signal }) => fetchShowcaseThemes(signal),
+      staleTime: SHOWCASE_STALE_TIME,
+    })
+    .catch(() => undefined);
+  void queryClient
+    .query({
+      queryKey: queryKeys.movies.collections,
+      queryFn: ({ signal }) => fetchMovieCollections(signal),
+      staleTime: SHOWCASE_STALE_TIME,
+    })
+    .catch(() => undefined);
 }
 
 export function useHomeShowcasePrefetch(): void {

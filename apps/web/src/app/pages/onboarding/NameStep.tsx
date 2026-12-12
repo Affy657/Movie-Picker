@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import clsx from 'clsx';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { ProfilePatch } from '@/features/auth/api/authApi';
@@ -47,7 +47,7 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
     return patch;
   }
 
-  async function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setNameError(null);
     setHandleError(null);

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import SearchField from '@/shared/components/SearchField';
 import { SEARCH_DEBOUNCE_MS, SEARCH_MIN_CHARS } from '@/features/movies/hooks/useMovieSearch';
 import { useTranslation } from '@/shared/i18n';
@@ -26,7 +26,7 @@ export default function ShowcaseSearchField({
     return () => clearTimeout(timer);
   }, [draft, query, onSearch]);
 
-  const searchNow = (event: FormEvent<HTMLFormElement>) => {
+  const searchNow = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const term = draft.trim();
     if (term !== query && isSearchable(term)) onSearch(term);
