@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.64.1] - 2026-12-12
+
 ### Changed
 
 - **Le bilan de l’année dans le menu du compte** : votre bilan personnel ne s’affiche plus sur l’accueil. Il s’ouvre depuis le menu du compte, qu’une pastille signale tant que vous ne l’avez pas ouvert. Les cartes du bilan se partagent directement, sans bouton de téléchargement.
@@ -1587,7 +1589,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...HEAD
+[1.64.1]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...v1.64.1
 [1.64.0]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...v1.64.0
 [1.63.0]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...v1.63.0
 [1.62.4]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...v1.62.4
