@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.62.3] - 2026-12-12
+
 ### Fixed
 
 - **Les logos des plateformes redeviennent cliquables dans une soirée** : dans la liste des films, un appui sur un logo ouvre de nouveau la page où regarder le film.
@@ -1563,7 +1565,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...HEAD
+[1.62.3]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...v1.62.3
 [1.62.2]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...v1.62.2
 [1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
 [1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
