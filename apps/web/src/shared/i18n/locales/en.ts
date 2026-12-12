@@ -2963,11 +2963,10 @@ export const en: BaseLocale = {
     wishes: {
       title: 'Shared wishes',
       members: '{{count}} members',
-      add: 'Add',
       addAria: 'Add {{title}} to the group list',
       addError: 'Could not add this film.',
       added: 'In the list',
-      showAll: 'See all {{count}} films',
+      loadError: 'Couldn’t load the shared wishes.',
     },
     ranking: {
       title: 'Ranking',

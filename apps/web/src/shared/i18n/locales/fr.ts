@@ -2998,11 +2998,10 @@ export const fr = {
     wishes: {
       title: 'Envies communes',
       members: '{{count}} membres',
-      add: 'Ajouter',
       addAria: 'Ajouter {{title}} à la liste du groupe',
       addError: 'Impossible d’ajouter ce film.',
       added: 'Dans la liste',
-      showAll: 'Voir les {{count}} films',
+      loadError: 'Impossible de charger les envies communes.',
     },
     ranking: {
       title: 'Classement',

@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+export const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function useMenuFocus(
   open: boolean,

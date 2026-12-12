@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useExpandableList } from '@/features/groups/hooks/useExpandableList';
 import { ROUTES } from '@/app/routes';
 import Avatar from '@/shared/components/Avatar';
 import LinkButton from '@/shared/components/LinkButton';
@@ -53,12 +53,12 @@ export default function GroupMembersPanel({
   const { t } = useTranslation();
   const presence = useMembersPresence(group, viewerId);
   const isMobile = useIsMobile();
-  const [expanded, setExpanded] = useState(false);
+  const { listRef, expanded, expand } = useExpandableList<HTMLUListElement>();
   const firstShown = isMobile ? FIRST_MEMBERS_ON_PHONE : FIRST_MEMBERS;
   const shown = expanded ? presence.members : presence.members.slice(0, firstShown);
   return (
     <GroupSection title={t('groups.page.members')}>
-      <ul className={styles.rows}>
+      <ul ref={listRef} className={styles.rows}>
         {shown.map((member) => {
           const line = presence.presenceOf(member);
           return (
@@ -90,7 +90,7 @@ export default function GroupMembersPanel({
         })}
       </ul>
       {shown.length < presence.members.length ? (
-        <LinkButton size="sm" className={styles.more} onClick={() => setExpanded(true)}>
+        <LinkButton size="sm" className={styles.more} onClick={() => expand(firstShown)}>
           {t('groups.page.membersShowAll', { count: presence.members.length })}
         </LinkButton>
       ) : null}

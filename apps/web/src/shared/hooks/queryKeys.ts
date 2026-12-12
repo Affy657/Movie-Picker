@@ -123,6 +123,7 @@ export const queryKeys = {
     invitePreview: (token: string, viewerId: string | null) =>
       ['groups', 'invite', token, viewerId ?? '$anonymous'] as const,
     watchlist: (id: string) => ['groups', 'watchlist', id] as const,
+    sharedWishesAll: ['groups', 'shared-wishes'] as const,
     sharedWishes: (id: string) => ['groups', 'shared-wishes', id] as const,
     watchlistAvailability: (id: string) => ['groups', 'watchlist', id, 'availability'] as const,
     watchlistsAll: ['groups', 'watchlists'] as const,

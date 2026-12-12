@@ -33,17 +33,11 @@ public sealed class GetGroupSharedWishesHandler : IGetGroupSharedWishesHandler
         var group = await FriendGroupPolicy.RequireAsync(_groups, userId, groupId, ct);
         var memberIds = new[] { group.OwnerId }.Concat(group.Members.Select(member => member.UserId)).Distinct(StringComparer.Ordinal).ToList();
         var people = await _users.ListByIdsAsync(memberIds, ct);
-        var wishers = people.Where(person => person.IsWatchlistPublic).Select(person => person.Id).ToList();
+        var wishers = people.Where(person => person.IsProfilePublic && person.IsWatchlistPublic).Select(person => person.Id).ToList();
         if (wishers.Count < MinWishers)
             return new FriendGroupSharedWishesResponse();
 
-        var lists = await Task.WhenAll(wishers.Select(wisher => _watchlists.ListByUserIdAsync(wisher, ct: ct)));
-        var wishes = lists
-            .SelectMany(list => list)
-            .GroupBy(item => new MovieListTitle(item.TmdbId, item.MediaType))
-            .Select(entries => entries.DistinctBy(entry => entry.UserId, StringComparer.Ordinal).ToList())
-            .Where(entries => entries.Count >= MinWishers)
-            .ToList();
+        var wishes = await _watchlists.ListSharedTitlesAsync(wishers, MinWishers, ct);
         if (wishes.Count == 0)
             return new FriendGroupSharedWishesResponse();
 
@@ -53,20 +47,18 @@ public sealed class GetGroupSharedWishesHandler : IGetGroupSharedWishesHandler
         return new FriendGroupSharedWishesResponse
         {
             Items = [.. wishes
-                .Where(entries => !watchedTogether.ContainsKey(TitleOf(entries[0])))
-                .OrderBy(entries => inGroupList.Contains(TitleOf(entries[0])))
-                .ThenByDescending(entries => entries.Count)
-                .ThenByDescending(entries => entries.Max(entry => entry.CreatedAt))
+                .Where(wish => !watchedTogether.ContainsKey(wish.Key))
+                .OrderBy(wish => inGroupList.Contains(wish.Key))
+                .ThenByDescending(wish => wish.UserIds.Count)
+                .ThenByDescending(wish => wish.Latest.CreatedAt)
                 .Take(MaxShown)
-                .Select(entries => ToResponse(entries, inGroupList))]
+                .Select(wish => ToResponse(wish, inGroupList.Contains(wish.Key)))]
         };
     }
 
-    private static MovieListTitle TitleOf(WatchlistItem item) => new(item.TmdbId, item.MediaType);
-
-    private static FriendGroupSharedWishResponse ToResponse(List<WatchlistItem> entries, HashSet<MovieListTitle> inGroupList)
+    private static FriendGroupSharedWishResponse ToResponse(SharedWatchlistTitle wish, bool inGroupWatchlist)
     {
-        var latest = entries.MaxBy(entry => entry.CreatedAt)!;
+        var latest = wish.Latest;
         return new FriendGroupSharedWishResponse
         {
             TmdbId = latest.TmdbId,
@@ -77,8 +69,8 @@ public sealed class GetGroupSharedWishesHandler : IGetGroupSharedWishesHandler
             VoteAverage = latest.VoteAverage,
             RuntimeMinutes = latest.RuntimeMinutes,
             GenreIds = latest.GenreIds,
-            MemberIds = [.. entries.Select(entry => entry.UserId)],
-            InGroupWatchlist = inGroupList.Contains(TitleOf(latest))
+            MemberIds = [.. wish.UserIds],
+            InGroupWatchlist = inGroupWatchlist
         };
     }
 }

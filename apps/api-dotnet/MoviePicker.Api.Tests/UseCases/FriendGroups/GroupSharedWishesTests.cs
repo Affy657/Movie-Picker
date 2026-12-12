@@ -38,6 +38,12 @@ public sealed class GroupSharedWishesTests : FriendGroupTestBase
         await Kit.Users.UpdateAsync(user with { IsWatchlistPublic = false });
     }
 
+    private async Task HidesProfileAsync(string userId)
+    {
+        var user = (await Kit.Users.GetByIdAsync(userId))!;
+        await Kit.Users.UpdateAsync(user with { IsProfilePublic = false });
+    }
+
     [Fact]
     public async Task ATitleInTheListsOfSeveralMembers_IsAWish_MostWantedFirst_WithWhoWantsIt()
     {
@@ -83,6 +89,23 @@ public sealed class GroupSharedWishesTests : FriendGroupTestBase
         await WantsAsync(FriendGroupTestKit.Member, 20);
         await WantsAsync(Third, 20);
         await HidesWatchlistAsync(Third);
+
+        var wishes = await Kit.SharedWishesHandler().HandleAsync(Third, groupId);
+
+        Assert.Equal([10, 20], wishes.Items.Select(item => item.TmdbId).Order());
+        Assert.DoesNotContain(wishes.Items, item => item.MemberIds.Contains(Third));
+    }
+
+    [Fact]
+    public async Task TheWatchlistOfAPrivateProfile_IsNotCounted()
+    {
+        var groupId = await GroupAsync();
+        await WantsAsync(FriendGroupTestKit.Owner, 10);
+        await WantsAsync(FriendGroupTestKit.Member, 10);
+        await WantsAsync(FriendGroupTestKit.Owner, 20);
+        await WantsAsync(FriendGroupTestKit.Member, 20);
+        await WantsAsync(Third, 20);
+        await HidesProfileAsync(Third);
 
         var wishes = await Kit.SharedWishesHandler().HandleAsync(Third, groupId);
 

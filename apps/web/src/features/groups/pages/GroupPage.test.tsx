@@ -296,6 +296,17 @@ describe('GroupPage', () => {
     expect(openCreateEvent).toHaveBeenCalledWith({ groupId: 'g1' });
   });
 
+  it('moves the people of the group beside the page on a wide screen', async () => {
+    stubMatchMedia((query) => query.includes('min-width: 64rem'));
+    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
+    renderPage();
+
+    const members = await screen.findByRole('region', { name: 'Membres' });
+    expect(screen.queryByText('Vous, Léa, Sam et Hugo')).toBeNull();
+    expect(within(members).getAllByRole('listitem')).toHaveLength(4);
+    expect(screen.getByRole('region', { name: 'À venir' })).toBeInTheDocument();
+  });
+
   it('remembers the group among the pages opened recently', async () => {
     forgetRecentPages();
     server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
@@ -531,7 +542,6 @@ describe('GroupPage', () => {
     );
     renderPage();
 
-    const user = userEvent.setup();
     const upcoming = await screen.findByRole('region', { name: 'À venir' });
     const next = within(upcoming).getByRole('article');
     expect(next).toHaveTextContent('Jeudi ciné');
@@ -541,7 +551,6 @@ describe('GroupPage', () => {
       within(upcoming).getByRole('link', { name: 'Ouvrir la soirée Soirée du jeudi 19 novembre' })
     ).toHaveAttribute('href', '/e/suspens');
     expect(screen.getByRole('region', { name: 'Membres' })).toHaveTextContent('Vient jeudi');
-    expect(user).toBeDefined();
   });
 
   it('shows no next night while the only night left is on hold', async () => {
@@ -603,8 +612,10 @@ describe('GroupPage', () => {
     expect(within(history).getAllByRole('listitem')).toHaveLength(5);
     await user.click(within(history).getByRole('button', { name: 'Voir les 7 soirées' }));
 
-    expect(within(history).getAllByRole('listitem')).toHaveLength(7);
+    const rows = within(history).getAllByRole('listitem');
+    expect(rows).toHaveLength(7);
     expect(within(history).queryByRole('button', { name: /Voir les/ })).toBeNull();
+    expect(within(rows[5]!).getByRole('link')).toHaveFocus();
   });
 
   it('asks the poster relay for posters at their display size, not the stored w500', async () => {
@@ -702,49 +713,38 @@ describe('GroupPage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/groupes$/);
   });
 
-  it('shows the first eight members, then all of them on demand', async () => {
-    const crowd = Array.from({ length: 10 }, (_, index) => ({
-      userId: `c${index}`,
-      handle: `c${index}`,
-      displayName: `Membre ${index + 1}`,
-      avatarId: null,
-    }));
-    server.use(
-      signedInAs(ALICE),
-      ...createGroupsHandlers([
-        { ...JEUDIS, members: [{ ...LEA, role: 'owner' }, ALICE, ...crowd] },
-      ])
-    );
-    const user = userEvent.setup();
-    renderPage();
+  it.each([
+    { screenSize: 'a computer', phone: false, crowdSize: 10, firstShown: 8 },
+    { screenSize: 'a phone', phone: true, crowdSize: 6, firstShown: 5 },
+  ])(
+    'shows the first $firstShown members on $screenSize, then all of them on demand',
+    async ({ phone, crowdSize, firstShown }) => {
+      stubMatchMedia((query) => phone && query.includes('max-width: 767px'));
+      const crowd = Array.from({ length: crowdSize }, (_, index) => ({
+        userId: `c${index}`,
+        handle: `c${index}`,
+        displayName: `Membre ${index + 1}`,
+        avatarId: null,
+      }));
+      const total = crowdSize + 2;
+      server.use(
+        signedInAs(ALICE),
+        ...createGroupsHandlers([
+          { ...JEUDIS, members: [{ ...LEA, role: 'owner' }, ALICE, ...crowd] },
+        ])
+      );
+      const user = userEvent.setup();
+      renderPage();
 
-    const members = await screen.findByRole('region', { name: 'Membres' });
-    expect(within(members).getAllByRole('listitem')).toHaveLength(8);
-    await user.click(within(members).getByRole('button', { name: 'Voir les 12 membres' }));
+      const members = await screen.findByRole('region', { name: 'Membres' });
+      expect(within(members).getAllByRole('listitem')).toHaveLength(firstShown);
+      await user.click(within(members).getByRole('button', { name: `Voir les ${total} membres` }));
 
-    expect(within(members).getAllByRole('listitem')).toHaveLength(12);
-  });
-
-  it('shows the first five members on a phone', async () => {
-    stubMatchMedia((query) => query.includes('max-width: 767px'));
-    const crowd = Array.from({ length: 6 }, (_, index) => ({
-      userId: `c${index}`,
-      handle: `c${index}`,
-      displayName: `Membre ${index + 1}`,
-      avatarId: null,
-    }));
-    server.use(
-      signedInAs(ALICE),
-      ...createGroupsHandlers([
-        { ...JEUDIS, members: [{ ...LEA, role: 'owner' }, ALICE, ...crowd] },
-      ])
-    );
-    renderPage();
-
-    const members = await screen.findByRole('region', { name: 'Membres' });
-    expect(within(members).getAllByRole('listitem')).toHaveLength(5);
-    expect(within(members).getByRole('button', { name: 'Voir les 8 membres' })).toBeInTheDocument();
-  });
+      const rows = within(members).getAllByRole('listitem');
+      expect(rows).toHaveLength(total);
+      expect(rows[firstShown]).toContainElement(document.activeElement as HTMLElement);
+    }
+  );
 
   it('shows the films several members want to see, and adds one to the group list', async () => {
     let added: unknown = null;
@@ -774,6 +774,90 @@ describe('GroupPage', () => {
     await waitFor(() =>
       expect(added).toMatchObject({ tmdbId: 965150, mediaType: 'movie', title: 'Aftersun' })
     );
+    expect(await within(aftersun!).findByText('Dans la liste')).toBeInTheDocument();
+    expect(within(wishes).getAllByRole('listitem')[0]).toBe(aftersun);
+    expect(within(aftersun!).getByRole('link', { name: 'Aftersun' })).toHaveFocus();
+  });
+
+  it('adds two shared wishes at once, each tile waiting on its own', async () => {
+    let release = () => {};
+    const answered = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      signedInAs(ALICE),
+      http.post(`${TEST_API_V1}/groups/g1/watchlist/items`, async () => {
+        await answered;
+        return new HttpResponse(null, { status: 201 });
+      }),
+      ...createGroupsHandlers([
+        { ...JEUDIS, sharedWishes: [AFTERSUN, { ...AFTERSUN, tmdbId: 2, title: 'Envie 2' }] },
+      ])
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const wishes = await screen.findByRole('region', { name: 'Envies communes' });
+    const first = within(wishes).getByRole('button', {
+      name: 'Ajouter Aftersun à la liste du groupe',
+    });
+    const second = within(wishes).getByRole('button', {
+      name: 'Ajouter Envie 2 à la liste du groupe',
+    });
+    await user.click(first);
+    await user.click(second);
+
+    expect(first).toHaveAttribute('aria-busy', 'true');
+    expect(second).toHaveAttribute('aria-busy', 'true');
+    release();
+    expect(await within(wishes).findAllByText('Dans la liste')).toHaveLength(2);
+  });
+
+  it('says when a shared wish cannot be added, and keeps its button', async () => {
+    server.use(
+      signedInAs(ALICE),
+      http.post(
+        `${TEST_API_V1}/groups/g1/watchlist/items`,
+        () => new HttpResponse(null, { status: 500 })
+      ),
+      ...createGroupsHandlers([{ ...JEUDIS, sharedWishes: [AFTERSUN] }])
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const wishes = await screen.findByRole('region', { name: 'Envies communes' });
+    const add = within(wishes).getByRole('button', {
+      name: 'Ajouter Aftersun à la liste du groupe',
+    });
+    await user.click(add);
+
+    expect(await within(wishes).findByRole('alert')).toBeInTheDocument();
+    expect(add).toBeEnabled();
+  });
+
+  it('offers to try the shared wishes again when they do not load', async () => {
+    let attempts = 0;
+    server.use(
+      signedInAs(ALICE),
+      http.get(`${TEST_API_V1}/groups/g1/shared-wishes`, () => {
+        attempts += 1;
+        return attempts === 1
+          ? apiErrorJson(500, 'internal_error')
+          : apiJson<'FriendGroupSharedWishesResponse'>({ items: [AFTERSUN] });
+      }),
+      ...createGroupsHandlers([JEUDIS])
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const wishes = await screen.findByRole('region', { name: 'Envies communes' });
+    expect(
+      await within(wishes).findByText('Impossible de charger les envies communes.')
+    ).toBeInTheDocument();
+
+    await user.click(within(wishes).getByRole('button', { name: 'Réessayer' }));
+
+    expect(await within(wishes).findByRole('link', { name: 'Aftersun' })).toBeInTheDocument();
   });
 
   it('ends the shared wishes with a tile that shows them all', async () => {
@@ -788,10 +872,11 @@ describe('GroupPage', () => {
 
     const section = await screen.findByRole('region', { name: 'Envies communes' });
     expect(within(section).getAllByRole('link', { name: /^Envie/ })).toHaveLength(7);
-    await user.click(within(section).getByRole('button', { name: 'Voir les 9 films' }));
+    await user.click(within(section).getByRole('button', { name: 'Tout voir, 9 films' }));
 
     expect(within(section).getAllByRole('link', { name: /^Envie/ })).toHaveLength(9);
-    expect(within(section).queryByRole('button', { name: 'Voir les 9 films' })).toBeNull();
+    expect(within(section).queryByRole('button', { name: 'Tout voir, 9 films' })).toBeNull();
+    expect(within(section).getByRole('link', { name: 'Envie 8' })).toHaveFocus();
   });
 
   it('leaves out the shared wishes while no film is in two lists', async () => {

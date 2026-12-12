@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useExpandableList } from '@/features/groups/hooks/useExpandableList';
 import { Link } from 'react-router';
 import { Film, Star } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
@@ -98,18 +98,18 @@ function HistoryRow({ night }: Readonly<{ night: MyEventSummary }>) {
 
 export default function GroupHistory({ nights }: Readonly<{ nights: readonly MyEventSummary[] }>) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
+  const { listRef, expanded, expand } = useExpandableList<HTMLUListElement>();
   if (nights.length === 0) return null;
   const shown = expanded ? nights : nights.slice(0, FIRST_NIGHTS);
   return (
     <GroupSection title={t('groups.page.history')}>
-      <ul className={styles.rows}>
+      <ul ref={listRef} className={styles.rows}>
         {shown.map((night) => (
           <HistoryRow key={night.id} night={night} />
         ))}
       </ul>
       {shown.length < nights.length ? (
-        <LinkButton size="sm" className={styles.more} onClick={() => setExpanded(true)}>
+        <LinkButton size="sm" className={styles.more} onClick={() => expand(FIRST_NIGHTS)}>
           {t('groups.page.historyShowAll', { count: nights.length })}
         </LinkButton>
       ) : null}
