@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Pop-corn plus soigné** : le pot ne laisse plus dépasser de grains sur les côtés, les points lumineux qui défilaient dans la salle ont disparu, la partie n’a plus de cadre de sélection quand on appuie sur Espace, et le son est activé par défaut.
+
 ## [1.62.1] - 2026-12-12
 
 ### Changed
