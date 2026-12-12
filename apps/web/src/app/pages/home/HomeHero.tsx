@@ -14,7 +14,7 @@ import UpcomingEventCard from '@/features/events/pages/my-events/UpcomingEventCa
 import { useOpenCreateEvent } from '@/features/events/components/create-event/createEventDialogContext';
 import GlobalSearchResults from '@/app/components/globalSearch/GlobalSearchResults';
 import { useResultsKeyboard } from '@/app/components/globalSearch/resultsKeyboard';
-import HomePosterWall from './HomePosterWall';
+import PosterWall from '@/features/movies/components/PosterWall';
 import WheelGlyph from './WheelGlyph';
 import { useNextEvent } from './useNextEvent';
 import { useRunSearch } from './homeSearch';
@@ -211,7 +211,7 @@ function NightPanel() {
 export default function HomeHero() {
   return (
     <div className={styles.hero}>
-      <HomePosterWall />
+      <PosterWall />
       <div className={styles.inner}>
         <HomeSearch />
         <div className={styles.panel}>

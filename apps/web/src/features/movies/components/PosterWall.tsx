@@ -1,15 +1,18 @@
+import clsx from 'clsx';
 import { useMovieShowcase } from '@/features/movies/hooks/useMovieShowcase';
 import { useAfterIdle } from '@/shared/hooks/useAfterIdle';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { posterImageSrc, posterSrcAtSize } from '@/shared/utils/posterUrl';
-import styles from './HomePosterWall.module.css';
+import styles from './PosterWall.module.css';
 
 const WALL_TILES = 160;
 const WALL_TILES_MOBILE = 42;
 const WALL_POSTER_SIZE = 'w154';
 const WALL_DISTINCT_POSTERS = 24;
 
-export default function HomePosterWall() {
+type PosterWallVeil = 'side' | 'even';
+
+export default function PosterWall({ veil = 'side' }: Readonly<{ veil?: PosterWallVeil }>) {
   const ready = useAfterIdle();
   const isMobile = useIsMobile();
   const trending = useMovieShowcase({ section: 'trending' });
@@ -20,7 +23,7 @@ export default function HomePosterWall() {
   const count = isMobile ? WALL_TILES_MOBILE : WALL_TILES;
 
   return (
-    <div className={styles.wall} aria-hidden="true">
+    <div className={clsx(styles.wall, veil === 'even' && styles.even)} aria-hidden="true">
       {ready && posters.length > 0 ? (
         <div className={styles.track}>
           {Array.from({ length: count }, (_, index) => (

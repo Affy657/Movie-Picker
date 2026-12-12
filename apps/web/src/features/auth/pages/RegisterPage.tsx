@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
+import clsx from 'clsx';
 import { KeyRound } from 'lucide-react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import AuthPageShell, { authPageShellStyles } from '@/features/auth/components/AuthPageShell';
@@ -55,7 +56,7 @@ function submitLabel(loading: boolean, withPasskey: boolean, t: Translate): stri
   return t(withPasskey ? 'auth.passkeys.signUpSubmit' : 'auth.register.submit');
 }
 
-export default function RegisterPage() {
+export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNode }>) {
   const { t } = useTranslation();
   useNoindexPage(
     pageTitle(t('auth.register.title')),
@@ -131,123 +132,130 @@ export default function RegisterPage() {
   }
 
   return (
-    <PageLayout className={authPageShellStyles.layout}>
-      <AuthPageShell
-        title={t('auth.register.title')}
-        description={t(
-          returnsToEvent(returnTo) ? 'auth.register.eventDescription' : 'auth.register.description'
-        )}
-        returnTo={returnTo}
-      >
-        <OAuthProviderButtons returnTo={returnTo} placement="before" />
-        <form
-          onSubmit={handleSubmit}
-          className="form"
-          noValidate
-          aria-describedby={error ? 'register-form-error' : undefined}
-        >
-          {error && (
-            <p id="register-form-error" className="error" role="alert">
-              {error}
-            </p>
+    <PageLayout
+      className={clsx(authPageShellStyles.layout, backdrop && authPageShellStyles.overBackdrop)}
+    >
+      {backdrop}
+      <div className={authPageShellStyles.column}>
+        <AuthPageShell
+          title={t('auth.register.title')}
+          description={t(
+            returnsToEvent(returnTo)
+              ? 'auth.register.eventDescription'
+              : 'auth.register.description'
           )}
-          <Field
-            label={t('auth.register.displayNameLabel')}
-            htmlFor="register-displayName"
-            hint={t('auth.register.displayNameHint')}
-            error={fieldErrors.displayName}
+          returnTo={returnTo}
+        >
+          <OAuthProviderButtons returnTo={returnTo} placement="before" />
+          <form
+            onSubmit={handleSubmit}
+            className="form"
+            noValidate
+            aria-describedby={error ? 'register-form-error' : undefined}
           >
-            {({ id, describedBy, invalid }) => (
-              <input
-                id={id}
-                type="text"
-                className="input"
-                autoComplete="nickname"
-                value={displayName}
-                onChange={(e) => {
-                  setDisplayName(e.target.value);
-                  clearFieldError('displayName');
-                }}
-                required
-                maxLength={80}
-                aria-describedby={describedBy}
-                aria-invalid={invalid || error ? true : undefined}
-              />
+            {error && (
+              <p id="register-form-error" className="error" role="alert">
+                {error}
+              </p>
             )}
-          </Field>
-          <Field
-            label={t('auth.register.emailLabel')}
-            htmlFor="register-email"
-            error={fieldErrors.email}
-          >
-            {({ id, describedBy, invalid }) => (
-              <input
-                id={id}
-                type="email"
-                className="input"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  clearFieldError('email');
-                }}
-                required
-                aria-describedby={describedBy}
-                aria-invalid={invalid || error ? true : undefined}
-              />
-            )}
-          </Field>
-          {withPasskey ? (
-            <p className="muted">{t('auth.passkeys.signUpInfo')}</p>
-          ) : (
             <Field
-              label={t('auth.register.passwordLabel')}
-              htmlFor="register-password"
-              hint={t('auth.register.passwordRulesHint')}
-              error={fieldErrors.password}
+              label={t('auth.register.displayNameLabel')}
+              htmlFor="register-displayName"
+              hint={t('auth.register.displayNameHint')}
+              error={fieldErrors.displayName}
             >
               {({ id, describedBy, invalid }) => (
-                <PasswordInput
+                <input
                   id={id}
-                  autoComplete="new-password"
-                  value={password}
+                  type="text"
+                  className="input"
+                  autoComplete="nickname"
+                  value={displayName}
                   onChange={(e) => {
-                    setPassword(e.target.value);
-                    clearFieldError('password');
+                    setDisplayName(e.target.value);
+                    clearFieldError('displayName');
                   }}
                   required
-                  minLength={8}
+                  maxLength={80}
                   aria-describedby={describedBy}
                   aria-invalid={invalid || error ? true : undefined}
                 />
               )}
             </Field>
-          )}
-          <Button type="submit" variant="primary" fullWidth loading={loading}>
-            {submitLabel(loading, withPasskey, t)}
-          </Button>
-          {canUsePasskey && (
-            <Button
-              type="button"
-              variant="ghost"
-              fullWidth
-              disabled={loading}
-              onClick={() => switchToPasskey(!withPasskey)}
+            <Field
+              label={t('auth.register.emailLabel')}
+              htmlFor="register-email"
+              error={fieldErrors.email}
             >
-              {!withPasskey && <KeyRound size={ICON_SIZE.md} aria-hidden />}
-              {t(withPasskey ? 'auth.passkeys.signUpUsePassword' : 'auth.passkeys.signUpSwitch')}
+              {({ id, describedBy, invalid }) => (
+                <input
+                  id={id}
+                  type="email"
+                  className="input"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearFieldError('email');
+                  }}
+                  required
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || error ? true : undefined}
+                />
+              )}
+            </Field>
+            {withPasskey ? (
+              <p className="muted">{t('auth.passkeys.signUpInfo')}</p>
+            ) : (
+              <Field
+                label={t('auth.register.passwordLabel')}
+                htmlFor="register-password"
+                hint={t('auth.register.passwordRulesHint')}
+                error={fieldErrors.password}
+              >
+                {({ id, describedBy, invalid }) => (
+                  <PasswordInput
+                    id={id}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearFieldError('password');
+                    }}
+                    required
+                    minLength={8}
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid || error ? true : undefined}
+                  />
+                )}
+              </Field>
+            )}
+            <Button type="submit" variant="primary" fullWidth loading={loading}>
+              {submitLabel(loading, withPasskey, t)}
             </Button>
-          )}
-        </form>
-        <p className="muted">
-          {t('auth.register.publicProfileNote')}{' '}
-          <Link to={ROUTES.privacyPolicy}>{t('auth.register.privacyPolicyLink')}</Link>
-        </p>
-        <p className="muted">
-          {t('auth.register.loginPrompt')}{' '}
-          <Link to={withReturnTo(ROUTES.login, returnTo)}>{t('auth.register.loginLink')}</Link>
-        </p>
-      </AuthPageShell>
+            {canUsePasskey && (
+              <Button
+                type="button"
+                variant="ghost"
+                fullWidth
+                disabled={loading}
+                onClick={() => switchToPasskey(!withPasskey)}
+              >
+                {!withPasskey && <KeyRound size={ICON_SIZE.md} aria-hidden />}
+                {t(withPasskey ? 'auth.passkeys.signUpUsePassword' : 'auth.passkeys.signUpSwitch')}
+              </Button>
+            )}
+          </form>
+          <p className="muted">
+            {t('auth.register.publicProfileNote')}{' '}
+            <Link to={ROUTES.privacyPolicy}>{t('auth.register.privacyPolicyLink')}</Link>
+          </p>
+          <p className="muted">
+            {t('auth.register.loginPrompt')}{' '}
+            <Link to={withReturnTo(ROUTES.login, returnTo)}>{t('auth.register.loginLink')}</Link>
+          </p>
+        </AuthPageShell>
+      </div>
     </PageLayout>
   );
 }

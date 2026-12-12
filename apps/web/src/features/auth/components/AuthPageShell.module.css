@@ -2,3 +2,22 @@
   --page-max-width: var(--container-xs);
   padding-top: clamp(var(--space-6), 5vh, var(--space-12));
 }
+
+.overBackdrop {
+  --page-max-width: none;
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100svh - var(--header-height));
+  padding-bottom: var(--space-12);
+}
+
+.column {
+  max-width: var(--container-xs);
+  margin-inline: auto;
+}
+
+@media (max-width: 47.9375rem) {
+  .overBackdrop {
+    padding-top: var(--space-24);
+  }
+}
