@@ -5,6 +5,7 @@ import { ModeIcon } from '@/features/movies/components/WatchProviderChips';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { Translate } from '@/shared/i18n';
 import styles from './movieCardParts.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export { CardKebab, MovieCardKebab } from './MovieCardKebab';
 
@@ -74,6 +75,7 @@ export function OverflowChip({
 
 export interface MovieContributor {
   avatarId: string | null;
+  frame?: AvatarFrameId | null;
   pseudo: string;
   name: string;
   label: string;
@@ -85,6 +87,7 @@ export function ContributorBadge({ contributor }: Readonly<{ contributor: MovieC
       <Avatar
         avatarId={contributor.avatarId}
         pseudo={contributor.pseudo}
+        frame={contributor.frame}
         size="xs"
         className={styles.contributorAvatar}
       />
@@ -95,7 +98,12 @@ export function ContributorBadge({ contributor }: Readonly<{ contributor: MovieC
 export function ContributorCell({ contributor }: Readonly<{ contributor: MovieContributor }>) {
   return (
     <span className={styles.contributorCell}>
-      <Avatar avatarId={contributor.avatarId} pseudo={contributor.pseudo} size="xs" />
+      <Avatar
+        avatarId={contributor.avatarId}
+        pseudo={contributor.pseudo}
+        frame={contributor.frame}
+        size="xs"
+      />
       <span className={styles.contributorName} aria-hidden="true">
         {contributor.name}
       </span>

@@ -148,6 +148,7 @@ export default function UpcomingEventCard({
                 people={preview.map((person, index) => ({
                   key: `${index}-${person.pseudo}`,
                   avatarId: person.avatarId,
+                  frame: person.avatarFrame,
                   pseudo: person.pseudo,
                 }))}
                 max={preview.length}

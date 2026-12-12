@@ -22,12 +22,14 @@ const ALICE: MockListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
 
 const JEUDIS: MockGroup = {

@@ -136,7 +136,12 @@ export default function JoinListPage() {
         <h1 className={styles.title}>{data.name}</h1>
         <p className={styles.count}>{listCountLabel(data.itemCount, t)}</p>
         <p className={styles.inviter}>
-          <Avatar avatarId={data.owner.avatarId} pseudo={data.owner.displayName} size="sm" />
+          <Avatar
+            avatarId={data.owner.avatarId}
+            pseudo={data.owner.displayName}
+            frame={data.owner.avatarFrame}
+            size="sm"
+          />
           <span>{t('lists.join.invitedBy', { name: firstName(data.owner.displayName) })}</span>
         </p>
         <JoinActions token={token} preview={data} />

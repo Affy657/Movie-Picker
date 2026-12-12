@@ -39,31 +39,42 @@ const ALICE: MovieListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: '',
+  avatarFrame: null,
 };
 const LEA: MovieListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: '',
+  avatarFrame: null,
 };
-const TOM: MovieListPerson = { userId: 'u3', handle: null, displayName: 'Tom', avatarId: '' };
+const TOM: MovieListPerson = {
+  userId: 'u3',
+  handle: null,
+  displayName: 'Tom',
+  avatarId: '',
+  avatarFrame: null,
+};
 const SAM: MovieListPerson = {
   userId: 'u4',
   handle: 'sam',
   displayName: 'Sam Roux',
   avatarId: '',
+  avatarFrame: null,
 };
 const MARION: MovieListPerson = {
   userId: 'u5',
   handle: 'marion',
   displayName: 'Marion Petit',
   avatarId: '',
+  avatarFrame: null,
 };
 const MARC: MovieListPerson = {
   userId: 'u6',
   handle: 'marc',
   displayName: 'Marc Blanc',
   avatarId: '',
+  avatarFrame: null,
 };
 
 const authedAlice = http.get(`${TEST_API_V1}/auth/me`, () =>

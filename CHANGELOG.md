@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Cadres d’avatar partout** : le cadre choisi entoure aussi la photo dans l’en-tête, sur les films proposés, les notes et les participants d’une soirée, dans les notifications, la recherche, les invitations, les listes, les groupes et le classement Pop-corn.
+
 ## [1.62.3] - 2026-12-12
 
 ### Fixed

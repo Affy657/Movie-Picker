@@ -29,12 +29,14 @@ public sealed class FriendGroupPersonResponse
     public string UserId { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
 
     public static FriendGroupPersonResponse From(DisplayedPerson person) => new()
     {
         UserId = person.UserId,
         DisplayName = person.DisplayName,
-        AvatarId = person.AvatarId
+        AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame
     };
 }
 
@@ -204,6 +206,7 @@ public sealed class FriendGroupPendingInvitationResponse
     public string? Handle { get; init; }
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public DateTimeOffset InvitedAt { get; init; }
 
     public static FriendGroupPendingInvitationResponse From(DisplayedPerson person, DateTimeOffset invitedAt) => new()
@@ -212,6 +215,7 @@ public sealed class FriendGroupPendingInvitationResponse
         Handle = person.PublicHandle,
         DisplayName = person.DisplayName,
         AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame,
         InvitedAt = invitedAt
     };
 }
@@ -244,13 +248,15 @@ public sealed class FriendGroupInvitableUserResponse
     public string Handle { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
 
     public static FriendGroupInvitableUserResponse From(DisplayedPerson person) => new()
     {
         UserId = person.UserId,
         Handle = person.Handle,
         DisplayName = person.DisplayName,
-        AvatarId = person.AvatarId
+        AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame
     };
 }
 
@@ -263,11 +269,13 @@ public sealed class FriendGroupPreviewPersonResponse
 {
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
 
     public static FriendGroupPreviewPersonResponse From(DisplayedPerson person) => new()
     {
         DisplayName = person.DisplayName,
-        AvatarId = person.AvatarId
+        AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame
     };
 }
 

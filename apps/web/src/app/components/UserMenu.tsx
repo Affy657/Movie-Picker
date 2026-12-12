@@ -303,7 +303,12 @@ export default function UserMenu({ user }: Readonly<UserMenuProps>) {
         className={styles.trigger}
         aria-label={t('nav.accountMenu')}
       >
-        <Avatar avatarId={user.avatarId} pseudo={user.displayName} size="sm" />
+        <Avatar
+          avatarId={user.avatarId}
+          pseudo={user.displayName}
+          frame={user.avatarFrame}
+          size="sm"
+        />
         <ChevronDown
           className={styles.chevron}
           data-open={menu.open || undefined}
