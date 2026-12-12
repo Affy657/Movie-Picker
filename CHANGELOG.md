@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.62.1] - 2026-12-12
+
 ### Changed
 
 - **Pop-corn dans le pied de page** : le mini-jeu se lance aussi depuis le lien Mini-jeu Pop-corn, en bas de chaque page.
@@ -1551,7 +1553,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...HEAD
+[1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
 [1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
 [1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
 [1.60.0]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...v1.60.0
