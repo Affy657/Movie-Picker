@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -23,6 +24,7 @@ public sealed class PopcornPlayerResponse
     public string Id { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public string? Handle { get; init; }
     public AccentColor AccentColor { get; init; }
     public int Best { get; init; }
@@ -37,6 +39,7 @@ public sealed class PopcornPlayerResponse
             Id = person.UserId,
             DisplayName = person.DisplayName,
             AvatarId = person.AvatarId,
+            AvatarFrame = person.AvatarFrame,
             Handle = person.PublicHandle,
             AccentColor = person.AccentColor,
             Best = user.PopcornBest,

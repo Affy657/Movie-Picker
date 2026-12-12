@@ -1,3 +1,5 @@
+using MoviePicker.Api.Domain.AvatarFrames;
+
 namespace MoviePicker.Api.Application.DTOs;
 
 public sealed class MovieNightsResponse
@@ -31,4 +33,5 @@ public sealed class MovieNightViewerResponse
 {
     public string Pseudo { get; init; } = string.Empty;
     public string? AvatarId { get; init; }
+    public AvatarFrame? AvatarFrame { get; init; }
 }

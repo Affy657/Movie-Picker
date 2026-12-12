@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -54,6 +55,7 @@ public sealed record UserNotificationItem
     public string? ActorHandle { get; init; }
     public string? ActorDisplayName { get; init; }
     public string? ActorAvatarId { get; init; }
+    public AvatarFrame? ActorAvatarFrame { get; init; }
     public string? EventSlug { get; init; }
     public string? EventTitle { get; init; }
     public string? MovieTitle { get; init; }
