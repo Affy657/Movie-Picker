@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.62.0] - 2026-12-12
+
 ### Added
 
 - **Le top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd a sa page, avec la date de sa dernière mise à jour, et s’enregistre dans Mes listes. Une fois enregistré, chaque film classé porte sa place sur ses cartes partout dans l’app, réglable depuis la liste, et sa fiche rappelle sa place dans le top.
@@ -1545,7 +1547,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...HEAD
+[1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
 [1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
 [1.60.0]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...v1.60.0
 [1.59.1]: https://github.com/Affy657/Movie-Picker/compare/v1.59.0...v1.59.1
