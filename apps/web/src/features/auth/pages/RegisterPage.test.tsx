@@ -17,6 +17,8 @@ function renderRegister(initialPath = '/register') {
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/" element={<h1>Accueil après inscription</h1>} />
+          <Route path="/bienvenue" element={<h1>Parcours d’accueil</h1>} />
+          <Route path="/e/:slug" element={<h1>Soirée invitée</h1>} />
         </Routes>
       </MemoryRouter>
     </AppTestProviders>
@@ -38,7 +40,7 @@ describe('RegisterPage (MSW)', () => {
   });
   afterAll(() => server.close());
 
-  it('successful sign-up then navigation to returnTo', async () => {
+  it('takes a new account to the onboarding', async () => {
     const user = userEvent.setup();
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () =>
@@ -62,15 +64,12 @@ describe('RegisterPage (MSW)', () => {
 
     renderRegister('/register?returnTo=%2F');
 
-    await user.type(screen.getByLabelText(/^nom affiché$/i), 'Sam');
     await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
     await user.type(screen.getByLabelText(/^mot de passe$/i), 'abcd1234');
     await user.click(screen.getByRole('button', { name: /créer mon compte/i }));
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('heading', { name: 'Accueil après inscription' })
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Parcours d’accueil' })).toBeInTheDocument();
     });
   });
 
@@ -98,7 +97,6 @@ describe('RegisterPage (MSW)', () => {
 
     renderRegister('/register?returnTo=%2Fe%2Fsoiree');
 
-    await user.type(screen.getByLabelText(/^nom affiché$/i), 'Sam');
     await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
     await user.type(screen.getByLabelText(/^mot de passe$/i), 'abcd1234');
     await user.click(screen.getByRole('button', { name: /créer mon compte/i }));
@@ -112,6 +110,7 @@ describe('RegisterPage (MSW)', () => {
         locale: 'fr',
       })
     );
+    expect(await screen.findByRole('heading', { name: 'Parcours d’accueil' })).toBeInTheDocument();
   });
 
   it('describes the page for link previews', () => {
@@ -122,17 +121,16 @@ describe('RegisterPage (MSW)', () => {
     );
   });
 
-  it('leads back to the movie night the visitor came from and says what joining brings', () => {
+  it('leads back to the movie night the visitor came from', () => {
     renderRegister('/register?returnTo=%2Fe%2Fsoiree-horreur');
 
     expect(screen.getByRole('link', { name: /retour à la soirée/i })).toHaveAttribute(
       'href',
       '/e/soiree-horreur'
     );
-    expect(screen.getByText(/rejoindre la soirée/i)).toBeInTheDocument();
   });
 
-  it('shows the Google and GitHub sign-up before the form', async () => {
+  it('offers Google and GitHub below the form', async () => {
     server.use(
       http.get(`${TEST_API_V1}/auth/oauth/providers`, () =>
         apiJson<'OAuthProvidersResponse'>({ providers: ['google', 'github'] })
@@ -142,27 +140,7 @@ describe('RegisterPage (MSW)', () => {
 
     const google = await screen.findByRole('link', { name: /continuer avec google/i });
     const submit = screen.getByRole('button', { name: /créer mon compte/i });
-    expect(google.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('explains a name made of spaces instead of sending it', async () => {
-    const user = userEvent.setup();
-    let registerPosts = 0;
-    server.use(
-      http.post(`${TEST_API_V1}/auth/register`, () => {
-        registerPosts += 1;
-        return apiJson<'RegisterResponse'>({ userId: 'u1', displayName: 'Alice' }, { status: 201 });
-      })
-    );
-    renderRegister();
-
-    await user.type(screen.getByLabelText(/^nom affiché$/i), '   ');
-    await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
-    await user.type(screen.getByLabelText(/^mot de passe$/i), 'abcd1234');
-    await user.click(screen.getByRole('button', { name: /créer mon compte/i }));
-
-    expect(await screen.findByText(/ne peut pas contenir que des espaces/i)).toBeInTheDocument();
-    expect(registerPosts).toBe(0);
+    expect(submit.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('checks the fields with the messages of the app, not the browser bubbles', async () => {
@@ -174,22 +152,22 @@ describe('RegisterPage (MSW)', () => {
     await user.type(screen.getByLabelText(/^e-mail$/i), 'sam');
     await user.click(screen.getByRole('button', { name: /créer mon compte/i }));
 
-    expect(await screen.findByText('Indiquez le nom que vos amis verront.')).toBeInTheDocument();
-    expect(screen.getByText(/saisissez une adresse e-mail valide/i)).toBeInTheDocument();
+    expect(await screen.findByText(/saisissez une adresse e-mail valide/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^e-mail$/i)).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('names the display name and says the handle comes from it', () => {
+  it('asks only for an e-mail and a password, with no text around them', () => {
     renderRegister();
 
-    expect(screen.getByLabelText(/^nom affiché$/i)).toBeInTheDocument();
-    expect(screen.getByText(/votre pseudo/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/nom affiché/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/retrouver vos soirées/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/8 caractères minimum/i)).not.toBeInTheDocument();
   });
 
   it('says the profile is public by default and links the privacy policy', () => {
     renderRegister();
 
-    expect(screen.getByText(/publics par défaut/i)).toBeInTheDocument();
+    expect(screen.getByText(/public par défaut/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /politique de confidentialité/i })).toHaveAttribute(
       'href',
       '/politique-de-confidentialite'
@@ -215,7 +193,6 @@ describe('RegisterPage (MSW)', () => {
 
     renderRegister('/register?returnTo=%2F');
 
-    await user.type(screen.getByLabelText(/^nom affiché$/i), 'Sam');
     await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
     await user.type(screen.getByLabelText(/^mot de passe$/i), 'abcdefgh');
     await user.click(screen.getByRole('button', { name: /créer mon compte/i }));

@@ -66,6 +66,7 @@ export const ROUTES = {
   createEventProposing,
   login: '/login',
   register: '/register',
+  welcome: '/bienvenue',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset',
   verifyEmail: '/verify-email',

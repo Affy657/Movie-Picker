@@ -63,7 +63,7 @@ Un `var(--jeton, repli)` sur un jeton de la fondation est refusé : le repli est
 
 ## Composants
 
-`className` est accepté par tous les composants, sauf ceux qui possèdent leur surface : `Sheet`, `Notice`, `FormPageShell`, `InfoBubble`, `Toggle`, `DialogTitleBar`, `ConfirmDialog`, `ShareDialog`, `ConsentDialog`, `InstallPwaDialog`, `QrCode`, les états de page pleins (`ErrorState`, `ServerErrorPage`, `SignedOutState`) et `Menu`, qui prend `triggerClassName` et `panelClassName` (ses briques `MenuItem`, `MenuLabel` et `MenuSeparator` n'en prennent aucun). Seuls `Button`, `IconButton`, `LinkButton`, `Card`, `ChoiceCard`, `CountBadge`, `StatusDot` et `MenuPanel` transmettent les attributs HTML natifs à leur élément racine.
+`className` est accepté par tous les composants, sauf ceux qui possèdent leur surface : `Sheet`, `Notice`, `FormPageShell` (qui prend `backLinkClassName` et `cardClassName`), `InfoBubble`, `Toggle`, `DialogTitleBar`, `ConfirmDialog`, `ShareDialog`, `ConsentDialog`, `InstallPwaDialog`, `QrCode`, les états de page pleins (`ErrorState`, `ServerErrorPage`, `SignedOutState`) et `Menu`, qui prend `triggerClassName` et `panelClassName` (ses briques `MenuItem`, `MenuLabel` et `MenuSeparator` n'en prennent aucun). Seuls `Button`, `IconButton`, `LinkButton`, `Card`, `ChoiceCard`, `CountBadge`, `StatusDot` et `MenuPanel` transmettent les attributs HTML natifs à leur élément racine.
 
 Conventions de nommage des props, les mêmes partout :
 
@@ -207,7 +207,7 @@ Le bandeau d'information flottant : `title`, `description`, `placement` `top` (d
 
 ### FormPageShell
 
-La page d'un formulaire seul : `back` (`to`, `label`) rend le `BackLink`, puis une `Card` `lg` élevée avec sa barre `--gradient-accent`, le `<h1>` (`title`, `pageTitle`) et `description`, puis les enfants. C'est la connexion, l'inscription, le mot de passe oublié et sa réinitialisation. Une page dont l'état change sans navigation (confirmation d'adresse) passe `titleRef`, qui rend le `<h1>` focalisable (`tabIndex={-1}`) pour y ramener le focus quand le bouton qui le portait disparaît, et `announceDescription`, qui fait de la description une région `status` polie : son nouveau texte est lu à chaque changement d'état. La création de soirée, elle, est une fenêtre (`CreateEventDialog` sur `ResponsiveDialog`), ouverte depuis l'en-tête, la barre du bas ou l'adresse `/new`.
+La page d'un formulaire seul : `back` (`to`, `label`) rend le `BackLink`, puis une `Card` `lg` élevée avec sa barre `--gradient-accent`, le `<h1>` (`title`, `pageTitle`) et `description`, puis les enfants. C'est la connexion, l'inscription, le mot de passe oublié et sa réinitialisation. Une page dont l'état change sans navigation (confirmation d'adresse) passe `titleRef`, qui rend le `<h1>` focalisable (`tabIndex={-1}`) pour y ramener le focus quand le bouton qui le portait disparaît, et `announceDescription`, qui fait de la description une région `status` polie : son nouveau texte est lu à chaque changement d'état. `backLinkClassName` et `cardClassName` ajustent le lien de retour et la carte quand la page se pose sur un fond (l'inscription sur le mur d'affiches, où la carte devient une feuille pleine largeur sur téléphone). La création de soirée, elle, est une fenêtre (`CreateEventDialog` sur `ResponsiveDialog`), ouverte depuis l'en-tête, la barre du bas ou l'adresse `/new`.
 
 ### InlineError
 

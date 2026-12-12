@@ -11,7 +11,7 @@
     { "glob": "/l/**", "path": "/invitations/list.html" },
     { "glob": "/g/**", "path": "/invitations/group.html" },
     {
-      "glob": "/@(decouvrir|new|login|register|forgot-password|reset|verify-email|mentions-legales|politique-de-confidentialite|soutenir|tech|nouveautes|statut|my-events|watchlist|listes|groupes|notifications)",
+      "glob": "/@(decouvrir|new|login|register|bienvenue|forgot-password|reset|verify-email|mentions-legales|politique-de-confidentialite|soutenir|tech|nouveautes|statut|my-events|watchlist|listes|groupes|notifications)",
       "path": "/index.html"
     },
     { "glob": "/auth/callback", "path": "/index.html" },
@@ -55,7 +55,7 @@
       "headers": { "Link": "<https://www.movie-picker.fr/nouveautes>; rel=\"canonical\"" }
     },
     {
-      "glob": "/@(statut|login|register|forgot-password|reset|verify-email|new|my-events|watchlist|notifications|settings|listes|groupes)",
+      "glob": "/@(statut|login|register|bienvenue|forgot-password|reset|verify-email|new|my-events|watchlist|notifications|settings|listes|groupes)",
       "headers": { "X-Robots-Tag": "noindex, nofollow" }
     },
     {

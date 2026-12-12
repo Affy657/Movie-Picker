@@ -79,11 +79,6 @@ export const en: BaseLocale = {
       title: 'Your next movie night',
       createAnother: 'Create another night',
     },
-    welcome: {
-      title: 'Welcome, {{name}}!',
-      body: 'Your handle is @{{handle}}, the address of your profile, which you can change in the settings. To begin, create your first movie night: everyone proposes a film, everyone votes, the wheel decides.',
-      action: 'Create my first movie night',
-    },
     createNight: {
       title: 'Can’t decide?',
       body: 'Everyone proposes a film, everyone votes, the wheel decides.',
@@ -92,6 +87,51 @@ export const en: BaseLocale = {
       howItWorks: 'How it works',
     },
     searchExamplesLabel: 'For example',
+  },
+
+  onboarding: {
+    documentTitle: 'Welcome',
+    later: 'Finish later',
+    progress: 'Step {{current}} of {{total}}',
+    skip: 'Skip',
+    next: 'Continue',
+    finish: 'Finish',
+    name: {
+      title: 'Your name and handle',
+    },
+    photo: {
+      title: 'Your picture',
+    },
+    banner: {
+      title: 'Your banner',
+    },
+    settings: {
+      title: 'Your settings',
+    },
+    letterboxd: {
+      title: 'Your Letterboxd films',
+      connect: 'Connect Letterboxd',
+      connected: 'Connected to letterboxd.com/{{username}}',
+    },
+    notifications: {
+      title: 'Notifications',
+      enable: 'Turn on notifications',
+      enabled: 'Notifications on',
+    },
+    install: {
+      title: 'Install the app',
+    },
+    done: {
+      title: 'Welcome, {{name}}!',
+      create: 'Create my first movie night',
+      explore: 'Explore films',
+      continue: 'Continue',
+    },
+    resume: {
+      title: 'Finish my profile',
+      action: 'Resume',
+      dismiss: 'Stop suggesting',
+    },
   },
 
   globalSearch: {
@@ -558,24 +598,14 @@ export const en: BaseLocale = {
     },
     register: {
       title: 'Sign up',
-      description: 'Create an account to keep track of your events.',
       seoDescription:
         'Create your free Movie Picker account to organise movie nights: everyone proposes, everyone votes, the wheel decides.',
-      eventDescription:
-        'Create your account to join the movie night: suggest your films, vote, and let the wheel decide.',
       emailLabel: 'Email',
       passwordLabel: 'Password',
-      passwordRulesHint: 'At least 8 characters, including a letter and a number.',
       passwordRulesError:
         'Password must be at least 8 characters and include at least one letter and one digit.',
-      displayNameLabel: 'Display name',
-      displayNameHint:
-        'The name your friends will see in movie nights. Your handle, the address of your profile, will be made from it.',
-      displayNameRequired: 'Enter the name your friends will see.',
-      displayNameBlank: 'The display name cannot be made of spaces only.',
       emailInvalid: 'Enter a valid email address, for example name@example.com.',
-      publicProfileNote:
-        'Your profile, your watchlist and your watched films are public by default. You can make them private in the settings.',
+      publicProfileNote: 'Your profile is public by default.',
       privacyPolicyLink: 'Privacy policy',
       submit: 'Create my account',
       submitting: 'Creating\u2026',
@@ -739,7 +769,7 @@ export const en: BaseLocale = {
         protonPass: 'Proton Pass',
         keePassXc: 'KeePassXC',
       },
-      signUpSwitch: 'Sign up with a passkey, without a password',
+      signUpSwitch: 'Sign up with a passkey',
       signUpSubmit: 'Create my account with a passkey',
       signUpUsePassword: 'Use a password',
       signUpInfo: 'No password: your device will create a passkey, which you will use to sign in.',

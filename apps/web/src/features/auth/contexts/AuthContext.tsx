@@ -40,7 +40,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { entryOriginOf } from '@/shared/analytics/entryOrigin';
 import { applyUpdatedProfile } from '@/features/auth/utils/profileCache';
-import { markWelcomePending } from '@/features/auth/welcome';
+import { endOnboarding, startOnboarding } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
 
 type AuthContextValue = {
@@ -98,6 +98,7 @@ const ACCOUNT_TRACES_OWNER_KEY = 'mp.account-traces-owner';
 function forgetAccountTraces(): void {
   clearStoredEventIdentities();
   forgetRecentPages();
+  endOnboarding();
 }
 
 function keepAccountTracesOf(ownerId: string | null): void {
@@ -253,11 +254,11 @@ export function AuthProvider({
   const { mutateAsync: runPasskeySignUp } = useMutation({
     mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
       await postPasskeySignUp(token, credential, returnTo);
+      startOnboarding();
       await invalidateSession();
     },
     onSuccess: (_result, { returnTo }) => {
       setSignOutPending(false);
-      markWelcomePending();
       track('user_signed_up', { method: 'passkey', origin: entryOriginOf(returnTo) });
     },
   });
@@ -265,11 +266,11 @@ export function AuthProvider({
   const { mutateAsync: runRegister } = useMutation({
     mutationFn: async ({ email, password, displayName, returnTo }: EmailSignUp) => {
       await postAuthRegister(email, password, displayName, returnTo);
+      startOnboarding();
       await invalidateSession();
     },
     onSuccess: (_result, { returnTo }) => {
       setSignOutPending(false);
-      markWelcomePending();
       track('user_signed_up', { method: 'email', origin: entryOriginOf(returnTo) });
     },
   });

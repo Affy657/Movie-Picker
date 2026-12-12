@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Une inscription soignée et un compte prêt en quelques écrans** : la page Inscription se pose sur un mur d’affiches et ne demande plus qu’un e-mail et un mot de passe. Juste après l’inscription, par e-mail, passkey, Google ou GitHub, un parcours d’accueil vous guide écran par écran : nom et pseudo, photo, bannière, thème et échelle des notes, Letterboxd, notifications et installation de l’app. Chaque étape se passe, « Terminer plus tard » vous laisse le reprendre depuis l’accueil, et une inscription depuis une invitation vous demande seulement votre nom avant de vous ramener à la soirée.
+
 ## [1.63.0] - 2026-12-12
 
 ### Added

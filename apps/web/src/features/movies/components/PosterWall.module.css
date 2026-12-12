@@ -53,6 +53,10 @@
   }
 }
 
+.even::after {
+  background: var(--color-bg-scrim);
+}
+
 @media (max-width: 47.9375rem) {
   .wall::after {
     background: linear-gradient(180deg, var(--color-bg-scrim) 0%, var(--color-bg) 100%);

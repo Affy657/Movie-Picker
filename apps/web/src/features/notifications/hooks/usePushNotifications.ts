@@ -30,13 +30,18 @@ async function currentSubscriptionOnServedKey(
   return subscription && renewPushSubscriptionIfStale(registration, subscription);
 }
 
-export function usePushNotifications(): PushNotificationsState {
-  const { t } = useTranslation();
-  const supported =
+export function isPushSupported(): boolean {
+  return (
     globalThis.window !== undefined &&
     'serviceWorker' in navigator &&
     'PushManager' in globalThis &&
-    'Notification' in globalThis;
+    'Notification' in globalThis
+  );
+}
+
+export function usePushNotifications(): PushNotificationsState {
+  const { t } = useTranslation();
+  const supported = isPushSupported();
 
   const [permission, setPermission] = useState<PermissionState>(
     supported ? (Notification.permission as PermissionState) : 'unsupported'

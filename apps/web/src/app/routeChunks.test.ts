@@ -69,6 +69,7 @@ describe('routeChunkForPath', () => {
       '/new': 'createEvent',
       '/login': 'login',
       '/register': 'register',
+      '/bienvenue': 'onboarding',
       '/forgot-password': 'forgotPassword',
       '/reset': 'resetPassword',
       '/verify-email': 'verifyEmail',

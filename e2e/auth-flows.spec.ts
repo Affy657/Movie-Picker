@@ -9,11 +9,14 @@ test.describe('Authentication journey', () => {
     const email = uniqueEmail(asciiSlug(displayName));
 
     await page.goto('/register');
-    await page.getByLabel('Nom affiché').fill(displayName);
     await page.getByLabel('E-mail', { exact: true }).fill(email);
     await page.getByLabel('Mot de passe', { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole('button', { name: 'Créer mon compte' }).click();
-    await page.waitForURL((url) => !url.pathname.startsWith('/register'));
+    await expect(page).toHaveURL(/\/bienvenue/);
+    await expect(page.getByRole('heading', { name: 'Votre nom et votre pseudo' })).toBeVisible();
+    await expect(page.getByLabel('Nom affiché')).toHaveValue('Authe2e');
+    await page.getByRole('link', { name: 'Terminer plus tard' }).click();
+    await expect(page.getByRole('heading', { name: 'Finir mon profil' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Menu du compte' }).click();
     await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();

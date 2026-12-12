@@ -303,6 +303,7 @@ export default function AppShell() {
   const isAuthenticated = !!user;
   const ownProfilePath = user ? ownProfileDestination(user).path : null;
   const isLandingRoute = location.pathname === ROUTES.howItWorks && !isAuthenticated;
+  const isFocusRoute = location.pathname === ROUTES.welcome;
   const isOnAuthRoute = (
     [ROUTES.login, ROUTES.register, ROUTES.forgotPassword, ROUTES.resetPassword] as string[]
   ).includes(location.pathname);
@@ -339,36 +340,44 @@ export default function AppShell() {
   return (
     <CreateEventDialogProvider>
       <CommandPaletteProvider>
-        <div className={styles.root} data-header-hidden={headerHidden || undefined}>
+        <div
+          className={styles.root}
+          data-header-hidden={headerHidden || undefined}
+          data-focus={isFocusRoute || undefined}
+        >
           <a href="#main-content" className={styles.skipLink}>
             {t('nav.skipToMain')}
           </a>
           <header ref={headerRef} className={styles.header}>
             <div className={styles.headerInner}>
               <HeaderBrand label={t('nav.brandLabel')} />
-              <nav
-                className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
-                aria-label={t('nav.navLabel')}
-              >
-                {isLandingRoute
-                  ? LANDING_NAV_ITEMS.map((item) => (
-                      <LandingNavItem
-                        key={item.anchor}
-                        anchor={item.anchor}
-                        label={t(item.labelKey)}
-                      />
-                    ))
-                  : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
-              </nav>
-              {isLandingRoute ? null : <HeaderSearch />}
-              <HeaderNavActions
-                isLoading={isLoading}
-                isAuthenticated={isAuthenticated}
-                isOnAuthRoute={isOnAuthRoute}
-                user={user}
-                returnTo={returnTo}
-                t={t}
-              />
+              {isFocusRoute ? null : (
+                <>
+                  <nav
+                    className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
+                    aria-label={t('nav.navLabel')}
+                  >
+                    {isLandingRoute
+                      ? LANDING_NAV_ITEMS.map((item) => (
+                          <LandingNavItem
+                            key={item.anchor}
+                            anchor={item.anchor}
+                            label={t(item.labelKey)}
+                          />
+                        ))
+                      : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
+                  </nav>
+                  {isLandingRoute ? null : <HeaderSearch />}
+                  <HeaderNavActions
+                    isLoading={isLoading}
+                    isAuthenticated={isAuthenticated}
+                    isOnAuthRoute={isOnAuthRoute}
+                    user={user}
+                    returnTo={returnTo}
+                    t={t}
+                  />
+                </>
+              )}
             </div>
           </header>
           <div className={styles.content}>
@@ -378,8 +387,8 @@ export default function AppShell() {
               </Suspense>
             </ErrorBoundary>
           </div>
-          <Footer clearMobileNav={!isLandingRoute} />
-          {isLandingRoute ? null : (
+          {isFocusRoute ? null : <Footer clearMobileNav={!isLandingRoute} />}
+          {isLandingRoute || isFocusRoute ? null : (
             <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
               {mobileItemsBeforeCreate.map((item) => (
                 <MobileNavItem key={item.to} {...item} />

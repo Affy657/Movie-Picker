@@ -38,3 +38,11 @@ export function safeSessionStorageRemove(key: string): void {
     return;
   }
 }
+
+export function safeLocalStorageRemove(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    return;
+  }
+}

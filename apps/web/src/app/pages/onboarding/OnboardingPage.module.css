@@ -1,0 +1,117 @@
+.page {
+  --page-max-width: calc(var(--container-sm) + var(--space-8));
+  overflow-anchor: none;
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.progress {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: var(--space-3);
+}
+
+.segments {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.segment {
+  flex: 1 1 0;
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-subtle);
+}
+
+.segmentDone {
+  background: var(--color-primary);
+}
+
+.segmentCurrent {
+  background: linear-gradient(to right, var(--color-primary) 50%, var(--color-border-subtle) 50%);
+}
+
+.stepCount {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.later {
+  flex: none;
+}
+
+.title {
+  composes: pageTitle from '@/shared/components/typography.module.css';
+  margin: 0 0 var(--space-4);
+}
+
+.body {
+  flex: 1 0 auto;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-2-5);
+  margin-top: var(--space-6);
+  margin-inline: calc(var(--space-4) * -1);
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border-subtle);
+  background: var(--color-bg);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) 0;
+  text-align: center;
+}
+
+.doneTitle {
+  composes: pageTitle from '@/shared/components/typography.module.css';
+  margin: var(--space-3) 0 0;
+}
+
+.doneActions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+@media (max-width: 47.9375rem) {
+  .flow {
+    min-height: calc(100svh - var(--header-offset) - var(--space-10));
+  }
+}
+
+@media (min-width: 48rem) {
+  .footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .doneActions {
+    flex-direction: row;
+    justify-content: center;
+    width: auto;
+  }
+}
