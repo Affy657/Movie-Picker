@@ -16,11 +16,11 @@ function facesKeyedBy(
 ): ParticipantFaces {
   return Object.fromEntries(
     (participants ?? []).flatMap((participant) =>
-      participant.avatarId
+      participant.avatarId || participant.avatarFrame
         ? [
             [
               keyOf(participant),
-              { avatarId: participant.avatarId, frame: participant.avatarFrame ?? null },
+              { avatarId: participant.avatarId ?? '', frame: participant.avatarFrame ?? null },
             ],
           ]
         : []
