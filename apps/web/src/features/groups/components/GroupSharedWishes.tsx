@@ -58,7 +58,7 @@ function WishTile({
   }, [wish.inGroupWatchlist]);
 
   const add = (event: MouseEvent<HTMLButtonElement>) => {
-    focusAfterAdd.current = document.activeElement === event.currentTarget;
+    focusAfterAdd.current = event.currentTarget.matches(':focus-visible');
     onError(null);
     addItem.mutate(
       {
