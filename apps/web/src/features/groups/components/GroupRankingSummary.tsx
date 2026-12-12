@@ -37,7 +37,7 @@ export default function GroupRankingSummary({
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { user } = useAuth();
-  const [chosen, setStat] = useState<RankingStat | null>(null);
+  const [chosen, setChosen] = useState<RankingStat | null>(null);
   const [open, setOpen] = useState(false);
   const query = useGroupRanking(group.id);
   const ranking = query.data;
@@ -66,7 +66,7 @@ export default function GroupRankingSummary({
               value: key,
               label: t(`groups.ranking.stats.${key}.label`),
             }))}
-            onChange={setStat}
+            onChange={setChosen}
           />
           {top.length > 0 ? (
             <ol className={styles.top} aria-label={t('groups.ranking.podiumAria')}>
