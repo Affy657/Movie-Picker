@@ -9,7 +9,6 @@
 
 .item {
   display: flex;
-  min-width: 0;
 }
 
 .figure,
@@ -81,6 +80,7 @@
 
   .item {
     justify-content: center;
+    min-width: 0;
   }
 
   .figure,

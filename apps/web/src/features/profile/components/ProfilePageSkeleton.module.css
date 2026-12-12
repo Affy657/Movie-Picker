@@ -76,6 +76,16 @@
   height: var(--space-3);
 }
 
+@media (max-width: 63.9375rem) {
+  .header {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .figures {
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 47.9375rem) {
   .header {
     grid-template-columns: auto minmax(0, 1fr);

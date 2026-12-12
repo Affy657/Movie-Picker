@@ -10,6 +10,7 @@ import { buildPublicProfile } from '@/test-utils/publicProfile';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import ProfilePage from '@/features/profile/pages/ProfilePage';
 import headerStyles from '@/features/profile/components/ProfileHeader.module.css';
+import pageStyles from '@/features/profile/pages/ProfilePage.module.css';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1, createUserStatsHandler } from '@/mocks/handlers';
 import { queryKeys } from '@/shared/hooks/queryKeys';
@@ -447,6 +448,22 @@ describe('ProfilePage (MSW)', () => {
     expect(await screen.findByRole('heading', { name: 'Alice' })).toBeInTheDocument();
     expect(screen.queryByTestId('faded-banner-image')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ajouter une bannière' })).not.toBeInTheDocument();
+  });
+
+  it('draws a band in the colour of the member in place of a missing banner', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/users/alice`, () =>
+        apiJson<'PublicProfileResponse'>({ ...ALICE_PROFILE, accentColor: 'pink' })
+      )
+    );
+
+    const { container } = renderProfile('alice');
+
+    await screen.findByRole('heading', { name: 'Alice' });
+    const band = container.querySelector(`.${pageStyles.accentBand}`);
+    expect(band).toHaveAttribute('aria-hidden', 'true');
+    expect(band?.closest('.accent-pink')).not.toBeNull();
   });
 
   it('offers me to add a banner on my own profile, which opens the choice', async () => {

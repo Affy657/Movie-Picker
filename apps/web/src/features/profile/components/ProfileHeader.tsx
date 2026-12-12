@@ -46,16 +46,18 @@ export default function ProfileHeader({
       />
 
       <div className={styles.identity}>
-        <div className={styles.nameLine}>
-          <h1 id="profile-heading" className={styles.name}>
-            {profile.displayName}
-          </h1>
-          {profile.isSupporter && <SupporterBadge />}
-        </div>
+        <div className={styles.nameRow}>
+          <div className={styles.nameLine}>
+            <h1 id="profile-heading" className={styles.name}>
+              {profile.displayName}
+            </h1>
+            {profile.isSupporter && <SupporterBadge />}
+          </div>
 
-        <div className={styles.actions}>
-          {children}
-          {tools ? <div className={styles.tools}>{tools}</div> : null}
+          <div className={styles.actions}>
+            {children}
+            {tools ? <div className={styles.tools}>{tools}</div> : null}
+          </div>
         </div>
 
         <p className={styles.handle}>@{profile.handle}</p>

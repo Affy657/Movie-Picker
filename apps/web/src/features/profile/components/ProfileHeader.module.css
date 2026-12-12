@@ -18,20 +18,29 @@
 .identity {
   grid-area: identity;
   display: grid;
-  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'name actions . figures'
-    'handle handle handle figures'
-    'bio bio bio figures'
-    'social social social figures';
+    'name figures'
+    'handle figures'
+    'bio figures'
+    'social figures';
   align-items: center;
-  column-gap: var(--space-5);
+  column-gap: var(--space-8);
+  min-width: 0;
+}
+
+.nameRow {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
   min-width: 0;
 }
 
 .nameLine {
-  grid-area: name;
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
@@ -50,9 +59,9 @@
 .actions {
   grid-area: actions;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-2);
-  min-width: 0;
 }
 
 .tools {
@@ -127,19 +136,21 @@
 .figures {
   grid-area: figures;
   align-self: start;
-  min-width: 0;
-  margin-left: var(--space-8);
+}
+
+.figures:empty {
+  display: none;
 }
 
 @media (max-width: 63.9375rem) {
   .identity {
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'name actions'
-      'handle handle'
-      'bio bio'
-      'social social'
-      'figures figures';
+      'name'
+      'handle'
+      'bio'
+      'social'
+      'figures';
   }
 
   .figures {
@@ -159,7 +170,8 @@
     padding: var(--space-2) 0 var(--space-5);
   }
 
-  .identity {
+  .identity,
+  .nameRow {
     display: contents;
   }
 
@@ -171,6 +183,7 @@
   }
 
   .nameLine {
+    grid-area: name;
     align-self: end;
     gap: var(--space-1-5) var(--space-2);
   }
@@ -196,6 +209,7 @@
   }
 
   .actions {
+    min-width: 0;
     margin-top: var(--space-2);
   }
 

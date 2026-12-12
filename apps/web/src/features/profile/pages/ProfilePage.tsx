@@ -230,8 +230,11 @@ export default function ProfilePage() {
 
   if (handle && (profileQuery.isPending || holdsForSections)) {
     return (
-      <PageLayout className={styles.layout}>
-        <ProfilePageSkeleton label={t('profile.loading')} />
+      <PageLayout className={clsx(styles.layout, styles.layoutWithBanner)}>
+        <div className={styles.accentBand} aria-hidden="true" />
+        <div className={styles.overBanner}>
+          <ProfilePageSkeleton label={t('profile.loading')} />
+        </div>
       </PageLayout>
     );
   }
