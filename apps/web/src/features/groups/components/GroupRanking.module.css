@@ -5,9 +5,8 @@
   min-width: 0;
 }
 
-.picker {
-  align-self: flex-start;
-  min-width: 15rem;
+.panel .picker {
+  width: 15rem;
 }
 
 .question {
@@ -143,9 +142,8 @@
 }
 
 @media (max-width: 47.9375rem) {
-  .picker {
-    align-self: stretch;
-    min-width: 0;
+  .panel .picker {
+    width: 100%;
   }
 
   .row {

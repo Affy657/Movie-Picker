@@ -114,6 +114,7 @@ export default function GroupRankingSummary({
           )}
           size="lg"
           sheetSize="lg"
+          fixedHeight="lg"
           onClose={() => setOpen(false)}
         >
           {open ? (
