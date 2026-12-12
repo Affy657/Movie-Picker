@@ -80,11 +80,6 @@ export const fr = {
       title: 'Votre prochaine soirée',
       createAnother: 'Créer une autre soirée',
     },
-    welcome: {
-      title: 'Bienvenue, {{name}} !',
-      body: 'Votre pseudo est @{{handle}}, l’adresse de votre profil, modifiable dans les paramètres. Pour commencer, créez votre première soirée : chacun propose un film, tout le monde vote, la roue tranche.',
-      action: 'Créer ma première soirée',
-    },
     createNight: {
       title: 'Vous n’arrivez pas à choisir ?',
       body: 'Chacun propose un film, tout le monde vote, la roue tranche.',
@@ -93,6 +88,58 @@ export const fr = {
       howItWorks: 'Comment ça marche',
     },
     searchExamplesLabel: 'Par exemple',
+  },
+
+  onboarding: {
+    documentTitle: 'Bienvenue',
+    later: 'Terminer plus tard',
+    progress: 'Étape {{current}} sur {{total}}',
+    skip: 'Passer',
+    next: 'Continuer',
+    finish: 'Terminer',
+    name: {
+      title: 'Votre nom et votre pseudo',
+      nameHint: 'Le nom que vos amis voient dans les soirées.',
+      handleHint: 'L’adresse de votre profil : movie-picker.fr/u/{{handle}}',
+    },
+    photo: {
+      title: 'Votre photo',
+    },
+    banner: {
+      title: 'Votre bannière',
+    },
+    settings: {
+      title: 'Vos réglages',
+    },
+    letterboxd: {
+      title: 'Vos films Letterboxd',
+      text: 'Votre watchlist et vos films vus, avec vos notes, recopiés ici une fois par jour.',
+      connect: 'Connecter Letterboxd',
+      connected: 'Connecté à letterboxd.com/{{username}}',
+    },
+    notifications: {
+      title: 'Les notifications',
+      enable: 'Activer les notifications',
+      enabled: 'Notifications activées',
+      hint: 'Vous choisirez les notifications une par une dans les paramètres.',
+    },
+    install: {
+      title: 'Installer l’app',
+      text: 'Movie Picker s’installe sur l’écran d’accueil et s’ouvre en plein écran, sans passer par un store.',
+    },
+    done: {
+      title: 'Bienvenue, {{name}} !',
+      body: 'Chacun propose un film, tout le monde vote, la roue tranche.',
+      create: 'Créer ma première soirée',
+      explore: 'Explorer les films',
+      continue: 'Continuer',
+    },
+    resume: {
+      title: 'Finir mon profil',
+      body: 'Photo, bannière, réglages : reprenez où vous en étiez.',
+      action: 'Reprendre',
+      dismiss: 'Ne plus proposer',
+    },
   },
 
   globalSearch: {

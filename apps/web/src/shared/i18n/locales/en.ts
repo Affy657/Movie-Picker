@@ -79,11 +79,6 @@ export const en: BaseLocale = {
       title: 'Your next movie night',
       createAnother: 'Create another night',
     },
-    welcome: {
-      title: 'Welcome, {{name}}!',
-      body: 'Your handle is @{{handle}}, the address of your profile, which you can change in the settings. To begin, create your first movie night: everyone proposes a film, everyone votes, the wheel decides.',
-      action: 'Create my first movie night',
-    },
     createNight: {
       title: 'Can’t decide?',
       body: 'Everyone proposes a film, everyone votes, the wheel decides.',
@@ -92,6 +87,58 @@ export const en: BaseLocale = {
       howItWorks: 'How it works',
     },
     searchExamplesLabel: 'For example',
+  },
+
+  onboarding: {
+    documentTitle: 'Welcome',
+    later: 'Finish later',
+    progress: 'Step {{current}} of {{total}}',
+    skip: 'Skip',
+    next: 'Continue',
+    finish: 'Finish',
+    name: {
+      title: 'Your name and handle',
+      nameHint: 'The name your friends see in movie nights.',
+      handleHint: 'Your profile address: movie-picker.fr/u/{{handle}}',
+    },
+    photo: {
+      title: 'Your picture',
+    },
+    banner: {
+      title: 'Your banner',
+    },
+    settings: {
+      title: 'Your settings',
+    },
+    letterboxd: {
+      title: 'Your Letterboxd films',
+      text: 'Your watchlist and the films you have seen, with your ratings, copied here once a day.',
+      connect: 'Connect Letterboxd',
+      connected: 'Connected to letterboxd.com/{{username}}',
+    },
+    notifications: {
+      title: 'Notifications',
+      enable: 'Turn on notifications',
+      enabled: 'Notifications on',
+      hint: 'You can pick each notification in the settings.',
+    },
+    install: {
+      title: 'Install the app',
+      text: 'Movie Picker installs on your home screen and opens full screen, without an app store.',
+    },
+    done: {
+      title: 'Welcome, {{name}}!',
+      body: 'Everyone proposes a film, everyone votes, the wheel decides.',
+      create: 'Create my first movie night',
+      explore: 'Explore films',
+      continue: 'Continue',
+    },
+    resume: {
+      title: 'Finish my profile',
+      body: 'Picture, banner, settings: pick up where you left off.',
+      action: 'Resume',
+      dismiss: 'Stop suggesting',
+    },
   },
 
   globalSearch: {

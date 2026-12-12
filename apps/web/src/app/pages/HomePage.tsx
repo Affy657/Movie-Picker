@@ -27,6 +27,7 @@ import ProposeToEventModal from '@/features/events/components/ProposeToEventModa
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
 import PersonalYearReviewCard from '@/features/groups/yearReview/PersonalYearReviewCard';
 import HomeHero from './home/HomeHero';
+import ProfileResumeCard from './home/ProfileResumeCard';
 import HomeShowcaseRow from './home/HomeShowcaseRow';
 import HomeCollectionsRow from './home/HomeCollectionsRow';
 import HomeThemeFans from './home/HomeThemeFans';
@@ -130,6 +131,7 @@ export default function HomePage() {
   return (
     <PageLayout className={styles.home}>
       <HomeHero />
+      {user ? <ProfileResumeCard user={user} /> : null}
       {user ? <PersonalYearReviewCard /> : null}
 
       {watchlist.error ? (

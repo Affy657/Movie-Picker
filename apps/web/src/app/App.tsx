@@ -47,6 +47,7 @@ const EventDetail = routeLazy('eventDetail');
 const NightRecapPage = routeLazy('nightRecap');
 const LoginPage = routeLazy('login');
 const RegisterPage = routeLazy('register');
+const OnboardingPage = routeLazy('onboarding');
 const ForgotPasswordPage = routeLazy('forgotPassword');
 const ResetPasswordPage = routeLazy('resetPassword');
 const VerifyEmailPage = routeLazy('verifyEmail');
@@ -160,6 +161,7 @@ export function AppRoutes() {
         />
         <Route path={ROUTES.login} element={<LoginPage />} />
         <Route path={ROUTES.register} element={<RegisterPage />} />
+        <Route path={ROUTES.welcome} element={<OnboardingPage />} />
         <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
         <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
