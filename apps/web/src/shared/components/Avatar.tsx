@@ -26,8 +26,6 @@ const SIZE_PX: Record<AvatarSize, number> = {
   xl: 96,
 };
 
-const FRAMED_SIZES: ReadonlySet<AvatarSize> = new Set(['md', 'lg', 'xl']);
-
 export default function Avatar({
   avatarId,
   pseudo,
@@ -40,7 +38,7 @@ export default function Avatar({
 }: Readonly<AvatarProps>) {
   const px = SIZE_PX[size];
   const [failedAvatarId, setFailedAvatarId] = useState<string | null>(null);
-  const drawnFrame = isKnownAvatarFrame(frame) && FRAMED_SIZES.has(size) ? frame : null;
+  const drawnFrame = isKnownAvatarFrame(frame) ? frame : null;
   const ring = halo && !drawnFrame ? styles.halo : undefined;
   const faceClassName = drawnFrame ? undefined : className;
 

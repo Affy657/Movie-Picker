@@ -177,7 +177,12 @@ function notifText(
 function NotifIcon({ item }: Readonly<{ item: UserNotificationItem }>) {
   if (item.actorDisplayName)
     return (
-      <Avatar avatarId={item.actorAvatarId ?? undefined} pseudo={item.actorDisplayName} size="xs" />
+      <Avatar
+        avatarId={item.actorAvatarId ?? undefined}
+        pseudo={item.actorDisplayName}
+        frame={item.actorAvatarFrame}
+        size="xs"
+      />
     );
   const logoPath = item.providers[0]?.logoPath ?? null;
   if (isSafeTmdbLogoUrl(logoPath))

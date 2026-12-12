@@ -20,12 +20,26 @@
 }
 
 .poster {
-  composes: poster from './GroupFilms.module.css';
+  position: relative;
+  display: flex;
   grid-area: poster;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-poster-placeholder);
+  color: var(--color-text-muted);
+  transition: border-color var(--duration-base) var(--ease-default);
 }
 
 .image {
-  composes: image from './GroupFilms.module.css';
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .badge {
@@ -36,6 +50,7 @@
 .name {
   display: -webkit-box;
   overflow: hidden;
+  overflow-wrap: break-word;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-tight);
@@ -45,8 +60,7 @@
 }
 
 .more {
-  composes: poster from './GroupFilms.module.css';
-  grid-area: poster;
+  composes: poster;
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-2);

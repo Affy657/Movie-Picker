@@ -3,7 +3,6 @@ import clsx from 'clsx';
 import { Link } from 'react-router';
 import { Star, Trophy } from 'lucide-react';
 import Avatar from '@/shared/components/Avatar';
-import Card from '@/shared/components/Card';
 import Chip from '@/shared/components/Chip';
 import EmptyState from '@/shared/components/EmptyState';
 import InlineError from '@/shared/components/InlineError';
@@ -37,7 +36,7 @@ const PODIUM_AVATAR = ['lg', 'md', 'md'] as const;
 const PLACE_CLASS = [styles.place1, styles.place2, styles.place3];
 const PERCENT = 100;
 
-interface Formatting {
+export interface Formatting {
   t: Translate;
   locale: string;
   scale: RatingScale;
@@ -179,6 +178,14 @@ function Score({ stat, children }: Readonly<{ stat: RankingStat; children: React
   );
 }
 
+export function RankingScore({
+  stat,
+  entry,
+  formatting,
+}: Readonly<{ stat: RankingStat; entry: RankedMember; formatting: Formatting }>) {
+  return <Score stat={stat}>{scoreText(stat, entry, formatting)}</Score>;
+}
+
 interface RankingBoardProps {
   stat: RankingStat;
   members: readonly FriendGroupMemberStats[];
@@ -203,7 +210,7 @@ function RankingBoard({
     member.userId === viewerId ? t('groups.members.you') : member.displayName;
 
   return (
-    <Card padding="md" radius="lg" className={styles.board}>
+    <div className={styles.board}>
       <div className={styles.question}>
         <p className={styles.questionText}>{t(`groups.ranking.stats.${stat}.question`)}</p>
         <p className={styles.how}>{t(`groups.ranking.stats.${stat}.how`)}</p>
@@ -232,6 +239,7 @@ function RankingBoard({
                   <Avatar
                     avatarId={member.avatarId}
                     pseudo={member.displayName}
+                    frame={member.avatarFrame}
                     size={PODIUM_AVATAR[index] ?? 'md'}
                   />
                 </span>
@@ -316,11 +324,11 @@ function RankingBoard({
           </ul>
         </div>
       ) : null}
-    </Card>
+    </div>
   );
 }
 
-function MemberName({
+export function MemberName({
   handle,
   className,
   children,
@@ -336,11 +344,16 @@ function MemberName({
 export default function GroupRanking({
   group,
   viewerId,
-}: Readonly<{ group: FriendGroupDetail; viewerId: string | undefined }>) {
+  initialStat = 'rating',
+}: Readonly<{
+  group: FriendGroupDetail;
+  viewerId: string | undefined;
+  initialStat?: RankingStat;
+}>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { user } = useAuth();
-  const [stat, setStat] = useState<RankingStat>('rating');
+  const [stat, setStat] = useState<RankingStat>(initialStat);
   const query = useGroupRanking(group.id);
   const ranking = query.data;
   const scope =

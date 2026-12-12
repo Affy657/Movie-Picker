@@ -1,0 +1,80 @@
+.grid {
+  composes: row from './GroupWatchlist.module.css';
+}
+
+.item {
+  display: grid;
+  grid-template-areas: 'tile';
+  min-width: 0;
+}
+
+.tile {
+  composes: tile from './GroupWatchlist.module.css';
+  grid-area: tile;
+}
+
+.poster {
+  composes: poster from './GroupWatchlist.module.css';
+}
+
+.image {
+  composes: image from './GroupWatchlist.module.css';
+}
+
+.name {
+  composes: name from './GroupWatchlist.module.css';
+}
+
+.overlay {
+  position: relative;
+  grid-area: tile;
+  align-self: start;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
+.who {
+  --avatar-stack-ring: var(--color-on-poster-surface-ring);
+  position: absolute;
+  right: var(--space-1-5);
+  bottom: var(--space-1-5);
+}
+
+.add {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  pointer-events: auto;
+}
+
+.added {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-on-poster-scrim-strong);
+  color: var(--color-on-poster-fg);
+}
+
+.moreTile {
+  composes: tile from './GroupWatchlist.module.css';
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.more {
+  composes: more from './GroupWatchlist.module.css';
+}
+
+.moreCount {
+  composes: moreCount from './GroupWatchlist.module.css';
+}

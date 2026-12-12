@@ -22,12 +22,14 @@ const ALICE: MockListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
 
 const JEUDIS: MockGroup = {
@@ -167,12 +169,5 @@ describe('the watch-together list of a group', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText('Past Lives')).toBeInTheDocument();
-  });
-
-  it('renames the tab of the films the group saw together', async () => {
-    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
-    renderPage();
-
-    expect(await screen.findByRole('tab', { name: /films vus/i })).toBeInTheDocument();
   });
 });

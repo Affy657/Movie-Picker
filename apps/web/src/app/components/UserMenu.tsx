@@ -326,7 +326,12 @@ export default function UserMenu({ user }: Readonly<UserMenuProps>) {
         }
       >
         <span className={styles.avatar}>
-          <Avatar avatarId={user.avatarId} pseudo={user.displayName} size="sm" />
+          <Avatar
+            avatarId={user.avatarId}
+            pseudo={user.displayName}
+            frame={user.avatarFrame}
+            size="sm"
+          />
           {yearReview?.unopened ? <StatusDot className={styles.avatarDot} /> : null}
         </span>
         <ChevronDown

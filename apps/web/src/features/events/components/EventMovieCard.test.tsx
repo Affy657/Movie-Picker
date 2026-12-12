@@ -81,6 +81,25 @@ describe('EventMovieCard, the film sheet', () => {
     expect(within(field(card, 'Déjà vu')).getByText('Déjà vu par Bob, Alice')).toBeInTheDocument();
   });
 
+  it('draws the frame of the proposer and of the people who have seen it', () => {
+    const { card } = renderCard(
+      { seenByPseudos: ['Bob'] },
+      {
+        participantAvatars: { p1: { avatarId: 'sheriff', frame: 'flame' } },
+        participantAvatarsByPseudo: { Bob: { avatarId: 'witch', frame: 'filmGold' } },
+      }
+    );
+
+    expect(field(card, 'Proposé par').querySelector('[data-frame]')).toHaveAttribute(
+      'data-frame',
+      'flame'
+    );
+    expect(field(card, 'Déjà vu').querySelector('[data-frame]')).toHaveAttribute(
+      'data-frame',
+      'filmGold'
+    );
+  });
+
   it('writes For and Against in framed vote buttons and fills my vote', async () => {
     const { card, onVote } = renderCard({ myVote: 1 });
 

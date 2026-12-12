@@ -11,7 +11,7 @@ import {
 
 const fr: Translate = (key, vars) => t(key, vars, 'fr');
 
-const ALICE = { handle: 'alice', displayName: 'Alice Martin', avatarId: '' };
+const ALICE = { handle: 'alice', displayName: 'Alice Martin', avatarId: '', avatarFrame: null };
 
 function saved(overrides: Partial<SavedListSummary>): SavedListSummary {
   return {
@@ -81,7 +81,9 @@ describe('savedListSourceLink', () => {
     });
     expect(
       savedListSourceLink(
-        saved({ creator: { handle: 'lea', displayName: 'Léa Moreau', avatarId: '' } }),
+        saved({
+          creator: { handle: 'lea', displayName: 'Léa Moreau', avatarId: '', avatarFrame: null },
+        }),
         fr
       )
     ).toEqual({ to: '/u/lea/listes/l1', label: 'Voir la liste sur le profil de Léa' });
@@ -145,7 +147,7 @@ describe('canCopySavedList', () => {
 });
 
 describe('the lists of a member profile', () => {
-  const lea = { handle: 'lea', displayName: 'Léa Moreau', avatarId: '' };
+  const lea = { handle: 'lea', displayName: 'Léa Moreau', avatarId: '', avatarFrame: null };
   const profileList = (overrides: Partial<SavedListSummary>) =>
     saved({ sourceId: 'u2', name: 'Léa Moreau', creator: lea, ...overrides });
 

@@ -37,6 +37,22 @@ describe('AvatarStack', () => {
     expect(screen.getByText('+7')).toBeInTheDocument();
   });
 
+  it('draws the frame each person wears', () => {
+    const { container } = render(
+      <AvatarStack
+        people={[
+          { key: '1', avatarId: 'cat-3', pseudo: 'Alice', frame: 'flame' },
+          { key: '2', avatarId: 'cat-4', pseudo: 'Bob' },
+        ]}
+      />
+    );
+    expect(
+      Array.from(container.querySelectorAll('[data-frame]'), (ring) =>
+        ring.getAttribute('data-frame')
+      )
+    ).toEqual(['flame']);
+  });
+
   it('renders nothing for an empty list', () => {
     const { container } = render(<AvatarStack people={[]} />);
     expect(container.firstElementChild).toBeNull();
