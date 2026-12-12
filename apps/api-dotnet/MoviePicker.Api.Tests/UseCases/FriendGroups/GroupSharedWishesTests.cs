@@ -16,7 +16,7 @@ public sealed class GroupSharedWishesTests : FriendGroupTestBase
         return (await SharedGroupAsync(FriendGroupTestKit.Member, Third)).Id;
     }
 
-    private Task WantsAsync(string userId, int tmdbId, DateTimeOffset? addedAt = null, MovieMediaType mediaType = MovieMediaType.Movie) =>
+    private Task<bool> WantsAsync(string userId, int tmdbId, DateTimeOffset? addedAt = null, MovieMediaType mediaType = MovieMediaType.Movie) =>
         Kit.Watchlists.AddAsync(new WatchlistItem
         {
             Id = $"{userId}-{tmdbId}",
