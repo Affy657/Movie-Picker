@@ -3825,6 +3825,7 @@ export const fr = {
     tmdbSuffix: '. Les notes et disponibilités sont indicatives.',
     tmdbLinkAria: 'TMDB : ouvrir The Movie Database (nouvel onglet)',
     copyright: '© {{year}} Movie Picker v{{version}}',
+    popcorn: 'Mini-jeu Pop-corn',
     tech: 'Dossier technique',
     serviceStatus: 'État du service',
     legalTitle: 'Informations légales',

@@ -3770,6 +3770,7 @@ export const en: BaseLocale = {
     tmdbSuffix: '. Ratings and availability are indicative.',
     tmdbLinkAria: 'TMDB: open The Movie Database (new tab)',
     copyright: '© {{year}} Movie Picker v{{version}}',
+    popcorn: 'Pop-corn mini-game',
     tech: 'Engineering dossier',
     serviceStatus: 'Service status',
     legalTitle: 'Legal information',
