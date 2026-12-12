@@ -109,7 +109,8 @@ export default function WheelModal({
   const confettiOverlayRef = useRef<HTMLDivElement>(null);
   const [animDone, setAnimDone] = useState(spinless);
   const [wheelStopped, setWheelStopped] = useState(false);
-  const [soundOn, setSoundOn] = useState(wheelSound.enabled);
+  const [soundOn, setSoundOn] = useState(wheelSound.active);
+  const statusRef = useRef<HTMLParagraphElement>(null);
   const confettiTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const confettiCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -127,9 +128,14 @@ export default function WheelModal({
     if (open) {
       setAnimDone(spinless);
       setWheelStopped(false);
+      setSoundOn(wheelSound.active);
       cleanupConfettiOverlay();
     }
   }, [open, wheelKey, spinless, cleanupConfettiOverlay]);
+
+  useEffect(() => {
+    if (open && !animDone) statusRef.current?.focus();
+  }, [open, animDone, wheelKey]);
 
   useEffect(() => {
     if (open && animDone) titleRef.current?.focus();
@@ -162,8 +168,8 @@ export default function WheelModal({
   }, []);
 
   const toggleSound = useCallback(() => {
-    wheelSound.setEnabled(!wheelSound.enabled);
-    setSoundOn(wheelSound.enabled);
+    wheelSound.setEnabled(!wheelSound.active);
+    setSoundOn(wheelSound.active);
   }, []);
 
   const onSpinCompleteRef = useRef(onSpinComplete);
@@ -281,7 +287,18 @@ export default function WheelModal({
               onStop={handleWheelStop}
               onDone={handleWheelDone}
             />
-            <p className={styles.spinLabel} id={titleId} tabIndex={-1} data-autofocus>
+            <ul className="visually-hidden">
+              {movies.map((movie) => (
+                <li key={movie.id}>{movie.title}</li>
+              ))}
+            </ul>
+            <p
+              ref={statusRef}
+              className={styles.spinLabel}
+              id={titleId}
+              tabIndex={-1}
+              data-autofocus
+            >
               {wheelStopped
                 ? keepPunctuationAttached(winner.title)
                 : t('events.wheel.modal.spinningTitle')}

@@ -30,6 +30,7 @@ export function saveWheelSound(enabled: boolean) {
 
 export type WheelSound = {
   readonly enabled: boolean;
+  readonly active: boolean;
   setEnabled: (enabled: boolean) => void;
   unlock: () => void;
   tick: (speed: number) => void;
@@ -105,24 +106,40 @@ export function createWheelSound(
   let audio: WheelAudio | null = null;
   let lastClickAt = Number.NEGATIVE_INFINITY;
 
+  const openAudio = () => {
+    if (audio) return audio;
+    try {
+      const context = createContext();
+      audio = context ? buildAudio(context) : null;
+    } catch {
+      audio = null;
+    }
+    return audio;
+  };
+
   const unlock = () => {
     if (!enabled) return;
-    if (!audio) {
-      const context = createContext();
-      if (!context) return;
-      audio = buildAudio(context);
+    const opened = openAudio();
+    if (!opened) return;
+    opened.master.gain.value = MASTER_VOLUME;
+    const state: string = opened.context.state;
+    if (state === 'suspended' || state === 'interrupted') {
+      opened.context.resume().catch(() => undefined);
     }
-    if (audio.context.state === 'suspended') void audio.context.resume();
   };
 
   return {
     get enabled() {
       return enabled;
     },
+    get active() {
+      return enabled && audio !== null;
+    },
     setEnabled(next) {
       enabled = next;
       saveWheelSound(next);
-      unlock();
+      if (next) unlock();
+      else if (audio) audio.master.gain.value = 0;
     },
     unlock,
     tick(speed) {

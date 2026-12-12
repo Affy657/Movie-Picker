@@ -17,8 +17,13 @@ vi.mock('canvas-confetti', () => ({
 const sound = vi.hoisted(() => {
   const fake = {
     enabled: true,
+    opened: true,
+    get active() {
+      return fake.enabled && fake.opened;
+    },
     setEnabled: vi.fn((enabled: boolean) => {
       fake.enabled = enabled;
+      if (enabled) fake.opened = true;
     }),
     unlock: vi.fn(),
     tick: vi.fn(),
@@ -199,7 +204,6 @@ describe('WheelModal', () => {
     );
 
     expect(document.body).not.toHaveTextContent('%');
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
   it('names the winner under the wheel as soon as it stops, before the reveal', () => {
@@ -218,7 +222,7 @@ describe('WheelModal', () => {
     fireEvent.click(screen.getByTestId('spin-stop-trigger'));
 
     expect(screen.queryByText('Tirage en cours…')).not.toBeInTheDocument();
-    expect(screen.getByText('Alien')).toBeInTheDocument();
+    expect(screen.getByText('Alien', { selector: 'p' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /film sélectionné/i })).not.toBeInTheDocument();
   });
 
@@ -261,6 +265,7 @@ describe('WheelModal', () => {
 
   it('turns the sound off and back on from the wheel', () => {
     sound.enabled = true;
+    sound.opened = true;
     sound.setEnabled.mockClear();
     wrap(
       <WheelModal
@@ -283,6 +288,66 @@ describe('WheelModal', () => {
     fireEvent.click(toggle);
     expect(sound.setEnabled).toHaveBeenLastCalledWith(true);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows the sound off where it never opened, and turns it on at the first press', () => {
+    sound.enabled = true;
+    sound.opened = false;
+    sound.setEnabled.mockClear();
+    wrap(
+      <WheelModal
+        open
+        movies={movies}
+        winnerIndex={0}
+        winner={baseMovie}
+        wheelKey={1}
+        onClose={vi.fn()}
+      />
+    );
+
+    const toggle = screen.getByRole('button', { name: 'Son' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(toggle);
+    expect(sound.setEnabled).toHaveBeenLastCalledWith(true);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('puts the focus back on the draw status when the next draw starts', () => {
+    const props = {
+      open: true,
+      movies,
+      winnerIndex: 0,
+      winner: baseMovie,
+      onClose: vi.fn(),
+    };
+    const { rerender } = wrap(<WheelModal {...props} wheelKey={1} />);
+    fireEvent.click(screen.getByTestId('spin-done-trigger'));
+    expect(screen.queryByText('Tirage en cours…')).not.toBeInTheDocument();
+
+    rerender(
+      <LocaleProvider>
+        <WheelModal {...props} wheelKey={2} />
+      </LocaleProvider>
+    );
+
+    expect(screen.getByText('Tirage en cours…')).toHaveFocus();
+  });
+
+  it('lists the films in the draw for screen readers, since the wheel is a drawing', () => {
+    wrap(
+      <WheelModal
+        open
+        movies={movies}
+        winnerIndex={0}
+        winner={baseMovie}
+        wheelKey={1}
+        onClose={vi.fn()}
+      />
+    );
+
+    const items = screen.getAllByRole('listitem').map((item) => item.textContent);
+    expect(items).toEqual(movies.map((movie) => movie.title));
   });
 
   it('cannot be dismissed while the wheel spins, so the winner is not announced early', () => {

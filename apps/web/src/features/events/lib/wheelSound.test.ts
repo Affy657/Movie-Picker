@@ -19,6 +19,7 @@ function fakeAudio() {
     Q: param(),
   });
   const oscillators: ReturnType<typeof node>[] = [];
+  const gains: ReturnType<typeof node>[] = [];
   const sources: ReturnType<typeof node>[] = [];
   const raw = {
     state: 'suspended',
@@ -36,7 +37,11 @@ function fakeAudio() {
       sources.push(source);
       return source;
     }),
-    createGain: vi.fn(node),
+    createGain: vi.fn(() => {
+      const gain = node();
+      gains.push(gain);
+      return gain;
+    }),
     createBiquadFilter: vi.fn(node),
     createConvolver: vi.fn(node),
     createDynamicsCompressor: vi.fn(node),
@@ -45,7 +50,7 @@ function fakeAudio() {
       numberOfChannels: channels,
     })),
   };
-  return { audio: raw as unknown as AudioContext, raw, oscillators, sources };
+  return { audio: raw as unknown as AudioContext, raw, oscillators, sources, gains };
 }
 
 afterEach(() => localStorage.clear());
@@ -136,5 +141,60 @@ describe('wheel sound', () => {
       sound.tick(1);
       sound.fanfare();
     }).not.toThrow();
+  });
+
+  it('never throws when the browser refuses to open the audio', () => {
+    const refusing = createWheelSound(() => {
+      throw new Error('blocked');
+    });
+    const { audio, raw } = fakeAudio();
+    raw.createConvolver = vi.fn(() => {
+      throw new Error('blocked');
+    });
+    const broken = createWheelSound(() => audio);
+
+    expect(() => {
+      refusing.unlock();
+      broken.unlock();
+      broken.setEnabled(true);
+    }).not.toThrow();
+    expect(refusing.active).toBe(false);
+    expect(broken.active).toBe(false);
+  });
+
+  it('wakes an interrupted audio and swallows a refused resume', async () => {
+    const { audio, raw } = fakeAudio();
+    raw.state = 'interrupted';
+    raw.resume = vi.fn(() => Promise.reject(new Error('not allowed')));
+    const sound = createWheelSound(() => audio);
+
+    sound.unlock();
+    await Promise.resolve();
+
+    expect(raw.resume).toHaveBeenCalled();
+  });
+
+  it('is active only once the audio is open and the sound is on', () => {
+    const { audio } = fakeAudio();
+    const sound = createWheelSound(() => audio);
+
+    expect(sound.active).toBe(false);
+    sound.unlock();
+    expect(sound.active).toBe(true);
+    sound.setEnabled(false);
+    expect(sound.active).toBe(false);
+  });
+
+  it('cuts a fanfare already playing when the sound is turned off', () => {
+    const { audio, gains } = fakeAudio();
+    const sound = createWheelSound(() => audio);
+    sound.unlock();
+    sound.fanfare();
+    const master = gains[0];
+
+    sound.setEnabled(false);
+    expect(master?.gain.value).toBe(0);
+    sound.setEnabled(true);
+    expect(master?.gain.value).toBeGreaterThan(0);
   });
 });

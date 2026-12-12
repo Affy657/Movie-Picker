@@ -28,6 +28,12 @@ const TWO_LINES_MIN_WIDTH = LABEL_MAX_WIDTH * 0.6;
 const MAX_FONT = Math.round(WHEEL_SIZE * 0.037);
 const MIN_FONT = 10;
 const WINNER_EDGE_WIDTH = 3;
+const BULB_SPRITE_HALF = BULB_RADIUS + BULB_GLOW_BLUR * 2;
+const PIN_SHADOW_BLUR = 6;
+const PIN_SHADOW_OFFSET = 2;
+const PIN_SPRITE_PAD = 12;
+const PIN_SPRITE_WIDTH = PIN_WIDTH + PIN_SPRITE_PAD * 2;
+const PIN_SPRITE_HEIGHT = PIN_HEIGHT + PIN_SPRITE_PAD * 2;
 
 export const WHEEL_SEGMENT_TOKENS = [
   '--color-wheel-0',
@@ -117,6 +123,19 @@ function fontForArc(sweep: number): number {
   return Math.floor(sweep * RADIUS * LABEL_ARC_SHARE);
 }
 
+function holdsALabel(slice: WheelSlice): boolean {
+  return fontForArc(slice.sweep) >= MIN_FONT;
+}
+
+function sharedLabelFont(slices: readonly WheelSlice[]): number {
+  const evenFont = Math.min(MAX_FONT, fontForArc((2 * Math.PI) / Math.max(1, slices.length)));
+  const narrowest = Math.min(
+    ...slices.filter(holdsALabel).map((slice) => fontForArc(slice.sweep)),
+    evenFont
+  );
+  return Math.max(MIN_FONT, narrowest);
+}
+
 function sliceStartAngle(slice: WheelSlice, rotation: number): number {
   return -Math.PI / 2 + rotation + slice.start;
 }
@@ -167,7 +186,7 @@ export function drawDisc(
   palette: WheelPalette,
   { winnerIndex, lit }: DiscOptions
 ): void {
-  const evenFont = Math.min(MAX_FONT, fontForArc((2 * Math.PI) / Math.max(1, slices.length)));
+  const font = sharedLabelFont(slices);
   for (const [index, slice] of slices.entries()) {
     slicePath(ctx, slice, rotation);
     const colorIndex = wheelColorIndex(index, slices.length, palette.segments.length);
@@ -176,8 +195,9 @@ export function drawDisc(
     ctx.strokeStyle = palette.divider;
     ctx.lineWidth = 2;
     ctx.stroke();
-    const font = Math.max(MIN_FONT, Math.min(evenFont, fontForArc(slice.sweep)));
-    drawLabel(ctx, movies[index]?.title ?? '', slice, rotation, font, palette);
+    if (holdsALabel(slice)) {
+      drawLabel(ctx, movies[index]?.title ?? '', slice, rotation, font, palette);
+    }
     if (lit && index !== winnerIndex) {
       slicePath(ctx, slice, rotation);
       ctx.fillStyle = palette.dim;
@@ -194,58 +214,43 @@ export function drawDisc(
   ctx.stroke();
 }
 
-export function drawRim(
-  ctx: CanvasRenderingContext2D,
-  rotation: number,
-  palette: WheelPalette,
-  isLit: (bulb: number) => boolean
-): void {
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(CENTER, CENTER, RIM_RADIUS, 0, 2 * Math.PI);
-  ctx.lineWidth = RIM_WIDTH;
-  ctx.strokeStyle = palette.rim;
-  ctx.stroke();
-  for (let bulb = 0; bulb < BULB_COUNT; bulb++) {
-    const angle = (bulb / BULB_COUNT) * 2 * Math.PI + rotation;
-    const lit = isLit(bulb);
-    ctx.beginPath();
-    ctx.arc(
-      CENTER + Math.cos(angle) * RIM_RADIUS,
-      CENTER + Math.sin(angle) * RIM_RADIUS,
-      BULB_RADIUS,
-      0,
-      2 * Math.PI
-    );
-    ctx.fillStyle = lit ? palette.bulb : palette.bulbOff;
-    ctx.shadowColor = lit ? palette.bulbGlow : 'transparent';
-    ctx.shadowBlur = lit ? BULB_GLOW_BLUR : 0;
-    ctx.fill();
+export type WheelSprites = Readonly<{
+  bulbOn: HTMLCanvasElement;
+  bulbOff: HTMLCanvasElement;
+  pin: HTMLCanvasElement;
+}>;
+
+function paintSprite(
+  width: number,
+  height: number,
+  dpr: number,
+  paint: (ctx: CanvasRenderingContext2D) => void
+): HTMLCanvasElement {
+  const sprite = document.createElement('canvas');
+  sprite.width = Math.ceil(width * dpr);
+  sprite.height = Math.ceil(height * dpr);
+  const ctx = sprite.getContext('2d');
+  if (ctx) {
+    ctx.scale(dpr, dpr);
+    paint(ctx);
   }
-  ctx.restore();
+  return sprite;
 }
 
-export function drawHubAndPin(
-  ctx: CanvasRenderingContext2D,
-  palette: WheelPalette,
-  kick: number
-): void {
+function paintBulb(ctx: CanvasRenderingContext2D, fill: string, glow: string | null): void {
   ctx.beginPath();
-  ctx.arc(CENTER, CENTER, HUB_RADIUS, 0, 2 * Math.PI);
-  ctx.fillStyle = palette.hub;
+  ctx.arc(BULB_SPRITE_HALF, BULB_SPRITE_HALF, BULB_RADIUS, 0, 2 * Math.PI);
+  ctx.fillStyle = fill;
+  if (glow) {
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = BULB_GLOW_BLUR;
+  }
   ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = palette.accent;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(CENTER, CENTER, HUB_RADIUS * HUB_DOT_SHARE, 0, 2 * Math.PI);
-  ctx.fillStyle = palette.accent;
-  ctx.fill();
+}
 
+function paintPin(ctx: CanvasRenderingContext2D, palette: WheelPalette): void {
   const headY = PIN_HEIGHT * 0.22;
-  ctx.save();
-  ctx.translate(CENTER, PIN_TOP);
-  ctx.rotate(kick);
+  ctx.translate(PIN_SPRITE_WIDTH / 2, PIN_SPRITE_PAD);
   ctx.beginPath();
   ctx.moveTo(0, PIN_HEIGHT);
   ctx.bezierCurveTo(
@@ -268,10 +273,11 @@ export function drawHubAndPin(
   ctx.closePath();
   ctx.fillStyle = palette.accent;
   ctx.shadowColor = palette.pointerShadow;
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 2;
+  ctx.shadowBlur = PIN_SHADOW_BLUR;
+  ctx.shadowOffsetY = PIN_SHADOW_OFFSET;
   ctx.fill();
   ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
   ctx.lineWidth = 2;
   ctx.strokeStyle = palette.pointerStroke;
   ctx.stroke();
@@ -279,5 +285,71 @@ export function drawHubAndPin(
   ctx.arc(0, headY, PIN_WIDTH * 0.14, 0, 2 * Math.PI);
   ctx.fillStyle = palette.pointerStroke;
   ctx.fill();
+}
+
+export function createWheelSprites(palette: WheelPalette, dpr: number): WheelSprites {
+  const bulbSize = BULB_SPRITE_HALF * 2;
+  return {
+    bulbOn: paintSprite(bulbSize, bulbSize, dpr, (ctx) =>
+      paintBulb(ctx, palette.bulb, palette.bulbGlow)
+    ),
+    bulbOff: paintSprite(bulbSize, bulbSize, dpr, (ctx) => paintBulb(ctx, palette.bulbOff, null)),
+    pin: paintSprite(PIN_SPRITE_WIDTH, PIN_SPRITE_HEIGHT, dpr, (ctx) => paintPin(ctx, palette)),
+  };
+}
+
+export function drawRim(
+  ctx: CanvasRenderingContext2D,
+  rotation: number,
+  palette: WheelPalette,
+  sprites: WheelSprites,
+  isLit: (bulb: number) => boolean
+): void {
+  ctx.beginPath();
+  ctx.arc(CENTER, CENTER, RIM_RADIUS, 0, 2 * Math.PI);
+  ctx.lineWidth = RIM_WIDTH;
+  ctx.strokeStyle = palette.rim;
+  ctx.stroke();
+  const size = BULB_SPRITE_HALF * 2;
+  for (let bulb = 0; bulb < BULB_COUNT; bulb++) {
+    const angle = (bulb / BULB_COUNT) * 2 * Math.PI + rotation;
+    ctx.drawImage(
+      isLit(bulb) ? sprites.bulbOn : sprites.bulbOff,
+      CENTER + Math.cos(angle) * RIM_RADIUS - BULB_SPRITE_HALF,
+      CENTER + Math.sin(angle) * RIM_RADIUS - BULB_SPRITE_HALF,
+      size,
+      size
+    );
+  }
+}
+
+export function drawHubAndPin(
+  ctx: CanvasRenderingContext2D,
+  palette: WheelPalette,
+  sprites: WheelSprites,
+  kick: number
+): void {
+  ctx.beginPath();
+  ctx.arc(CENTER, CENTER, HUB_RADIUS, 0, 2 * Math.PI);
+  ctx.fillStyle = palette.hub;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = palette.accent;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(CENTER, CENTER, HUB_RADIUS * HUB_DOT_SHARE, 0, 2 * Math.PI);
+  ctx.fillStyle = palette.accent;
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(CENTER, PIN_TOP);
+  ctx.rotate(kick);
+  ctx.drawImage(
+    sprites.pin,
+    -PIN_SPRITE_WIDTH / 2,
+    -PIN_SPRITE_PAD,
+    PIN_SPRITE_WIDTH,
+    PIN_SPRITE_HEIGHT
+  );
   ctx.restore();
 }

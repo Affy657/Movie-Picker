@@ -10,12 +10,14 @@ import {
   type WheelSlice,
 } from '@/features/events/lib/wheelGeometry';
 import {
+  createWheelSprites,
   drawDisc,
   drawHubAndPin,
   drawRim,
   readWheelPalette,
   WHEEL_SIZE,
   type WheelPalette,
+  type WheelSprites,
 } from './wheelPainter';
 import styles from './SpinningWheel.module.css';
 
@@ -29,6 +31,7 @@ const CHASE_STEP_FAST_MS = 90;
 const CHASE_STEP_SLOWDOWN_MS = 400;
 const CHASE_EVERY = 3;
 const BLINK_MS = 80;
+const LIT_DISC_PREPARED_AT = 0.2;
 
 function easeOutQuint(t: number): number {
   return 1 - Math.pow(1 - t, 5);
@@ -41,6 +44,7 @@ type WheelScene = {
   restRotation: number;
   dpr: number;
   palette: WheelPalette;
+  sprites: WheelSprites;
   disc: HTMLCanvasElement;
   litDisc: HTMLCanvasElement | null;
 };
@@ -54,7 +58,10 @@ function createLayer(dpr: number): [HTMLCanvasElement, CanvasRenderingContext2D 
   return [layer, ctx];
 }
 
-function renderDisc(scene: Omit<WheelScene, 'disc' | 'litDisc'>, lit: boolean): HTMLCanvasElement {
+function renderDisc(
+  scene: Omit<WheelScene, 'disc' | 'litDisc' | 'sprites'>,
+  lit: boolean
+): HTMLCanvasElement {
   const [layer, ctx] = createLayer(scene.dpr);
   if (ctx) {
     drawDisc(ctx, scene.movies, scene.slices, scene.restRotation, scene.palette, {
@@ -85,8 +92,8 @@ function drawFrame(ctx: CanvasRenderingContext2D, scene: WheelScene, frame: Fram
     ctx.globalAlpha = 1;
   }
   ctx.restore();
-  drawRim(ctx, frame.rotation, scene.palette, frame.isBulbLit);
-  drawHubAndPin(ctx, scene.palette, frame.kick);
+  drawRim(ctx, frame.rotation, scene.palette, scene.sprites, frame.isBulbLit);
+  drawHubAndPin(ctx, scene.palette, scene.sprites, frame.kick);
 }
 
 const allBulbsLit = () => true;
@@ -137,10 +144,18 @@ export default function SpinningWheel({
       dpr,
       palette: readWheelPalette(canvas),
     };
-    const scene: WheelScene = { ...base, disc: renderDisc(base, false), litDisc: null };
+    const scene: WheelScene = {
+      ...base,
+      sprites: createWheelSprites(base.palette, dpr),
+      disc: renderDisc(base, false),
+      litDisc: null,
+    };
+    const prepareLitDisc = () => {
+      scene.litDisc ??= renderDisc(base, true);
+    };
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      scene.litDisc = renderDisc(base, true);
+      prepareLitDisc();
       drawFrame(ctx, scene, {
         rotation: restRotation,
         highlight: 1,
@@ -163,6 +178,7 @@ export default function SpinningWheel({
 
     function spinFrame(elapsed: number): void {
       const t = elapsed / spinMs;
+      if (t >= LIT_DISC_PREPARED_AT) prepareLitDisc();
       const rotation = easeOutQuint(t) * restRotation;
       const slice = sliceIndexAt(rotation, slices);
       if (slice !== lastSlice) {
@@ -182,7 +198,7 @@ export default function SpinningWheel({
     function beatFrame(beat: number): void {
       if (!stopped) {
         stopped = true;
-        scene.litDisc = renderDisc(base, true);
+        prepareLitDisc();
         callbacksRef.current.onStop?.();
       }
       const blinkOn = Math.floor(beat / BLINK_MS) % 2 === 0;

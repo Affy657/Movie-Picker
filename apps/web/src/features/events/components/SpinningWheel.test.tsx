@@ -49,7 +49,7 @@ describe('SpinningWheel', () => {
   let arcCalls: ArcCall[] = [];
   let labels: Array<{ text: string; font: string }> = [];
   let fills: string[] = [];
-  let drawImageCalls = 0;
+  let blurredDraws = 0;
   let measuredCharWidth = 0;
 
   function sliceArcs(): ArcCall[] {
@@ -66,7 +66,7 @@ describe('SpinningWheel', () => {
     arcCalls = [];
     labels = [];
     fills = [];
-    drawImageCalls = 0;
+    blurredDraws = 0;
     measuredCharWidth = 0;
     document.documentElement.style.setProperty('--color-wheel-dim', 'dim');
     vi.mocked(randomCenteredUnit).mockReturnValue(0);
@@ -74,6 +74,7 @@ describe('SpinningWheel', () => {
       const ctx = {
         font: '',
         fillStyle: '',
+        shadowBlur: 0,
         clearRect: vi.fn(),
         beginPath: vi.fn(),
         moveTo: vi.fn(),
@@ -82,7 +83,10 @@ describe('SpinningWheel', () => {
         arc: (_x: number, _y: number, radius: number, start: number, end: number) =>
           arcCalls.push({ radius, start, end }),
         closePath: vi.fn(),
-        fill: () => fills.push(String(ctx.fillStyle)),
+        fill: () => {
+          fills.push(String(ctx.fillStyle));
+          if (ctx.shadowBlur > 0) blurredDraws++;
+        },
         stroke: vi.fn(),
         save: vi.fn(),
         restore: vi.fn(),
@@ -90,9 +94,7 @@ describe('SpinningWheel', () => {
         rotate: (angle: number) => rotateCalls.push(angle),
         scale: vi.fn(),
         fillText: (text: string) => labels.push({ text, font: ctx.font }),
-        drawImage: () => {
-          drawImageCalls++;
-        },
+        drawImage: vi.fn(),
         measureText: (text: string) => ({ width: text.length * measuredCharWidth }),
       };
       return ctx;
@@ -138,18 +140,43 @@ describe('SpinningWheel', () => {
     }
   });
 
-  it('draws the labels once then spins the disc frame by frame', () => {
+  it('paints labels and glows ahead, never while the wheel turns', () => {
     stubMatchMedia(false);
     const frames = stubFrames();
 
     render(<SpinningWheel movies={makeMovies(6)} winnerIndex={2} onDone={vi.fn()} />);
     frames.shift()!(0);
-    frames.shift()!(100);
-    frames.shift()!(200);
+    const labelsBefore = labels.length;
+    const blurredBefore = blurredDraws;
+    frames.shift()!(16);
+    frames.shift()!(32);
 
-    const framesDrawn = 4;
-    expect(labels).toHaveLength(6);
-    expect(drawImageCalls).toBe(framesDrawn);
+    expect(labelsBefore).toBe(6);
+    expect(labels).toHaveLength(labelsBefore);
+    expect(blurredDraws).toBe(blurredBefore);
+  });
+
+  it('prepares the lit wheel while it spins, so the stop frame paints no label', () => {
+    stubMatchMedia(false);
+    const frames = stubFrames();
+    const onStop = vi.fn();
+
+    render(
+      <SpinningWheel
+        movies={makeMovies(6)}
+        winnerIndex={2}
+        durationMs={2000}
+        onStop={onStop}
+        onDone={vi.fn()}
+      />
+    );
+    for (let ts = 0; ts < 1400; ts += 16) frames.shift()!(ts);
+    const labelsBeforeStop = labels.length;
+    frames.shift()!(1450);
+
+    expect(labelsBeforeStop).toBe(12);
+    expect(onStop).toHaveBeenCalledOnce();
+    expect(labels).toHaveLength(labelsBeforeStop);
   });
 
   it('lights the winning slice before handing over, and ends on the time it is given', () => {
@@ -181,6 +208,29 @@ describe('SpinningWheel', () => {
     frames.shift()!(2000);
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops for good when closed mid-spin, with no fanfare and no hand-over', () => {
+    stubMatchMedia(false);
+    const frames = stubFrames();
+    const onStop = vi.fn();
+    const onDone = vi.fn();
+
+    const { unmount } = render(
+      <SpinningWheel
+        movies={makeMovies(4)}
+        winnerIndex={1}
+        durationMs={2000}
+        onStop={onStop}
+        onDone={onDone}
+      />
+    );
+    frames.shift()!(0);
+    unmount();
+
+    expect(cancelAnimationFrame).toHaveBeenCalled();
+    expect(onStop).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
   });
 
   it('tells each slice passing under the pointer, slower and slower', () => {
@@ -227,6 +277,28 @@ describe('SpinningWheel', () => {
     );
 
     expect(new Set(labels.map((label) => label.font)).size).toBe(1);
+  });
+
+  it('keeps one size when a heavy favourite narrows the other slices', () => {
+    stubMatchMedia(true);
+    const weights = [21, ...Array.from({ length: 14 }, () => 1)];
+
+    render(
+      <SpinningWheel movies={makeMovies(15)} weights={weights} winnerIndex={0} onDone={vi.fn()} />
+    );
+
+    expect(labels.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(labels.map((label) => label.font)).size).toBe(1);
+  });
+
+  it('leaves a slice too narrow for any title blank rather than spill over its neighbours', () => {
+    stubMatchMedia(true);
+
+    render(
+      <SpinningWheel movies={makeMovies(3)} weights={[60, 1, 1]} winnerIndex={0} onDone={vi.fn()} />
+    );
+
+    expect(new Set(labels.map((label) => label.text))).toEqual(new Set(['Film 1']));
   });
 
   it('sizes each slice in proportion to its weight', () => {
