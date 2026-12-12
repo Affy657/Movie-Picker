@@ -29,10 +29,10 @@ const base = buildMyEventSummary({
     { title: 'Minuit à Kyoto', posterPath: null },
   ],
   participantsPreview: [
-    { pseudo: 'Léa', avatarId: '' },
-    { pseudo: 'Nico', avatarId: '' },
-    { pseudo: 'Inès', avatarId: '' },
-    { pseudo: 'Sam', avatarId: '' },
+    { pseudo: 'Léa', avatarId: '', avatarFrame: null },
+    { pseudo: 'Nico', avatarId: '', avatarFrame: null },
+    { pseudo: 'Inès', avatarId: '', avatarFrame: null },
+    { pseudo: 'Sam', avatarId: '', avatarFrame: null },
   ],
 });
 

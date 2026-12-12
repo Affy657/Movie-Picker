@@ -47,6 +47,7 @@ function player(overrides: Partial<PopcornPlayer>): PopcornPlayer {
     id: 'p1',
     displayName: 'Hugo',
     avatarId: 'bolt',
+    avatarFrame: null,
     handle: null,
     accentColor: 'default',
     best: 0,
@@ -62,7 +63,14 @@ const BOARD: PopcornScores = {
   week: THIS_WEEK,
   players: [
     player({ id: 'me', displayName: 'Léa', best: 900, weekBest: 120, isMe: true }),
-    player({ id: 'hugo', displayName: 'Hugo', best: 4210, weekBest: 0, handle: 'hugo' }),
+    player({
+      id: 'hugo',
+      displayName: 'Hugo',
+      best: 4210,
+      weekBest: 0,
+      handle: 'hugo',
+      avatarFrame: 'popcorn',
+    }),
     player({ id: 'ines', displayName: 'Inès', best: 300, weekBest: 860 }),
   ],
 };
@@ -259,6 +267,7 @@ describe('PopcornGame', () => {
       expect.stringContaining('Inès'),
     ]);
     expect(within(board).getByRole('link', { name: /Hugo/ })).toHaveAttribute('href', '/u/hugo');
+    expect(rows[0]!.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'popcorn');
     await waitFor(() =>
       expect(loop.setRecords).toHaveBeenLastCalledWith({ best: 900, weekBest: 120 })
     );
@@ -385,14 +394,14 @@ describe('PopcornGame', () => {
     expect(loop.setSkin).toHaveBeenLastCalledWith('caramel');
   });
 
-  it('turns the sound on and remembers it', async () => {
+  it('starts with the sound on, then turns it off and remembers it', async () => {
     const user = userEvent.setup();
     renderGame();
     const toggle = screen.getByRole('button', { name: 'Son' });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await user.click(toggle);
-    expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('1');
-    expect(screen.getByRole('button', { name: 'Son' })).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('0');
+    expect(screen.getByRole('button', { name: 'Son' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('drops the picture of a run left behind for another show', async () => {

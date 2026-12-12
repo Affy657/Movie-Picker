@@ -41,6 +41,10 @@ import { useEventWatchlistToggle } from './useEventWatchlistToggle';
 import styles from './EventMoviesSection.module.css';
 import Chip from '@/shared/components/Chip';
 import { imposedThemeOf } from '@/features/events/lib/imposedTheme';
+import {
+  participantFacesById,
+  participantFacesByPseudo,
+} from '@/features/events/lib/participantFaces';
 
 const loadProposeMovieDialog = () => import('@/features/events/components/ProposeMovieDialog');
 const ProposeMovieDialog = lazy(loadProposeMovieDialog);
@@ -353,17 +357,11 @@ export default function EventMoviesSection({
   );
 
   const participantAvatars = useMemo(
-    () =>
-      Object.fromEntries(
-        (event.participants ?? []).filter((p) => p.avatarId).map((p) => [p.id, p.avatarId!])
-      ),
+    () => participantFacesById(event.participants),
     [event.participants]
   );
   const participantAvatarsByPseudo = useMemo(
-    () =>
-      Object.fromEntries(
-        (event.participants ?? []).filter((p) => p.avatarId).map((p) => [p.pseudo, p.avatarId!])
-      ),
+    () => participantFacesByPseudo(event.participants),
     [event.participants]
   );
 

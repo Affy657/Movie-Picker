@@ -69,6 +69,7 @@ public sealed class RemovedPersonResponse
     public string Id { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public string? Handle { get; init; }
     public AccentColor AccentColor { get; init; }
 
@@ -80,6 +81,7 @@ public sealed class RemovedPersonResponse
             Id = person.UserId,
             DisplayName = person.DisplayName,
             AvatarId = person.AvatarId,
+            AvatarFrame = person.AvatarFrame,
             Handle = person.PublicHandle,
             AccentColor = person.AccentColor
         };

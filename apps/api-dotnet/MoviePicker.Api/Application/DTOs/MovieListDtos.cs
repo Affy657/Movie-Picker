@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -32,13 +33,15 @@ public sealed class MovieListPersonResponse
     public string? Handle { get; init; }
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
 
     public static MovieListPersonResponse From(DisplayedPerson person) => new()
     {
         UserId = person.UserId,
         Handle = person.PublicHandle,
         DisplayName = person.DisplayName,
-        AvatarId = person.AvatarId
+        AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame
     };
 }
 
@@ -171,6 +174,7 @@ public sealed class MovieListMemberResponse
     public string? Handle { get; init; }
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public bool IsOwner { get; init; }
     public DateTimeOffset JoinedAt { get; init; }
 
@@ -180,6 +184,7 @@ public sealed class MovieListMemberResponse
         Handle = person.PublicHandle,
         DisplayName = person.DisplayName,
         AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame,
         IsOwner = isOwner,
         JoinedAt = joinedAt
     };
@@ -191,6 +196,7 @@ public sealed class MovieListPendingInvitationResponse
     public string? Handle { get; init; }
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public DateTimeOffset InvitedAt { get; init; }
 
     public static MovieListPendingInvitationResponse From(DisplayedPerson person, DateTimeOffset invitedAt) => new()
@@ -199,6 +205,7 @@ public sealed class MovieListPendingInvitationResponse
         Handle = person.PublicHandle,
         DisplayName = person.DisplayName,
         AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame,
         InvitedAt = invitedAt
     };
 }
@@ -231,13 +238,15 @@ public sealed class MovieListInvitableUserResponse
     public string Handle { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
 
     public static MovieListInvitableUserResponse From(DisplayedPerson person) => new()
     {
         UserId = person.UserId,
         Handle = person.Handle,
         DisplayName = person.DisplayName,
-        AvatarId = person.AvatarId
+        AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame
     };
 }
 
@@ -251,12 +260,14 @@ public sealed class MovieListInviterResponse
     public string? Handle { get; init; }
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
 
     public static MovieListInviterResponse From(DisplayedPerson person) => new()
     {
         Handle = person.PublicHandle,
         DisplayName = person.DisplayName,
-        AvatarId = person.AvatarId
+        AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame
     };
 }
 
@@ -276,12 +287,14 @@ public sealed class ListCreatorResponse
     public string Handle { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
 
     public static ListCreatorResponse From(DisplayedPerson person) => new()
     {
         Handle = person.Handle,
         DisplayName = person.DisplayName,
-        AvatarId = person.AvatarId
+        AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame
     };
 }
 

@@ -19,13 +19,13 @@ export type PopcornBucketPose = {
 };
 
 const CROWN: ReadonlyArray<readonly [number, number, number]> = [
-  [5, 13, 6],
-  [11, 9, 7],
-  [18, 8, 7],
-  [25, 11, 6],
-  [29, 15, 5],
-  [3, 16, 5],
-  [15, 13, 6],
+  [6, 7, 5],
+  [12, 4, 6],
+  [20, 3, 6],
+  [27, 6, 5],
+  [29, 8, 4],
+  [3, 8, 4],
+  [16, 7, 6],
 ];
 
 const DEATH_TILT = 1.15;

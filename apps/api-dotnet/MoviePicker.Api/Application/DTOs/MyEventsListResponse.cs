@@ -1,3 +1,5 @@
+using MoviePicker.Api.Domain.AvatarFrames;
+
 namespace MoviePicker.Api.Application.DTOs;
 
 public sealed class MyEventsListResponse
@@ -66,6 +68,8 @@ public sealed class MyEventParticipantPreviewDto
     public string Pseudo { get; init; } = string.Empty;
 
     public string AvatarId { get; init; } = string.Empty;
+
+    public AvatarFrame? AvatarFrame { get; init; }
 }
 
 public sealed class MyEventWinnerMovieDto

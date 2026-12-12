@@ -16376,6 +16376,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isAlreadyParticipant: boolean;
             isAlreadyInvited: boolean;
         };
@@ -16867,6 +16868,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupInvitableUsersResponse: {
             users: components["schemas"]["FriendGroupInvitableUserResponse"][];
@@ -16952,6 +16954,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             /** Format: date-time */
             invitedAt: string;
         };
@@ -16959,10 +16962,12 @@ export interface components {
             userId: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupPreviewPersonResponse: {
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupRankingResponse: {
             /** Format: int32 */
@@ -17396,6 +17401,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         /** @enum {string} */
         ListSourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
@@ -17524,6 +17530,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListInvitableUsersResponse: {
             users: components["schemas"]["MovieListInvitableUserResponse"][];
@@ -17548,6 +17555,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListItemResponse: {
             /** Format: int32 */
@@ -17571,6 +17579,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isOwner: boolean;
             /** Format: date-time */
             joinedAt: string;
@@ -17587,6 +17596,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             /** Format: date-time */
             invitedAt: string;
         };
@@ -17595,6 +17605,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListResponse: {
             id: string;
@@ -17652,6 +17663,7 @@ export interface components {
         MovieNightViewerResponse: {
             pseudo: string;
             avatarId: string | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieNightsRatingResponse: {
             /** Format: double */
@@ -17806,6 +17818,7 @@ export interface components {
         MyEventParticipantPreviewDto: {
             pseudo: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MyEventSummaryDto: {
             id: string;
@@ -17885,6 +17898,7 @@ export interface components {
         NightMovieProposerResponse: {
             pseudo: string;
             avatarId: string | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isMe: boolean;
         };
         NightRecapResponse: {
@@ -18081,6 +18095,7 @@ export interface components {
             id: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"];
             /** Format: int32 */
@@ -18217,6 +18232,7 @@ export interface components {
             id: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"];
         };
@@ -18450,6 +18466,7 @@ export interface components {
             actorHandle: string | null;
             actorDisplayName: string | null;
             actorAvatarId: string | null;
+            actorAvatarFrame: components["schemas"]["AvatarFrame"] | null;
             eventSlug: string | null;
             eventTitle: string | null;
             movieTitle: string | null;

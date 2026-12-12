@@ -225,12 +225,6 @@ function drawBeam(
     ctx.closePath();
     ctx.fill();
   });
-  ctx.fillStyle = palette.dust;
-  for (let index = 0; index < 14; index++) {
-    const drift = (index * 97 + view.scroll * 0.05) % view.width;
-    const y = ((index * 53) % (view.groundY * 0.4)) + 22;
-    ctx.fillRect(view.width - ((drift * 1.3) % view.width) * 0.6, y, 1.5, 1.5);
-  }
 }
 
 function paintSeat(layer: Ctx, palette: PopcornPalette, light: number) {

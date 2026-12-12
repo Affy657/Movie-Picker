@@ -78,6 +78,12 @@ describe('UserMenu', () => {
   });
   afterAll(() => server.close());
 
+  it('draws the frame the member wears around the avatar of the header button', () => {
+    renderMenu({ ...baseUser, avatarFrame: 'flame' });
+    const trigger = screen.getByRole('button', { name: /menu du compte/i });
+    expect(trigger.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'flame');
+  });
+
   it('the menu is closed by default', () => {
     renderMenu();
     expect(screen.getByRole('button', { name: /menu du compte/i })).toHaveAttribute(

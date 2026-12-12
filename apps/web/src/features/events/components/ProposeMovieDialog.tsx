@@ -74,6 +74,7 @@ import Field from '@/shared/components/Field';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ROUTES } from '@/app/routes';
 import styles from './ProposeMovieDialog.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 const MAX_SUGGESTIONS = 30;
 const PITCH_MAX_LENGTH = 140;
@@ -114,6 +115,7 @@ interface SuggestionSource {
 interface Author {
   name: string;
   avatarId: string | null;
+  frame: AvatarFrameId | null;
 }
 
 function useFilmographySuggestions(
@@ -249,7 +251,11 @@ function useGroupSuggestions(
             ? [
                 [
                   keyOf(item.tmdbId, item.mediaType),
-                  { name: item.addedBy.displayName, avatarId: item.addedBy.avatarId || null },
+                  {
+                    name: item.addedBy.displayName,
+                    avatarId: item.addedBy.avatarId || null,
+                    frame: item.addedBy.avatarFrame,
+                  },
                 ],
               ]
             : []
@@ -784,7 +790,7 @@ function AddedBy({ author, inPreview }: Readonly<{ author: Author; inPreview: bo
   if (inPreview) return <span className={styles.by}>{label}</span>;
   return (
     <span className={styles.addedBy} title={label}>
-      <Avatar avatarId={author.avatarId} pseudo={author.name} size="xs" />
+      <Avatar avatarId={author.avatarId} pseudo={author.name} size="xs" frame={author.frame} />
       <span className="visually-hidden">{label}</span>
     </span>
   );

@@ -12,6 +12,30 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **La page d’un groupe revue** : sur ordinateur, elle passe en deux colonnes, avec les membres, les chiffres, le bilan et le podium du classement sur le côté, sans onglets. L’historique montre toutes les soirées terminées, même sans film retenu, avec qui était là et les notes. Un nouveau bloc « Envies communes » réunit les films que plusieurs membres ont dans leur liste À voir publique, à ajouter d’un geste à la liste du groupe.
 
+## [1.62.4] - 2026-12-12
+
+### Changed
+
+- **Cadres d’avatar partout** : le cadre choisi entoure aussi la photo dans l’en-tête, sur les films proposés, les notes et les participants d’une soirée, dans les notifications, la recherche, les invitations, les listes, les groupes et le classement Pop-corn.
+
+## [1.62.3] - 2026-12-12
+
+### Fixed
+
+- **Les logos des plateformes redeviennent cliquables dans une soirée** : dans la liste des films, un appui sur un logo ouvre de nouveau la page où regarder le film.
+
+## [1.62.2] - 2026-12-12
+
+### Changed
+
+- **Pop-corn plus soigné** : le pot ne laisse plus dépasser de grains sur les côtés, les points lumineux qui défilaient dans la salle ont disparu, la partie n’a plus de cadre de sélection quand on appuie sur Espace, et le son est activé par défaut.
+
+## [1.62.1] - 2026-12-12
+
+### Changed
+
+- **Pop-corn dans le pied de page** : le mini-jeu se lance aussi depuis le lien Mini-jeu Pop-corn, en bas de chaque page.
+
 ## [1.62.0] - 2026-12-12
 
 ### Added
@@ -1551,7 +1575,11 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...HEAD
+[1.62.4]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...v1.62.4
+[1.62.3]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...v1.62.3
+[1.62.2]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...v1.62.2
+[1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
 [1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
 [1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
 [1.60.0]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...v1.60.0

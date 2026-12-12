@@ -16,6 +16,8 @@ import {
 
 type Call = { name: string; args: unknown[] };
 
+type Box = { left: number; right: number; bottom: number };
+
 const GLYPH_WIDTH = 8;
 
 function recordingContext() {
@@ -302,6 +304,53 @@ describe('drawPopcornRun', () => {
       );
     }
     expect(painted).toBe(0);
+  });
+
+  it('keeps the popcorn of the bucket above its rim and within its width', () => {
+    const root = document.documentElement;
+    const tokens = {
+      '--color-popcorn-corn': '#fde68a',
+      '--color-popcorn-corn-shade': '#d97706',
+      '--color-popcorn-rim': '#e2e8f0',
+    };
+    for (const [token, value] of Object.entries(tokens)) root.style.setProperty(token, value);
+    const { context, calls } = recordingContext();
+    const current = scene();
+    for (const token of Object.keys(tokens)) root.style.removeProperty(token);
+    drawPopcornRun(context, stateWith({ phase: 'play' }), current);
+    const corn = new Set([current.skin.corn, current.skin.cornShade]);
+    const numbers = (call: Call) => call.args.map(Number);
+    let fill: unknown = null;
+    const rims: Box[] = [];
+    const kernels: Box[] = [];
+    for (const call of calls) {
+      if (call.name === 'fillStyle') fill = call.args[0];
+      if (call.name === 'arc' && corn.has(String(fill))) {
+        const [x = 0, y = 0, radius = 0] = numbers(call);
+        kernels.push({ left: x - radius, right: x + radius, bottom: y + radius });
+      }
+      if (call.name === 'roundRect' && fill === current.skin.rim) {
+        const [x = 0, y = 0, width = 0, height = 0] = numbers(call);
+        rims.push({ left: x, right: x + width, bottom: y + height });
+      }
+    }
+    const [rim] = rims;
+    expect(kernels.length).toBeGreaterThan(0);
+    expect(rim).toBeDefined();
+    for (const kernel of kernels) {
+      expect(kernel.left).toBeGreaterThanOrEqual(rim?.left ?? Infinity);
+      expect(kernel.right).toBeLessThanOrEqual(rim?.right ?? -Infinity);
+      expect(kernel.bottom).toBeLessThanOrEqual(rim?.bottom ?? -Infinity);
+    }
+  });
+
+  it('leaves the projector beam free of drifting specks', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(context, stateWith({ phase: 'play', distance: 900 }), scene());
+    const specks = calls.filter(
+      (call) => call.name === 'fillRect' && call.args[2] === 1.5 && call.args[3] === 1.5
+    );
+    expect(specks).toHaveLength(0);
   });
 
   it('crosses out the eyes of the bucket when the run is over', () => {

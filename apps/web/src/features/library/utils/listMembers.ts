@@ -4,6 +4,7 @@ import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { withElision } from '@/shared/i18n/withElision';
 import type { MovieContributor } from '@/features/movies/components/movieCardParts';
 import type { MovieListAudience, MovieListPerson } from '@/features/library/api/listsApi';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 const NAMED_COMPANIONS = 2;
 
@@ -20,13 +21,19 @@ export function firstName(displayName: string): string {
 }
 
 export function contributorFrom(
-  person: { avatarId: string | null; name: string; isViewer: boolean },
+  person: {
+    avatarId: string | null;
+    frame?: AvatarFrameId | null;
+    name: string;
+    isViewer: boolean;
+  },
   labelKeys: { byYou: TranslationKey; by: TranslationKey },
   t: Translate
 ): MovieContributor {
   const name = person.isViewer ? t('lists.members.you') : firstName(person.name);
   return {
     avatarId: person.avatarId,
+    frame: person.frame ?? null,
     pseudo: person.name,
     name,
     label: person.isViewer ? t(labelKeys.byYou) : t(labelKeys.by, { name }),
@@ -40,7 +47,12 @@ export function itemContributor(
 ): MovieContributor | null {
   if (!person) return null;
   return contributorFrom(
-    { avatarId: person.avatarId, name: person.displayName, isViewer: person.userId === viewerId },
+    {
+      avatarId: person.avatarId,
+      frame: person.avatarFrame,
+      name: person.displayName,
+      isViewer: person.userId === viewerId,
+    },
     { byYou: 'lists.members.addedByYou', by: 'lists.members.addedBy' },
     t
   );

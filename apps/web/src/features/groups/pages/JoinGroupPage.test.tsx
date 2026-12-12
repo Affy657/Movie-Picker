@@ -20,8 +20,8 @@ const PREVIEW: ApiSchemas['FriendGroupInvitePreviewResponse'] = {
   ownerDisplayName: 'Léa Moreau',
   memberCount: 6,
   memberPreview: [
-    { displayName: 'Léa Moreau', avatarId: '' },
-    { displayName: 'Sam', avatarId: '' },
+    { displayName: 'Léa Moreau', avatarId: '', avatarFrame: null },
+    { displayName: 'Sam', avatarId: '', avatarFrame: null },
   ],
   isFull: false,
   role: null,
