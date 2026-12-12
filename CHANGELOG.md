@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.62.4] - 2026-12-12
+
 ### Changed
 
 - **Cadres d’avatar partout** : le cadre choisi entoure aussi la photo dans l’en-tête, sur les films proposés, les notes et les participants d’une soirée, dans les notifications, la recherche, les invitations, les listes, les groupes et le classement Pop-corn.
@@ -1569,7 +1571,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...HEAD
+[1.62.4]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...v1.62.4
 [1.62.3]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...v1.62.3
 [1.62.2]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...v1.62.2
 [1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
