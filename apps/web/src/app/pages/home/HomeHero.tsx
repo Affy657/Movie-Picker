@@ -183,12 +183,7 @@ function NightPanel() {
   }
 
   if (!next.event) {
-    return (
-      <CreateNightCard
-        isMobile={isMobile}
-        onCreate={user ? () => openCreateEvent() : null}
-      />
-    );
+    return <CreateNightCard isMobile={isMobile} onCreate={user ? () => openCreateEvent() : null} />;
   }
 
   if (isMobile) {

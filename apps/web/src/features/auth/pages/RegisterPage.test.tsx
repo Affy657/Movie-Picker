@@ -70,9 +70,7 @@ describe('RegisterPage (MSW)', () => {
     await user.click(screen.getByRole('button', { name: /créer mon compte/i }));
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('heading', { name: 'Parcours d’accueil' })
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Parcours d’accueil' })).toBeInTheDocument();
     });
   });
 

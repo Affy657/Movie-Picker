@@ -98,9 +98,7 @@ describe('RegisterPage with a passkey', () => {
     expect(screen.getByText(/votre appareil va créer une passkey/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Créer mon compte avec une passkey' }));
 
-    expect(
-      await screen.findByRole('heading', { name: 'Parcours d’accueil' })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Parcours d’accueil' })).toBeInTheDocument();
     expect(optionsSent).toEqual({ email: 'sam@test.local', displayName: 'Sam' });
     expect(signUpSent).toMatchObject({ token: 'sign-up-token', returnTo: '/', locale: 'fr' });
     await waitFor(() => expect(passkeysHere().has('pk-first')).toBe(true));
