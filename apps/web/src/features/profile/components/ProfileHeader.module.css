@@ -135,7 +135,8 @@
 
 .figures {
   grid-area: figures;
-  align-self: start;
+  align-self: end;
+  padding-bottom: var(--space-3);
 }
 
 .figures:empty {
@@ -154,7 +155,9 @@
   }
 
   .figures {
+    align-self: start;
     margin: var(--space-4) 0 0;
+    padding-bottom: 0;
   }
 }
 
