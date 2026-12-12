@@ -6,6 +6,7 @@ export const WHEEL_SOUND_KEY = 'mp.wheel-sound';
 const MASTER_VOLUME = 0.38;
 const REVERB_SECONDS = 1.6;
 const REVERB_LEVEL = 0.3;
+const MUTE_FADE_SECONDS = 0.015;
 const CLICK_SECONDS = 0.03;
 const CLICK_MIN_GAP_SECONDS = 0.035;
 const CLICK_VOLUME = 0.5;
@@ -104,27 +105,43 @@ export function createWheelSound(
 ): WheelSound {
   let enabled = readWheelSound();
   let audio: WheelAudio | null = null;
+  let unavailable = false;
+  let waking = false;
   let lastClickAt = Number.NEGATIVE_INFINITY;
 
   const openAudio = () => {
-    if (audio) return audio;
+    if (audio || unavailable) return audio;
+    let context: AudioContext | null = null;
     try {
-      const context = createContext();
+      context = createContext();
       audio = context ? buildAudio(context) : null;
     } catch {
+      context?.close().catch(() => undefined);
       audio = null;
     }
+    unavailable = audio === null;
     return audio;
   };
+
+  const playing = (): WheelAudio | null =>
+    enabled && audio?.context.state === 'running' ? audio : null;
 
   const unlock = () => {
     if (!enabled) return;
     const opened = openAudio();
     if (!opened) return;
-    opened.master.gain.value = MASTER_VOLUME;
+    const now = opened.context.currentTime;
+    opened.master.gain.cancelScheduledValues(now);
+    opened.master.gain.setValueAtTime(MASTER_VOLUME, now);
     const state: string = opened.context.state;
     if (state === 'suspended' || state === 'interrupted') {
-      opened.context.resume().catch(() => undefined);
+      waking = true;
+      opened.context
+        .resume()
+        .catch(() => undefined)
+        .finally(() => {
+          waking = false;
+        });
     }
   };
 
@@ -133,17 +150,23 @@ export function createWheelSound(
       return enabled;
     },
     get active() {
-      return enabled && audio !== null;
+      return playing() !== null || (enabled && waking);
     },
     setEnabled(next) {
       enabled = next;
       saveWheelSound(next);
-      if (next) unlock();
-      else if (audio) audio.master.gain.value = 0;
+      if (next) {
+        unlock();
+      } else if (audio) {
+        const now = audio.context.currentTime;
+        audio.master.gain.cancelScheduledValues(now);
+        audio.master.gain.setTargetAtTime(0, now, MUTE_FADE_SECONDS);
+      }
     },
     unlock,
     tick(speed) {
-      if (!enabled || !audio) return;
+      const audio = playing();
+      if (!audio) return;
       const { context } = audio;
       const now = context.currentTime;
       if (now - lastClickAt < CLICK_MIN_GAP_SECONDS) return;
@@ -162,7 +185,8 @@ export function createWheelSound(
       source.start(now);
     },
     fanfare() {
-      if (!enabled || !audio) return;
+      const audio = playing();
+      if (!audio) return;
       const start = audio.context.currentTime + 0.02;
       for (const note of PICKUP_CHORD) playBrassNote(audio, note, start, PICKUP_SECONDS);
       for (const note of HELD_CHORD) {

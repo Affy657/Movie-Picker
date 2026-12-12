@@ -28,6 +28,7 @@ const TWO_LINES_MIN_WIDTH = LABEL_MAX_WIDTH * 0.6;
 const MAX_FONT = Math.round(WHEEL_SIZE * 0.037);
 const MIN_FONT = 10;
 const WINNER_EDGE_WIDTH = 3;
+const MIN_LABEL_WIDTH = WHEEL_SIZE * 0.09;
 const BULB_SPRITE_HALF = BULB_RADIUS + BULB_GLOW_BLUR * 2;
 const PIN_SHADOW_BLUR = 6;
 const PIN_SHADOW_OFFSET = 2;
@@ -124,13 +125,13 @@ function fontForArc(sweep: number): number {
 }
 
 function holdsALabel(slice: WheelSlice): boolean {
-  return fontForArc(slice.sweep) >= MIN_FONT;
+  return widthClearOfNeighbours(slice.sweep, MIN_FONT, ONE_LINE_CLEARANCE) >= MIN_LABEL_WIDTH;
 }
 
 function sharedLabelFont(slices: readonly WheelSlice[]): number {
   const evenFont = Math.min(MAX_FONT, fontForArc((2 * Math.PI) / Math.max(1, slices.length)));
   const narrowest = Math.min(
-    ...slices.filter(holdsALabel).map((slice) => fontForArc(slice.sweep)),
+    ...slices.filter(holdsALabel).map((slice) => Math.max(MIN_FONT, fontForArc(slice.sweep))),
     evenFont
   );
   return Math.max(MIN_FONT, narrowest);
@@ -215,6 +216,7 @@ export function drawDisc(
 }
 
 export type WheelSprites = Readonly<{
+  dpr: number;
   bulbOn: HTMLCanvasElement;
   bulbOff: HTMLCanvasElement;
   pin: HTMLCanvasElement;
@@ -290,6 +292,7 @@ function paintPin(ctx: CanvasRenderingContext2D, palette: WheelPalette): void {
 export function createWheelSprites(palette: WheelPalette, dpr: number): WheelSprites {
   const bulbSize = BULB_SPRITE_HALF * 2;
   return {
+    dpr,
     bulbOn: paintSprite(bulbSize, bulbSize, dpr, (ctx) =>
       paintBulb(ctx, palette.bulb, palette.bulbGlow)
     ),
@@ -310,7 +313,7 @@ export function drawRim(
   ctx.lineWidth = RIM_WIDTH;
   ctx.strokeStyle = palette.rim;
   ctx.stroke();
-  const size = BULB_SPRITE_HALF * 2;
+  const size = sprites.bulbOn.width / sprites.dpr;
   for (let bulb = 0; bulb < BULB_COUNT; bulb++) {
     const angle = (bulb / BULB_COUNT) * 2 * Math.PI + rotation;
     ctx.drawImage(
@@ -348,8 +351,8 @@ export function drawHubAndPin(
     sprites.pin,
     -PIN_SPRITE_WIDTH / 2,
     -PIN_SPRITE_PAD,
-    PIN_SPRITE_WIDTH,
-    PIN_SPRITE_HEIGHT
+    sprites.pin.width / sprites.dpr,
+    sprites.pin.height / sprites.dpr
   );
   ctx.restore();
 }

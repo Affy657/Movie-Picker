@@ -5,6 +5,8 @@ function fakeAudio() {
   const param = () => ({
     value: 0,
     setValueAtTime: vi.fn(),
+    setTargetAtTime: vi.fn(),
+    cancelScheduledValues: vi.fn(),
     exponentialRampToValueAtTime: vi.fn(),
   });
   const node = () => ({
@@ -26,7 +28,10 @@ function fakeAudio() {
     currentTime: 0,
     sampleRate: 1000,
     destination: {},
-    resume: vi.fn(async () => undefined),
+    resume: vi.fn(async () => {
+      raw.state = 'running';
+    }),
+    close: vi.fn(async () => undefined),
     createOscillator: vi.fn(() => {
       const oscillator = node();
       oscillators.push(oscillator);
@@ -185,7 +190,7 @@ describe('wheel sound', () => {
     expect(sound.active).toBe(false);
   });
 
-  it('cuts a fanfare already playing when the sound is turned off', () => {
+  it('fades out a fanfare already playing when the sound is turned off', () => {
     const { audio, gains } = fakeAudio();
     const sound = createWheelSound(() => audio);
     sound.unlock();
@@ -193,8 +198,52 @@ describe('wheel sound', () => {
     const master = gains[0];
 
     sound.setEnabled(false);
-    expect(master?.gain.value).toBe(0);
+    expect(master?.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, expect.any(Number));
     sound.setEnabled(true);
-    expect(master?.gain.value).toBeGreaterThan(0);
+    expect(master?.gain.setValueAtTime).toHaveBeenLastCalledWith(
+      expect.any(Number),
+      expect.any(Number)
+    );
+    expect(master?.gain.setValueAtTime.mock.lastCall?.[0]).toBeGreaterThan(0);
+  });
+
+  it('plays nothing and shows off while the system holds the audio suspended', async () => {
+    const { audio, raw, oscillators, sources } = fakeAudio();
+    const sound = createWheelSound(() => audio);
+    sound.unlock();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    raw.state = 'suspended';
+    sound.tick(1);
+    sound.fanfare();
+
+    expect(sound.active).toBe(false);
+    expect(sources).toHaveLength(0);
+    expect(oscillators).toHaveLength(0);
+  });
+
+  it('counts as on while the press is still waking the audio', () => {
+    const { audio, raw } = fakeAudio();
+    raw.resume = vi.fn(() => new Promise<void>(() => undefined));
+    const sound = createWheelSound(() => audio);
+
+    sound.unlock();
+
+    expect(sound.active).toBe(true);
+  });
+
+  it('closes an audio it could not build and does not try again', () => {
+    const { audio, raw } = fakeAudio();
+    raw.createConvolver = vi.fn(() => {
+      throw new Error('blocked');
+    });
+    const create = vi.fn(() => audio);
+    const sound = createWheelSound(create);
+
+    sound.unlock();
+    sound.unlock();
+
+    expect(create).toHaveBeenCalledOnce();
+    expect(raw.close).toHaveBeenCalledOnce();
   });
 });

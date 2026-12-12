@@ -295,10 +295,23 @@ describe('SpinningWheel', () => {
     stubMatchMedia(true);
 
     render(
-      <SpinningWheel movies={makeMovies(3)} weights={[60, 1, 1]} winnerIndex={0} onDone={vi.fn()} />
+      <SpinningWheel
+        movies={makeMovies(3)}
+        weights={[100, 1, 1]}
+        winnerIndex={0}
+        onDone={vi.fn()}
+      />
     );
 
     expect(new Set(labels.map((label) => label.text))).toEqual(new Set(['Film 1']));
+  });
+
+  it('still titles every slice of a crowded wheel', () => {
+    stubMatchMedia(true);
+
+    render(<SpinningWheel movies={makeMovies(60)} winnerIndex={0} onDone={vi.fn()} />);
+
+    expect(new Set(labels.map((label) => label.text)).size).toBe(60);
   });
 
   it('sizes each slice in proportion to its weight', () => {
