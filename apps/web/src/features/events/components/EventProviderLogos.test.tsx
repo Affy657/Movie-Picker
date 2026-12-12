@@ -48,15 +48,38 @@ describe('EventProviderLogos', () => {
       offer('Netflix Standard with Ads', 'flatrate', 9),
     ]);
 
-    expect(screen.getAllByRole('img')).toHaveLength(1);
-    expect(screen.getByRole('img', { name: 'Netflix' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /^Netflix, Abonnement\./ })).toBeInTheDocument();
     expect(screen.queryByText('Netflix')).not.toBeInTheDocument();
+  });
+
+  it('opens the TMDB watch page from each logo in a new tab', () => {
+    renderLogos([offer('Netflix', 'flatrate', 8), offer('Disney Plus', 'flatrate', 337)]);
+
+    const netflix = screen.getByRole('link', { name: /^Netflix, Abonnement\./ });
+    expect(netflix).toHaveAttribute('href', 'https://www.themoviedb.org/movie/808-shrek/watch');
+    expect(netflix).toHaveAttribute('target', '_blank');
+    expect(netflix).toHaveAttribute('rel', 'noreferrer noopener');
+    expect(screen.getByRole('link', { name: /^Disney Plus, Abonnement\./ })).toBeInTheDocument();
+  });
+
+  it('keeps the logos as plain images without a TMDB watch page', () => {
+    renderLogos([offer('Netflix', 'flatrate', 8)], 3, null);
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Netflix' })).toBeInTheDocument();
+  });
+
+  it('never links a logo to a page outside TMDB', () => {
+    renderLogos([offer('Netflix', 'flatrate', 8)], 3, 'https://evil.example/watch');
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('keeps the last slot for a +N button that lists every subscription by name', async () => {
     renderLogos(SIX, 3);
 
-    expect(screen.getAllByRole('img')).toHaveLength(2);
+    expect(screen.getAllByRole('link')).toHaveLength(2);
     const more = screen.getByRole('button', {
       name: /voir les 6 abonnements de «\u00a0Shrek\u00a0»/i,
     });
@@ -82,7 +105,7 @@ describe('EventProviderLogos', () => {
   it('fits four slots in a card', () => {
     renderLogos(SIX, 4);
 
-    expect(screen.getAllByRole('img')).toHaveLength(3);
+    expect(screen.getAllByRole('link')).toHaveLength(3);
     expect(
       screen.getByRole('button', { name: /voir les 6 abonnements de «\u00a0Shrek\u00a0»/i })
     ).toHaveTextContent('+3');
