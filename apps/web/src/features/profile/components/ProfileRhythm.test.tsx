@@ -14,10 +14,10 @@ const AUTUMN = [
   { date: '2026-10-21', count: 0 },
 ];
 
-function renderRhythm(points = AUTUMN, streakWeeks = 0, bestStreakWeeks = 0) {
+function renderRhythm(points = AUTUMN) {
   return render(
     <AppTestProviders>
-      <ProfileRhythm points={points} streakWeeks={streakWeeks} bestStreakWeeks={bestStreakWeeks} />
+      <ProfileRhythm points={points} />
     </AppTestProviders>
   );
 }
@@ -28,10 +28,10 @@ describe('ProfileRhythm', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('sums the movie nights of the six months under its title', () => {
+  it('titles the chart without any note beside it', () => {
     renderRhythm();
     expect(screen.getByRole('heading', { name: 'Rythme', level: 3 })).toBeInTheDocument();
-    expect(screen.getByText('5 soirées ces six derniers mois')).toBeInTheDocument();
+    expect(screen.queryByText(/six derniers mois/)).not.toBeInTheDocument();
   });
 
   it('writes the count of every month, and names the partial first month and the current one', () => {
@@ -47,33 +47,9 @@ describe('ProfileRhythm', () => {
     expect(within(months[2]!).getByText('octobre : 1 soirée, en cours')).toBeInTheDocument();
   });
 
-  it('counts the movie nights of each weekday', () => {
+  it('shows the months alone, without weekdays nor streak', () => {
     renderRhythm();
-    const weekdays = within(
-      screen.getByRole('list', { name: 'Soirées par jour de la semaine' })
-    ).getAllByRole('listitem');
-    expect(weekdays).toHaveLength(7);
-    expect(within(weekdays[1]!).getByText('mardi : 4 soirées')).toBeInTheDocument();
-    expect(within(weekdays[3]!).getByText('jeudi : 1 soirée')).toBeInTheDocument();
-    expect(within(weekdays[4]!).getByText('vendredi : aucune soirée')).toBeInTheDocument();
-  });
-
-  it('tells the streak and its record, with what makes a week count', () => {
-    renderRhythm(AUTUMN, 3, 5);
-    expect(screen.getByText('3 semaines de suite')).toBeInTheDocument();
-    expect(screen.getByText(/record : 5 semaines/)).toBeInTheDocument();
-    expect(
-      screen.getByText('Une semaine compte quand une soirée s’y termine avec un film gagnant.')
-    ).toBeInTheDocument();
-  });
-
-  it('says when the current streak is the record', () => {
-    renderRhythm(AUTUMN, 4, 4);
-    expect(screen.getByText(/c’est le record/)).toBeInTheDocument();
-  });
-
-  it('keeps a single week out of the streak line', () => {
-    renderRhythm(AUTUMN, 1, 1);
-    expect(screen.queryByText(/de suite/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    expect(screen.queryByText(/de suite|record/)).not.toBeInTheDocument();
   });
 });

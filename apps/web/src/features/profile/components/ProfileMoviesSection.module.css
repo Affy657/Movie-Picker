@@ -12,7 +12,7 @@
 }
 
 .shelfSplit {
-  grid-template-columns: minmax(0, 1fr) 21.25rem;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
   gap: var(--space-14);
 }
 
