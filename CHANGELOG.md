@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Une nouvelle roue pour le tirage** : la roue reprend les couleurs de l’application, avec une couronne d’ampoules et une aiguille qui bascule à chaque part. Tous les titres s’écrivent à la même taille et les pourcentages disparaissent, la taille des parts suit toujours les votes. À l’arrêt, la part gagnante s’allume et son titre s’affiche sous la roue juste avant l’affiche. Le tirage a maintenant un son, qu’un bouton sur la roue coupe.
+
+### Fixed
+
+- **Un film tiré sans affiche** : l’icône qui remplace l’affiche manquante est de nouveau centrée dans la fenêtre du film tiré.
+
 ## [1.64.1] - 2026-12-12
 
 ### Changed

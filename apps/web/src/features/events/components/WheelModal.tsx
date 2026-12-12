@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Disc3, Film, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Disc3, Film, Volume2, VolumeX, X } from 'lucide-react';
 import type { MovieData } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
@@ -8,9 +8,9 @@ import { NightMovieFacts } from '@/features/movies/components/MovieFacts';
 import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import { keepPunctuationAttached } from '@/shared/utils/keepPunctuationAttached';
 import { posterImageSrc } from '@/shared/utils/posterUrl';
-import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
+import { useTranslation, type Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
-import { wheelChanceLabels } from '@/features/events/lib/wheelSliceWeights';
+import { wheelSound } from '@/features/events/lib/wheelSound';
 import SpinningWheel, { WHEEL_SEGMENT_TOKENS } from './SpinningWheel';
 import { readCssToken } from '@/shared/utils/cssToken';
 import PosterBackdrop from '@/shared/components/PosterBackdrop';
@@ -21,6 +21,8 @@ import IconButton from '@/shared/components/IconButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 
 const noop = () => {};
+
+const playSliceClick = (speed: number) => wheelSound.tick(speed);
 
 function supportsPopover(element: HTMLElement): boolean {
   return typeof element.showPopover === 'function';
@@ -53,7 +55,6 @@ interface WheelModalProps {
   open: boolean;
   movies: MovieData[];
   weights?: readonly number[];
-  showChances?: boolean;
   winnerIndex: number;
   winner: MovieData;
   wheelKey: number;
@@ -74,7 +75,6 @@ export default function WheelModal({
   open,
   movies,
   weights,
-  showChances = false,
   winnerIndex,
   winner,
   wheelKey,
@@ -91,7 +91,6 @@ export default function WheelModal({
   letterboxdRatings = false,
 }: Readonly<WheelModalProps>) {
   const { t } = useTranslation();
-  const { locale } = useLocale();
   const titleId = useId();
   const spinless = skipSpin || movies.length < 2;
   const drawIndex = Math.max(1, winnerCount - remainingDraws);
@@ -109,10 +108,8 @@ export default function WheelModal({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const confettiOverlayRef = useRef<HTMLDivElement>(null);
   const [animDone, setAnimDone] = useState(spinless);
-  const chanceLabels = useMemo(
-    () => (showChances ? wheelChanceLabels(weights ?? movies.map(() => 1), locale) : undefined),
-    [showChances, weights, movies, locale]
-  );
+  const [wheelStopped, setWheelStopped] = useState(false);
+  const [soundOn, setSoundOn] = useState(wheelSound.enabled);
   const confettiTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const confettiCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -129,6 +126,7 @@ export default function WheelModal({
   useEffect(() => {
     if (open) {
       setAnimDone(spinless);
+      setWheelStopped(false);
       cleanupConfettiOverlay();
     }
   }, [open, wheelKey, spinless, cleanupConfettiOverlay]);
@@ -157,6 +155,16 @@ export default function WheelModal({
     const dlg = dialogRef.current;
     if (dlg && !dlg.open) dlg.showModal();
   }, [animDone, onClose]);
+
+  const handleWheelStop = useCallback(() => {
+    setWheelStopped(true);
+    wheelSound.fanfare();
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    wheelSound.setEnabled(!wheelSound.enabled);
+    setSoundOn(wheelSound.enabled);
+  }, []);
 
   const onSpinCompleteRef = useRef(onSpinComplete);
   onSpinCompleteRef.current = onSpinComplete;
@@ -190,7 +198,9 @@ export default function WheelModal({
         left: leftColors,
         right: rightColors,
       } = confettiPalettes(
-        WHEEL_SEGMENT_TOKENS.map((token) => readCssToken(token)).filter(Boolean)
+        [...WHEEL_SEGMENT_TOKENS, '--color-wheel-bulb']
+          .map((token) => readCssToken(token))
+          .filter(Boolean)
       );
 
       fire?.({
@@ -247,33 +257,35 @@ export default function WheelModal({
         </output>
         {!animDone && (
           <div className={styles.spinPhase}>
+            <IconButton
+              className={styles.soundToggle}
+              tone="onPoster"
+              shape="round"
+              ariaLabel={t('events.wheel.modal.sound')}
+              aria-pressed={soundOn}
+              onClick={toggleSound}
+            >
+              {soundOn ? (
+                <Volume2 aria-hidden size={ICON_SIZE.lg} />
+              ) : (
+                <VolumeX aria-hidden size={ICON_SIZE.lg} />
+              )}
+            </IconButton>
             <SpinningWheel
               key={wheelKey}
               movies={movies}
               weights={weights}
-              chanceLabels={chanceLabels}
               winnerIndex={winnerIndex}
               durationMs={spinDurationMs}
+              onSliceChange={playSliceClick}
+              onStop={handleWheelStop}
               onDone={handleWheelDone}
             />
             <p className={styles.spinLabel} id={titleId}>
-              {t('events.wheel.modal.spinningTitle')}
+              {wheelStopped
+                ? keepPunctuationAttached(winner.title)
+                : t('events.wheel.modal.spinningTitle')}
             </p>
-            {chanceLabels ? (
-              <>
-                <p className={styles.spinHint}>{t('events.wheel.modal.weightedHint')}</p>
-                <ul className="visually-hidden">
-                  {movies.map((movie, index) => (
-                    <li key={movie.id}>
-                      {t('events.wheel.modal.chanceItem', {
-                        title: movie.title,
-                        chance: chanceLabels[index] ?? '',
-                      })}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
           </div>
         )}
 

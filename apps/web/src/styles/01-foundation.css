@@ -219,24 +219,21 @@
   --color-letterboxd-blue: #40bcf4;
   --color-accent-swatch-purple: var(--violet-500);
 
-  --color-wheel-0: var(--blue-600);
-  --color-wheel-1: var(--orange-700);
-  --color-wheel-2: var(--teal-700);
-  --color-wheel-3: var(--pink-700);
-  --color-wheel-4: var(--amber-700);
-  --color-wheel-5: var(--sky-700);
-  --color-wheel-6: var(--fuchsia-700);
-  --color-wheel-7: var(--emerald-700);
-  --color-wheel-8: var(--cyan-700);
-  --color-wheel-9: var(--indigo-600);
-  --color-wheel-10: var(--violet-700);
-  --color-wheel-11: var(--orange-800);
+  --color-wheel-0: #2f5fd0;
+  --color-wheel-1: #a5621a;
+  --color-wheel-2: #13786f;
+  --color-wheel-3: #a8386a;
+  --color-wheel-4: #5b4bc4;
+  --color-wheel-5: #1c6e8f;
   --color-wheel-label: var(--white);
-  --color-wheel-label-shadow: rgba(0, 0, 0, 0.85);
-  --color-wheel-divider: rgba(255, 255, 255, 0.15);
-  --color-wheel-hub: var(--slate-50);
-  --color-wheel-hub-stroke: rgba(0, 0, 0, 0.12);
-  --color-wheel-hub-shadow: rgba(0, 0, 0, 0.3);
+  --color-wheel-label-shadow: rgba(0, 0, 0, 0.35);
+  --color-wheel-divider: rgba(5, 8, 15, 0.55);
+  --color-wheel-dim: rgba(5, 8, 15, 0.62);
+  --color-wheel-rim: var(--night-800);
+  --color-wheel-bulb: var(--amber-200);
+  --color-wheel-bulb-off: var(--night-600);
+  --color-wheel-bulb-glow: rgba(253, 230, 138, 0.8);
+  --color-wheel-hub: var(--night-900);
 
   --color-story-ink: var(--slate-50);
   --color-story-star: var(--amber-400);
@@ -340,9 +337,8 @@
   --color-popcorn-text-dim: var(--slate-400);
   --color-popcorn-highlight: var(--blue-400);
   --color-popcorn-scrim: rgba(6, 10, 20, 0.6);
-  --color-wheel-pointer: var(--red-500);
   --color-wheel-pointer-stroke: var(--white);
-  --color-wheel-pointer-shadow: rgba(0, 0, 0, 0.5);
+  --color-wheel-pointer-shadow: rgba(0, 0, 0, 0.45);
 
   --color-fixed-white: var(--white);
   --color-toggle-thumb: var(--white);

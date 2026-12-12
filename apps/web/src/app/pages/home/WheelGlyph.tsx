@@ -1,7 +1,7 @@
 import { WHEEL_SEGMENT_TOKENS } from '@/features/events/components/SpinningWheel';
 import styles from './WheelGlyph.module.css';
 
-const SLICES = 8;
+const SLICES = WHEEL_SEGMENT_TOKENS.length;
 const RADIUS = 46;
 const CENTER = 50;
 
@@ -18,7 +18,7 @@ function slicePath(index: number): string {
 export default function WheelGlyph({ className }: Readonly<{ className?: string }>) {
   return (
     <svg viewBox="0 -6 100 106" className={className} aria-hidden="true" focusable="false">
-      {WHEEL_SEGMENT_TOKENS.slice(0, SLICES).map((token, index) => (
+      {WHEEL_SEGMENT_TOKENS.map((token, index) => (
         <path key={token} d={slicePath(index)} style={{ fill: `var(${token})` }} />
       ))}
       <circle cx={CENTER} cy={CENTER} r={RADIUS} className={styles.rim} />

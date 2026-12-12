@@ -1789,9 +1789,7 @@ export const en: BaseLocale = {
         remainingMany: '{{count}} more movies to draw.',
         closeButton: "Let's watch!",
         finishHereButton: 'Stop here',
-        weightedHint:
-          'Draw by votes: the more votes a movie has, the bigger its slice of the wheel.',
-        chanceItem: '{{title}}: {{chance}}',
+        sound: 'Sound',
       },
     },
     lifecycle: {

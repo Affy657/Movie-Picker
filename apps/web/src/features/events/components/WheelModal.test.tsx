@@ -14,27 +14,49 @@ vi.mock('canvas-confetti', () => ({
     create: vi.fn(() => vi.fn()),
   }),
 }));
+const sound = vi.hoisted(() => {
+  const fake = {
+    enabled: true,
+    setEnabled: vi.fn((enabled: boolean) => {
+      fake.enabled = enabled;
+    }),
+    unlock: vi.fn(),
+    tick: vi.fn(),
+    fanfare: vi.fn(),
+  };
+  return fake;
+});
+vi.mock('@/features/events/lib/wheelSound', () => ({ wheelSound: sound }));
 vi.mock('./SpinningWheel', () => ({
   default: ({
     onDone,
+    onStop,
+    onSliceChange,
     weights,
-    chanceLabels,
     durationMs,
   }: {
     onDone: () => void;
+    onStop?: () => void;
+    onSliceChange?: (speed: number) => void;
     weights?: readonly number[];
-    chanceLabels?: readonly string[];
     durationMs?: number;
   }) => (
-    <button
-      data-testid="spin-done-trigger"
-      data-weights={weights?.join(',')}
-      data-chances={chanceLabels?.join(',')}
-      data-duration={durationMs}
-      onClick={onDone}
-    >
-      Fin de roue
-    </button>
+    <>
+      <button
+        data-testid="spin-done-trigger"
+        data-weights={weights?.join(',')}
+        data-duration={durationMs}
+        onClick={onDone}
+      >
+        Fin de roue
+      </button>
+      <button data-testid="spin-stop-trigger" onClick={onStop}>
+        Roue arrêtée
+      </button>
+      <button data-testid="spin-slice-trigger" onClick={() => onSliceChange?.(0.6)}>
+        Part suivante
+      </button>
+    </>
   ),
   WHEEL_SEGMENT_TOKENS: [],
 }));
@@ -163,13 +185,12 @@ describe('WheelModal', () => {
     expect(screen.getByTestId('spin-done-trigger')).toHaveAttribute('data-duration', '3200');
   });
 
-  it('shows the chance of each movie on a draw weighted by votes', () => {
+  it('never writes a chance, even on a draw weighted by votes', () => {
     wrap(
       <WheelModal
         open
         movies={movies}
         weights={[1, 2]}
-        showChances
         winnerIndex={0}
         winner={baseMovie}
         wheelKey={1}
@@ -177,18 +198,37 @@ describe('WheelModal', () => {
       />
     );
 
-    expect(screen.getByTestId('spin-done-trigger').dataset.chances).toMatch(/^33\s%,67\s%$/);
-    expect(screen.getByText(/plus un film a de votes/i)).toBeInTheDocument();
-    expect(screen.getByRole('list')).toHaveTextContent(/Interstellar : 33\s%/);
-    expect(screen.getByRole('list')).toHaveTextContent(/Alien : 67\s%/);
+    expect(document.body).not.toHaveTextContent('%');
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
-  it('leaves the chances out of a draw where every movie has the same', () => {
+  it('names the winner under the wheel as soon as it stops, before the reveal', () => {
     wrap(
       <WheelModal
         open
         movies={movies}
-        weights={[1, 1]}
+        winnerIndex={1}
+        winner={alien}
+        wheelKey={1}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Tirage en cours…')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('spin-stop-trigger'));
+
+    expect(screen.queryByText('Tirage en cours…')).not.toBeInTheDocument();
+    expect(screen.getByText('Alien')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /film sélectionné/i })).not.toBeInTheDocument();
+  });
+
+  it('clicks at each slice and plays the fanfare when the wheel stops', () => {
+    sound.tick.mockClear();
+    sound.fanfare.mockClear();
+    wrap(
+      <WheelModal
+        open
+        movies={movies}
         winnerIndex={0}
         winner={baseMovie}
         wheelKey={1}
@@ -196,8 +236,38 @@ describe('WheelModal', () => {
       />
     );
 
-    expect(screen.getByTestId('spin-done-trigger')).not.toHaveAttribute('data-chances');
-    expect(screen.queryByText(/plus un film a de votes/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('spin-slice-trigger'));
+    expect(sound.tick).toHaveBeenCalledWith(0.6);
+    expect(sound.fanfare).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('spin-stop-trigger'));
+    expect(sound.fanfare).toHaveBeenCalledOnce();
+  });
+
+  it('turns the sound off and back on from the wheel', () => {
+    sound.enabled = true;
+    sound.setEnabled.mockClear();
+    wrap(
+      <WheelModal
+        open
+        movies={movies}
+        winnerIndex={0}
+        winner={baseMovie}
+        wheelKey={1}
+        onClose={vi.fn()}
+      />
+    );
+
+    const toggle = screen.getByRole('button', { name: 'Son' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(toggle);
+    expect(sound.setEnabled).toHaveBeenLastCalledWith(false);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(toggle);
+    expect(sound.setEnabled).toHaveBeenLastCalledWith(true);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('cannot be dismissed while the wheel spins, so the winner is not announced early', () => {
