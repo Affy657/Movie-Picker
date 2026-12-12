@@ -1138,6 +1138,7 @@ export interface MockGroup {
   cover?: Schemas['FriendGroupCoverResponse'] | null;
   availabilityPoll?: Schemas['GroupAvailabilityPollResponse'] | null;
   watchlist?: MockListItem[];
+  sharedWishes?: Schemas['FriendGroupSharedWishResponse'][];
 }
 
 type StoredGroup = Required<MockGroup>;
@@ -1170,6 +1171,7 @@ function withGroupDefaults(group: MockGroup): StoredGroup {
     cover: null,
     availabilityPoll: null,
     watchlist: [],
+    sharedWishes: [],
     ...group,
     owner,
     members: group.members ?? [{ ...owner, role: 'owner' }],
@@ -1382,6 +1384,12 @@ export function createGroupsHandlers(
     http.get(`${route}/:id/ranking`, ({ params }) => {
       const group = find(params.id);
       return group ? apiJson<'FriendGroupRankingResponse'>(group.ranking) : notFound();
+    }),
+    http.get(`${route}/:id/shared-wishes`, ({ params }) => {
+      const group = find(params.id);
+      return group
+        ? apiJson<'FriendGroupSharedWishesResponse'>({ items: group.sharedWishes })
+        : notFound();
     }),
     http.patch(`${route}/:id`, async ({ params, request }) => {
       const group = find(params.id);

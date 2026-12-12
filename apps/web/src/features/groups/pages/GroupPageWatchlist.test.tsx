@@ -170,11 +170,4 @@ describe('the watch-together list of a group', () => {
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText('Past Lives')).toBeInTheDocument();
   });
-
-  it('renames the tab of the films the group saw together', async () => {
-    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
-    renderPage();
-
-    expect(await screen.findByRole('tab', { name: /films vus/i })).toBeInTheDocument();
-  });
 });

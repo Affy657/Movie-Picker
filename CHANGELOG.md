@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **La page d’un groupe revue** : sur ordinateur, elle passe en deux colonnes, avec les membres, les chiffres, le bilan et le podium du classement sur le côté, sans onglets. L’historique montre toutes les soirées terminées, même sans film retenu, avec qui était là et les notes. Un nouveau bloc « Envies communes » réunit les films que plusieurs membres ont dans leur liste À voir publique, à ajouter d’un geste à la liste du groupe.
+
 ## [1.62.4] - 2026-12-12
 
 ### Changed

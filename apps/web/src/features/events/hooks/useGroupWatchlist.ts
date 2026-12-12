@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   addGroupWatchlistItem,
+  fetchGroupSharedWishes,
   fetchGroupWatchlist,
   fetchGroupWatchlistAvailability,
   fetchMyGroupWatchlists,
   removeGroupWatchlistItem,
+  type GroupSharedWish,
   type GroupWatchlistSummary,
 } from '@/features/events/api/groupWatchlistApi';
 import { availabilityRetryDelay } from '@/features/movies/hooks/useWatchlist';
@@ -14,12 +16,30 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation } from '@/shared/i18n';
 import type { AddTitleBody, MovieMediaType } from '@/shared/types/movie';
 
-function refreshGroupWatchlist(queryClient: QueryClient, groupId: string): Promise<void> {
-  return Promise.all(
-    [queryKeys.groups.watchlist(groupId), queryKeys.groups.watchlistsAll].map((queryKey) =>
-      queryClient.invalidateQueries({ queryKey })
+interface GroupWatchlistChange {
+  tmdbId: number;
+  mediaType: MovieMediaType;
+  inGroupWatchlist: boolean;
+}
+
+function refreshGroupWatchlist(
+  queryClient: QueryClient,
+  groupId: string,
+  change: GroupWatchlistChange
+): Promise<void> {
+  const sharedWishes = queryKeys.groups.sharedWishes(groupId);
+  queryClient.setQueryData<GroupSharedWish[]>(sharedWishes, (wishes) =>
+    wishes?.map((wish) =>
+      wish.tmdbId === change.tmdbId && wish.mediaType === change.mediaType
+        ? { ...wish, inGroupWatchlist: change.inGroupWatchlist }
+        : wish
     )
-  ).then(() => undefined);
+  );
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.groups.watchlist(groupId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.groups.watchlistsAll }),
+    queryClient.invalidateQueries({ queryKey: sharedWishes, refetchType: 'none' }),
+  ]).then(() => undefined);
 }
 
 export function useGroupWatchlist(groupId: string | undefined, { enabled = true } = {}) {
@@ -28,6 +48,14 @@ export function useGroupWatchlist(groupId: string | undefined, { enabled = true 
     queryKey: queryKeys.groups.watchlist(id),
     queryFn: ({ signal }) => fetchGroupWatchlist(id, signal),
     enabled: enabled && !!groupId,
+  });
+}
+
+export function useGroupSharedWishes(groupId: string) {
+  return useQuery({
+    queryKey: queryKeys.groups.sharedWishes(groupId),
+    queryFn: ({ signal }) => fetchGroupSharedWishes(groupId, signal),
+    enabled: !!groupId,
   });
 }
 
@@ -55,7 +83,12 @@ export function useAddGroupWatchlistItem() {
   return useMutation({
     mutationFn: ({ groupId, item }: { groupId: string; item: AddTitleBody }) =>
       addGroupWatchlistItem(groupId, item),
-    onSuccess: (_item, { groupId }) => refreshGroupWatchlist(queryClient, groupId),
+    onSuccess: (_item, { groupId, item }) =>
+      refreshGroupWatchlist(queryClient, groupId, {
+        tmdbId: item.tmdbId,
+        mediaType: item.mediaType ?? 'movie',
+        inGroupWatchlist: true,
+      }),
   });
 }
 
@@ -71,7 +104,8 @@ export function useRemoveGroupWatchlistItem() {
       tmdbId: number;
       mediaType: MovieMediaType;
     }) => removeGroupWatchlistItem(groupId, tmdbId, mediaType),
-    onSuccess: (_result, { groupId }) => refreshGroupWatchlist(queryClient, groupId),
+    onSuccess: (_result, { groupId, tmdbId, mediaType }) =>
+      refreshGroupWatchlist(queryClient, groupId, { tmdbId, mediaType, inGroupWatchlist: false }),
   });
 }
 
@@ -135,9 +169,13 @@ export function useGroupWatchlistMembershipToggle(item: AddTitleBody, enabled: b
         getErrorMessage(err, t(change.add ? 'lists.page.addError' : 'lists.page.removeError'))
       );
     },
-    onSettled: async (_result, _error, change) => {
+    onSettled: async (_result, error, change) => {
       if (queryClient.isMutating({ mutationKey }) === 1) {
-        await refreshGroupWatchlist(queryClient, change.groupId);
+        await refreshGroupWatchlist(queryClient, change.groupId, {
+          tmdbId: item.tmdbId,
+          mediaType,
+          inGroupWatchlist: error ? !change.add : change.add,
+        });
       }
     },
   });
