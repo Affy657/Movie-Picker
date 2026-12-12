@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Page profil moins large** : sur ordinateur, elle reprend la largeur qu’elle avait avant sa refonte, avec la même mise en page.
+
 ## [1.65.2] - 2026-12-12
 
 ### Changed
