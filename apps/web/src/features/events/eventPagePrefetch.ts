@@ -9,14 +9,18 @@ import { getStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 
 function prefetchEventPage(queryClient: QueryClient, slug: string): void {
   const participantId = getStoredParticipant(slug)?.participantId ?? null;
-  void queryClient.prefetchQuery({
-    queryKey: queryKeys.event.detail(slug),
-    queryFn: () => fetchEventBySlug(slug),
-  });
-  void queryClient.prefetchQuery({
-    queryKey: queryKeys.movies.listFor(slug, participantId),
-    queryFn: () => fetchEventMovies(slug, participantId),
-  });
+  void queryClient
+    .query({
+      queryKey: queryKeys.event.detail(slug),
+      queryFn: () => fetchEventBySlug(slug),
+    })
+    .catch(() => undefined);
+  void queryClient
+    .query({
+      queryKey: queryKeys.movies.listFor(slug, participantId),
+      queryFn: () => fetchEventMovies(slug, participantId),
+    })
+    .catch(() => undefined);
 }
 
 export function useEventPagePrefetch(): void {

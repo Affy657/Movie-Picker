@@ -4,7 +4,7 @@ import { qrCardFileName, useQrCardImage } from '@/features/events/story/qrCardIm
 import {
   StoryImageError,
   StoryPreview,
-  StoryShareActions,
+  StoryShareButton,
   useStoryFileShare,
 } from '@/features/events/story/storySharePanel';
 import storyStyles from '@/features/events/story/Story.module.css';
@@ -71,7 +71,9 @@ function useStoryTab(review: GroupYearReview, cards: YearReviewCards, url: strin
         </output>
       </div>
     ),
-    actions: <StoryShareActions image={cards.image} fileShare={fileShare} />,
+    actions: fileShare.canShareFile ? (
+      <StoryShareButton image={cards.image} fileShare={fileShare} />
+    ) : null,
   };
 }
 
