@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.64.3] - 2026-12-12
+
 ### Changed
 
 - **Toutes les envies communes d’un groupe sur une page** : « Tout voir » ouvre une page avec chaque film que plusieurs membres veulent voir, toujours à ajouter d’un geste à la liste du groupe.
@@ -1603,7 +1605,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.3...HEAD
+[1.64.3]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...v1.64.3
 [1.64.2]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...v1.64.2
 [1.64.1]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...v1.64.1
 [1.64.0]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...v1.64.0
