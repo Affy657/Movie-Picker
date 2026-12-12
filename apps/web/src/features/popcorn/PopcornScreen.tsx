@@ -2,12 +2,10 @@ import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { ChevronUp } from 'lucide-react';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation } from '@/shared/i18n';
-import type { PopcornLabels, PopcornMode } from './drawPopcornRun';
-import { popcornWeeklyRandom, popcornWeekKey } from './popcornWeekly';
+import type { PopcornLabels } from './drawPopcornRun';
 import {
   startPopcornLoop,
   type PopcornLoop,
-  type PopcornRecords,
   type PopcornResult,
   type PopcornRival,
 } from './popcornLoop';
@@ -21,10 +19,9 @@ const PAUSE_KEYS = new Set(['p', 'P']);
 const SWIPE_DROP_PX = 24;
 
 type PopcornScreenProps = {
-  mode: PopcornMode;
   labels: PopcornLabels;
   skin: PopcornSkinId;
-  records: PopcornRecords;
+  best: number;
   rivals: ReadonlyArray<PopcornRival>;
   sound: PopcornSound;
   hintId: string;
@@ -33,16 +30,10 @@ type PopcornScreenProps = {
   onOver: (result: PopcornResult) => void;
 };
 
-function courseRandom(mode: PopcornMode) {
-  if (mode === 'free') return () => Math.random;
-  return () => popcornWeeklyRandom(popcornWeekKey(new Date()));
-}
-
 export default function PopcornScreen({
-  mode,
   labels,
   skin,
-  records,
+  best,
   rivals,
   sound,
   hintId,
@@ -54,8 +45,8 @@ export default function PopcornScreen({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loopRef = useRef<PopcornLoop | null>(null);
   const swipeRef = useRef<{ startY: number; dropped: boolean } | null>(null);
-  const latest = useRef({ labels, skin, records, rivals, onOver });
-  latest.current = { labels, skin, records, rivals, onOver };
+  const latest = useRef({ labels, skin, best, rivals, onOver });
+  latest.current = { labels, skin, best, rivals, onOver };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -63,12 +54,10 @@ export default function PopcornScreen({
     const loop = startPopcornLoop({
       canvas,
       labels: latest.current.labels,
-      mode,
       skin: latest.current.skin,
-      records: latest.current.records,
+      best: latest.current.best,
       sound,
       reducedMotion,
-      createCourseRandom: courseRandom(mode),
       onOver: (result) => latest.current.onOver(result),
     });
     loop.setRivals(latest.current.rivals);
@@ -77,12 +66,12 @@ export default function PopcornScreen({
       loop.stop();
       loopRef.current = null;
     };
-  }, [mode, reducedMotion, sound]);
+  }, [reducedMotion, sound]);
 
   useEffect(() => loopRef.current?.setLabels(labels), [labels]);
 
   useEffect(() => loopRef.current?.setSkin(skin), [skin]);
-  useEffect(() => loopRef.current?.setRecords(records), [records]);
+  useEffect(() => loopRef.current?.setBest(best), [best]);
   useEffect(() => loopRef.current?.setRivals(rivals), [rivals]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {

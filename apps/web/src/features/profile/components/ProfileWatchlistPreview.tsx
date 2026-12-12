@@ -109,7 +109,11 @@ export default function ProfileWatchlistPreview({
     }
     if (query.isPending) {
       return (
-        <WatchlistSkeleton label={t('profile.watchlist.loading')} gridClassName={gridClassName} />
+        <WatchlistSkeleton
+          label={t('profile.watchlist.loading')}
+          gridClassName={gridClassName}
+          count={WATCHLIST_PREVIEW_TAKE}
+        />
       );
     }
     return (

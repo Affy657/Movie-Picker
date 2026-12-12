@@ -28,10 +28,22 @@
   transform: translateY(var(--text-optical-nudge-caps));
 }
 
+.onPoster {
+  background: var(--color-on-poster-scrim);
+  color: var(--color-on-poster-fg-strong);
+  -webkit-backdrop-filter: var(--backdrop-blur-overlay);
+  backdrop-filter: var(--backdrop-blur-overlay);
+}
+
 @media (hover: hover) {
   .root:hover {
     color: var(--color-primary-text);
     background: var(--color-primary-tint);
+  }
+
+  .onPoster:hover {
+    color: var(--color-on-poster-fg-strong);
+    background: var(--color-on-poster-scrim-strong);
   }
 }
 

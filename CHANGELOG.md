@@ -12,6 +12,28 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **La fenêtre du classement d’un groupe plus lisible** : tous les membres tiennent dans une seule liste, sans podium, avec leur barre et leur score. La stat se choisit dans une liste déroulante, comme sur la page, et son mode de calcul s’affiche à la demande.
 
+## [1.65.0] - 2026-12-12
+
+### Added
+
+- **Pop-corn, la grande séance** : le film projeté change à chaque partie parmi huit genres (western, horreur, science-fiction, pirates, dinosaures, film noir, romance, aventure), des bandes-annonces et un générique redessinés, une musique 8 bits discrète à couper d’un bouton, de nouveaux obstacles, des spectateurs qui se lèvent à plusieurs, deux bonus rares (ticket VIP qui encaisse un choc, aimant à pop-corns) et un écran de fin qui détaille la partie. La difficulté monte plus loin, et la séance de la semaine laisse la place à un seul record, celui de tous les temps. En bas de chaque page, un petit pot court sur place : un clic lance la partie.
+
+## [1.64.3] - 2026-12-12
+
+### Changed
+
+- **Toutes les envies communes d’un groupe sur une page** : « Tout voir » ouvre une page avec chaque film que plusieurs membres veulent voir, toujours à ajouter d’un geste à la liste du groupe.
+
+### Fixed
+
+- **Page d’un groupe plus lisible** : le lien « Mes groupes » reste lisible sur la bannière, toute la carte d’une soirée à venir réagit au survol, et la barre de défilement des listes déroulantes prend les couleurs de l’application.
+
+## [1.64.2] - 2026-12-12
+
+### Changed
+
+- **La page profil revue** : le nom et le bouton Suivre se posent sur le bas de la bannière, les quatre chiffres clés (soirées, films proposés, films gagnants, semaines de suite) se rangent à droite, et chaque chiffre n’apparaît plus qu’une fois. Les statistiques gardent le rythme des soirées et les cinq genres préférés, la page s’élargit sur ordinateur, et un profil sans bannière prend une bande de sa couleur.
+
 ## [1.64.1] - 2026-12-12
 
 ### Changed
@@ -1593,7 +1615,10 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.65.0...HEAD
+[1.65.0]: https://github.com/Affy657/Movie-Picker/compare/v1.64.3...v1.65.0
+[1.64.3]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...v1.64.3
+[1.64.2]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...v1.64.2
 [1.64.1]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...v1.64.1
 [1.64.0]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...v1.64.0
 [1.63.0]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...v1.63.0

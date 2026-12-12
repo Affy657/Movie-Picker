@@ -219,6 +219,22 @@ public sealed class GroupSharedWishesTests : FriendGroupTestBase
     }
 
     [Fact]
+    public async Task EveryWishIsListed_ForThePageThatShowsThemAll()
+    {
+        var groupId = await GroupAsync();
+        const int count = 40;
+        for (var tmdbId = 1; tmdbId <= count; tmdbId++)
+        {
+            await WantsAsync(FriendGroupTestKit.Owner, tmdbId);
+            await WantsAsync(FriendGroupTestKit.Member, tmdbId);
+        }
+
+        var wishes = await Kit.SharedWishesHandler().HandleAsync(FriendGroupTestKit.Owner, groupId);
+
+        Assert.Equal(count, wishes.Items.Count);
+    }
+
+    [Fact]
     public async Task SomeoneOutsideTheGroup_CannotReadItsWishes()
     {
         var groupId = await GroupAsync();

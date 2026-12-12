@@ -1,26 +1,6 @@
-.streak {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  margin: 0;
-  padding: var(--space-1-5) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--color-streak-bg);
-  border: 1px solid var(--color-streak-border);
-  color: var(--color-streak-fg);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-none);
-}
-
 .flame {
-  flex: 0 0 auto;
-  width: var(--space-3-5);
-  height: var(--space-4);
   display: block;
-  filter: var(--filter-streak-glow);
-  --flame-flicker-duration: 3.2s;
-  animation: flicker var(--flame-flicker-duration) var(--ease-in-out) infinite;
+  flex: 0 0 auto;
 }
 
 .flameBase {
@@ -33,27 +13,4 @@
 
 .flameTip {
   stop-color: var(--color-streak-flame-tip);
-}
-
-.label {
-  transform: translateY(var(--text-optical-nudge-caps));
-}
-
-@keyframes flicker {
-  0%,
-  100% {
-    filter: var(--filter-streak-glow);
-    transform: scale(1);
-  }
-
-  50% {
-    filter: var(--filter-streak-glow-strong);
-    transform: scale(1.035);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flame {
-    animation: none;
-  }
 }

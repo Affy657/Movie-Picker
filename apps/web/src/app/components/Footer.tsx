@@ -15,8 +15,8 @@ import { useCloseOnPageChange } from '@/shared/hooks/useCloseOnPageChange';
 import ConsentDialog from '@/shared/components/ConsentDialog';
 import LanguageSelector from './LanguageSelector';
 import ThemeToggle from './ThemeToggle';
+import PopcornRunnerButton from './PopcornRunnerButton';
 import { BRAND_NAME } from '@/shared/brand/brandArt';
-import { usePopcornOpen } from '@/shared/contexts/PopcornTapContext';
 import { BrandWordmark } from '@/shared/brand/BrandWordmark';
 import styles from './Footer.module.css';
 
@@ -99,7 +99,6 @@ function SessionNavLinks() {
 export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const openPopcorn = usePopcornOpen();
   const {
     shouldShow: showInstall,
     mode: installMode,
@@ -177,16 +176,6 @@ export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>
               </Link>
             </li>
             <SessionNavLinks />
-            <li>
-              <button
-                type="button"
-                className={clsx(styles.colLink, styles.colButtonReset)}
-                aria-haspopup="dialog"
-                onClick={openPopcorn}
-              >
-                {t('footer.popcorn')}
-              </button>
-            </li>
           </ul>
         </div>
 
@@ -270,6 +259,8 @@ export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>
             {t('footer.tmdbSuffix')}
           </p>
         </div>
+
+        <PopcornRunnerButton className={styles.popcornRunner} />
 
         <div className={styles.settings}>
           <div className={styles.appearance}>
