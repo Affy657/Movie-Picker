@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.64.2] - 2026-12-12
+
 ### Changed
 
 - **La page profil revue** : le nom et le bouton Suivre se posent sur le bas de la bannière, les quatre chiffres clés (soirées, films proposés, films gagnants, semaines de suite) se rangent à droite, et chaque chiffre n’apparaît plus qu’une fois. Les statistiques gardent le rythme des soirées et les cinq genres préférés, la page s’élargit sur ordinateur, et un profil sans bannière prend une bande de sa couleur.
@@ -1593,7 +1595,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...HEAD
+[1.64.2]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...v1.64.2
 [1.64.1]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...v1.64.1
 [1.64.0]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...v1.64.0
 [1.63.0]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...v1.63.0
