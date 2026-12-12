@@ -1,4 +1,9 @@
-import { POPCORN_PLAYER, type PopcornEvent, type PopcornRunState } from './popcornRun';
+import {
+  POPCORN_PLAYER,
+  type PopcornBonusKind,
+  type PopcornEvent,
+  type PopcornRunState,
+} from './popcornRun';
 
 export type PopcornParticleColor = 'corn' | 'kernel' | 'dust';
 
@@ -30,6 +35,8 @@ export type PopcornEffects = {
   clock: number;
   idle: number;
   drift: number;
+  banner: { kind: PopcornBonusKind; life: number } | null;
+  flash: number;
 };
 
 type Random = () => number;
@@ -55,7 +62,11 @@ export const POPCORN_EFFECTS = {
   stageBlendSeconds: 1.5,
   readyDrift: 30,
   overlayDelay: 0.45,
+  bonusFlash: 0.35,
+  shieldFlash: 0.25,
 } as const;
+
+export const POPCORN_BANNER_SECONDS = 1.6;
 
 export function createPopcornEffects(stage = 0): PopcornEffects {
   return {
@@ -73,6 +84,8 @@ export function createPopcornEffects(stage = 0): PopcornEffects {
     clock: 0,
     idle: 0,
     drift: 0,
+    banner: null,
+    flash: 0,
   };
 }
 
@@ -162,6 +175,34 @@ export function applyPopcornEvent(
       effects.stageBlend = 0;
       effects.stageShownAt = effects.clock;
       return;
+    case 'bonus':
+      effects.banner = { kind: event.kind, life: POPCORN_BANNER_SECONDS };
+      effects.flash = reducedMotion ? 0 : POPCORN_EFFECTS.bonusFlash;
+      burst(effects, state, random, {
+        count: 14,
+        x: event.x,
+        y: event.y,
+        spread: 260,
+        up: 220,
+        color: 'kernel',
+        radius: 2.2,
+        life: 0.6,
+      });
+      return;
+    case 'shieldUsed':
+      effects.shake = reducedMotion ? 0 : POPCORN_EFFECTS.shakeSeconds * 0.6;
+      effects.flash = reducedMotion ? 0 : POPCORN_EFFECTS.shieldFlash;
+      burst(effects, state, random, {
+        count: 16,
+        x: event.x,
+        y: event.y,
+        spread: 340,
+        up: 260,
+        color: 'kernel',
+        radius: 2.4,
+        life: 0.7,
+      });
+      return;
     case 'over':
       effects.deathTime = 0;
       effects.shake = reducedMotion ? 0 : POPCORN_EFFECTS.shakeSeconds;
@@ -192,6 +233,11 @@ export function stepPopcornEffects(
   if (state.phase === 'ready') effects.drift += seconds * POPCORN_EFFECTS.readyDrift;
   if (state.phase === 'over') effects.deathTime += seconds;
   effects.squash *= Math.exp(-seconds * POPCORN_EFFECTS.squashDecay);
+  effects.flash = Math.max(0, effects.flash - seconds);
+  if (effects.banner) {
+    effects.banner.life -= seconds;
+    if (effects.banner.life <= 0) effects.banner = null;
+  }
   effects.shake = Math.max(0, effects.shake - seconds);
   const amplitude = effects.shake * POPCORN_EFFECTS.shakeAmplitude;
   effects.shakeX = amplitude ? (random() - 0.5) * amplitude : 0;

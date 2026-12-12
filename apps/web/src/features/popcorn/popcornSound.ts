@@ -2,6 +2,7 @@ import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeSto
 import type { PopcornEvent } from './popcornRun';
 
 export const POPCORN_SOUND_KEY = 'mp.popcorn-sound';
+export const POPCORN_MUSIC_KEY = 'mp.popcorn-music';
 
 type Tone = {
   from: number;
@@ -21,6 +22,13 @@ const TONES: Partial<Record<PopcornEvent['type'], ReadonlyArray<Tone>>> = {
   stage: [{ from: 330, to: 495, seconds: 0.3, wave: 'triangle', volume: 0.05 }],
   milestone: [{ from: 1046, to: 1046, seconds: 0.06, wave: 'sine', volume: 0.04 }],
   over: [{ from: 320, to: 70, seconds: 0.4, wave: 'sawtooth', volume: 0.045 }],
+  bonus: [
+    { from: 660, to: 660, seconds: 0.08, wave: 'triangle', volume: 0.06 },
+    { from: 880, to: 880, seconds: 0.08, wave: 'triangle', volume: 0.06, delay: 0.08 },
+    { from: 1320, to: 1320, seconds: 0.18, wave: 'triangle', volume: 0.06, delay: 0.16 },
+  ],
+  shieldUsed: [{ from: 900, to: 220, seconds: 0.25, wave: 'triangle', volume: 0.07 }],
+  powerEnded: [{ from: 600, to: 300, seconds: 0.2, wave: 'sine', volume: 0.04 }],
 };
 
 export function readPopcornSound(): boolean {
@@ -31,10 +39,20 @@ export function savePopcornSound(enabled: boolean) {
   safeLocalStorageSet(POPCORN_SOUND_KEY, enabled ? '1' : '0');
 }
 
+export function readPopcornMusic(): boolean {
+  return safeLocalStorageGet(POPCORN_MUSIC_KEY) !== '0';
+}
+
+export function savePopcornMusic(enabled: boolean) {
+  safeLocalStorageSet(POPCORN_MUSIC_KEY, enabled ? '1' : '0');
+}
+
 export type PopcornSound = {
   enabled: boolean;
+  musicEnabled: boolean;
   unlock: () => void;
   play: (event: PopcornEvent) => void;
+  context: () => AudioContext | null;
   close: () => void;
 };
 
@@ -53,15 +71,16 @@ function playTone(audio: AudioContext, tone: Tone) {
 }
 
 export function createPopcornSound(
-  enabled: boolean,
+  { enabled, musicEnabled }: { enabled: boolean; musicEnabled: boolean },
   createContext: () => AudioContext | null = () =>
     typeof AudioContext === 'function' ? new AudioContext() : null
 ): PopcornSound {
   let audio: AudioContext | null = null;
   return {
     enabled,
+    musicEnabled,
     unlock() {
-      if (!this.enabled) return;
+      if (!this.enabled && !this.musicEnabled) return;
       audio ??= createContext();
       if (audio?.state === 'suspended') void audio.resume();
     },
@@ -69,6 +88,7 @@ export function createPopcornSound(
       if (!this.enabled || !audio) return;
       for (const tone of TONES[event.type] ?? []) playTone(audio, tone);
     },
+    context: () => audio,
     close() {
       void audio?.close();
       audio = null;

@@ -1,10 +1,5 @@
 import { readCssToken } from '@/shared/utils/cssToken';
-import {
-  drawPopcornRun,
-  type PopcornLabels,
-  type PopcornMode,
-  type PopcornScene,
-} from './drawPopcornRun';
+import { drawPopcornRun, type PopcornLabels, type PopcornScene } from './drawPopcornRun';
 import {
   applyPopcornEvent,
   createPopcornEffects,
@@ -12,6 +7,7 @@ import {
   stepPopcornEffects,
 } from './popcornEffects';
 import { cachedPopcornLayers } from './popcornLayers';
+import { createPopcornMusic } from './popcornMusic';
 import { readPopcornPalette, readPopcornSkinPalette } from './popcornPalette';
 import { createPopcornFrameWatch, nextPopcornDensity, popcornStartDensity } from './popcornQuality';
 import { createPopcornRun, type PopcornRun, type PopcornRunState } from './popcornRun';
@@ -26,16 +22,12 @@ const STEP_SECONDS = 1 / 60;
 
 type Random = () => number;
 
-export type PopcornRecords = { best: number; weekBest: number };
-
-export type PopcornRival = { name: string; best: number; weekBest: number };
+export type PopcornRival = { name: string; best: number };
 
 export type PopcornResult = {
   score: number;
   seconds: number;
-  mode: PopcornMode;
   newBest: boolean;
-  newWeekBest: boolean;
   passed: string | null;
 };
 
@@ -46,7 +38,7 @@ export type PopcornLoop = {
   drop: () => void;
   togglePause: () => void;
   pause: () => void;
-  setRecords: (records: PopcornRecords) => void;
+  setBest: (best: number) => void;
   setRivals: (rivals: ReadonlyArray<PopcornRival>) => void;
   setSkin: (skin: PopcornSkinId) => void;
   setLabels: (labels: PopcornLabels) => void;
@@ -56,9 +48,8 @@ export type PopcornLoop = {
 type LoopOptions = {
   canvas: HTMLCanvasElement;
   labels: PopcornLabels;
-  mode: PopcornMode;
   skin: PopcornSkinId;
-  records: PopcornRecords;
+  best: number;
   sound: PopcornSound;
   onOver: (result: PopcornResult) => void;
   createCourseRandom?: () => Random;
@@ -69,14 +60,12 @@ type LoopOptions = {
 
 export function passedRival(
   rivals: ReadonlyArray<PopcornRival>,
-  mode: PopcornMode,
   previous: number,
   score: number
 ): string | null {
-  const scoreOf = (rival: PopcornRival) => (mode === 'week' ? rival.weekBest : rival.best);
   const overtaken = rivals
-    .filter((rival) => scoreOf(rival) > 0 && scoreOf(rival) >= previous && scoreOf(rival) < score)
-    .sort((left, right) => scoreOf(right) - scoreOf(left));
+    .filter((rival) => rival.best > 0 && rival.best >= previous && rival.best < score)
+    .sort((left, right) => right.best - left.best);
   return overtaken[0]?.name ?? null;
 }
 
@@ -104,7 +93,7 @@ function idleLoop(state: PopcornRunState): PopcornLoop {
     drop: nothing,
     togglePause: nothing,
     pause: nothing,
-    setRecords: nothing,
+    setBest: nothing,
     setRivals: nothing,
     setSkin: nothing,
     setLabels: nothing,
@@ -115,9 +104,8 @@ function idleLoop(state: PopcornRunState): PopcornLoop {
 export function startPopcornLoop({
   canvas,
   labels,
-  mode,
   skin,
-  records,
+  best,
   sound,
   onOver,
   createCourseRandom = () => Math.random,
@@ -143,16 +131,14 @@ export function startPopcornLoop({
       mono: readCssToken('--font-mono', canvas) || 'monospace',
     },
     labels,
-    mode,
-    best: records.best,
-    weekBest: records.weekBest,
+    best,
     newBest: false,
-    newWeekBest: false,
     passed: null,
     effects: createPopcornEffects(),
     layers: cachedPopcornLayers(density),
   };
   let rivals: ReadonlyArray<PopcornRival> = [];
+  const music = createPopcornMusic(() => sound.context());
   let frame = 0;
   let lastFrame: number | null = null;
   let overAt = 0;
@@ -162,18 +148,14 @@ export function startPopcornLoop({
   const endRun = () => {
     const { score, elapsed } = run.state;
     overAt = now();
-    const previous = mode === 'week' ? scene.weekBest : scene.best;
-    scene.newBest = score > scene.best;
-    scene.newWeekBest = mode === 'week' && score > scene.weekBest;
-    scene.passed = passedRival(rivals, mode, previous, score);
+    const previous = scene.best;
+    scene.newBest = score > previous;
+    scene.passed = passedRival(rivals, previous, score);
     if (scene.newBest) scene.best = score;
-    if (scene.newWeekBest) scene.weekBest = score;
     onOver({
       score,
       seconds: Math.max(1, Math.ceil(elapsed)),
-      mode,
       newBest: scene.newBest,
-      newWeekBest: scene.newWeekBest,
       passed: scene.passed,
     });
   };
@@ -228,6 +210,8 @@ export function startPopcornLoop({
     drainEvents();
     stepPopcornEffects(scene.effects, run.state, seconds, random);
     drawPopcornRun(ctx, run.state, scene);
+    const { phase, stage, speed } = run.state;
+    music.update(sound.musicEnabled && (phase === 'play' || phase === 'resume'), stage, speed);
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
@@ -256,7 +240,6 @@ export function startPopcornLoop({
       }
       if (now() - overAt <= POPCORN_RESTART_DELAY_MS) return;
       scene.newBest = false;
-      scene.newWeekBest = false;
       scene.passed = null;
       resetPopcornEffects(scene.effects);
       if (!resized) {
@@ -277,9 +260,8 @@ export function startPopcornLoop({
       run.release();
     },
     pause,
-    setRecords(next) {
-      scene.best = next.best;
-      scene.weekBest = next.weekBest;
+    setBest(next) {
+      scene.best = next;
     },
     setRivals(next) {
       rivals = next;
@@ -292,6 +274,7 @@ export function startPopcornLoop({
     },
     stop() {
       cancelAnimationFrame(frame);
+      music.stop();
       scene.layers.release();
       document.removeEventListener('visibilitychange', pauseWhenHidden);
       window.removeEventListener('blur', pause);

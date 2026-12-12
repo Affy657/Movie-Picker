@@ -1,4 +1,27 @@
-export type PopcornObstacleKind = 'clap' | 'cup' | 'reels' | 'ticket' | 'viewer';
+export type PopcornObstacleKind = 'rope' | 'cup' | 'reels' | 'plane' | 'viewer';
+
+export const POPCORN_GENRES = [
+  'adventure',
+  'western',
+  'horror',
+  'scifi',
+  'pirates',
+  'dinosaurs',
+  'noir',
+  'romance',
+] as const;
+
+export type PopcornGenre = (typeof POPCORN_GENRES)[number];
+
+export type PopcornBonusKind = 'vip' | 'magnet';
+
+export type PopcornBonus = {
+  kind: PopcornBonusKind;
+  x: number;
+  lift: number;
+  seed: number;
+  factor: number;
+};
 
 export type PopcornObstacle = {
   kind: PopcornObstacleKind;
@@ -7,6 +30,7 @@ export type PopcornObstacle = {
   height: number;
   lift: number;
   factor: number;
+  look?: number;
 };
 
 export type PopcornKernel = {
@@ -26,6 +50,9 @@ export type PopcornEvent =
   | { type: 'streakLost' }
   | { type: 'stage'; stage: number }
   | { type: 'milestone' }
+  | { type: 'bonus'; kind: PopcornBonusKind; x: number; y: number }
+  | { type: 'shieldUsed'; x: number; y: number }
+  | { type: 'powerEnded' }
   | { type: 'over' };
 
 export type PopcornRunState = {
@@ -46,9 +73,17 @@ export type PopcornRunState = {
   bufferedAt: number | null;
   resumeLeft: number;
   streak: number;
+  bestStreak: number;
+  kernelsCaught: number;
   stage: number;
+  genre: PopcornGenre;
   obstacles: PopcornObstacle[];
   kernels: PopcornKernel[];
+  bonuses: PopcornBonus[];
+  shieldLeft: number;
+  magnetLeft: number;
+  guardLeft: number;
+  lastBonusAt: number;
   nextSpawnAt: number;
   events: PopcornEvent[];
 };
@@ -74,22 +109,22 @@ export const POPCORN_TUNING = {
   releaseSpeed: 320,
   jumpBuffer: 0.13,
   startSpeed: 300,
-  boost: 650,
-  boostSeconds: 75,
-  creep: 0.8,
-  maxSpeed: 1050,
+  boost: 780,
+  boostSeconds: 110,
+  creep: 1,
+  maxSpeed: 1300,
   distancePerPoint: 12,
   referenceWidth: 600,
   slowestPace: 0.7,
   groundOffset: 36,
-  ticketSpeedFactor: 1.12,
+  planeSpeedFactor: 1.12,
   firstGapSeconds: 1.2,
   resumeSeconds: 1.05,
   kernelPoints: 25,
   kernelReach: 22,
   kernelLowest: 24,
   kernelHighest: 128,
-  kernelUnderTicket: 17,
+  kernelUnderPlane: 17,
   milestone: 1000,
 } as const;
 
@@ -97,17 +132,18 @@ export const POPCORN_UNLOCKS = {
   kernels: 150,
   reels: 300,
   doubles: 800,
-  tickets: 1500,
+  planes: 1500,
   trios: 2500,
   viewers: 3500,
   pairs: 5000,
-  tightest: 9000,
+  viewerTrios: 5000,
+  tightest: 15000,
 } as const;
 
 export const POPCORN_STAGES = [
   { id: 'lobby', at: 0, light: 1 },
   { id: 'trailers', at: 1000, light: 0.45 },
-  { id: 'feature', at: 2500, light: 0.06 },
+  { id: 'feature', at: 2200, light: 0.06 },
   { id: 'finale', at: 5000, light: 0.06 },
   { id: 'credits', at: 8000, light: 0.3 },
 ] as const;
@@ -122,22 +158,38 @@ export const POPCORN_OBSTACLE_SIZES: Record<
   Exclude<PopcornObstacleKind, 'viewer'>,
   { width: number; height: number }
 > = {
-  clap: { width: 36, height: 30 },
+  rope: { width: 36, height: 30 },
   cup: { width: 24, height: 40 },
   reels: { width: 30, height: 54 },
-  ticket: { width: 30, height: 16 },
+  plane: { width: 30, height: 16 },
 };
 
 const GROUP_SPACING = 4;
-const TICKET_LIFT = { lowest: 58, range: 14 } as const;
+const PLANE_LIFT = { lowest: 58, range: 14 } as const;
 const CHANCES = {
-  ticket: 0.2,
+  plane: 0.2,
   viewer: 0.14,
   double: 0.35,
   trio: 0.3,
   pair: 0.3,
   kernel: 0.35,
+  viewerGroup: 0.45,
+  viewerTrio: 0.4,
 } as const;
+
+export const POPCORN_BONUS_TUNING = {
+  from: 600,
+  gap: 1200,
+  chance: 0.18,
+  shieldSeconds: 20,
+  magnetSeconds: 10,
+  magnetRange: 230,
+  magnetPull: 520,
+  guardSeconds: 0.9,
+  reach: 24,
+} as const;
+
+export const POPCORN_VIEWER_LOOKS = 3;
 const MAX_MULTIPLIER = 4;
 const STREAK_STEP = 3;
 const HITBOX_INSET = 5;
@@ -225,20 +277,39 @@ function groundCount(score: number, random: Random): number {
 
 function groundKinds(score: number, count: number, random: Random): PopcornObstacleKind[] {
   if (count === 1)
-    return score >= POPCORN_UNLOCKS.reels ? ['clap', 'cup', 'reels'] : ['clap', 'cup'];
+    return score >= POPCORN_UNLOCKS.reels ? ['rope', 'cup', 'reels'] : ['rope', 'cup'];
   if (count === 2 && score >= POPCORN_UNLOCKS.pairs && random() < CHANCES.pair) return ['reels'];
-  return ['clap', 'cup'];
+  return ['rope', 'cup'];
 }
 
 function groundGroup(score: number, random: Random, startX: number): PopcornObstacle[] {
   const count = groundCount(score, random);
   const kinds = groundKinds(score, count, random);
   const picked = kinds[Math.min(kinds.length - 1, Math.floor(random() * kinds.length))];
-  const kind = picked === 'cup' || picked === 'reels' ? picked : 'clap';
+  const kind = picked === 'cup' || picked === 'reels' ? picked : 'rope';
   const { width } = POPCORN_OBSTACLE_SIZES[kind];
   return Array.from({ length: count }, (_, index) =>
     obstacle(kind, startX + index * (width + GROUP_SPACING))
   );
+}
+
+function viewerCount(score: number, random: Random): number {
+  if (random() >= CHANCES.viewerGroup) return 1;
+  return score >= POPCORN_UNLOCKS.viewerTrios && random() < CHANCES.viewerTrio ? 3 : 2;
+}
+
+function viewerGroup(score: number, random: Random, startX: number): PopcornObstacle[] {
+  const count = viewerCount(score, random);
+  const firstLook = Math.floor(random() * POPCORN_VIEWER_LOOKS);
+  return Array.from({ length: count }, (_, index) => ({
+    kind: 'viewer' as const,
+    x: startX + index * (POPCORN_VIEWER.width + GROUP_SPACING),
+    width: POPCORN_VIEWER.width,
+    height: POPCORN_VIEWER.seated,
+    lift: 0,
+    factor: 1,
+    look: (firstLook + index) % POPCORN_VIEWER_LOOKS,
+  }));
 }
 
 export function spawnObstacleGroup(
@@ -247,23 +318,12 @@ export function spawnObstacleGroup(
   startX: number
 ): PopcornObstacle[] {
   const roll = random();
-  if (roll < CHANCES.ticket && score >= POPCORN_UNLOCKS.tickets) {
-    const lift = TICKET_LIFT.lowest + random() * TICKET_LIFT.range;
-    return [obstacle('ticket', startX, { lift, factor: POPCORN_TUNING.ticketSpeedFactor })];
+  if (roll < CHANCES.plane && score >= POPCORN_UNLOCKS.planes) {
+    const lift = PLANE_LIFT.lowest + random() * PLANE_LIFT.range;
+    return [obstacle('plane', startX, { lift, factor: POPCORN_TUNING.planeSpeedFactor })];
   }
-  const viewerRoll = roll >= CHANCES.ticket && roll < CHANCES.ticket + CHANCES.viewer;
-  if (viewerRoll && score >= POPCORN_UNLOCKS.viewers) {
-    return [
-      {
-        kind: 'viewer',
-        x: startX,
-        width: POPCORN_VIEWER.width,
-        height: POPCORN_VIEWER.seated,
-        lift: 0,
-        factor: 1,
-      },
-    ];
-  }
+  const viewerRoll = roll >= CHANCES.plane && roll < CHANCES.plane + CHANCES.viewer;
+  if (viewerRoll && score >= POPCORN_UNLOCKS.viewers) return viewerGroup(score, random, startX);
   return groundGroup(score, random, startX);
 }
 
@@ -273,8 +333,8 @@ export function placeKernel(group: PopcornObstacle[], random: Random): PopcornKe
   if (!first || !last) return null;
   const x = (first.x + last.x + last.width) / 2;
   const seed = random() * Math.PI * 2;
-  if (first.kind === 'ticket')
-    return { x, lift: POPCORN_TUNING.kernelUnderTicket, seed, factor: first.factor, missed: false };
+  if (first.kind === 'plane')
+    return { x, lift: POPCORN_TUNING.kernelUnderPlane, seed, factor: first.factor, missed: false };
   const top = first.kind === 'viewer' ? POPCORN_VIEWER.standing : first.height;
   const lowest = top + POPCORN_TUNING.kernelLowest;
   const lift = lowest + random() * Math.max(0, POPCORN_TUNING.kernelHighest - lowest);
@@ -305,7 +365,17 @@ export function popcornKernelY(state: PopcornRunState, kernel: PopcornKernel): n
   return state.groundY - kernel.lift + Math.sin(state.elapsed * 4 + kernel.seed) * 3;
 }
 
-function freshState(width: number, height: number, phase: PopcornPhase): PopcornRunState {
+function pickGenre(random: Random): PopcornGenre {
+  const index = Math.min(POPCORN_GENRES.length - 1, Math.floor(random() * POPCORN_GENRES.length));
+  return POPCORN_GENRES[index] ?? 'adventure';
+}
+
+function freshState(
+  width: number,
+  height: number,
+  phase: PopcornPhase,
+  random: Random
+): PopcornRunState {
   return {
     phase,
     width,
@@ -324,9 +394,17 @@ function freshState(width: number, height: number, phase: PopcornPhase): Popcorn
     bufferedAt: null,
     resumeLeft: 0,
     streak: 0,
+    bestStreak: 0,
+    kernelsCaught: 0,
     stage: 0,
+    genre: pickGenre(random),
     obstacles: [],
     kernels: [],
+    bonuses: [],
+    shieldLeft: 0,
+    magnetLeft: 0,
+    guardLeft: 0,
+    lastBonusAt: Number.NEGATIVE_INFINITY,
     nextSpawnAt: POPCORN_TUNING.startSpeed * POPCORN_TUNING.firstGapSeconds,
     events: [],
   };
@@ -408,9 +486,96 @@ function spawnAhead(state: PopcornRunState, travelled: number, runPace: number, 
   const groupWidth = first && last ? last.x + last.width - first.x : 0;
   const gap = gapAfterGroup(courseSpeedAt(spawnAt), points, draw);
   state.nextSpawnAt = Math.max(spawnAt + groupWidth + gap, course);
+  if (spawnBonus(state, group, points, draw)) return;
   if (points < POPCORN_UNLOCKS.kernels || draw() >= CHANCES.kernel) return;
   const kernel = placeKernel(group, draw);
   if (kernel) state.kernels.push(kernel);
+}
+
+function bonusKinds(state: PopcornRunState): PopcornBonusKind[] {
+  const kinds: PopcornBonusKind[] = [];
+  if (state.shieldLeft <= 0) kinds.push('vip');
+  if (state.magnetLeft <= 0) kinds.push('magnet');
+  return kinds;
+}
+
+function spawnBonus(
+  state: PopcornRunState,
+  group: PopcornObstacle[],
+  points: number,
+  draw: Random
+): boolean {
+  const { from, gap, chance } = POPCORN_BONUS_TUNING;
+  if (points < from || points - state.lastBonusAt < gap || state.bonuses.length > 0) return false;
+  if (draw() >= chance) return false;
+  const kinds = bonusKinds(state);
+  const kind = kinds[Math.min(kinds.length - 1, Math.floor(draw() * kinds.length))];
+  const spot = placeKernel(group, draw);
+  if (!kind || !spot) return false;
+  state.bonuses.push({ kind, x: spot.x, lift: spot.lift, seed: spot.seed, factor: spot.factor });
+  state.lastBonusAt = points;
+  return true;
+}
+
+export function popcornBonusY(state: PopcornRunState, bonus: PopcornBonus): number {
+  return state.groundY - bonus.lift + Math.sin(state.elapsed * 3 + bonus.seed) * 4;
+}
+
+function takeBonus(state: PopcornRunState, bonus: PopcornBonus, y: number) {
+  if (bonus.kind === 'vip') state.shieldLeft = POPCORN_BONUS_TUNING.shieldSeconds;
+  else state.magnetLeft = POPCORN_BONUS_TUNING.magnetSeconds;
+  state.events.push({ type: 'bonus', kind: bonus.kind, x: bonus.x, y });
+}
+
+function moveBonuses(state: PopcornRunState, travelled: number) {
+  const centreX = POPCORN_PLAYER.x + POPCORN_PLAYER.width / 2;
+  const centreY = state.groundY + state.y - POPCORN_PLAYER.height / 2;
+  const kept: PopcornBonus[] = [];
+  for (const bonus of state.bonuses) {
+    bonus.x -= travelled * bonus.factor;
+    const y = popcornBonusY(state, bonus);
+    if (Math.hypot(bonus.x - centreX, y - centreY) < POPCORN_BONUS_TUNING.reach) {
+      takeBonus(state, bonus, y);
+      continue;
+    }
+    if (bonus.x > -OFFSCREEN_MARGIN) kept.push(bonus);
+  }
+  state.bonuses = kept;
+}
+
+function tickPowers(state: PopcornRunState, seconds: number) {
+  state.guardLeft = Math.max(0, state.guardLeft - seconds);
+  for (const key of ['shieldLeft', 'magnetLeft'] as const) {
+    if (state[key] <= 0) continue;
+    state[key] = Math.max(0, state[key] - seconds);
+    if (state[key] === 0) state.events.push({ type: 'powerEnded' });
+  }
+}
+
+function pullKernel(state: PopcornRunState, kernel: PopcornKernel, travelled: number) {
+  const centreX = POPCORN_PLAYER.x + POPCORN_PLAYER.width / 2;
+  if (state.magnetLeft <= 0 || kernel.missed) return;
+  if (kernel.x - centreX >= POPCORN_BONUS_TUNING.magnetRange) return;
+  const pull = POPCORN_BONUS_TUNING.magnetPull * (travelled / Math.max(1, state.speed));
+  const wantedLift = POPCORN_PLAYER.height / 2 - state.y;
+  kernel.lift += Math.max(-pull, Math.min(pull, wantedLift - kernel.lift));
+  kernel.x -= Math.min(pull, Math.max(0, kernel.x - centreX));
+}
+
+function hitObstacle(state: PopcornRunState): boolean {
+  if (state.guardLeft > 0) return false;
+  const hit = state.obstacles.find((target) => collides(state, target));
+  if (!hit) return false;
+  if (state.shieldLeft <= 0) return true;
+  state.shieldLeft = 0;
+  state.guardLeft = POPCORN_BONUS_TUNING.guardSeconds;
+  state.obstacles = state.obstacles.filter((target) => target !== hit);
+  state.events.push({
+    type: 'shieldUsed',
+    x: hit.x + hit.width / 2,
+    y: state.groundY - hit.lift - hit.height / 2,
+  });
+  return false;
 }
 
 function moveObstacles(state: PopcornRunState, travelled: number) {
@@ -424,6 +589,8 @@ function moveObstacles(state: PopcornRunState, travelled: number) {
 function collectKernel(state: PopcornRunState, kernel: PopcornKernel, kernelY: number) {
   const points = POPCORN_TUNING.kernelPoints * popcornMultiplier(state.streak);
   state.streak += 1;
+  state.bestStreak = Math.max(state.bestStreak, state.streak);
+  state.kernelsCaught += 1;
   state.bonus += points;
   state.score += points;
   state.events.push({ type: 'pickup', x: kernel.x, y: kernelY, points });
@@ -442,6 +609,7 @@ function moveKernels(state: PopcornRunState, travelled: number) {
   const kept: PopcornKernel[] = [];
   for (const kernel of state.kernels) {
     kernel.x -= travelled * kernel.factor;
+    pullKernel(state, kernel, travelled);
     const kernelY = popcornKernelY(state, kernel);
     if (Math.hypot(kernel.x - centreX, kernelY - centreY) < POPCORN_TUNING.kernelReach) {
       collectKernel(state, kernel, kernelY);
@@ -464,8 +632,8 @@ export function createPopcornRun({
   createRandom: () => Random;
 }): PopcornRun {
   const runPace = pace(width);
-  const state = freshState(width, height, 'ready');
   let random = createRandom();
+  const state = freshState(width, height, 'ready', random);
 
   const advance = (seconds: number) => {
     state.elapsed += seconds;
@@ -474,10 +642,12 @@ export function createPopcornRun({
     state.distance += travelled;
     updateScore(state, runPace);
     moveBucket(state, seconds);
+    tickPowers(state, seconds);
     spawnAhead(state, travelled, runPace, random);
     moveObstacles(state, travelled);
     moveKernels(state, travelled);
-    if (!state.obstacles.some((target) => collides(state, target))) return;
+    moveBonuses(state, travelled);
+    if (!hitObstacle(state)) return;
     state.phase = 'over';
     state.events.push({ type: 'over' });
   };
@@ -518,7 +688,7 @@ export function createPopcornRun({
     },
     restart() {
       random = createRandom();
-      Object.assign(state, freshState(width, height, 'play'));
+      Object.assign(state, freshState(width, height, 'play', random));
     },
     step(seconds) {
       if (state.phase === 'resume') {

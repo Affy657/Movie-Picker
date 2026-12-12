@@ -159,6 +159,10 @@
   gap: var(--space-1-5);
 }
 
+.popcornRunner {
+  order: 1;
+}
+
 .settings {
   display: flex;
   flex-wrap: wrap;
@@ -261,6 +265,10 @@
 
   .meta {
     align-items: flex-start;
+  }
+
+  .popcornRunner {
+    order: 0;
   }
 
   .copyrightRow {

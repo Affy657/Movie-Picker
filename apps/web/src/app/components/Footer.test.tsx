@@ -171,15 +171,21 @@ describe('Footer mini-game', () => {
   it.each([
     ['a visitor', null],
     ['a member', member],
-  ])('opens the Pop-corn game from the navigation column for %s', async (_reader, user) => {
+  ])('opens the Pop-corn game from the running bucket for %s', async (_reader, user) => {
     const openGame = renderFooterWithGame(user);
 
-    const nav = screen.getByText('Navigation').parentElement!;
-    const entry = within(nav).getByRole('button', { name: 'Mini-jeu Pop-corn' });
+    const entry = screen.getByRole('button', { name: 'Mini-jeu Pop-corn' });
     expect(entry).toHaveAttribute('aria-haspopup', 'dialog');
     await userEvent.setup().click(entry);
 
     expect(openGame).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the game out of the navigation column', () => {
+    renderFooterWithGame(member);
+
+    const nav = screen.getByText('Navigation').parentElement!;
+    expect(within(nav).queryByRole('button', { name: 'Mini-jeu Pop-corn' })).toBeNull();
   });
 });
 

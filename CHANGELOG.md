@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Pop-corn, la grande séance** : le film projeté change à chaque partie parmi huit genres (western, horreur, science-fiction, pirates, dinosaures, film noir, romance, aventure), des bandes-annonces et un générique redessinés, une musique 8 bits discrète à couper d’un bouton, de nouveaux obstacles, des spectateurs qui se lèvent à plusieurs, deux bonus rares (ticket VIP qui encaisse un choc, aimant à pop-corns) et un écran de fin qui détaille la partie. La difficulté monte plus loin, et la séance de la semaine laisse la place à un seul record, celui de tous les temps. En bas de chaque page, un petit pot court sur place : un clic lance la partie.
+
 ## [1.64.0] - 2026-12-12
 
 ### Added

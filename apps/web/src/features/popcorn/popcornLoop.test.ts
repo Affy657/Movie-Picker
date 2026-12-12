@@ -1,22 +1,48 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PopcornLabels, PopcornMode } from './drawPopcornRun';
+import type { PopcornLabels } from './drawPopcornRun';
 import { POPCORN_PLAYER } from './popcornRun';
 import { passedRival, POPCORN_RESTART_DELAY_MS, startPopcornLoop } from './popcornLoop';
 import { createPopcornSound } from './popcornSound';
 
+const music = vi.hoisted(() => ({ update: vi.fn(), stop: vi.fn() }));
+vi.mock('./popcornMusic', () => ({ createPopcornMusic: () => music }));
+
 const labels: PopcornLabels = {
   best: 'Record',
-  weekBest: 'Jour',
   start: 'Espace pour commencer',
   replay: 'Espace pour rejouer',
   resume: 'Espace pour reprendre',
   pause: 'Pause',
   over: 'Fin de la séance',
   newBest: 'Nouveau record',
-  newWeekBest: 'Record de la semaine',
+  behindBest: (points) => `À ${points} points de votre record`,
+  equalBest: 'Égal à votre record',
   streak: (multiplier) => `Série x${multiplier}`,
   passed: (name) => `Vous passez devant ${name}`,
   stages: { lobby: 'a', trailers: 'b', feature: 'c', finale: 'd', credits: 'e' },
+  feature: (genre) => `Le film : ${genre}`,
+  genres: {
+    adventure: 'aventure',
+    western: 'western',
+    horror: 'horreur',
+    scifi: 'science-fiction',
+    pirates: 'pirates',
+    dinosaurs: 'dinosaures',
+    noir: 'film noir',
+    romance: 'romance',
+  },
+  stats: {
+    kernels: (count) => (count > 1 ? 'pop-corns' : 'pop-corn'),
+    bestStreak: 'meilleure série',
+    reached: 'partie atteinte',
+  },
+  bonuses: { vip: 'Ticket VIP', magnet: 'Aimant' },
+  crawl: {
+    intro: 'Il y a bien longtemps',
+    episode: 'ÉPISODE XII',
+    title: 'LE RETOUR',
+    text: 'Un pot.',
+  },
 };
 
 let frames: FrameRequestCallback[] = [];
@@ -68,14 +94,10 @@ afterEach(() => {
 });
 
 function startLoop({
-  mode = 'free',
   best = 0,
-  weekBest = 0,
-  sound = createPopcornSound(false),
+  sound = createPopcornSound({ enabled: false, musicEnabled: false }),
 }: {
-  mode?: PopcornMode;
   best?: number;
-  weekBest?: number;
   sound?: ReturnType<typeof createPopcornSound>;
 } = {}) {
   const canvas = document.createElement('canvas');
@@ -84,9 +106,8 @@ function startLoop({
   const loop = startPopcornLoop({
     canvas,
     labels,
-    mode,
     skin: 'classic',
-    records: { best, weekBest },
+    best,
     sound,
     onOver,
     random: () => 0.5,
@@ -98,7 +119,7 @@ function startLoop({
 
 function crash(loop: ReturnType<typeof startPopcornLoop>) {
   loop.state.obstacles.push({
-    kind: 'clap',
+    kind: 'rope',
     x: POPCORN_PLAYER.x + 4,
     width: 36,
     height: 30,
@@ -245,24 +266,22 @@ describe('startPopcornLoop', () => {
     expect(loop.state.phase).toBe('pause');
   });
 
-  it('reports a new record of all time and of the week', () => {
-    const { loop, onOver } = startLoop({ mode: 'week', best: 40, weekBest: 10 });
+  it('reports a new record', () => {
+    const { loop, onOver } = startLoop({ best: 40 });
     loop.press();
     runFrame();
     loop.state.distance = 1200;
     crash(loop);
-    expect(onOver).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: 'week', newBest: true, newWeekBest: true, seconds: 1 })
-    );
+    expect(onOver).toHaveBeenCalledWith(expect.objectContaining({ newBest: true, seconds: 1 }));
     expect(onOver.mock.calls[0]?.[0].score).toBeGreaterThan(40);
   });
 
   it('names the friend the run overtook', () => {
     const { loop, onOver } = startLoop({ best: 10 });
     loop.setRivals([
-      { name: 'Hugo', best: 30, weekBest: 0 },
-      { name: 'Inès', best: 60, weekBest: 0 },
-      { name: 'Jules', best: 5000, weekBest: 0 },
+      { name: 'Hugo', best: 30 },
+      { name: 'Inès', best: 60 },
+      { name: 'Jules', best: 5000 },
     ]);
     loop.press();
     runFrame();
@@ -276,13 +295,11 @@ describe('startPopcornLoop', () => {
     loop.press();
     runFrame();
     crash(loop);
-    expect(onOver).toHaveBeenCalledWith(
-      expect.objectContaining({ newBest: false, newWeekBest: false, passed: null })
-    );
+    expect(onOver).toHaveBeenCalledWith(expect.objectContaining({ newBest: false, passed: null }));
   });
 
   it('plays the sound of each event when the sound is on', () => {
-    const sound = createPopcornSound(true, () => null);
+    const sound = createPopcornSound({ enabled: true, musicEnabled: false }, () => null);
     const play = vi.spyOn(sound, 'play');
     const { loop } = startLoop({ sound });
     loop.press();
@@ -290,6 +307,21 @@ describe('startPopcornLoop', () => {
     loop.press();
     runFrame();
     expect(play).toHaveBeenCalledWith({ type: 'jump' });
+  });
+
+  it('plays the music only while the bucket runs, and only when the music is on', () => {
+    const sound = createPopcornSound({ enabled: false, musicEnabled: true }, () => null);
+    const { loop } = startLoop({ sound });
+    runFrame();
+    expect(music.update).toHaveBeenLastCalledWith(false, 0, expect.any(Number));
+    loop.press();
+    runFrame();
+    expect(music.update).toHaveBeenLastCalledWith(true, 0, expect.any(Number));
+    sound.musicEnabled = false;
+    runFrame();
+    expect(music.update).toHaveBeenLastCalledWith(false, 0, expect.any(Number));
+    loop.stop();
+    expect(music.stop).toHaveBeenCalled();
   });
 
   it('waits a moment after a crash before a press starts a new run', () => {
@@ -326,16 +358,13 @@ describe('startPopcornLoop', () => {
 
 describe('passedRival', () => {
   const rivals = [
-    { name: 'Hugo', best: 300, weekBest: 50 },
-    { name: 'Inès', best: 800, weekBest: 0 },
+    { name: 'Hugo', best: 300 },
+    { name: 'Inès', best: 800 },
   ];
 
   it('names the best friend between the old record and the new score', () => {
-    expect(passedRival(rivals, 'free', 100, 900)).toBe('Inès');
-    expect(passedRival(rivals, 'free', 900, 1000)).toBeNull();
-  });
-
-  it('compares the scores of the week in the show of the week', () => {
-    expect(passedRival(rivals, 'week', 0, 60)).toBe('Hugo');
+    expect(passedRival(rivals, 100, 900)).toBe('Inès');
+    expect(passedRival(rivals, 0, 400)).toBe('Hugo');
+    expect(passedRival(rivals, 900, 1000)).toBeNull();
   });
 });
