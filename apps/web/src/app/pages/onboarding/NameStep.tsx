@@ -29,7 +29,6 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
   const [handleError, setHandleError] = useState<string | null>(null);
   const availability = useHandleAvailability(handle, user.handle);
   const { status } = availability;
-  const shownHandle = availability.wanted || user.handle;
 
   function changes(): ProfilePatch | null {
     const trimmedName = name.trim();
@@ -72,12 +71,7 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
 
   return (
     <form id={formId} className={styles.stack} onSubmit={(event) => void save(event)} noValidate>
-      <Field
-        label={t('profile.edit.name')}
-        hint={t('onboarding.name.nameHint')}
-        error={nameError}
-        htmlFor="onboarding-display-name"
-      >
+      <Field label={t('profile.edit.name')} error={nameError} htmlFor="onboarding-display-name">
         {({ id, describedBy, invalid }) => (
           <input
             id={id}
@@ -95,7 +89,6 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
 
       <Field
         label={t('profile.edit.handle')}
-        hint={t('onboarding.name.handleHint', { handle: shownHandle })}
         error={handleError ?? (status.state === 'refused' ? status.message : null)}
         htmlFor="onboarding-handle"
       >

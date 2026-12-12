@@ -3,7 +3,7 @@ import { oauthStartUrl } from '@/features/auth/api/authApi';
 import { useOAuthProviders } from '@/features/auth/hooks/useOAuthProviders';
 import { useTranslation } from '@/shared/i18n';
 import styles from './OAuthProviderButtons.module.css';
-import { buttonClass } from '@/shared/components/Button';
+import { buttonClass, withNudgedText } from '@/shared/components/Button';
 
 function GoogleIcon() {
   return (
@@ -89,7 +89,9 @@ export default function OAuthProviderButtons({
               className={buttonClass({ className: styles.providerButton })}
             >
               {Icon ? <Icon /> : null}
-              {t('auth.oauth.continueWith', { provider: PROVIDER_LABELS[provider] ?? provider })}
+              {withNudgedText(
+                t('auth.oauth.continueWith', { provider: PROVIDER_LABELS[provider] ?? provider })
+              )}
             </a>
           );
         })}

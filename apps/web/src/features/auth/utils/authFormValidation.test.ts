@@ -1,14 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { displayNameProblem, looksLikeEmail } from '@/features/auth/utils/authFormValidation';
+import { displayNameFromEmail, looksLikeEmail } from '@/features/auth/utils/authFormValidation';
 
-describe('displayNameProblem', () => {
-  it('tells an empty name from a name made of spaces', () => {
-    expect(displayNameProblem('')).toBe('missing');
-    expect(displayNameProblem('   ')).toBe('blank');
-  });
-
-  it('accepts a name with surrounding spaces', () => {
-    expect(displayNameProblem('  Camille ')).toBeNull();
+describe('displayNameFromEmail', () => {
+  it.each([
+    ['adrien.morand63@exemple.fr', 'Adrien Morand'],
+    ['sam@test.local', 'Sam'],
+    ['lea_moreau+cine@exemple.fr', 'Lea Moreau'],
+    ['  camille-dupont@exemple.fr ', 'Camille Dupont'],
+    ['12345@exemple.fr', '12345'],
+    ['cine2night@exemple.fr', 'Cine2night'],
+  ])('names %s %s until the onboarding asks', (email, name) => {
+    expect(displayNameFromEmail(email)).toBe(name);
   });
 });
 

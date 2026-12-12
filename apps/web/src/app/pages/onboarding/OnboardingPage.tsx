@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import clsx from 'clsx';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import PageFallback from '@/app/components/PageFallback';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
@@ -14,6 +14,7 @@ import { useNoindexPage } from '@/shared/hooks/usePageSeo';
 import { usePwaInstall, type PwaInstallMode } from '@/shared/hooks/usePwaInstall';
 import { useTranslation, type TranslationKey } from '@/shared/i18n';
 import { safeReturnTo } from '@/shared/utils/returnTo';
+import { returnsToEvent } from '@/features/auth/utils/eventReturn';
 import BannerStep from './BannerStep';
 import InstallStep from './InstallStep';
 import LetterboxdStep from './LetterboxdStep';
@@ -88,8 +89,11 @@ export default function OnboardingPage() {
   const { mode } = usePwaInstall();
   const [progress] = useState(readOnboarding);
   const [pushSupported] = useState(isPushSupported);
-  const steps = availableOnboardingSteps({ pushSupported, canInstall: offersInstall(mode) });
+  const allSteps = availableOnboardingSteps({ pushSupported, canInstall: offersInstall(mode) });
   const [wanted, setWanted] = useState(() => progress?.step ?? null);
+  const navigate = useNavigate();
+  const namesBeforeTheNight = returnsToEvent(returnTo) && (wanted ?? 'name') === 'name';
+  const steps = namesBeforeTheNight ? allSteps.slice(0, 1) : allSteps;
   const [finished, setFinished] = useState(false);
   const [saving, setSaving] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -113,6 +117,11 @@ export default function OnboardingPage() {
   function goNext(event: MouseEvent<HTMLButtonElement> | null = null) {
     if (event && event.detail > 1) return;
     moved.current = true;
+    if (namesBeforeTheNight) {
+      saveOnboardingStep(allSteps[1] ?? 'photo');
+      void navigate(returnTo, { replace: true });
+      return;
+    }
     const nextStep = steps[index + 1];
     if (nextStep === undefined) {
       endOnboarding();
@@ -131,40 +140,42 @@ export default function OnboardingPage() {
     );
   }
 
-  const isLast = index === steps.length - 1;
+  const isLast = index === steps.length - 1 && !namesBeforeTheNight;
   const submitsForm = step === 'name';
 
   return (
     <PageLayout className={styles.page}>
       <div className={styles.flow}>
-        <div className={styles.top}>
-          <div className={styles.progress}>
-            <div className={styles.segments} aria-hidden="true">
-              {steps.map((key, position) => (
-                <span
-                  key={key}
-                  className={clsx(
-                    styles.segment,
-                    position < index && styles.segmentDone,
-                    position === index && styles.segmentCurrent
-                  )}
-                />
-              ))}
+        {namesBeforeTheNight ? null : (
+          <div className={styles.top}>
+            <div className={styles.progress}>
+              <div className={styles.segments} aria-hidden="true">
+                {steps.map((key, position) => (
+                  <span
+                    key={key}
+                    className={clsx(
+                      styles.segment,
+                      position < index && styles.segmentDone,
+                      position === index && styles.segmentCurrent
+                    )}
+                  />
+                ))}
+              </div>
+              <p className={styles.stepCount}>
+                {t('onboarding.progress', {
+                  current: String(index + 1),
+                  total: String(steps.length),
+                })}
+              </p>
             </div>
-            <p className={styles.stepCount}>
-              {t('onboarding.progress', {
-                current: String(index + 1),
-                total: String(steps.length),
-              })}
-            </p>
+            <Link
+              to={returnTo}
+              className={buttonClass({ variant: 'ghost', size: 'sm', className: styles.later })}
+            >
+              {withNudgedText(t('onboarding.later'))}
+            </Link>
           </div>
-          <Link
-            to={returnTo}
-            className={buttonClass({ variant: 'ghost', size: 'sm', className: styles.later })}
-          >
-            {withNudgedText(t('onboarding.later'))}
-          </Link>
-        </div>
+        )}
 
         <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
           {t(STEP_TITLE_KEYS[step])}

@@ -28,6 +28,7 @@ export default function PhotoStep({
     onUploadPhoto: uploadPhoto,
     onDeletePhoto: deletePhoto,
     onClose: stayOnTheStep,
+    inPage: true,
   });
 
   const { busy } = picker;

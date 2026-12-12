@@ -32,7 +32,6 @@ export default function ProfileResumeCard({ user }: Readonly<{ user: UserProfile
       />
       <div className={styles.text}>
         <h2 className={styles.title}>{t('onboarding.resume.title')}</h2>
-        <p className={styles.body}>{t('onboarding.resume.body')}</p>
         <Link to={ROUTES.welcome} className={buttonClass({ variant: 'primary', size: 'sm' })}>
           {withNudgedText(t('onboarding.resume.action'))}
         </Link>

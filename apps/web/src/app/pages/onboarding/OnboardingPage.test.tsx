@@ -100,6 +100,7 @@ function renderOnboarding(path = '/bienvenue') {
           <Route path="/" element={<h1>Accueil</h1>} />
           <Route path="/listes" element={<h1>Mes listes</h1>} />
           <Route path="/new" element={<h1>Nouvelle soirée</h1>} />
+          <Route path="/e/:slug" element={<h1>Soirée invitée</h1>} />
         </Routes>
       </MemoryRouter>
     </AppTestProviders>
@@ -170,9 +171,7 @@ describe('OnboardingPage (MSW)', () => {
       expect(screen.getByText('Étape 1 sur 5')).toBeInTheDocument();
       expect(screen.getByLabelText('Nom affiché')).toHaveValue('Léa Moreau');
       expect(screen.getByLabelText('Pseudo')).toHaveValue('lea-moreau');
-      expect(
-        screen.getByText('L’adresse de votre profil : movie-picker.fr/u/lea-moreau')
-      ).toBeInTheDocument();
+      expect(screen.queryByText(/L’adresse de votre profil/)).not.toBeInTheDocument();
     });
 
     it('counts the notifications and the installation when the device offers them', async () => {
@@ -218,6 +217,19 @@ describe('OnboardingPage (MSW)', () => {
       await user.dblClick(screen.getByRole('button', { name: 'Passer' }));
 
       expect(await heading('Votre photo')).toBeInTheDocument();
+    });
+
+    it('asks an invited account for its name only, then takes it to the night', async () => {
+      const user = userEvent.setup();
+      renderOnboarding('/bienvenue?returnTo=%2Fe%2Fsoiree');
+      await heading('Votre nom et votre pseudo');
+
+      expect(screen.queryByText(/Étape/)).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Terminer plus tard' })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Continuer' }));
+
+      expect(await heading('Soirée invitée')).toBeInTheDocument();
+      expect(readOnboarding()).toEqual({ step: 'photo' });
     });
 
     it('resumes at the step it was left on', async () => {
@@ -323,9 +335,6 @@ describe('OnboardingPage (MSW)', () => {
       await user.type(screen.getByLabelText('Pseudo'), 'LeaM');
 
       expect(await screen.findByText('Disponible')).toBeInTheDocument();
-      expect(
-        screen.getByText('L’adresse de votre profil : movie-picker.fr/u/leam')
-      ).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Continuer' }));
 
       expect(await heading('Votre photo')).toBeInTheDocument();
@@ -381,7 +390,7 @@ describe('OnboardingPage (MSW)', () => {
   });
 
   describe('photo step', () => {
-    it('shows the picker in the page and saves a portrait at once', async () => {
+    it('lays the characters flat in the page, without frames, and saves a portrait at once', async () => {
       const user = userEvent.setup();
       saveOnboardingStep('photo');
       renderOnboarding();
@@ -390,8 +399,8 @@ describe('OnboardingPage (MSW)', () => {
       expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
         'Personnages',
         'Ma photo',
-        'Cadre',
       ]);
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
       await user.click(screen.getByRole('radio', { name: 'Le pingouin, Animaux' }));
 
       await waitFor(() => expect(patches).toHaveLength(1));
@@ -566,7 +575,6 @@ describe('OnboardingPage (MSW)', () => {
       renderOnboarding();
       await heading('Installer l’app');
 
-      expect(screen.getByText(/s’installe sur l’écran d’accueil/)).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Installer l’app' }));
 
       expect(installClick).toHaveBeenCalled();
@@ -583,9 +591,6 @@ describe('OnboardingPage (MSW)', () => {
       await user.click(screen.getByRole('button', { name: 'Terminer' }));
 
       expect(await heading(/^Bienvenue, Léa Moreau\s!$/)).toBeInTheDocument();
-      expect(
-        screen.getByText('Chacun propose un film, tout le monde vote, la roue tranche.')
-      ).toBeInTheDocument();
       expect(readOnboarding()).toBeNull();
       expect(screen.getByRole('link', { name: 'Explorer les films' })).toHaveAttribute('href', '/');
     });

@@ -49,7 +49,6 @@ function PushSubscription() {
           {error}
         </p>
       )}
-      <p className={styles.note}>{t('onboarding.notifications.hint')}</p>
     </>
   );
 }

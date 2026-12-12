@@ -6,9 +6,8 @@ import AuthPageShell, { authPageShellStyles } from '@/features/auth/components/A
 import PageLayout from '@/shared/components/PageLayout';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import OAuthProviderButtons from '@/features/auth/components/OAuthProviderButtons';
-import { returnsToEvent } from '@/features/auth/utils/eventReturn';
 import { afterSignUpDestination } from '@/features/auth/welcome';
-import { displayNameProblem, looksLikeEmail } from '@/features/auth/utils/authFormValidation';
+import { displayNameFromEmail, looksLikeEmail } from '@/features/auth/utils/authFormValidation';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
@@ -24,24 +23,16 @@ import { passkeysSupported } from '@/features/auth/passkeys/webauthn';
 import { signUpWithNewPasskey } from '@/features/auth/passkeys/signUpWithNewPasskey';
 
 type RegisterFieldErrors = {
-  displayName?: string;
   email?: string;
   password?: string;
 };
 
-const DISPLAY_NAME_ERROR_KEYS = {
-  missing: 'auth.register.displayNameRequired',
-  blank: 'auth.register.displayNameBlank',
-} as const;
-
 function registerFieldErrors(
-  values: { displayName: string; email: string; password: string | null },
+  values: { email: string; password: string | null },
   t: Translate
 ): RegisterFieldErrors {
-  const nameProblem = displayNameProblem(values.displayName);
   const passwordOk = values.password === null || isRegisterPasswordCompliant(values.password);
   return {
-    displayName: nameProblem ? t(DISPLAY_NAME_ERROR_KEYS[nameProblem]) : undefined,
     email: looksLikeEmail(values.email) ? undefined : t('auth.register.emailInvalid'),
     password: passwordOk ? undefined : t('auth.register.passwordRulesError'),
   };
@@ -72,22 +63,22 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
   const [withPasskey, setWithPasskey] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
   const [signingUp, setSigningUp] = useState(false);
 
   const createAccount = useCallback(async (): Promise<boolean> => {
+    const displayName = displayNameFromEmail(email);
     if (!withPasskey) {
-      await register(email.trim(), password, displayName.trim(), returnTo);
+      await register(email.trim(), password, displayName, returnTo);
       return true;
     }
     return signUpWithNewPasskey(
       email.trim(),
-      displayName.trim(),
+      displayName,
       (token, credential) => signUpWithPasskey(token, credential, returnTo),
       t('auth.passkeys.signUpFailed')
     );
-  }, [withPasskey, email, password, displayName, register, signUpWithPasskey, returnTo, t]);
+  }, [withPasskey, email, password, register, signUpWithPasskey, returnTo, t]);
 
   const registerAction = useCallback(async () => {
     setSigningUp(true);
@@ -109,10 +100,7 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const errors = registerFieldErrors(
-      { displayName, email, password: withPasskey ? null : password },
-      t
-    );
+    const errors = registerFieldErrors({ email, password: withPasskey ? null : password }, t);
     setFieldErrors(errors);
     if (hasFieldError(errors)) return;
     void submit();
@@ -135,18 +123,13 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
     <PageLayout
       className={clsx(authPageShellStyles.layout, backdrop && authPageShellStyles.overBackdrop)}
     >
-      {backdrop}
+      {backdrop ? <div className={authPageShellStyles.backdrop}>{backdrop}</div> : null}
       <div className={authPageShellStyles.column}>
         <AuthPageShell
           title={t('auth.register.title')}
-          description={t(
-            returnsToEvent(returnTo)
-              ? 'auth.register.eventDescription'
-              : 'auth.register.description'
-          )}
           returnTo={returnTo}
+          overPosters={Boolean(backdrop)}
         >
-          <OAuthProviderButtons returnTo={returnTo} placement="before" />
           <form
             onSubmit={handleSubmit}
             className="form"
@@ -158,30 +141,6 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
                 {error}
               </p>
             )}
-            <Field
-              label={t('auth.register.displayNameLabel')}
-              htmlFor="register-displayName"
-              hint={t('auth.register.displayNameHint')}
-              error={fieldErrors.displayName}
-            >
-              {({ id, describedBy, invalid }) => (
-                <input
-                  id={id}
-                  type="text"
-                  className="input"
-                  autoComplete="nickname"
-                  value={displayName}
-                  onChange={(e) => {
-                    setDisplayName(e.target.value);
-                    clearFieldError('displayName');
-                  }}
-                  required
-                  maxLength={80}
-                  aria-describedby={describedBy}
-                  aria-invalid={invalid || error ? true : undefined}
-                />
-              )}
-            </Field>
             <Field
               label={t('auth.register.emailLabel')}
               htmlFor="register-email"
@@ -210,7 +169,6 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
               <Field
                 label={t('auth.register.passwordLabel')}
                 htmlFor="register-password"
-                hint={t('auth.register.passwordRulesHint')}
                 error={fieldErrors.password}
               >
                 {({ id, describedBy, invalid }) => (
@@ -246,11 +204,12 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
               </Button>
             )}
           </form>
-          <p className="muted">
+          <OAuthProviderButtons returnTo={returnTo} />
+          <p className={authPageShellStyles.note}>
             {t('auth.register.publicProfileNote')}{' '}
             <Link to={ROUTES.privacyPolicy}>{t('auth.register.privacyPolicyLink')}</Link>
           </p>
-          <p className="muted">
+          <p className={authPageShellStyles.note}>
             {t('auth.register.loginPrompt')}{' '}
             <Link to={withReturnTo(ROUTES.login, returnTo)}>{t('auth.register.loginLink')}</Link>
           </p>

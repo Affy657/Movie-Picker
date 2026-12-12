@@ -90,12 +90,6 @@
   margin: var(--space-3) 0 0;
 }
 
-.doneBody {
-  margin: 0 0 var(--space-4);
-  color: var(--color-text-muted);
-  line-height: var(--leading-comfortable);
-}
-
 .doneActions {
   display: flex;
   flex-direction: column-reverse;

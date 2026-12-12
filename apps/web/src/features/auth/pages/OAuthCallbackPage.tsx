@@ -48,7 +48,9 @@ export default function OAuthCallbackPage() {
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.me }),
       queryClient.invalidateQueries({ queryKey: queryKeys.myEvents.list }),
     ]).finally(() => {
-      void navigate(signedUp ? afterSignUpDestination(returnTo) : returnTo, { replace: true });
+      void navigate(signedUp ? afterSignUpDestination(returnTo, true) : returnTo, {
+        replace: true,
+      });
     });
   }, [navigate, params, queryClient, track]);
 

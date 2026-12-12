@@ -99,8 +99,6 @@ export const fr = {
     finish: 'Terminer',
     name: {
       title: 'Votre nom et votre pseudo',
-      nameHint: 'Le nom que vos amis voient dans les soirées.',
-      handleHint: 'L’adresse de votre profil : movie-picker.fr/u/{{handle}}',
     },
     photo: {
       title: 'Votre photo',
@@ -113,7 +111,6 @@ export const fr = {
     },
     letterboxd: {
       title: 'Vos films Letterboxd',
-      text: 'Votre watchlist et vos films vus, avec vos notes, recopiés ici une fois par jour.',
       connect: 'Connecter Letterboxd',
       connected: 'Connecté à letterboxd.com/{{username}}',
     },
@@ -121,22 +118,18 @@ export const fr = {
       title: 'Les notifications',
       enable: 'Activer les notifications',
       enabled: 'Notifications activées',
-      hint: 'Vous choisirez les notifications une par une dans les paramètres.',
     },
     install: {
       title: 'Installer l’app',
-      text: 'Movie Picker s’installe sur l’écran d’accueil, s’ouvre en plein écran et vous prévient des soirées, sans passer par un store.',
     },
     done: {
       title: 'Bienvenue, {{name}} !',
-      body: 'Chacun propose un film, tout le monde vote, la roue tranche.',
       create: 'Créer ma première soirée',
       explore: 'Explorer les films',
       continue: 'Continuer',
     },
     resume: {
       title: 'Finir mon profil',
-      body: 'Photo, bannière, réglages : reprenez où vous en étiez.',
       action: 'Reprendre',
       dismiss: 'Ne plus proposer',
     },
@@ -608,24 +601,14 @@ export const fr = {
     },
     register: {
       title: 'Inscription',
-      description: 'Cr\u00e9ez un compte pour retrouver vos soir\u00e9es.',
       seoDescription:
         'Créez votre compte Movie Picker, gratuit, pour organiser vos soirées ciné : chacun propose, tout le monde vote, la roue tranche.',
-      eventDescription:
-        'Cr\u00e9ez votre compte pour rejoindre la soir\u00e9e : proposez vos films, votez, et la roue tranche.',
       emailLabel: 'E-mail',
       passwordLabel: 'Mot de passe',
-      passwordRulesHint: '8 caract\u00e8res minimum, au moins une lettre et un chiffre.',
       passwordRulesError:
         'Le mot de passe doit faire au moins 8 caract\u00e8res et inclure au moins une lettre et un chiffre.',
-      displayNameLabel: 'Nom affich\u00e9',
-      displayNameHint:
-        'Le nom que vos amis verront dans les soir\u00e9es. Votre pseudo, l\u2019adresse de votre profil, en sera tir\u00e9.',
-      displayNameRequired: 'Indiquez le nom que vos amis verront.',
-      displayNameBlank: 'Le nom affich\u00e9 ne peut pas contenir que des espaces.',
       emailInvalid: 'Saisissez une adresse e-mail valide, par exemple nom@exemple.fr.',
-      publicProfileNote:
-        'Votre profil, votre liste \u00c0 voir et vos films vus sont publics par d\u00e9faut. Vous pouvez les rendre priv\u00e9s dans les param\u00e8tres.',
+      publicProfileNote: 'Votre profil est public par d\u00e9faut.',
       privacyPolicyLink: 'Politique de confidentialit\u00e9',
       submit: 'Cr\u00e9er mon compte',
       submitting: 'Cr\u00e9ation\u2026',
@@ -795,7 +778,7 @@ export const fr = {
         protonPass: 'Proton Pass',
         keePassXc: 'KeePassXC',
       },
-      signUpSwitch: 'S’inscrire avec une passkey, sans mot de passe',
+      signUpSwitch: 'S’inscrire avec une passkey',
       signUpSubmit: 'Créer mon compte avec une passkey',
       signUpUsePassword: 'Utiliser un mot de passe',
       signUpInfo:

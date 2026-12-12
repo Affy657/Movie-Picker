@@ -81,10 +81,7 @@ describe('RegisterPage with a passkey', () => {
 
   async function fillWithPasskey() {
     const user = userEvent.setup();
-    await user.click(
-      screen.getByRole('button', { name: 'S’inscrire avec une passkey, sans mot de passe' })
-    );
-    await user.type(screen.getByLabelText(/^nom affiché$/i), 'Sam');
+    await user.click(screen.getByRole('button', { name: 'S’inscrire avec une passkey' }));
     await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
     return user;
   }
@@ -141,13 +138,11 @@ describe('RegisterPage with a passkey', () => {
     expect(webAuthn.create).not.toHaveBeenCalled();
   });
 
-  it('checks the name and e-mail before asking the browser', async () => {
+  it('checks the e-mail before asking the browser', async () => {
     renderRegister();
     const user = userEvent.setup();
 
-    await user.click(
-      screen.getByRole('button', { name: 'S’inscrire avec une passkey, sans mot de passe' })
-    );
+    await user.click(screen.getByRole('button', { name: 'S’inscrire avec une passkey' }));
     await user.click(screen.getByRole('button', { name: 'Créer mon compte avec une passkey' }));
 
     expect(await screen.findByText(/adresse e-mail valide/i)).toBeInTheDocument();

@@ -57,7 +57,7 @@ for (const iphone of IPHONES) {
 
     test('the sign-up fields are large enough for iOS not to zoom in', async ({ page }) => {
       await page.goto('/register');
-      await expect(page.getByLabel('Nom affiché')).toBeVisible();
+      await expect(page.getByLabel('E-mail', { exact: true })).toBeVisible();
       expect(await smallestFieldFontSize(page)).toBeGreaterThanOrEqual(IOS_ZOOM_FREE_FONT_SIZE_PX);
     });
 
@@ -90,7 +90,7 @@ test.describe('iPhone SE, signed in', () => {
 
   test('the onboarding of a new account fits the screen at every step', async ({ page }) => {
     await page.goto('/register');
-    await page.getByLabel('Nom affiché').fill('Petit écran');
+    await expect(page.getByRole('button', { name: 'Créer mon compte' })).toBeInViewport();
     await page.getByLabel('E-mail', { exact: true }).fill(uniqueEmail(asciiSlug('Petit ecran')));
     await page.getByLabel('Mot de passe', { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole('button', { name: 'Créer mon compte' }).click();

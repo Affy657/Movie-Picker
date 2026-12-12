@@ -20,13 +20,6 @@
   line-height: var(--leading-tight);
 }
 
-.body {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-comfortable);
-  color: var(--color-text-muted);
-}
-
 .dismiss {
   align-self: flex-start;
   flex: 0 0 auto;

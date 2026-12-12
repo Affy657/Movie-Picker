@@ -17,7 +17,6 @@ export default function LetterboxdStep({ user }: Readonly<{ user: UserProfile }>
 
   return (
     <div className={styles.stack}>
-      <p className={styles.lead}>{t('onboarding.letterboxd.text')}</p>
       {username ? (
         <p className={styles.success}>
           <CircleCheck size={ICON_SIZE.lg} aria-hidden />

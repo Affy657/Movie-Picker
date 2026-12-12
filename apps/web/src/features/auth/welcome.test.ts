@@ -51,7 +51,13 @@ describe('afterSignUpDestination', () => {
     expect(afterSignUpDestination('/')).toBe('/bienvenue');
   });
 
-  it('sends a new account invited to a night straight to that night', () => {
-    expect(afterSignUpDestination('/e/soiree-horreur')).toBe('/e/soiree-horreur');
+  it('asks a new account invited to a night for its name before the night', () => {
+    expect(afterSignUpDestination('/e/soiree-horreur')).toBe(
+      '/bienvenue?returnTo=%2Fe%2Fsoiree-horreur'
+    );
+  });
+
+  it('sends an account named by Google or GitHub straight to the night', () => {
+    expect(afterSignUpDestination('/e/soiree-horreur', true)).toBe('/e/soiree-horreur');
   });
 });

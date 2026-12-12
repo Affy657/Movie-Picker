@@ -31,7 +31,6 @@ export default function OnboardingDone({ user, returnTo, titleRef }: Readonly<Pr
       <h1 ref={titleRef} tabIndex={-1} className={styles.doneTitle}>
         {t('onboarding.done.title', { name: user.displayName })}
       </h1>
-      <p className={styles.doneBody}>{t('onboarding.done.body')}</p>
       {returnTo === ROUTES.home ? (
         <div className={styles.doneActions}>
           <Link to={ROUTES.home} className={buttonClass()}>

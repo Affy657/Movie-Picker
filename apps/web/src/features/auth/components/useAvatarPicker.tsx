@@ -42,6 +42,7 @@ export type AvatarPickerOptions = {
   onUploadPhoto: (photo: Blob) => Promise<void>;
   onDeletePhoto: () => Promise<void>;
   onClose: () => void;
+  inPage?: boolean;
 };
 
 function initialCategory(currentAvatarId: string): Category {
@@ -68,6 +69,7 @@ export function useAvatarPicker({
   onUploadPhoto,
   onDeletePhoto,
   onClose,
+  inPage = false,
 }: Readonly<AvatarPickerOptions>): AvatarPicker {
   const { t } = useTranslation();
   const reactId = useId();
@@ -177,7 +179,7 @@ export function useAvatarPicker({
               tabs={[
                 { key: 'characters', label: t('auth.account.avatarCategoryCharacters') },
                 { key: 'photo', label: t('auth.account.avatarCategoryPhoto') },
-                { key: 'frame', label: t('auth.account.frames.tab') },
+                ...(inPage ? [] : [{ key: 'frame' as const, label: t('auth.account.frames.tab') }]),
               ]}
             />
 
@@ -186,6 +188,7 @@ export function useAvatarPicker({
                 selectedAvatarId={selectedAvatarId}
                 onBrowse={setBrowsedAvatarId}
                 onSelect={(id) => void handleSelect(id)}
+                withShortcuts={!inPage}
               />
             </TabPanel>
 
@@ -200,13 +203,15 @@ export function useAvatarPicker({
               />
             </TabPanel>
 
-            <TabPanel idBase={tabsId} tabKey="frame" active={category === 'frame'}>
-              <AvatarFramePanel
-                avatarId={currentAvatarId}
-                pseudo={pseudo}
-                currentFrame={currentFrame}
-              />
-            </TabPanel>
+            {!inPage && (
+              <TabPanel idBase={tabsId} tabKey="frame" active={category === 'frame'}>
+                <AvatarFramePanel
+                  avatarId={currentAvatarId}
+                  pseudo={pseudo}
+                  currentFrame={currentFrame}
+                />
+              </TabPanel>
+            )}
 
             {selectError && (
               <p role="alert" className={`${styles.error} ${styles.selectError}`}>

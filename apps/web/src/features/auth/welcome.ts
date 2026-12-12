@@ -40,7 +40,7 @@ export function endOnboarding(): void {
   safeLocalStorageRemove(ONBOARDING_KEY);
 }
 
-export function afterSignUpDestination(returnTo: string): string {
-  if (returnsToEvent(returnTo)) return returnTo;
+export function afterSignUpDestination(returnTo: string, nameKnown = false): string {
+  if (nameKnown && returnsToEvent(returnTo)) return returnTo;
   return withReturnTo(ROUTES.welcome, returnTo);
 }
