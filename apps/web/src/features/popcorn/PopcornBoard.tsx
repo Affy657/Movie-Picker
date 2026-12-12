@@ -4,27 +4,21 @@ import AccountChoiceLinks from '@/shared/components/AccountChoiceLinks';
 import Avatar from '@/shared/components/Avatar';
 import PersonRow from '@/shared/components/PersonRow';
 import { useTranslation } from '@/shared/i18n';
-import type { PopcornMode } from './drawPopcornRun';
 import type { PopcornPlayer, PopcornScores } from './popcornApi';
 import styles from './PopcornGame.module.css';
 
 const SHOWN_PLAYERS = 10;
 
 type PopcornBoardProps = {
-  mode: PopcornMode;
   signedIn: boolean;
   scores: PopcornScores | undefined;
   failed: boolean;
 };
 
-export function popcornBoardRows(
-  players: ReadonlyArray<PopcornPlayer>,
-  mode: PopcornMode
-): PopcornPlayer[] {
-  const scoreOf = (player: PopcornPlayer) => (mode === 'week' ? player.weekBest : player.best);
+export function popcornBoardRows(players: ReadonlyArray<PopcornPlayer>): PopcornPlayer[] {
   return players
-    .filter((player) => scoreOf(player) > 0)
-    .sort((left, right) => scoreOf(right) - scoreOf(left))
+    .filter((player) => player.best > 0)
+    .sort((left, right) => right.best - left.best)
     .slice(0, SHOWN_PLAYERS);
 }
 
@@ -40,16 +34,11 @@ function GuestBoard({ title }: Readonly<{ title: string }>) {
   );
 }
 
-export default function PopcornBoard({
-  mode,
-  signedIn,
-  scores,
-  failed,
-}: Readonly<PopcornBoardProps>) {
+export default function PopcornBoard({ signedIn, scores, failed }: Readonly<PopcornBoardProps>) {
   const { t, locale } = useTranslation();
-  const title = t(mode === 'week' ? 'popcorn.board.titleWeek' : 'popcorn.board.title');
+  const title = t('popcorn.board.title');
   if (!signedIn) return <GuestBoard title={title} />;
-  const rows = popcornBoardRows(scores?.players ?? [], mode);
+  const rows = popcornBoardRows(scores?.players ?? []);
   const friendsPlayed = rows.some((player) => !player.isMe);
   const integer = new Intl.NumberFormat(locale);
 
@@ -72,7 +61,7 @@ export default function PopcornBoard({
               }
               name={player.isMe ? t('popcorn.board.me') : player.displayName}
               detail={t('popcorn.board.points', {
-                score: integer.format(mode === 'week' ? player.weekBest : player.best),
+                score: integer.format(player.best),
               })}
               to={player.handle && !player.isMe ? ROUTES.profile(player.handle) : undefined}
             />

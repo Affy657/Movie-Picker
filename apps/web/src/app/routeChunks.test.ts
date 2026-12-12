@@ -94,6 +94,7 @@ describe('routeChunkForPath', () => {
       '/groupes': 'groups',
       '/groupes/abc': 'group',
       '/groupes/abc/a-voir-ensemble': 'groupWatchlist',
+      '/groupes/abc/envies-communes': 'groupSharedWishes',
       '/groupes/abc/bilan/2026': 'groupYearReview',
       '/g/token/rejoindre': 'joinGroup',
       '/bilan/2026': 'personalYearReview',

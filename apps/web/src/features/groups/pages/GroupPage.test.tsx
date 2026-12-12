@@ -20,6 +20,7 @@ import {
 } from '@/mocks/handlers';
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
 import type { FriendGroupMemberStats } from '@/features/groups/api/groupsApi';
+import backLinkStyles from '@/shared/components/BackLink.module.css';
 import GroupPage from './GroupPage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 
@@ -271,7 +272,7 @@ function renderPage(
         <MemoryRouter initialEntries={[{ pathname: path, state }]}>
           <Routes>
             <Route path="/groupes/:groupId" element={<GroupPage />} />
-            <Route path="/groupes" element={<p>Mes groupes</p>} />
+            <Route path="/groupes" element={<p>Page Mes groupes</p>} />
             <Route path="/e/:slug" element={<p>Page de la soirée</p>} />
           </Routes>
           <LocationProbe />
@@ -303,6 +304,9 @@ describe('GroupPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Vous, Léa, Sam et Hugo')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Mes groupes' })).toHaveAttribute('href', '/groupes');
+    expect(screen.getByRole('link', { name: 'Mes groupes' }).className).not.toContain(
+      backLinkStyles.onPoster
+    );
     expect(screen.queryByTestId('faded-banner-image')).toBeNull();
     expect(screen.queryByRole('list', { name: 'Le groupe en chiffres' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Inviter' })).toBeNull();
@@ -351,6 +355,9 @@ describe('GroupPage', () => {
         name: 'Image tirée de Les Enfants du phare, le dernier film du groupe',
       })
     ).toHaveAttribute('href', expect.stringContaining('/film/101'));
+    expect(screen.getByRole('link', { name: 'Mes groupes' }).className).toContain(
+      backLinkStyles.onPoster
+    );
     const figures = screen.getByRole('list', { name: 'Le groupe en chiffres' });
     const items = within(figures).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([
@@ -728,7 +735,7 @@ describe('GroupPage', () => {
     expect(dialog).toHaveTextContent('Léa pourra vous inviter de nouveau');
     await user.click(within(dialog).getByRole('button', { name: 'Quitter le groupe' }));
 
-    expect(await screen.findByText('Mes groupes')).toBeInTheDocument();
+    expect(await screen.findByText('Page Mes groupes')).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/groupes$/);
   });
 
@@ -959,23 +966,21 @@ describe('GroupPage', () => {
     expect(await within(wishes).findByRole('link', { name: 'Aftersun' })).toBeInTheDocument();
   });
 
-  it('ends the shared wishes with a tile that shows them all', async () => {
+  it('ends the shared wishes with a link to the page that lists them all', async () => {
     const wishes = Array.from({ length: 9 }, (_, index) => ({
       ...AFTERSUN,
       tmdbId: index + 1,
       title: `Envie ${index + 1}`,
     }));
     server.use(signedInAs(ALICE), ...createGroupsHandlers([{ ...JEUDIS, sharedWishes: wishes }]));
-    const user = userEvent.setup();
     renderPage();
 
     const section = await screen.findByRole('region', { name: 'Envies communes' });
     expect(within(section).getAllByRole('link', { name: /^Envie/ })).toHaveLength(7);
-    await user.click(within(section).getByRole('button', { name: 'Tout voir, 9 films' }));
-
-    expect(within(section).getAllByRole('link', { name: /^Envie/ })).toHaveLength(9);
-    expect(within(section).queryByRole('button', { name: 'Tout voir, 9 films' })).toBeNull();
-    expect(within(section).getByRole('link', { name: 'Envie 8' })).toHaveFocus();
+    expect(within(section).getByRole('link', { name: 'Tout voir, 9 films' })).toHaveAttribute(
+      'href',
+      '/groupes/g1/envies-communes'
+    );
   });
 
   it('leaves out the shared wishes while no film is in two lists', async () => {
@@ -1105,15 +1110,31 @@ describe('GroupPage', () => {
     await user.click(await within(ranking).findByRole('button', { name: 'Tout le classement' }));
 
     const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('16 soirées');
+    expect(dialog).not.toHaveTextContent('tous groupes confondus');
+    expect(within(dialog).queryByRole('list', { name: 'Podium' })).toBeNull();
     expect(within(dialog).getByText('Qui propose les meilleurs films ?')).toBeInTheDocument();
-    expect(dialog).toHaveTextContent(
-      'Sur les 16 soirées terminées de ses membres, tous groupes confondus.'
-    );
+    const ranked = within(
+      within(dialog).getByRole('list', { name: 'Membres classés' })
+    ).getAllByRole('listitem');
+    expect(ranked).toHaveLength(3);
+    expect(ranked[0]).toHaveTextContent(/1.*Léa Moreau.*6 films notés.*4,3\/5/);
+    expect(ranked[1]).toHaveTextContent(/2.*Vous.*4 films notés.*3,9\/5/);
     expect(dialog).toHaveTextContent('Pas encore classés');
     expect(dialog).toHaveTextContent('Aucun film gagnant pour l’instant');
-    await user.click(within(dialog).getByRole('button', { name: 'Soirées' }));
+
+    expect(within(dialog).queryByText(/Note moyenne donnée à ses films gagnants/)).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Comment c’est calculé' }));
+    expect(
+      within(dialog).getByText(/Note moyenne donnée à ses films gagnants/)
+    ).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: /Statistique comparée/ }));
+    await user.click(within(dialog).getByRole('option', { name: 'Soirées' }));
     expect(within(dialog).getByText('Qui a fait le plus de soirées ?')).toBeInTheDocument();
-    const rows = within(dialog).getAllByRole('listitem');
+    const rows = within(within(dialog).getByRole('list', { name: 'Membres classés' })).getAllByRole(
+      'listitem'
+    );
     expect(rows[1]).toHaveTextContent('Ex æquo, soirées terminées');
     expect(rows[3]).toHaveTextContent(/4.*Hugo.*soirées terminées.*3/);
   });

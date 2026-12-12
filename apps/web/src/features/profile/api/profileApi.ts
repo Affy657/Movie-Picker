@@ -151,7 +151,7 @@ export async function fetchUserWatchlist(
   return items.map((item) => ({ ...item, genreIds: item.genreIds ?? [] }));
 }
 
-export const WATCHLIST_PREVIEW_TAKE = 6;
+export const WATCHLIST_PREVIEW_TAKE = 8;
 
 export async function fetchUserWatchlistPreview(
   handle: string,
