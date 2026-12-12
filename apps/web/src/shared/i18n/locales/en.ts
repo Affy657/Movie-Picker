@@ -3004,20 +3004,12 @@ export const en: BaseLocale = {
       seeAll: 'Full ranking',
       nightsOne: '1 night',
       nights: '{{count}} nights',
-      scopeOne: 'Over the finished night of its members, across all groups.',
-      scope: 'Over the {{count}} finished nights of its members, across all groups.',
-      statsAria: 'Stat to compare',
       podiumAria: 'Podium',
-      placeFirst: '1st place',
-      place: 'Place {{rank}}',
+      rankedAria: 'Ranked members',
+      howAria: 'How it’s worked out',
       tied: 'Tied, {{detail}}',
       unranked: 'Not ranked yet',
-      emptyTitle: 'No ranking yet',
-      emptyMessage:
-        'The ranking starts after a member’s first finished night, once a film has won.',
-      nobody:
-        'Nobody is ranked on this stat yet. Try another one, or come back after a few nights.',
-      loading: 'Loading the ranking…',
+      nobody: 'Nobody is ranked on this stat yet.',
       loadError: 'Couldn’t load the ranking.',
       retry: 'Try again',
       stats: {

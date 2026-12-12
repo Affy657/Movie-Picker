@@ -1110,15 +1110,31 @@ describe('GroupPage', () => {
     await user.click(await within(ranking).findByRole('button', { name: 'Tout le classement' }));
 
     const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('16 soirées');
+    expect(dialog).not.toHaveTextContent('tous groupes confondus');
+    expect(within(dialog).queryByRole('list', { name: 'Podium' })).toBeNull();
     expect(within(dialog).getByText('Qui propose les meilleurs films ?')).toBeInTheDocument();
-    expect(dialog).toHaveTextContent(
-      'Sur les 16 soirées terminées de ses membres, tous groupes confondus.'
-    );
+    const ranked = within(
+      within(dialog).getByRole('list', { name: 'Membres classés' })
+    ).getAllByRole('listitem');
+    expect(ranked).toHaveLength(3);
+    expect(ranked[0]).toHaveTextContent(/1.*Léa Moreau.*6 films notés.*4,3\/5/);
+    expect(ranked[1]).toHaveTextContent(/2.*Vous.*4 films notés.*3,9\/5/);
     expect(dialog).toHaveTextContent('Pas encore classés');
     expect(dialog).toHaveTextContent('Aucun film gagnant pour l’instant');
-    await user.click(within(dialog).getByRole('button', { name: 'Soirées' }));
+
+    expect(within(dialog).queryByText(/Note moyenne donnée à ses films gagnants/)).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Comment c’est calculé' }));
+    expect(
+      within(dialog).getByText(/Note moyenne donnée à ses films gagnants/)
+    ).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: /Statistique comparée/ }));
+    await user.click(within(dialog).getByRole('option', { name: 'Soirées' }));
     expect(within(dialog).getByText('Qui a fait le plus de soirées ?')).toBeInTheDocument();
-    const rows = within(dialog).getAllByRole('listitem');
+    const rows = within(within(dialog).getByRole('list', { name: 'Membres classés' })).getAllByRole(
+      'listitem'
+    );
     expect(rows[1]).toHaveTextContent('Ex æquo, soirées terminées');
     expect(rows[3]).toHaveTextContent(/4.*Hugo.*soirées terminées.*3/);
   });

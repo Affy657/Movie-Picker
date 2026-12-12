@@ -3039,20 +3039,12 @@ export const fr = {
       seeAll: 'Tout le classement',
       nightsOne: '1 soirée',
       nights: '{{count}} soirées',
-      scopeOne: 'Sur la soirée terminée de ses membres, tous groupes confondus.',
-      scope: 'Sur les {{count}} soirées terminées de ses membres, tous groupes confondus.',
-      statsAria: 'Statistique à comparer',
       podiumAria: 'Podium',
-      placeFirst: '1re place',
-      place: '{{rank}}e place',
+      rankedAria: 'Membres classés',
+      howAria: 'Comment c’est calculé',
       tied: 'Ex æquo, {{detail}}',
       unranked: 'Pas encore classés',
-      emptyTitle: 'Pas encore de classement',
-      emptyMessage:
-        'Le classement démarre après la première soirée terminée d’un membre, quand un film a gagné.',
-      nobody:
-        'Personne n’est encore classé sur cette stat. Essayez-en une autre, ou revenez après quelques soirées.',
-      loading: 'Chargement du classement…',
+      nobody: 'Personne n’est encore classé sur cette stat.',
       loadError: 'Impossible de charger le classement.',
       retry: 'Réessayer',
       stats: {

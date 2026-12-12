@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **La fenêtre du classement d’un groupe plus lisible** : tous les membres tiennent dans une seule liste, sans podium, avec leur barre et leur score. La stat se choisit dans une liste déroulante, comme sur la page, et son mode de calcul s’affiche à la demande.
+
 ## [1.65.0] - 2026-12-12
 
 ### Added
