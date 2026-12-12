@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createPopcornSound,
+  POPCORN_MUSIC_KEY,
   POPCORN_SOUND_KEY,
+  readPopcornMusic,
   readPopcornSound,
+  savePopcornMusic,
   savePopcornSound,
 } from './popcornSound';
 
@@ -48,7 +51,7 @@ describe('popcorn sound', () => {
   it('opens the audio only on a press, and plays one tone per note', () => {
     const { audio, raw, oscillators } = fakeAudio();
     const create = vi.fn(() => audio);
-    const sound = createPopcornSound(true, create);
+    const sound = createPopcornSound({ enabled: true, musicEnabled: false }, create);
     sound.play({ type: 'jump' });
     expect(create).not.toHaveBeenCalled();
     sound.unlock();
@@ -62,10 +65,34 @@ describe('popcorn sound', () => {
 
   it('plays nothing once turned off', () => {
     const { audio, oscillators } = fakeAudio();
-    const sound = createPopcornSound(true, () => audio);
+    const sound = createPopcornSound({ enabled: true, musicEnabled: false }, () => audio);
     sound.unlock();
     sound.enabled = false;
     sound.play({ type: 'over' });
     expect(oscillators).toHaveLength(0);
+  });
+
+  it('keeps the music setting apart from the sound effects', () => {
+    expect(readPopcornMusic()).toBe(true);
+    savePopcornMusic(false);
+    expect(localStorage.getItem(POPCORN_MUSIC_KEY)).toBe('0');
+    expect(readPopcornMusic()).toBe(false);
+    expect(readPopcornSound()).toBe(true);
+  });
+
+  it('opens the audio for the music even when the sound effects are off', () => {
+    const { audio, oscillators } = fakeAudio();
+    const sound = createPopcornSound({ enabled: false, musicEnabled: true }, () => audio);
+    expect(sound.context()).toBeNull();
+    sound.unlock();
+    expect(sound.context()).toBe(audio);
+    sound.play({ type: 'jump' });
+    expect(oscillators).toHaveLength(0);
+  });
+
+  it('opens nothing when both the music and the sound effects are off', () => {
+    const create = vi.fn(() => fakeAudio().audio);
+    createPopcornSound({ enabled: false, musicEnabled: false }, create).unlock();
+    expect(create).not.toHaveBeenCalled();
   });
 });

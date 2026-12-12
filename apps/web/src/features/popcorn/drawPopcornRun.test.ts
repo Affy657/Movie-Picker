@@ -9,6 +9,7 @@ import {
 import { createPopcornEffects } from './popcornEffects';
 import { cachedPopcornLayers, directPopcornLayers } from './popcornLayers';
 import {
+  POPCORN_PAINT_TOKENS,
   POPCORN_PALETTE_TOKENS,
   readPopcornPalette,
   readPopcornSkinPalette,
@@ -50,22 +51,45 @@ function texts(calls: Call[]): string[] {
 
 const labels: PopcornLabels = {
   best: 'Record',
-  weekBest: 'Jour',
   start: 'Espace pour commencer',
   replay: 'Espace pour rejouer',
   resume: 'Espace pour reprendre',
   pause: 'Pause',
   over: 'Fin de la séance',
   newBest: 'Nouveau record',
-  newWeekBest: 'Record de la semaine',
+  behindBest: (points) => `À ${points} points de votre record`,
+  equalBest: 'Égal à votre record',
   streak: (multiplier) => `Série x${multiplier}`,
   passed: (name) => `Vous passez devant ${name}`,
   stages: {
-    lobby: 'Avant la séance',
-    trailers: 'Bandes-annonces',
+    lobby: 'Le hall',
+    trailers: 'Les bandes-annonces',
     feature: 'Le film',
     finale: 'Le grand final',
     credits: 'Générique',
+  },
+  feature: (genre) => `Le film : ${genre}`,
+  genres: {
+    adventure: 'aventure',
+    western: 'western',
+    horror: 'horreur',
+    scifi: 'science-fiction',
+    pirates: 'pirates',
+    dinosaurs: 'dinosaures',
+    noir: 'film noir',
+    romance: 'romance',
+  },
+  stats: {
+    kernels: (count) => (count > 1 ? 'pop-corns' : 'pop-corn'),
+    bestStreak: 'meilleure série',
+    reached: 'partie atteinte',
+  },
+  bonuses: { vip: 'Ticket VIP', magnet: 'Aimant' },
+  crawl: {
+    intro: 'Il y a bien longtemps',
+    episode: 'ÉPISODE XII',
+    title: 'LE RETOUR',
+    text: 'Un pot.',
   },
 };
 
@@ -76,11 +100,8 @@ function scene(overrides: Partial<PopcornScene> = {}): PopcornScene {
     skin: readPopcornSkinPalette('classic', root),
     fonts: { body: 'Overpass', mono: 'Overpass Mono' },
     labels,
-    mode: 'free',
     best: 0,
-    weekBest: 0,
     newBest: false,
-    newWeekBest: false,
     passed: null,
     effects: createPopcornEffects(),
     layers: directPopcornLayers(),
@@ -133,17 +154,10 @@ describe('drawPopcornRun', () => {
     expect(texts(calls).some((text) => text.startsWith(labels.best))).toBe(false);
   });
 
-  it.each([
-    ['free', `${labels.best} 01240`],
-    ['week', `${labels.weekBest} 00300`],
-  ] as const)('shows the record of the %s show', (mode, expected) => {
+  it('shows the record', () => {
     const { context, calls } = recordingContext();
-    drawPopcornRun(
-      context,
-      stateWith({ phase: 'play', score: 75 }),
-      scene({ mode, best: 1240, weekBest: 300 })
-    );
-    expect(texts(calls)).toContain(expected);
+    drawPopcornRun(context, stateWith({ phase: 'play', score: 75 }), scene({ best: 1240 }));
+    expect(texts(calls)).toContain(`${labels.best} 01240`);
   });
 
   it('waits for the bucket to fall before covering the room', () => {
@@ -153,13 +167,74 @@ describe('drawPopcornRun', () => {
   });
 
   it.each([
-    [{ newBest: true }, `${labels.newBest} 01385`],
-    [{ newWeekBest: true }, `${labels.newWeekBest} 01385`],
-    [{}, '01385'],
-  ])('sums up the run once it is over (%o)', (flags, headline) => {
+    [{ newBest: true, best: 1385 }, labels.newBest],
+    [{ best: 1500 }, 'À 115 points de votre record'],
+    [{ best: 1385 }, labels.equalBest],
+  ])('sums up the run against the record once it is over (%o)', (flags, line) => {
     const { context, calls } = recordingContext();
     drawPopcornRun(context, stateWith({ phase: 'over', score: 1385 }), overScene(flags));
-    expect(texts(calls)).toEqual(expect.arrayContaining([labels.over, headline, labels.replay]));
+    expect(texts(calls)).toEqual(
+      expect.arrayContaining([labels.over, '01385', line, labels.replay])
+    );
+  });
+
+  it('counts the popcorn caught, the best streak and the part of the show reached', () => {
+    const { context, calls } = recordingContext();
+    const state = stateWith({
+      phase: 'over',
+      score: 2600,
+      kernelsCaught: 12,
+      bestStreak: 7,
+      genre: 'western',
+    });
+    drawPopcornRun(context, state, overScene({ best: 3000 }));
+    expect(texts(calls)).toEqual(
+      expect.arrayContaining([
+        '12',
+        'pop-corns',
+        '7',
+        labels.stats.bestStreak,
+        labels.stages.feature,
+        labels.stats.reached,
+      ])
+    );
+  });
+
+  it('says pop-corn in the singular for a single one', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'over', score: 40, kernelsCaught: 1 }),
+      overScene({ best: 100 })
+    );
+    expect(texts(calls)).toContain('pop-corn');
+  });
+
+  it('names the bonus just caught, and hides the banner once the run is over', () => {
+    const effects = { ...createPopcornEffects(), banner: { kind: 'vip' as const, life: 1 } };
+    const playing = recordingContext();
+    drawPopcornRun(playing.context, stateWith({ phase: 'play' }), scene({ effects }));
+    expect(texts(playing.calls)).toContain(labels.bonuses.vip);
+    const over = recordingContext();
+    drawPopcornRun(over.context, stateWith({ phase: 'over' }), scene({ effects }));
+    expect(texts(over.calls)).not.toContain(labels.bonuses.vip);
+  });
+
+  it('draws the bonuses, the halo of the VIP ticket and a ring for each running power', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({
+        phase: 'play',
+        shieldLeft: 10,
+        magnetLeft: 5,
+        bonuses: [{ kind: 'magnet', x: 300, lift: 60, seed: 0, factor: 1 }],
+      }),
+      scene()
+    );
+    const rings = calls.filter((call) => call.name === 'arc' && call.args[2] === 14);
+    expect(rings).toHaveLength(2);
+    expect(calls.filter((call) => call.name === 'ellipse').length).toBeGreaterThan(1);
   });
 
   it('names the friend the run just overtook', () => {
@@ -212,8 +287,8 @@ describe('drawPopcornRun', () => {
   it('names the part of the show that just started', () => {
     const { context, calls } = recordingContext();
     const effects = { ...createPopcornEffects(), stageTo: 2, stageShownAt: 0, clock: 1 };
-    drawPopcornRun(context, stateWith({ phase: 'play' }), scene({ effects }));
-    expect(texts(calls)).toContain('Le film');
+    drawPopcornRun(context, stateWith({ phase: 'play', genre: 'noir' }), scene({ effects }));
+    expect(texts(calls)).toContain('Le film : film noir');
   });
 
   it('shows the points of a kernel that was just caught', () => {
@@ -240,18 +315,19 @@ describe('drawPopcornRun', () => {
         phase: 'play',
         y: -40,
         obstacles: [
-          obstacle('clap', 120, 30),
+          obstacle('rope', 120, 30),
           obstacle('cup', 200, 40),
           obstacle('reels', 260, 54),
           obstacle('viewer', 320, 52),
-          obstacle('ticket', 400, 16, 60),
+          obstacle('plane', 400, 16, 60),
         ],
         kernels: [{ x: 330, lift: 90, seed: 0, factor: 1, missed: false }],
       }),
       scene()
     );
     expect(calls.filter((call) => call.name === 'arc').length).toBeGreaterThan(30);
-    expect(calls.some((call) => call.name === 'fill' && call.args.length === 1)).toBe(true);
+    expect(calls.filter((call) => call.name === 'quadraticCurveTo').length).toBeGreaterThan(5);
+    expect(calls.some((call) => call.name === 'setLineDash')).toBe(true);
   });
 
   it('copies the still parts of the room, the obstacles and the kernels from layers painted once', () => {
@@ -265,7 +341,7 @@ describe('drawPopcornRun', () => {
       stateWith({
         phase: 'play',
         obstacles: [
-          obstacle('clap', 120, 30),
+          obstacle('rope', 120, 30),
           obstacle('cup', 200, 40),
           obstacle('reels', 260, 54),
         ],
@@ -278,7 +354,8 @@ describe('drawPopcornRun', () => {
     drawPopcornRun(second.context, busy(), scene({ layers }));
     const direct = recordingContext();
     drawPopcornRun(direct.context, busy(), scene());
-    const arcs = (calls: Call[]) => calls.filter((call) => call.name === 'arc').length;
+    const arcs = (calls: Call[]) =>
+      calls.filter((call) => call.name === 'arc' || call.name === 'ellipse').length;
     expect(painted).toBeGreaterThan(0);
     expect(layerContexts).toHaveLength(painted);
     expect(second.calls.filter((call) => call.name === 'drawImage').length).toBeGreaterThan(5);
@@ -388,7 +465,11 @@ describe('readPopcornPalette', () => {
     root.style.setProperty('--color-popcorn-sky', '#0a0f1c');
     root.style.setProperty('--color-popcorn-caramel-stripe', '#b45309');
     expect(readPopcornPalette(root).sky).toBe('#0a0f1c');
-    expect(Object.keys(readPopcornPalette(root))).toEqual(Object.keys(POPCORN_PALETTE_TOKENS));
+    expect(Object.keys(readPopcornPalette(root))).toEqual([
+      ...Object.keys(POPCORN_PALETTE_TOKENS),
+      'paint',
+    ]);
+    expect(Object.keys(readPopcornPalette(root).paint)).toEqual(Object.keys(POPCORN_PAINT_TOKENS));
     expect(readPopcornSkinPalette('caramel', root).stripe).toBe('#b45309');
     root.style.removeProperty('--color-popcorn-sky');
     root.style.removeProperty('--color-popcorn-caramel-stripe');

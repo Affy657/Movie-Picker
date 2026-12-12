@@ -1,7 +1,14 @@
-import { dot, roundRect, withAlpha, type Ctx } from './drawPopcornShapes';
+import { drawGenreFeature, type PopcornCrawl } from './drawGenres';
+import { roundRect, withAlpha, type Ctx } from './drawPopcornShapes';
+import {
+  drawAdventureStage,
+  drawCreditsStage,
+  drawFinaleStage,
+  drawTrailersStage,
+} from './drawStages';
 import { directPopcornLayers, type PopcornLayers } from './popcornLayers';
 import type { PopcornPalette } from './popcornPalette';
-import { POPCORN_STAGES } from './popcornRun';
+import { POPCORN_STAGES, type PopcornGenre } from './popcornRun';
 
 const ROOM_DARKNESS = 0.55;
 
@@ -16,9 +23,12 @@ export type PopcornRoomView = {
   stageFrom: number;
   stageTo: number;
   stageBlend: number;
+  stageTime: number;
+  genre: PopcornGenre;
+  crawl: PopcornCrawl;
 };
 
-const TRAILER_CUT_SECONDS = 0.7;
+const FINISHED_STAGE_SECONDS = 999;
 const SEAT_PITCH = 46;
 const SEAT = { width: 40, height: 22, rise: 20 } as const;
 const HOLE_PITCH = 24;
@@ -35,114 +45,36 @@ function drawCurtain(ctx: Ctx, palette: PopcornPalette, screen: Screen) {
   ctx.fillRect(screen.x, screen.y, screen.width, 4);
 }
 
-function drawTrailers(ctx: Ctx, palette: PopcornPalette, screen: Screen, time: number) {
-  const cut = Math.floor(time / TRAILER_CUT_SECONDS) % 4;
-  const cuts = [palette.trailer1, palette.trailer2, palette.trailer3, palette.trailer4];
-  const { x, y, width, height } = screen;
-  ctx.fillStyle = cuts[cut] ?? palette.trailer1;
-  ctx.fillRect(x, y, width, height);
-  ctx.fillStyle = palette.trailerLight;
-  withAlpha(ctx, 0.16, () =>
-    dot(ctx, x + width * (0.25 + 0.15 * cut), y + height * 0.48, height * 0.22)
-  );
-  ctx.fillStyle = palette.letterbox;
-  withAlpha(ctx, 0.55, () => ctx.fillRect(x, y + height * 0.72, width, height * 0.28));
-  if (cut === 3) {
-    ctx.fillStyle = palette.trailerLight;
-    withAlpha(ctx, 0.75, () => {
-      ctx.fillRect(x + width * 0.35, y + height * 0.4, width * 0.3, 3);
-      ctx.fillRect(x + width * 0.42, y + height * 0.4 + 7, width * 0.16, 2);
-    });
-  }
-  ctx.fillStyle = palette.letterbox;
-  ctx.fillRect(x, y, width, height * 0.1);
-  ctx.fillRect(x, y + height * 0.9, width, height * 0.1);
-}
-
-function drawHill(
-  ctx: Ctx,
-  screen: Screen,
-  time: number,
-  wave: { speed: number; amplitude: number; base: number }
-) {
-  const { x, y, width, height } = screen;
-  ctx.beginPath();
-  ctx.moveTo(x, y + height);
-  for (let step = 0; step <= width; step += 6) {
-    ctx.lineTo(
-      x + step,
-      y + height * wave.base - Math.sin((step + time * wave.speed) / 38) * height * wave.amplitude
-    );
-  }
-  ctx.lineTo(x + width, y + height);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawFeature(ctx: Ctx, palette: PopcornPalette, screen: Screen, time: number) {
-  const { x, y, width, height } = screen;
-  const sky = ctx.createLinearGradient(0, y, 0, y + height);
-  sky.addColorStop(0, palette.filmSky);
-  sky.addColorStop(1, palette.filmGlow);
-  ctx.fillStyle = sky;
-  ctx.fillRect(x, y, width, height);
-  ctx.fillStyle = palette.moon;
-  withAlpha(ctx, 0.85, () => dot(ctx, x + width * 0.74, y + height * 0.3, height * 0.11));
-  ctx.fillStyle = palette.hillFar;
-  drawHill(ctx, screen, time, { speed: 8, amplitude: 0.08, base: 0.7 });
-  ctx.fillStyle = palette.hillNear;
-  drawHill(ctx, screen, time, { speed: 16, amplitude: 0.1, base: 0.82 });
-}
-
-function drawFinale(ctx: Ctx, palette: PopcornPalette, screen: Screen, time: number) {
-  const { x, y, width, height } = screen;
-  const sky = ctx.createLinearGradient(0, y, 0, y + height);
-  sky.addColorStop(0, palette.blastSky);
-  sky.addColorStop(1, palette.blastGlow);
-  ctx.fillStyle = sky;
-  ctx.fillRect(x, y, width, height);
-  for (let index = 0; index < 3; index++) {
-    const fade = (time * 0.8 + index / 3) % 1;
-    const centreX = x + width * (0.25 + 0.25 * index);
-    const centreY = y + height * (0.55 - 0.1 * (index % 2));
-    ctx.fillStyle = palette.blast;
-    withAlpha(ctx, (1 - fade) * 0.7, () =>
-      dot(ctx, centreX, centreY, height * (0.08 + 0.3 * fade))
-    );
-    ctx.fillStyle = palette.blastCore;
-    withAlpha(ctx, (1 - fade) * 0.6, () =>
-      dot(ctx, centreX, centreY, height * (0.04 + 0.12 * fade))
-    );
-  }
-  ctx.fillStyle = palette.blastGround;
-  ctx.fillRect(x, y + height * 0.84, width, height * 0.16);
-}
-
-function drawCredits(ctx: Ctx, palette: PopcornPalette, screen: Screen, time: number) {
-  const { x, y, width, height } = screen;
-  ctx.fillStyle = palette.letterbox;
-  ctx.fillRect(x, y, width, height);
-  ctx.fillStyle = palette.creditsLine;
-  withAlpha(ctx, 0.5, () => {
-    for (let row = 0; row < 14; row++) {
-      const lineY = y + height - ((time * 16 + row * 13) % (height + 16));
-      const lineWidth = width * (0.12 + ((row * 29) % 10) / 36);
-      ctx.fillRect(x + (width - lineWidth) / 2, lineY, lineWidth, 2);
-    }
-  });
-}
-
-const SCREENS = [drawCurtain, drawTrailers, drawFeature, drawFinale, drawCredits] as const;
-
 function drawScreenContent(
   ctx: Ctx,
   palette: PopcornPalette,
-  stage: number,
+  view: PopcornRoomView,
   screen: Screen,
-  time: number
+  stage: { index: number; stageTime: number }
 ) {
-  const draw = SCREENS[stage] ?? drawCredits;
-  draw(ctx, palette, screen, time);
+  const { paint } = palette;
+  const { time } = view;
+  switch (stage.index) {
+    case 0:
+      drawCurtain(ctx, palette, screen);
+      return;
+    case 1:
+      drawTrailersStage(ctx, paint, screen, stage.stageTime);
+      return;
+    case 2:
+      drawGenreFeature(
+        ctx,
+        paint,
+        { genre: view.genre, screen, time, stageTime: stage.stageTime, crawl: view.crawl },
+        () => drawAdventureStage(ctx, paint, screen, time)
+      );
+      return;
+    case 3:
+      drawFinaleStage(ctx, paint, screen, time);
+      return;
+    default:
+      drawCreditsStage(ctx, paint, screen, time);
+  }
 }
 
 function lightOf(view: PopcornRoomView): number {
@@ -197,9 +129,16 @@ function drawScreen(
   ctx.beginPath();
   ctx.rect(screen.x, screen.y, screen.width, screen.height);
   ctx.clip();
-  if (view.stageBlend < 1) drawScreenContent(ctx, palette, view.stageFrom, screen, view.time);
+  if (view.stageBlend < 1)
+    drawScreenContent(ctx, palette, view, screen, {
+      index: view.stageFrom,
+      stageTime: FINISHED_STAGE_SECONDS,
+    });
   withAlpha(ctx, view.stageBlend, () =>
-    drawScreenContent(ctx, palette, view.stageTo, screen, view.time)
+    drawScreenContent(ctx, palette, view, screen, {
+      index: view.stageTo,
+      stageTime: view.stageTime,
+    })
   );
   ctx.fillStyle = palette.sky;
   withAlpha(ctx, 0.35 * light, () => ctx.fillRect(screen.x, screen.y, screen.width, screen.height));

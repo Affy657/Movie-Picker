@@ -17,8 +17,8 @@ describe('popcorn skins', () => {
     const caramel = POPCORN_SKINS.find((skin) => skin.id === 'caramel');
     expect(caramel).toBeDefined();
     expect(popcornSkinUnlocked('classic', 0)).toBe(true);
-    expect(popcornSkinUnlocked('caramel', 2499)).toBe(false);
-    expect(popcornSkinUnlocked('caramel', 2500)).toBe(true);
+    expect(popcornSkinUnlocked('caramel', 2199)).toBe(false);
+    expect(popcornSkinUnlocked('caramel', 2200)).toBe(true);
     expect(popcornSkinUnlocked('glasses', 5000)).toBe(true);
     expect(popcornSkinUnlocked('gold', 7999)).toBe(false);
   });
