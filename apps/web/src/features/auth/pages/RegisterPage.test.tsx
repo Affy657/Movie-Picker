@@ -17,6 +17,8 @@ function renderRegister(initialPath = '/register') {
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/" element={<h1>Accueil après inscription</h1>} />
+          <Route path="/bienvenue" element={<h1>Parcours d’accueil</h1>} />
+          <Route path="/e/:slug" element={<h1>Soirée invitée</h1>} />
         </Routes>
       </MemoryRouter>
     </AppTestProviders>
@@ -38,7 +40,7 @@ describe('RegisterPage (MSW)', () => {
   });
   afterAll(() => server.close());
 
-  it('successful sign-up then navigation to returnTo', async () => {
+  it('takes a new account to the onboarding', async () => {
     const user = userEvent.setup();
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () =>
@@ -69,7 +71,7 @@ describe('RegisterPage (MSW)', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: 'Accueil après inscription' })
+        screen.getByRole('heading', { name: 'Parcours d’accueil' })
       ).toBeInTheDocument();
     });
   });
@@ -112,6 +114,7 @@ describe('RegisterPage (MSW)', () => {
         locale: 'fr',
       })
     );
+    expect(await screen.findByRole('heading', { name: 'Soirée invitée' })).toBeInTheDocument();
   });
 
   it('describes the page for link previews', () => {

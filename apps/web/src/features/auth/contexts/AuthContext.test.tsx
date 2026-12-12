@@ -14,7 +14,7 @@ import {
   markSignOutPending,
 } from '@/features/auth/session-hint';
 import type { UserProfile } from '@/features/auth/types';
-import { takeWelcomePending } from '@/features/auth/welcome';
+import { endOnboarding, readOnboarding } from '@/features/auth/welcome';
 import { ApiError } from '@/shared/api/apiError';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
@@ -684,20 +684,32 @@ describe('AuthProvider sign-in measure', () => {
     expect(track).toHaveBeenCalledWith('user_signed_up', { method: 'email', origin: 'event' });
   });
 
-  it('keeps a welcome for the first home visit of a new account, and only of a new one', async () => {
+  it('starts the onboarding of a new account, and only of a new one', async () => {
     const auth = await renderAuthProvider();
-    takeWelcomePending();
+    endOnboarding();
 
     await act(async () => {
       await auth().login('a@test.local', 'secret1', '/');
     });
-    expect(takeWelcomePending()).toBe(false);
+    expect(readOnboarding()).toBeNull();
 
     await act(async () => {
       await auth().register('a@test.local', 'secret1', 'Alice', '/e/soiree');
     });
-    expect(takeWelcomePending()).toBe(true);
-    expect(takeWelcomePending()).toBe(false);
+    expect(readOnboarding()).toEqual({ step: null });
+  });
+
+  it('forgets an unfinished onboarding when the account signs out', async () => {
+    const auth = await renderAuthProvider();
+    await act(async () => {
+      await auth().register('a@test.local', 'secret1', 'Alice', '/');
+    });
+
+    await act(async () => {
+      await auth().logout();
+    });
+
+    expect(readOnboarding()).toBeNull();
   });
 
   it('tells the server and the measure where a returning account was heading', async () => {

@@ -26,6 +26,7 @@ function renderRegister(initialPath = '/register?returnTo=%2F') {
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/" element={<h1>Accueil après inscription</h1>} />
+          <Route path="/bienvenue" element={<h1>Parcours d’accueil</h1>} />
         </Routes>
       </MemoryRouter>
     </AppTestProviders>
@@ -98,7 +99,7 @@ describe('RegisterPage with a passkey', () => {
     await user.click(screen.getByRole('button', { name: 'Créer mon compte avec une passkey' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Accueil après inscription' })
+      await screen.findByRole('heading', { name: 'Parcours d’accueil' })
     ).toBeInTheDocument();
     expect(optionsSent).toEqual({ email: 'sam@test.local', displayName: 'Sam' });
     expect(signUpSent).toMatchObject({ token: 'sign-up-token', returnTo: '/', locale: 'fr' });

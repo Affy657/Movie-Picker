@@ -1,17 +1,46 @@
+import { ROUTES, withReturnTo } from '@/app/routes';
+import { returnsToEvent } from '@/features/auth/utils/eventReturn';
 import {
-  safeSessionStorageGet,
-  safeSessionStorageRemove,
-  safeSessionStorageSet,
+  safeLocalStorageGet,
+  safeLocalStorageRemove,
+  safeLocalStorageSet,
 } from '@/shared/utils/safeStorage';
 
-const WELCOME_KEY = 'mp.welcome-pending';
+const ONBOARDING_KEY = 'mp.onboarding';
 
-export function markWelcomePending(): void {
-  safeSessionStorageSet(WELCOME_KEY, '1');
+export type OnboardingProgress = { step: string | null };
+
+function isProgress(value: unknown): value is OnboardingProgress {
+  if (typeof value !== 'object' || value === null || !('step' in value)) return false;
+  const { step } = value;
+  return step === null || typeof step === 'string';
 }
 
-export function takeWelcomePending(): boolean {
-  const pending = safeSessionStorageGet(WELCOME_KEY) === '1';
-  if (pending) safeSessionStorageRemove(WELCOME_KEY);
-  return pending;
+export function readOnboarding(): OnboardingProgress | null {
+  const raw = safeLocalStorageGet(ONBOARDING_KEY);
+  if (raw === null) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isProgress(parsed) ? { step: parsed.step } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function startOnboarding(): void {
+  safeLocalStorageSet(ONBOARDING_KEY, JSON.stringify({ step: null }));
+}
+
+export function saveOnboardingStep(step: string): void {
+  if (readOnboarding() === null) return;
+  safeLocalStorageSet(ONBOARDING_KEY, JSON.stringify({ step }));
+}
+
+export function endOnboarding(): void {
+  safeLocalStorageRemove(ONBOARDING_KEY);
+}
+
+export function afterSignUpDestination(returnTo: string): string {
+  if (returnsToEvent(returnTo)) return returnTo;
+  return withReturnTo(ROUTES.welcome, returnTo);
 }

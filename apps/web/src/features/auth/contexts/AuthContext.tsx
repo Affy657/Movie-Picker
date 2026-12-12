@@ -40,7 +40,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { entryOriginOf } from '@/shared/analytics/entryOrigin';
 import { applyUpdatedProfile } from '@/features/auth/utils/profileCache';
-import { markWelcomePending } from '@/features/auth/welcome';
+import { endOnboarding, startOnboarding } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
 
 type AuthContextValue = {
@@ -205,6 +205,7 @@ export function AuthProvider({
     setSessionExpired(false);
     await queryClient.cancelQueries({ queryKey: queryKeys.auth.me });
     forgetAccountTraces();
+    endOnboarding();
     queryClient.setQueryData(queryKeys.auth.me, null);
     await signedOutStateRendered();
     await resetAccountQueries();
@@ -257,7 +258,7 @@ export function AuthProvider({
     },
     onSuccess: (_result, { returnTo }) => {
       setSignOutPending(false);
-      markWelcomePending();
+      startOnboarding();
       track('user_signed_up', { method: 'passkey', origin: entryOriginOf(returnTo) });
     },
   });
@@ -269,7 +270,7 @@ export function AuthProvider({
     },
     onSuccess: (_result, { returnTo }) => {
       setSignOutPending(false);
-      markWelcomePending();
+      startOnboarding();
       track('user_signed_up', { method: 'email', origin: entryOriginOf(returnTo) });
     },
   });

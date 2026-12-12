@@ -6,6 +6,7 @@ import PageLayout from '@/shared/components/PageLayout';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import OAuthProviderButtons from '@/features/auth/components/OAuthProviderButtons';
 import { returnsToEvent } from '@/features/auth/utils/eventReturn';
+import { afterSignUpDestination } from '@/features/auth/welcome';
 import { displayNameProblem, looksLikeEmail } from '@/features/auth/utils/authFormValidation';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
@@ -72,31 +73,31 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
+  const [signingUp, setSigningUp] = useState(false);
+
+  const createAccount = useCallback(async (): Promise<boolean> => {
+    if (!withPasskey) {
+      await register(email.trim(), password, displayName.trim(), returnTo);
+      return true;
+    }
+    return signUpWithNewPasskey(
+      email.trim(),
+      displayName.trim(),
+      (token, credential) => signUpWithPasskey(token, credential, returnTo),
+      t('auth.passkeys.signUpFailed')
+    );
+  }, [withPasskey, email, password, displayName, register, signUpWithPasskey, returnTo, t]);
 
   const registerAction = useCallback(async () => {
-    if (withPasskey) {
-      const created = await signUpWithNewPasskey(
-        email.trim(),
-        displayName.trim(),
-        (token, credential) => signUpWithPasskey(token, credential, returnTo),
-        t('auth.passkeys.signUpFailed')
-      );
-      if (!created) return;
-    } else {
-      await register(email.trim(), password, displayName.trim(), returnTo);
+    setSigningUp(true);
+    let created = false;
+    try {
+      created = await createAccount();
+    } finally {
+      if (!created) setSigningUp(false);
     }
-    void navigate(returnTo, { replace: true });
-  }, [
-    withPasskey,
-    email,
-    password,
-    displayName,
-    register,
-    signUpWithPasskey,
-    navigate,
-    returnTo,
-    t,
-  ]);
+    if (created) void navigate(afterSignUpDestination(returnTo), { replace: true });
+  }, [createAccount, navigate, returnTo]);
 
   const {
     run: submit,
@@ -125,7 +126,9 @@ export default function RegisterPage() {
     clearError();
   };
 
-  if (user) return <Navigate to={returnTo} replace />;
+  if (user) {
+    return <Navigate to={signingUp ? afterSignUpDestination(returnTo) : returnTo} replace />;
+  }
 
   return (
     <PageLayout className={authPageShellStyles.layout}>

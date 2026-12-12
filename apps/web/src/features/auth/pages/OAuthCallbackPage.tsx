@@ -6,6 +6,7 @@ import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
 import { ROUTES } from '@/app/routes';
 import { setSessionHint } from '@/features/auth/session-hint';
+import { afterSignUpDestination, startOnboarding } from '@/features/auth/welcome';
 import { safeReturnTo } from '@/shared/utils/returnTo';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
@@ -34,8 +35,10 @@ export default function OAuthCallbackPage() {
     const event = params.get(OAUTH_OUTCOME_QUERY_PARAM);
 
     setSessionHint();
+    const signedUp = event === 'signup';
+    if (signedUp) startOnboarding();
     if (provider && (event === 'signup' || event === 'login')) {
-      track(event === 'signup' ? 'user_signed_up' : 'user_logged_in', {
+      track(signedUp ? 'user_signed_up' : 'user_logged_in', {
         method: provider,
         origin: entryOriginOf(returnTo),
       });
@@ -45,7 +48,7 @@ export default function OAuthCallbackPage() {
       queryClient.invalidateQueries({ queryKey: queryKeys.auth.me }),
       queryClient.invalidateQueries({ queryKey: queryKeys.myEvents.list }),
     ]).finally(() => {
-      void navigate(returnTo, { replace: true });
+      void navigate(signedUp ? afterSignUpDestination(returnTo) : returnTo, { replace: true });
     });
   }, [navigate, params, queryClient, track]);
 
