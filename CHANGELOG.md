@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Les logos des plateformes redeviennent cliquables dans une soirée** : dans la liste des films, un appui sur un logo ouvre de nouveau la page où regarder le film.
+
 ## [1.62.1] - 2026-12-12
 
 ### Changed
