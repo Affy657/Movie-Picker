@@ -150,7 +150,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
         Assert.Equal(["nightCount", "filmCount", "firstNightDate", "averageRating", "usualWeekday"], FieldsOf(detail.GetProperty("stats")));
         Assert.Equal(JsonValueKind.Null, detail.GetProperty("cover").ValueKind);
         var member = detail.GetProperty("members").EnumerateArray().Single();
-        Assert.Equal(["userId", "handle", "displayName", "avatarId", "role", "joinedAt"], FieldsOf(member));
+        Assert.Equal(["userId", "handle", "displayName", "avatarId", "avatarFrame", "role", "joinedAt"], FieldsOf(member));
         Assert.Equal((owner.Id, "owner"), (member.GetProperty("userId").GetString(), member.GetProperty("role").GetString()));
         Assert.False(summary.TryGetProperty("_id", out _));
     }
