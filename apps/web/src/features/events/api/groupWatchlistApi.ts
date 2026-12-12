@@ -17,12 +17,27 @@ type GroupWatchlistsResponse = ApiSchemas['FriendGroupWatchlistsResponse'];
 
 export type GroupWatchlistAvailability = ApiSchemas['WatchlistAvailabilityResponse'];
 
+export type GroupSharedWish = ApiSchemas['FriendGroupSharedWishResponse'];
+
+type GroupSharedWishesResponse = ApiSchemas['FriendGroupSharedWishesResponse'];
+
 export async function fetchGroupWatchlist(
   groupId: string,
   signal?: AbortSignal
 ): Promise<GroupWatchlist> {
   const list = await fetchApi<GroupWatchlist>(apiPath('groups', groupId, 'watchlist'), { signal });
   return { ...list, items: Array.isArray(list.items) ? list.items : [] };
+}
+
+export async function fetchGroupSharedWishes(
+  groupId: string,
+  signal?: AbortSignal
+): Promise<GroupSharedWish[]> {
+  const response = await fetchApi<GroupSharedWishesResponse | null>(
+    apiPath('groups', groupId, 'shared-wishes'),
+    { signal }
+  );
+  return Array.isArray(response?.items) ? response.items : [];
 }
 
 export async function fetchGroupWatchlistAvailability(

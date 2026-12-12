@@ -24,7 +24,7 @@ const TONES: Partial<Record<PopcornEvent['type'], ReadonlyArray<Tone>>> = {
 };
 
 export function readPopcornSound(): boolean {
-  return safeLocalStorageGet(POPCORN_SOUND_KEY) === '1';
+  return safeLocalStorageGet(POPCORN_SOUND_KEY) !== '0';
 }
 
 export function savePopcornSound(enabled: boolean) {

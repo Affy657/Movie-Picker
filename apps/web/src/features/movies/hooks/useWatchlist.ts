@@ -16,7 +16,11 @@ import { useAnalytics } from '@/shared/hooks/useAnalytics';
 export function invalidateWatchlist(queryClient: QueryClient): Promise<void> {
   const ownHandle = queryClient.getQueryData<UserProfile | null>(queryKeys.auth.me)?.handle;
   const ownProfileKeys = ownHandle
-    ? [queryKeys.profile.public(ownHandle), queryKeys.profile.watchlistOf(ownHandle)]
+    ? [
+        queryKeys.profile.public(ownHandle),
+        queryKeys.profile.watchlistOf(ownHandle),
+        queryKeys.groups.sharedWishesAll,
+      ]
     : [];
   return Promise.all(
     [queryKeys.watchlist.list, queryKeys.watchlist.availability, ...ownProfileKeys].map(

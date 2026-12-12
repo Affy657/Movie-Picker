@@ -22,3 +22,9 @@ export const PopcornTapContext = createContext<() => boolean>(() => false);
 export function usePopcornTap(): () => boolean {
   return useContext(PopcornTapContext);
 }
+
+export const PopcornOpenContext = createContext<() => void>(() => undefined);
+
+export function usePopcornOpen(): () => void {
+  return useContext(PopcornOpenContext);
+}

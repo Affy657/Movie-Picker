@@ -38,6 +38,7 @@ import type { Translate } from '@/shared/i18n';
 import type { MovieData, MovieReactionKind } from '@/shared/types/movie';
 import cardPartsStyles from './eventMovieCardParts.module.css';
 import styles from './EventMovieCard.module.css';
+import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
 
 const VOTE_LABELS_MIN_BAR_WIDTH = 300;
 const VOTE_LABELS_MIN_BAR_WIDTH_WITH_PICKER = 370;
@@ -103,11 +104,12 @@ function CardSeenPeople({
   m,
   avatarsByPseudo,
   t,
-}: Readonly<{ m: MovieData; avatarsByPseudo?: Record<string, string>; t: Translate }>) {
+}: Readonly<{ m: MovieData; avatarsByPseudo?: ParticipantFaces; t: Translate }>) {
   const seenPeople = (m.seenByPseudos ?? []).map((pseudo) => ({
     key: pseudo,
     pseudo,
-    avatarId: avatarsByPseudo?.[pseudo] ?? '',
+    avatarId: avatarsByPseudo?.[pseudo]?.avatarId ?? '',
+    frame: avatarsByPseudo?.[pseudo]?.frame,
   }));
   return (
     <>

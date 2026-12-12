@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import {
   createRapidTapCounter,
+  PopcornOpenContext,
   PopcornTapContext,
   RAPID_TAP_WINDOW_MS,
+  usePopcornOpen,
   usePopcornTap,
 } from './PopcornTapContext';
 
@@ -46,6 +48,23 @@ describe('usePopcornTap', () => {
     const { result } = renderHook(() => usePopcornTap(), {
       wrapper: ({ children }) => (
         <PopcornTapContext.Provider value={handler}>{children}</PopcornTapContext.Provider>
+      ),
+    });
+    expect(result.current).toBe(handler);
+  });
+});
+
+describe('usePopcornOpen', () => {
+  it('does nothing outside of a provider', () => {
+    const { result } = renderHook(() => usePopcornOpen());
+    expect(() => result.current()).not.toThrow();
+  });
+
+  it('hands out the open handler of the provider', () => {
+    const handler = () => undefined;
+    const { result } = renderHook(() => usePopcornOpen(), {
+      wrapper: ({ children }) => (
+        <PopcornOpenContext.Provider value={handler}>{children}</PopcornOpenContext.Provider>
       ),
     });
     expect(result.current).toBe(handler);

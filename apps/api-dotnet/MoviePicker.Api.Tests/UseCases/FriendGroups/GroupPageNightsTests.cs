@@ -108,21 +108,54 @@ public sealed class GroupPageNightsTests : FriendGroupTestBase
     }
 
     [Fact]
-    public async Task TheGroupPage_ShowsTheFilmsOfItsFinishedNights_NewestFirst_AndSkipsNightsWithoutFilm()
+    public async Task TheGroupPage_ListsEveryFinishedNight_NewestFirst_ANightWithoutFilmIncluded()
     {
         var group = await SharedGroupAsync(FriendGroupTestKit.Member);
         await WonAsync(await GroupNightAsync(group.Id, "octobre", "2026-10-29", FriendGroupTestKit.Owner, FriendGroupTestKit.Member), "Brume");
         await WonAsync(await GroupNightAsync(group.Id, "novembre", "2026-11-05"), "Minuit à Kyoto");
-        await GroupNightAsync(group.Id, "vide", "2026-10-15");
+        var empty = await GroupNightAsync(group.Id, "vide", "2026-10-15");
+        await Kit.Events.UpdateAsync(empty with { ClosedAt = FriendGroupTestKit.Start });
 
         var page = await Kit.GetHandler().HandleAsync(FriendGroupTestKit.Member, group.Id);
 
         Assert.Empty(page.UpcomingNights);
         Assert.Empty(page.NextNightParticipantIds);
-        Assert.Equal(["novembre", "octobre"], page.PastNights.Select(n => n.Slug));
+        Assert.Equal(["novembre", "octobre", "vide"], page.PastNights.Select(n => n.Slug));
         Assert.Equal(["Minuit à Kyoto"], page.PastNights[0].WinnerMovies.Select(m => m.Title));
+        Assert.Empty(page.PastNights[2].WinnerMovies);
+        Assert.Null(page.PastNights[2].AverageRating);
+        Assert.False(page.PastNights[2].HasWinnerToRate);
         Assert.True(page.PastNights[1].IsParticipant);
         Assert.False(page.PastNights[0].IsParticipant);
+    }
+
+    [Fact]
+    public async Task TheGroupPage_ShowsWhoCameToEachFinishedNight()
+    {
+        var group = await SharedGroupAsync(FriendGroupTestKit.Member);
+        await WonAsync(await GroupNightAsync(group.Id, "octobre", "2026-10-29", FriendGroupTestKit.Owner, FriendGroupTestKit.Member), "Brume");
+
+        var page = await Kit.GetHandler().HandleAsync(FriendGroupTestKit.Member, group.Id);
+
+        var night = Assert.Single(page.PastNights);
+        Assert.Equal(2, night.ParticipantCount);
+        Assert.Equal(
+            new[] { FriendGroupTestKit.Member, FriendGroupTestKit.Owner }.Order(StringComparer.Ordinal),
+            night.ParticipantsPreview.Select(person => person.Pseudo).Order(StringComparer.Ordinal));
+        Assert.Empty(night.TopMovies);
+    }
+
+    [Fact]
+    public async Task TheGroupPage_ShowsTheFinishedNightsOfAGroupThatNeverPickedAFilm()
+    {
+        var group = await SharedGroupAsync(FriendGroupTestKit.Member);
+        var empty = await GroupNightAsync(group.Id, "vide", "2026-10-15");
+        await Kit.Events.UpdateAsync(empty with { ClosedAt = FriendGroupTestKit.Start });
+
+        var page = await Kit.GetHandler().HandleAsync(FriendGroupTestKit.Member, group.Id);
+
+        Assert.Equal(["vide"], page.PastNights.Select(n => n.Slug));
+        Assert.Equal(0, page.Stats.NightCount);
     }
 
     [Fact]

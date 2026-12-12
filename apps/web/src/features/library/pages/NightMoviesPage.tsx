@@ -42,7 +42,12 @@ function toEntry(movie: NightMovie): NightEntry {
 function contributorOf(proposer: NightMovieProposer | null, t: Translate): MovieContributor | null {
   if (!proposer) return null;
   return contributorFrom(
-    { avatarId: proposer.avatarId, name: proposer.pseudo, isViewer: proposer.isMe },
+    {
+      avatarId: proposer.avatarId,
+      frame: proposer.avatarFrame,
+      name: proposer.pseudo,
+      isViewer: proposer.isMe,
+    },
     { byYou: 'nightMovies.page.proposedByYou', by: 'nightMovies.page.proposedBy' },
     t
   );

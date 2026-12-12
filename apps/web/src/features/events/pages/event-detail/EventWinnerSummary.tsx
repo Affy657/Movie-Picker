@@ -31,10 +31,12 @@ import { posterImageSrc, tmdbPosterSrcSetForList } from '@/shared/utils/posterUr
 import { keepPunctuationAttached } from '@/shared/utils/keepPunctuationAttached';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
 import styles from './EventWinnerSummary.module.css';
+import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export type WinnerRatingContext = {
   scale: RatingScale;
-  participants: Pick<EventParticipantSummary, 'id' | 'pseudo' | 'avatarId'>[];
+  participants: Pick<EventParticipantSummary, 'id' | 'pseudo' | 'avatarId' | 'avatarFrame'>[];
   currentParticipantId: string | null;
   error: string | null;
   onSave: (movieId: string, value: number) => Promise<boolean>;
@@ -50,7 +52,7 @@ type Props = {
   isFinished: boolean;
   ratingOpen?: boolean;
   date?: string;
-  participantAvatars?: Record<string, string>;
+  participantAvatars?: ParticipantFaces;
   rating?: WinnerRatingContext;
   action?: ReactNode;
   renderRating?: (movie: MovieData) => ReactNode;
@@ -65,6 +67,7 @@ function participantRatings(movie: MovieData, context: WinnerRatingContext): Par
     participantId: p.id,
     pseudo: p.pseudo,
     avatarId: p.avatarId ?? null,
+    avatarFrame: p.avatarFrame ?? null,
     value: byParticipant.get(p.id) ?? null,
     isSelf: p.id === context.currentParticipantId,
   }));
@@ -393,6 +396,7 @@ function WinnerBody({
   movie,
   heading,
   avatarId,
+  frame,
   showRating,
   solo,
   rating,
@@ -405,6 +409,7 @@ function WinnerBody({
   movie: MovieData;
   heading: string;
   avatarId: string;
+  frame: AvatarFrameId | null;
   showRating: boolean;
   solo: boolean;
   rating: WinnerRatingContext | undefined;
@@ -429,6 +434,7 @@ function WinnerBody({
         />
         <ProposerBadge
           avatarId={avatarId}
+          frame={frame}
           pseudo={movie.proposerPseudo}
           handle={movie.proposerHandle}
           t={t}
@@ -573,7 +579,8 @@ export default function EventWinnerSummary({
             <WinnerBody
               movie={selected}
               heading={heading}
-              avatarId={participantAvatars?.[getParticipantId(selected)] ?? ''}
+              avatarId={participantAvatars?.[getParticipantId(selected)]?.avatarId ?? ''}
+              frame={participantAvatars?.[getParticipantId(selected)]?.frame ?? null}
               showRating={showRating}
               solo={solo}
               rating={rating}

@@ -5,4 +5,5 @@ public enum MyEventSummaryDetail
     Counts,
     Previews,
     Ratings,
+    RatingsAndParticipants,
 }

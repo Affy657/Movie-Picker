@@ -10,11 +10,13 @@ import {
   ratingScaleMax,
 } from '@/shared/utils/formatRating';
 import styles from './RatingScaleAxis.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export type ParticipantRating = {
   participantId: string;
   pseudo: string;
   avatarId: string | null;
+  avatarFrame?: AvatarFrameId | null;
   value: number | null;
   isSelf: boolean;
   handle?: string | null;
@@ -38,7 +40,7 @@ const at = (value: number) => ({ '--at': `${(value / RATING_MAX) * 100}%` }) as 
 function Face({ row }: Readonly<{ row: RatedRow }>) {
   return (
     <span className={styles.person} data-self={row.isSelf || undefined} data-axis-face>
-      <Avatar avatarId={row.avatarId} pseudo={row.pseudo} size="sm" />
+      <Avatar avatarId={row.avatarId} pseudo={row.pseudo} size="sm" frame={row.avatarFrame} />
     </span>
   );
 }

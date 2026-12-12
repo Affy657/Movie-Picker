@@ -62,7 +62,14 @@ export default function PopcornBoard({
           {rows.map((player) => (
             <PersonRow
               key={player.id}
-              avatar={<Avatar avatarId={player.avatarId} pseudo={player.displayName} size="sm" />}
+              avatar={
+                <Avatar
+                  avatarId={player.avatarId}
+                  pseudo={player.displayName}
+                  frame={player.avatarFrame}
+                  size="sm"
+                />
+              }
               name={player.isMe ? t('popcorn.board.me') : player.displayName}
               detail={t('popcorn.board.points', {
                 score: integer.format(mode === 'week' ? player.weekBest : player.best),

@@ -168,14 +168,17 @@ export function createLetterboxdConfirmHandler(
   });
 }
 
-type WithShorthandAvatar<T extends { avatarId: string }> = Omit<T, 'avatarId'> & {
+type WithShorthandAvatar<T extends { avatarId: string }> = Omit<T, 'avatarId' | 'avatarFrame'> & {
   avatarId: string | null;
+  avatarFrame?: Schemas['AvatarFrame'] | null;
 };
 
 export type MockListPerson = WithShorthandAvatar<Required<Schemas['MovieListPersonResponse']>>;
 
-function servedAvatar<T extends { avatarId: string | null }>(person: T) {
-  return { ...person, avatarId: person.avatarId ?? '' };
+function servedAvatar<
+  T extends { avatarId: string | null; avatarFrame?: Schemas['AvatarFrame'] | null },
+>(person: T) {
+  return { ...person, avatarId: person.avatarId ?? '', avatarFrame: person.avatarFrame ?? null };
 }
 
 interface MockListItem extends Omit<MockTitle<Schemas['MovieListItemResponse']>, 'addedBy'> {
@@ -210,6 +213,7 @@ export const MOCK_LIST_OWNER: MockListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 
 export interface MockList {
@@ -394,8 +398,8 @@ const MOCK_MAX_MEMBERS = 20;
 const MOCK_INVITE_LINK_EXPIRY = '2099-01-01T00:00:00Z';
 
 function invitationOf(person: MockListPerson): Schemas['MovieListPendingInvitationResponse'] {
-  const { userId, handle, displayName, avatarId } = person;
-  return servedAvatar({ userId, handle, displayName, avatarId, invitedAt: MOCK_DATE });
+  const { userId, handle, displayName, avatarId, avatarFrame } = person;
+  return servedAvatar({ userId, handle, displayName, avatarId, avatarFrame, invitedAt: MOCK_DATE });
 }
 
 export function createListMembershipHandlers(listId: string, initial: MockListMembership) {
@@ -1134,6 +1138,7 @@ export interface MockGroup {
   cover?: Schemas['FriendGroupCoverResponse'] | null;
   availabilityPoll?: Schemas['GroupAvailabilityPollResponse'] | null;
   watchlist?: MockListItem[];
+  sharedWishes?: Schemas['FriendGroupSharedWishResponse'][];
 }
 
 type StoredGroup = Required<MockGroup>;
@@ -1166,6 +1171,7 @@ function withGroupDefaults(group: MockGroup): StoredGroup {
     cover: null,
     availabilityPoll: null,
     watchlist: [],
+    sharedWishes: [],
     ...group,
     owner,
     members: group.members ?? [{ ...owner, role: 'owner' }],
@@ -1177,8 +1183,8 @@ export function groupSummaryOf(group: MockGroup): Schemas['FriendGroupSummaryRes
 }
 
 function groupPerson(person: MockListPerson): Schemas['FriendGroupPersonResponse'] {
-  const { userId, displayName, avatarId } = servedAvatar(person);
-  return { userId, displayName, avatarId };
+  const { userId, displayName, avatarId, avatarFrame } = servedAvatar(person);
+  return { userId, displayName, avatarId, avatarFrame };
 }
 
 function mockGroupSummary(group: StoredGroup): Schemas['FriendGroupSummaryResponse'] {
@@ -1379,6 +1385,12 @@ export function createGroupsHandlers(
       const group = find(params.id);
       return group ? apiJson<'FriendGroupRankingResponse'>(group.ranking) : notFound();
     }),
+    http.get(`${route}/:id/shared-wishes`, ({ params }) => {
+      const group = find(params.id);
+      return group
+        ? apiJson<'FriendGroupSharedWishesResponse'>({ items: group.sharedWishes })
+        : notFound();
+    }),
     http.patch(`${route}/:id`, async ({ params, request }) => {
       const group = find(params.id);
       if (!group) return notFound();
@@ -1426,8 +1438,8 @@ export interface MockGroupMembership {
 function groupInvitationOf(
   person: MockListPerson
 ): Schemas['FriendGroupPendingInvitationResponse'] {
-  const { userId, handle, displayName, avatarId } = servedAvatar(person);
-  return { userId, handle, displayName, avatarId, invitedAt: MOCK_DATE };
+  const { userId, handle, displayName, avatarId, avatarFrame } = servedAvatar(person);
+  return { userId, handle, displayName, avatarId, avatarFrame, invitedAt: MOCK_DATE };
 }
 
 export function createGroupMembershipHandlers(groupId: string, initial: MockGroupMembership) {

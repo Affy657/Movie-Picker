@@ -190,7 +190,8 @@ public sealed class GroupShowcaseTests : FriendGroupTestBase
             lastHeld = (await WonAsync(await NightAsync(group.Id, first.AddDays(7 * week).ToString("yyyy-MM-dd")), $"Film {week}", 100 + week)).EventId;
             longOver.Add(lastHeld);
         }
-        longOver.Add((await NightAsync(group.Id, "2026-06-04")).Id);
+        var withoutFilm = await NightAsync(group.Id, "2026-06-04");
+        longOver.Add(withoutFilm.Id);
         var upcoming = await NightAsync(group.Id, "2026-11-26");
         var (events, recorder) = LoadedNightsRecorder.Over(Kit.Events);
 
@@ -207,7 +208,9 @@ public sealed class GroupShowcaseTests : FriendGroupTestBase
         Assert.Equal(70, page.Stats.FilmCount);
         Assert.Equal(first.ToString("yyyy-MM-dd"), page.Stats.FirstNightDate);
         Assert.Equal(FriendGroupNightsReader.PastNightsShown, page.PastNights.Count);
-        Assert.Equal(first.AddDays(7 * 69).ToString("yyyy-MM-dd"), page.PastNights[0].Date);
+        Assert.Equal(withoutFilm.Slug, page.PastNights[0].Slug);
+        Assert.Empty(page.PastNights[0].WinnerMovies);
+        Assert.Equal(first.AddDays(7 * 69).ToString("yyyy-MM-dd"), page.PastNights[1].Date);
         Assert.Equal(FriendGroupNightsReader.PastNightsShown, recorder.LoadedIds.Count(longOver.Contains));
     }
 

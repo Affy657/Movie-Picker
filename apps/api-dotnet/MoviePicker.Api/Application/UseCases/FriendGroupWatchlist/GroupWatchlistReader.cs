@@ -22,21 +22,9 @@ public sealed class GroupWatchlistReader
         if (group.Watchlist.Count == 0)
             return GroupWatchlist.Empty;
 
-        var nights = await _events.ListLatestHeldByGroupIdAsync(
-            group.Id,
-            _clock.GetUtcNow(),
-            FriendGroupNightsReader.PastNightsShown,
-            ct);
-        var winners = nights.Where(group.KeepsNight).SelectMany(night => night.Winners).ToList();
-        if (winners.Count == 0)
+        var lastSeen = await LastWatchedTogetherAsync(group, ct);
+        if (lastSeen.Count == 0)
             return new GroupWatchlist(group.Watchlist, []);
-
-        var films = (await _movies.ListByIdsAsync([.. winners.Select(winner => winner.MovieId).Distinct(StringComparer.Ordinal)], ct))
-            .ToDictionary(film => film.Id, film => new MovieListTitle(film.TmdbId, film.MediaType), StringComparer.Ordinal);
-        var lastSeen = winners
-            .Where(winner => films.ContainsKey(winner.MovieId))
-            .GroupBy(winner => films[winner.MovieId])
-            .ToDictionary(seen => seen.Key, seen => seen.Max(winner => winner.PickedAt));
 
         bool SeenTogether(MovieListItem item) =>
             lastSeen.TryGetValue(new MovieListTitle(item.TmdbId, item.MediaType), out var pickedAt) && pickedAt >= item.AddedAt;
@@ -44,6 +32,25 @@ public sealed class GroupWatchlistReader
         return new GroupWatchlist(
             [.. group.Watchlist.Where(item => !SeenTogether(item))],
             [.. group.Watchlist.Where(SeenTogether)]);
+    }
+
+    public async Task<IReadOnlyDictionary<MovieListTitle, DateTimeOffset>> LastWatchedTogetherAsync(FriendGroup group, CancellationToken ct)
+    {
+        var nights = await _events.ListLatestHeldByGroupIdAsync(
+            group.Id,
+            _clock.GetUtcNow(),
+            FriendGroupNightsReader.PastNightsShown,
+            ct);
+        var winners = nights.Where(group.KeepsNight).SelectMany(night => night.Winners).ToList();
+        if (winners.Count == 0)
+            return new Dictionary<MovieListTitle, DateTimeOffset>();
+
+        var films = (await _movies.ListByIdsAsync([.. winners.Select(winner => winner.MovieId).Distinct(StringComparer.Ordinal)], ct))
+            .ToDictionary(film => film.Id, film => new MovieListTitle(film.TmdbId, film.MediaType), StringComparer.Ordinal);
+        return winners
+            .Where(winner => films.ContainsKey(winner.MovieId))
+            .GroupBy(winner => films[winner.MovieId])
+            .ToDictionary(seen => seen.Key, seen => seen.Max(winner => winner.PickedAt));
     }
 }
 

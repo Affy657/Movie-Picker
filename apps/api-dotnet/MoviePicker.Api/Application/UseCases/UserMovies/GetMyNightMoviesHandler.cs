@@ -146,6 +146,7 @@ public sealed class GetMyNightMoviesHandler : IGetMyNightMoviesHandler
         {
             Pseudo = proposer.Pseudo,
             AvatarId = Avatars.Of(proposer),
+            AvatarFrame = Avatars.FrameOf(proposer),
             IsMe = IsMine(proposer),
         };
 
