@@ -87,11 +87,7 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
 
         var known = (await _titles.ListAsync([.. tracked.Keys], ct))
             .ToDictionary(title => new MovieListTitle(title.TmdbId, title.MediaType));
-        var due = tracked.Keys
-            .Where(title => !known.TryGetValue(title, out var seen) || seen.CheckedAt <= now - RecheckAfter)
-            .OrderBy(title => known.TryGetValue(title, out var seen) ? seen.CheckedAt : DateTimeOffset.MinValue)
-            .Take(BatchSize)
-            .ToList();
+        var due = DueTitles(tracked.Keys, known, now);
         if (due.Count == 0)
             return Nothing;
 
@@ -107,18 +103,7 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
                 continue;
 
             checkedCount++;
-            var streamable = Streamable(enrichment.WatchProviders);
-            var before = known.GetValueOrDefault(title);
-            var newcomers = before is null
-                ? []
-                : streamable.Where(offer => !before.KnownProviderIds.Contains(offer.ProviderId)).ToList();
-            await _titles.SaveAsync(new StreamingTitle
-            {
-                TmdbId = title.TmdbId,
-                MediaType = title.MediaType,
-                KnownProviderIds = [.. (before?.KnownProviderIds ?? []).Union(streamable.Select(offer => offer.ProviderId))],
-                CheckedAt = now
-            }, ct);
+            var newcomers = await RecordOffersAsync(title, enrichment.WatchProviders, known.GetValueOrDefault(title), now, ct);
             if (newcomers.Count > 0)
                 arrivals.Add(new StreamingArrival(title, tracked[title], [.. newcomers.Select(offer => new StreamingProvider(offer.ProviderName, offer.LogoUrl))]));
         }
@@ -130,6 +115,36 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
         if (arrivals.Count > 0)
             _logger.LogInformation("Streaming arrivals: {Arrivals} title(s), {Notified} notification(s)", arrivals.Count, notified);
         return new StreamingArrivalResult(checkedCount, arrivals.Count, notified);
+    }
+
+    private static List<MovieListTitle> DueTitles(
+        IEnumerable<MovieListTitle> tracked,
+        Dictionary<MovieListTitle, StreamingTitle> known,
+        DateTimeOffset now) =>
+        tracked
+            .Where(title => !known.TryGetValue(title, out var seen) || seen.CheckedAt <= now - RecheckAfter)
+            .OrderBy(title => known.TryGetValue(title, out var seen) ? seen.CheckedAt : DateTimeOffset.MinValue)
+            .Take(BatchSize)
+            .ToList();
+
+    private async Task<List<TmdbWatchProviderOffer>> RecordOffersAsync(
+        MovieListTitle title,
+        IReadOnlyList<TmdbWatchProviderOffer> offers,
+        StreamingTitle? before,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        var streamable = Streamable(offers);
+        await _titles.SaveAsync(new StreamingTitle
+        {
+            TmdbId = title.TmdbId,
+            MediaType = title.MediaType,
+            KnownProviderIds = [.. (before?.KnownProviderIds ?? []).Union(streamable.Select(offer => offer.ProviderId))],
+            CheckedAt = now
+        }, ct);
+        return before is null
+            ? []
+            : streamable.Where(offer => !before.KnownProviderIds.Contains(offer.ProviderId)).ToList();
     }
 
     private static Dictionary<MovieListTitle, string> TrackedTitles(
