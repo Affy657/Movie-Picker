@@ -1,5 +1,5 @@
 .layout {
-  --page-max-width: var(--container-3xl);
+  --page-max-width: var(--container-4xl);
   overflow-anchor: none;
 }
 
@@ -65,25 +65,19 @@
   gap: var(--space-2-5);
 }
 
-.tabs {
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: var(--space-10);
+}
+
+.main,
+.side {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
   min-width: 0;
-}
-
-.panel {
-  padding-top: var(--space-5);
-}
-
-.panel:focus-visible {
-  outline: var(--outline-focus);
-  outline-offset: var(--outline-offset);
-}
-
-.empty {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
 }
 
 .skeleton {

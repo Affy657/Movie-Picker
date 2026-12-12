@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   addGroupWatchlistItem,
+  fetchGroupSharedWishes,
   fetchGroupWatchlist,
   fetchGroupWatchlistAvailability,
   fetchMyGroupWatchlists,
@@ -16,9 +17,11 @@ import type { AddTitleBody, MovieMediaType } from '@/shared/types/movie';
 
 function refreshGroupWatchlist(queryClient: QueryClient, groupId: string): Promise<void> {
   return Promise.all(
-    [queryKeys.groups.watchlist(groupId), queryKeys.groups.watchlistsAll].map((queryKey) =>
-      queryClient.invalidateQueries({ queryKey })
-    )
+    [
+      queryKeys.groups.watchlist(groupId),
+      queryKeys.groups.sharedWishes(groupId),
+      queryKeys.groups.watchlistsAll,
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
   ).then(() => undefined);
 }
 
@@ -28,6 +31,14 @@ export function useGroupWatchlist(groupId: string | undefined, { enabled = true 
     queryKey: queryKeys.groups.watchlist(id),
     queryFn: ({ signal }) => fetchGroupWatchlist(id, signal),
     enabled: enabled && !!groupId,
+  });
+}
+
+export function useGroupSharedWishes(groupId: string) {
+  return useQuery({
+    queryKey: queryKeys.groups.sharedWishes(groupId),
+    queryFn: ({ signal }) => fetchGroupSharedWishes(groupId, signal),
+    enabled: !!groupId,
   });
 }
 

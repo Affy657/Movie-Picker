@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { setupServer } from 'msw/node';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { buildMyEventSummary } from '@/test-utils/myEventSummary';
@@ -100,6 +100,38 @@ const TO_RATE = buildMyEventSummary({
   hasWinnerToRate: true,
   groupId: 'g1',
 });
+
+const NO_WINNER = buildMyEventSummary({
+  id: 'e5',
+  slug: 'courts',
+  title: 'Soirée courts métrages',
+  date: '2026-11-15',
+  lifecycle: 'finished',
+  winnerMovies: [],
+  groupId: 'g1',
+});
+
+const AFTERSUN = {
+  tmdbId: 965150,
+  mediaType: 'movie' as const,
+  title: 'Aftersun',
+  year: '2022',
+  posterPath: '/aftersun.jpg',
+  voteAverage: 7.7,
+  runtimeMinutes: 102,
+  genreIds: [18],
+  memberIds: ['u1', 'u2', 'u3'],
+  inGroupWatchlist: false,
+};
+
+const PAST_LIVES = {
+  ...AFTERSUN,
+  tmdbId: 666277,
+  title: 'Past Lives',
+  posterPath: null,
+  memberIds: ['u2', 'u4'],
+  inGroupWatchlist: true,
+};
 
 const ON_HOLD = buildMyEventSummary({
   id: 'e6',
@@ -495,8 +527,8 @@ describe('GroupPage', () => {
     expect(
       within(upcoming).getByRole('link', { name: 'Ouvrir la soirée Soirée du jeudi 19 novembre' })
     ).toHaveAttribute('href', '/e/suspens');
-    await user.click(screen.getByRole('tab', { name: /Membres/ }));
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Vient jeudi');
+    expect(screen.getByRole('region', { name: 'Membres' })).toHaveTextContent('Vient jeudi');
+    expect(user).toBeDefined();
   });
 
   it('shows no next night while the only night left is on hold', async () => {
@@ -515,21 +547,51 @@ describe('GroupPage', () => {
     expect(screen.queryByText('Pas encore rejoint')).toBeNull();
   });
 
-  it('shows the films the group watched with their ratings', async () => {
-    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
+  it('lists every finished night of the group in its history, with its winner and ratings', async () => {
+    server.use(
+      signedInAs(ALICE),
+      ...createGroupsHandlers([{ ...JEUDIS, pastNights: [PAST, NO_WINNER, TO_RATE] }])
+    );
     renderPage();
 
-    expect(await screen.findByRole('tab', { name: /Films/ })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    const films = screen.getByRole('tabpanel');
-    const phare = within(films).getByRole('link', { name: /Les Enfants du phare/ });
+    const history = await screen.findByRole('region', { name: 'Historique' });
+    expect(screen.queryByRole('tablist')).toBeNull();
+    const rows = within(history).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    const phare = within(history).getByRole('link', { name: /Soirée phare/ });
     expect(phare).toHaveAttribute('href', '/e/phare');
+    expect(phare).toHaveTextContent('Les Enfants du phare');
     expect(phare).toHaveTextContent('Vous 4/5');
     expect(phare).toHaveTextContent('Note moyenne du groupe : 4,1/5');
-    const kyoto = within(films).getByRole('link', { name: /Minuit à Kyoto/ });
-    expect(kyoto).toHaveTextContent('À noter');
+    expect(within(history).getByRole('link', { name: /Soirée courts métrages/ })).toHaveTextContent(
+      'Pas de film retenu'
+    );
+    expect(within(history).getByRole('link', { name: /Soirée Kyoto/ })).toHaveTextContent(
+      'À noter'
+    );
+  });
+
+  it('shows the five latest nights first, then all of them on demand', async () => {
+    const nights = Array.from({ length: 7 }, (_, index) =>
+      buildMyEventSummary({
+        id: `old-${index}`,
+        slug: `old-${index}`,
+        title: `Soirée ${index + 1}`,
+        date: `2026-10-${String(20 - index).padStart(2, '0')}`,
+        lifecycle: 'finished',
+        groupId: 'g1',
+      })
+    );
+    server.use(signedInAs(ALICE), ...createGroupsHandlers([{ ...JEUDIS, pastNights: nights }]));
+    const user = userEvent.setup();
+    renderPage();
+
+    const history = await screen.findByRole('region', { name: 'Historique' });
+    expect(within(history).getAllByRole('listitem')).toHaveLength(5);
+    await user.click(within(history).getByRole('button', { name: 'Voir les 7 soirées' }));
+
+    expect(within(history).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(history).queryByRole('button', { name: /Voir les/ })).toBeNull();
   });
 
   it('asks the poster relay for posters at their display size, not the stored w500', async () => {
@@ -558,21 +620,19 @@ describe('GroupPage', () => {
     expect(proposed.querySelector('img')?.getAttribute('src')).toMatch(
       /\/api\/v1\/posters\/tmdb\/w185\/heat\.jpg$/
     );
-    const phare = within(screen.getByRole('tabpanel')).getByRole('link', {
-      name: /Les Enfants du phare/,
+    const phare = within(screen.getByRole('region', { name: 'Historique' })).getByRole('link', {
+      name: /Soirée phare/,
     });
     expect(phare.querySelector('img')?.getAttribute('src')).toMatch(
-      /\/api\/v1\/posters\/tmdb\/w342\/phare\.jpg$/
+      /\/api\/v1\/posters\/tmdb\/w185\/phare\.jpg$/
     );
   });
 
   it('tells which members come to the next night', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
-    const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('tab', { name: /Membres/ }));
-    const members = screen.getByRole('tabpanel');
+    const members = await screen.findByRole('region', { name: 'Membres' });
     const rows = within(members).getAllByRole('listitem');
     expect(rows).toHaveLength(4);
     expect(rows[0]).toHaveTextContent('Léa Moreau');
@@ -585,11 +645,9 @@ describe('GroupPage', () => {
 
   it('leads from a member to their profile', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
-    const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('tab', { name: /Membres/ }));
-    const members = screen.getByRole('tabpanel');
+    const members = await screen.findByRole('region', { name: 'Membres' });
 
     expect(within(members).getByRole('link', { name: /Léa Moreau/ })).toHaveAttribute(
       'href',
@@ -610,9 +668,7 @@ describe('GroupPage', () => {
     expect(upcoming).toHaveTextContent('Aucune soirée prévue');
     await user.click(within(upcoming).getByRole('button', { name: 'Nouvelle soirée' }));
     expect(openCreateEvent).toHaveBeenCalledWith({ groupId: 'g1' });
-    expect(screen.getByRole('tabpanel')).toHaveTextContent(
-      'Les films gagnants du groupe arriveront ici après sa première soirée.'
-    );
+    expect(screen.queryByRole('region', { name: 'Historique' })).toBeNull();
     expect(screen.queryByText('Pas encore rejoint')).toBeNull();
   });
 
@@ -633,17 +689,65 @@ describe('GroupPage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/groupes$/);
   });
 
-  it('lets a member leave the group from the members tab', async () => {
-    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
+  it('shows the first eight members, then all of them on demand', async () => {
+    const crowd = Array.from({ length: 10 }, (_, index) => ({
+      userId: `c${index}`,
+      handle: `c${index}`,
+      displayName: `Membre ${index + 1}`,
+      avatarId: null,
+    }));
+    server.use(
+      signedInAs(ALICE),
+      ...createGroupsHandlers([
+        { ...JEUDIS, members: [{ ...LEA, role: 'owner' }, ALICE, ...crowd] },
+      ])
+    );
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('tab', { name: /Membres/ }));
+    const members = await screen.findByRole('region', { name: 'Membres' });
+    expect(within(members).getAllByRole('listitem')).toHaveLength(8);
+    await user.click(within(members).getByRole('button', { name: 'Voir les 12 membres' }));
+
+    expect(within(members).getAllByRole('listitem')).toHaveLength(12);
+  });
+
+  it('shows the films several members want to see, and adds one to the group list', async () => {
+    let added: unknown = null;
+    server.use(
+      signedInAs(ALICE),
+      http.post(`${TEST_API_V1}/groups/g1/watchlist/items`, async ({ request }) => {
+        added = await request.json();
+        return new HttpResponse(null, { status: 201 });
+      }),
+      ...createGroupsHandlers([{ ...JEUDIS, sharedWishes: [AFTERSUN, PAST_LIVES] }])
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const wishes = await screen.findByRole('region', { name: 'Envies communes' });
+    const [aftersun, pastLives, ...others] = within(wishes).getAllByRole('listitem');
+    expect(others).toHaveLength(0);
+    expect(aftersun).toHaveTextContent('Aftersun');
+    expect(aftersun).toHaveTextContent('3 membres');
+    expect(within(pastLives!).queryByRole('button', { name: /Ajouter/ })).toBeNull();
+    expect(pastLives).toHaveTextContent('Dans la liste');
+
     await user.click(
-      within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Quitter le groupe' })
+      within(aftersun!).getByRole('button', { name: 'Ajouter Aftersun à la liste du groupe' })
     );
 
-    expect(await screen.findByTestId('leave-group-dialog')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(added).toMatchObject({ tmdbId: 965150, mediaType: 'movie', title: 'Aftersun' })
+    );
+  });
+
+  it('leaves out the shared wishes while no film is in two lists', async () => {
+    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
+    renderPage();
+
+    await screen.findByRole('region', { name: 'À venir' });
+    expect(screen.queryByRole('region', { name: 'Envies communes' })).toBeNull();
   });
 
   it('lets the creator rename and delete the group', async () => {
@@ -702,75 +806,55 @@ describe('GroupPage', () => {
     );
   });
 
-  it('ranks the members on the rating of their films, the viewer named and the rest not ranked yet', async () => {
+  it('shows the top three of the chosen stat beside the page', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([RANKED_JEUDIS]));
     const user = userEvent.setup();
     renderPage();
-    await user.click(await screen.findByRole('tab', { name: 'Classement' }));
-    const ranking = screen.getByRole('tabpanel');
-    expect(
-      await within(ranking).findByText('Qui propose les meilleurs films ?')
-    ).toBeInTheDocument();
-    expect(ranking).toHaveTextContent(
-      'Sur les 16 soirées terminées de ses membres, tous groupes confondus.'
-    );
-    expect(within(ranking).getByRole('button', { name: 'Note de ses films' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    const podium = within(ranking).getByRole('list', { name: 'Podium' });
-    const places = within(podium).getAllByRole('listitem');
+
+    const ranking = await screen.findByRole('region', { name: 'Classement' });
+    const top = await within(ranking).findByRole('list', { name: 'Podium' });
+    const places = within(top).getAllByRole('listitem');
     expect(places).toHaveLength(3);
-    expect(places[0]).toHaveTextContent(/1re place.*Léa Moreau.*4,3\/5.*6 films notés/);
-    expect(places[1]).toHaveTextContent(/2e place.*Vous.*3,9\/5.*4 films notés/);
-    expect(places[2]).toHaveTextContent(/3e place.*Sam.*3,4\/5.*2 films notés/);
-    expect(within(podium).getByRole('link', { name: 'Léa Moreau' })).toHaveAttribute(
-      'href',
-      '/u/lea'
-    );
-    expect(ranking).toHaveTextContent('Pas encore classés');
-    expect(ranking).toHaveTextContent('Aucun film gagnant pour l’instant');
+    expect(places[0]).toHaveTextContent(/1.*Léa Moreau.*4,3\/5/);
+    expect(places[1]).toHaveTextContent(/2.*Vous.*3,9\/5/);
+    expect(places[2]).toHaveTextContent(/3.*Sam.*3,4\/5/);
+
+    await user.click(within(ranking).getByRole('button', { name: /Statistique comparée/ }));
+    await user.click(screen.getByRole('option', { name: 'Soirées' }));
+
+    expect(
+      within(within(ranking).getByRole('list', { name: 'Podium' })).getAllByRole('listitem')[0]
+    ).toHaveTextContent(/1.*Léa Moreau.*15/);
   });
 
-  it('switches the compared stat from its chips, members on a tie sharing a place', async () => {
+  it('opens the whole ranking in a window, on the stat already chosen', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([RANKED_JEUDIS]));
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('tab', { name: 'Classement' }));
-    const ranking = screen.getByRole('tabpanel');
-    await user.click(await within(ranking).findByRole('button', { name: 'Soirées' }));
+    const ranking = await screen.findByRole('region', { name: 'Classement' });
+    await user.click(await within(ranking).findByRole('button', { name: 'Tout le classement' }));
 
-    expect(within(ranking).getByRole('button', { name: 'Soirées' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Qui propose les meilleurs films ?')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent(
+      'Sur les 16 soirées terminées de ses membres, tous groupes confondus.'
     );
-    expect(within(ranking).getByText('Qui a fait le plus de soirées ?')).toBeInTheDocument();
-    const rows = within(ranking).getAllByRole('listitem');
-    expect(rows.map((row) => row.textContent)).toEqual([
-      expect.stringContaining('Léa Moreau'),
-      expect.stringContaining('Vous'),
-      expect.stringContaining('Sam'),
-      expect.stringContaining('Hugo'),
-    ]);
+    expect(dialog).toHaveTextContent('Pas encore classés');
+    expect(dialog).toHaveTextContent('Aucun film gagnant pour l’instant');
+    await user.click(within(dialog).getByRole('button', { name: 'Soirées' }));
+    expect(within(dialog).getByText('Qui a fait le plus de soirées ?')).toBeInTheDocument();
+    const rows = within(dialog).getAllByRole('listitem');
     expect(rows[1]).toHaveTextContent('Ex æquo, soirées terminées');
-    expect(rows[2]).toHaveTextContent('Ex æquo, soirées terminées');
     expect(rows[3]).toHaveTextContent(/4.*Hugo.*soirées terminées.*3/);
   });
 
-  it('says the ranking starts after the first finished night of the group', async () => {
+  it('leaves the ranking out until a member has a finished night', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
-    const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('tab', { name: 'Classement' }));
-    const ranking = screen.getByRole('tabpanel');
-    expect(
-      await within(ranking).findByText(
-        'Le classement démarre après la première soirée terminée d’un membre, quand un film a gagné.'
-      )
-    ).toBeInTheDocument();
-    expect(within(ranking).queryByRole('button', { name: 'Note de ses films' })).toBeNull();
+    await screen.findByRole('region', { name: 'À venir' });
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Classement' })).toBeNull());
   });
 
   it('offers to try the ranking again when it does not load, the rest of the page staying', async () => {
@@ -788,8 +872,7 @@ describe('GroupPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('tab', { name: 'Classement' }));
-    const ranking = screen.getByRole('tabpanel');
+    const ranking = await screen.findByRole('region', { name: 'Classement' });
     expect(
       await within(ranking).findByText('Impossible de charger le classement.')
     ).toBeInTheDocument();
@@ -797,9 +880,7 @@ describe('GroupPage', () => {
 
     await user.click(within(ranking).getByRole('button', { name: 'Réessayer' }));
 
-    expect(
-      await within(ranking).findByText('Qui propose les meilleurs films ?')
-    ).toBeInTheDocument();
+    expect(await within(ranking).findByRole('list', { name: 'Podium' })).toBeInTheDocument();
   });
 
   it('says the group cannot be found, without crashing', async () => {

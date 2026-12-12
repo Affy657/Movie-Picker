@@ -1,17 +1,17 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
-import { UserPlus } from 'lucide-react';
+import { useState } from 'react';
 import { ROUTES } from '@/app/routes';
 import Avatar from '@/shared/components/Avatar';
 import Button from '@/shared/components/Button';
 import Chip from '@/shared/components/Chip';
-import LinkButton from '@/shared/components/LinkButton';
-import { ICON_SIZE } from '@/shared/components/iconSize';
+import PersonRow from '@/shared/components/PersonRow';
 import { useLocale, useTranslation } from '@/shared/i18n';
 import type { LocaleCode } from '@/shared/i18n/locales';
 import type { FriendGroupDetail, FriendGroupMember } from '@/features/groups/api/groupsApi';
+import GroupSection from '@/features/groups/components/GroupSection';
 import { splitUpcomingNights } from '@/features/groups/utils/groupNights';
 import styles from './GroupMembers.module.css';
+
+const FIRST_MEMBERS = 8;
 
 function weekdayOf(isoDate: string, locale: LocaleCode): string | null {
   const [year, month, day] = isoDate.split('-').map((part) => Number.parseInt(part, 10));
@@ -44,75 +44,52 @@ function useMembersPresence(group: FriendGroupDetail, viewerId: string | undefin
   };
 }
 
-function MemberIdentity({
-  handle,
-  children,
-}: Readonly<{ handle: string | null; children: ReactNode }>) {
-  if (!handle) return <span className={styles.identity}>{children}</span>;
-  return (
-    <Link to={ROUTES.profile(handle)} className={styles.identity}>
-      {children}
-    </Link>
-  );
-}
-
 export default function GroupMembersPanel({
   group,
   viewerId,
-  onInvite,
-  onLeave,
-}: Readonly<{
-  group: FriendGroupDetail;
-  viewerId: string | undefined;
-  onInvite?: () => void;
-  onLeave?: () => void;
-}>) {
+}: Readonly<{ group: FriendGroupDetail; viewerId: string | undefined }>) {
   const { t } = useTranslation();
   const presence = useMembersPresence(group, viewerId);
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? presence.members : presence.members.slice(0, FIRST_MEMBERS);
   return (
-    <div className={styles.panel}>
+    <GroupSection title={t('groups.page.members')}>
       <ul className={styles.rows}>
-        {presence.members.map((member) => {
+        {shown.map((member) => {
           const line = presence.presenceOf(member);
           return (
-            <li key={member.userId} className={styles.row}>
-              <MemberIdentity handle={member.handle}>
+            <PersonRow
+              key={member.userId}
+              avatar={
                 <Avatar
                   avatarId={member.avatarId}
                   pseudo={member.displayName}
                   size="md"
                   frame={member.avatarFrame}
                 />
-                <span className={styles.rowText}>
-                  <span className={styles.name}>{presence.nameOf(member)}</span>
-                  {line ? (
-                    <span className={presence.comes(member) ? styles.comes : styles.absent}>
-                      {line}
-                    </span>
-                  ) : null}
-                </span>
-              </MemberIdentity>
-              {member.role === 'owner' ? (
-                <Chip size="sm">{t('groups.members.ownerBadge')}</Chip>
-              ) : null}
-            </li>
+              }
+              name={presence.nameOf(member)}
+              badges={
+                member.role === 'owner' ? (
+                  <Chip size="sm">{t('groups.members.ownerBadge')}</Chip>
+                ) : null
+              }
+              detail={
+                line ? (
+                  <span className={presence.comes(member) ? styles.comes : undefined}>{line}</span>
+                ) : null
+              }
+              to={member.handle ? ROUTES.profile(member.handle) : undefined}
+              className={styles.row}
+            />
           );
         })}
       </ul>
-      <div className={styles.footer}>
-        {onInvite ? (
-          <Button variant="secondary" onClick={onInvite}>
-            <UserPlus size={ICON_SIZE.md} aria-hidden />
-            {t('groups.page.invite')}
-          </Button>
-        ) : null}
-        <p className={styles.hint}>{t('groups.page.membersHint')}</p>
-        {onLeave ? (
-          <LinkButton size="sm" className={styles.leave} onClick={onLeave}>
-            {t('groups.page.leave')}
-          </LinkButton>
-        ) : null}
-      </div>
-    </div>
+      {shown.length < presence.members.length ? (
+        <Button variant="ghost" size="sm" className={styles.more} onClick={() => setExpanded(true)}>
+          {t('groups.page.membersShowAll', { count: presence.members.length })}
+        </Button>
+      ) : null}
+    </GroupSection>
   );
 }

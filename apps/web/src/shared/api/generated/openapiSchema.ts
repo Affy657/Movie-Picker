@@ -6627,6 +6627,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{id}/shared-wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FriendGroupSharedWishesResponse"];
+                        "application/json": components["schemas"]["FriendGroupSharedWishesResponse"];
+                        "text/json": components["schemas"]["FriendGroupSharedWishesResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups/{id}/watchlist/availability": {
         parameters: {
             query?: never;
@@ -16896,6 +16971,24 @@ export interface components {
         };
         /** @enum {string} */
         FriendGroupRole: "owner" | "member";
+        FriendGroupSharedWishResponse: {
+            /** Format: int32 */
+            tmdbId: number;
+            mediaType: components["schemas"]["MovieMediaType"];
+            title: string;
+            year: string;
+            posterPath: string | null;
+            /** Format: double */
+            voteAverage: number | null;
+            /** Format: int32 */
+            runtimeMinutes: number | null;
+            genreIds: number[];
+            memberIds: string[];
+            inGroupWatchlist: boolean;
+        };
+        FriendGroupSharedWishesResponse: {
+            items: components["schemas"]["FriendGroupSharedWishResponse"][];
+        };
         FriendGroupShowcaseResponse: {
             groupId: string;
             /** Format: int32 */
