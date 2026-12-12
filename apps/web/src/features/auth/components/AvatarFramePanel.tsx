@@ -76,9 +76,9 @@ export default function AvatarFramePanel({ avatarId, pseudo, currentFrame }: Rea
     if (choice === (currentFrame ?? NO_FRAME)) return;
     try {
       await choose.mutateAsync(choice === NO_FRAME ? null : choice);
-    } catch (caught) {
+    } catch (error_) {
       setPreviewed(null);
-      setError(apiReasonMessage(caught) ?? t('auth.account.frames.saveError'));
+      setError(apiReasonMessage(error_) ?? t('auth.account.frames.saveError'));
     }
   }
 
