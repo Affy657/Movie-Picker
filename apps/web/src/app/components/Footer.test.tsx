@@ -10,6 +10,7 @@ import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapp
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { UserProfile } from '@/features/auth/types';
 import type { BeforeInstallPromptEvent } from '@/shared/pwa/pwaInstall';
+import { PopcornOpenContext } from '@/shared/contexts/PopcornTapContext';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 
@@ -140,6 +141,45 @@ describe('Footer navigation', () => {
       expect(within(nav).getByRole('link', { name: memberPage })).toBeInTheDocument();
     }
     expect(within(nav).queryByRole('link', { name: 'Créer un compte' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Footer mini-game', () => {
+  const member = {
+    userId: 'u1',
+    displayName: 'Alice',
+    emailMasked: 'a***@test.local',
+    handle: 'alice',
+  } as UserProfile;
+
+  function renderFooterWithGame(user: UserProfile | null) {
+    const openGame = vi.fn();
+    const client = createTestQueryClient();
+    if (user) client.setQueryData(queryKeys.auth.me, user);
+    render(
+      <AppTestProviders client={client}>
+        <MemoryRouter>
+          <PopcornOpenContext.Provider value={openGame}>
+            <Footer />
+          </PopcornOpenContext.Provider>
+        </MemoryRouter>
+      </AppTestProviders>
+    );
+    return openGame;
+  }
+
+  it.each([
+    ['a visitor', null],
+    ['a member', member],
+  ])('opens the Pop-corn game from the navigation column for %s', async (_reader, user) => {
+    const openGame = renderFooterWithGame(user);
+
+    const nav = screen.getByText('Navigation').parentElement!;
+    const entry = within(nav).getByRole('button', { name: 'Mini-jeu Pop-corn' });
+    expect(entry).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.setup().click(entry);
+
+    expect(openGame).toHaveBeenCalledOnce();
   });
 });
 

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Pop-corn dans le pied de page** : le mini-jeu se lance aussi depuis le lien Mini-jeu Pop-corn, en bas de chaque page.
+
 ## [1.62.0] - 2026-12-12
 
 ### Added
