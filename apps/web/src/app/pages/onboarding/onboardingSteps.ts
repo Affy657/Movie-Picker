@@ -12,12 +12,11 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 export type OnboardingDevice = {
   pushSupported: boolean;
-  needsHomeScreen: boolean;
   canInstall: boolean;
 };
 
 function isOffered(step: OnboardingStep, device: OnboardingDevice): boolean {
-  if (step === 'notifications') return device.pushSupported || device.needsHomeScreen;
+  if (step === 'notifications') return device.pushSupported;
   if (step === 'install') return device.canInstall;
   return true;
 }
@@ -26,10 +25,14 @@ export function availableOnboardingSteps(device: OnboardingDevice): OnboardingSt
   return ONBOARDING_STEPS.filter((step) => isOffered(step, device));
 }
 
-export function firstOnboardingStep(
+function rankOf(step: string | null): number {
+  return Math.max(ONBOARDING_STEPS.indexOf(step as OnboardingStep), 0);
+}
+
+export function resumeOnboardingStep(
   steps: ReadonlyArray<OnboardingStep>,
   saved: string | null
-): number {
-  const index = steps.findIndex((step) => step === saved);
-  return Math.max(index, 0);
+): OnboardingStep | null {
+  const savedRank = rankOf(saved);
+  return steps.find((step) => rankOf(step) >= savedRank) ?? null;
 }

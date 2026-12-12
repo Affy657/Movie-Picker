@@ -340,7 +340,11 @@ export default function AppShell() {
   return (
     <CreateEventDialogProvider>
       <CommandPaletteProvider>
-        <div className={styles.root} data-header-hidden={headerHidden || undefined}>
+        <div
+          className={styles.root}
+          data-header-hidden={headerHidden || undefined}
+          data-focus={isFocusRoute || undefined}
+        >
           <a href="#main-content" className={styles.skipLink}>
             {t('nav.skipToMain')}
           </a>

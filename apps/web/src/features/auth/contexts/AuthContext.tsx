@@ -98,6 +98,7 @@ const ACCOUNT_TRACES_OWNER_KEY = 'mp.account-traces-owner';
 function forgetAccountTraces(): void {
   clearStoredEventIdentities();
   forgetRecentPages();
+  endOnboarding();
 }
 
 function keepAccountTracesOf(ownerId: string | null): void {
@@ -205,7 +206,6 @@ export function AuthProvider({
     setSessionExpired(false);
     await queryClient.cancelQueries({ queryKey: queryKeys.auth.me });
     forgetAccountTraces();
-    endOnboarding();
     queryClient.setQueryData(queryKeys.auth.me, null);
     await signedOutStateRendered();
     await resetAccountQueries();
@@ -254,11 +254,11 @@ export function AuthProvider({
   const { mutateAsync: runPasskeySignUp } = useMutation({
     mutationFn: async ({ token, credential, returnTo }: PasskeyCeremony) => {
       await postPasskeySignUp(token, credential, returnTo);
+      startOnboarding();
       await invalidateSession();
     },
     onSuccess: (_result, { returnTo }) => {
       setSignOutPending(false);
-      startOnboarding();
       track('user_signed_up', { method: 'passkey', origin: entryOriginOf(returnTo) });
     },
   });
@@ -266,11 +266,11 @@ export function AuthProvider({
   const { mutateAsync: runRegister } = useMutation({
     mutationFn: async ({ email, password, displayName, returnTo }: EmailSignUp) => {
       await postAuthRegister(email, password, displayName, returnTo);
+      startOnboarding();
       await invalidateSession();
     },
     onSuccess: (_result, { returnTo }) => {
       setSignOutPending(false);
-      startOnboarding();
       track('user_signed_up', { method: 'email', origin: entryOriginOf(returnTo) });
     },
   });

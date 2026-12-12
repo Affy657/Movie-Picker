@@ -125,7 +125,7 @@ export const fr = {
     },
     install: {
       title: 'Installer l’app',
-      text: 'Movie Picker s’installe sur l’écran d’accueil et s’ouvre en plein écran, sans passer par un store.',
+      text: 'Movie Picker s’installe sur l’écran d’accueil, s’ouvre en plein écran et vous prévient des soirées, sans passer par un store.',
     },
     done: {
       title: 'Bienvenue, {{name}} !',

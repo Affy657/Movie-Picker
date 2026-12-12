@@ -124,7 +124,7 @@ export const en: BaseLocale = {
     },
     install: {
       title: 'Install the app',
-      text: 'Movie Picker installs on your home screen and opens full screen, without an app store.',
+      text: 'Movie Picker installs on your home screen, opens full screen and tells you about movie nights, without an app store.',
     },
     done: {
       title: 'Welcome, {{name}}!',

@@ -4,7 +4,7 @@ import { ROUTES } from '@/app/routes';
 import type { UserProfile } from '@/features/auth/types';
 import { useOpenCreateEvent } from '@/features/events/components/create-event/createEventDialogContext';
 import Avatar from '@/shared/components/Avatar';
-import Button, { buttonClass } from '@/shared/components/Button';
+import Button, { buttonClass, withNudgedText } from '@/shared/components/Button';
 import { useTranslation } from '@/shared/i18n';
 import styles from './OnboardingPage.module.css';
 
@@ -34,16 +34,16 @@ export default function OnboardingDone({ user, returnTo, titleRef }: Readonly<Pr
       <p className={styles.doneBody}>{t('onboarding.done.body')}</p>
       {returnTo === ROUTES.home ? (
         <div className={styles.doneActions}>
-          <Link to={ROUTES.home} className={buttonClass({ className: styles.doneAction })}>
-            {t('onboarding.done.explore')}
+          <Link to={ROUTES.home} className={buttonClass()}>
+            {withNudgedText(t('onboarding.done.explore'))}
           </Link>
-          <Button variant="primary" className={styles.doneAction} onClick={() => openCreateEvent()}>
+          <Button variant="primary" onClick={() => openCreateEvent()}>
             {t('onboarding.done.create')}
           </Button>
         </div>
       ) : (
         <Link to={returnTo} className={buttonClass({ variant: 'primary' })}>
-          {t('onboarding.done.continue')}
+          {withNudgedText(t('onboarding.done.continue'))}
         </Link>
       )}
     </div>

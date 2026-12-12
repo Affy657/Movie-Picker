@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useAvatarPicker } from '@/features/auth/components/useAvatarPicker';
 import { useAvatarPhotoActions } from '@/features/auth/hooks/useAvatarPhotoActions';
@@ -8,7 +9,10 @@ import styles from './OnboardingSteps.module.css';
 
 const stayOnTheStep = () => undefined;
 
-export default function PhotoStep({ user }: Readonly<{ user: UserProfile }>) {
+export default function PhotoStep({
+  user,
+  onBusyChange,
+}: Readonly<{ user: UserProfile; onBusyChange: (busy: boolean) => void }>) {
   const { patchProfile } = useAuth();
   const { uploadPhoto, deletePhoto } = useAvatarPhotoActions();
   const picker = useAvatarPicker({
@@ -25,6 +29,9 @@ export default function PhotoStep({ user }: Readonly<{ user: UserProfile }>) {
     onDeletePhoto: deletePhoto,
     onClose: stayOnTheStep,
   });
+
+  const { busy } = picker;
+  useEffect(() => onBusyChange(busy), [busy, onBusyChange]);
 
   return (
     <div className={styles.stack}>

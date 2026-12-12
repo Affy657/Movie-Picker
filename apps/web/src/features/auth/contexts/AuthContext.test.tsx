@@ -14,7 +14,7 @@ import {
   markSignOutPending,
 } from '@/features/auth/session-hint';
 import type { UserProfile } from '@/features/auth/types';
-import { endOnboarding, readOnboarding } from '@/features/auth/welcome';
+import { endOnboarding, readOnboarding, startOnboarding } from '@/features/auth/welcome';
 import { ApiError } from '@/shared/api/apiError';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
@@ -484,6 +484,7 @@ describe('AuthProvider session end', () => {
     localStorage.setItem('mp.account-traces-owner', 'u0');
     recordRecentPage({ to: '/soirees/secrete', label: 'Soirée privée', kind: 'night' });
     setStoredParticipant('soiree-secrete', 'p0', 'Zoé');
+    startOnboarding();
     let auth: ReturnType<typeof useAuth> | undefined;
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -500,6 +501,7 @@ describe('AuthProvider session end', () => {
     await waitFor(() => expect(auth?.user?.userId).toBe('u1'));
     await waitFor(() => expect(readRecentPages()).toEqual([]));
     expect(getStoredParticipant('soiree-secrete')).toBeNull();
+    expect(readOnboarding()).toBeNull();
   });
 
   it('forgets the account data of this tab once the session check answers signed out', async () => {

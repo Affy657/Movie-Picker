@@ -57,6 +57,29 @@ function pushState(overrides: Partial<ReturnType<typeof usePushNotifications>> =
   };
 }
 
+type InstallMode = 'native' | 'ios' | 'generic' | null;
+
+function installModeOf(install: boolean, iosBrowser: boolean): InstallMode {
+  if (iosBrowser) return 'ios';
+  return install ? 'native' : 'generic';
+}
+
+function installCan(mode: InstallMode) {
+  vi.mocked(usePwaInstall).mockReturnValue({
+    shouldShow: mode !== null,
+    mode,
+    promptInstall: vi.fn(),
+  });
+  vi.mocked(usePwaInstallClick).mockReturnValue({
+    shouldShow: mode !== null,
+    mode,
+    guideOpen: false,
+    guideMode: mode === 'ios' ? 'ios' : 'generic',
+    onClick: installClick,
+    closeGuide: vi.fn(),
+  });
+}
+
 function deviceCan({
   push = false,
   iosBrowser = false,
@@ -65,19 +88,7 @@ function deviceCan({
   vi.mocked(isPushSupported).mockReturnValue(push);
   vi.mocked(isIosRuntime).mockReturnValue(iosBrowser);
   vi.mocked(isStandaloneRuntime).mockReturnValue(false);
-  vi.mocked(usePwaInstall).mockReturnValue({
-    shouldShow: install || iosBrowser,
-    mode: iosBrowser ? 'ios' : 'native',
-    promptInstall: vi.fn(),
-  });
-  vi.mocked(usePwaInstallClick).mockReturnValue({
-    shouldShow: install || iosBrowser,
-    mode: iosBrowser ? 'ios' : 'native',
-    guideOpen: false,
-    guideMode: iosBrowser ? 'ios' : 'generic',
-    onClick: installClick,
-    closeGuide: vi.fn(),
-  });
+  installCan(installModeOf(install, iosBrowser));
 }
 
 function renderOnboarding(path = '/bienvenue') {
@@ -172,6 +183,43 @@ describe('OnboardingPage (MSW)', () => {
       expect(await screen.findByText('Étape 1 sur 7')).toBeInTheDocument();
     });
 
+    it('leaves out the installation where the browser can only explain it', async () => {
+      deviceCan({ push: true });
+
+      renderOnboarding();
+
+      expect(await screen.findByText('Étape 1 sur 6')).toBeInTheDocument();
+    });
+
+    it('drops the installation once the app turns out to be installed already', async () => {
+      deviceCan({ push: true, install: true });
+      const { rerender } = renderOnboarding();
+      await screen.findByText('Étape 1 sur 7');
+
+      installCan(null);
+      rerender(
+        <AppTestProviders>
+          <MemoryRouter initialEntries={['/bienvenue']}>
+            <Routes>
+              <Route path="/bienvenue" element={<OnboardingPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AppTestProviders>
+      );
+
+      expect(await screen.findByText('Étape 1 sur 6')).toBeInTheDocument();
+    });
+
+    it('moves on by one step only on a double click', async () => {
+      const user = userEvent.setup();
+      renderOnboarding();
+      await heading('Votre nom et votre pseudo');
+
+      await user.dblClick(screen.getByRole('button', { name: 'Passer' }));
+
+      expect(await heading('Votre photo')).toBeInTheDocument();
+    });
+
     it('resumes at the step it was left on', async () => {
       saveOnboardingStep('settings');
 
@@ -245,6 +293,19 @@ describe('OnboardingPage (MSW)', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
         'Votre nom et votre pseudo'
       );
+      expect(patches).toEqual([]);
+    });
+
+    it('refuses an empty handle under its own field', async () => {
+      const user = userEvent.setup();
+      renderOnboarding();
+      await heading('Votre nom et votre pseudo');
+
+      await user.clear(screen.getByLabelText('Pseudo'));
+      await user.click(screen.getByRole('button', { name: 'Continuer' }));
+
+      expect(await screen.findByText('Le pseudo est requis.')).toBeInTheDocument();
+      expect(screen.getByLabelText('Pseudo')).toHaveAttribute('aria-invalid', 'true');
       expect(patches).toEqual([]);
     });
 
@@ -336,6 +397,30 @@ describe('OnboardingPage (MSW)', () => {
       await waitFor(() => expect(patches).toHaveLength(1));
       expect(patches[0]).toHaveProperty('avatarId');
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Votre photo');
+    });
+    it('holds the step while the chosen picture is being saved', async () => {
+      const user = userEvent.setup();
+      let answer: () => void = () => undefined;
+      server.use(
+        http.patch(`${TEST_API_V1}/auth/me`, async ({ request }) => {
+          const body = (await request.json()) as Record<string, unknown>;
+          await new Promise<void>((resolve) => {
+            answer = resolve;
+          });
+          me = { ...me, ...body };
+          return apiJson<'UserProfileResponse'>(me);
+        })
+      );
+      saveOnboardingStep('photo');
+      renderOnboarding();
+      await heading('Votre photo');
+
+      await user.click(screen.getByRole('radio', { name: 'Le pingouin, Animaux' }));
+
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Continuer' })).toBeDisabled());
+      expect(screen.getByRole('button', { name: 'Passer' })).toBeDisabled();
+      answer();
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Continuer' })).toBeEnabled());
     });
   });
 
@@ -463,20 +548,13 @@ describe('OnboardingPage (MSW)', () => {
       expect(await screen.findByText(/Les notifications ont été bloquées/)).toBeInTheDocument();
     });
 
-    it('asks an iPhone browser to add the app to the home screen first', async () => {
-      const user = userEvent.setup();
+    it('asks an iPhone browser once to add the app, which also brings the notifications', async () => {
       deviceCan({ iosBrowser: true });
-      vi.mocked(usePushNotifications).mockReturnValue(
-        pushState({ supported: false, permission: 'unsupported' })
-      );
       saveOnboardingStep('notifications');
       renderOnboarding();
-      await heading('Les notifications');
 
-      expect(screen.getByText(/ne fonctionnent que depuis l’app ajoutée/)).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Installer l’app' }));
-
-      expect(installClick).toHaveBeenCalled();
+      expect(await heading('Installer l’app')).toBeInTheDocument();
+      expect(screen.getByText('Étape 6 sur 6')).toBeInTheDocument();
     });
   });
 

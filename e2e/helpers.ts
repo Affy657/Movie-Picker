@@ -124,6 +124,8 @@ export async function registerAccount(page: Page, displayName: string): Promise<
   await page.getByLabel('Mot de passe', { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole('button', { name: 'Créer mon compte' }).click();
   await page.waitForURL((url) => !url.pathname.startsWith('/register'));
+  await page.getByRole('link', { name: 'Terminer plus tard' }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/bienvenue'));
   await page
     .getByRole('button', { name: 'Menu du compte' })
     .waitFor({ state: 'visible', timeout: 10_000 })

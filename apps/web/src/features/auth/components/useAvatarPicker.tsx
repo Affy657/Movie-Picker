@@ -51,6 +51,7 @@ function initialCategory(currentAvatarId: string): Category {
 export type AvatarPicker = {
   title: string;
   cropping: boolean;
+  busy: boolean;
   closeCrop: () => void;
   close: () => void;
   content: ReactNode;
@@ -77,6 +78,7 @@ export function useAvatarPicker({
   const [selectError, setSelectError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [selecting, setSelecting] = useState(false);
 
   function fileErrorMessage(reason: AvatarPhotoFileError): string {
     return t(FILE_ERROR_KEYS[reason], {
@@ -104,11 +106,14 @@ export function useAvatarPicker({
   async function handleSelect(id: string) {
     setBrowsedAvatarId(null);
     setSelectError(null);
+    setSelecting(true);
     try {
       await onSelect(id);
       onClose();
     } catch (error) {
       setSelectError(apiReasonMessage(error) ?? t('auth.account.avatarSaveError'));
+    } finally {
+      setSelecting(false);
     }
   }
 
@@ -147,6 +152,7 @@ export function useAvatarPicker({
   return {
     title: photo.cropPhoto ? t('auth.account.avatarPhotoCropTitle') : t('auth.account.avatarLabel'),
     cropping: photo.cropPhoto !== null,
+    busy: saving || selecting || photo.cropPhoto !== null,
     closeCrop,
     close: handleClose,
     content: (

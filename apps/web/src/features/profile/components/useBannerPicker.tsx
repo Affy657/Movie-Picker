@@ -44,6 +44,7 @@ export type BannerPickerOptions = {
 export type BannerPicker = {
   title: string;
   cropping: boolean;
+  busy: boolean;
   closeCrop: () => void;
   close: () => void;
   content: ReactNode;
@@ -119,6 +120,7 @@ export function useBannerPicker({
   return {
     title: photo.cropPhoto ? t('profile.banner.cropTitle') : t('profile.banner.pickerTitle'),
     cropping: photo.cropPhoto !== null,
+    busy: saving || photo.cropPhoto !== null,
     closeCrop,
     close: handleClose,
     content: (

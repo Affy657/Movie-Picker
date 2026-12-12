@@ -11,7 +11,7 @@ export default function InstallButton() {
 
   return (
     <>
-      <Button variant="primary" fullWidth onClick={() => void install.onClick()}>
+      <Button variant="secondary" fullWidth onClick={() => void install.onClick()}>
         <Download size={ICON_SIZE.md} aria-hidden />
         {t('pwaInstall.trigger')}
       </Button>

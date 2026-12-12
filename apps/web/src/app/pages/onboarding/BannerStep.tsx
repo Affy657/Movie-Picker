@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useBannerPicker } from '@/features/profile/components/useBannerPicker';
 import { useBannerActions } from '@/features/profile/hooks/useBannerActions';
 import type { UserProfile } from '@/features/auth/types';
@@ -7,7 +8,10 @@ import styles from './OnboardingSteps.module.css';
 
 const stayOnTheStep = () => undefined;
 
-export default function BannerStep({ user }: Readonly<{ user: UserProfile }>) {
+export default function BannerStep({
+  user,
+  onBusyChange,
+}: Readonly<{ user: UserProfile; onBusyChange: (busy: boolean) => void }>) {
   const actions = useBannerActions();
   const banner = user.banner ?? null;
   const picker = useBannerPicker({
@@ -20,6 +24,9 @@ export default function BannerStep({ user }: Readonly<{ user: UserProfile }>) {
     onDeletePhoto: actions.deleteBannerPhoto,
     onClose: stayOnTheStep,
   });
+
+  const { busy } = picker;
+  useEffect(() => onBusyChange(busy), [busy, onBusyChange]);
 
   return (
     <div className={styles.stack}>

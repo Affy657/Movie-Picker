@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import clsx from 'clsx';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import PageFallback from '@/app/components/PageFallback';
@@ -7,11 +7,11 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { UserProfile } from '@/features/auth/types';
 import { endOnboarding, readOnboarding, saveOnboardingStep } from '@/features/auth/welcome';
 import { isPushSupported } from '@/features/notifications/hooks/usePushNotifications';
-import Button, { buttonClass } from '@/shared/components/Button';
+import Button, { buttonClass, withNudgedText } from '@/shared/components/Button';
 import PageLayout from '@/shared/components/PageLayout';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
-import { isIosRuntime, isStandaloneRuntime, usePwaInstall } from '@/shared/hooks/usePwaInstall';
+import { usePwaInstall, type PwaInstallMode } from '@/shared/hooks/usePwaInstall';
 import { useTranslation, type TranslationKey } from '@/shared/i18n';
 import { safeReturnTo } from '@/shared/utils/returnTo';
 import BannerStep from './BannerStep';
@@ -24,7 +24,7 @@ import PhotoStep from './PhotoStep';
 import SettingsStep from './SettingsStep';
 import {
   availableOnboardingSteps,
-  firstOnboardingStep,
+  resumeOnboardingStep,
   type OnboardingStep,
 } from './onboardingSteps';
 import styles from './OnboardingPage.module.css';
@@ -44,18 +44,11 @@ const STEP_TITLE_KEYS: Readonly<Record<OnboardingStep, TranslationKey>> = {
 type StepContentProps = {
   step: OnboardingStep;
   user: UserProfile;
-  needsHomeScreen: boolean;
   onSavingChange: (saving: boolean) => void;
   onDone: () => void;
 };
 
-function StepContent({
-  step,
-  user,
-  needsHomeScreen,
-  onSavingChange,
-  onDone,
-}: Readonly<StepContentProps>) {
+function StepContent({ step, user, onSavingChange, onDone }: Readonly<StepContentProps>) {
   switch (step) {
     case 'name':
       return (
@@ -67,18 +60,22 @@ function StepContent({
         />
       );
     case 'photo':
-      return <PhotoStep user={user} />;
+      return <PhotoStep user={user} onBusyChange={onSavingChange} />;
     case 'banner':
-      return <BannerStep user={user} />;
+      return <BannerStep user={user} onBusyChange={onSavingChange} />;
     case 'settings':
       return <SettingsStep />;
     case 'letterboxd':
       return <LetterboxdStep user={user} />;
     case 'notifications':
-      return <NotificationsStep needsHomeScreen={needsHomeScreen} />;
+      return <NotificationsStep />;
     case 'install':
       return <InstallStep />;
   }
+}
+
+function offersInstall(mode: PwaInstallMode | null): boolean {
+  return mode === 'native' || mode === 'ios';
 }
 
 export default function OnboardingPage() {
@@ -88,44 +85,45 @@ export default function OnboardingPage() {
   const returnTo = safeReturnTo(searchParams.get('returnTo'));
   useNoindexPage(pageTitle(t('onboarding.documentTitle')), ROUTES.welcome);
 
-  const { shouldShow: canInstall } = usePwaInstall();
+  const { mode } = usePwaInstall();
   const [progress] = useState(readOnboarding);
-  const [device] = useState(() => {
-    const needsHomeScreen = isIosRuntime() && !isStandaloneRuntime();
-    const steps = availableOnboardingSteps({
-      pushSupported: isPushSupported(),
-      needsHomeScreen,
-      canInstall,
-    });
-    return { needsHomeScreen, steps };
-  });
-  const { steps } = device;
-  const [index, setIndex] = useState(() => firstOnboardingStep(steps, progress?.step ?? null));
-  const [done, setDone] = useState(false);
+  const [pushSupported] = useState(isPushSupported);
+  const steps = availableOnboardingSteps({ pushSupported, canInstall: offersInstall(mode) });
+  const [wanted, setWanted] = useState(() => progress?.step ?? null);
+  const [finished, setFinished] = useState(false);
   const [saving, setSaving] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const step = resumeOnboardingStep(steps, wanted);
+  const done = finished || step === null;
 
   useEffect(() => {
     if (moved.current) titleRef.current?.focus();
-  }, [index, done]);
+  }, [step, done]);
+
+  useEffect(() => {
+    if (step === null) endOnboarding();
+  }, [step]);
 
   if (!user) return isLoading ? <PageFallback /> : <Navigate to={ROUTES.home} replace />;
-  if (!progress && !done) return <Navigate to={returnTo} replace />;
+  if (!progress && !finished) return <Navigate to={returnTo} replace />;
 
-  function goTo(next: number) {
+  const index = step === null ? steps.length : steps.indexOf(step);
+
+  function goNext(event: MouseEvent<HTMLButtonElement> | null = null) {
+    if (event && event.detail > 1) return;
     moved.current = true;
-    const nextStep = steps[next];
+    const nextStep = steps[index + 1];
     if (nextStep === undefined) {
       endOnboarding();
-      setDone(true);
+      setFinished(true);
       return;
     }
     saveOnboardingStep(nextStep);
-    setIndex(next);
+    setWanted(nextStep);
   }
 
-  if (done) {
+  if (finished || step === null) {
     return (
       <PageLayout className={styles.page}>
         <OnboardingDone user={user} returnTo={returnTo} titleRef={titleRef} />
@@ -133,10 +131,8 @@ export default function OnboardingPage() {
     );
   }
 
-  const step = steps[index] ?? 'name';
   const isLast = index === steps.length - 1;
   const submitsForm = step === 'name';
-  const goNext = () => goTo(index + 1);
 
   return (
     <PageLayout className={styles.page}>
@@ -166,7 +162,7 @@ export default function OnboardingPage() {
             to={returnTo}
             className={buttonClass({ variant: 'ghost', size: 'sm', className: styles.later })}
           >
-            {t('onboarding.later')}
+            {withNudgedText(t('onboarding.later'))}
           </Link>
         </div>
 
@@ -179,9 +175,8 @@ export default function OnboardingPage() {
             key={step}
             step={step}
             user={user}
-            needsHomeScreen={device.needsHomeScreen}
             onSavingChange={setSaving}
-            onDone={goNext}
+            onDone={() => goNext()}
           />
         </div>
 
@@ -191,7 +186,8 @@ export default function OnboardingPage() {
           </Button>
           <Button
             variant="primary"
-            loading={saving}
+            disabled={saving}
+            loading={saving && submitsForm}
             type={submitsForm ? 'submit' : 'button'}
             form={submitsForm ? NAME_FORM_ID : undefined}
             onClick={submitsForm ? undefined : goNext}

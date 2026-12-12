@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
 import { useTranslation } from '@/shared/i18n';
 import Avatar from '@/shared/components/Avatar';
-import { buttonClass } from '@/shared/components/Button';
+import { buttonClass, withNudgedText } from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import IconButton from '@/shared/components/IconButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -34,7 +34,7 @@ export default function ProfileResumeCard({ user }: Readonly<{ user: UserProfile
         <h2 className={styles.title}>{t('onboarding.resume.title')}</h2>
         <p className={styles.body}>{t('onboarding.resume.body')}</p>
         <Link to={ROUTES.welcome} className={buttonClass({ variant: 'primary', size: 'sm' })}>
-          {t('onboarding.resume.action')}
+          {withNudgedText(t('onboarding.resume.action'))}
         </Link>
       </div>
       <IconButton

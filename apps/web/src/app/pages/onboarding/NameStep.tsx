@@ -26,6 +26,7 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
   const [name, setName] = useState(user.displayName);
   const [handle, setHandle] = useState(user.handle);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [handleError, setHandleError] = useState<string | null>(null);
   const availability = useHandleAvailability(handle, user.handle);
   const { status } = availability;
   const shownHandle = availability.wanted || user.handle;
@@ -34,6 +35,10 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
     const trimmedName = name.trim();
     if (!trimmedName) {
       setNameError(t('profile.edit.nameRequired'));
+      return null;
+    }
+    if (!availability.wanted) {
+      setHandleError(t('apiErrors.handle_required'));
       return null;
     }
     if (status.state === 'refused') return null;
@@ -46,6 +51,7 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNameError(null);
+    setHandleError(null);
     const patch = changes();
     if (!patch) return;
     if (Object.keys(patch).length === 0) {
@@ -57,7 +63,7 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
       await patchProfile(patch);
       onDone();
     } catch (err) {
-      if (patch.handle) availability.refuse(err);
+      if ('handle' in patch) availability.refuse(err);
       else setNameError(getErrorMessage(err, t('profile.settings.fallbackError')));
     } finally {
       onSavingChange(false);
@@ -90,7 +96,7 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
       <Field
         label={t('profile.edit.handle')}
         hint={t('onboarding.name.handleHint', { handle: shownHandle })}
-        error={status.state === 'refused' ? status.message : null}
+        error={handleError ?? (status.state === 'refused' ? status.message : null)}
         htmlFor="onboarding-handle"
       >
         {({ id, describedBy, invalid }) => (
@@ -110,7 +116,10 @@ export default function NameStep({ user, formId, onSavingChange, onDone }: Reado
               maxLength={HANDLE_MAX_LENGTH}
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
-              onChange={(event) => setHandle(event.target.value)}
+              onChange={(event) => {
+                setHandleError(null);
+                setHandle(event.target.value);
+              }}
             />
             <span className={styles.handleStatus} aria-live="polite">
               {status.state === 'checking' && (

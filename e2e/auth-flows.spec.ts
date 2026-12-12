@@ -13,7 +13,10 @@ test.describe('Authentication journey', () => {
     await page.getByLabel('E-mail', { exact: true }).fill(email);
     await page.getByLabel('Mot de passe', { exact: true }).fill(TEST_PASSWORD);
     await page.getByRole('button', { name: 'Créer mon compte' }).click();
-    await page.waitForURL((url) => !url.pathname.startsWith('/register'));
+    await expect(page).toHaveURL(/\/bienvenue/);
+    await expect(page.getByRole('heading', { name: 'Votre nom et votre pseudo' })).toBeVisible();
+    await page.getByRole('link', { name: 'Terminer plus tard' }).click();
+    await expect(page.getByRole('heading', { name: 'Finir mon profil' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Menu du compte' }).click();
     await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
