@@ -8,7 +8,9 @@ import type { LocaleCode } from '@/shared/i18n/locales';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import ListMoviesPage from '@/features/library/components/ListMoviesPage';
+import ListMoviesPage, {
+  type ListMoviesHeaderSlots,
+} from '@/features/library/components/ListMoviesPage';
 import SaveListAction from '@/features/library/components/SaveListAction';
 import type { WatchlistSortConfig } from '@/features/library/components/WatchlistToolbar';
 import type { LibraryEntry } from '@/features/library/hooks/useLibraryToolbar';
@@ -33,6 +35,15 @@ function ranksIn(
 ): LetterboxdRanks {
   return new Map(
     (items ?? []).flatMap((item) => (item.rank == null ? [] : [[item.id, item.rank] as const]))
+  );
+}
+
+function saveTopSlot(
+  isSignedIn: boolean,
+  toggle: ReturnType<typeof useSavedListToggle>
+): ListMoviesHeaderSlots['primary'] {
+  return ({ isMobile }) => (
+    <SaveListAction isSignedIn={isSignedIn} compact={isMobile} toggle={toggle} />
   );
 }
 
@@ -127,9 +138,7 @@ export default function LetterboxdTopPage() {
         metaExtra: top.data ? (
           <TopMeta updatedAt={updatedOn(top.data.updatedAt, locale)} url={top.data.url} />
         ) : null,
-        primary: ({ isMobile }) => (
-          <SaveListAction isSignedIn={isSignedIn} compact={isMobile} toggle={savedToggle} />
-        ),
+        primary: saveTopSlot(isSignedIn, savedToggle),
       }}
       toolbarOptions={{ sorts }}
       card={{

@@ -2,16 +2,16 @@ namespace MoviePicker.Api.Application.UseCases.LetterboxdTop;
 
 public sealed class LetterboxdTopRefreshGate
 {
-    private readonly SemaphoreSlim _running = new(1, 1);
+    private int _running;
     private DateTimeOffset? _lastAttempt;
 
     public bool TryEnter(DateTimeOffset now, TimeSpan window)
     {
-        if (!_running.Wait(0))
+        if (Interlocked.CompareExchange(ref _running, 1, 0) != 0)
             return false;
         if (_lastAttempt is { } last && now - last < window)
         {
-            _running.Release();
+            Leave();
             return false;
         }
 
@@ -19,5 +19,5 @@ public sealed class LetterboxdTopRefreshGate
         return true;
     }
 
-    public void Leave() => _running.Release();
+    public void Leave() => Volatile.Write(ref _running, 0);
 }
