@@ -13,6 +13,7 @@ import { resetPwaInstallRuntime } from '@/shared/hooks/usePwaInstall';
 import type { UserProfile } from '@/features/auth/types';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { personalYearReview } from '@/test-utils/yearReview';
+import { markYearReviewOpened } from '@/features/groups/yearReview/yearReviewOpened';
 
 const baseUser = buildUserProfile({
   userId: 'u1',
@@ -176,14 +177,58 @@ describe('UserMenu', () => {
 
     const shown = films > 0 && !now.startsWith('2026-03');
     if (shown) {
-      expect(await screen.findByRole('menuitem', { name: `Mon bilan ${year}` })).toHaveAttribute(
-        'href',
-        `/bilan/${year}`
-      );
+      expect(
+        await screen.findByRole('menuitem', { name: new RegExp(`^Mon bilan ${year}`) })
+      ).toHaveAttribute('href', `/bilan/${year}`);
     } else {
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(screen.queryByRole('menuitem', { name: /mon bilan/i })).not.toBeInTheDocument();
     }
+  });
+
+  it('marks my year review as new on the menu until I open it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/year-reviews/2026`, () =>
+        apiJson<'PersonalYearReviewResponse'>(personalYearReview({ year: 2026, filmCount: 3 }))
+      )
+    );
+    const user = userEvent.setup();
+    renderMenu();
+
+    const trigger = await screen.findByRole('button', {
+      name: 'Menu du compte, mon bilan 2026 à découvrir',
+    });
+    await user.click(trigger);
+
+    const entry = await screen.findByRole('menuitem', { name: 'Mon bilan 2026, nouveau' });
+    expect(within(entry).getByTestId('year-review-unopened')).toBeInTheDocument();
+  });
+
+  it('shows no mark once my year review is opened', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    markYearReviewOpened(2026);
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/year-reviews/2026`, () =>
+        apiJson<'PersonalYearReviewResponse'>(personalYearReview({ year: 2026, filmCount: 3 }))
+      )
+    );
+    const user = userEvent.setup();
+    renderMenu();
+
+    await user.click(screen.getByRole('button', { name: 'Menu du compte' }));
+
+    const entry = await screen.findByRole('menuitem', { name: 'Mon bilan 2026' });
+    expect(within(entry).queryByTestId('year-review-unopened')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menu du compte' })).toBeInTheDocument();
   });
 
   it('shows no count on My groups when no invitation is waiting', async () => {

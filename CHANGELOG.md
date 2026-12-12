@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Le bilan de l’année dans le menu du compte** : votre bilan personnel ne s’affiche plus sur l’accueil. Il s’ouvre depuis le menu du compte, qu’une pastille signale tant que vous ne l’avez pas ouvert. Les cartes du bilan se partagent directement, sans bouton de téléchargement.
+
 ## [1.62.1] - 2026-12-12
 
 ### Changed

@@ -79,6 +79,31 @@ describe('GroupYearReviewPage', () => {
     expect(screen.queryByRole('dialog', { name: 'Partager le bilan' })).not.toBeInTheDocument();
   });
 
+  it('shares the story card without a download button', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('navigator', {
+      ...globalThis.navigator,
+      share: vi.fn().mockResolvedValue(undefined),
+      canShare: () => true,
+    });
+    server.use(
+      signedIn,
+      http.get(REVIEW_URL, () => apiJson<'GroupYearReviewResponse'>(groupYearReview())),
+      http.post(SHARE_URL, () => apiJson<'YearReviewShareResponse'>({ slug: 'bilan-slug' }))
+    );
+
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Partager' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Partager le bilan' });
+    await user.click(within(dialog).getByRole('button', { name: 'Story' }));
+
+    expect(await within(dialog).findByRole('button', { name: 'Partager' })).toBeEnabled();
+    expect(
+      within(dialog).queryByRole('button', { name: 'Télécharger l’image' })
+    ).not.toBeInTheDocument();
+  });
+
   it('closes on the page of the group', async () => {
     const user = userEvent.setup();
     server.use(

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, afterAll, onTestFinished, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -13,6 +13,7 @@ import {
 } from '@/test-utils/titleItems';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
+import { personalYearReview } from '@/test-utils/yearReview';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
 import HomePage from '@/app/pages/HomePage';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
@@ -566,6 +567,32 @@ describe('HomePage', () => {
     await userEvent.click(tabs[1] as HTMLElement);
     expect(await within(section).findByText('recommendations 1')).toBeInTheDocument();
     expect(within(section).getByText('Parce que vous avez aimé Inception')).toBeInTheDocument();
+  });
+
+  it('signed-in in December: leaves my year review to the account menu', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const reviewRequests: string[] = [];
+    server.use(
+      authedUserHandler,
+      showcaseHandler,
+      collectionsHandler,
+      ...personalHandlers,
+      http.get(`${TEST_API_V1}/users/me/year-reviews/:year`, ({ request }) => {
+        reviewRequests.push(request.url);
+        return apiJson<'PersonalYearReviewResponse'>(personalYearReview({ year: 2026 }));
+      })
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
+
+    expect(screen.queryByText('Mon bilan 2026')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /voir mon bilan/i })).not.toBeInTheDocument();
+    expect(reviewRequests).toEqual([]);
   });
 
   it('signed-in with only a watchlist: Pour vous keeps that single tab', async () => {
