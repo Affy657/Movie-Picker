@@ -48,7 +48,13 @@ const LEA: MovieListPerson = {
   avatarId: '',
   avatarFrame: null,
 };
-const TOM: MovieListPerson = { userId: 'u3', handle: null, displayName: 'Tom', avatarId: '', avatarFrame: null };
+const TOM: MovieListPerson = {
+  userId: 'u3',
+  handle: null,
+  displayName: 'Tom',
+  avatarId: '',
+  avatarFrame: null,
+};
 const SAM: MovieListPerson = {
   userId: 'u4',
   handle: 'sam',

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { participantFacesById, participantFacesByPseudo } from '@/features/events/lib/participantFaces';
+import {
+  participantFacesById,
+  participantFacesByPseudo,
+} from '@/features/events/lib/participantFaces';
 
 const PARTICIPANTS = [
   { id: 'p1', pseudo: 'Léa', avatarId: 'sheriff', avatarFrame: 'flame' as const },

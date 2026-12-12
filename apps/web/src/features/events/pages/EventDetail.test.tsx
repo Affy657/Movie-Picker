@@ -875,7 +875,14 @@ describe('EventDetail (MSW)', () => {
           title: 'Soirée démo',
           isHost: true,
           removedPeople: [
-            { id: 'u-lea', displayName: 'Léa', avatarId: '', avatarFrame: null, handle: null, accentColor: 'default' },
+            {
+              id: 'u-lea',
+              displayName: 'Léa',
+              avatarId: '',
+              avatarFrame: null,
+              handle: null,
+              accentColor: 'default',
+            },
           ],
         }),
         http.delete(`${TEST_API_V1}/events/${slug}/removed-people/:userId`, () =>

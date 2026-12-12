@@ -41,7 +41,10 @@ import { useEventWatchlistToggle } from './useEventWatchlistToggle';
 import styles from './EventMoviesSection.module.css';
 import Chip from '@/shared/components/Chip';
 import { imposedThemeOf } from '@/features/events/lib/imposedTheme';
-import { participantFacesById, participantFacesByPseudo } from '@/features/events/lib/participantFaces';
+import {
+  participantFacesById,
+  participantFacesByPseudo,
+} from '@/features/events/lib/participantFaces';
 
 const loadProposeMovieDialog = () => import('@/features/events/components/ProposeMovieDialog');
 const ProposeMovieDialog = lazy(loadProposeMovieDialog);

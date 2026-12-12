@@ -25,9 +25,27 @@ const LEA: MockGroupMember = {
   avatarFrame: null,
   role: 'owner',
 };
-const SAM: MockGroupMember = { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null, avatarFrame: null };
-const INES: MockListPerson = { userId: 'u4', handle: 'ines', displayName: 'Inès', avatarId: null, avatarFrame: null };
-const NOE: MockListPerson = { userId: 'u5', handle: 'noe', displayName: 'Noé', avatarId: null, avatarFrame: null };
+const SAM: MockGroupMember = {
+  userId: 'u3',
+  handle: 'sam',
+  displayName: 'Sam',
+  avatarId: null,
+  avatarFrame: null,
+};
+const INES: MockListPerson = {
+  userId: 'u4',
+  handle: 'ines',
+  displayName: 'Inès',
+  avatarId: null,
+  avatarFrame: null,
+};
+const NOE: MockListPerson = {
+  userId: 'u5',
+  handle: 'noe',
+  displayName: 'Noé',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 function signedInAs(userId: string, displayName: string) {
   return http.get(`${TEST_API_V1}/auth/me`, () =>

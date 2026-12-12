@@ -47,7 +47,9 @@ describe('AvatarStack', () => {
       />
     );
     expect(
-      Array.from(container.querySelectorAll('[data-frame]'), (ring) => ring.getAttribute('data-frame'))
+      Array.from(container.querySelectorAll('[data-frame]'), (ring) =>
+        ring.getAttribute('data-frame')
+      )
     ).toEqual(['flame']);
   });
 

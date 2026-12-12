@@ -81,7 +81,9 @@ describe('savedListSourceLink', () => {
     });
     expect(
       savedListSourceLink(
-        saved({ creator: { handle: 'lea', displayName: 'Léa Moreau', avatarId: '', avatarFrame: null } }),
+        saved({
+          creator: { handle: 'lea', displayName: 'Léa Moreau', avatarId: '', avatarFrame: null },
+        }),
         fr
       )
     ).toEqual({ to: '/u/lea/listes/l1', label: 'Voir la liste sur le profil de Léa' });

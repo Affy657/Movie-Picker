@@ -190,7 +190,13 @@ describe('ListFormDialog', () => {
           id: 'l1',
           name: 'Halloween',
           role: 'member',
-          owner: { userId: 'u2', handle: 'lea', displayName: 'Léa', avatarId: null, avatarFrame: null },
+          owner: {
+            userId: 'u2',
+            handle: 'lea',
+            displayName: 'Léa',
+            avatarId: null,
+            avatarFrame: null,
+          },
         },
       ])
     );

@@ -105,7 +105,12 @@ export default function RatingNotes({
           <ul id={listId} className={styles.list}>
             {rows.map((row) => (
               <li key={row.participantId} className={styles.row}>
-                <Avatar avatarId={row.avatarId} pseudo={row.pseudo} size="sm" frame={row.avatarFrame} />
+                <Avatar
+                  avatarId={row.avatarId}
+                  pseudo={row.pseudo}
+                  size="sm"
+                  frame={row.avatarFrame}
+                />
                 <RowName row={row} />
                 <RowValue row={row} scale={scale} selfAction={selfAction} />
               </li>

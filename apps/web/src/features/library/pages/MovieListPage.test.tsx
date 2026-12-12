@@ -84,7 +84,13 @@ const LEA: MockListPerson = {
   avatarId: null,
   avatarFrame: null,
 };
-const TOM: MockListPerson = { userId: 'u3', handle: 'tom', displayName: 'Tom', avatarId: null, avatarFrame: null };
+const TOM: MockListPerson = {
+  userId: 'u3',
+  handle: 'tom',
+  displayName: 'Tom',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const SHARED_HALLOWEEN: MockList = {
   ...HALLOWEEN,

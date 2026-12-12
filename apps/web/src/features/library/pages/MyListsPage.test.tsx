@@ -675,7 +675,12 @@ describe('MyListsPage', () => {
             sourceType: 'memberProposals',
             sourceId: 'u2',
             name: 'Léa Moreau',
-            creator: { handle: 'lea', displayName: 'Léa Moreau', avatarId: null, avatarFrame: null },
+            creator: {
+              handle: 'lea',
+              displayName: 'Léa Moreau',
+              avatarId: null,
+              avatarFrame: null,
+            },
             createdAt: '2026-11-14T00:00:00Z',
             items: [film(530385, 'Midsommar', '/midsommar.jpg')],
           },

@@ -175,9 +175,9 @@ type WithShorthandAvatar<T extends { avatarId: string }> = Omit<T, 'avatarId' | 
 
 export type MockListPerson = WithShorthandAvatar<Required<Schemas['MovieListPersonResponse']>>;
 
-function servedAvatar<T extends { avatarId: string | null; avatarFrame?: Schemas['AvatarFrame'] | null }>(
-  person: T
-) {
+function servedAvatar<
+  T extends { avatarId: string | null; avatarFrame?: Schemas['AvatarFrame'] | null },
+>(person: T) {
   return { ...person, avatarId: person.avatarId ?? '', avatarFrame: person.avatarFrame ?? null };
 }
 
