@@ -8,9 +8,17 @@ import styles from './BackLink.module.css';
 type BackLinkProps = {
   children: string;
   className?: string;
+  tone?: 'default' | 'onPoster';
 } & ({ to: string; onClick?: never } | { onClick: () => void; to?: never });
 
-export default function BackLink({ children, className, to, onClick }: Readonly<BackLinkProps>) {
+export default function BackLink({
+  children,
+  className,
+  tone = 'default',
+  to,
+  onClick,
+}: Readonly<BackLinkProps>) {
+  const rootClass = clsx(styles.root, tone === 'onPoster' && styles.onPoster, className);
   const content = (
     <>
       <ArrowLeft size={ICON_SIZE.md} aria-hidden />
@@ -22,14 +30,14 @@ export default function BackLink({ children, className, to, onClick }: Readonly<
 
   if (to !== undefined) {
     return (
-      <Link to={to} className={clsx(styles.root, className)}>
+      <Link to={to} className={rootClass}>
         {content}
       </Link>
     );
   }
 
   return (
-    <button type="button" className={clsx(styles.root, className)} onClick={onClick}>
+    <button type="button" className={rootClass} onClick={onClick}>
       {content}
     </button>
   );

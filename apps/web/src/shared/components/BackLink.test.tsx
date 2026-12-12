@@ -21,6 +21,18 @@ describe('BackLink', () => {
     );
   });
 
+  it('sits on a dark scrim when it lies over a poster', () => {
+    render(
+      <MemoryRouter>
+        <BackLink to="/groupes" tone="onPoster">
+          Mes groupes
+        </BackLink>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('link', { name: 'Mes groupes' }).className).toContain(styles.onPoster);
+  });
+
   it('renders a button that goes back in history when it has no route', async () => {
     const onClick = vi.fn();
     render(<BackLink onClick={onClick}>Retour</BackLink>);

@@ -109,7 +109,7 @@ Un `<button>` qui ressemble à un lien, pour une action secondaire dans une phra
 
 ### BackLink
 
-Le retour vers la page parente, flèche et libellé : `to` rend un `<Link>`, `onClick` un `<button>` (le retour d'une soirée, qui revient dans l'historique). `children` est le libellé, un texte. Survol en pastille sous `(hover: hover)`, focus `--outline-focus`, zone tactile de 44 px. Toute page secondaire (compte, formulaires, collections, listes, profil, soirée) commence par lui.
+Le retour vers la page parente, flèche et libellé : `to` rend un `<Link>`, `onClick` un `<button>` (le retour d'une soirée, qui revient dans l'historique). `children` est le libellé, un texte. Survol en pastille sous `(hover: hover)`, focus `--outline-focus`, zone tactile de 44 px. `tone="onPoster"` le pose sur une pastille sombre floutée (`--color-on-poster-scrim`, texte `--color-on-poster-fg-strong`), lisible sur n'importe quelle image : c'est le retour posé sur une bannière (page d'un groupe). Toute page secondaire (compte, formulaires, collections, listes, profil, soirée) commence par lui.
 
 ### Spinner
 
@@ -155,7 +155,7 @@ Surface de contenu. `as` change l'élément et type ses props : `<Card as={Link}
 | `surface` | `default` / `sunken` | `default` ; `sunken` pose `--color-surface-sunken`, un encart dans une surface (statistique, rapport, étapes, ligne de modèles) |
 | `interactive` | `boolean` | survol et focus visibles, pour une carte cliquable |
 
-`Modal` compose `Card` (`elevationLg`). Les panneaux flottants (`MenuPanel`, la liste de `Dropdown`, `InfoBubble`, le sélecteur d'emoji de `ThemeField`, l'historique de recherche) composent `surface` de `shared/components/popover.module.css`, qui pose la même carte élevée, la couche `--z-popover` pour passer au-dessus des barres fixes et de la barre du bas, et une entrée en fondu de `--duration-base` (`popoverEnter`, retirée sous `prefers-reduced-motion`) ; seul `Tooltip` reste sur `--z-tooltip`. Une surface de carte locale (soirée en attente, carte film en liste, groupe de réglages, table des films) rend `<Card padding="none" elevation="sm" as=…>` avec sa classe, elle ne redessine ni le fond ni la bordure.
+`Modal` compose `Card` (`elevationLg`). Les panneaux flottants (`MenuPanel`, la liste de `Dropdown`, `InfoBubble`, le sélecteur d'emoji de `ThemeField`, l'historique de recherche) composent `surface` de `shared/components/popover.module.css`, qui pose la même carte élevée, la couche `--z-popover` pour passer au-dessus des barres fixes et de la barre du bas, une entrée en fondu de `--duration-base` (`popoverEnter`, retirée sous `prefers-reduced-motion`) et, sous un pointeur fin, la barre de défilement fine des fenêtres (pouce `--color-border`, `--color-primary` au survol) ; seul `Tooltip` reste sur `--z-tooltip`. Une surface de carte locale (soirée en attente, carte film en liste, groupe de réglages, table des films) rend `<Card padding="none" elevation="sm" as=…>` avec sa classe, elle ne redessine ni le fond ni la bordure.
 
 ### Modal
 
