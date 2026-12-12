@@ -6,6 +6,7 @@ import Dropdown from '@/shared/components/Dropdown';
 import InlineError from '@/shared/components/InlineError';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import { useLocale, useTranslation } from '@/shared/i18n';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import type { RatingScale } from '@/shared/types/theme';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { FriendGroupDetail, FriendGroupMemberStats } from '@/features/groups/api/groupsApi';
@@ -101,15 +102,30 @@ export default function GroupRankingSummary({
           </LinkButton>
         </>
       )}
-      <ResponsiveDialog
-        open={open}
-        title={t('groups.ranking.title')}
-        size="lg"
-        sheetSize="lg"
-        onClose={() => setOpen(false)}
-      >
-        {open ? <GroupRanking group={group} viewerId={viewerId} initialStat={stat} /> : null}
-      </ResponsiveDialog>
+      {ranking ? (
+        <ResponsiveDialog
+          open={open}
+          title={t('groups.ranking.title')}
+          detail={pluralizeCount(
+            ranking.nightCount,
+            'groups.ranking.nightsOne',
+            'groups.ranking.nights',
+            t
+          )}
+          size="lg"
+          sheetSize="lg"
+          onClose={() => setOpen(false)}
+        >
+          {open ? (
+            <GroupRanking
+              group={group}
+              members={ranking.members}
+              viewerId={viewerId}
+              initialStat={stat}
+            />
+          ) : null}
+        </ResponsiveDialog>
+      ) : null}
     </GroupSection>
   );
 }
