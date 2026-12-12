@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
@@ -232,6 +233,7 @@ public sealed class ExportUserDataHandlerTests
             Handle = "neo",
             Bio = "Hello",
             AccentColor = AccentColor.Purple,
+            AvatarFrame = AvatarFrame.FilmSilver,
             UiTheme = UiThemePreference.Dark,
             CreatedAt = TestEpoch.AddDays(-10),
             UpdatedAt = TestEpoch.AddDays(-1)
@@ -280,6 +282,7 @@ public sealed class ExportUserDataHandlerTests
         Assert.Equal("neo@example.com", export.Profile.Email);
         Assert.Equal("neo", export.Profile.Handle);
         Assert.Equal(AccentColor.Purple, export.Profile.AccentColor);
+        Assert.Equal(AvatarFrame.FilmSilver, export.Profile.AvatarFrame);
         Assert.Equal(UiThemePreference.Dark, export.Profile.UiTheme);
 
         Assert.Single(export.CreatedEvents);

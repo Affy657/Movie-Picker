@@ -598,6 +598,9 @@ public static class Errors
     public static ServiceUnavailableException AvatarPhotoStorageFull() =>
         new("Profile photos cannot be added for now", ErrorCodes.AvatarPhotoStorageFull);
 
+    public static BadRequestException AvatarFrameLocked() =>
+        new("This avatar frame is not unlocked yet", ErrorCodes.AvatarFrameLocked);
+
     public static BadRequestException ProfileBannerInvalid() =>
         new("The banner must be one of the images of the chosen film", ErrorCodes.ProfileBannerInvalid);
 

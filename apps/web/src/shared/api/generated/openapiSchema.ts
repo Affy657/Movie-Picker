@@ -14432,6 +14432,224 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/avatar-frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AvatarFramesResponse"];
+                        "application/json": components["schemas"]["AvatarFramesResponse"];
+                        "text/json": components["schemas"]["AvatarFramesResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/avatar-frame": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SetAvatarFrameRequest"];
+                    "text/json": components["schemas"]["SetAvatarFrameRequest"];
+                    "application/*+json": components["schemas"]["SetAvatarFrameRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserProfileResponse"];
+                        "application/json": components["schemas"]["UserProfileResponse"];
+                        "text/json": components["schemas"]["UserProfileResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserProfileResponse"];
+                        "application/json": components["schemas"]["UserProfileResponse"];
+                        "text/json": components["schemas"]["UserProfileResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/banner": {
         parameters: {
             query?: never;
@@ -15767,6 +15985,20 @@ export interface components {
         };
         /** @enum {string} */
         AvailabilityChoice: "available" | "maybe" | "unavailable";
+        /** @enum {string} */
+        AvatarFrame: "flame" | "patron" | "filmBronze" | "filmSilver" | "filmGold" | "clap" | "wheel" | "critic" | "popcorn";
+        AvatarFrameItem: {
+            id: components["schemas"]["AvatarFrame"];
+            unlocked: boolean;
+            /** Format: int32 */
+            current: number;
+            /** Format: int32 */
+            target: number;
+        };
+        AvatarFramesResponse: {
+            selected: components["schemas"]["AvatarFrame"] | null;
+            frames: components["schemas"]["AvatarFrameItem"][];
+        };
         CatalogWarmPassResult: {
             /** Format: int32 */
             refreshed: number;
@@ -15965,6 +16197,7 @@ export interface components {
             avatarId: string;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"] | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         EventReminderPassResult: {
             /** Format: int32 */
@@ -16187,6 +16420,7 @@ export interface components {
             uiTheme: components["schemas"]["UiThemePreference"];
             accentColor: components["schemas"]["AccentColor"];
             avatarId: string;
+            avatarFrame?: components["schemas"]["AvatarFrame"] | null;
             hasPassword: boolean;
             /** Format: date-time */
             twoFactorEnabledAt?: string | null;
@@ -16330,6 +16564,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isFollowedByMe: boolean | null;
         };
         FriendGroupCoverResponse: {
@@ -16404,6 +16639,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             role: components["schemas"]["FriendGroupRole"];
             /** Format: date-time */
             joinedAt: string;
@@ -17622,6 +17858,7 @@ export interface components {
             favorites: components["schemas"]["FavoriteTitleResponse"][];
             banner: components["schemas"]["ProfileBannerResponse"] | null;
             accentColor: components["schemas"]["AccentColor"];
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         RatingReminderPassResult: {
             /** Format: int32 */
@@ -17767,6 +18004,10 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        SetAvatarFrameRequest: {
+            /** Format: Enumeration */
+            frame: components["schemas"]["AvatarFrame"];
         };
         SetManualWinnerRequest: {
             movieId: string;
@@ -17934,6 +18175,7 @@ export interface components {
             avatarId: string;
             avatarPhotoId: string | null;
             generatedAvatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string;
             bio: string | null;
             isProfilePublic: boolean;

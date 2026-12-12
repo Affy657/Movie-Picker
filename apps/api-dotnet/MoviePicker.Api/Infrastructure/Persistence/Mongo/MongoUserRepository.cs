@@ -57,7 +57,8 @@ public sealed class MongoUserRepository : IUserRepository
             .Include(x => x.Handle)
             .Include(x => x.IsProfilePublic)
             .Include(x => x.DisplayName)
-            .Include(x => x.AccentColor);
+            .Include(x => x.AccentColor)
+            .Include(x => x.AvatarFrame);
         var docs = await _collection.Find(filter).Project<UserDocument>(card).ToListAsync(ct);
         return docs.ConvertAll(d => new UserCard(
             d.Id,
@@ -65,7 +66,8 @@ public sealed class MongoUserRepository : IUserRepository
             d.Handle,
             d.IsProfilePublic ?? true,
             d.DisplayName,
-            UserDocumentMapper.ParseAccent(d.AccentColor)));
+            UserDocumentMapper.ParseAccent(d.AccentColor),
+            UserDocumentMapper.ParseAvatarFrame(d.AvatarFrame)));
     }
 
     public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)

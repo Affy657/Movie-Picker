@@ -167,6 +167,7 @@ function nightWithBob(): ApiSchemas['EventDetailResponse'] {
     avatarId: '',
     handle: null,
     accentColor: null,
+    avatarFrame: null,
   });
   return {
     _id: 'evt-msw',

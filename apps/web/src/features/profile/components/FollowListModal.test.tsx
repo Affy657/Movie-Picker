@@ -34,6 +34,7 @@ const person = (handle: string, displayName: string, isFollowedByMe: boolean | n
   handle,
   displayName,
   avatarId: '',
+  avatarFrame: null,
   isFollowedByMe,
 });
 

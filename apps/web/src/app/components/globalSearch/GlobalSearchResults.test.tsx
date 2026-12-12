@@ -40,7 +40,13 @@ const FULL: SearchPayload = {
     { tmdbId: 90228, mediaType: 'tv', title: 'Dune : Prophecy', year: '2024', posterPath: null },
   ],
   members: [
-    { handle: 'dune_fan', displayName: 'Paul Atréides', avatarId: '🎬', isFollowedByMe: false },
+    {
+      handle: 'dune_fan',
+      displayName: 'Paul Atréides',
+      avatarId: '🎬',
+      avatarFrame: null,
+      isFollowedByMe: false,
+    },
   ],
   nights: [
     {

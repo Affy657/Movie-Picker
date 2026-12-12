@@ -15,6 +15,7 @@ using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
+using MoviePicker.Api.Application.UseCases.AvatarFrames;
 using MoviePicker.Api.Application.UseCases.EventLive;
 using MoviePicker.Api.Application.UseCases.FinishedEvents;
 using MoviePicker.Api.Application.UseCases.FriendGroups;
@@ -524,6 +525,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PublicProfileContent>();
         services.AddScoped<AvatarPhotoWriter>();
         services.AddScoped<ProfileBannerWriter>();
+        services.AddScoped<AvatarFrameMilestonesReader>();
         services.AddScoped<IOAuthProfilePhotoImporter, OAuthProfilePhotoImporter>();
         services.AddScoped<IEmailVerificationMailer, EmailVerificationMailer>();
         services.AddScoped<ISignInDeviceHandler, SignInDeviceHandler>();

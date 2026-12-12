@@ -76,6 +76,10 @@ public sealed class UserDocument
     [BsonIgnoreIfNull]
     public string? AccentColor { get; set; }
 
+    [BsonElement("avatarFrame")]
+    [BsonIgnoreIfNull]
+    public string? AvatarFrame { get; set; }
+
     [BsonElement("ratingScale")]
     public string RatingScale { get; set; } = "five";
 

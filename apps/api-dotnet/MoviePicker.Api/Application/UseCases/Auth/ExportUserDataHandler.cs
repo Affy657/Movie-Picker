@@ -386,6 +386,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         UiTheme = user.UiTheme,
         AccentColor = user.AccentColor,
         AvatarId = user.AvatarId,
+        AvatarFrame = user.AvatarFrame,
         HasPassword = !string.IsNullOrEmpty(user.PasswordHash),
         TwoFactorEnabledAt = user.TwoFactor?.EnabledAt,
         LinkedProviders = user.Identities.Select(i => i.Provider).ToList(),

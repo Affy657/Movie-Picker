@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import Avatar from '@/shared/components/Avatar';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 import styles from '@/shared/components/Avatar.module.css';
 import { avatarUrl } from '@/shared/utils/avatar';
 
@@ -95,5 +96,40 @@ describe('Avatar', () => {
     const { container } = render(<Avatar avatarId={null} pseudo="Carla" halo />);
 
     expect(container.firstElementChild).toHaveClass(styles.halo!);
+  });
+
+  it('draws the chosen frame around a medium or larger avatar, still once', () => {
+    const { container } = render(<Avatar avatarId="cat-3" size="md" frame="flame" />);
+
+    const frame = container.querySelector('[data-frame]');
+    expect(frame).toHaveAttribute('data-frame', 'flame');
+    expect(frame).toHaveAttribute('aria-hidden', 'true');
+    expect(frame).not.toHaveAttribute('data-animated');
+    expect(container.querySelector('img')).toHaveAttribute('width', '36');
+  });
+
+  it.each(['xs', 'sm'] as const)('leaves the frame out of a %s avatar', (size) => {
+    const { container } = render(<Avatar avatarId="cat-3" size={size} frame="patron" />);
+
+    expect(container.querySelector('[data-frame]')).toBeNull();
+  });
+
+  it('plays the frame animation only when asked', () => {
+    const { container } = render(
+      <Avatar pseudo="Léa" avatarId={null} size="xl" frame="filmGold" animateFrame />
+    );
+
+    const frame = container.querySelector('[data-frame]');
+    expect(frame).toHaveAttribute('data-animated', 'true');
+    expect(frame).toHaveTextContent('30');
+  });
+
+  it.each([null, 'neon'])('draws no frame for %s', (frame) => {
+    const { container } = render(
+      <Avatar avatarId="cat-3" size="xl" frame={frame as AvatarFrameId | null} />
+    );
+
+    expect(container.querySelector('[data-frame]')).toBeNull();
+    expect(container.firstElementChild?.tagName).toBe('IMG');
   });
 });

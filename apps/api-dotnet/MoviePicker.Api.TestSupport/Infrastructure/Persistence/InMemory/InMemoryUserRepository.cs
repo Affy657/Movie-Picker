@@ -42,7 +42,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     }
 
     private static UserCard ToCard(User user) =>
-        new(user.Id, user.DisplayedAvatarId, user.Handle, user.IsProfilePublic, user.DisplayName, user.AccentColor);
+        new(user.Id, user.DisplayedAvatarId, user.Handle, user.IsProfilePublic, user.DisplayName, user.AccentColor, user.AvatarFrame);
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
@@ -412,6 +412,7 @@ public sealed class InMemoryUserRepository : IUserRepository
             HiddenTriggerWarnings = user.HiddenTriggerWarnings,
             AvatarId = user.AvatarId,
             AvatarPhoto = user.AvatarPhoto,
+            AvatarFrame = user.AvatarFrame,
             Banner = user.Banner,
             BannerPhoto = user.BannerPhoto,
             NotificationPreferences = user.NotificationPreferences,

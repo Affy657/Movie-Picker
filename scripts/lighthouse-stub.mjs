@@ -211,6 +211,7 @@ function minimalProfile() {
     favorites: [],
     banner: null,
     accentColor: 'default',
+    avatarFrame: null,
   };
 }
 
@@ -263,6 +264,7 @@ function activeProfile() {
       title: 'Film de démonstration 1',
     },
     accentColor: 'blue',
+    avatarFrame: null,
   };
 }
 

@@ -11,6 +11,11 @@ import {
   renderAvatarPhoto,
 } from '@/features/auth/utils/avatarPhotoFile';
 
+vi.mock('@/features/auth/hooks/useAvatarFrames', () => ({
+  useAvatarFrames: () => ({ isPending: true, isError: false, data: undefined, refetch: vi.fn() }),
+  useChooseAvatarFrame: () => ({ mutateAsync: vi.fn() }),
+}));
+
 vi.mock('@/features/auth/utils/avatarPhotoFile', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/auth/utils/avatarPhotoFile')>();
   return { ...actual, loadAvatarPhoto: vi.fn(), renderAvatarPhoto: vi.fn() };
@@ -74,7 +79,19 @@ describe('AvatarPickerModal, photo tab', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Personnages',
       'Ma photo',
+      'Cadre',
     ]);
+  });
+
+  it('shows the frames on their own tab, around the current avatar', async () => {
+    const user = userEvent.setup();
+    renderPicker({ currentAvatarId: 'bolt', pseudo: 'Léa', currentFrame: 'flame' });
+
+    await user.click(screen.getByRole('tab', { name: 'Cadre' }));
+
+    const preview = screen.getByTestId('avatar-frame-preview');
+    expect(preview.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'flame');
+    expect(within(preview).getByText('Flamme')).toBeInTheDocument();
   });
 
   it('opens on the photo tab when the photo is the avatar', () => {

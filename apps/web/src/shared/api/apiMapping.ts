@@ -43,6 +43,7 @@ export function mapEventData(raw: RawEventData): EventData {
         avatarId: p.avatarId,
         handle: p.handle ?? null,
         accentColor: p.accentColor ?? null,
+        avatarFrame: p.avatarFrame ?? null,
       }))
     : undefined;
   return {

@@ -103,7 +103,14 @@ export default function FollowListRow(props: Readonly<Props>) {
 
   return (
     <PersonRow
-      avatar={<Avatar avatarId={item.avatarId} pseudo={item.displayName} size="md" />}
+      avatar={
+        <Avatar
+          avatarId={item.avatarId}
+          pseudo={item.displayName}
+          size="md"
+          frame={item.avatarFrame}
+        />
+      }
       name={<HighlightedText value={item.displayName} highlight={highlight} />}
       detail={
         <>

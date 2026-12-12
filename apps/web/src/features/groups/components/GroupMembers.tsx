@@ -77,7 +77,12 @@ export default function GroupMembersPanel({
           return (
             <li key={member.userId} className={styles.row}>
               <MemberIdentity handle={member.handle}>
-                <Avatar avatarId={member.avatarId} pseudo={member.displayName} size="md" />
+                <Avatar
+                  avatarId={member.avatarId}
+                  pseudo={member.displayName}
+                  size="md"
+                  frame={member.avatarFrame}
+                />
                 <span className={styles.rowText}>
                   <span className={styles.name}>{presence.nameOf(member)}</span>
                   {line ? (

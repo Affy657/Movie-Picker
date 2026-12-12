@@ -73,7 +73,9 @@ function ProfileSummary({ user }: Readonly<{ user: UserProfile }>) {
 function ProfileHeader({ user, onClose }: Readonly<{ user: UserProfile; onClose: () => void }>) {
   const { t } = useTranslation();
   const ownProfile = ownProfileDestination(user);
-  const avatar = <Avatar avatarId={user.avatarId} pseudo={user.displayName} size="md" />;
+  const avatar = (
+    <Avatar avatarId={user.avatarId} pseudo={user.displayName} size="md" frame={user.avatarFrame} />
+  );
   if (!ownProfile.isPublicProfile) {
     return (
       <div className={styles.header}>

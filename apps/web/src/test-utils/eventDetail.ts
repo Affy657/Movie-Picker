@@ -39,6 +39,7 @@ function buildEventParticipant(person: Named<EventParticipant>): EventParticipan
     avatarId: '',
     handle: null,
     accentColor: null,
+    avatarFrame: null,
     ...person,
   };
 }

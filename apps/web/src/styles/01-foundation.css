@@ -79,12 +79,16 @@
   --blue-600: #2563eb;
   --blue-700: #1d4ed8;
   --blue-800: #1e40af;
+  --sky-200: #bae6fd;
+  --sky-300: #7dd3fc;
   --sky-400: #38bdf8;
+  --sky-500: #0ea5e9;
   --sky-700: #0369a1;
   --teal-200: #99f6e4;
   --teal-300: #5eead4;
   --teal-400: #2dd4bf;
   --teal-500: #14b8a6;
+  --teal-600: #0d9488;
   --teal-700: #0f766e;
   --teal-800: #115e59;
   --teal-900: #134e4a;
@@ -93,6 +97,7 @@
   --lime-300: #bef264;
   --lime-400: #a3e635;
   --lime-500: #84cc16;
+  --lime-600: #65a30d;
   --lime-700: #4d7c0f;
   --lime-800: #3f6212;
   --lime-900: #365314;
@@ -117,6 +122,7 @@
   --violet-800: #5b21b6;
   --purple-700: #7e22ce;
   --fuchsia-700: #a21caf;
+  --pink-200: #fbcfe8;
   --pink-300: #f9a8d4;
   --pink-400: #f472b6;
   --pink-500: #ec4899;
@@ -166,7 +172,15 @@
   --amber-800: #92400e;
   --amber-900: #78350f;
   --amber-950: #451a03;
+  --yellow-200: #fef08a;
+  --yellow-400: #facc15;
+  --yellow-500: #eab308;
+  --yellow-600: #ca8a04;
   --yellow-950: #422006;
+  --bronze-200: #e7b48a;
+  --bronze-300: #d39462;
+  --bronze-500: #b8733a;
+  --bronze-700: #8a5226;
 
   --color-overlay-backdrop: rgba(0, 0, 0, 0.55);
   --color-overlay-backdrop-strong: rgba(0, 0, 0, 0.82);
@@ -333,6 +347,37 @@
   --color-on-dark: var(--slate-50);
   --color-media-surface: var(--night-950);
   --color-media-letterbox: var(--black);
+  --color-frame-flame-start: var(--amber-400);
+  --color-frame-flame-middle: var(--orange-500);
+  --color-frame-flame-end: var(--red-500);
+  --color-frame-flame-glyph: var(--orange-500);
+  --color-frame-patron-start: var(--lime-200);
+  --color-frame-patron-middle: var(--lime-400);
+  --color-frame-patron-end: var(--lime-600);
+  --color-frame-patron-glyph: var(--lime-400);
+  --color-frame-bronze-start: var(--bronze-200);
+  --color-frame-bronze-middle: var(--bronze-500);
+  --color-frame-bronze-end: var(--bronze-700);
+  --color-frame-bronze-glyph: var(--bronze-300);
+  --color-frame-gold-start: var(--yellow-200);
+  --color-frame-gold-middle: var(--yellow-400);
+  --color-frame-gold-end: var(--yellow-600);
+  --color-frame-clap-start: var(--violet-300);
+  --color-frame-clap-middle: var(--violet-400);
+  --color-frame-clap-end: var(--violet-600);
+  --color-frame-clap-glyph: var(--violet-400);
+  --color-frame-wheel-start: var(--teal-200);
+  --color-frame-wheel-middle: var(--teal-400);
+  --color-frame-wheel-end: var(--teal-600);
+  --color-frame-wheel-glyph: var(--teal-400);
+  --color-frame-critic-start: var(--sky-200);
+  --color-frame-critic-middle: var(--sky-300);
+  --color-frame-critic-end: var(--sky-500);
+  --color-frame-critic-glyph: var(--sky-300);
+  --color-frame-popcorn-start: var(--pink-200);
+  --color-frame-popcorn-middle: var(--pink-400);
+  --color-frame-popcorn-end: var(--pink-600);
+  --color-frame-popcorn-glyph: var(--pink-400);
   --color-streak: var(--orange-500);
   --color-streak-soft: var(--orange-400);
   --color-streak-flame-base: var(--amber-400);
@@ -482,6 +527,11 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
+  --color-frame-silver-start: var(--slate-300);
+  --color-frame-silver-middle: var(--slate-400);
+  --color-frame-silver-end: var(--slate-500);
+  --color-frame-silver-glyph: var(--slate-400);
+  --color-frame-gold-glyph: var(--yellow-500);
   --color-bg: #f4f6fa;
   --color-surface: var(--white);
   --color-surface-raised: var(--white);
@@ -653,6 +703,11 @@
 
 [data-theme='dark'],
 .on-dark {
+  --color-frame-silver-start: var(--slate-100);
+  --color-frame-silver-middle: var(--slate-300);
+  --color-frame-silver-end: var(--slate-400);
+  --color-frame-silver-glyph: var(--slate-200);
+  --color-frame-gold-glyph: var(--yellow-400);
   --color-bg: var(--night-900);
   --color-surface: var(--night-800);
   --color-surface-raised: var(--night-750);

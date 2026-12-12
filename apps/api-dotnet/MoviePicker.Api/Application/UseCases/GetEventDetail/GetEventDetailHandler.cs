@@ -137,6 +137,7 @@ public sealed class GetEventDetailHandler : IGetEventDetailHandler
             AvatarId = person?.AvatarId ?? string.Empty,
             Handle = person?.PublicHandle,
             AccentColor = person?.AccentColor,
+            AvatarFrame = person?.AvatarFrame,
         };
     }
 }

@@ -19,6 +19,7 @@ export function buildPublicProfile(overrides: Partial<PublicProfile> = {}): Publ
     favorites: [],
     banner: null,
     accentColor: 'default',
+    avatarFrame: null,
     ...overrides,
   };
 }

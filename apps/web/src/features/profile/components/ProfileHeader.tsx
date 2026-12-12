@@ -44,6 +44,8 @@ export default function ProfileHeader({
         avatarId={profile.avatarId}
         pseudo={profile.displayName}
         size="xl"
+        frame={profile.avatarFrame}
+        animateFrame
         className={clsx(styles.avatar, overBanner && styles.avatarOverBanner)}
         priority
       />

@@ -5,8 +5,10 @@ import { ApiError } from '@/shared/api/apiError';
 import Modal, { ModalBody } from '@/shared/components/Modal';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import { TabPanel, Tabs } from '@/shared/components/Tabs';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 import AvatarCharactersPanel from '@/features/auth/components/AvatarCharactersPanel';
 import AvatarPhotoPanel from '@/features/auth/components/AvatarPhotoPanel';
+import AvatarFramePanel from '@/features/auth/components/AvatarFramePanel';
 import AvatarPhotoCropper from '@/features/auth/components/AvatarPhotoCropper';
 import { apiReasonMessage, usePhotoUpload } from '@/features/auth/hooks/usePhotoUpload';
 import {
@@ -19,7 +21,7 @@ import {
 import type { Rect } from '@/features/auth/utils/avatarPhotoCrop';
 import styles from './AvatarPickerModal.module.css';
 
-type Category = 'characters' | 'photo';
+type Category = 'characters' | 'photo' | 'frame';
 
 const TOO_MANY_REQUESTS = 429;
 const BYTES_PER_MEGABYTE = 1024 * 1024;
@@ -35,6 +37,8 @@ type Props = {
   currentAvatarId: string;
   photoAvatarId: string | null;
   generatedAvatarId: string;
+  pseudo?: string;
+  currentFrame?: AvatarFrameId | null;
   onSelect: (id: string) => Promise<void>;
   onUploadPhoto: (photo: Blob) => Promise<void>;
   onDeletePhoto: () => Promise<void>;
@@ -50,6 +54,8 @@ export default function AvatarPickerModal({
   currentAvatarId,
   photoAvatarId,
   generatedAvatarId,
+  pseudo = '',
+  currentFrame = null,
   onSelect,
   onUploadPhoto,
   onDeletePhoto,
@@ -164,6 +170,7 @@ export default function AvatarPickerModal({
               tabs={[
                 { key: 'characters', label: t('auth.account.avatarCategoryCharacters') },
                 { key: 'photo', label: t('auth.account.avatarCategoryPhoto') },
+                { key: 'frame', label: t('auth.account.frames.tab') },
               ]}
             />
 
@@ -183,6 +190,14 @@ export default function AvatarPickerModal({
                 onChooseFile={(file) => void photo.handleFile(file)}
                 onSelectPhoto={(id) => void handleSelect(id)}
                 onDeleteRequest={photo.askToDelete}
+              />
+            </TabPanel>
+
+            <TabPanel idBase={tabsId} tabKey="frame" active={category === 'frame'}>
+              <AvatarFramePanel
+                avatarId={currentAvatarId}
+                pseudo={pseudo}
+                currentFrame={currentFrame}
               />
             </TabPanel>
 

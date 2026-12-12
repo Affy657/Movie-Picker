@@ -1,6 +1,7 @@
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Profile;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
@@ -187,5 +188,17 @@ public sealed class GetPublicProfileHandlerTests
         var res = await handler.HandleAsync("alice");
 
         Assert.Equal(color, res.AccentColor);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShowsTheChosenFrameToAnyVisitor()
+    {
+        var (users, _, handler) = Build();
+        users.Setup(x => x.GetByHandleAsync("alice", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(User(true) with { AvatarFrame = AvatarFrame.Wheel });
+
+        var res = await handler.HandleAsync("alice");
+
+        Assert.Equal(AvatarFrame.Wheel, res.AvatarFrame);
     }
 }
