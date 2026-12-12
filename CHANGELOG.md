@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.62.2] - 2026-12-12
+
 ### Changed
 
 - **Pop-corn plus soigné** : le pot ne laisse plus dépasser de grains sur les côtés, les points lumineux qui défilaient dans la salle ont disparu, la partie n’a plus de cadre de sélection quand on appuie sur Espace, et le son est activé par défaut.
@@ -1557,7 +1559,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...HEAD
+[1.62.2]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...v1.62.2
 [1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
 [1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
 [1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
