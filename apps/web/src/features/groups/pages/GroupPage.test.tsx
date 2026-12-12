@@ -272,7 +272,7 @@ function renderPage(
         <MemoryRouter initialEntries={[{ pathname: path, state }]}>
           <Routes>
             <Route path="/groupes/:groupId" element={<GroupPage />} />
-            <Route path="/groupes" element={<p>Mes groupes</p>} />
+            <Route path="/groupes" element={<p>Page Mes groupes</p>} />
             <Route path="/e/:slug" element={<p>Page de la soirée</p>} />
           </Routes>
           <LocationProbe />
@@ -735,7 +735,7 @@ describe('GroupPage', () => {
     expect(dialog).toHaveTextContent('Léa pourra vous inviter de nouveau');
     await user.click(within(dialog).getByRole('button', { name: 'Quitter le groupe' }));
 
-    expect(await screen.findByText('Mes groupes')).toBeInTheDocument();
+    expect(await screen.findByText('Page Mes groupes')).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/groupes$/);
   });
 
