@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.61.0] - 2026-12-12
+
 ### Added
 
 - **Des cadres d’avatar à débloquer** : neuf cadres se gagnent en jouant (record de semaines de suite, soirées suivies ou organisées, films proposés tirés au sort, films notés en soirée, record au Pop-corn) ou en soutenant Movie Picker sur Ko-fi. Choisissez le vôtre dans l’onglet Cadre de la fenêtre Avatar : tout le monde le voit, sur votre profil comme dans les soirées, avec une petite animation à l’ouverture.
@@ -1539,7 +1541,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...HEAD
+[1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
 [1.60.0]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...v1.60.0
 [1.59.1]: https://github.com/Affy657/Movie-Picker/compare/v1.59.0...v1.59.1
 [1.59.0]: https://github.com/Affy657/Movie-Picker/compare/v1.58.0...v1.59.0

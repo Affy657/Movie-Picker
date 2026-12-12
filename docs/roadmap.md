@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-11T23:40:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-12T01:30:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -39,9 +39,8 @@ Aucune entrée : la suivante est la première de Prochainement.
 1. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
 2. `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
 3. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
-4. `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
-5. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
-6. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
+4. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
+5. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
 
 ---
 
