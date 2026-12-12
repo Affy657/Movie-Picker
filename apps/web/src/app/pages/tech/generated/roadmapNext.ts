@@ -3,6 +3,4 @@
 export const ROADMAP_NEXT: readonly { fr: string; en: string }[] = [
   { fr: 'Film ouvert sur sa plateforme', en: 'Open a movie on its platform' },
   { fr: 'Plus de choses sans compte', en: 'More without an account' },
-  { fr: 'Inscription et accueil revus', en: 'Reworked sign-up and onboarding' },
-  { fr: 'Page profil revue', en: 'Reworked profile page' },
 ];

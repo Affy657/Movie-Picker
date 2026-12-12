@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.64.0] - 2026-12-12
+
 ### Added
 
 - **Une inscription soignée et un compte prêt en quelques écrans** : la page Inscription se pose sur un mur d’affiches et ne demande plus qu’un e-mail et un mot de passe. Juste après l’inscription, par e-mail, passkey, Google ou GitHub, un parcours d’accueil vous guide écran par écran : nom et pseudo, photo, bannière, thème et échelle des notes, Letterboxd, notifications et installation de l’app. Chaque étape se passe, « Terminer plus tard » vous laisse le reprendre depuis l’accueil, et une inscription depuis une invitation vous demande seulement votre nom avant de vous ramener à la soirée.
@@ -1581,7 +1583,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...HEAD
+[1.64.0]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...v1.64.0
 [1.63.0]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...v1.63.0
 [1.62.4]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...v1.62.4
 [1.62.3]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...v1.62.3
