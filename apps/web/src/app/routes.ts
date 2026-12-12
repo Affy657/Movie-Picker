@@ -100,6 +100,8 @@ export const ROUTES = {
   group: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}`,
   groupWatchlistPattern: '/groupes/:groupId/a-voir-ensemble',
   groupWatchlist: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}/a-voir-ensemble`,
+  groupSharedWishesPattern: '/groupes/:groupId/envies-communes',
+  groupSharedWishes: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}/envies-communes`,
   groupYearReviewPattern: '/groupes/:groupId/bilan/:year',
   groupYearReview: (groupId: string, year: number) =>
     `/groupes/${encodeURIComponent(groupId)}/bilan/${year}`,

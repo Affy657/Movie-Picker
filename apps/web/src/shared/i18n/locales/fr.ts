@@ -3032,6 +3032,7 @@ export const fr = {
       addError: 'Impossible d’ajouter ce film.',
       added: 'Dans la liste',
       loadError: 'Impossible de charger les envies communes.',
+      empty: 'Aucune envie commune pour l’instant.',
     },
     ranking: {
       title: 'Classement',

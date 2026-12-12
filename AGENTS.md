@@ -37,7 +37,7 @@ Si on ne peut pas exprimer l'intention via le nommage ou la structure, refactori
 | Bouton | `Button`, `buttonClass` pour un `<Link>`, `LinkButton` | `variant` `primary` / `secondary` / `soft` / `ghost`, `tone` `default` / `danger` / `warning`, `size` `sm` / `md` / `lg`, `fullWidth`, `loading` ; un état actif se dit par la variante (`variant={open ? 'soft' : 'secondary'}`), pas par une classe qui redessine le bouton ; un libellé texte est centré optiquement par le bouton, jamais par un `<span>` de décalage |
 | Attente hors d'un bouton | `Spinner` | `1em`, couleur courante, immobile en `reduced-motion` |
 | Bouton à icône seule | `IconButton`, `iconButtonClass` pour un `<Link>` | `tone` `default` / `danger` / `onPoster`, `shape` `square` / `round`, `loading` |
-| Retour vers la page parente | `BackLink` | `to` ou `onClick`, flèche et libellé ; jamais une classe `back-link` |
+| Retour vers la page parente | `BackLink` | `to` ou `onClick`, flèche et libellé, `tone` `default` / `onPoster` (sur une bannière) ; jamais une classe `back-link` |
 | Fenêtre modale | `Modal`, `ModalBody`, `ModalFooter`, `ModalActions` | seul endroit du projet où `<dialog>` et `::backdrop` sont autorisés ; une modale à titre passe par `title` (+ `titleDetail`), jamais par une barre de titre recopiée ; corps, pied et rangée de boutons passent par les trois briques, jamais par des marges recopiées |
 | Dialogue déjà câblé | `ConfirmDialog`, `ShareDialog`, `ConsentDialog`, `DialogTitleBar` | bâtis sur `Modal` |
 | Feuille mobile | `Sheet` | modale ancrée en bas, glissable |

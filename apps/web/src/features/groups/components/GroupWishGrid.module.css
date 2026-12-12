@@ -1,0 +1,70 @@
+.item {
+  display: grid;
+  grid-template-areas:
+    'tile'
+    'error';
+  align-content: start;
+  min-width: 0;
+}
+
+.tile {
+  composes: tile from './GroupWatchlist.module.css';
+  grid-area: tile;
+}
+
+.poster {
+  composes: poster from './GroupWatchlist.module.css';
+}
+
+.image {
+  composes: image from './GroupWatchlist.module.css';
+}
+
+.name {
+  composes: name from './GroupWatchlist.module.css';
+}
+
+.overlay {
+  position: relative;
+  grid-area: tile;
+  align-self: start;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
+.who {
+  --avatar-stack-ring: var(--color-on-poster-surface-ring);
+  position: absolute;
+  right: var(--space-1-5);
+  bottom: var(--space-1-5);
+}
+
+.add {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  pointer-events: auto;
+}
+
+.added {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-on-poster-scrim-strong);
+  color: var(--color-on-poster-fg);
+}
+
+.error {
+  grid-area: error;
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-error);
+}

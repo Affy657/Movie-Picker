@@ -2997,6 +2997,7 @@ export const en: BaseLocale = {
       addError: 'Could not add this film.',
       added: 'In the list',
       loadError: 'Couldn’t load the shared wishes.',
+      empty: 'No shared wishes yet.',
     },
     ranking: {
       title: 'Ranking',

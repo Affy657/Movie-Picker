@@ -1,0 +1,45 @@
+.layout {
+  --page-max-width: var(--container-lg);
+}
+
+@media (min-width: 40rem) {
+  .layout {
+    --page-max-width: var(--container-3xl);
+  }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.title {
+  composes: pageTitle from '@/shared/components/typography.module.css';
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-none);
+  color: var(--color-text-subtle);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--poster-column-sm), 1fr));
+  gap: var(--space-4) var(--space-3-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skeletonTile {
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-md);
+}

@@ -202,7 +202,14 @@ export default function GroupNextNight({
   const theme = night.theme?.trim();
 
   return (
-    <Card as="article" padding="none" radius="lg" elevation="sm" className={styles.card}>
+    <Card
+      as="article"
+      padding="none"
+      radius="lg"
+      elevation="sm"
+      interactive
+      className={styles.card}
+    >
       <div className={styles.top}>
         <EventDateBlock date={night.date} className={styles.date} />
         <span className={styles.divider} aria-hidden="true" />

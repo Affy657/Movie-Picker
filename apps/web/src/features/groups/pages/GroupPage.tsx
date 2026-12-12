@@ -1,14 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import clsx from 'clsx';
-import { CalendarClock, CalendarPlus, Plus, UserPlus, Users } from 'lucide-react';
+import { CalendarClock, CalendarPlus, Plus, UserPlus } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
 import FadedBanner from '@/shared/components/FadedBanner';
 import BackLink from '@/shared/components/BackLink';
-import Button, { buttonClass } from '@/shared/components/Button';
+import Button from '@/shared/components/Button';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import EmptyState from '@/shared/components/EmptyState';
-import ErrorState from '@/shared/components/ErrorState';
 import InlineError from '@/shared/components/InlineError';
 import PageLayout from '@/shared/components/PageLayout';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
@@ -29,6 +28,7 @@ import type {
   GroupPollSlot,
 } from '@/features/groups/api/groupsApi';
 import GroupFigures from '@/features/groups/components/GroupFigures';
+import GroupNotFound from '@/features/groups/components/GroupNotFound';
 import GroupFormDialog from '@/features/groups/components/GroupFormDialog';
 import GroupHistory from '@/features/groups/components/GroupHistory';
 import GroupMembersPanel from '@/features/groups/components/GroupMembers';
@@ -76,24 +76,6 @@ function GroupBanner({ cover }: Readonly<{ cover: FriendGroupCover }>) {
         ariaLabel: t('groups.page.coverCredit', { title: cover.title }),
       }}
     />
-  );
-}
-
-function GroupNotFound() {
-  const { t } = useTranslation();
-  return (
-    <PageLayout>
-      <ErrorState
-        icon={<Users size={ICON_SIZE['4xl']} />}
-        title={t('groups.page.notFoundTitle')}
-        message={t('groups.page.notFoundMessage')}
-        actions={
-          <Link to={ROUTES.groups} className={buttonClass({ variant: 'primary' })}>
-            {t('groups.page.back')}
-          </Link>
-        }
-      />
-    </PageLayout>
   );
 }
 
@@ -225,6 +207,7 @@ function GroupHeader({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const isOwner = group.role === 'owner';
+  const overBanner = !!group.cover;
   const size = isMobile ? 'sm' : 'md';
   const canPropose = !group.availabilityPoll;
   const stacked = isMobile && isOwner && canPropose;
@@ -258,7 +241,9 @@ function GroupHeader({
   return (
     <header className={styles.header}>
       <div className={styles.identity}>
-        <BackLink to={ROUTES.groups}>{t('groups.page.back')}</BackLink>
+        <BackLink to={ROUTES.groups} tone={overBanner ? 'onPoster' : 'default'}>
+          {t('groups.page.back')}
+        </BackLink>
         <h1 className={styles.title}>{group.name}</h1>
         {showPeople ? <GroupPeople group={group} viewerId={viewerId} /> : null}
       </div>

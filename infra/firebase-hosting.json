@@ -26,6 +26,7 @@
     { "glob": "/listes/enregistrees/*", "path": "/index.html" },
     { "glob": "/groupes/*", "path": "/index.html" },
     { "glob": "/groupes/*/a-voir-ensemble", "path": "/index.html" },
+    { "glob": "/groupes/*/envies-communes", "path": "/index.html" },
     { "glob": "/groupes/*/bilan/*", "path": "/index.html" },
     { "glob": "/bilan/*", "path": "/index.html" },
     {

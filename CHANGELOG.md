@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Toutes les envies communes d’un groupe sur une page** : « Tout voir » ouvre une page avec chaque film que plusieurs membres veulent voir, toujours à ajouter d’un geste à la liste du groupe.
+
+### Fixed
+
+- **Page d’un groupe plus lisible** : le lien « Mes groupes » reste lisible sur la bannière, toute la carte d’une soirée à venir réagit au survol, et la barre de défilement des listes déroulantes prend les couleurs de l’application.
+
 ## [1.64.0] - 2026-12-12
 
 ### Added

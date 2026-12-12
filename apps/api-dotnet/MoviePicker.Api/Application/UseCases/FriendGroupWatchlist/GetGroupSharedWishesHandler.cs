@@ -7,7 +7,7 @@ namespace MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 
 public sealed class GetGroupSharedWishesHandler : IGetGroupSharedWishesHandler
 {
-    public const int MaxShown = 12;
+    public const int MaxShown = 200;
 
     private const int MinWishers = 2;
 
