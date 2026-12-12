@@ -264,7 +264,6 @@
   --color-popcorn-wall: var(--night-800);
   --color-popcorn-beam: rgba(147, 197, 253, 0.25);
   --color-popcorn-beam-fade: rgba(147, 197, 253, 0);
-  --color-popcorn-dust: rgba(191, 219, 254, 0.35);
   --color-popcorn-sconce: var(--amber-300);
   --color-popcorn-sconce-off: #3f3a2a;
   --color-popcorn-glow: rgba(252, 211, 77, 0.45);

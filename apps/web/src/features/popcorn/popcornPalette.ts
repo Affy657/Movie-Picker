@@ -8,7 +8,6 @@ export const POPCORN_PALETTE_TOKENS = {
   wall: '--color-popcorn-wall',
   beam: '--color-popcorn-beam',
   beamFade: '--color-popcorn-beam-fade',
-  dust: '--color-popcorn-dust',
   sconce: '--color-popcorn-sconce',
   sconceOff: '--color-popcorn-sconce-off',
   glow: '--color-popcorn-glow',

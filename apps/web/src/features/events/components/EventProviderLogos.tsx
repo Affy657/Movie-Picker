@@ -125,11 +125,29 @@ export default function EventProviderLogos({
   }
 
   const { shown, hidden } = splitProviderSlots(summary.families, slots);
+  const href = safeTmdbWatchHref(watchPageUrl);
   return (
     <span className={styles.root}>
-      {shown.map((family) => (
-        <ProviderLogo key={family.providerId} provider={family} />
-      ))}
+      {shown.map((family) =>
+        href ? (
+          <a
+            key={family.providerId}
+            className={styles.logoLink}
+            href={href}
+            target="_blank"
+            rel="noreferrer noopener"
+            title={family.name}
+            aria-label={t('movies.watchProviders.chipLinkAria', {
+              provider: family.name,
+              type: t('movies.watchProviders.typeFlatrate'),
+            })}
+          >
+            <ProviderLogo provider={family} decorative />
+          </a>
+        ) : (
+          <ProviderLogo key={family.providerId} provider={family} />
+        )
+      )}
       {hidden.length > 0 ? (
         <SubscriptionsMenu
           families={summary.families}

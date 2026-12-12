@@ -12,6 +12,18 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Le bilan de l’année dans le menu du compte** : votre bilan personnel ne s’affiche plus sur l’accueil. Il s’ouvre depuis le menu du compte, qu’une pastille signale tant que vous ne l’avez pas ouvert. Les cartes du bilan se partagent directement, sans bouton de téléchargement.
 
+## [1.62.3] - 2026-12-12
+
+### Fixed
+
+- **Les logos des plateformes redeviennent cliquables dans une soirée** : dans la liste des films, un appui sur un logo ouvre de nouveau la page où regarder le film.
+
+## [1.62.2] - 2026-12-12
+
+### Changed
+
+- **Pop-corn plus soigné** : le pot ne laisse plus dépasser de grains sur les côtés, les points lumineux qui défilaient dans la salle ont disparu, la partie n’a plus de cadre de sélection quand on appuie sur Espace, et le son est activé par défaut.
+
 ## [1.62.1] - 2026-12-12
 
 ### Changed
@@ -1557,7 +1569,9 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...HEAD
+[1.62.3]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...v1.62.3
+[1.62.2]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...v1.62.2
 [1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
 [1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
 [1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
