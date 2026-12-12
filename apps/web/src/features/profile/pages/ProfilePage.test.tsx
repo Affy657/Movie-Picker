@@ -62,6 +62,13 @@ function LocationProbe() {
   return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
 }
 
+async function findKeyFigures(): Promise<string[]> {
+  const list = await screen.findByRole('list', { name: 'Chiffres clés' });
+  return within(list)
+    .getAllByRole('listitem')
+    .map((item) => item.textContent ?? '');
+}
+
 function renderProfile(handle: string, client?: QueryClient, withLocation = false) {
   return render(
     <AppTestProviders client={client}>
@@ -92,7 +99,7 @@ describe('ProfilePage (MSW)', () => {
   afterEach(() => server.resetHandlers());
   afterAll(() => server.close());
 
-  it('affiche le profil public (pseudo, handle, bio, membre depuis)', async () => {
+  it('shows the public profile (name, handle, bio) without the joining date', async () => {
     server.use(
       authMeGuestHandler,
       http.get(`${TEST_API_V1}/users/alice`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE))
@@ -103,7 +110,7 @@ describe('ProfilePage (MSW)', () => {
     expect(await screen.findByRole('heading', { name: 'Alice' })).toBeInTheDocument();
     expect(screen.getByText('@alice')).toBeInTheDocument();
     expect(screen.getByText('Grande cinéphile')).toBeInTheDocument();
-    expect(screen.getByText(/membre depuis/i)).toBeInTheDocument();
+    expect(screen.queryByText(/membre depuis/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^partager$/i })).toBeInTheDocument();
   });
 
@@ -207,7 +214,7 @@ describe('ProfilePage (MSW)', () => {
 
     renderProfile('alice');
 
-    expect(await screen.findByRole('heading', { name: 'Statistiques' })).toBeInTheDocument();
+    expect(await findKeyFigures()).toEqual(['2 soirées']);
     expect(screen.queryByText('Ce profil est encore vide')).not.toBeInTheDocument();
   });
 
@@ -236,7 +243,7 @@ describe('ProfilePage (MSW)', () => {
     expect(share).toHaveAttribute('aria-haspopup', 'dialog');
   });
 
-  it('sums up the statistics under the name, each item leading to them', async () => {
+  it('shows the key figures in the header, the proposed and winning films leading to them', async () => {
     server.use(
       authMeGuestHandler,
       http.get(`${TEST_API_V1}/users/alice`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
@@ -246,24 +253,53 @@ describe('ProfilePage (MSW)', () => {
         moviesProposed: 9,
         winningProposals: 3,
         currentStreakWeeks: 2,
-        bestStreakWeeks: 2,
+        bestStreakWeeks: 5,
       })
     );
 
     renderProfile('alice');
 
     const identity = await screen.findByRole('region', { name: 'Alice' });
-    const nights = await within(identity).findByRole('link', { name: '6 soirées' });
-    expect(nights).toHaveAttribute('href', '#profile-stats');
+    expect(await findKeyFigures()).toEqual([
+      '6 soirées',
+      '9 films proposés',
+      '3 films gagnants',
+      '2 semaines de suite',
+    ]);
+    expect(within(identity).getByRole('list', { name: 'Chiffres clés' })).toBeVisible();
+    expect(within(identity).getByRole('link', { name: '9 films proposés' })).toHaveAttribute(
+      'href',
+      '/u/alice/propositions'
+    );
     expect(within(identity).getByRole('link', { name: '3 films gagnants' })).toHaveAttribute(
       'href',
-      '#profile-stats'
+      '/u/alice/propositions-gagnantes'
     );
-    expect(within(identity).getByRole('link', { name: /^2 semaines de suite/ })).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Statistiques' })).toHaveAttribute(
-      'id',
-      'profile-stats'
+    expect(screen.queryByText(/record/i)).not.toBeInTheDocument();
+  });
+
+  it('shows each key figure once, never again in the statistics', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/users/alice`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
+      http.get(`${TEST_API_V1}/users/alice/stats`, () =>
+        apiJson<'UserStatsResponse'>({
+          ...EMPTY_STATS,
+          eventsCreated: 4,
+          moviesProposed: 9,
+          winningProposals: 3,
+          proposalsAverageRating: 7.2,
+          favoriteGenres: [{ genreId: 878, count: 6 }],
+        })
+      )
     );
+
+    renderProfile('alice');
+
+    expect(await screen.findByRole('heading', { name: 'Genres préférés' })).toBeInTheDocument();
+    expect(screen.getAllByRole('list', { name: 'Chiffres clés' })).toHaveLength(1);
+    expect(screen.getAllByText(/films? gagnants?$/)).toHaveLength(1);
+    expect(screen.queryByText('note moyenne')).not.toBeInTheDocument();
   });
 
   it('shows the public lists beside the followers, as a link to them', async () => {
@@ -303,7 +339,7 @@ describe('ProfilePage (MSW)', () => {
 
     renderProfile('alice');
 
-    expect(await screen.findByRole('link', { name: '4 soirées' })).toBeInTheDocument();
+    expect(await findKeyFigures()).toEqual(['4 soirées']);
     expect(screen.queryByRole('link', { name: /listes?$/ })).toBeNull();
   });
 
@@ -323,7 +359,7 @@ describe('ProfilePage (MSW)', () => {
 
     renderProfile('alice');
 
-    expect(await screen.findByRole('heading', { name: 'Statistiques' })).toBeInTheDocument();
+    expect(await findKeyFigures()).toEqual(['4 soirées']);
     await waitFor(() => expect(asked).toBe(true));
     expect(screen.queryByText(/films vus/i)).toBeNull();
     expect(screen.queryByText('Les films vus n’ont pas pu être chargés.')).toBeNull();
@@ -353,11 +389,10 @@ describe('ProfilePage (MSW)', () => {
 
     renderProfile('alice');
 
-    const stats = await screen.findByRole('region', { name: 'Statistiques' });
-    expect(within(stats).getByRole('link', { name: /3\s*films gagnants/i })).toHaveAttribute(
-      'href',
-      '/u/alice/propositions-gagnantes'
-    );
+    const identity = await screen.findByRole('region', { name: 'Alice' });
+    expect(
+      await within(identity).findByRole('link', { name: /3\s*films gagnants/i })
+    ).toHaveAttribute('href', '/u/alice/propositions-gagnantes');
   });
 
   it('asks for the last watched films without waiting for the profile', async () => {
@@ -904,7 +939,7 @@ describe('ProfilePage (MSW)', () => {
     );
   });
 
-  it('keeps Follow under the profile and Share beside the name of someone else', async () => {
+  it('puts Follow then Share right beside the name of someone else', async () => {
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () => apiJson<'UserProfileResponse'>(ME_PROFILE)),
       http.get(`${TEST_API_V1}/users/alice`, () =>
@@ -915,11 +950,11 @@ describe('ProfilePage (MSW)', () => {
     renderProfile('alice');
 
     const follow = await screen.findByRole('button', { name: /suivre/i });
-    const tools = screen
-      .getByRole('button', { name: 'Partager' })
-      .closest(`.${headerStyles.tools}`);
-    expect(tools).not.toBeNull();
-    expect(tools).not.toContainElement(follow);
+    const share = screen.getByRole('button', { name: 'Partager' });
+    const actions = share.closest(`.${headerStyles.actions}`);
+    expect(actions).toContainElement(follow);
+    expect(share.closest(`.${headerStyles.tools}`)).not.toContainElement(follow);
+    expect(follow.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   describe('member colour', () => {
@@ -1157,7 +1192,7 @@ describe('ProfilePage (MSW)', () => {
     expect(screen.getByText('@bob')).toBeInTheDocument();
   });
 
-  it('affiche la section statistiques quand les stats sont disponibles', async () => {
+  it('shows the rhythm and the favourite genres in the statistics, without any figure', async () => {
     server.use(
       authMeGuestHandler,
       http.get(`${TEST_API_V1}/users/alice`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
@@ -1175,20 +1210,27 @@ describe('ProfilePage (MSW)', () => {
 
     renderProfile('alice');
 
-    await screen.findByRole('heading', { name: 'Alice' });
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /statistiques/i })).toBeInTheDocument();
-    });
-
-    const stats = screen.getByRole('region', { name: 'Statistiques' });
-    expect(within(stats).getByText('4 organisées, 2 rejointes')).toBeInTheDocument();
+    const stats = await screen.findByRole('region', { name: 'Statistiques' });
+    expect(await within(stats).findByRole('heading', { name: 'Genres préférés' })).toBeVisible();
+    expect(within(stats).queryByText('4 organisées, 2 rejointes')).not.toBeInTheDocument();
     expect(within(stats).queryByText('30')).not.toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Genres préférés' })).toBeInTheDocument();
     expect(screen.queryByText(/films vus/i)).not.toBeInTheDocument();
   });
 
-  it('affiche la flamme avec le streak courant quand il est > 0', async () => {
+  it('leaves the statistics out for a visitor when there is no chart to draw', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/users/alice`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
+      createUserStatsHandler('alice', { eventsCreated: 4, moviesProposed: 3 })
+    );
+
+    renderProfile('alice');
+
+    expect(await findKeyFigures()).toEqual(['4 soirées', '3 films proposés']);
+    expect(screen.queryByRole('heading', { name: 'Statistiques' })).not.toBeInTheDocument();
+  });
+
+  it('shows the current streak among the key figures, with a flame', async () => {
     server.use(
       authMeGuestHandler,
       http.get(`${TEST_API_V1}/users/alice`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
@@ -1197,10 +1239,7 @@ describe('ProfilePage (MSW)', () => {
 
     renderProfile('alice');
 
-    await screen.findByRole('heading', { name: 'Alice' });
-
-    const streak = await screen.findByText(/^3 semaines de suite/);
-    expect(streak).toHaveTextContent('3 semaines de suite, Record 5 semaines');
+    expect(await findKeyFigures()).toEqual(['3 semaines de suite']);
   });
 
   it('ne montre pas la flamme quand la série est éteinte, même avec un record', async () => {
@@ -1216,13 +1255,8 @@ describe('ProfilePage (MSW)', () => {
 
     renderProfile('alice');
 
-    await screen.findByRole('heading', { name: 'Alice' });
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /statistiques/i })).toBeInTheDocument();
-    });
+    expect(await findKeyFigures()).toEqual(['1 soirée']);
     expect(screen.queryByText(/de suite/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/aucune série/i)).not.toBeInTheDocument();
   });
 
   it('hides the stats section when the stats endpoint fails', async () => {
@@ -1256,7 +1290,11 @@ describe('ProfilePage (MSW)', () => {
         http.get(`${TEST_API_V1}/users/alice`, () =>
           apiJson<'PublicProfileResponse'>({ ...ALICE_PROFILE, favorites: [HEAT] })
         ),
-        createUserStatsHandler('alice', { eventsCreated: 4 }),
+        createUserStatsHandler('alice', {
+          eventsCreated: 4,
+          moviesProposed: 6,
+          favoriteGenres: [{ genreId: 878, count: 6 }],
+        }),
         http.get(`${TEST_API_V1}/users/alice/watched-movies`, () =>
           apiJson<'UserWatchedMoviesResponse'>({
             items: [

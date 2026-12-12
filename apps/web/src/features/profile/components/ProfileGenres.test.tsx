@@ -11,13 +11,23 @@ function renderGenres(genres: { genreId: number; count: number }[], moviesPropos
   );
 }
 
+const SEVEN_GENRES = [
+  { genreId: 18, count: 36 },
+  { genreId: 878, count: 23 },
+  { genreId: 35, count: 14 },
+  { genreId: 9648, count: 13 },
+  { genreId: 53, count: 11 },
+  { genreId: 12, count: 10 },
+  { genreId: 27, count: 4 },
+];
+
 describe('ProfileGenres', () => {
   it('renders nothing while no movie is proposed', () => {
     const { container } = renderGenres([], 0);
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('gives each genre its share of the proposed movies, in the order received', () => {
+  it('gives each genre its share of the proposed movies, in the order received, without a note', () => {
     renderGenres(
       [
         { genreId: 18, count: 36 },
@@ -26,26 +36,28 @@ describe('ProfileGenres', () => {
       ],
       61
     );
-    expect(screen.getByRole('heading', { name: 'Genres préférés', level: 3 })).toBeInTheDocument();
-    expect(screen.getByText('sur 61 films proposés')).toBeInTheDocument();
+    const section = screen.getByRole('region', { name: 'Genres préférés' });
     const rows = screen.getAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent(/^Drame59\s%$/);
     expect(rows[1]).toHaveTextContent(/^Science-fiction38\s%$/);
-    expect(screen.getByText('Un film compte dans chacun de ses genres.')).toBeInTheDocument();
+    expect(section).toHaveTextContent(/^Genres préférésDrame59\s%Science-fiction38\s%$/);
   });
 
-  it('waits for five proposed movies before drawing any genre', () => {
-    renderGenres(
+  it('keeps the five first genres only', () => {
+    renderGenres(SEVEN_GENRES, 54);
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByText('Aventure')).not.toBeInTheDocument();
+  });
+
+  it('renders nothing before five proposed movies', () => {
+    const { container } = renderGenres(
       [
         { genreId: 18, count: 2 },
         { genreId: 35, count: 2 },
       ],
       3
     );
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
-    expect(
-      screen.getByText('Ils s’afficheront à partir de 5 films proposés (3 pour l’instant).')
-    ).toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 });

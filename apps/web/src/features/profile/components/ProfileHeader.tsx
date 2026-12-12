@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import clsx from 'clsx';
 import { Link } from 'react-router';
 import Avatar from '@/shared/components/Avatar';
 import { useTranslation } from '@/shared/i18n';
@@ -17,22 +16,18 @@ interface PublicLists {
 
 interface Props {
   profile: PublicProfile;
-  memberSince: string;
   lists?: PublicLists | null;
-  summary?: ReactNode;
+  figures?: ReactNode;
   onOpenFollowModal: (tab: FollowTab) => void;
-  overBanner?: boolean;
   tools?: ReactNode;
   children?: ReactNode;
 }
 
 export default function ProfileHeader({
   profile,
-  memberSince,
   lists,
-  summary,
+  figures,
   onOpenFollowModal,
-  overBanner = false,
   tools,
   children,
 }: Readonly<Props>) {
@@ -46,25 +41,24 @@ export default function ProfileHeader({
         size="xl"
         frame={profile.avatarFrame}
         animateFrame
-        className={clsx(styles.avatar, overBanner && styles.avatarOverBanner)}
+        className={styles.avatar}
         priority
       />
 
       <div className={styles.identity}>
-        <div className={styles.nameRow}>
-          <div className={styles.nameLine}>
-            <h1 id="profile-heading" className={styles.name}>
-              {profile.displayName}
-            </h1>
-            {profile.isSupporter && <SupporterBadge />}
-          </div>
+        <div className={styles.nameLine}>
+          <h1 id="profile-heading" className={styles.name}>
+            {profile.displayName}
+          </h1>
+          {profile.isSupporter && <SupporterBadge />}
+        </div>
+
+        <div className={styles.actions}>
+          {children}
           {tools ? <div className={styles.tools}>{tools}</div> : null}
         </div>
 
-        <p className={styles.meta}>
-          <span>@{profile.handle}</span>
-          {memberSince && <span>{t('profile.memberSince', { date: memberSince })}</span>}
-        </p>
+        <p className={styles.handle}>@{profile.handle}</p>
 
         {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
 
@@ -95,10 +89,8 @@ export default function ProfileHeader({
           )}
         </div>
 
-        {summary && <div className={styles.summary}>{summary}</div>}
+        {figures ? <div className={styles.figures}>{figures}</div> : null}
       </div>
-
-      <div className={styles.actions}>{children}</div>
     </section>
   );
 }

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **La page profil revue** : le nom, le bouton Suivre et les quatre chiffres clés (soirées, films proposés, films gagnants, semaines de suite) se posent sur le bas de la bannière, et chaque chiffre n’apparaît plus qu’une fois. Les statistiques gardent le rythme des soirées et les cinq genres préférés, la page s’élargit sur ordinateur, et un profil sans bannière prend une bande de sa couleur.
+
 ## [1.62.0] - 2026-12-12
 
 ### Added

@@ -1,10 +1,7 @@
 .header {
-  --profile-name-line: calc(
-    clamp(var(--font-size-3xl), 3.2vw, var(--font-size-4xl)) * var(--leading-tight)
-  );
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'avatar identity actions';
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'avatar identity';
   align-items: center;
   padding: var(--space-6) 0 var(--space-7);
 }
@@ -14,42 +11,31 @@
   width: 8rem;
   height: 8rem;
   margin-right: var(--space-7);
-}
-
-.avatarOverBanner {
   border-radius: var(--radius-pill);
   box-shadow: 0 0 0 4px var(--color-bg);
 }
 
 .identity {
   grid-area: identity;
-  min-width: 0;
-}
-
-.nameRow {
-  grid-area: name;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name actions . figures'
+    'handle handle handle figures'
+    'bio bio bio figures'
+    'social social social figures';
+  align-items: center;
+  column-gap: var(--space-5);
   min-width: 0;
 }
 
 .nameLine {
+  grid-area: name;
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
   min-width: 0;
-}
-
-.tools {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-  height: var(--profile-name-line);
-  margin-right: calc(var(--space-2) * -1);
 }
 
 .name {
@@ -61,11 +47,23 @@
   overflow-wrap: anywhere;
 }
 
-.meta {
-  grid-area: meta;
+.actions {
+  grid-area: actions;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.handle {
+  grid-area: handle;
   margin: var(--space-1-5) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
@@ -126,37 +124,38 @@
   font-variant-numeric: tabular-nums;
 }
 
-.summary {
-  grid-area: summary;
-  min-width: 0;
-}
-
-.actions {
-  grid-area: actions;
+.figures {
+  grid-area: figures;
   align-self: start;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   min-width: 0;
-  min-height: var(--profile-name-line);
-  margin-left: var(--space-4);
+  margin-left: var(--space-8);
 }
 
-.actions:empty {
-  display: none;
+@media (max-width: 63.9375rem) {
+  .identity {
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    grid-template-areas:
+      'name actions'
+      'handle handle'
+      'bio bio'
+      'social social'
+      'figures figures';
+  }
+
+  .figures {
+    margin: var(--space-4) 0 0;
+  }
 }
 
 @media (max-width: 47.9375rem) {
   .header {
-    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
       'avatar name'
-      'avatar meta'
+      'avatar handle'
       'bio bio'
       'social social'
-      'summary summary'
-      'actions actions';
-    align-items: center;
+      'actions actions'
+      'figures figures';
     padding: var(--space-2) 0 var(--space-5);
   }
 
@@ -168,21 +167,15 @@
     width: var(--space-20);
     height: var(--space-20);
     margin-right: var(--space-4);
-  }
-
-  .avatarOverBanner {
     box-shadow: 0 0 0 3px var(--color-bg);
   }
 
-  .nameRow {
-    align-self: end;
-  }
-
   .nameLine {
+    align-self: end;
     gap: var(--space-1-5) var(--space-2);
   }
 
-  .meta {
+  .handle {
     align-self: start;
     margin-top: var(--space-1);
     font-size: var(--font-size-sm);
@@ -203,8 +196,10 @@
   }
 
   .actions {
-    min-height: 0;
     margin-top: var(--space-2);
-    margin-left: 0;
+  }
+
+  .figures {
+    margin-top: var(--space-4);
   }
 }

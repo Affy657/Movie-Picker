@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
 import { useParams } from 'react-router';
 import clsx from 'clsx';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -11,14 +11,12 @@ import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { usePageSeo } from '@/shared/hooks/usePageSeo';
 import { missingProfileSeo } from '@/features/profile/utils/profileCollectionSeo';
 import { absoluteUrl } from '@/shared/seo/siteMeta';
-import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
+import { useTranslation, type Translate } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import ProfileHeader from '@/features/profile/components/ProfileHeader';
-import ProfileStatsSection, {
-  PROFILE_STATS_ID,
-} from '@/features/profile/components/ProfileStatsSection';
-import ProfileStatsSummary from '@/features/profile/components/ProfileStatsSummary';
+import ProfileStatsSection from '@/features/profile/components/ProfileStatsSection';
+import ProfileKeyFigures from '@/features/profile/components/ProfileKeyFigures';
 import ProfileActions, { ProfileTools } from '@/features/profile/components/ProfileActions';
 import ProfileBanner from '@/features/profile/components/ProfileBanner';
 import ProfilePageSkeleton, {
@@ -28,7 +26,12 @@ import {
   ProfileLoadErrorState,
   ProfileNotFoundState,
 } from '@/features/profile/components/ProfileQueryStates';
-import { followUser, unfollowUser, type PublicProfile } from '@/features/profile/api/profileApi';
+import {
+  followUser,
+  unfollowUser,
+  type ProfileBanner as Banner,
+  type PublicProfile,
+} from '@/features/profile/api/profileApi';
 import { useProfileMoviesSection } from '@/features/profile/hooks/useProfileMoviesSection';
 import { useProfileWatchedPreview } from '@/features/profile/hooks/useProfileWatchedPreview';
 import { usePublicProfile } from '@/features/profile/hooks/usePublicProfile';
@@ -45,12 +48,6 @@ import { useRecordRecentPage, type RecentPage } from '@/shared/commands/recentPa
 
 const FollowListModal = lazy(() => import('@/features/profile/components/FollowListModal'));
 const BannerPicker = lazy(() => import('@/features/profile/components/BannerPicker'));
-
-function formatMemberSince(iso: string, locale: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(date);
-}
 
 function buildProfileDescription(profile: PublicProfile, t: Translate): string {
   const bio = profile.bio?.trim();
@@ -141,8 +138,6 @@ function useProfileBanner(profile: PublicProfile | undefined, isOwnProfile: bool
   return {
     banner,
     open,
-    layoutClass: banner ? styles.layoutWithBanner : undefined,
-    frameClass: banner ? styles.overBanner : undefined,
     onAdd: isOwnProfile && !banner ? open : undefined,
     picker:
       pickerOpen && isOwnProfile ? (
@@ -151,6 +146,14 @@ function useProfileBanner(profile: PublicProfile | undefined, isOwnProfile: bool
         </Suspense>
       ) : null,
   };
+}
+
+function ProfileBackdrop({
+  banner,
+  ...bannerProps
+}: Readonly<Omit<ComponentProps<typeof ProfileBanner>, 'banner'> & { banner: Banner | null }>) {
+  if (!banner) return <div className={styles.accentBand} aria-hidden="true" />;
+  return <ProfileBanner banner={banner} {...bannerProps} />;
 }
 
 function visitedProfile(
@@ -164,7 +167,6 @@ function visitedProfile(
 export default function ProfilePage() {
   const { handle } = useParams<{ handle: string }>();
   const { t } = useTranslation();
-  const { locale } = useLocale();
   const { user } = useAuth();
   const { track } = useAnalytics();
   const queryClient = useQueryClient();
@@ -242,7 +244,6 @@ export default function ProfilePage() {
     return <ProfileLoadErrorState error={profileQuery.error} />;
   }
 
-  const memberSince = formatMemberSince(profile.memberSince, locale);
   const followPending = followMutation.isPending || unfollowMutation.isPending;
   const stats = statsQuery.data;
   const publicLists = stats?.publicListCount
@@ -258,33 +259,30 @@ export default function ProfilePage() {
 
   return (
     <PageLayout
-      className={clsx(styles.layout, bannerView.layoutClass, accentZoneClass(profileAccent))}
+      className={clsx(styles.layout, styles.layoutWithBanner, accentZoneClass(profileAccent))}
     >
-      {bannerView.banner && (
-        <ProfileBanner
-          banner={bannerView.banner}
-          isOwner={isOwnProfile}
-          onEdit={bannerView.open}
-          tinted={isChosenAccent(profileAccent)}
-        />
-      )}
-      <div className={bannerView.frameClass}>
+      <ProfileBackdrop
+        banner={bannerView.banner}
+        isOwner={isOwnProfile}
+        onEdit={bannerView.open}
+        tinted={isChosenAccent(profileAccent)}
+      />
+      <div className={styles.overBanner}>
         <ProfileHeader
           profile={profile}
-          memberSince={memberSince}
           lists={publicLists}
-          summary={
+          figures={
             stats && (
-              <ProfileStatsSummary
+              <ProfileKeyFigures
                 nights={stats.eventsCreated + stats.eventsJoined}
+                proposed={stats.moviesProposed}
                 winning={watchedHiddenFromVisitor ? null : stats.winningProposals}
                 streakWeeks={stats.currentStreakWeeks}
-                bestStreakWeeks={stats.bestStreakWeeks}
-                targetId={PROFILE_STATS_ID}
+                proposalsTo={ROUTES.profileProposals(profile.handle)}
+                winningProposalsTo={ROUTES.profileWinningProposals(profile.handle)}
               />
             )
           }
-          overBanner={bannerView.banner !== null}
           onOpenFollowModal={setFollowModal}
           tools={<ProfileTools profile={profile} isOwnProfile={isOwnProfile} isLoggedIn={!!user} />}
         >
@@ -297,12 +295,13 @@ export default function ProfilePage() {
             onUnfollow={() => unfollowMutation.mutate()}
             onAddBanner={bannerView.onAdd}
           />
-          {followError && (
-            <p className="error" role="alert">
-              {followError}
-            </p>
-          )}
         </ProfileHeader>
+
+        {followError && (
+          <p className="error" role="alert">
+            {followError}
+          </p>
+        )}
 
         <div className={styles.content}>
           {MoviesSection && (
@@ -326,17 +325,7 @@ export default function ProfilePage() {
             />
           )}
 
-          {stats && (
-            <ProfileStatsSection
-              stats={stats}
-              memberSince={memberSince}
-              proposalsTo={ROUTES.profileProposals(profile.handle)}
-              winningProposalsTo={ROUTES.profileWinningProposals(profile.handle)}
-              winningProposalsHidden={watchedHiddenFromVisitor}
-              ratingScale={user?.ratingScale}
-              isOwnProfile={isOwnProfile}
-            />
-          )}
+          {stats && <ProfileStatsSection stats={stats} isOwnProfile={isOwnProfile} />}
 
           {showEmptyState && (
             <EmptyState

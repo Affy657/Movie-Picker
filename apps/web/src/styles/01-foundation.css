@@ -388,12 +388,6 @@
   --color-streak-flame-tip: var(--red-500);
   --color-streak-bg: color-mix(in srgb, var(--color-streak-soft) 10%, transparent);
   --color-streak-border: color-mix(in srgb, var(--color-streak-soft) 26%, transparent);
-  --filter-streak-glow: drop-shadow(
-    0 5px 12px color-mix(in srgb, var(--color-streak) 50%, transparent)
-  );
-  --filter-streak-glow-strong: drop-shadow(
-    0 7px 18px color-mix(in srgb, var(--color-streak) 70%, transparent)
-  );
   --gradient-hero: linear-gradient(135deg, #0b1228 0%, #050817 55%, #0a0b1f 100%);
 
   --duration-instant: 0.01ms;
@@ -634,7 +628,6 @@
     var(--color-primary) 0%,
     var(--color-brand-secondary) 100%
   );
-  --color-heat-0: var(--color-surface-hover);
   --color-heat-2: color-mix(in srgb, var(--color-primary) 62%, var(--color-surface));
   --color-heat-3: var(--color-primary);
 }

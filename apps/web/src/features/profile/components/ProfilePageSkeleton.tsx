@@ -7,14 +7,7 @@ export function ProfileStatsSkeleton() {
   return (
     <div className={styles.stats} aria-hidden="true">
       <Skeleton variant="text" className={styles.statsTitle} />
-      <div className={styles.figures}>
-        {FIGURES.map((key) => (
-          <div key={key} className={styles.figure}>
-            <Skeleton variant="text" className={styles.figureValue} />
-            <Skeleton variant="text" className={styles.figureLabel} />
-          </div>
-        ))}
-      </div>
+      <Skeleton className={styles.chart} />
     </div>
   );
 }
@@ -34,7 +27,14 @@ export default function ProfilePageSkeleton({ label }: Readonly<Props>) {
           <Skeleton variant="text" className={styles.bio} />
           <Skeleton variant="text" className={styles.social} />
         </div>
-        <Skeleton className={styles.action} />
+        <div className={styles.figures}>
+          {FIGURES.map((key) => (
+            <div key={key} className={styles.figure}>
+              <Skeleton variant="text" className={styles.figureValue} />
+              <Skeleton variant="text" className={styles.figureLabel} />
+            </div>
+          ))}
+        </div>
       </div>
     </SkeletonScreen>
   );
