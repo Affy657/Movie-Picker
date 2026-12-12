@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.65.1] - 2026-12-12
+
 ### Changed
 
 - **La fenêtre du classement d’un groupe plus lisible** : tous les membres tiennent dans une seule liste, sans podium, avec leur barre et leur score. La stat se choisit dans une liste déroulante, comme sur la page, et son mode de calcul s’affiche à la demande.
@@ -1615,7 +1617,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.65.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.65.1...HEAD
+[1.65.1]: https://github.com/Affy657/Movie-Picker/compare/v1.65.0...v1.65.1
 [1.65.0]: https://github.com/Affy657/Movie-Picker/compare/v1.64.3...v1.65.0
 [1.64.3]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...v1.64.3
 [1.64.2]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...v1.64.2
