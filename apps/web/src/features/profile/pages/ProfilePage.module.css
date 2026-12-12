@@ -1,13 +1,9 @@
 .layout {
-  --page-max-width: var(--container-4xl);
+  --page-max-width: var(--container-3xl);
 }
 
 .layoutWithBanner {
   composes: pageWithBanner from '@/shared/components/FadedBanner.module.css';
-}
-
-.layout.layoutWithBanner {
-  --banner-content-width: var(--container-4xl);
 }
 
 :global([data-theme='light']) .layout.layoutWithBanner {
