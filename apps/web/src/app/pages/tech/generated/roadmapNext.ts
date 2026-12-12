@@ -7,4 +7,5 @@ export const ROADMAP_NEXT: readonly { fr: string; en: string }[] = [
   { fr: 'Paramètres d’une soirée', en: 'Event settings' },
   { fr: 'Listes de la communauté', en: 'Community lists' },
   { fr: 'Visuel de la roue', en: 'Wheel visuals' },
+  { fr: 'Refonte de la page tech', en: 'Tech page overhaul' },
 ];
