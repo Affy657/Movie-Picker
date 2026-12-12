@@ -90,10 +90,20 @@ export function StoryImageError({
   );
 }
 
-export function StoryShareActions({
-  image,
-  fileShare,
-}: Readonly<{ image: StoryImageState; fileShare: StoryFileShare }>) {
+type StoryActionsProps = Readonly<{ image: StoryImageState; fileShare: StoryFileShare }>;
+
+export function StoryShareButton({ image, fileShare }: StoryActionsProps) {
+  const { t } = useTranslation();
+  if (image.status === 'error' || !fileShare.canShareFile) return null;
+  return (
+    <Button type="button" variant="primary" onClick={() => void fileShare.share()}>
+      <Share2 size={ICON_SIZE.md} aria-hidden />
+      {t('events.recap.story.share')}
+    </Button>
+  );
+}
+
+export function StoryShareActions({ image, fileShare }: StoryActionsProps) {
   const { t } = useTranslation();
   if (image.status === 'error') return null;
   return (
@@ -107,12 +117,7 @@ export function StoryShareActions({
         <Download size={ICON_SIZE.md} aria-hidden />
         {t('events.recap.story.download')}
       </Button>
-      {fileShare.canShareFile ? (
-        <Button type="button" variant="primary" onClick={() => void fileShare.share()}>
-          <Share2 size={ICON_SIZE.md} aria-hidden />
-          {t('events.recap.story.share')}
-        </Button>
-      ) : null}
+      <StoryShareButton image={image} fileShare={fileShare} />
     </>
   );
 }
