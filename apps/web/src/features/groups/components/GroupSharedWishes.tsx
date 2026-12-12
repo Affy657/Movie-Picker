@@ -27,16 +27,25 @@ const ROW_SIZE_ON_PHONE = 4;
 const STACKED_FACES = 3;
 const STACKED_FACES_ON_PHONE = 2;
 
+interface WishError {
+  key: string;
+  message: string;
+}
+
+const wishKey = (wish: GroupSharedWish) => `${wish.mediaType}-${wish.tmdbId}`;
+
 function WishTile({
   wish,
   group,
   faces,
   onError,
+  onRetry,
 }: Readonly<{
   wish: GroupSharedWish;
   group: FriendGroupDetail;
   faces: number;
-  onError: (message: string | null) => void;
+  onError: (message: string) => void;
+  onRetry: () => void;
 }>) {
   const { t } = useTranslation();
   const addItem = useAddGroupWatchlistItem();
@@ -54,12 +63,13 @@ function WishTile({
   useEffect(() => {
     if (!wish.inGroupWatchlist || !focusAfterAdd.current) return;
     focusAfterAdd.current = false;
-    linkRef.current?.focus();
+    const focusLost = !document.activeElement || document.activeElement === document.body;
+    if (focusLost) linkRef.current?.focus();
   }, [wish.inGroupWatchlist]);
 
   const add = (event: MouseEvent<HTMLButtonElement>) => {
-    focusAfterAdd.current = event.currentTarget.matches(':focus-visible');
-    onError(null);
+    focusAfterAdd.current = document.activeElement === event.currentTarget;
+    onRetry();
     addItem.mutate(
       {
         groupId: group.id,
@@ -74,7 +84,12 @@ function WishTile({
           runtimeMinutes: wish.runtimeMinutes,
         },
       },
-      { onError: (err) => onError(getErrorMessage(err, t('groups.wishes.addError'))) }
+      {
+        onError: (err) => {
+          focusAfterAdd.current = false;
+          onError(getErrorMessage(err, t('groups.wishes.addError')));
+        },
+      }
     );
   };
 
@@ -126,9 +141,9 @@ export default function GroupSharedWishes({ group }: Readonly<{ group: FriendGro
   const isMobile = useIsMobile();
   const query = useGroupSharedWishes(group.id);
   const { listRef, expanded, expand } = useExpandableList<HTMLUListElement>();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<WishError | null>(null);
 
-  if (query.isError) {
+  if (query.isError && !query.data) {
     return (
       <GroupSection title={t('groups.wishes.title')}>
         <InlineError
@@ -153,11 +168,12 @@ export default function GroupSharedWishes({ group }: Readonly<{ group: FriendGro
       <ul ref={listRef} className={styles.grid}>
         {shown.map((wish) => (
           <WishTile
-            key={`${wish.mediaType}-${wish.tmdbId}`}
+            key={wishKey(wish)}
             wish={wish}
             group={group}
             faces={isMobile ? STACKED_FACES_ON_PHONE : STACKED_FACES}
-            onError={setError}
+            onError={(message) => setError({ key: wishKey(wish), message })}
+            onRetry={() => setError((current) => (current?.key === wishKey(wish) ? null : current))}
           />
         ))}
         {folded ? (
@@ -178,7 +194,7 @@ export default function GroupSharedWishes({ group }: Readonly<{ group: FriendGro
       </ul>
       {error ? (
         <p className="error" role="alert">
-          {error}
+          {error.message}
         </p>
       ) : null}
     </GroupSection>

@@ -68,6 +68,24 @@ public sealed class GroupSharedWishesTests : FriendGroupTestBase
     }
 
     [Fact]
+    public async Task WhoWantsAWish_FollowsTheOrderOfTheGroup_AndEqualWishesTheirTmdbId()
+    {
+        var groupId = await GroupAsync();
+        await WantsAsync(Third, 20);
+        await WantsAsync(FriendGroupTestKit.Member, 20);
+        await WantsAsync(FriendGroupTestKit.Owner, 20);
+        await WantsAsync(Third, 10);
+        await WantsAsync(FriendGroupTestKit.Member, 10);
+        await WantsAsync(FriendGroupTestKit.Owner, 10);
+
+        var wishes = await Kit.SharedWishesHandler().HandleAsync(FriendGroupTestKit.Owner, groupId);
+
+        Assert.Equal([10, 20], wishes.Items.Select(item => item.TmdbId));
+        Assert.All(wishes.Items, item =>
+            Assert.Equal([FriendGroupTestKit.Owner, FriendGroupTestKit.Member, Third], item.MemberIds));
+    }
+
+    [Fact]
     public async Task ATitleWantedByOneMemberOnly_IsNoWish()
     {
         var groupId = await GroupAsync();

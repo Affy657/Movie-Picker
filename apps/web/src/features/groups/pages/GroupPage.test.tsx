@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
-import { AppTestProviders } from '@/test-utils/queryWrapper';
+import type { QueryClient } from '@tanstack/react-query';
+import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { buildMyEventSummary } from '@/test-utils/myEventSummary';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -257,11 +258,15 @@ function LocationProbe() {
 }
 
 function renderPage(
-  { path = '/groupes/g1', state }: { path?: string; state?: unknown } = {},
+  {
+    path = '/groupes/g1',
+    state,
+    client,
+  }: { path?: string; state?: unknown; client?: QueryClient } = {},
   openCreateEvent = vi.fn()
 ) {
   render(
-    <AppTestProviders>
+    <AppTestProviders client={client}>
       <CreateEventDialogContext.Provider value={{ open: openCreateEvent, dismiss: vi.fn() }}>
         <MemoryRouter initialEntries={[{ pathname: path, state }]}>
           <Routes>
@@ -825,6 +830,86 @@ describe('GroupPage', () => {
     expect(second).toHaveAttribute('aria-busy', 'true');
     release();
     expect(await within(wishes).findAllByText('Dans la liste')).toHaveLength(2);
+  });
+
+  it('leaves the focus where the viewer moved it while a wish was being added', async () => {
+    let release = () => {};
+    const answered = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      signedInAs(ALICE),
+      http.post(`${TEST_API_V1}/groups/g1/watchlist/items`, async () => {
+        await answered;
+        return new HttpResponse(null, { status: 201 });
+      }),
+      ...createGroupsHandlers([
+        { ...JEUDIS, sharedWishes: [AFTERSUN, { ...AFTERSUN, tmdbId: 2, title: 'Envie 2' }] },
+      ])
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const wishes = await screen.findByRole('region', { name: 'Envies communes' });
+    await user.click(
+      within(wishes).getByRole('button', { name: 'Ajouter Aftersun à la liste du groupe' })
+    );
+    const elsewhere = within(wishes).getByRole('link', { name: 'Envie 2' });
+    elsewhere.focus();
+    release();
+
+    expect(await within(wishes).findByText('Dans la liste')).toBeInTheDocument();
+    expect(elsewhere).toHaveFocus();
+  });
+
+  it('keeps the failure of one wish on screen while another one is added', async () => {
+    server.use(
+      signedInAs(ALICE),
+      http.post(`${TEST_API_V1}/groups/g1/watchlist/items`, async ({ request }) => {
+        const body = (await request.json()) as { tmdbId: number };
+        return new HttpResponse(null, { status: body.tmdbId === AFTERSUN.tmdbId ? 500 : 201 });
+      }),
+      ...createGroupsHandlers([
+        { ...JEUDIS, sharedWishes: [AFTERSUN, { ...AFTERSUN, tmdbId: 2, title: 'Envie 2' }] },
+      ])
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const wishes = await screen.findByRole('region', { name: 'Envies communes' });
+    await user.click(
+      within(wishes).getByRole('button', { name: 'Ajouter Aftersun à la liste du groupe' })
+    );
+    expect(await within(wishes).findByRole('alert')).toBeInTheDocument();
+    await user.click(
+      within(wishes).getByRole('button', { name: 'Ajouter Envie 2 à la liste du groupe' })
+    );
+
+    expect(await within(wishes).findByText('Dans la liste')).toBeInTheDocument();
+    expect(within(wishes).getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('keeps the shared wishes on screen when a later refresh fails', async () => {
+    let attempts = 0;
+    server.use(
+      signedInAs(ALICE),
+      http.get(`${TEST_API_V1}/groups/g1/shared-wishes`, () => {
+        attempts += 1;
+        return attempts === 1
+          ? apiJson<'FriendGroupSharedWishesResponse'>({ items: [AFTERSUN] })
+          : apiErrorJson(500, 'internal_error');
+      }),
+      ...createGroupsHandlers([JEUDIS])
+    );
+    const client = createTestQueryClient();
+    renderPage({ client });
+
+    const wishes = await screen.findByRole('region', { name: 'Envies communes' });
+    await client.invalidateQueries({ queryKey: ['groups', 'shared-wishes'] });
+
+    await waitFor(() => expect(attempts).toBe(2));
+    expect(within(wishes).getByRole('link', { name: 'Aftersun' })).toBeInTheDocument();
+    expect(screen.queryByText('Impossible de charger les envies communes.')).toBeNull();
   });
 
   it('says when a shared wish cannot be added, and keeps its button', async () => {

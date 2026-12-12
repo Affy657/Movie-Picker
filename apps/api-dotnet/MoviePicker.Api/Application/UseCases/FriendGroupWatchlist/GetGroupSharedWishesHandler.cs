@@ -51,12 +51,16 @@ public sealed class GetGroupSharedWishesHandler : IGetGroupSharedWishesHandler
                 .OrderBy(wish => inGroupList.Contains(wish.Key))
                 .ThenByDescending(wish => wish.UserIds.Count)
                 .ThenByDescending(wish => wish.Latest.CreatedAt)
+                .ThenBy(wish => wish.Key.TmdbId)
                 .Take(MaxShown)
-                .Select(wish => ToResponse(wish, inGroupList.Contains(wish.Key)))]
+                .Select(wish => ToResponse(wish, inGroupList.Contains(wish.Key), memberIds))]
         };
     }
 
-    private static FriendGroupSharedWishResponse ToResponse(SharedWatchlistTitle wish, bool inGroupWatchlist)
+    private static FriendGroupSharedWishResponse ToResponse(
+        SharedWatchlistTitle wish,
+        bool inGroupWatchlist,
+        List<string> groupOrder)
     {
         var latest = wish.Latest;
         return new FriendGroupSharedWishResponse
@@ -69,7 +73,7 @@ public sealed class GetGroupSharedWishesHandler : IGetGroupSharedWishesHandler
             VoteAverage = latest.VoteAverage,
             RuntimeMinutes = latest.RuntimeMinutes,
             GenreIds = latest.GenreIds,
-            MemberIds = [.. wish.UserIds],
+            MemberIds = [.. groupOrder.Where(wish.UserIds.Contains)],
             InGroupWatchlist = inGroupWatchlist
         };
     }
