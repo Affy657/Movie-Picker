@@ -60,26 +60,37 @@ describe('popcornRunnerPose', () => {
 });
 
 describe('drawPopcornRunner', () => {
-  function bucketShift(time: number) {
+  function frame(time: number) {
     const { context, calls } = recordingContext();
-    drawPopcornRunner(context, { palette, skin, ground: 'ground' }, time);
-    return { calls, shift: calls.find((call) => call.name === 'translate')?.args[0] };
+    drawPopcornRunner(context, { palette, skin }, time);
+    return calls;
   }
 
   it('keeps the bucket at the same place while it runs', () => {
-    expect(bucketShift(0.3).shift).toBe(bucketShift(1.7).shift);
+    const placement = (time: number) =>
+      frame(time)
+        .filter((call) => call.name === 'translate' || call.name === 'scale')
+        .slice(0, 2);
+    expect(placement(0.3)).toEqual(placement(1.7));
   });
 
-  it('scrolls the floor under the bucket', () => {
-    const dashes = (time: number) =>
-      bucketShift(time)
-        .calls.filter((call) => call.name === 'fillRect')
-        .map((call) => call.args[0]);
-    expect(dashes(0.1)).not.toEqual(dashes(0.15));
+  it('draws the bucket much smaller than in the game', () => {
+    const scale = frame(1).find((call) => call.name === 'scale');
+    expect(scale?.args).toEqual([POPCORN_RUNNER.scale, POPCORN_RUNNER.scale]);
+    expect(POPCORN_RUNNER.scale).toBeLessThanOrEqual(0.5);
+  });
+
+  it('lets the footer line be the only floor', () => {
+    const calls = frame(0.1);
+    const beforeBucket = calls.slice(
+      0,
+      calls.findIndex((call) => call.name === 'save')
+    );
+    expect(beforeBucket.map((call) => call.name)).toEqual(['clearRect']);
   });
 
   it('clears the previous frame first', () => {
-    expect(bucketShift(0).calls[0]).toEqual({
+    expect(frame(0)[0]).toEqual({
       name: 'clearRect',
       args: [0, 0, POPCORN_RUNNER.width, POPCORN_RUNNER.height],
     });

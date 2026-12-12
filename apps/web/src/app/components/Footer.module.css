@@ -145,6 +145,7 @@
   padding-left: max(var(--space-6), env(safe-area-inset-left, 0px));
   padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
   border-top: 1px solid var(--color-border-subtle);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -160,7 +161,9 @@
 }
 
 .popcornRunner {
-  order: 1;
+  position: absolute;
+  right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  bottom: calc(100% - 1px);
 }
 
 .settings {
@@ -265,10 +268,6 @@
 
   .meta {
     align-items: flex-start;
-  }
-
-  .popcornRunner {
-    order: 0;
   }
 
   .copyrightRow {

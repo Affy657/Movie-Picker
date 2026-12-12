@@ -142,9 +142,9 @@ export const POPCORN_UNLOCKS = {
 
 export const POPCORN_STAGES = [
   { id: 'lobby', at: 0, light: 1 },
-  { id: 'trailers', at: 1000, light: 0.45 },
-  { id: 'feature', at: 2200, light: 0.06 },
-  { id: 'finale', at: 5000, light: 0.06 },
+  { id: 'trailers', at: 600, light: 0.45 },
+  { id: 'feature', at: 2000, light: 0.2 },
+  { id: 'finale', at: 5000, light: 0.2 },
   { id: 'credits', at: 8000, light: 0.3 },
 ] as const;
 

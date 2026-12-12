@@ -1,14 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { readCssToken } from '@/shared/utils/cssToken';
 import { useDocumentVisible } from '@/shared/hooks/useDocumentVisible';
-import { readPopcornBest } from './popcornBest';
 import { readPopcornPalette, readPopcornSkinPalette } from './popcornPalette';
 import { drawPopcornRunner, POPCORN_RUNNER } from './drawPopcornRunner';
-import { readPopcornSkin, wornPopcornSkin } from './popcornSkins';
 import styles from './PopcornRunner.module.css';
 
 const STILL_FRAME_SECONDS = 0.6;
-const MAX_DENSITY = 2;
+const MAX_DENSITY = 3;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -28,16 +25,8 @@ export default function PopcornRunner() {
     ctx.setTransform(density, 0, 0, density, 0, 0);
     const root = document.documentElement;
     const palette = readPopcornPalette(root);
-    const skin = readPopcornSkinPalette(
-      wornPopcornSkin(readPopcornSkin(), readPopcornBest()),
-      root
-    );
-    const draw = (time: number) =>
-      drawPopcornRunner(
-        ctx,
-        { palette, skin, ground: readCssToken('--color-border', canvas) },
-        time
-      );
+    const skin = readPopcornSkinPalette('classic', root);
+    const draw = (time: number) => drawPopcornRunner(ctx, { palette, skin }, time);
 
     draw(STILL_FRAME_SECONDS);
     if (!pageVisible || prefersReducedMotion() || typeof IntersectionObserver === 'undefined')
