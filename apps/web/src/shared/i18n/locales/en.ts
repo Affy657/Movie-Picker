@@ -2413,6 +2413,24 @@ export const en: BaseLocale = {
     },
   },
 
+  letterboxdTop: {
+    title: 'Letterboxd Top 500',
+    seoDescription:
+      'The official ranking of the 500 highest-rated films on Letterboxd, updated every week.',
+    sortRank: 'Ranking',
+    updatedOn: 'Updated by Letterboxd on {{date}}',
+    viewOnLetterboxd: 'View on Letterboxd',
+    viewRanking: 'View the ranking',
+    sourceTag: 'Letterboxd ranking',
+    pendingTitle: 'Fetching the ranking',
+    pendingMessage: 'Come back in a few hours.',
+    rankShort: '#{{rank}}',
+    rankLabel: 'Number {{rank}} in the Letterboxd Top 500',
+    filmMention: '#{{rank}} in the Letterboxd Top 500',
+    rankSetting: 'Show the rank on cards',
+    rankSettingHint: 'Everywhere in the app, only you see it',
+    rankSettingError: 'The setting could not be saved.',
+  },
   lists: {
     title: 'My lists',
     signedOutTitle: 'Sort your films into lists',
@@ -2591,6 +2609,8 @@ export const en: BaseLocale = {
         'A list of your own, that you can edit. It no longer follows the saga: a film added to the saga will not show up in it.',
       hintTheme:
         'A list of your own, that you can edit. It no longer follows the selection: a film added to the selection will not show up in it.',
+      hintRanking:
+        'A list of your own, that you can edit. It no longer follows the ranking: its updates will not show up in it.',
       submit: 'Create the copy',
       hintMemberList:
         'A list of your own, that you can edit. It no longer follows the original list: a film added to it will not show up in the copy.',

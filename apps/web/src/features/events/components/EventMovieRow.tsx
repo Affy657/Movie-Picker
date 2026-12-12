@@ -9,6 +9,7 @@ import clsx from 'clsx';
 import { Trophy } from 'lucide-react';
 import EventProviderLogos from '@/features/events/components/EventProviderLogos';
 import { MovieCardKebab, WatchlistBadge } from '@/features/movies/components/movieCardParts';
+import { CardInlineRank } from '@/features/movies/components/LetterboxdRank';
 import {
   CardNote,
   CardProposerFooter,
@@ -260,6 +261,7 @@ function EventMovieRowDesktop({
             />
           </div>
           <div className={table.metaRow}>
+            <CardInlineRank tmdbId={m.tmdbId ?? 0} mediaType={m.mediaType} />
             <CardProposerFooter s={s} m={m} t={t} />
             <OutOfTheDrawChip m={m} t={t} />
           </div>

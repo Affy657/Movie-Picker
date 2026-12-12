@@ -22,6 +22,12 @@ public interface ISavedListRepository
         IReadOnlyList<SavedListTitle> snapshot,
         CancellationToken ct = default);
 
+    Task<bool> SetShowsRanksOnCardsAsync(
+        string ownerId,
+        string savedListId,
+        bool showsRanksOnCards,
+        CancellationToken ct = default);
+
     Task<long> ForgetListsOfCreatorAsync(string creatorId, CancellationToken ct = default);
 
     Task<bool> DeleteAsync(string ownerId, string savedListId, CancellationToken ct = default);

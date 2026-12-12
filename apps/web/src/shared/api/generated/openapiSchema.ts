@@ -9524,6 +9524,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movies/letterboxd-top": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdTopResponse"];
+                        "application/json": components["schemas"]["LetterboxdTopResponse"];
+                        "text/json": components["schemas"]["LetterboxdTopResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/movies/letterboxd-top/ranks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdTopRanksResponse"];
+                        "application/json": components["schemas"]["LetterboxdTopRanksResponse"];
+                        "text/json": components["schemas"]["LetterboxdTopRanksResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/movies/showcase/themes": {
         parameters: {
             query?: never;
@@ -11423,7 +11544,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    sourceType?: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals";
+                    sourceType?: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
                     sourceId?: string;
                 };
                 header?: never;
@@ -11708,7 +11829,77 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PatchSavedListRequest"];
+                    "text/json": components["schemas"]["PatchSavedListRequest"];
+                    "application/*+json": components["schemas"]["PatchSavedListRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/saved-lists/{id}/copy": {
@@ -16485,6 +16676,7 @@ export interface components {
             name: string;
             /** Format: date-time */
             createdAt: string;
+            showsRanksOnCards: boolean;
         };
         ExportedSeenMark: {
             movieId: string;
@@ -17072,6 +17264,23 @@ export interface components {
             /** Format: int32 */
             watchedTotalTruncated: number;
         };
+        LetterboxdTopRankResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            rank: number;
+        };
+        LetterboxdTopRanksResponse: {
+            ready: boolean;
+            ranks: components["schemas"]["LetterboxdTopRankResponse"][];
+        };
+        LetterboxdTopResponse: {
+            ready: boolean;
+            /** Format: date-time */
+            updatedAt: string | null;
+            url: string;
+            items: components["schemas"]["MovieShowcaseItemResponse"][];
+        };
         LetterboxdWatchedSelectionRequest: {
             /** Format: int32 */
             tmdbId: number;
@@ -17096,7 +17305,7 @@ export interface components {
             avatarId: string;
         };
         /** @enum {string} */
-        ListSourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals";
+        ListSourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
         /** @enum {string} */
         ListSourceUnavailableReason: "private" | "deleted";
         LoginRequest: {
@@ -17719,6 +17928,9 @@ export interface components {
         PatchNotificationPreferencesRequest: {
             preferences?: components["schemas"]["NotificationTypePreferencePatch"][];
         };
+        PatchSavedListRequest: {
+            showsRanksOnCards?: boolean | null;
+        };
         PatchUserProfileRequest: {
             displayName?: string | null;
             /** @enum {string|null} */
@@ -17952,7 +18164,7 @@ export interface components {
         };
         SaveListRequest: {
             /** @enum {string} */
-            sourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals";
+            sourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
             sourceId: string;
         };
         SavedListResponse: {
@@ -17972,6 +18184,7 @@ export interface components {
             unavailable: boolean;
             unavailableReason: components["schemas"]["ListSourceUnavailableReason"] | null;
             copyAvailable: boolean;
+            showsRanksOnCards: boolean;
             items: components["schemas"]["MovieListItemResponse"][];
         };
         SavedListSummaryResponse: {
@@ -17991,6 +18204,7 @@ export interface components {
             unavailable: boolean;
             unavailableReason: components["schemas"]["ListSourceUnavailableReason"] | null;
             copyAvailable: boolean;
+            showsRanksOnCards: boolean;
         };
         SavedListsResponse: {
             items: components["schemas"]["SavedListSummaryResponse"][];

@@ -2442,6 +2442,24 @@ export const fr = {
     },
   },
 
+  letterboxdTop: {
+    title: 'Top 500 Letterboxd',
+    seoDescription:
+      'Le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine.',
+    sortRank: 'Classement',
+    updatedOn: 'Mis à jour par Letterboxd le {{date}}',
+    viewOnLetterboxd: 'Voir sur Letterboxd',
+    viewRanking: 'Voir le classement',
+    sourceTag: 'Classement Letterboxd',
+    pendingTitle: 'Classement en cours de récupération',
+    pendingMessage: 'Revenez dans quelques heures.',
+    rankShort: '#{{rank}}',
+    rankLabel: 'Place {{rank}} du top 500 Letterboxd',
+    filmMention: '#{{rank}} du top 500 Letterboxd',
+    rankSetting: 'Afficher le rang sur les cartes',
+    rankSettingHint: 'Partout dans l’app, visible par vous seul',
+    rankSettingError: 'Le réglage n’a pas pu être enregistré.',
+  },
   lists: {
     title: 'Mes listes',
     signedOutTitle: 'Rangez vos films dans des listes',
@@ -2621,6 +2639,8 @@ export const fr = {
         'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la saga : un film ajouté à la saga n’y arrivera pas.',
       hintTheme:
         'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la sélection : un film ajouté à la sélection n’y arrivera pas.',
+      hintRanking:
+        'Une liste à vous, que vous pouvez modifier. Elle ne suit plus le classement : ses mises à jour n’y arriveront pas.',
       submit: 'Créer la copie',
       hintMemberList:
         'Une liste à vous, que vous pouvez modifier. Elle ne suit plus la liste d’origine : un film qui y est ajouté n’arrivera pas dans la copie.',

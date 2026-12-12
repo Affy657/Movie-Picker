@@ -22,10 +22,12 @@ export interface WatchlistSortConfig {
   defaultKey?: LibrarySortKey;
 }
 
-export function sourceOrderSorts(t: Translate): WatchlistSortConfig {
+export function sourceOrderSorts(t: Translate, ranked = false): WatchlistSortConfig {
   return {
     keys: ['relevance', 'title', 'year'],
-    labels: { year: t('lists.saved.sortYear') },
+    labels: ranked
+      ? { relevance: t('letterboxdTop.sortRank'), year: t('lists.saved.sortYear') }
+      : { year: t('lists.saved.sortYear') },
     defaultKey: 'relevance',
   };
 }

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Le top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd a sa page, avec la date de sa dernière mise à jour, et s’enregistre dans Mes listes. Une fois enregistré, chaque film classé porte sa place sur ses cartes partout dans l’app, réglable depuis la liste, et sa fiche rappelle sa place dans le top.
+
 ## [1.61.0] - 2026-12-12
 
 ### Added

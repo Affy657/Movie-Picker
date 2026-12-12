@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 
 namespace MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 
@@ -14,15 +15,18 @@ public sealed class CatalogWarmPass : ICatalogWarmPass
 {
     private readonly IGetMovieShowcaseHandler _showcase;
     private readonly IGetMovieCollectionsHandler _collections;
+    private readonly ILetterboxdTopRefresher _letterboxdTop;
     private readonly ILogger<CatalogWarmPass> _logger;
 
     public CatalogWarmPass(
         IGetMovieShowcaseHandler showcase,
         IGetMovieCollectionsHandler collections,
+        ILetterboxdTopRefresher letterboxdTop,
         ILogger<CatalogWarmPass> logger)
     {
         _showcase = showcase;
         _collections = collections;
+        _letterboxdTop = letterboxdTop;
         _logger = logger;
     }
 
@@ -51,6 +55,12 @@ public sealed class CatalogWarmPass : ICatalogWarmPass
             refreshed++;
         else
             failed++;
+
+        var letterboxdTop = await _letterboxdTop.RefreshAsync(LetterboxdTopRefreshTrigger.Schedule, ct);
+        if (letterboxdTop == LetterboxdTopRefreshOutcome.Published)
+            refreshed++;
+        else if (letterboxdTop == LetterboxdTopRefreshOutcome.Failed)
+            _logger.LogWarning("Letterboxd top 500 could not be refreshed, the last ranking is kept");
 
         if (failed > 0)
             _logger.LogWarning("Catalog warm-up kept {Failed} older snapshot(s), refreshed {Refreshed}", failed, refreshed);

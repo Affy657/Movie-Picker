@@ -19,6 +19,7 @@ import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
 import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
 import { useMovieNights } from '@/features/movies/hooks/useMovieNights';
 import { useLetterboxdRating } from '@/features/movies/hooks/useLetterboxdRating';
+import { FilmTopMention } from '@/features/movies/components/LetterboxdRank';
 import {
   readMoviePageState,
   useOpenMoviePage,
@@ -527,6 +528,7 @@ function MoviePageContent({
           }
           topLink={nightSlug ? null : <BackLink onClick={goBack}>{t('moviePage.back')}</BackLink>}
           triggerWarnings={<TriggerWarnings tmdbId={tmdbId} mediaType={mediaType} />}
+          rankMention={<FilmTopMention tmdbId={tmdbId} mediaType={mediaType} />}
           actions={
             <HeroActions
               view={view}

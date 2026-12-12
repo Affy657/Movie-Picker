@@ -28,6 +28,7 @@ function saved(overrides: Partial<SavedListSummary>): SavedListSummary {
     unavailable: false,
     unavailableReason: null,
     copyAvailable: true,
+    showsRanksOnCards: false,
     ...overrides,
   };
 }
@@ -110,6 +111,26 @@ describe('savedListUnavailableTitle', () => {
   it('says a saga or a selection cannot be read for now', () => {
     expect(savedListUnavailableTitle(saved({ sourceType: 'tmdbCollection' }), fr)).toBe(
       'Cette saga n’est pas disponible pour le moment'
+    );
+  });
+});
+
+describe('the saved Letterboxd top 500', () => {
+  const top = saved({
+    sourceType: 'letterboxdTop',
+    sourceId: 'top-500',
+    name: 'Top 500 Letterboxd',
+    creator: null,
+  });
+
+  it('is named, linked and said to be on its way in the reader language', () => {
+    expect(savedListName(top, fr)).toBe('Top 500 Letterboxd');
+    expect(savedListSourceLink(top, fr)).toEqual({
+      to: '/films/top-500-letterboxd',
+      label: 'Voir le classement',
+    });
+    expect(savedListUnavailableTitle({ ...top, unavailable: true }, fr)).toBe(
+      'Classement en cours de récupération'
     );
   });
 });

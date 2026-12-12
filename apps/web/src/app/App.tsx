@@ -21,6 +21,7 @@ import UserThemeSync from '@/app/components/UserThemeSync';
 import LocaleQuerySync from '@/app/components/LocaleQuerySync';
 import AnalyticsSync from '@/app/components/AnalyticsSync';
 import PushSubscriptionSync from '@/app/components/PushSubscriptionSync';
+import LetterboxdCardRanksProvider from '@/features/movies/components/LetterboxdCardRanksProvider';
 import PopcornHost from '@/app/components/PopcornHost';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import AppShell from '@/app/components/AppShell';
@@ -39,6 +40,7 @@ const HomePage = routeLazy('home');
 const ShowcaseListPage = routeLazy('showcaseList');
 const MovieCollectionsPage = routeLazy('movieCollections');
 const CatalogListPage = routeLazy('catalogList');
+const LetterboxdTopPage = routeLazy('letterboxdTop');
 const LandingPage = routeLazy('landing');
 const CreateEvent = routeLazy('createEvent');
 const EventDetail = routeLazy('eventDetail');
@@ -116,6 +118,7 @@ export function AppRoutes() {
         <Route path={ROUTES.howItWorks} element={<LandingPage />} />
         <Route path={ROUTES.movieSearch} element={<ShowcaseListPage variant="search" />} />
         <Route path={ROUTES.movieCollections} element={<MovieCollectionsPage />} />
+        <Route path={ROUTES.letterboxdTop} element={<LetterboxdTopPage />} />
         <Route path={ROUTES.showcaseTrending} element={<ShowcaseListPage variant="trending" />} />
         <Route
           path={ROUTES.showcaseNowPlaying}
@@ -379,7 +382,7 @@ export function AppProviders({ children }: Readonly<{ children: ReactNode }>) {
               <LocaleQuerySync />
               <AnalyticsSync />
               <PushSubscriptionSync />
-              {children}
+              <LetterboxdCardRanksProvider>{children}</LetterboxdCardRanksProvider>
             </AuthProvider>
           </ConsentProvider>
         </ThemeProvider>

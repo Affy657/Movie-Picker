@@ -32,6 +32,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IFriendGroupRepository, InMemoryFriendGroupRepository>(services);
         Replace<IWatchedTitleRepository, InMemoryWatchedTitleRepository>(services);
         Replace<ISavedListRepository, InMemorySavedListRepository>(services);
+        Replace<ILetterboxdTopRepository, InMemoryLetterboxdTopRepository>(services);
         Replace<IUserNotificationRepository, InMemoryUserNotificationRepository>(services);
         Replace<IKofiWebhookLogRepository, InMemoryKofiWebhookLogRepository>(services);
         Replace<IUsageCountRepository, InMemoryUsageCountRepository>(services);

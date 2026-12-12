@@ -643,6 +643,26 @@ public sealed class ExportUserDataHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_ExportsWhetherTheSavedTopShowsRanksOnCards()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(new User { Email = "neo@example.com", DisplayName = "Neo", Handle = "neo" });
+        await f.SavedLists.AddIfAbsentAsync(new SavedList
+        {
+            OwnerId = user.Id,
+            SourceType = ListSourceType.LetterboxdTop,
+            SourceId = "top-500",
+            Name = "Top 500 Letterboxd",
+            CreatedAt = TestEpoch,
+            ShowsRanksOnCards = true
+        });
+
+        var export = await f.CreateHandler().HandleAsync(user.Id);
+
+        Assert.True(Assert.Single(export.SavedLists).ShowsRanksOnCards);
+    }
+
+    [Fact]
     public async Task HandleAsync_ExportsTheTitlesWatchedElsewhere_AndTheDimWatchedPreference()
     {
         var f = new Fixture();

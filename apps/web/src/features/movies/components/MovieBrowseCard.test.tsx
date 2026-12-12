@@ -8,6 +8,7 @@ import MovieBrowseCard, {
 import showcaseStyles from '@/features/movies/components/ShowcaseMovieCard.module.css';
 import rowStyles from '@/features/movies/components/LibraryMovieRow.module.css';
 import { LocaleProvider } from '@/shared/i18n';
+import { LetterboxdCardRanksContext } from '@/features/movies/hooks/useLetterboxdTop';
 
 type CardProps = ComponentProps<typeof MovieBrowseCard>;
 
@@ -44,6 +45,51 @@ function renderCard(props: Partial<CardProps> = {}) {
 
 const kebabTrigger = () =>
   screen.getByRole('button', { name: /plus d’actions pour «\s*dune\s*»/i });
+
+function renderRankedCard(props: Partial<CardProps>, ranks: ReadonlyMap<number, number>) {
+  render(
+    <LocaleProvider>
+      <LetterboxdCardRanksContext.Provider value={ranks}>
+        <ul>
+          <MovieBrowseCard
+            item={dune}
+            hasHover={false}
+            isLoggedIn
+            inWatchlist={false}
+            onToggleWatchlist={vi.fn()}
+            onProposeToEvent={vi.fn()}
+            onOpenDetails={vi.fn()}
+            {...props}
+          />
+        </ul>
+      </LetterboxdCardRanksContext.Provider>
+    </LocaleProvider>
+  );
+}
+
+describe('MovieBrowseCard, Letterboxd top 500', () => {
+  it.each(['grid', 'row'] as const)(
+    'shows the place of a film of the top on its %s card',
+    (layout) => {
+      renderRankedCard({ layout }, new Map([[dune.tmdbId, 42]]));
+
+      expect(screen.getByText('#42')).toBeInTheDocument();
+      expect(screen.getByText('Place 42 du top 500 Letterboxd')).toBeInTheDocument();
+    }
+  );
+
+  it('shows nothing for a film outside the top, nor for a series that shares its id', () => {
+    renderRankedCard({ item: { ...dune, mediaType: 'tv' } }, new Map([[dune.tmdbId, 42]]));
+
+    expect(screen.queryByText('#42')).toBeNull();
+  });
+
+  it('lets a page give the place itself, even when the cards show none', () => {
+    renderRankedCard({ letterboxdRank: 7 }, new Map());
+
+    expect(screen.getByText('#7')).toBeInTheDocument();
+  });
+});
 
 describe('MovieBrowseCard', () => {
   it('without hover capability: no kebab, the poster trigger is the only button', async () => {

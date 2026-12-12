@@ -61,6 +61,22 @@ public sealed class SavedListsController : ControllerBase
         return Ok(await handler.HandleAsync(userId, id, ct));
     }
 
+    [HttpPatch("{id}")]
+    [EnableRateLimiting(RateLimitingExtensions.SavedListMutationPolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Patch(
+        string id,
+        [FromBody] PatchSavedListRequest request,
+        [FromServices] IPatchSavedListHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        await handler.HandleAsync(userId, id, request, ct);
+        return NoContent();
+    }
+
     [HttpDelete("{id}")]
     [EnableRateLimiting(RateLimitingExtensions.SavedListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -30,7 +30,7 @@ public sealed class MongoSavedListRepository : ISavedListRepository
     public async Task<IReadOnlyList<SavedList>> ListByOwnerAsync(string ownerId, CancellationToken ct = default)
     {
         var docs = await _collection
-            .Find(Filter.Eq(x => x.OwnerId, ownerId))
+            .Find(Filter.Eq(x => x.OwnerId, ownerId) & KnownSourceType)
             .SortByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
             .ToListAsync(ct);
@@ -42,7 +42,7 @@ public sealed class MongoSavedListRepository : ISavedListRepository
         if (Owned(ownerId, savedListId) is not { } filter)
             return null;
 
-        var doc = await _collection.Find(filter).FirstOrDefaultAsync(ct);
+        var doc = await _collection.Find(filter & KnownSourceType).FirstOrDefaultAsync(ct);
         return doc is null ? null : ToDomain(doc);
     }
 
@@ -66,7 +66,8 @@ public sealed class MongoSavedListRepository : ISavedListRepository
             SourceOwnerId = list.SourceOwnerId,
             Name = list.Name,
             CreatedAt = list.CreatedAt.UtcDateTime,
-            Snapshot = ToDocument(list.Snapshot)
+            Snapshot = ToDocument(list.Snapshot),
+            ShowsRanksOnCards = list.ShowsRanksOnCards
         };
         try
         {
@@ -94,6 +95,22 @@ public sealed class MongoSavedListRepository : ISavedListRepository
         var stillFollowed = owned & Filter.Eq(x => x.SourceOwnerId, sourceOwnerId);
         var update = Update.Set(x => x.Name, name).Set(x => x.Snapshot, ToDocument(snapshot));
         var result = await _collection.UpdateOneAsync(stillFollowed, update, cancellationToken: ct);
+        return result.MatchedCount > 0;
+    }
+
+    public async Task<bool> SetShowsRanksOnCardsAsync(
+        string ownerId,
+        string savedListId,
+        bool showsRanksOnCards,
+        CancellationToken ct = default)
+    {
+        if (Owned(ownerId, savedListId) is not { } filter)
+            return false;
+
+        var result = await _collection.UpdateOneAsync(
+            filter,
+            Update.Set(x => x.ShowsRanksOnCards, showsRanksOnCards),
+            cancellationToken: ct);
         return result.MatchedCount > 0;
     }
 
@@ -139,6 +156,9 @@ public sealed class MongoSavedListRepository : ISavedListRepository
         ex.WriteError?.Category == ServerErrorCategory.DuplicateKey
         && (ex.WriteError.Message ?? string.Empty).Contains(OwnerSourceIndexName, StringComparison.Ordinal);
 
+    private static FilterDefinition<SavedListDocument> KnownSourceType =>
+        Filter.In(x => x.SourceType, SourceTypes.Keys);
+
     private static ListSourceType ParseSourceType(string stored) =>
         SourceTypes.TryGetValue(stored, out var type)
             ? type
@@ -163,7 +183,8 @@ public sealed class MongoSavedListRepository : ISavedListRepository
             VoteAverage = title.VoteAverage,
             RuntimeMinutes = title.RuntimeMinutes,
             GenreIds = title.GenreIds is { Count: > 0 } ? [.. title.GenreIds] : []
-        })
+        }),
+        ShowsRanksOnCards = doc.ShowsRanksOnCards
     };
 
     private static List<SavedListTitleDocument>? ToDocument(IReadOnlyList<SavedListTitle> snapshot) =>

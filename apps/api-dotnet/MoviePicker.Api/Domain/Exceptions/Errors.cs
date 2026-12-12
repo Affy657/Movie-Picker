@@ -548,7 +548,7 @@ public static class Errors
         new("Unknown collection", ErrorCodes.UnknownCollection);
 
     public static BadRequestException ListSourceNotSavable() =>
-        new("Only a saga, an Explorer selection or the public list of a member can be saved", ErrorCodes.ListSourceNotSavable);
+        new("Only a saga, an Explorer selection, the Letterboxd top 500 or the public list of a member can be saved", ErrorCodes.ListSourceNotSavable);
 
     public static BadRequestException InviteOnlyFollowed() =>
         new("You can only invite users you follow", ErrorCodes.InviteOnlyFollowed);

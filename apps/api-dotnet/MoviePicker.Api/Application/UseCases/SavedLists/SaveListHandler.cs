@@ -52,7 +52,8 @@ public sealed class SaveListHandler : ISaveListHandler
                 SourceId = source.Id,
                 SourceOwnerId = savable.SourceOwnerId,
                 Name = fallbackName,
-                CreatedAt = _clock.StorageNow()
+                CreatedAt = _clock.StorageNow(),
+                ShowsRanksOnCards = source.Type == ListSourceType.LetterboxdTop
             },
             ct);
         return new SavedListSaving(await _sources.ReadSummaryAsync(_history, stored, savable.Content, ct), Created: true);

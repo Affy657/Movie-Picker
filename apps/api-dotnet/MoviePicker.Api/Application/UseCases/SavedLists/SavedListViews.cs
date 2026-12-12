@@ -20,7 +20,8 @@ public static class SavedListViews
         CreatedAt = saved.CreatedAt,
         Unavailable = !content.IsAvailable,
         UnavailableReason = content.UnavailableReason,
-        CopyAvailable = content.IsAvailable || saved.Snapshot.Count > 0
+        CopyAvailable = content.IsAvailable || saved.Snapshot.Count > 0,
+        ShowsRanksOnCards = saved.SourceType == ListSourceType.LetterboxdTop && saved.ShowsRanksOnCards
     };
 
     public static async Task<SavedListSummaryResponse> ReadSummaryAsync(

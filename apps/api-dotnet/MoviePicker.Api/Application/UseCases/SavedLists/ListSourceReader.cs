@@ -34,6 +34,7 @@ public sealed class ListSourceReader
     private readonly PublicListReader _publicLists;
     private readonly MemberProfileListReader _profiles;
     private readonly ISavedListRepository _saved;
+    private readonly ILetterboxdTopRepository _letterboxdTop;
     private readonly ILogger<ListSourceReader> _logger;
 
     public ListSourceReader(
@@ -45,6 +46,7 @@ public sealed class ListSourceReader
         PublicListReader publicLists,
         MemberProfileListReader profiles,
         ISavedListRepository saved,
+        ILetterboxdTopRepository letterboxdTop,
         ILogger<ListSourceReader> logger)
     {
         _showcase = showcase;
@@ -55,6 +57,7 @@ public sealed class ListSourceReader
         _publicLists = publicLists;
         _profiles = profiles;
         _saved = saved;
+        _letterboxdTop = letterboxdTop;
         _logger = logger;
     }
 
@@ -70,6 +73,7 @@ public sealed class ListSourceReader
         {
             ListSourceType.TmdbCollection => new ListSource(type, CanonicalCollectionId(id)),
             ListSourceType.MemberList => new ListSource(type, CanonicalMemberListId(id)),
+            ListSourceType.LetterboxdTop => new ListSource(type, CanonicalLetterboxdTopId(id)),
             _ when MemberProfileListReader.Covers(type) => new ListSource(type, CanonicalHandle(id)),
             _ => new ListSource(type, MovieShowcaseCatalog.ThemeKey(id) ?? id.ToLowerInvariant())
         };
@@ -118,6 +122,8 @@ public sealed class ListSourceReader
     {
         if (source.Type == ListSourceType.ExplorerTheme)
             return MovieShowcaseCatalog.ThemeKey(source.Id) ?? throw Errors.ListSourceNotFound();
+        if (source.Type == ListSourceType.LetterboxdTop)
+            return LetterboxdTopRanking.ListName;
 
         if (!_options.HasTmdbCredentials)
             throw Errors.ListSourceUnavailable();
@@ -142,6 +148,8 @@ public sealed class ListSourceReader
             return await ReadMemberListAsync(source, ct);
         if (MemberProfileListReader.Covers(source.Type))
             return await _profiles.ReadAsync(source, ct);
+        if (source.Type == ListSourceType.LetterboxdTop)
+            return await ReadLetterboxdTopAsync(ct);
 
         var titlesTask = ReadTitlesAsync(source, ct);
         var nameTask = ReadNameAsync(source, ct);
@@ -191,6 +199,26 @@ public sealed class ListSourceReader
 
     private async Task<ListSourceContent> ReadMemberListAsync(ListSource source, CancellationToken ct) =>
         ContentOf(await _publicLists.FindAsync(source.Id, ct));
+
+    private async Task<ListSourceContent> ReadLetterboxdTopAsync(CancellationToken ct)
+    {
+        var ranking = await _letterboxdTop.GetRankingAsync(ct);
+        return ranking is null
+            ? ListSourceContent.Unavailable
+            : ListSourceContent.OfCatalog(LetterboxdTopRanking.ListName, [.. ranking.Entries.Select(entry => TitleOf(entry.Film))]);
+    }
+
+    private static SavedListTitle TitleOf(LetterboxdTopFilm film) => new()
+    {
+        TmdbId = film.TmdbId,
+        MediaType = MovieMediaType.Movie,
+        Title = film.French.Title,
+        Year = film.Year,
+        PosterPath = film.French.PosterPath,
+        VoteAverage = film.VoteAverage,
+        RuntimeMinutes = film.RuntimeMinutes,
+        GenreIds = film.GenreIds
+    };
 
     private static ListSourceContent ContentOf(PublicListLookup lookup) =>
         lookup.IsPublic
@@ -262,6 +290,11 @@ public sealed class ListSourceReader
     private static string CanonicalMemberListId(string raw) =>
         raw.Length <= MaxMemberListIdLength && raw.All(char.IsAsciiLetterOrDigit)
             ? raw.ToLowerInvariant()
+            : throw Errors.ListSourceNotSavable();
+
+    private static string CanonicalLetterboxdTopId(string raw) =>
+        string.Equals(raw, LetterboxdTopRanking.ListId, StringComparison.OrdinalIgnoreCase)
+            ? LetterboxdTopRanking.ListId
             : throw Errors.ListSourceNotSavable();
 
     private static string CanonicalHandle(string raw) =>

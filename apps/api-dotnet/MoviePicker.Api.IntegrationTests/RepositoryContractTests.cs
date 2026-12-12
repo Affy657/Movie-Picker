@@ -2471,6 +2471,31 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task SavedLists_SourceTypeWrittenByANewerVersion_IsLeftOutInsteadOfBreakingTheOthers()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var saved = scope.ServiceProvider.GetRequiredService<ISavedListRepository>();
+        var database = scope.ServiceProvider.GetRequiredService<IMongoDatabase>();
+        var ownerId = ObjectId.GenerateNewId().ToString();
+        var saga = await saved.AddIfAbsentAsync(NewSavedList(ownerId, ListSourceType.TmdbCollection, "1241", Now));
+        var unknownId = ObjectId.GenerateNewId();
+        await database.GetCollection<BsonDocument>("saved_lists").InsertOneAsync(new BsonDocument
+        {
+            ["_id"] = unknownId,
+            ["ownerId"] = ObjectId.Parse(ownerId),
+            ["sourceType"] = "aTypeFromTheFuture",
+            ["sourceId"] = "x",
+            ["name"] = "Later",
+            ["createdAt"] = Now.UtcDateTime
+        });
+
+        var listed = await saved.ListByOwnerAsync(ownerId);
+
+        Assert.Equal([saga.Id], listed.Select(list => list.Id));
+        Assert.Null(await saved.GetAsync(ownerId, unknownId.ToString()));
+    }
+
+    [Fact]
     public async Task SavedLists_SavedInTheSameInstant_ListTheLatestSaveFirst()
     {
         using var scope = _factory.Services.CreateScope();

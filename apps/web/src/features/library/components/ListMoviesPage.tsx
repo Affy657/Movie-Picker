@@ -257,6 +257,7 @@ export interface ListMoviesCardActions<T extends LibraryEntry> {
   };
   canRemove?: (entry: T) => boolean;
   leadingBadge?: (entry: T) => ReactNode;
+  letterboxdRank?: (entry: T) => number | null;
   isWatched?: (entry: T) => boolean;
   contributor?: {
     columnLabel: string;
@@ -281,6 +282,7 @@ export interface ListMoviesHeaderSlots {
   menu?: ReactNode;
   letterboxdSynced?: boolean;
   isPublic?: boolean;
+  metaExtra?: ReactNode;
 }
 
 interface ListMoviesToolbarOptions<T extends LibraryEntry> {
@@ -294,7 +296,7 @@ function ListMeta({
   slots,
 }: Readonly<{ subtitle: string | null; slots?: ListMoviesHeaderSlots }>) {
   const { t } = useTranslation();
-  if (!subtitle && !slots?.isPublic && !slots?.letterboxdSynced) return null;
+  if (!subtitle && !slots?.isPublic && !slots?.letterboxdSynced && !slots?.metaExtra) return null;
   return (
     <p className={styles.meta}>
       {subtitle ? <span>{subtitle}</span> : null}
@@ -310,6 +312,7 @@ function ListMeta({
           <span className={styles.metaText}>{t('lists.page.letterboxdSynced')}</span>
         </span>
       ) : null}
+      {slots?.metaExtra}
     </p>
   );
 }
@@ -542,6 +545,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
         eager={listView && index < 3}
         dimmed={!!dimWatched?.enabled && !!isWatched?.(item)}
         leadingBadge={card.leadingBadge?.(item)}
+        letterboxdRank={card.letterboxdRank?.(item)}
         contributor={card.contributor ? card.contributor.of(item) : undefined}
         onToggleWatchlist={() => card.onToggleWatchlist(item)}
         removeFromList={

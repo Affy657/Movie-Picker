@@ -39,6 +39,13 @@
   text-align: center;
 }
 
+.markedName {
+  composes: name;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
 .themeLink:focus-visible {
   --fan-spread: var(--space-14);
   --fan-tilt: 16deg;
@@ -52,7 +59,8 @@
     --fan-lift: calc(var(--space-1) * -1);
   }
 
-  .themeLink:hover .name {
+  .themeLink:hover .name,
+  .themeLink:hover .markedName {
     color: var(--color-primary-text);
   }
 }

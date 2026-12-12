@@ -75,6 +75,22 @@ public sealed class InMemorySavedListRepository : ISavedListRepository
         }
     }
 
+    public Task<bool> SetShowsRanksOnCardsAsync(
+        string ownerId,
+        string savedListId,
+        bool showsRanksOnCards,
+        CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            if (Owned(ownerId, savedListId) is not { } list)
+                return Task.FromResult(false);
+
+            _store[savedListId] = list with { ShowsRanksOnCards = showsRanksOnCards };
+            return Task.FromResult(true);
+        }
+    }
+
     public Task<long> ForgetListsOfCreatorAsync(string creatorId, CancellationToken ct = default)
     {
         lock (_gate)

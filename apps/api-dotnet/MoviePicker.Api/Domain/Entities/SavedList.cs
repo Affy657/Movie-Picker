@@ -12,6 +12,7 @@ public sealed record SavedList
     public string Name { get; init; } = string.Empty;
     public DateTimeOffset CreatedAt { get; init; }
     public IReadOnlyList<SavedListTitle> Snapshot { get; init; } = [];
+    public bool ShowsRanksOnCards { get; init; }
 
     public ListSource Source => new(SourceType, SourceId);
 }

@@ -7,7 +7,8 @@ public enum ListSourceType
     MemberList,
     MemberWatched,
     MemberProposals,
-    MemberWinningProposals
+    MemberWinningProposals,
+    LetterboxdTop
 }
 
 public enum ListSourceUnavailableReason

@@ -23,6 +23,7 @@ using MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.GlobalSearch;
 using MoviePicker.Api.Application.UseCases.LetterboxdImport;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
 using MoviePicker.Api.Application.UseCases.MovieLists;
 using MoviePicker.Api.Application.UseCases.Notifications;
@@ -143,6 +144,9 @@ public static class ServiceCollectionExtensions
 
         RegisterLetterboxdClient(services, configuration);
         RegisterLetterboxdRatingSource(services, configuration);
+        RegisterLetterboxdTopSource(services, configuration);
+        services.AddSingleton<LetterboxdTopRefreshGate>();
+        services.AddScoped<ILetterboxdTopRefresher, LetterboxdTopRefresher>();
 
         services.AddHttpClient<IGitHubIssueClient, GitHubIssueClient>((sp, client) =>
         {
@@ -385,6 +389,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFriendGroupRepository, MongoFriendGroupRepository>();
         services.AddScoped<IWatchedTitleRepository, MongoWatchedTitleRepository>();
         services.AddScoped<ISavedListRepository, MongoSavedListRepository>();
+        services.AddScoped<ILetterboxdTopRepository, MongoLetterboxdTopRepository>();
         services.AddScoped<IUserNotificationRepository, MongoUserNotificationRepository>();
         services.AddScoped<IKofiWebhookLogRepository, MongoKofiWebhookLogRepository>();
         services.AddScoped<IUsageCountRepository, MongoUsageCountRepository>();
@@ -422,6 +427,22 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddHttpClient<ILetterboxdRatingSource, LetterboxdRatingClient>(LetterboxdRatingClient.ConfigureHttpClient)
+            .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = System.Net.DecompressionMethods.All,
+            });
+    }
+
+    private static void RegisterLetterboxdTopSource(IServiceCollection services, IConfiguration configuration)
+    {
+        if (string.Equals(configuration["E2E_STUB_LETTERBOXD"], "1", StringComparison.Ordinal))
+        {
+            services.AddSingleton<ILetterboxdTopSource, StubLetterboxdTopSource>();
+            return;
+        }
+
+        services.AddHttpClient<ILetterboxdTopSource, LetterboxdTopClient>(LetterboxdTopClient.ConfigureHttpClient)
             .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,

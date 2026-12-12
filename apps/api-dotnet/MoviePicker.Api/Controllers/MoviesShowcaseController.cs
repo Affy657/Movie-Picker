@@ -1,9 +1,11 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Web;
 using MoviePicker.Api.Infrastructure.Web.OpenApi;
@@ -51,6 +53,37 @@ public sealed class MoviesShowcaseController : ControllerBase
             interfaceLanguage);
         var result = await handler.HandleAsync(query, ct);
         Response.Headers.CacheControl = PublicCacheControl;
+        return Ok(result);
+    }
+
+    [HttpGet("letterboxd-top")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
+    [ProducesResponseType(typeof(LetterboxdTopResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetLetterboxdTop(
+        [RequestLanguage] CatalogLanguage interfaceLanguage,
+        [FromQuery, Range(1, LetterboxdTopRanking.Size)] int? limit,
+        [FromServices] IGetLetterboxdTopHandler handler,
+        CancellationToken ct)
+    {
+        var result = await handler.HandleAsync(interfaceLanguage, limit, ct);
+        Response.Headers.CacheControl = result.Ready ? PublicCacheControl : IncompleteCacheControl;
+        return Ok(result);
+    }
+
+    [HttpGet("letterboxd-top/ranks")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
+    [ProducesResponseType(typeof(LetterboxdTopRanksResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetLetterboxdTopRanks(
+        [FromServices] IGetLetterboxdTopHandler handler,
+        CancellationToken ct)
+    {
+        var result = await handler.RanksAsync(ct);
+        Response.Headers.CacheControl = result.Ready ? PublicCacheControl : IncompleteCacheControl;
         return Ok(result);
     }
 
