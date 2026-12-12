@@ -2971,6 +2971,7 @@ export const fr = {
       proposedFilms: 'Films proposés',
       vote: 'Voter',
       propose: 'Proposer un film',
+      proposeShort: 'Proposer',
       open: 'Ouvrir',
       openAria: 'Ouvrir la soirée {{title}}',
       join: 'Rejoindre',

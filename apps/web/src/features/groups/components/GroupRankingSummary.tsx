@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import Avatar from '@/shared/components/Avatar';
-import Button from '@/shared/components/Button';
+import LinkButton from '@/shared/components/LinkButton';
 import Dropdown from '@/shared/components/Dropdown';
 import InlineError from '@/shared/components/InlineError';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import { useLocale, useTranslation } from '@/shared/i18n';
+import type { RatingScale } from '@/shared/types/theme';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import type { FriendGroupDetail } from '@/features/groups/api/groupsApi';
+import type { FriendGroupDetail, FriendGroupMemberStats } from '@/features/groups/api/groupsApi';
 import GroupRanking, {
   MemberName,
   RankingScore,
@@ -20,6 +21,15 @@ import styles from './GroupRankingSummary.module.css';
 
 const TOP_SIZE = 3;
 
+function firstRankedStat(
+  members: readonly FriendGroupMemberStats[],
+  scale: RatingScale
+): RankingStat {
+  return (
+    RANKING_STATS.find((key) => rankMembers(key, members, scale).ranked.length > 0) ?? 'rating'
+  );
+}
+
 export default function GroupRankingSummary({
   group,
   viewerId,
@@ -27,7 +37,7 @@ export default function GroupRankingSummary({
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { user } = useAuth();
-  const [stat, setStat] = useState<RankingStat>('rating');
+  const [chosen, setStat] = useState<RankingStat | null>(null);
   const [open, setOpen] = useState(false);
   const query = useGroupRanking(group.id);
   const ranking = query.data;
@@ -35,9 +45,9 @@ export default function GroupRankingSummary({
 
   const formatting: Formatting = { t, locale, scale: user?.ratingScale ?? 'five' };
   const people = new Map(group.members.map((member) => [member.userId, member]));
-  const top = ranking
-    ? rankMembers(stat, ranking.members, formatting.scale).ranked.slice(0, TOP_SIZE)
-    : [];
+  const members = ranking?.members ?? [];
+  const stat = chosen ?? firstRankedStat(members, formatting.scale);
+  const top = rankMembers(stat, members, formatting.scale).ranked.slice(0, TOP_SIZE);
 
   return (
     <GroupSection title={t('groups.ranking.title')}>
@@ -86,9 +96,9 @@ export default function GroupRankingSummary({
           ) : (
             <p className={styles.nobody}>{t('groups.ranking.nobody')}</p>
           )}
-          <Button variant="ghost" size="sm" className={styles.all} onClick={() => setOpen(true)}>
+          <LinkButton size="sm" className={styles.all} onClick={() => setOpen(true)}>
             {t('groups.ranking.seeAll')}
-          </Button>
+          </LinkButton>
         </>
       )}
       <ResponsiveDialog

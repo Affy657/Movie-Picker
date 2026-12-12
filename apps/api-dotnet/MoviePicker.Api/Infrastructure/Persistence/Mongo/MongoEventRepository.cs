@@ -329,7 +329,30 @@ public sealed class MongoEventRepository : IEventRepository
         if (!MongoObjectIds.IsValid(groupId) || limit <= 0)
             return [];
 
-        var docs = await _collection.Find(HeldNightsOf([groupId], utcNow))
+        return await ListLatestAsync(HeldNightsOf([groupId], utcNow), limit, ct);
+    }
+
+    public async Task<IReadOnlyList<Event>> ListLatestFinishedByGroupIdAsync(
+        string groupId,
+        DateTimeOffset utcNow,
+        int limit,
+        CancellationToken ct = default)
+    {
+        if (!MongoObjectIds.IsValid(groupId) || limit <= 0)
+            return [];
+
+        var filter = Builders<EventDocument>.Filter.And(
+            Builders<EventDocument>.Filter.Eq(x => x.GroupId, groupId),
+            FinishedBy(utcNow));
+        return await ListLatestAsync(filter, limit, ct);
+    }
+
+    private async Task<IReadOnlyList<Event>> ListLatestAsync(
+        FilterDefinition<EventDocument> filter,
+        int limit,
+        CancellationToken ct)
+    {
+        var docs = await _collection.Find(filter)
             .Sort(Builders<EventDocument>.Sort.Descending(x => x.Date).Descending(x => x.Time).Descending(x => x.Id))
             .Limit(limit)
             .ToListAsync(ct);

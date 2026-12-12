@@ -38,10 +38,12 @@ public sealed class FriendGroupNightsReader
     {
         var now = _clock.GetUtcNow();
         var open = await _events.ListOpenByGroupIdsAsync([group.Id], now, ct);
+        var finished = await _events.ListLatestFinishedByGroupIdAsync(group.Id, now, PastNightsShown, ct);
+        if (open.Count == 0 && finished.Count == 0)
+            return FriendGroupNightsView.None;
+
         var tallies = await _events.TallyHeldByGroupIdsAsync([group.Id], now, ct);
         var tally = tallies.Count > 0 ? tallies[0] : null;
-        if (open.Count == 0 && tally is null)
-            return FriendGroupNightsView.None;
 
         var viewer = await ViewerOfAsync(viewerId, [group], ct);
         var upcoming = viewer.Summarize(open.Where(night => viewer.IsOffered(night, now) && group.KeepsNight(night)), now)
@@ -49,18 +51,15 @@ public sealed class FriendGroupNightsReader
             .OrderBy(IsOnHold)
             .ThenBy(MyEventSummaryEnricher.StartInstant)
             .ToList();
-        var finishedWithFilm = tally is null
-            ? []
-            : await _events.ListLatestHeldByGroupIdAsync(group.Id, now, PastNightsShown, ct);
-        var past = viewer.Summarize(finishedWithFilm, now).ToList();
+        var past = viewer.Summarize(finished, now).ToList();
 
         var enrichedUpcoming = await _summaries.EnrichAsync(viewerId, upcoming, NoWinners, MyEventSummaryDetail.Previews, NoRatingOpen, ct);
         var enrichedPast = await _summaries.EnrichAsync(
             viewerId,
             past,
-            finishedWithFilm.ToDictionary(night => night.Id, night => night.GetWinnerMovieIds()),
-            MyEventSummaryDetail.Ratings,
-            finishedWithFilm.Where(night => night.IsRatingOpen(now)).Select(night => night.Id).ToHashSet(),
+            finished.Where(night => night.HasWinner).ToDictionary(night => night.Id, night => night.GetWinnerMovieIds()),
+            MyEventSummaryDetail.RatingsAndParticipants,
+            finished.Where(night => night.IsRatingOpen(now)).Select(night => night.Id).ToHashSet(),
             ct);
 
         var covers = await _showcases.CoversAsync(tally is null ? [] : [tally.LastNight], ct);

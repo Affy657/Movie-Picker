@@ -209,12 +209,14 @@ function GroupPeople({
 function GroupHeader({
   group,
   viewerId,
+  showPeople,
   onNewNight,
   onProposeDates,
   onOpen,
 }: Readonly<{
   group: FriendGroupDetail;
   viewerId: string | undefined;
+  showPeople: boolean;
   onNewNight: () => void;
   onProposeDates: () => void;
   onOpen: (dialog: GroupDialog) => void;
@@ -257,7 +259,7 @@ function GroupHeader({
       <div className={styles.identity}>
         <BackLink to={ROUTES.groups}>{t('groups.page.back')}</BackLink>
         <h1 className={styles.title}>{group.name}</h1>
-        <GroupPeople group={group} viewerId={viewerId} />
+        {showPeople ? <GroupPeople group={group} viewerId={viewerId} /> : null}
       </div>
       <div className={clsx(styles.actions, stacked && styles.actionsStacked)}>
         {stacked ? null : secondary}
@@ -435,6 +437,7 @@ export default function GroupPage() {
         <GroupHeader
           group={group}
           viewerId={user?.userId}
+          showPeople={!twoColumns}
           onNewNight={newNight}
           onProposeDates={proposeDates}
           onOpen={setDialog}

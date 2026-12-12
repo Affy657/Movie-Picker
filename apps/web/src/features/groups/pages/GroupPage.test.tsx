@@ -384,6 +384,19 @@ describe('GroupPage', () => {
     expect(next).toHaveTextContent('Hugo n’a pas encore rejoint');
   });
 
+  it('shortens the propose button beside the vote button on a phone', async () => {
+    stubMatchMedia((query) => query.includes('max-width: 767px'));
+    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
+    renderPage();
+
+    const next = within(await screen.findByRole('region', { name: 'À venir' })).getByRole(
+      'article'
+    );
+    expect(within(next).getByRole('link', { name: 'Proposer un film' })).toHaveTextContent(
+      /^Proposer$/
+    );
+  });
+
   it('leads with proposing a film while the next night has none', async () => {
     server.use(
       signedInAs(ALICE),
@@ -712,6 +725,27 @@ describe('GroupPage', () => {
     expect(within(members).getAllByRole('listitem')).toHaveLength(12);
   });
 
+  it('shows the first five members on a phone', async () => {
+    stubMatchMedia((query) => query.includes('max-width: 767px'));
+    const crowd = Array.from({ length: 6 }, (_, index) => ({
+      userId: `c${index}`,
+      handle: `c${index}`,
+      displayName: `Membre ${index + 1}`,
+      avatarId: null,
+    }));
+    server.use(
+      signedInAs(ALICE),
+      ...createGroupsHandlers([
+        { ...JEUDIS, members: [{ ...LEA, role: 'owner' }, ALICE, ...crowd] },
+      ])
+    );
+    renderPage();
+
+    const members = await screen.findByRole('region', { name: 'Membres' });
+    expect(within(members).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(members).getByRole('button', { name: 'Voir les 8 membres' })).toBeInTheDocument();
+  });
+
   it('shows the films several members want to see, and adds one to the group list', async () => {
     let added: unknown = null;
     server.use(
@@ -740,6 +774,24 @@ describe('GroupPage', () => {
     await waitFor(() =>
       expect(added).toMatchObject({ tmdbId: 965150, mediaType: 'movie', title: 'Aftersun' })
     );
+  });
+
+  it('ends the shared wishes with a tile that shows them all', async () => {
+    const wishes = Array.from({ length: 9 }, (_, index) => ({
+      ...AFTERSUN,
+      tmdbId: index + 1,
+      title: `Envie ${index + 1}`,
+    }));
+    server.use(signedInAs(ALICE), ...createGroupsHandlers([{ ...JEUDIS, sharedWishes: wishes }]));
+    const user = userEvent.setup();
+    renderPage();
+
+    const section = await screen.findByRole('region', { name: 'Envies communes' });
+    expect(within(section).getAllByRole('link', { name: /^Envie/ })).toHaveLength(7);
+    await user.click(within(section).getByRole('button', { name: 'Voir les 9 films' }));
+
+    expect(within(section).getAllByRole('link', { name: /^Envie/ })).toHaveLength(9);
+    expect(within(section).queryByRole('button', { name: 'Voir les 9 films' })).toBeNull();
   });
 
   it('leaves out the shared wishes while no film is in two lists', async () => {
@@ -825,6 +877,39 @@ describe('GroupPage', () => {
     expect(
       within(within(ranking).getByRole('list', { name: 'Podium' })).getAllByRole('listitem')[0]
     ).toHaveTextContent(/1.*Léa Moreau.*15/);
+  });
+
+  it('starts the top three on the first stat where someone is ranked', async () => {
+    server.use(
+      signedInAs(ALICE),
+      ...createGroupsHandlers([
+        {
+          ...JEUDIS,
+          ranking: {
+            nightCount: 2,
+            members: [
+              memberStats('u2', {
+                proposedCount: 2,
+                winningCount: 1,
+                ratedWinningCount: 1,
+                proposalsAverageRating: 8,
+                nightsAttended: 2,
+                nightsSinceJoined: 2,
+              }),
+              memberStats('u1', { proposedCount: 1, nightsAttended: 2, nightsSinceJoined: 2 }),
+            ],
+          },
+        },
+      ])
+    );
+    renderPage();
+
+    const ranking = await screen.findByRole('region', { name: 'Classement' });
+    const top = await within(ranking).findByRole('list', { name: 'Podium' });
+    expect(within(ranking).getByRole('button', { name: /Statistique comparée/ })).toHaveTextContent(
+      'Victoires'
+    );
+    expect(within(top).getAllByRole('listitem')[0]).toHaveTextContent(/1.*Léa Moreau.*1/);
   });
 
   it('opens the whole ranking in a window, on the stat already chosen', async () => {

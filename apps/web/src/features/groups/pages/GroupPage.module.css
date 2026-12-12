@@ -1,5 +1,5 @@
 .layout {
-  --page-max-width: var(--container-4xl);
+  --page-max-width: var(--container-3xl);
   overflow-anchor: none;
 }
 

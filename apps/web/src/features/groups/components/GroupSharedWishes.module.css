@@ -1,21 +1,16 @@
 .grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-5) var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  composes: row from './GroupWatchlist.module.css';
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-areas: 'tile';
   min-width: 0;
 }
 
 .tile {
   composes: tile from './GroupWatchlist.module.css';
+  grid-area: tile;
 }
 
 .poster {
@@ -30,28 +25,56 @@
   composes: name from './GroupWatchlist.module.css';
 }
 
+.overlay {
+  position: relative;
+  grid-area: tile;
+  align-self: start;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
 .who {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  min-width: 0;
-  font-size: var(--font-size-2xs);
-  line-height: var(--leading-none);
-  white-space: nowrap;
-  color: var(--color-text-muted);
+  --avatar-stack-ring: var(--color-on-poster-surface-ring);
+  position: absolute;
+  right: var(--space-1-5);
+  bottom: var(--space-1-5);
+}
+
+.add {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  pointer-events: auto;
 }
 
 .added {
-  align-self: flex-start;
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-on-poster-scrim-strong);
+  color: var(--color-on-poster-fg);
+}
+
+.moreTile {
+  composes: tile from './GroupWatchlist.module.css';
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .more {
-  align-self: flex-start;
+  composes: more from './GroupWatchlist.module.css';
 }
 
-@media (max-width: 47.9375rem) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4) var(--space-2-5);
-  }
+.moreCount {
+  composes: moreCount from './GroupWatchlist.module.css';
 }

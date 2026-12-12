@@ -54,7 +54,8 @@ public sealed class GetGroupSharedWishesHandler : IGetGroupSharedWishesHandler
         {
             Items = [.. wishes
                 .Where(entries => !watchedTogether.ContainsKey(TitleOf(entries[0])))
-                .OrderByDescending(entries => entries.Count)
+                .OrderBy(entries => inGroupList.Contains(TitleOf(entries[0])))
+                .ThenByDescending(entries => entries.Count)
                 .ThenByDescending(entries => entries.Max(entry => entry.CreatedAt))
                 .Take(MaxShown)
                 .Select(entries => ToResponse(entries, inGroupList))]

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { ROUTES } from '@/app/routes';
 import Avatar from '@/shared/components/Avatar';
-import Button from '@/shared/components/Button';
+import LinkButton from '@/shared/components/LinkButton';
 import Chip from '@/shared/components/Chip';
 import PersonRow from '@/shared/components/PersonRow';
+import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useLocale, useTranslation } from '@/shared/i18n';
 import type { LocaleCode } from '@/shared/i18n/locales';
 import type { FriendGroupDetail, FriendGroupMember } from '@/features/groups/api/groupsApi';
@@ -12,6 +13,7 @@ import { splitUpcomingNights } from '@/features/groups/utils/groupNights';
 import styles from './GroupMembers.module.css';
 
 const FIRST_MEMBERS = 8;
+const FIRST_MEMBERS_ON_PHONE = 5;
 
 function weekdayOf(isoDate: string, locale: LocaleCode): string | null {
   const [year, month, day] = isoDate.split('-').map((part) => Number.parseInt(part, 10));
@@ -50,8 +52,10 @@ export default function GroupMembersPanel({
 }: Readonly<{ group: FriendGroupDetail; viewerId: string | undefined }>) {
   const { t } = useTranslation();
   const presence = useMembersPresence(group, viewerId);
+  const isMobile = useIsMobile();
   const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? presence.members : presence.members.slice(0, FIRST_MEMBERS);
+  const firstShown = isMobile ? FIRST_MEMBERS_ON_PHONE : FIRST_MEMBERS;
+  const shown = expanded ? presence.members : presence.members.slice(0, firstShown);
   return (
     <GroupSection title={t('groups.page.members')}>
       <ul className={styles.rows}>
@@ -86,9 +90,9 @@ export default function GroupMembersPanel({
         })}
       </ul>
       {shown.length < presence.members.length ? (
-        <Button variant="ghost" size="sm" className={styles.more} onClick={() => setExpanded(true)}>
+        <LinkButton size="sm" className={styles.more} onClick={() => setExpanded(true)}>
           {t('groups.page.membersShowAll', { count: presence.members.length })}
-        </Button>
+        </LinkButton>
       ) : null}
     </GroupSection>
   );

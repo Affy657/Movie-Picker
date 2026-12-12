@@ -95,7 +95,7 @@ Bouton à icône seule. `ariaLabel` est obligatoire et devient `aria-label` et, 
 | Prop | Type | Défaut |
 |---|---|---|
 | `ariaLabel` | `string` | requis |
-| `size` | `sm` / `md` / `lg` | `md` |
+| `size` | `xs` / `sm` / `md` / `lg` | `md` ; `xs` (24 px) pour une action posée sur une petite affiche (« Envies communes » d'un groupe), sa zone tactile reste étendue à 44 px |
 | `tone` | `default` / `danger` / `onPoster` | `default` |
 | `shape` | `square` / `round` | `square` ; `round` pour un bouton posé sur une image (flèches d'un rail, menu d'une carte) |
 | `expandHitArea` | `boolean` | `true`, compose `expanded` de `tapTarget.module.css` : 44 px de zone tactile sans changer le dessin |

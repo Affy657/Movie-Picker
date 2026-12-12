@@ -145,4 +145,25 @@ public sealed class GroupNightTallyTests : IClassFixture<MoviePickerApplicationF
         Assert.Empty(await events.ListLatestHeldByGroupIdAsync(history.GroupId, Now, 0));
         Assert.Empty(await events.ListLatestHeldByGroupIdAsync("not-an-object-id", Now, 10));
     }
+
+    [Fact]
+    public async Task LatestFinishedNights_KeepTheOnesWithoutFilm_LatestFirst_UpToTheLimit()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var events = scope.ServiceProvider.GetRequiredService<IEventRepository>();
+        var ratings = scope.ServiceProvider.GetRequiredService<IMovieRatingRepository>();
+        var history = await SeedAsync(events, ratings);
+        await events.AddAsync(Night(NewId(), "other group", "2026-09-14", "21:00") with { ClosedAt = Now });
+
+        var latest = await events.ListLatestFinishedByGroupIdAsync(history.GroupId, Now, 10);
+        var firstThree = await events.ListLatestFinishedByGroupIdAsync(history.GroupId, Now, 3);
+
+        Assert.Equal(
+            ["ended", "closed", "closed earlier", "closed without film", "week before", "auto closed"],
+            latest.Select(night => night.Title));
+        Assert.Empty(latest[3].GetWinnerMovieIds());
+        Assert.Equal(["ended", "closed", "closed earlier"], firstThree.Select(night => night.Title));
+        Assert.Empty(await events.ListLatestFinishedByGroupIdAsync(history.GroupId, Now, 0));
+        Assert.Empty(await events.ListLatestFinishedByGroupIdAsync("not-an-object-id", Now, 10));
+    }
 }

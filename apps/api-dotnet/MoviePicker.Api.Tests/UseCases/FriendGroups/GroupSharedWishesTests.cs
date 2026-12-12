@@ -117,6 +117,22 @@ public sealed class GroupSharedWishesTests : FriendGroupTestBase
     }
 
     [Fact]
+    public async Task AWishAlreadyInTheGroupList_ComesAfterTheOnesStillToAdd_EvenMoreWanted()
+    {
+        var groupId = await GroupAsync();
+        await WantsAsync(FriendGroupTestKit.Owner, 10);
+        await WantsAsync(FriendGroupTestKit.Member, 10);
+        await WantsAsync(Third, 10);
+        await WantsAsync(FriendGroupTestKit.Owner, 20);
+        await WantsAsync(FriendGroupTestKit.Member, 20);
+        await Kit.Groups.AddWatchlistItemAsync(groupId, new MovieListItem { TmdbId = 10, Title = "Film 10", AddedAt = FriendGroupTestKit.Start }, FriendGroup.MaxWatchlistItems);
+
+        var wishes = await Kit.SharedWishesHandler().HandleAsync(FriendGroupTestKit.Owner, groupId);
+
+        Assert.Equal([(20, false), (10, true)], wishes.Items.Select(item => (item.TmdbId, item.InGroupWatchlist)));
+    }
+
+    [Fact]
     public async Task ATitleTheGroupAlreadyWatchedTogether_IsLeftOut()
     {
         var groupId = await GroupAsync();

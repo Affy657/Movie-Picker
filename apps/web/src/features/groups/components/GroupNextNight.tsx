@@ -130,6 +130,7 @@ function Presence({
 
 function NightActions({ night }: Readonly<{ night: MyEventSummary }>) {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const navigate = useNavigate();
   const joinNight = useJoinGroupNight();
   const [error, setError] = useState<string | null>(null);
@@ -144,6 +145,7 @@ function NightActions({ night }: Readonly<{ night: MyEventSummary }>) {
   };
 
   const hasFilms = (night.movieCount ?? 0) > 0;
+  const shortPropose = isMobile && hasFilms;
 
   return (
     <div className={styles.actions}>
@@ -166,10 +168,11 @@ function NightActions({ night }: Readonly<{ night: MyEventSummary }>) {
             to={to}
             state={{ openPropose: true }}
             className={buttonClass({ variant: hasFilms ? 'secondary' : 'primary' })}
+            aria-label={shortPropose ? t('groups.page.propose') : undefined}
           >
             {withNudgedText([
               <Plus key="icon" size={ICON_SIZE.md} aria-hidden />,
-              t('groups.page.propose'),
+              shortPropose ? t('groups.page.proposeShort') : t('groups.page.propose'),
             ])}
           </Link>
         </>

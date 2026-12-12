@@ -93,6 +93,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
     [InlineData("PATCH", "/" + UnknownObjectId)]
     [InlineData("DELETE", "/" + UnknownObjectId)]
     [InlineData("GET", "/" + UnknownObjectId + "/ranking")]
+    [InlineData("GET", "/" + UnknownObjectId + "/shared-wishes")]
     [InlineData("GET", "/" + UnknownObjectId + "/members")]
     [InlineData("GET", "/" + UnknownObjectId + "/invitable")]
     [InlineData("POST", "/" + UnknownObjectId + "/invitations")]
@@ -208,6 +209,27 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
         Assert.False(body.GetProperty("hasMore").GetBoolean());
         Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
         Assert.Equal(ErrorCodes.GroupNotFound, await ReasonOfAsync(refused));
+    }
+
+    [Fact]
+    public async Task SharedWishes_AnswerMembers_WithTheFilmsInTwoOfTheirLists()
+    {
+        var (owner, member, groupId) = await SharedGroupAsync("Envies");
+        foreach (var account in new[] { owner, member })
+        {
+            var added = await account.Client.PostAsJsonAsync("/api/v1/watchlist", new { tmdbId = 603, title = "Matrix", year = "1999" });
+            Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+        }
+
+        var answered = await member.Client.GetAsync($"{Route}/{groupId}/shared-wishes");
+
+        Assert.Equal(HttpStatusCode.OK, answered.StatusCode);
+        var wish = Assert.Single((await BodyOfAsync(answered)).GetProperty("items").EnumerateArray());
+        Assert.Equal(603, wish.GetProperty("tmdbId").GetInt32());
+        Assert.Equal(
+            new[] { owner.Id, member.Id }.Order(StringComparer.Ordinal),
+            wish.GetProperty("memberIds").EnumerateArray().Select(id => id.GetString()!).Order(StringComparer.Ordinal));
+        Assert.False(wish.GetProperty("inGroupWatchlist").GetBoolean());
     }
 
     [Fact]
@@ -379,6 +401,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
             await intruder.Client.PatchAsJsonAsync(groupRoute, new { name = "Volé" }),
             await intruder.Client.DeleteAsync(groupRoute),
             await intruder.Client.GetAsync($"{groupRoute}/ranking"),
+            await intruder.Client.GetAsync($"{groupRoute}/shared-wishes"),
             await intruder.Client.GetAsync($"{groupRoute}/members"),
             await intruder.Client.GetAsync($"{groupRoute}/invitable"),
             await intruder.Client.PostAsJsonAsync($"{groupRoute}/invitations", new { userId = owner.Id }),

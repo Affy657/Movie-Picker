@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Film, Star } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
-import Button from '@/shared/components/Button';
+import LinkButton from '@/shared/components/LinkButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useLocale, useTranslation } from '@/shared/i18n';
 import { formatRating } from '@/shared/utils/formatRating';
@@ -17,7 +17,7 @@ import styles from './GroupHistory.module.css';
 const FIRST_NIGHTS = 5;
 const STACKED_FACES = 4;
 
-function RatingLine({ night }: Readonly<{ night: MyEventSummary }>) {
+function NightRatings({ night }: Readonly<{ night: MyEventSummary }>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { user } = useAuth();
@@ -30,23 +30,22 @@ function RatingLine({ night }: Readonly<{ night: MyEventSummary }>) {
   if (night.hasWinnerToRate) mine = t('groups.page.toRate');
   else if (night.myRating !== null)
     mine = t('groups.page.myRating', { value: formatRating(night.myRating, scale, locale) });
-  if (average === null && mine === null) return null;
 
   return (
-    <span className={styles.rating}>
-      {average === null ? null : (
-        <span className={styles.average}>
-          <Star size={ICON_SIZE.sm} aria-hidden className={styles.star} />
-          <span aria-hidden="true">{average}</span>
-          <span className="visually-hidden">
-            {t('groups.page.averageRating', { value: average })}
-          </span>
-        </span>
-      )}
-      {mine ? (
-        <span className={night.hasWinnerToRate ? styles.toRate : undefined}>{mine}</span>
-      ) : null}
-    </span>
+    <>
+      <span className={styles.average}>
+        {average === null ? null : (
+          <>
+            <Star size={ICON_SIZE.sm} aria-hidden className={styles.star} />
+            <span aria-hidden="true">{average}</span>
+            <span className="visually-hidden">
+              {t('groups.page.averageRating', { value: average })}
+            </span>
+          </>
+        )}
+      </span>
+      <span className={night.hasWinnerToRate ? styles.toRate : styles.mine}>{mine}</span>
+    </>
   );
 }
 
@@ -82,16 +81,15 @@ function HistoryRow({ night }: Readonly<{ night: MyEventSummary }>) {
           </span>
         </span>
         <span className={styles.aside}>
-          <RatingLine night={night} />
-          {people.length > 0 ? (
+          <NightRatings night={night} />
+          <span className={styles.faces}>
             <AvatarStack
               people={people}
               max={STACKED_FACES}
               hidden={Math.max(0, night.participantCount - people.length)}
               size="xs"
-              className={styles.faces}
             />
-          ) : null}
+          </span>
         </span>
       </Link>
     </li>
@@ -111,9 +109,9 @@ export default function GroupHistory({ nights }: Readonly<{ nights: readonly MyE
         ))}
       </ul>
       {shown.length < nights.length ? (
-        <Button variant="ghost" size="sm" className={styles.more} onClick={() => setExpanded(true)}>
+        <LinkButton size="sm" className={styles.more} onClick={() => setExpanded(true)}>
           {t('groups.page.historyShowAll', { count: nights.length })}
-        </Button>
+        </LinkButton>
       ) : null}
     </GroupSection>
   );

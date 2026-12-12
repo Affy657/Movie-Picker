@@ -23,6 +23,11 @@
   composes: expanded from './tapTarget.module.css';
 }
 
+.xs {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
 .sm {
   width: var(--space-8);
   height: var(--space-8);

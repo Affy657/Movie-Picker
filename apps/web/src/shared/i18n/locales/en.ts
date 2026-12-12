@@ -2936,6 +2936,7 @@ export const en: BaseLocale = {
       proposedFilms: 'Proposed films',
       vote: 'Vote',
       propose: 'Propose a film',
+      proposeShort: 'Propose',
       open: 'Open',
       openAria: 'Open the event {{title}}',
       join: 'Join',
