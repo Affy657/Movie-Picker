@@ -394,14 +394,14 @@ describe('PopcornGame', () => {
     expect(loop.setSkin).toHaveBeenLastCalledWith('caramel');
   });
 
-  it('turns the sound on and remembers it', async () => {
+  it('starts with the sound on, then turns it off and remembers it', async () => {
     const user = userEvent.setup();
     renderGame();
     const toggle = screen.getByRole('button', { name: 'Son' });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await user.click(toggle);
-    expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('1');
-    expect(screen.getByRole('button', { name: 'Son' })).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('0');
+    expect(screen.getByRole('button', { name: 'Son' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('drops the picture of a run left behind for another show', async () => {

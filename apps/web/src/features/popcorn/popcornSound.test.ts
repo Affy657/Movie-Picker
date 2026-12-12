@@ -36,10 +36,12 @@ function fakeAudio() {
 afterEach(() => localStorage.clear());
 
 describe('popcorn sound', () => {
-  it('stays silent until it is turned on', () => {
+  it('plays by default until it is turned off', () => {
+    expect(readPopcornSound()).toBe(true);
+    savePopcornSound(false);
+    expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('0');
     expect(readPopcornSound()).toBe(false);
     savePopcornSound(true);
-    expect(localStorage.getItem(POPCORN_SOUND_KEY)).toBe('1');
     expect(readPopcornSound()).toBe(true);
   });
 
