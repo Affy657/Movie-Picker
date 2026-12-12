@@ -29,6 +29,7 @@ function follow(overrides: Partial<EligibleFollowItem> = {}): EligibleFollowItem
     handle: 'bob',
     displayName: 'Bob',
     avatarId: '',
+    avatarFrame: null,
     isAlreadyParticipant: false,
     isAlreadyInvited: false,
     ...overrides,

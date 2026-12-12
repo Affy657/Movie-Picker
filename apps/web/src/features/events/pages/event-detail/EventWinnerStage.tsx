@@ -15,6 +15,7 @@ import type { MovieData } from '@/shared/types/movie';
 import EventWinnerSummary, { type WinnerRatingContext } from './EventWinnerSummary';
 import { useEventMovieRating } from './useEventMovieRating';
 import { declaringEntryOrigin } from '@/shared/analytics/entryOrigin';
+import { participantFacesById } from '@/features/events/lib/participantFaces';
 
 type Props = {
   slug: string;
@@ -96,12 +97,7 @@ export default function EventWinnerStage({
     holdRatingPrompt,
   });
   const participantAvatars = useMemo(
-    () =>
-      Object.fromEntries(
-        (event.participants ?? [])
-          .filter((p) => p.avatarId)
-          .map((p) => [p.id, p.avatarId as string])
-      ),
+    () => participantFacesById(event.participants),
     [event.participants]
   );
   return (

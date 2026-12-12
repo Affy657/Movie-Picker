@@ -232,6 +232,7 @@ function RankingBoard({
                   <Avatar
                     avatarId={member.avatarId}
                     pseudo={member.displayName}
+                    frame={member.avatarFrame}
                     size={PODIUM_AVATAR[index] ?? 'md'}
                   />
                 </span>

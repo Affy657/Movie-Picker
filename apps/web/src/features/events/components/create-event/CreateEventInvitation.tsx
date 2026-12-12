@@ -7,11 +7,17 @@ import { useShareAction } from '@/shared/hooks/useShareAction';
 import { useTranslation } from '@/shared/i18n';
 import EventCalendarMenu from '@/features/events/components/EventCalendarMenu';
 import styles from './CreateEventDialog.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export type CreatedNightGroup = {
   name: string;
   memberCount: number;
-  preview: ReadonlyArray<{ userId: string; displayName: string; avatarId: string }>;
+  preview: ReadonlyArray<{
+    userId: string;
+    displayName: string;
+    avatarId: string;
+    avatarFrame?: AvatarFrameId | null;
+  }>;
 };
 
 export type CreatedNight = {
@@ -93,6 +99,7 @@ export default function CreateEventInvitation({
               people={night.group.preview.map((person) => ({
                 key: person.userId,
                 avatarId: person.avatarId,
+                frame: person.avatarFrame,
                 pseudo: person.displayName,
               }))}
               max={night.group.preview.length}

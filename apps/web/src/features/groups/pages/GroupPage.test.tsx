@@ -27,15 +27,17 @@ const ALICE: MockListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
-const SAM: MockListPerson = { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null };
-const HUGO: MockListPerson = { userId: 'u4', handle: 'hugo', displayName: 'Hugo', avatarId: null };
+const SAM: MockListPerson = { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null, avatarFrame: null };
+const HUGO: MockListPerson = { userId: 'u4', handle: 'hugo', displayName: 'Hugo', avatarId: null, avatarFrame: null };
 
 function signedInAs(person: MockListPerson) {
   return http.get(`${TEST_API_V1}/auth/me`, () =>
@@ -463,9 +465,9 @@ describe('GroupPage', () => {
             {
               ...SAMEDI,
               participantsPreview: [
-                { pseudo: 'Léa Moreau', avatarId: '' },
-                { pseudo: 'Inès', avatarId: '' },
-                { pseudo: 'Hugo', avatarId: '' },
+                { pseudo: 'Léa Moreau', avatarId: '', avatarFrame: null },
+                { pseudo: 'Inès', avatarId: '', avatarFrame: null },
+                { pseudo: 'Hugo', avatarId: '', avatarFrame: null },
               ],
             },
           ],

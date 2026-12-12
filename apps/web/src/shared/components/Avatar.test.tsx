@@ -108,10 +108,10 @@ describe('Avatar', () => {
     expect(container.querySelector('img')).toHaveAttribute('width', '36');
   });
 
-  it.each(['xs', 'sm'] as const)('leaves the frame out of a %s avatar', (size) => {
+  it.each(['xs', 'sm'] as const)('draws the frame around a %s avatar too', (size) => {
     const { container } = render(<Avatar avatarId="cat-3" size={size} frame="patron" />);
 
-    expect(container.querySelector('[data-frame]')).toBeNull();
+    expect(container.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'patron');
   });
 
   it('plays the frame animation only when asked', () => {

@@ -187,6 +187,7 @@ function GroupPeople({
         people={members.map((member) => ({
           key: member.userId,
           avatarId: member.avatarId,
+          frame: member.avatarFrame,
           pseudo: member.displayName,
         }))}
         max={STACKED_FACES}
