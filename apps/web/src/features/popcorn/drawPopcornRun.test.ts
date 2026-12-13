@@ -288,6 +288,17 @@ describe('drawPopcornRun', () => {
     expect(texts(calls)).toContain('Série x3');
   });
 
+  it('outlines the counters so they stay readable over the light of a wall lamp', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'play', score: 120, streak: 6 }),
+      scene({ best: 900 })
+    );
+    const outlined = calls.filter((call) => call.name === 'strokeText').map((call) => call.args[0]);
+    expect(outlined).toEqual(expect.arrayContaining(['00120', 'Record 00900', 'Série x3']));
+  });
+
   it('names the part of the show that just started', () => {
     const { context, calls } = recordingContext();
     const effects = { ...createPopcornEffects(), stageTo: 2, stageShownAt: 0, clock: 1 };

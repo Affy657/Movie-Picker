@@ -15,6 +15,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Fixed
 
 - **Pop-corn et classement entre amis** : ouvrir le profil d’un ami depuis le classement ferme maintenant la fenêtre du jeu.
+- **Score de Pop-corn lisible** : le score, le record et la série restent lisibles quand ils passent sur la lumière d’une applique.
 
 ## [1.66.0] - 2026-12-13
 

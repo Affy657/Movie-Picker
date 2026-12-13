@@ -73,6 +73,7 @@ const PANEL = { width: 440, margin: 12, padding: 12, top: 0.2, bottom: 0.66, rad
 const END_PANEL = { top: 10, height: 154 } as const;
 const END_PANEL_SPACE = END_PANEL.top * 2 + END_PANEL.height;
 const RECORD_GAP = 74;
+const COUNTER_OUTLINE = 4;
 const STAGE_TITLE_SECONDS = 2.8;
 const RESUME_STEP_SECONDS = 0.35;
 const MILESTONE_FLASH_POINTS = 20;
@@ -119,24 +120,34 @@ function milestoneFlash(state: PopcornRunState): boolean {
   );
 }
 
+function outlinedText(ctx: Ctx, text: string, x: number, y: number, color: string) {
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
 function drawCounters(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   const { palette, fonts, labels } = scene;
   const right = scene.view.width - MARGIN;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'top';
   ctx.font = `600 14px ${fonts.mono}`;
-  if (scene.best > 0) {
-    ctx.fillStyle = palette.textDim;
-    ctx.fillText(`${labels.best} ${popcornCounter(scene.best)}`, right - RECORD_GAP, 12);
-  }
-  if (!milestoneFlash(state)) {
-    ctx.fillStyle = palette.text;
-    ctx.fillText(popcornCounter(state.score), right, 12);
-  }
+  ctx.lineWidth = COUNTER_OUTLINE;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = palette.sky;
+  if (scene.best > 0)
+    outlinedText(
+      ctx,
+      `${labels.best} ${popcornCounter(scene.best)}`,
+      right - RECORD_GAP,
+      12,
+      palette.textDim
+    );
+  if (!milestoneFlash(state))
+    outlinedText(ctx, popcornCounter(state.score), right, 12, palette.text);
   if (state.phase === 'play' && popcornMultiplier(state.streak) > 1) {
     ctx.font = `700 12px ${fonts.mono}`;
-    ctx.fillStyle = palette.kernel;
-    ctx.fillText(labels.streak(popcornMultiplier(state.streak)), right, 31);
+    outlinedText(ctx, labels.streak(popcornMultiplier(state.streak)), right, 31, palette.kernel);
   }
 }
 
