@@ -25,6 +25,7 @@ import {
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import MoviePage from '@/app/pages/movie/MoviePage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
+import { HERO_POSTER_ATTRIBUTE } from '@/features/movies/utils/posterViewTransition';
 
 vi.mock('@/features/events/components/MovieNightBar', () => ({
   default: ({ slug, onRemoved }: { slug: string; onRemoved: () => void }) => (
@@ -232,6 +233,25 @@ describe('MoviePage', () => {
       'https://www.themoviedb.org/movie/438631/watch?locale=FR'
     );
     expect(screen.getByRole('link', { name: 'Location et achat' })).toBeInTheDocument();
+  });
+
+  it('marks its poster as the landing place of the poster that flies from a card', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({ ...dune, posterPath: '/dune.jpg' })
+      ),
+      showcaseHandler
+    );
+    const { container } = renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    const hero = await vi.waitFor(() => {
+      const poster = container.querySelector(`[${HERO_POSTER_ATTRIBUTE}]`);
+      expect(poster).not.toBeNull();
+      return poster!;
+    });
+    expect(hero.getAttribute('src')).toContain('dune.jpg');
   });
 
   it('warns about an adult, violent film in its hero, the badge standing for the rating', async () => {

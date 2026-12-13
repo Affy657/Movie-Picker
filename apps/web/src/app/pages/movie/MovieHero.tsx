@@ -235,6 +235,7 @@ function PosterImage({ view }: Readonly<{ view: MovieHeroView }>) {
       alt=""
       className={styles.poster}
       fetchPriority="high"
+      data-hero-poster
     />
   );
 }

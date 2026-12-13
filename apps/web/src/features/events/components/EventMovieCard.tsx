@@ -38,6 +38,7 @@ import type { Translate } from '@/shared/i18n';
 import type { MovieData, MovieReactionKind } from '@/shared/types/movie';
 import cardPartsStyles from './eventMovieCardParts.module.css';
 import styles from './EventMovieCard.module.css';
+import motion from '@/shared/components/motion.module.css';
 import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
 
 const VOTE_LABELS_MIN_BAR_WIDTH = 300;
@@ -237,7 +238,9 @@ export const EventMovieCard = memo(function EventMovieCard({
       as="li"
       padding="none"
       elevation="sm"
+      data-flip-key={m.id}
       className={clsx(
+        motion.flashable,
         styles.card,
         isWinner && styles.cardWinner,
         excluded && cardPartsStyles.excluded,

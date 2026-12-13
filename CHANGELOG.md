@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Une app plus vivante** : les boutons s’enfoncent sous le doigt, le chiffre d’un vote roule, le classement glisse quand un film change de place et un film qu’un ami vient de proposer ou de voter s’éclaire. Les réactions apparaissent en rebondissant, les fenêtres et les feuilles se referment en douceur, le trait des onglets glisse et l’affiche d’un film vole jusqu’à sa fiche. Sur Android, le téléphone vibre brièvement au vote, aux réactions, à la proposition d’un film et à chaque part de la roue ; le réglage Vibrations, dans Apparence, les coupe. Tout reste immobile si votre appareil demande moins d’animations.
+
 ## [1.68.0] - 2026-12-13
 
 ### Added

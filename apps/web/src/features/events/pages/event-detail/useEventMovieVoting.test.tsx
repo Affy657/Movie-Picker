@@ -11,6 +11,7 @@ import { ApiError } from '@/shared/api/apiError';
 import type { MovieData } from '@/shared/types/movie';
 import { useEventMovieVoting } from '@/features/events/pages/event-detail/useEventMovieVoting';
 import { clearVoteSending, useSendingVotes } from '@/features/events/offline/sendingVotes';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 const api = vi.hoisted(() => ({ voteMovie: vi.fn(), clearMovieVote: vi.fn() }));
 
@@ -202,6 +203,7 @@ describe('useEventMovieVoting', () => {
 
   it('still reports a vote the server refused, without queueing it', async () => {
     api.voteMovie.mockRejectedValue(new ApiError('Soirée terminée', { code: 409 }));
+    const vibrate = stubVibrate();
     const { result, setActionError } = renderVoting();
 
     await act(async () => {
@@ -210,6 +212,8 @@ describe('useEventMovieVoting', () => {
 
     expect(setActionError).toHaveBeenCalledWith('Soirée terminée');
     expect(readQueuedVotes('cine-club')).toEqual([]);
+    expect(vibrate).toHaveBeenCalledWith([30, 50, 30]);
+    removeVibrate();
   });
 
   it('hands a failed vote back to the caller that waits for it, without the page banner', async () => {

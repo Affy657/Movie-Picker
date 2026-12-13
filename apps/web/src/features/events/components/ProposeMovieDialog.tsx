@@ -30,6 +30,7 @@ import {
 } from '@/features/events/hooks/useGroupWatchlist';
 import { usePersonCredits } from '@/features/events/hooks/usePeople';
 import { addProposalToEvent } from '@/features/events/hooks/useProposeMovieToEvent';
+import { haptic } from '@/shared/utils/haptics';
 import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useWatchlist, useWatchlistAvailability } from '@/features/movies/hooks/useWatchlist';
@@ -564,7 +565,11 @@ export default function ProposeMovieDialog({
         toTitleSummary(item),
         participant.participantId,
         pitchNote
-      );
+      ).catch((error_: unknown) => {
+        haptic('warning');
+        throw error_;
+      });
+      haptic('success');
       track('movie_added', { mediaType: item.mediaType });
       const entry = { key: keyOf(item.id, item.mediaType), id: created.id, title: item.title };
       setProposed((prev) => [...prev.filter((p) => p.key !== entry.key), entry]);

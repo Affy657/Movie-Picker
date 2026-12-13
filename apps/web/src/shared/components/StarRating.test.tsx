@@ -1,8 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StarRating from '@/shared/components/StarRating';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
+import {
+  removeVibrate,
+  restoreElementAnimate,
+  stubElementAnimate,
+  stubVibrate,
+} from '@/test-utils/motion';
 
 const starLabel = (stars: number) => `Noter ${stars} étoile${stars > 1 ? 's' : ''}`;
 
@@ -52,6 +58,27 @@ describe('StarRating', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Noter 4 étoiles' }));
 
     expect(onChange).toHaveBeenCalledWith(8);
+  });
+
+  describe('in motion', () => {
+    afterEach(() => {
+      restoreElementAnimate();
+      removeVibrate();
+      vi.unstubAllGlobals();
+    });
+
+    it('bounces the star I pick and taps the phone', async () => {
+      const animate = stubElementAnimate();
+      stubMatchMedia(false);
+      const vibrate = stubVibrate();
+      renderStars(null);
+      const star = screen.getByRole('button', { name: 'Noter 4 étoiles' });
+
+      await userEvent.click(star);
+
+      expect(animate.mock.contexts[0]).toBe(star.firstElementChild);
+      expect(vibrate).toHaveBeenCalledWith(8);
+    });
   });
 
   it('a tap on the left half of a star gives the half star, on the right half the full star', () => {

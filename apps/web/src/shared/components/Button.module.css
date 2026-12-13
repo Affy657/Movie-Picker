@@ -108,6 +108,11 @@
   min-height: calc(var(--tap-target-min) + var(--space-2));
 }
 
+.btn:not(:disabled, [aria-disabled='true']):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
 @media (hover: hover) {
   .btn:not(.primary):not(:disabled, [aria-disabled='true']):hover {
     border-color: var(--color-primary);
@@ -159,6 +164,10 @@
     background: var(--color-warning-bg);
     border-color: transparent;
   }
+
+  .btn:not(:disabled, [aria-disabled='true']):hover:active {
+    transform: translateY(var(--lift-sm)) scale(var(--press-scale));
+  }
 }
 
 .btn:focus-visible {
@@ -184,7 +193,9 @@
   }
 
   .btn:not(.primary):not(:disabled, [aria-disabled='true']):hover,
-  .primary:not(:disabled, [aria-disabled='true']):hover {
+  .primary:not(:disabled, [aria-disabled='true']):hover,
+  .btn:not(:disabled, [aria-disabled='true']):active,
+  .btn:not(:disabled, [aria-disabled='true']):hover:active {
     transform: none;
   }
 }

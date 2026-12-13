@@ -118,8 +118,17 @@
   color: var(--color-primary-text);
 }
 
+.option:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .option {
     transition: none;
+  }
+
+  .option:not(:disabled):active {
+    transform: none;
   }
 }

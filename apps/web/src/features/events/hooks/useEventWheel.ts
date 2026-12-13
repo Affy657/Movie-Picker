@@ -54,6 +54,7 @@ export type EventWheelState = {
   revealWinner: () => void;
 
   manualReveal: boolean;
+  spunHere: boolean;
   manualMode: boolean;
   removalMode: boolean;
   drawableMovies: MovieData[];
@@ -462,6 +463,7 @@ export function useEventWheel({
     revealWinner,
 
     manualReveal,
+    spunHere: spin.kind === 'draw',
     manualMode,
     removalMode,
     drawableMovies,

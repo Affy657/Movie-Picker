@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import clsx from 'clsx';
 import {
@@ -15,6 +15,9 @@ import { ROUTES } from '@/app/routes';
 import Avatar from '@/shared/components/Avatar';
 import Tooltip from '@/shared/components/Tooltip';
 import StatusDot from '@/shared/components/StatusDot';
+import RollingCount from '@/shared/components/RollingCount';
+import { haptic } from '@/shared/utils/haptics';
+import { pulseElement } from '@/shared/utils/motion';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
 import type { MovieData } from '@/shared/types/movie';
@@ -311,11 +314,15 @@ export function VoteBar({
         {showLabels ? (
           <span>{t(up ? 'movies.card.voteUpLabel' : 'movies.card.voteDownLabel')}</span>
         ) : null}
-        <span className={styles.voteCount}>{up ? m.up : m.down}</span>
+        <RollingCount className={styles.voteCount} value={up ? m.up : m.down} />
       </>
     );
     const shared = {
-      onClick: () => void onVote(m.id, value),
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        pulseElement(event.currentTarget.querySelector('svg'));
+        haptic('tap');
+        void onVote(m.id, value);
+      },
       disabled: locked,
       'aria-pressed': active,
       'aria-label': ariaLabel,
@@ -373,9 +380,9 @@ export function VoteCounts({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
       aria-label={t('movies.list.voteBreakdownAria', { up: m.up, down: m.down })}
     >
       <ThumbsUp aria-hidden size={ICON_SIZE.sm} />
-      <span className={styles.voteCount}>{m.up}</span>
+      <RollingCount className={styles.voteCount} value={m.up} />
       <ThumbsDown aria-hidden size={ICON_SIZE.sm} />
-      <span className={styles.voteCount}>{m.down}</span>
+      <RollingCount className={styles.voteCount} value={m.down} />
     </span>
   );
 }

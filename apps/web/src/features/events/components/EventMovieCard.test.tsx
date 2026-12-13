@@ -6,6 +6,13 @@ import MovieList from '@/features/events/components/MovieList';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { LocaleProvider } from '@/shared/i18n';
 import type { MovieData } from '@/shared/types/movie';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import {
+  removeVibrate,
+  restoreElementAnimate,
+  stubElementAnimate,
+  stubVibrate,
+} from '@/test-utils/motion';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
 import { reactToMovie } from '@/features/events/api/eventMoviesApi';
 
@@ -111,6 +118,23 @@ describe('EventMovieCard, the film sheet', () => {
 
     await userEvent.click(voteAgainst);
     expect(onVote).toHaveBeenCalledWith('m1', -1);
+  });
+
+  it('bounces the icon and taps the phone when I vote', async () => {
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    const vibrate = stubVibrate();
+    const { card } = renderCard();
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Voter pour Inception' }));
+
+    expect(vibrate).toHaveBeenCalledWith(10);
+    const bounced = animate.mock.contexts[0] as Element;
+    expect(bounced.tagName.toLowerCase()).toBe('svg');
+    expect(animate.mock.calls[0]?.[0]).toContainEqual({ transform: 'scale(1.12)' });
+    restoreElementAnimate();
+    removeVibrate();
+    vi.unstubAllGlobals();
   });
 
   it('keeps only the icon and the count when the bar is too narrow for the words', () => {

@@ -1,4 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tabs, TabPanel } from '@/shared/components/Tabs';
@@ -38,6 +40,34 @@ function Harness({
 }
 
 describe('Tabs', () => {
+  it('slides the underline from the tab it leaves to the tab it reaches', () => {
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    const tabLeft: Record<string, number> = { 't-tab-a': 0, 't-tab-c': 200 };
+    const rect = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function measured(this: Element) {
+        if (this.getAttribute('role') === 'tablist') return DOMRect.fromRect({ width: 1000 });
+        const id = this.closest('[role="tab"]')?.id ?? '';
+        const left = tabLeft[id] ?? 0;
+        const width = id === 't-tab-a' ? 80 : 40;
+        return DOMRect.fromRect({ x: left, y: 0, width, height: 2 });
+      });
+    const { rerender } = render(<Harness active="a" onChange={vi.fn()} />);
+    expect(animate).not.toHaveBeenCalled();
+
+    rerender(<Harness active="c" onChange={vi.fn()} />);
+
+    const [keyframes] = animate.mock.calls[0] as unknown as [Keyframe[]];
+    expect(keyframes[0]).toEqual({ transform: 'translateX(-200px) scaleX(2)' });
+    expect(animate.mock.contexts[0]).toBe(
+      screen.getByRole('tab', { name: 'Gamma' }).querySelector('[data-tab-indicator]')
+    );
+    rect.mockRestore();
+    restoreElementAnimate();
+    vi.unstubAllGlobals();
+  });
+
   it('marque le seul onglet actif via aria-selected et affiche son panneau', () => {
     render(<Harness active="a" onChange={vi.fn()} />);
     expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('aria-selected', 'true');

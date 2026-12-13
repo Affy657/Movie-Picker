@@ -16,6 +16,7 @@
 }
 
 .saved {
+  composes: popIn from './motion.module.css';
   display: inline-flex;
   margin-left: auto;
 }

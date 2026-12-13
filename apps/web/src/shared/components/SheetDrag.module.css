@@ -75,14 +75,24 @@
   .surface[open]::backdrop {
     animation: sheetBackdropEnter var(--duration-sheet) var(--ease-out);
   }
+
+  .surface[open][data-closing] {
+    animation: sheetExit var(--duration-enter) var(--ease-in) forwards;
+  }
+
+  .surface[open][data-closing]::backdrop {
+    animation: sheetBackdropExit var(--duration-enter) var(--ease-in) forwards;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .surface[open] {
+  .surface[open],
+  .surface[open][data-closing] {
     animation: none;
   }
 
-  .surface[open]::backdrop {
+  .surface[open]::backdrop,
+  .surface[open][data-closing]::backdrop {
     animation: none;
   }
 }
@@ -104,5 +114,17 @@
 
   to {
     opacity: 1;
+  }
+}
+
+@keyframes sheetExit {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheetBackdropExit {
+  to {
+    opacity: 0;
   }
 }

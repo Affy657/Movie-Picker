@@ -978,6 +978,8 @@ export const fr = {
       triggerWarningsHideAll: 'Tout masquer',
       triggerWarningsShowAll: 'Tout afficher',
       triggerWarningsSaveError: 'Réglage non enregistré. Réessayez.',
+      hapticsTitle: 'Vibrations',
+      hapticsHint: 'Au vote, aux réactions et au tirage.',
       ratingScaleLabel: 'Échelle des notes',
       ratingScaleSaveError: 'L’échelle des notes n’a pas pu être enregistrée. Réessayez.',
       ratingScaleOptions: {

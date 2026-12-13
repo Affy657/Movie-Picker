@@ -10,6 +10,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1, authMeGuestHandler } from '@/mocks/handlers';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 function renderAccount(initialPath = '/settings') {
   return render(
@@ -71,6 +72,43 @@ describe('AccountPage (MSW)', () => {
     const darkRadio = await screen.findByRole('radio', { name: /sombre/i });
     await user.click(darkRadio);
     await waitFor(() => expect(patchedTheme).toBe('dark'));
+  });
+
+  it('turns vibrations off on a phone that vibrates, and keeps the choice', async () => {
+    const user = userEvent.setup();
+    const vibrate = stubVibrate();
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    renderAccount('/settings/apparence');
+
+    const vibrations = await screen.findByRole('switch', { name: /vibrations/i });
+    expect(vibrations).toBeChecked();
+    await user.click(vibrations);
+    expect(vibrations).not.toBeChecked();
+    expect(localStorage.getItem('mp.haptics')).toBe('off');
+
+    await user.click(vibrations);
+    expect(vibrations).toBeChecked();
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    removeVibrate();
+    localStorage.removeItem('mp.haptics');
+  });
+
+  it('offers no vibration setting on a device that cannot vibrate', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    renderAccount('/settings/apparence');
+
+    expect(await screen.findByRole('heading', { name: 'Apparence' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /vibrations/i })).not.toBeInTheDocument();
   });
 
   it('lets me pick my colour in the appearance', async () => {

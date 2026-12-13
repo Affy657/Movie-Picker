@@ -960,6 +960,8 @@ export const en: BaseLocale = {
       triggerWarningsHideAll: 'Hide all',
       triggerWarningsShowAll: 'Show all',
       triggerWarningsSaveError: 'Setting not saved. Try again.',
+      hapticsTitle: 'Vibrations',
+      hapticsHint: 'When you vote, react and spin the wheel.',
       ratingScaleLabel: 'Rating scale',
       ratingScaleSaveError: 'The rating scale could not be saved. Try again.',
       ratingScaleOptions: {

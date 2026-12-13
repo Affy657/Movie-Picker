@@ -40,6 +40,7 @@ import { yearFromDate } from '@/shared/utils/formatReleaseDate';
 import cardPartsStyles from './eventMovieCardParts.module.css';
 import table from '@/features/movies/components/MovieTable.module.css';
 import styles from './EventMovieRow.module.css';
+import motion from '@/shared/components/motion.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { Translate } from '@/shared/i18n';
 import type { MovieData, MovieReactionKind } from '@/shared/types/movie';
@@ -212,7 +213,9 @@ function EventMovieRowDesktop({
   return (
     <Fragment>
       <li
+        data-flip-key={m.id}
         className={clsx(
+          motion.flashable,
           table.row,
           styles.rowGrid,
           s.noteEditing && styles.rowWithNote,

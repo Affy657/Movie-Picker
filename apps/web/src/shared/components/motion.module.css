@@ -1,0 +1,46 @@
+.flashable {
+  position: relative;
+}
+
+.flashable[data-flash]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-primary-tint);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+  pointer-events: none;
+  animation: flash var(--duration-pulse) var(--ease-default) forwards;
+}
+
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.popIn {
+  animation: popIn var(--duration-enter) var(--ease-spring) backwards;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashable[data-flash]::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .popIn {
+    animation: none;
+  }
+}

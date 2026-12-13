@@ -39,6 +39,7 @@ function wheelState(overrides: Partial<EventWheelState> = {}): EventWheelState {
     dismissModal: vi.fn(),
     revealWinner: vi.fn(),
     manualReveal: false,
+    spunHere: false,
     manualMode: false,
     removalMode: false,
     drawableMovies: [],

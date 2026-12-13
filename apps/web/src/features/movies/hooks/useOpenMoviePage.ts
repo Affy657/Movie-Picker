@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/app/routes';
 import type { TitleSummary } from '@/shared/types/movie';
+import { openWithPosterTransition } from '@/features/movies/utils/posterViewTransition';
 
 export interface MoviePageSeed extends Omit<TitleSummary, 'year' | 'posterPath'> {
   year?: string;
@@ -28,7 +29,9 @@ export function useOpenMoviePage() {
   return useCallback(
     (seed: MoviePageSeed, nightSlug?: string) => {
       const state: MoviePageLocationState = { fromApp: true, seed };
-      void navigate(ROUTES.moviePage(seed, nightSlug), { state });
+      openWithPosterTransition(seed.posterPath, () => {
+        void navigate(ROUTES.moviePage(seed, nightSlug), { state });
+      });
     },
     [navigate]
   );

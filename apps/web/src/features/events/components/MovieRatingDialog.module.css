@@ -159,6 +159,7 @@
 }
 
 .saved {
+  composes: popIn from '@/shared/components/motion.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);

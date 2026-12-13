@@ -207,6 +207,22 @@
 .navMobile .navIcon {
   width: var(--space-6);
   height: var(--space-6);
+  transition: transform var(--duration-base) var(--ease-default);
+}
+
+.navMobile .navLink:active .navIcon {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navMobile .navIcon {
+    transition: none;
+  }
+
+  .navMobile .navLink:active .navIcon {
+    transform: none;
+  }
 }
 
 .navMobileLabel {
