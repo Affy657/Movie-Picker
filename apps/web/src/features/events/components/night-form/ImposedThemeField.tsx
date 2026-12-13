@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { ChevronDown, ChevronUp, Lock } from 'lucide-react';
 import Button from '@/shared/components/Button';
@@ -21,6 +21,7 @@ import {
 import type { PersonCredits } from '@/features/events/api/peopleApi';
 import { usePersonCredits } from '@/features/events/hooks/usePeople';
 import ImposedPersonField from './ImposedPersonField';
+import { usePanelEscape } from './usePanelEscape';
 import styles from './NightForm.module.css';
 
 type Draft = { genreIds: number[]; from: string; to: string; person: ImposedPerson | null };
@@ -259,12 +260,10 @@ export default function ImposedThemeField({
     close();
   };
 
-  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
+  usePanelEscape(panelRef, open, () => {
     close();
-  };
+    return true;
+  });
 
   return (
     <div className={clsx(styles.ruleRow, className)}>
@@ -289,7 +288,7 @@ export default function ImposedThemeField({
         {t('events.create.rules.imposedThemeHint')}
       </p>
       {open ? (
-        <div ref={panelRef} id={panelId} className={styles.rulePanel} onKeyDown={closeOnEscape}>
+        <div ref={panelRef} id={panelId} className={styles.rulePanel}>
           <ImposedThemePanelBody
             draft={draft}
             onDraft={setDraft}

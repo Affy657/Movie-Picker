@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import Chip from '@/shared/components/Chip';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import ThemeField, { isPresetTheme, THEME_PRESETS } from '@/features/events/components/ThemeField';
+import { usePanelEscape } from './usePanelEscape';
 import styles from './NightForm.module.css';
 
 const QUICK_PRESET_COUNT = 5;
@@ -115,13 +116,11 @@ export default function NightThemeField({
     otherRef.current?.querySelector('button')?.focus();
   };
 
-  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
-    if (panelRef.current?.querySelector('[aria-expanded="true"]')) return;
-    event.preventDefault();
-    event.stopPropagation();
+  usePanelEscape(panelRef, open, (panel) => {
+    if (panel.querySelector('[aria-expanded="true"]')) return false;
     close();
-  };
+    return true;
+  });
 
   return (
     <fieldset
@@ -168,7 +167,7 @@ export default function NightThemeField({
         {t('events.create.rules.themeHint')}
       </p>
       {open ? (
-        <div ref={panelRef} className={styles.rulePanel} onKeyDown={closeOnEscape}>
+        <div ref={panelRef} className={styles.rulePanel}>
           <ThemePanelBody
             inputId={inputId}
             theme={theme}
