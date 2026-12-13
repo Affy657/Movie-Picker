@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Dossier technique réécrit** : il se lit comme une documentation et tient en trois fois moins de place. Il couvre la pile, l’architecture, six points techniques avec leur schéma et leurs liens vers le code, la sécurité, l’exploitation, les seuils qui bloquent une livraison et les choix techniques avec leur contrepartie.
+
 ## [1.67.3] - 2026-12-13
 
 ### Changed

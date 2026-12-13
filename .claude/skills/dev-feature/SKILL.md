@@ -121,7 +121,7 @@ Systématique, sur tout le diff depuis `origin/master`, avant de rendre la main.
 3. `/simplify` sur le diff corrigé (réutilisation, simplification, duplication).
 4. Portes locales que la CI jouerait plus tard : `pnpm run lint` (règles SonarJS comprises), build API `-warnaserror` des projets touchés, `pnpm run test:changed`, tests ciblés de ce que la revue a modifié. Passer les pièges Sonar connus (fin de fichier) sur le diff.
 5. Préparer, sans encore fusionner :
-   - Roadmap : rien à écrire dans le dépôt, ni `docs/roadmap.md` ni la frise de `/tech`, qui se régénèrent à l'étape 8. Une tranche note pour l'étape 8 ce qui reste du ticket (titre, description, taille).
+   - Roadmap : rien à écrire dans le dépôt, `docs/roadmap.md` se régénère à l'étape 8. Une tranche note pour l'étape 8 ce qui reste du ticket (titre, description, taille).
    - `CHANGELOG.md`, sous `## [Non publié]` : `Added` pour une nouveauté (version mineure), `Changed`, `Fixed`, `Security` sinon (correctif). Format des lignes voisines, `- **Ce que l'utilisateur obtient** : précision.`, côté utilisateur, sans détail technique : la ligne s'affiche telle quelle dans `/nouveautes`.
    - Une dette repérée en route va dans `docs/technical-debt.md` (prochain numéro `DEBT-xxx` libre sur `origin/master`). Dans un fil de projet, prévenir le coordinateur, qui ouvre un fil dédié pour la traiter.
 6. Commit sur la branche (`feat(<scope>): …`, Conventional Commits en anglais) et push de la branche de travail.
@@ -146,7 +146,7 @@ Dès le go, sans autre question. Arrêter d'abord les serveurs de dev et fermer 
 
 Voie libre, dans cet ordre :
 
-1. `git fetch origin`, branche d'intégration `git switch -c integrate/<slug> origin/master`, `git merge --no-ff <branche de la feature>`. Conflit sur `CHANGELOG.md` : garder les deux côtés. Conflit sur `docs/roadmap.md` ou `generated/roadmapNext.ts` : prendre n'importe quel côté, le point 3 les régénère.
+1. `git fetch origin`, branche d'intégration `git switch -c integrate/<slug> origin/master`, `git merge --no-ff <branche de la feature>`. Conflit sur `CHANGELOG.md` : garder les deux côtés. Conflit sur `docs/roadmap.md` : prendre n'importe quel côté, le point 3 le régénère.
 2. Si des fichiers de code ont changé depuis la revue (conflit résolu, correctif de l'arrêt 3 pas encore revu) : `engineering:code-review` sur ce delta et correction avant d'aller plus loin.
 3. Board : le ticket passe en Livré (`col: "livre"`, `work` à `master`), ou, pour une tranche, en `encours` réécrit sur ce qui reste ; puis la photo de la roadmap (§ Board de la roadmap). `pnpm run release` : il lit `## [Non publié]`, annonce la version et réécrit `CHANGELOG.md` et `APP_VERSION`. Commit `chore(release): X.Y.Z`, photo comprise. `--major` seulement sur décision de l'utilisateur.
 4. `git push origin HEAD:master`, hooks compris (jamais `--no-verify`). Push refusé parce que `master` a bougé : revérifier la file, refaire une branche d'intégration et `release` depuis la nouvelle tête. Jamais deux commits de release empilés.
@@ -172,13 +172,13 @@ Une livraison, une version, le jour même, recette d'abord.
 
 ## Board de la roadmap
 
-La roadmap vit dans la base de données de l'artefact du board (slug `Tva1BX99FrYcMDtjdzkkjd`), seule source : l'utilisateur y déplace les tickets sans commit. `docs/roadmap.md` et `apps/web/src/app/pages/tech/generated/roadmapNext.ts` n'en sont qu'une photo, régénérée à chaque livraison.
+La roadmap vit dans la base de données de l'artefact du board (slug `Tva1BX99FrYcMDtjdzkkjd`), seule source : l'utilisateur y déplace les tickets sans commit. `docs/roadmap.md` n'en est qu'une photo, régénérée à chaque livraison.
 
-- Un ticket est le document `tickets/<id>` : `title`, `desc`, `size` (`S`, `M`, `L`, `XL`, `?`), `theme`, `col` (`encours`, `prochainement`, `backlog`, `pause`, `rejetee`, `livre`), `rank` (ordre croissant dans sa colonne), `shortFr` et `shortEn` (libellé de la frise `/tech`, trois à cinq mots, obligatoire en Prochainement), `work` (état du fil). `meta/board` porte `themes` et `changedAt`.
+- Un ticket est le document `tickets/<id>` : `title`, `desc`, `size` (`S`, `M`, `L`, `XL`, `?`), `theme`, `col` (`encours`, `prochainement`, `backlog`, `pause`, `rejetee`, `livre`), `rank` (ordre croissant dans sa colonne), `work` (état du fil). `meta/board` porte `themes` et `changedAt`.
 - Lire : `db_query` sur `tickets`, `col` égal à `prochainement`, trié par `rank` ; « ticket N » est le N-ième.
 - `work` : `db_get` puis `db_write` `update` avec `ifVersion`, champ `work` seul : `{state, at, thread, threadTitle}`, `state` parmi `en-cours`, `pr` (avec `pr` et `prNumber`), `master`, `livre` (avec `version`).
 - Toute autre écriture sur un ticket (colonne, rang, texte, libellés) pose aussi `changedAt` de `meta/board` à l'heure courante, dans le même `db_write`.
-- Photo, juste avant `pnpm run release` : `db_get` de `meta/board`, `db_query` des tickets dont `col` est dans `encours`, `prochainement`, `backlog`, `pause`, `rejetee` (limit 200). Si `changedAt` est celui que cite la note en tête de `docs/roadmap.md`, rien à faire. Sinon, recopier ces documents dans un fichier hors du dépôt, la meta en première ligne puis un ticket par ligne tels que la base les rend, et lancer `pnpm run roadmap:snapshot -- <fichier>`. Un ticket de Prochainement sans libellé court fait échouer le script : écrire `shortFr` et `shortEn` sur le ticket, puis relancer.
+- Photo, juste avant `pnpm run release` : `db_get` de `meta/board`, `db_query` des tickets dont `col` est dans `encours`, `prochainement`, `backlog`, `pause`, `rejetee` (limit 200). Si `changedAt` est celui que cite la note en tête de `docs/roadmap.md`, rien à faire. Sinon, recopier ces documents dans un fichier hors du dépôt, la meta en première ligne puis un ticket par ligne tels que la base les rend, et lancer `pnpm run roadmap:snapshot -- <fichier>`.
 - Sans accès à la base (session locale sans `ArtifactData`) : ne rien écrire et le dire dans le message final ; la livraison suivante rattrape la photo.
 
 ## Quel skill, quand

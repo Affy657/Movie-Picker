@@ -115,14 +115,14 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: VIEWPORT,
-  colorScheme: 'light',
+  colorScheme: 'dark',
   locale: 'fr-FR',
   storageState: await host.storageState(),
   recordVideo: { dir: OUT, size: VIEWPORT },
 });
 await context.addInitScript(() => {
   localStorage.setItem('moviepicker-consent', JSON.stringify({ decided: true, analytics: false }));
-  localStorage.setItem('moviepicker-theme', 'light');
+  localStorage.setItem('moviepicker-theme', 'dark');
   localStorage.setItem('moviepicker-locale', 'fr');
   localStorage.setItem('mp.session-hint', '1');
 });

@@ -97,9 +97,9 @@ On crée une soirée, on partage le lien, chacun propose des films et vote, la r
 
 *Une soirée : chacun propose ses films, tout le monde vote.*
 
-<img src="docs/screenshots/03-roue.png" alt="La roue, avec les chances de chaque film selon les votes">
+<img src="docs/screenshots/03-roue.png" alt="La roue du tirage en train de tourner, une part par film">
 
-*La roue, pondérée par les votes : chaque film affiche ses chances.*
+*La roue, pondérée par les votes : la taille de chaque part suit les votes.*
 
 <img src="docs/screenshots/04-tirage.png" alt="Résultat du tirage de la roue">
 
@@ -161,10 +161,11 @@ champ de réponse disparaisse d’une version à la suivante. L’authentificati
 session, et les actions d’hôte sont réservées au compte qui a créé la soirée et à ses co-hôtes.
 
 > **Le dossier technique du projet est publié en ligne, sur
-> [www.movie-picker.fr/tech](https://www.movie-picker.fr/tech).** Quatorze sections : architecture,
-> choix techniques, interface, serveur, contrat d’API, modèle de données, une fonctionnalité suivie
-> de bout en bout, tests, intégration continue, infrastructure, mesures, sécurité, méthode de
-> travail et trajectoire. Ce README en est la version courte.
+> [www.movie-picker.fr/tech](https://www.movie-picker.fr/tech).** Technologies, architecture, six
+> points techniques avec leur schéma et leurs liens vers le code (écritures concurrentes, architecture
+> hexagonale vérifiée, contrat OpenAPI typé, suppression de compte transactionnelle, chaîne de
+> livraison, développement assisté par agents IA), sécurité, exploitation, seuils bloquants et choix
+> techniques. Ce README en est la version courte.
 
 ## Travailler avec un agent IA
 
@@ -177,8 +178,8 @@ chacune qui peut l’être est vérifiée par une porte automatique plutôt que 
 couverture, les tests contre une vraie MongoDB. Les procédures répétées (livrer une fonctionnalité,
 vérifier un changement, la maintenance) sont des skills de [`.claude/skills/`](.claude/skills/).
 Une seule passe agit sans me demander : la maintenance quotidienne, dans les garde-fous écrits de
-son skill. La section [Méthode de travail](https://www.movie-picker.fr/tech#method) du dossier
-technique détaille ce fonctionnement.
+son skill. Le point [Développement assisté par agents IA](https://www.movie-picker.fr/tech#point-agents) du
+dossier technique détaille ce fonctionnement.
 
 ## Démarrer
 

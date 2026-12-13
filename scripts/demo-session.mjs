@@ -52,7 +52,7 @@ export async function presentHost(host) {
         displayName: 'Adrien',
         handle: 'adrien',
         bio: 'Soirées ciné entre amis, un vendredi sur deux.',
-        uiTheme: 'light',
+        uiTheme: 'dark',
         accentColor: 'default',
         isProfilePublic: true,
         isWatchlistPublic: true,

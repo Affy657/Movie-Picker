@@ -28,13 +28,7 @@ const apiErrorCodes = Array.from(
 
 const OPENING_IMPERATIVE = 'imperativeOpeningASentence';
 
-const DESCRIPTIONS_OPENING_ON_A_THIRD_PERSON_VERB = new Set([
-  'tech.architecture.schedulerValue',
-  'tech.ci.terraformHint',
-  'tech.quality.ruleLiteralHint',
-  'tech.quality.ruleImportHint',
-  'tech.quality.ruleWriteSeqHint',
-]);
+const DESCRIPTIONS_OPENING_ON_A_THIRD_PERSON_VERB = new Set<string>();
 
 const familiarForms = Object.entries(
   JSON.parse(familiarFrenchSource) as Record<string, string[]>
