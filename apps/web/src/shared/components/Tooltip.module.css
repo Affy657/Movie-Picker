@@ -113,8 +113,11 @@
 }
 
 .wrapperFocusable {
-  border-bottom: 1px dashed var(--color-border);
   cursor: help;
+}
+
+.underline {
+  border-bottom: 1px dashed var(--color-border);
 }
 
 .wrapperFocusable:focus-visible {

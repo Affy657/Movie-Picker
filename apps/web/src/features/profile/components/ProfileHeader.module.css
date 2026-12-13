@@ -56,6 +56,10 @@
   overflow-wrap: anywhere;
 }
 
+.supporter {
+  transform: translateY(calc(clamp(var(--font-size-3xl), 3.2vw, var(--font-size-4xl)) * -0.11));
+}
+
 .actions {
   grid-area: actions;
   display: flex;

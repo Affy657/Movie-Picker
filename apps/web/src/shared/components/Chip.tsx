@@ -28,6 +28,7 @@ type ChipBaseProps = {
   leading?: ReactNode;
   trailingIcon?: ComponentType<SVGProps<SVGSVGElement>>;
   dashed?: boolean;
+  ticket?: boolean;
   dot?: boolean | 'pulsing';
   className?: string;
   'data-testid'?: string;
@@ -92,6 +93,22 @@ function ChipIcon({ icon: Icon }: Readonly<{ icon: ChipBaseProps['icon'] }>) {
   );
 }
 
+function ChipStart({
+  leading,
+  dot,
+  icon,
+  ticket,
+}: Readonly<Pick<ChipBaseProps, 'leading' | 'dot' | 'icon' | 'ticket'>>) {
+  return (
+    <>
+      {leading}
+      {dot ? <StatusDot pulsing={dot === 'pulsing'} /> : null}
+      <ChipIcon icon={icon} />
+      {ticket ? <span className={styles.perforation} aria-hidden="true" /> : null}
+    </>
+  );
+}
+
 export default function Chip(props: Readonly<ChipProps>) {
   const {
     tone = 'default',
@@ -100,6 +117,7 @@ export default function Chip(props: Readonly<ChipProps>) {
     leading,
     trailingIcon: TrailingIcon,
     dashed = false,
+    ticket = false,
     dot = false,
     className,
     'data-testid': testId,
@@ -112,6 +130,7 @@ export default function Chip(props: Readonly<ChipProps>) {
     TONE_CLASS[tone],
     size === 'sm' && styles.sm,
     dashed && styles.dashed,
+    ticket && styles.ticket,
     interactive && styles.interactive,
     selected && styles.selected,
     className
@@ -119,9 +138,7 @@ export default function Chip(props: Readonly<ChipProps>) {
 
   const content = (
     <>
-      {leading}
-      {dot ? <StatusDot pulsing={dot === 'pulsing'} /> : null}
-      <ChipIcon icon={Icon} />
+      <ChipStart leading={leading} dot={dot} icon={Icon} ticket={ticket} />
       <span className={styles.text}>{children}</span>
       <ChipIcon icon={TrailingIcon} />
       {props.onRemove === undefined ? null : (

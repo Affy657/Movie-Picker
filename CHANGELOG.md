@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Un nouveau badge Soutien** : à côté du pseudo, le badge des personnes qui ont fait un don prend la forme d’un ticket de cinéma, aligné sur le nom.
+
 ## [1.66.1] - 2026-12-13
 
 ### Changed
