@@ -139,7 +139,14 @@
   font-size: var(--font-size-sm);
   line-height: var(--leading-none);
   cursor: pointer;
-  transition: background var(--duration-base) var(--ease-default);
+  transition:
+    background var(--duration-base) var(--ease-default),
+    transform var(--duration-base) var(--ease-default);
+}
+
+.voteBtn:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
 }
 
 .voteBtn:focus-visible {
@@ -275,6 +282,14 @@
 @media (prefers-reduced-motion: reduce) {
   .selectable {
     animation: none;
+  }
+
+  .voteBtn {
+    transition: none;
+  }
+
+  .voteBtn:not(:disabled):active {
+    transform: none;
   }
 
   .selectOverlay {

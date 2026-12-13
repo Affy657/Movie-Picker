@@ -69,6 +69,15 @@
     box-shadow: var(--shadow-md);
     transform: translateY(var(--lift-sm));
   }
+
+  .interactive:hover:active {
+    transform: translateY(var(--lift-sm)) scale(var(--press-scale));
+  }
+}
+
+.interactive:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -76,7 +85,9 @@
     transition: none;
   }
 
-  .interactive:hover {
+  .interactive:hover,
+  .interactive:active,
+  .interactive:hover:active {
     transform: none;
   }
 }

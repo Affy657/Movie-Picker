@@ -98,7 +98,23 @@
   transition:
     border-color var(--duration-base) var(--ease-default),
     color var(--duration-base) var(--ease-default),
-    background var(--duration-base) var(--ease-default);
+    background var(--duration-base) var(--ease-default),
+    transform var(--duration-base) var(--ease-default);
+}
+
+.interactive:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive {
+    transition: none;
+  }
+
+  .interactive:not(:disabled):active {
+    transform: none;
+  }
 }
 
 .interactive:focus-visible {

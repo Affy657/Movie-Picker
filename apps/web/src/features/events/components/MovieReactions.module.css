@@ -75,6 +75,22 @@
   font-size: var(--font-size-xl);
   line-height: var(--leading-none);
   cursor: pointer;
+  transition: transform var(--duration-base) var(--ease-default);
+}
+
+.paletteItem:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paletteItem {
+    transition: none;
+  }
+
+  .paletteItem:active {
+    transform: none;
+  }
 }
 
 .paletteItem[aria-checked='true'] {
