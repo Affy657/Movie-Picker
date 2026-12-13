@@ -23,9 +23,24 @@
   }
 }
 
+.popIn {
+  animation: popIn var(--duration-enter) var(--ease-spring) backwards;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flashable[data-flash]::after {
     animation: none;
     opacity: 0;
+  }
+
+  .popIn {
+    animation: none;
   }
 }

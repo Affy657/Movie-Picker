@@ -2,6 +2,8 @@ import { useState, type KeyboardEvent, type MouseEvent } from 'react';
 import clsx from 'clsx';
 import { Star } from 'lucide-react';
 import { RATING_MAX } from '@/shared/utils/formatRating';
+import { haptic } from '@/shared/utils/haptics';
+import { pulseElement } from '@/shared/utils/motion';
 import styles from './StarRating.module.css';
 
 type StarFill = 'full' | 'half' | 'empty';
@@ -34,6 +36,7 @@ const SIZE_CLASS: Record<StarRatingSize, string | undefined> = {
 };
 
 const STARS = [1, 2, 3, 4, 5] as const;
+const STAR_BOUNCE_SCALE = 1.25;
 const HALF_STEP = 1;
 const KEY_STEPS: Record<string, number> = {
   ArrowRight: HALF_STEP,
@@ -108,6 +111,8 @@ function EditableStarRating({
   const shown = preview ?? value ?? 0;
 
   const pick = (event: MouseEvent<HTMLButtonElement>, star: number) => {
+    pulseElement(event.currentTarget.firstElementChild, STAR_BOUNCE_SCALE);
+    haptic('select');
     if (event.detail > 0) {
       onChange(tenthsUnderPointer(event, star));
       return;
