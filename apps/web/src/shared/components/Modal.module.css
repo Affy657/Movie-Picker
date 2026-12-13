@@ -24,6 +24,14 @@
   animation: backdropEnter var(--duration-enter) var(--ease-out) backwards;
 }
 
+.dialog:where([open][data-closing]) {
+  animation: dialogExit var(--duration-slow) var(--ease-in) forwards;
+}
+
+.dialog:where([open][data-closing])::backdrop {
+  animation: backdropExit var(--duration-slow) var(--ease-in) forwards;
+}
+
 .sizeXs {
   --modal-width: var(--container-xs);
 }
@@ -124,7 +132,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dialog,
-  .dialog::backdrop {
+  .dialog::backdrop,
+  .dialog:where([open][data-closing]),
+  .dialog:where([open][data-closing])::backdrop {
     animation: none;
   }
 }
@@ -138,6 +148,19 @@
 
 @keyframes backdropEnter {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogExit {
+  to {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+@keyframes backdropExit {
+  to {
     opacity: 0;
   }
 }

@@ -40,6 +40,19 @@ function clearDragStyles(dialog: HTMLDialogElement): void {
   delete dialog.dataset.sheetSettling;
 }
 
+function leaveOutOfScreen(dialog: HTMLDialogElement): void {
+  delete dialog.dataset.sheetDragging;
+  dialog.dataset.exitDone = '';
+  dialog.addEventListener(
+    'close',
+    () => {
+      clearDragStyles(dialog);
+      delete dialog.dataset.exitDone;
+    },
+    { once: true }
+  );
+}
+
 export type SheetDragBind = {
   onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
 };
@@ -141,7 +154,8 @@ export function useSheetDrag(
       const finishSettle = (dismiss: boolean) => {
         cancelSettle();
         const current = dialogRef.current;
-        if (current) clearDragStyles(current);
+        if (current && dismiss) leaveOutOfScreen(current);
+        else if (current) clearDragStyles(current);
         if (dismiss) onCloseRef.current();
       };
 

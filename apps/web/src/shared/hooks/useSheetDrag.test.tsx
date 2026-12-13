@@ -85,6 +85,26 @@ describe('useSheetDrag', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves a dragged-out sheet below the screen so that it closes without a second exit', () => {
+    vi.useFakeTimers();
+    stubMatchMedia((query) => query.includes('max-width'));
+    const onClose = vi.fn();
+    render(<DragHarness onClose={onClose} />);
+    const dialog = screen.getByTestId('drag-zone').closest('dialog') as HTMLDialogElement;
+
+    drag(screen.getByTestId('drag-zone'), { fromY: 80, toY: 240, durationMs: 400 });
+    vi.advanceTimersByTime(400);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog.style.transform).toBe('translateY(400px)');
+    expect(dialog).toHaveAttribute('data-exit-done');
+
+    dialog.close();
+    expect(dialog.style.transform).toBe('');
+    expect(dialog).not.toHaveAttribute('data-exit-done');
+    vi.useRealTimers();
+  });
+
   it('keeps the sheet open after a short slow drag', () => {
     stubMatchMedia(
       (query) => query.includes('max-width') || query.includes('prefers-reduced-motion')

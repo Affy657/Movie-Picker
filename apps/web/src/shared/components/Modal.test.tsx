@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Modal, { ModalActions, ModalBody, ModalFooter } from '@/shared/components/Modal';
 import styles from '@/shared/components/Modal.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
 
 beforeAll(() => {
   if (!HTMLDialogElement.prototype.showModal) {
@@ -40,6 +42,35 @@ describe('Modal', () => {
     );
 
     expect(screen.getByTestId('m').hasAttribute('open')).toBe(true);
+  });
+
+  it('fades out before closing, and stays open when reopened meanwhile', () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const tree = (open: boolean) => (
+      <AppTestProviders>
+        <Modal open={open} onClose={vi.fn()} data-testid="m" ariaLabel="Fenêtre">
+          <p>Contenu</p>
+        </Modal>
+      </AppTestProviders>
+    );
+    const { rerender } = render(tree(true));
+    const dialog = screen.getByTestId('m') as HTMLDialogElement;
+
+    rerender(tree(false));
+    expect(dialog.open).toBe(true);
+    expect(dialog).toHaveAttribute('data-closing');
+
+    rerender(tree(true));
+    expect(dialog).not.toHaveAttribute('data-closing');
+
+    rerender(tree(false));
+    act(() => {
+      dialog.dispatchEvent(new Event('animationend'));
+    });
+    expect(dialog.open).toBe(false);
+    restoreElementAnimate();
+    vi.unstubAllGlobals();
   });
 
   it('affiche une barre de titre et ferme au clic sur le bouton de fermeture', async () => {

@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import clsx from 'clsx';
 import { useSheetDrag } from '@/shared/hooks/useSheetDrag';
+import { useLingeringOpen } from '@/shared/hooks/useLingeringOpen';
 import { useTranslation } from '@/shared/i18n';
 import dragStyles from './SheetDrag.module.css';
 import DialogTitleBar from './DialogTitleBar';
@@ -44,6 +45,7 @@ export default function Sheet({
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dragBind = useSheetDrag(dialogRef, onClose, open);
+  const shown = useLingeringOpen(open);
 
   return (
     <Modal
@@ -61,7 +63,7 @@ export default function Sheet({
         className
       )}
     >
-      {open && (
+      {shown && (
         <>
           <div className={dragStyles.grab} {...dragBind}>
             <span
