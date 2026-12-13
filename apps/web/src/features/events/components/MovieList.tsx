@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { MovieData } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import { useTranslation } from '@/shared/i18n';
@@ -6,6 +6,8 @@ import { EventMovieCard } from '@/features/events/components/EventMovieCard';
 import { EventMovieRow, EventMovieRowHeader } from '@/features/events/components/EventMovieRow';
 import { MovieTable } from '@/features/movies/components/MovieTable';
 import type { MovieCardSelection } from '@/features/events/components/eventMovieCardParts';
+import { useFlipList } from '@/shared/hooks/useFlipList';
+import { useMovieListLife } from '@/features/events/hooks/useMovieListLife';
 import styles from './MovieList.module.css';
 import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
 
@@ -95,6 +97,12 @@ export default function MovieList({
   emptyState = null,
 }: Readonly<MovieListProps>) {
   const { t } = useTranslation();
+  const listRef = useRef<HTMLUListElement>(null);
+  useFlipList(
+    listRef,
+    movies.map((m) => m.id)
+  );
+  useMovieListLife(listRef, movies, participantId);
 
   if (movies.length === 0) return emptyState;
 
@@ -151,6 +159,7 @@ export default function MovieList({
   if (viewMode === 'list' && !isMobile) {
     return (
       <MovieTable
+        listRef={listRef}
         header={
           showHeader && sortBy && sortDir && onSetSort ? (
             <EventMovieRowHeader
@@ -195,7 +204,7 @@ export default function MovieList({
   }
 
   return (
-    <ul className={styles.grid}>
+    <ul ref={listRef} className={styles.grid}>
       {movies.map((m, i) => {
         return <EventMovieCard key={m.id} {...commonCardProps(m)} eager={i < 3} />;
       })}

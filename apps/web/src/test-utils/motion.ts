@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 const originalAnimate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
 
 export function stubElementAnimate() {
-  const animate = vi.fn(
+  const animate = vi.fn<Element['animate']>(
     () => ({ cancel: vi.fn(), finished: Promise.resolve() }) as unknown as Animation
   );
   Object.defineProperty(Element.prototype, 'animate', {

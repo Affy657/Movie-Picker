@@ -8,7 +8,7 @@ import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
 import { sonarA11yPlugin, sonarA11yRules } from './scripts/eslint-sonar-a11y.mjs';
 
-const FEATURE_DETECTED_BROWSER_APIS = ['Notification'];
+const FEATURE_DETECTED_BROWSER_APIS = ['Notification', 'navigator.vibrate'];
 
 const SONAR_EXCLUDED_WEB_SOURCES = [
   'apps/web/src/**/*.test.{ts,tsx}',

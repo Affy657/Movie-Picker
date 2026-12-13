@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import clsx from 'clsx';
 import { ArrowDown, ArrowUp, ChevronDown, Film } from 'lucide-react';
 import FixedMenu from '@/shared/components/FixedMenu';
@@ -15,17 +15,19 @@ export function MovieTable({
   header,
   listLabel,
   className,
+  listRef,
   children,
 }: Readonly<{
   header?: ReactNode;
   listLabel?: string;
   className?: string;
+  listRef?: Ref<HTMLUListElement>;
   children: ReactNode;
 }>) {
   return (
     <Card padding="none" className={clsx(styles.table, className)}>
       {header}
-      <ul className={styles.rows} aria-label={listLabel}>
+      <ul ref={listRef} className={styles.rows} aria-label={listLabel}>
         {children}
       </ul>
     </Card>

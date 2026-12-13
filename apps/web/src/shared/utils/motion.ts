@@ -91,7 +91,7 @@ export function enterElement(element: Element | null | undefined): Animation | n
 export function flashElement(element: Element | null | undefined): void {
   if (!element || !motionAllowed()) return;
   element.removeAttribute('data-flash');
-  if (element instanceof HTMLElement) void element.offsetWidth;
+  element.getBoundingClientRect();
   element.setAttribute('data-flash', '');
   const clear = () => {
     globalThis.clearTimeout(timer);
