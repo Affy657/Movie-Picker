@@ -699,70 +699,6 @@ function pterosaur(ctx: Ctx, x: number, y: number, time: number) {
   ctx.stroke();
 }
 
-function waterGlass(
-  ctx: Ctx,
-  paint: PopcornPaint,
-  x: number,
-  base: number,
-  size: number,
-  time: number
-) {
-  const beat = (time * 2.4) / Math.PI;
-  const age = beat - Math.floor(beat);
-  const jolt = Math.max(0, 1 - age * 5) * Math.sin(age * 60) * size * 0.015;
-  const topHalf = size * 0.3;
-  const footHalf = size * 0.23;
-  const top = base - size;
-  const waterY = base - size * 0.62;
-  const halfAt = (level: number) => footHalf + ((topHalf - footHalf) * (base - level)) / size;
-  const rim = size * 0.1;
-  ctx.save();
-  ctx.translate(jolt, 0);
-  ctx.fillStyle = paint.sky300;
-  withAlpha(ctx, 0.4, () => {
-    ctx.beginPath();
-    ctx.moveTo(x - halfAt(waterY), waterY);
-    ctx.lineTo(x + halfAt(waterY), waterY);
-    ctx.lineTo(x + footHalf, base);
-    ctx.lineTo(x - footHalf, base);
-    ctx.fill();
-  });
-  ctx.strokeStyle = paint.sky100;
-  ctx.lineWidth = 1.2;
-  withAlpha(ctx, 0.9, () => {
-    ctx.beginPath();
-    ctx.ellipse(x, waterY, halfAt(waterY), rim, 0, 0, FULL_TURN);
-    ctx.stroke();
-  });
-  for (const delay of [0, 0.25]) {
-    const spread = 0.2 + (0.8 * (age - delay)) / 0.6;
-    if (age < delay || spread >= 1) continue;
-    withAlpha(ctx, (1 - spread) * 1.25, () => {
-      ctx.beginPath();
-      ctx.ellipse(x, waterY, halfAt(waterY) * spread, rim * spread, 0, 0, FULL_TURN);
-      ctx.stroke();
-    });
-  }
-  ctx.strokeStyle = paint.slate100;
-  ctx.lineWidth = 1.5;
-  withAlpha(ctx, 0.85, () => {
-    ctx.beginPath();
-    ctx.moveTo(x - topHalf, top);
-    ctx.lineTo(x - footHalf, base);
-    ctx.lineTo(x + footHalf, base);
-    ctx.lineTo(x + topHalf, top);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(x, top, topHalf, rim, 0, 0, FULL_TURN);
-    ctx.stroke();
-  });
-  ctx.fillStyle = paint.slate100;
-  withAlpha(ctx, 0.35, () =>
-    ctx.fillRect(x - topHalf * 0.7, top + size * 0.12, size * 0.05, size * 0.7)
-  );
-  ctx.restore();
-}
-
 function drawDinosaurs(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time: number) {
   const { x, y, width, height } = screen;
   const ground = y + height * 0.84;
@@ -814,7 +750,6 @@ function drawDinosaurs(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time:
     if (hash(index + 4) < 0.4) return;
     fern(ctx, left + hash(index) * 50, y + height, height * (0.16 + hash(index + 6) * 0.1));
   });
-  waterGlass(ctx, paint, x + width * 0.86, y + height - 2, height * 0.5, time);
 }
 
 function detective(ctx: Ctx, x: number, base: number, size: number) {

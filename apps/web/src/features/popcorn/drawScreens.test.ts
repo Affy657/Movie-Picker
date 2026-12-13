@@ -53,6 +53,10 @@ function texts(calls: Call[]): string[] {
   return calls.filter((call) => call.name === 'fillText').map((call) => String(call.args[0]));
 }
 
+function fillStyles(calls: Call[]): string[] {
+  return calls.filter((call) => call.name === 'fillStyle').map((call) => String(call.args[0]));
+}
+
 function signature(calls: Call[]): string {
   return JSON.stringify(calls.map((call) => [call.name, call.args]));
 }
@@ -91,6 +95,24 @@ describe('drawGenreFeature', () => {
       );
     }
   );
+
+  it('flies a bike across the full moon of the science fiction film, now and then', () => {
+    const fills = (time: number) => fillStyles(drawGenre('scifi', 30, time).calls);
+    expect(fills(1.75)).toContain('paint-amber100');
+    expect(fills(1.75)).toContain('paint-blue950');
+    expect(fills(6)).toContain('paint-amber100');
+    expect(fills(6)).not.toContain('paint-blue950');
+    expect(fills(11.75)).toContain('paint-blue950');
+  });
+
+  it('circles a shark fin around the galleon, in front of it then behind it', () => {
+    const finInFront = (time: number) => {
+      const fills = fillStyles(drawGenre('pirates', 30, time).calls);
+      return fills.lastIndexOf('paint-rose300') > fills.lastIndexOf('paint-purple950');
+    };
+    expect(finInFront(2)).toBe(true);
+    expect(finInFront(6)).toBe(false);
+  });
 
   it('plays the science fiction film without any crawl', () => {
     expect(texts(drawGenre('scifi', 1).calls)).toEqual([]);
@@ -170,6 +192,17 @@ describe('screen stages', () => {
     const later = drawn((context) => draw(context, paint, screen, 4));
     expect(first.length).toBeGreaterThan(5);
     expect(signature(first)).not.toBe(signature(later));
+  });
+
+  it('sends an explorer running from a boulder across the adventure screen, now and then', () => {
+    const fills = (time: number) =>
+      fillStyles(drawn((context) => drawAdventureStage(context, paint, screen, time)));
+    for (const time of [2, 16]) {
+      expect(fills(time)).toContain('paint-amber700');
+      expect(fills(time)).toContain('paint-slate400');
+    }
+    expect(fills(8)).not.toContain('paint-amber700');
+    expect(fills(8)).not.toContain('paint-slate400');
   });
 
   it('keeps the credit rows inside the screen', () => {
