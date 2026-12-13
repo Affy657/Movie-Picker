@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Page de connexion revue** : elle reprend la mise en page de l’inscription, avec les affiches du moment en fond et le formulaire en feuille sur téléphone. Clé d’accès, Google et GitHub passent sous le formulaire.
+
 ## [1.66.0] - 2026-12-13
 
 ### Added
