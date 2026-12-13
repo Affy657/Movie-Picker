@@ -580,10 +580,8 @@ export const en: BaseLocale = {
     },
     login: {
       title: 'Log in',
-      description: 'Access your events and profile.',
       seoDescription:
         'Log in to Movie Picker to find your movie nights, your lists and your profile.',
-      eventDescription: 'Log in to join the movie night, suggest your films and vote.',
       emailLabel: 'Email',
       passwordLabel: 'Password',
       submit: 'Log in',

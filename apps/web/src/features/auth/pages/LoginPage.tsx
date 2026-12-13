@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import AuthPageShell, { authPageShellStyles } from '@/features/auth/components/AuthPageShell';
 import GuestKeptNotice from '@/features/auth/components/GuestKeptNotice';
-import PageLayout from '@/shared/components/PageLayout';
+import AuthScreenLayout from '@/features/auth/components/AuthScreenLayout';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import {
   DEV_QUICK_LOGIN_EMAIL,
@@ -24,7 +24,6 @@ import {
   TWO_FACTOR_QUERY_PARAM,
   TWO_FACTOR_REQUIRED_VALUE,
 } from '@/features/auth/oauthQueryParams';
-import { returnsToEvent } from '@/features/auth/utils/eventReturn';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
@@ -43,7 +42,7 @@ type LoginStep = 'password' | 'code' | 'passkey';
 
 type LoginFieldErrors = { email?: string; password?: string };
 
-export default function LoginPage() {
+export default function LoginPage({ backdrop }: Readonly<{ backdrop?: ReactNode }>) {
   const { t } = useTranslation();
   useNoindexPage(pageTitle(t('auth.login.title')), ROUTES.login, t('auth.login.seoDescription'));
   const navigate = useNavigate();
@@ -140,20 +139,30 @@ export default function LoginPage() {
 
   if (user && !holdRedirect) return <Navigate to={returnTo} replace />;
 
+  const overPosters = Boolean(backdrop);
+
   if (step === 'passkey') {
     return (
-      <PageLayout className={authPageShellStyles.layout}>
-        <AuthPageShell title={t('auth.passkeys.promptTitle')} returnTo={returnTo}>
+      <AuthScreenLayout backdrop={backdrop}>
+        <AuthPageShell
+          title={t('auth.passkeys.promptTitle')}
+          returnTo={returnTo}
+          overPosters={overPosters}
+        >
           <PasskeyPromptStep onDone={goToDestination} />
         </AuthPageShell>
-      </PageLayout>
+      </AuthScreenLayout>
     );
   }
 
   if (step === 'code') {
     return (
-      <PageLayout className={authPageShellStyles.layout}>
-        <AuthPageShell title={t('auth.twoFactor.loginTitle')} returnTo={returnTo}>
+      <AuthScreenLayout backdrop={backdrop}>
+        <AuthPageShell
+          title={t('auth.twoFactor.loginTitle')}
+          returnTo={returnTo}
+          overPosters={overPosters}
+        >
           {backupCodesLeft === null ? (
             <TwoFactorLoginStep
               returnTo={returnTo}
@@ -165,19 +174,13 @@ export default function LoginPage() {
             <TwoFactorSignedInNotice codesLeft={backupCodesLeft} onContinue={finishSignIn} />
           )}
         </AuthPageShell>
-      </PageLayout>
+      </AuthScreenLayout>
     );
   }
 
   return (
-    <PageLayout className={authPageShellStyles.layout}>
-      <AuthPageShell
-        title={t('auth.login.title')}
-        description={t(
-          returnsToEvent(returnTo) ? 'auth.login.eventDescription' : 'auth.login.description'
-        )}
-        returnTo={returnTo}
-      >
+    <AuthScreenLayout backdrop={backdrop}>
+      <AuthPageShell title={t('auth.login.title')} returnTo={returnTo} overPosters={overPosters}>
         <GuestKeptNotice />
         <form
           onSubmit={handleSubmit}
@@ -235,7 +238,6 @@ export default function LoginPage() {
             <div className={styles.devQuickLogin}>
               <Button
                 type="button"
-
                 disabled={loading}
                 onClick={handleDevQuickLogin}
                 aria-label={t('auth.login.devQuickAriaLabel')}
@@ -254,16 +256,16 @@ export default function LoginPage() {
             ) : null
           }
         />
-        <p className="muted">
+        <p className={authPageShellStyles.note}>
           <Link to={withReturnTo(ROUTES.forgotPassword, returnTo)}>
             {t('auth.login.forgotPasswordLink')}
           </Link>
         </p>
-        <p className="muted">
+        <p className={authPageShellStyles.note}>
           {t('auth.login.registerPrompt')}{' '}
           <Link to={withReturnTo(ROUTES.register, returnTo)}>{t('auth.login.registerLink')}</Link>
         </p>
       </AuthPageShell>
-    </PageLayout>
+    </AuthScreenLayout>
   );
 }

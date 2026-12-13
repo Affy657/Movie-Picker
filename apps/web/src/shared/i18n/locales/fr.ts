@@ -583,8 +583,6 @@ export const fr = {
     },
     login: {
       title: 'Connexion',
-      eventDescription: 'Connectez-vous pour rejoindre la soirée, proposer vos films et voter.',
-      description: 'Acc\u00e9dez \u00e0 vos soir\u00e9es et \u00e0 votre profil.',
       seoDescription:
         'Connectez-vous à Movie Picker pour retrouver vos soirées ciné, vos listes et votre profil.',
       emailLabel: 'E-mail',
