@@ -4,6 +4,13 @@ import { MemoryRouter } from 'react-router';
 import JoinedNotice from '@/features/events/components/JoinedNotice';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { rememberGuestReturnToken } from '@/shared/utils/guestReturnLink';
+import TopNoticeQueueProvider from '@/app/components/TopNoticeQueueProvider';
+import { useTopNoticeTurn } from '@/shared/hooks/topNoticeQueue';
+
+function InAppBannerProbe() {
+  const shown = useTopNoticeTurn('inAppBrowser', true);
+  return shown ? <p>Bandeau du navigateur intégré</p> : null;
+}
 
 function renderNotice(onClose: () => void) {
   return render(
@@ -52,5 +59,22 @@ describe('JoinedNotice', () => {
     act(() => vi.advanceTimersByTime(8_000));
     expect(onClose).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
+  });
+
+  it('waits for the in-app browser banner, two notices never pile up at the top', () => {
+    rememberGuestReturnToken('tok_1');
+    render(
+      <AppTestProviders>
+        <MemoryRouter>
+          <TopNoticeQueueProvider>
+            <InAppBannerProbe />
+            <JoinedNotice slug="soiree" onClose={vi.fn()} />
+          </TopNoticeQueueProvider>
+        </MemoryRouter>
+      </AppTestProviders>
+    );
+
+    expect(screen.getByText('Bandeau du navigateur intégré')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copier mon lien' })).not.toBeInTheDocument();
   });
 });

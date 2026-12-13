@@ -4,6 +4,7 @@ import Notice from '@/shared/components/Notice';
 import Button, { buttonClass } from '@/shared/components/Button';
 import { useTranslation } from '@/shared/i18n';
 import { useCopyFeedback } from '@/shared/hooks/useCopyFeedback';
+import { useTopNoticeTurn } from '@/shared/hooks/topNoticeQueue';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { focusMoviesIfFocusWasDropped } from '@/features/events/joinedAnnouncement';
 import { guestReturnUrl, storedGuestReturnToken } from '@/shared/utils/guestReturnLink';
@@ -48,17 +49,19 @@ export default function JoinedNotice({
   const { t } = useTranslation();
   const { user } = useAuth();
   const guestToken = user ? null : storedGuestReturnToken();
+  const shown = useTopNoticeTurn('eventJoined', true);
 
   useEffect(() => {
     focusMoviesIfFocusWasDropped();
   }, []);
 
   useEffect(() => {
-    if (guestToken) return;
+    if (guestToken || !shown) return;
     const timer = globalThis.setTimeout(onClose, JOINED_NOTICE_MS);
     return () => globalThis.clearTimeout(timer);
-  }, [onClose, guestToken]);
+  }, [onClose, guestToken, shown]);
 
+  if (!shown) return null;
   if (guestToken) return <GuestJoinedNotice slug={slug} token={guestToken} onClose={onClose} />;
 
   return (

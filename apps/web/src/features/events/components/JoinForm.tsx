@@ -122,7 +122,7 @@ function JoinEntry({
       {votePrompt}
       <form
         onSubmit={handleSubmit}
-        className="form"
+        className={clsx('form', styles.entry)}
         aria-describedby={error ? 'join-error' : undefined}
       >
         {error && (

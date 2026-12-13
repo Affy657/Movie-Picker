@@ -154,6 +154,43 @@ describe('JoinForm', () => {
     expect(lastGuestName()).toBe('Hugo');
   });
 
+  it('signed out: knows the guest session before announcing the join, so notices do not swap', async () => {
+    const user = userEvent.setup();
+    let joinedAlready = false;
+    let releaseSession: () => void = () => undefined;
+    const guestSession = new Promise<void>((resolve) => {
+      releaseSession = resolve;
+    });
+    mockFetchApi.mockImplementation(async (path: string) => {
+      if (path === '/events/soiree/guest-join') {
+        joinedAlready = true;
+        return {
+          participant: { _id: 'p1', eventId: 'e1', pseudo: 'Hugo', isGuest: true },
+          isNew: true,
+          returnToken: 'tok_1',
+        };
+      }
+      if (path === '/auth/me' && joinedAlready) {
+        await guestSession;
+        return buildUserProfile({ userId: 'g1', displayName: 'Hugo', isGuest: true });
+      }
+      return guestAuthImpl(path);
+    });
+    renderForm(<JoinForm slug="soiree" event={EVENT} onJoined={onJoined} />);
+
+    await user.type(await screen.findByRole('textbox', { name: 'Votre prénom' }), 'Hugo');
+    await user.click(screen.getByRole('button', { name: 'Rejoindre' }));
+    await waitFor(() => expect(joinedAlready).toBe(true));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(onJoined).not.toHaveBeenCalled();
+
+    act(() => releaseSession());
+
+    await waitFor(() => expect(onJoined).toHaveBeenCalledWith('p1', 'Hugo'));
+  });
+
   it('signed out: does not send an empty first name', async () => {
     const user = userEvent.setup();
     renderForm(<JoinForm slug="soiree" event={EVENT} onJoined={onJoined} />);

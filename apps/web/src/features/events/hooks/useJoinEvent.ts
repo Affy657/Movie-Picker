@@ -30,7 +30,7 @@ export function useJoinEvent(slug: string): (firstName?: string) => Promise<Join
       } else {
         const asGuest = await joinEventAsGuest(slug, typed ?? '');
         rememberGuestReturnToken(asGuest.returnToken);
-        void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
         joined = asGuest;
       }
       if (!user && typed) rememberGuestName(typed);

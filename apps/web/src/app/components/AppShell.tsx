@@ -352,69 +352,69 @@ export default function AppShell() {
   return (
     <CreateEventDialogProvider>
       <CommandPaletteProvider>
-        <div
-          className={styles.root}
-          data-header-hidden={headerHidden || undefined}
-          data-focus={isFocusRoute || undefined}
-        >
-          <a href="#main-content" className={styles.skipLink}>
-            {t('nav.skipToMain')}
-          </a>
-          <header ref={headerRef} className={styles.header}>
-            <div className={styles.headerInner}>
-              <HeaderBrand label={t('nav.brandLabel')} />
-              {isFocusRoute ? null : (
-                <>
-                  <nav
-                    className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
-                    aria-label={t('nav.navLabel')}
-                  >
-                    {isLandingRoute
-                      ? LANDING_NAV_ITEMS.map((item) => (
-                          <LandingNavItem
-                            key={item.anchor}
-                            anchor={item.anchor}
-                            label={t(item.labelKey)}
-                          />
-                        ))
-                      : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
-                  </nav>
-                  {isLandingRoute ? null : <HeaderSearch />}
-                  <HeaderNavActions
-                    isLoading={isLoading}
-                    isAuthenticated={isAuthenticated}
-                    isOnAuthRoute={isOnAuthRoute}
-                    user={user}
-                    guest={guest}
-                    returnTo={returnTo}
-                    t={t}
-                  />
-                </>
-              )}
+        <TopNoticeQueueProvider>
+          <div
+            className={styles.root}
+            data-header-hidden={headerHidden || undefined}
+            data-focus={isFocusRoute || undefined}
+          >
+            <a href="#main-content" className={styles.skipLink}>
+              {t('nav.skipToMain')}
+            </a>
+            <header ref={headerRef} className={styles.header}>
+              <div className={styles.headerInner}>
+                <HeaderBrand label={t('nav.brandLabel')} />
+                {isFocusRoute ? null : (
+                  <>
+                    <nav
+                      className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
+                      aria-label={t('nav.navLabel')}
+                    >
+                      {isLandingRoute
+                        ? LANDING_NAV_ITEMS.map((item) => (
+                            <LandingNavItem
+                              key={item.anchor}
+                              anchor={item.anchor}
+                              label={t(item.labelKey)}
+                            />
+                          ))
+                        : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
+                    </nav>
+                    {isLandingRoute ? null : <HeaderSearch />}
+                    <HeaderNavActions
+                      isLoading={isLoading}
+                      isAuthenticated={isAuthenticated}
+                      isOnAuthRoute={isOnAuthRoute}
+                      user={user}
+                      guest={guest}
+                      returnTo={returnTo}
+                      t={t}
+                    />
+                  </>
+                )}
+              </div>
+            </header>
+            <div className={styles.content}>
+              <ErrorBoundary key={location.pathname}>
+                <Suspense fallback={<PageFallback />}>
+                  <Outlet />
+                </Suspense>
+              </ErrorBoundary>
             </div>
-          </header>
-          <div className={styles.content}>
-            <ErrorBoundary key={location.pathname}>
-              <Suspense fallback={<PageFallback />}>
-                <Outlet />
-              </Suspense>
-            </ErrorBoundary>
-          </div>
-          {isFocusRoute ? null : <Footer clearMobileNav={!isLandingRoute} />}
-          {isLandingRoute || isFocusRoute ? null : (
-            <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
-              {mobileItemsBeforeCreate.map((item) => (
-                <MobileNavItem key={item.to} {...item} />
-              ))}
-              <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
-              {mobileItemsAfterCreate.map((item) => (
-                <MobileNavItem key={item.to} {...item} />
-              ))}
-            </nav>
-          )}
-          <PwaAutoUpdate />
-          <ConsentBanner />
-          <TopNoticeQueueProvider>
+            {isFocusRoute ? null : <Footer clearMobileNav={!isLandingRoute} />}
+            {isLandingRoute || isFocusRoute ? null : (
+              <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
+                {mobileItemsBeforeCreate.map((item) => (
+                  <MobileNavItem key={item.to} {...item} />
+                ))}
+                <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
+                {mobileItemsAfterCreate.map((item) => (
+                  <MobileNavItem key={item.to} {...item} />
+                ))}
+              </nav>
+            )}
+            <PwaAutoUpdate />
+            <ConsentBanner />
             <InAppBrowserBanner
               guest={!!guest}
               suppressed={
@@ -428,9 +428,9 @@ export default function AppShell() {
             <SessionExpiredNotice />
             <GuestReturnLinkSync />
             <AccountDeletedNotice />
-          </TopNoticeQueueProvider>
-          {user ? <CreateEventDialogIdlePrefetch /> : null}
-        </div>
+            {user ? <CreateEventDialogIdlePrefetch /> : null}
+          </div>
+        </TopNoticeQueueProvider>
       </CommandPaletteProvider>
     </CreateEventDialogProvider>
   );

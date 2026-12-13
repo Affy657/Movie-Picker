@@ -3,7 +3,7 @@ import Button from '@/shared/components/Button';
 import Notice from '@/shared/components/Notice';
 import { loadLocale, t, useLocale } from '@/shared/i18n';
 import { safeLocalStorageGet } from '@/shared/utils/safeStorage';
-import { useTopNoticeTurn } from './topNoticeQueue';
+import { useTopNoticeTurn } from '@/shared/hooks/topNoticeQueue';
 import { whenPageImagesSettle } from './whenPageImagesSettle';
 
 type PageWait = (onSettled: () => void) => () => void;

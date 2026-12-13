@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import Notice from '@/shared/components/Notice';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { takeCapturedGuestReturnToken } from '@/shared/utils/guestReturnLink';
-import { useTopNoticeTurn } from './topNoticeQueue';
+import { useTopNoticeTurn } from '@/shared/hooks/topNoticeQueue';
 
 export default function GuestReturnLinkSync() {
   const { t } = useTranslation();

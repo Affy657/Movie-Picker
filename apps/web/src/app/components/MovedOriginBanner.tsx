@@ -7,7 +7,7 @@ import Notice from '@/shared/components/Notice';
 import Button from '@/shared/components/Button';
 import InstallPwaDialog from '@/shared/components/InstallPwaDialog';
 import { useCloseOnPageChange } from '@/shared/hooks/useCloseOnPageChange';
-import { useTopNoticeTurn } from './topNoticeQueue';
+import { useTopNoticeTurn } from '@/shared/hooks/topNoticeQueue';
 
 function shouldShowNotice(): boolean {
   return isMovedOriginNoticePending() && !shouldOfferSystemBrowser();

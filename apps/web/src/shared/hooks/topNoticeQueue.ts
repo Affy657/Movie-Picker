@@ -6,6 +6,7 @@ export const TOP_NOTICE_ORDER = [
   'signOutPending',
   'accountDeleted',
   'inAppBrowser',
+  'eventJoined',
   'movedOrigin',
   'languageSuggestion',
 ] as const;

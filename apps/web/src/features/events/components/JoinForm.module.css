@@ -80,9 +80,12 @@
   margin: 0;
 }
 
+.entry {
+  max-width: var(--container-xs);
+}
+
 .submit {
   width: 100%;
-  max-width: var(--container-xs);
 }
 
 @media (prefers-reduced-motion: reduce) {
