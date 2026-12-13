@@ -47,6 +47,7 @@ export function lingerRemovedDialog(dialog: HTMLDialogElement): void {
   if (!motionAllowed()) return;
   queueMicrotask(() => {
     if (dialog.isConnected || dialog.dataset.exitDone !== undefined) return;
+    if (document.querySelector('dialog[open]')) return;
     dialog.inert = true;
     document.body.append(dialog);
     dialog.showModal();

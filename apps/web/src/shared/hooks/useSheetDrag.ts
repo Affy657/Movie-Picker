@@ -5,6 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react';
+import { DIALOG_EXIT_MS } from '@/shared/utils/dialogExit';
 
 const SHEET_VIEWPORT_QUERY = '(max-width: 767px)';
 const REDUCE_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -43,14 +44,16 @@ function clearDragStyles(dialog: HTMLDialogElement): void {
 function leaveOutOfScreen(dialog: HTMLDialogElement): void {
   delete dialog.dataset.sheetDragging;
   dialog.dataset.exitDone = '';
-  dialog.addEventListener(
-    'close',
-    () => {
-      clearDragStyles(dialog);
-      delete dialog.dataset.exitDone;
-    },
-    { once: true }
-  );
+  const comeBack = () => {
+    globalThis.clearTimeout(keptOpenTimer);
+    dialog.removeEventListener('close', comeBack);
+    clearDragStyles(dialog);
+    delete dialog.dataset.exitDone;
+  };
+  const keptOpenTimer = globalThis.setTimeout(() => {
+    if (dialog.open) comeBack();
+  }, DIALOG_EXIT_MS);
+  dialog.addEventListener('close', comeBack);
 }
 
 export type SheetDragBind = {

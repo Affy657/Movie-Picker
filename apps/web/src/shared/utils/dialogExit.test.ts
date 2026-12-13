@@ -155,6 +155,20 @@ describe('lingerRemovedDialog', () => {
     expect(dialog).not.toHaveAttribute('data-closing');
   });
 
+  it('lets a window opened in its place show at once', async () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const dialog = openDialog();
+    dialog.close();
+
+    lingerRemovedDialog(dialog);
+    dialog.remove();
+    openDialog();
+    await Promise.resolve();
+
+    expect(dialog.isConnected).toBe(false);
+  });
+
   it('leaves a sheet already swiped out of the screen alone', async () => {
     stubElementAnimate();
     stubMatchMedia(false);

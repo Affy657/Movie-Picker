@@ -105,6 +105,23 @@ describe('useSheetDrag', () => {
     vi.useRealTimers();
   });
 
+  it('brings a dragged-out sheet back when its owner keeps it open', () => {
+    vi.useFakeTimers();
+    stubMatchMedia((query) => query.includes('max-width'));
+    render(<DragHarness onClose={vi.fn()} />);
+    const dialog = screen.getByTestId('drag-zone').closest('dialog') as HTMLDialogElement;
+
+    drag(screen.getByTestId('drag-zone'), { fromY: 80, toY: 240, durationMs: 400 });
+    vi.advanceTimersByTime(400);
+    expect(dialog).toHaveAttribute('data-exit-done');
+    vi.advanceTimersByTime(400);
+
+    expect(dialog.open).toBe(true);
+    expect(dialog.style.transform).toBe('');
+    expect(dialog).not.toHaveAttribute('data-exit-done');
+    vi.useRealTimers();
+  });
+
   it('keeps the sheet open after a short slow drag', () => {
     stubMatchMedia(
       (query) => query.includes('max-width') || query.includes('prefers-reduced-motion')
