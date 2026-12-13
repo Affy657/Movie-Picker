@@ -199,7 +199,7 @@ Tous se lancent à la racine du dépôt.
 lancée en local. Le script se connecte au compte de démonstration, renomme le profil, crée une
 soirée propre (six films, quatre participants, des votes, roue selon les votes), retire de la liste les films sans
 affiche, puis photographie l'accueil, la soirée, la roue avec les chances de chaque film et le tirage en
-1280 x 800, thème clair. Les films sont proposés par les quatre participants à tour de rôle.
+1280 x 800, thème sombre. Les films sont proposés par les quatre participants à tour de rôle.
 
 L'API doit tourner **sur une base jetable**, puisque le script y écrit sa soirée de démonstration,
 et **avec une clé TMDB**, sinon les affiches manquent. Le conteneur de test s'y prête, avec une

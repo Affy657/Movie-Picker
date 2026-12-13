@@ -6,10 +6,6 @@ export type GroupYearReview = ApiSchemas['GroupYearReviewResponse'];
 
 export type YearReviewFilm = ApiSchemas['YearReviewFilmResponse'];
 
-export type YearReviewPerson = ApiSchemas['YearReviewPersonResponse'];
-
-export type YearReviewProposer = ApiSchemas['YearReviewProposerResponse'];
-
 type YearReviewShare = ApiSchemas['YearReviewShareResponse'];
 
 export function fetchGroupYearReview(

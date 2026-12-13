@@ -7,7 +7,6 @@ import { boundedReturnTo } from '@/features/auth/api/authApi';
 
 export type PasskeyOptions = ApiSchemas['PasskeyOptionsResponse'];
 export type Passkey = ApiSchemas['PasskeyResponse'];
-export type PasskeyAuthenticator = ApiSchemas['PasskeyAuthenticator'];
 export type PasskeySignIn = ApiSchemas['PasskeySignInResponse'];
 
 function postJson<T>(path: ApiRequestPath, body?: unknown): Promise<T> {

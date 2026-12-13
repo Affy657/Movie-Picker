@@ -8,7 +8,7 @@ describe('page sections', () => {
   it('leaves the texts of a page out of the language until the page brings them', async () => {
     await loadLocale('fr');
 
-    expect(translate(loadedLocale('fr'), 'tech.summary.title')).toBe('tech.summary.title');
+    expect(translate(loadedLocale('fr'), 'tech.hero.title')).toBe('tech.hero.title');
   });
 
   it('translates the texts of a page in the languages loaded before and after it', async () => {
@@ -17,7 +17,7 @@ describe('page sections', () => {
     addPageSections({ fr: { tech: techFr }, en: { tech: techEn } });
     await loadLocale('en');
 
-    expect(translate(loadedLocale('fr'), 'tech.summary.title')).toBe(techFr.summary.title);
-    expect(translate(loadedLocale('en'), 'tech.summary.title')).toBe(techEn.summary.title);
+    expect(translate(loadedLocale('fr'), 'tech.hero.title')).toBe(techFr.hero.title);
+    expect(translate(loadedLocale('en'), 'tech.hero.title')).toBe(techEn.hero.title);
   });
 });
