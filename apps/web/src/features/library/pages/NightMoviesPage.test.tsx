@@ -37,7 +37,7 @@ const NIGHT_MOVIES: MockNightMovie[] = [
     year: '2021',
     lastProposedAt: '2026-11-10T20:00:00Z',
     isWinner: true,
-    lastProposer: { pseudo: 'Camille Durand', avatarId: 'fox', isMe: false },
+    lastProposer: { pseudo: 'Camille Durand', avatarId: 'fox', avatarFrame: null, isMe: false },
   },
   {
     tmdbId: 2,
@@ -46,14 +46,14 @@ const NIGHT_MOVIES: MockNightMovie[] = [
     lastProposedAt: '2026-11-01T20:00:00Z',
     proposedByMe: true,
     isWatched: true,
-    lastProposer: { pseudo: 'Alice', avatarId: null, isMe: true },
+    lastProposer: { pseudo: 'Alice', avatarId: null, avatarFrame: null, isMe: true },
   },
   {
     tmdbId: 3,
     title: 'Babylon',
     year: '2022',
     lastProposedAt: '2026-10-01T20:00:00Z',
-    lastProposer: { pseudo: 'Tom', avatarId: null, isMe: false },
+    lastProposer: { pseudo: 'Tom', avatarId: null, avatarFrame: null, isMe: false },
   },
 ];
 

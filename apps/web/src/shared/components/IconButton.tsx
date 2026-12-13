@@ -3,11 +3,12 @@ import clsx from 'clsx';
 import Spinner from './Spinner';
 import styles from './IconButton.module.css';
 
-export type IconButtonSize = 'sm' | 'md' | 'lg';
+export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 export type IconButtonTone = 'default' | 'danger' | 'onPoster';
 export type IconButtonShape = 'square' | 'round';
 
 const SIZE_CLASS: Record<IconButtonSize, string> = {
+  xs: styles.xs!,
   sm: styles.sm!,
   md: styles.md!,
   lg: styles.lg!,

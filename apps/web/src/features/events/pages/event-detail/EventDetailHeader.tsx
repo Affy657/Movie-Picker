@@ -132,6 +132,7 @@ function ParticipantsButton({
         people={participants.map((p) => ({
           key: p.id,
           avatarId: p.avatarId,
+          frame: p.avatarFrame,
           pseudo: p.pseudo,
         }))}
         max={MAX_STACKED_AVATARS}

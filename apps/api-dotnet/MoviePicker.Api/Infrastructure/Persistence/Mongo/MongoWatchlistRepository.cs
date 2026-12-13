@@ -208,6 +208,41 @@ public sealed class MongoWatchlistRepository : IWatchlistRepository
         return userIds.Distinct(StringComparer.Ordinal).ToList();
     }
 
+    public async Task<IReadOnlyList<SharedWatchlistTitle>> ListSharedTitlesAsync(
+        IReadOnlyCollection<string> userIds,
+        int minUsers,
+        CancellationToken ct = default)
+    {
+        if (userIds.Count == 0 || userIds.Count < minUsers)
+            return [];
+
+        var rows = await _collection.Aggregate()
+            .Match(Builders<WatchlistItemDocument>.Filter.In(x => x.UserId, userIds))
+            .SortByDescending(x => x.CreatedAt)
+            .Group(
+                x => new TitleKey { TmdbId = x.TmdbId, MediaType = x.MediaType },
+                g => new SharedTitleRow
+                {
+                    Latest = g.First(),
+                    UserIds = g.Select(x => x.UserId).Distinct().ToList()
+                })
+            .Match(row => row.UserIds.Count >= minUsers)
+            .ToListAsync(ct);
+        return rows.ConvertAll(row => new SharedWatchlistTitle(ToDomain(row.Latest), row.UserIds));
+    }
+
+    private sealed class TitleKey
+    {
+        public int TmdbId { get; set; }
+        public string MediaType { get; set; } = string.Empty;
+    }
+
+    private sealed class SharedTitleRow
+    {
+        public WatchlistItemDocument Latest { get; set; } = new();
+        public List<string> UserIds { get; set; } = [];
+    }
+
     private static WatchlistItem ToDomain(WatchlistItemDocument d) => new()
     {
         Id = d.Id,

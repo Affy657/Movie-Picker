@@ -52,13 +52,16 @@ public sealed class MyEventSummaryEnricher
             ? _movies.ListByIdsAsync(sliceWinnerIds, ct)
             : Task.FromResult<IReadOnlyList<Movie>>(Array.Empty<Movie>());
 
-        var ratingsTask = detail == MyEventSummaryDetail.Ratings
+        var ratingsTask = detail is MyEventSummaryDetail.Ratings or MyEventSummaryDetail.RatingsAndParticipants
             ? LoadRatingsAsync(userId, sliceIds.Where(winnerMovieIdByEventId.ContainsKey).ToList(), ratingOpenEventIds, ct)
             : Task.FromResult(MyEventRatings.None);
 
-        var previewsTask = detail == MyEventSummaryDetail.Previews
-            ? LoadPreviewsAsync(userId, sliceIds, ct)
-            : Task.FromResult(MyEventPreviews.None);
+        var previewsTask = detail switch
+        {
+            MyEventSummaryDetail.Previews => LoadPreviewsAsync(userId, sliceIds, ct),
+            MyEventSummaryDetail.RatingsAndParticipants => LoadParticipantPreviewsAsync(sliceIds, ct),
+            _ => Task.FromResult(MyEventPreviews.None),
+        };
 
         await Task.WhenAll(participantCountsTask, movieCountsTask, winnerMoviesTask, ratingsTask, previewsTask);
 
@@ -77,11 +80,25 @@ public sealed class MyEventSummaryEnricher
         CancellationToken ct)
     {
         var moviesTask = _movies.ListTopVotedByEventIdsAsync(eventIds, MyEventPreviews.PosterCount, ct);
-        var participantsTask = _participants.ListFirstByEventIdsAsync(eventIds, MyEventPreviews.ParticipantCount, ct);
+        var participantsTask = ListPreviewedParticipantsAsync(eventIds, ct);
         var votedTask = ListEventIdsVotedByViewerAsync(userId, eventIds, ct);
         await Task.WhenAll(moviesTask, participantsTask, votedTask);
-        var participants = await participantsTask;
+        var (participants, cards) = await participantsTask;
 
+        return new MyEventPreviews(await moviesTask, participants, await votedTask, cards);
+    }
+
+    private async Task<MyEventPreviews> LoadParticipantPreviewsAsync(List<string> eventIds, CancellationToken ct)
+    {
+        var (participants, cards) = await ListPreviewedParticipantsAsync(eventIds, ct);
+        return new MyEventPreviews([], participants, [], cards);
+    }
+
+    private async Task<(IReadOnlyList<Participant> Participants, IReadOnlyList<UserCard> Cards)> ListPreviewedParticipantsAsync(
+        List<string> eventIds,
+        CancellationToken ct)
+    {
+        var participants = await _participants.ListFirstByEventIdsAsync(eventIds, MyEventPreviews.ParticipantCount, ct);
         var previewedUserIds = participants
             .Select(p => p.UserId)
             .OfType<string>()
@@ -90,8 +107,7 @@ public sealed class MyEventSummaryEnricher
         var cards = previewedUserIds.Count > 0
             ? await _users.ListCardsByIdsAsync(previewedUserIds, ct)
             : [];
-
-        return new MyEventPreviews(await moviesTask, participants, await votedTask, cards);
+        return (participants, cards);
     }
 
     private async Task<IReadOnlyList<string>> ListEventIdsVotedByViewerAsync(

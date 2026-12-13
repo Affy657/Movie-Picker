@@ -6627,6 +6627,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{id}/shared-wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FriendGroupSharedWishesResponse"];
+                        "application/json": components["schemas"]["FriendGroupSharedWishesResponse"];
+                        "text/json": components["schemas"]["FriendGroupSharedWishesResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups/{id}/watchlist/availability": {
         parameters: {
             query?: never;
@@ -16301,6 +16376,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isAlreadyParticipant: boolean;
             isAlreadyInvited: boolean;
         };
@@ -16792,6 +16868,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupInvitableUsersResponse: {
             users: components["schemas"]["FriendGroupInvitableUserResponse"][];
@@ -16877,6 +16954,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             /** Format: date-time */
             invitedAt: string;
         };
@@ -16884,10 +16962,12 @@ export interface components {
             userId: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupPreviewPersonResponse: {
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupRankingResponse: {
             /** Format: int32 */
@@ -16896,6 +16976,24 @@ export interface components {
         };
         /** @enum {string} */
         FriendGroupRole: "owner" | "member";
+        FriendGroupSharedWishResponse: {
+            /** Format: int32 */
+            tmdbId: number;
+            mediaType: components["schemas"]["MovieMediaType"];
+            title: string;
+            year: string;
+            posterPath: string | null;
+            /** Format: double */
+            voteAverage: number | null;
+            /** Format: int32 */
+            runtimeMinutes: number | null;
+            genreIds: number[];
+            memberIds: string[];
+            inGroupWatchlist: boolean;
+        };
+        FriendGroupSharedWishesResponse: {
+            items: components["schemas"]["FriendGroupSharedWishResponse"][];
+        };
         FriendGroupShowcaseResponse: {
             groupId: string;
             /** Format: int32 */
@@ -17303,6 +17401,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         /** @enum {string} */
         ListSourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
@@ -17431,6 +17530,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListInvitableUsersResponse: {
             users: components["schemas"]["MovieListInvitableUserResponse"][];
@@ -17455,6 +17555,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListItemResponse: {
             /** Format: int32 */
@@ -17478,6 +17579,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isOwner: boolean;
             /** Format: date-time */
             joinedAt: string;
@@ -17494,6 +17596,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             /** Format: date-time */
             invitedAt: string;
         };
@@ -17502,6 +17605,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListResponse: {
             id: string;
@@ -17559,6 +17663,7 @@ export interface components {
         MovieNightViewerResponse: {
             pseudo: string;
             avatarId: string | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieNightsRatingResponse: {
             /** Format: double */
@@ -17713,6 +17818,7 @@ export interface components {
         MyEventParticipantPreviewDto: {
             pseudo: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MyEventSummaryDto: {
             id: string;
@@ -17792,6 +17898,7 @@ export interface components {
         NightMovieProposerResponse: {
             pseudo: string;
             avatarId: string | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isMe: boolean;
         };
         NightRecapResponse: {
@@ -17988,6 +18095,7 @@ export interface components {
             id: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"];
             /** Format: int32 */
@@ -18124,6 +18232,7 @@ export interface components {
             id: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"];
         };
@@ -18357,6 +18466,7 @@ export interface components {
             actorHandle: string | null;
             actorDisplayName: string | null;
             actorAvatarId: string | null;
+            actorAvatarFrame: components["schemas"]["AvatarFrame"] | null;
             eventSlug: string | null;
             eventTitle: string | null;
             movieTitle: string | null;

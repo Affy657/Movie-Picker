@@ -8,6 +8,88 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.65.3] - 2026-12-12
+
+### Changed
+
+- **Page profil moins large** : sur ordinateur, elle reprend la largeur qu’elle avait avant sa refonte, avec la même mise en page.
+
+## [1.65.2] - 2026-12-12
+
+### Changed
+
+- **Pop-corn retouché** : le petit pot court maintenant sur la ligne du pied de page, en plus petit et toujours dans sa version de base. La musique est plus discrète, le hall d’entrée plus court, les bandes-annonces prennent leur temps et la salle reste un peu éclairée pendant le film.
+
+## [1.65.1] - 2026-12-12
+
+### Changed
+
+- **La fenêtre du classement d’un groupe plus lisible** : tous les membres tiennent dans une seule liste, sans podium, avec leur barre et leur score. La stat se choisit dans une liste déroulante, comme sur la page, et son mode de calcul s’affiche à la demande.
+
+## [1.65.0] - 2026-12-12
+
+### Added
+
+- **Pop-corn, la grande séance** : le film projeté change à chaque partie parmi huit genres (western, horreur, science-fiction, pirates, dinosaures, film noir, romance, aventure), des bandes-annonces et un générique redessinés, une musique 8 bits discrète à couper d’un bouton, de nouveaux obstacles, des spectateurs qui se lèvent à plusieurs, deux bonus rares (ticket VIP qui encaisse un choc, aimant à pop-corns) et un écran de fin qui détaille la partie. La difficulté monte plus loin, et la séance de la semaine laisse la place à un seul record, celui de tous les temps. En bas de chaque page, un petit pot court sur place : un clic lance la partie.
+
+## [1.64.3] - 2026-12-12
+
+### Changed
+
+- **Toutes les envies communes d’un groupe sur une page** : « Tout voir » ouvre une page avec chaque film que plusieurs membres veulent voir, toujours à ajouter d’un geste à la liste du groupe.
+
+### Fixed
+
+- **Page d’un groupe plus lisible** : le lien « Mes groupes » reste lisible sur la bannière, toute la carte d’une soirée à venir réagit au survol, et la barre de défilement des listes déroulantes prend les couleurs de l’application.
+
+## [1.64.2] - 2026-12-12
+
+### Changed
+
+- **La page profil revue** : le nom et le bouton Suivre se posent sur le bas de la bannière, les quatre chiffres clés (soirées, films proposés, films gagnants, semaines de suite) se rangent à droite, et chaque chiffre n’apparaît plus qu’une fois. Les statistiques gardent le rythme des soirées et les cinq genres préférés, la page s’élargit sur ordinateur, et un profil sans bannière prend une bande de sa couleur.
+
+## [1.64.1] - 2026-12-12
+
+### Changed
+
+- **Le bilan de l’année dans le menu du compte** : votre bilan personnel ne s’affiche plus sur l’accueil. Il s’ouvre depuis le menu du compte, qu’une pastille signale tant que vous ne l’avez pas ouvert. Les cartes du bilan se partagent directement, sans bouton de téléchargement.
+
+## [1.64.0] - 2026-12-12
+
+### Added
+
+- **Une inscription soignée et un compte prêt en quelques écrans** : la page Inscription se pose sur un mur d’affiches et ne demande plus qu’un e-mail et un mot de passe. Juste après l’inscription, par e-mail, passkey, Google ou GitHub, un parcours d’accueil vous guide écran par écran : nom et pseudo, photo, bannière, thème et échelle des notes, Letterboxd, notifications et installation de l’app. Chaque étape se passe, « Terminer plus tard » vous laisse le reprendre depuis l’accueil, et une inscription depuis une invitation vous demande seulement votre nom avant de vous ramener à la soirée.
+
+## [1.63.0] - 2026-12-12
+
+### Added
+
+- **La page d’un groupe revue** : sur ordinateur, elle passe en deux colonnes, avec les membres, les chiffres, le bilan et le podium du classement sur le côté, sans onglets. L’historique montre toutes les soirées terminées, même sans film retenu, avec qui était là et les notes. Un nouveau bloc « Envies communes » réunit les films que plusieurs membres ont dans leur liste À voir publique, à ajouter d’un geste à la liste du groupe.
+
+## [1.62.4] - 2026-12-12
+
+### Changed
+
+- **Cadres d’avatar partout** : le cadre choisi entoure aussi la photo dans l’en-tête, sur les films proposés, les notes et les participants d’une soirée, dans les notifications, la recherche, les invitations, les listes, les groupes et le classement Pop-corn.
+
+## [1.62.3] - 2026-12-12
+
+### Fixed
+
+- **Les logos des plateformes redeviennent cliquables dans une soirée** : dans la liste des films, un appui sur un logo ouvre de nouveau la page où regarder le film.
+
+## [1.62.2] - 2026-12-12
+
+### Changed
+
+- **Pop-corn plus soigné** : le pot ne laisse plus dépasser de grains sur les côtés, les points lumineux qui défilaient dans la salle ont disparu, la partie n’a plus de cadre de sélection quand on appuie sur Espace, et le son est activé par défaut.
+
+## [1.62.1] - 2026-12-12
+
+### Changed
+
+- **Pop-corn dans le pied de page** : le mini-jeu se lance aussi depuis le lien Mini-jeu Pop-corn, en bas de chaque page.
+
 ## [1.62.0] - 2026-12-12
 
 ### Added
@@ -1547,7 +1629,20 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.65.3...HEAD
+[1.65.3]: https://github.com/Affy657/Movie-Picker/compare/v1.65.2...v1.65.3
+[1.65.2]: https://github.com/Affy657/Movie-Picker/compare/v1.65.1...v1.65.2
+[1.65.1]: https://github.com/Affy657/Movie-Picker/compare/v1.65.0...v1.65.1
+[1.65.0]: https://github.com/Affy657/Movie-Picker/compare/v1.64.3...v1.65.0
+[1.64.3]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...v1.64.3
+[1.64.2]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...v1.64.2
+[1.64.1]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...v1.64.1
+[1.64.0]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...v1.64.0
+[1.63.0]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...v1.63.0
+[1.62.4]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...v1.62.4
+[1.62.3]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...v1.62.3
+[1.62.2]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...v1.62.2
+[1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
 [1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
 [1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
 [1.60.0]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...v1.60.0

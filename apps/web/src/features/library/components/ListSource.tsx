@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BookmarkCheck, ChevronRight, Compass, Layers } from 'lucide-react';
 import Avatar from '@/shared/components/Avatar';
 import AvatarStack from '@/shared/components/AvatarStack';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation } from '@/shared/i18n';
 import type { MovieListAudience } from '@/features/library/api/listsApi';
@@ -19,6 +20,7 @@ import styles from './ListSource.module.css';
 interface ListCreator {
   displayName: string;
   avatarId?: string | null;
+  avatarFrame?: AvatarFrameId | null;
 }
 
 export function ListCompanions({
@@ -31,6 +33,7 @@ export function ListCompanions({
   const people = listCompanions(list, viewerId).map((person) => ({
     key: person.userId,
     avatarId: person.avatarId,
+    frame: person.avatarFrame,
     pseudo: person.displayName,
   }));
   return (
@@ -45,7 +48,12 @@ export function CreatorSource({ creator }: Readonly<{ creator: ListCreator }>) {
   const { t } = useTranslation();
   return (
     <>
-      <Avatar avatarId={creator.avatarId} pseudo={creator.displayName} size="xs" />
+      <Avatar
+        avatarId={creator.avatarId}
+        pseudo={creator.displayName}
+        frame={creator.avatarFrame}
+        size="xs"
+      />
       <span className={styles.text}>
         {t('lists.summary.byCreator', { name: firstName(creator.displayName) })}
       </span>

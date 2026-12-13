@@ -12,7 +12,8 @@ export default function ProfileCollectionHeader({
   subtitle,
   action,
 }: Readonly<{
-  profile: Pick<PublicProfile, 'handle' | 'displayName' | 'avatarId'>;
+  profile: Pick<PublicProfile, 'handle' | 'displayName' | 'avatarId'> &
+    Partial<Pick<PublicProfile, 'avatarFrame'>>;
   title: string;
   subtitle: string | null;
   action?: ReactNode;
@@ -22,7 +23,12 @@ export default function ProfileCollectionHeader({
     <>
       <BackLink to={ROUTES.profile(profile.handle)}>{t('profile.movies.backLink')}</BackLink>
       <div className={styles.headerRow}>
-        <Avatar avatarId={profile.avatarId} pseudo={profile.displayName} size="lg" />
+        <Avatar
+          avatarId={profile.avatarId}
+          pseudo={profile.displayName}
+          frame={profile.avatarFrame}
+          size="lg"
+        />
         <div className={styles.headerText}>
           <h1 className={styles.pageTitle}>{title}</h1>
           {subtitle ? <p className={styles.pageSubtitle}>{subtitle}</p> : null}

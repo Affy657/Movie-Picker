@@ -21,15 +21,29 @@ const ALICE: MockListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
-const SAM: MockListPerson = { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null };
-const INES: MockListPerson = { userId: 'u4', handle: 'ines', displayName: 'Inès', avatarId: null };
+const SAM: MockListPerson = {
+  userId: 'u3',
+  handle: 'sam',
+  displayName: 'Sam',
+  avatarId: null,
+  avatarFrame: null,
+};
+const INES: MockListPerson = {
+  userId: 'u4',
+  handle: 'ines',
+  displayName: 'Inès',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const authedAlice = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u1', displayName: 'Alice' }))

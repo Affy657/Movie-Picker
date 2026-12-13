@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyPopcornEvent,
   createPopcornEffects,
+  POPCORN_BANNER_SECONDS,
   POPCORN_EFFECTS,
   popcornOverlayShown,
   resetPopcornEffects,
@@ -42,6 +43,32 @@ describe('popcorn effects', () => {
     expect([effects.stageFrom, effects.stageTo, effects.stageBlend]).toEqual([0, 1, 0]);
     stepPopcornEffects(effects, state(), POPCORN_EFFECTS.stageBlendSeconds, half);
     expect(effects.stageBlend).toBe(1);
+  });
+
+  it('names the bonus that was caught, flashes the room, then lets the banner go', () => {
+    const effects = createPopcornEffects();
+    applyPopcornEvent(
+      effects,
+      { type: 'bonus', kind: 'magnet', x: 90, y: 80 },
+      state(),
+      half,
+      false
+    );
+    expect(effects.banner).toEqual({ kind: 'magnet', life: POPCORN_BANNER_SECONDS });
+    expect(effects.flash).toBeGreaterThan(0);
+    expect(effects.particles.length).toBeGreaterThan(0);
+    stepPopcornEffects(effects, state(), POPCORN_BANNER_SECONDS, half);
+    expect(effects.banner).toBeNull();
+    expect(effects.flash).toBe(0);
+  });
+
+  it('keeps the room still when the VIP ticket takes a hit for a player who reduces motion', () => {
+    const effects = createPopcornEffects();
+    applyPopcornEvent(effects, { type: 'shieldUsed', x: 90, y: 80 }, state(), half, true);
+    expect(effects.shake).toBe(0);
+    expect(effects.flash).toBe(0);
+    applyPopcornEvent(effects, { type: 'shieldUsed', x: 90, y: 80 }, state(), half, false);
+    expect(effects.shake).toBeGreaterThan(0);
   });
 
   it('shakes the room at the crash unless motion is reduced', () => {

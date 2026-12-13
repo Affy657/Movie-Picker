@@ -232,6 +232,20 @@ describe('AppShell', () => {
     expect(body).toMatchObject({ email: 'dev@test.local' });
   });
 
+  it('leaves only the brand around the onboarding of a new account', async () => {
+    server.use(authedUserHandler);
+    renderShell('/bienvenue');
+
+    expect(await screen.findByText('Page')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('navigation', { name: 'Navigation principale' })
+      ).not.toBeInTheDocument()
+    );
+    expect(screen.queryByRole('button', { name: /menu du compte/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  });
+
   it('opens the same creation page from the mobile bar as from the home page', async () => {
     server.use(authMeGuestHandler);
     renderShell('/films/tendances');

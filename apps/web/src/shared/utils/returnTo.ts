@@ -1,4 +1,11 @@
-const AUTH_PATHS = new Set(['/login', '/register', '/forgot-password', '/reset', '/verify-email']);
+const AUTH_PATHS = new Set([
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset',
+  '/verify-email',
+  '/bienvenue',
+]);
 
 function normalizedAuthCandidate(path: string): string {
   let stripped = path;

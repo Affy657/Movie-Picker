@@ -75,14 +75,22 @@ const ALICE: MockListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
-const TOM: MockListPerson = { userId: 'u3', handle: 'tom', displayName: 'Tom', avatarId: null };
+const TOM: MockListPerson = {
+  userId: 'u3',
+  handle: 'tom',
+  displayName: 'Tom',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const SHARED_HALLOWEEN: MockList = {
   ...HALLOWEEN,

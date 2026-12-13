@@ -22,3 +22,22 @@ public sealed class FriendGroupWatchlistsResponse
 {
     public IReadOnlyList<FriendGroupWatchlistSummaryResponse> Items { get; init; } = [];
 }
+
+public sealed class FriendGroupSharedWishResponse
+{
+    public int TmdbId { get; init; }
+    public MovieMediaType MediaType { get; init; }
+    public string Title { get; init; } = string.Empty;
+    public string Year { get; init; } = string.Empty;
+    public string? PosterPath { get; init; }
+    public double? VoteAverage { get; init; }
+    public int? RuntimeMinutes { get; init; }
+    public IReadOnlyList<int> GenreIds { get; init; } = [];
+    public IReadOnlyList<string> MemberIds { get; init; } = [];
+    public bool InGroupWatchlist { get; init; }
+}
+
+public sealed class FriendGroupSharedWishesResponse
+{
+    public IReadOnlyList<FriendGroupSharedWishResponse> Items { get; init; } = [];
+}

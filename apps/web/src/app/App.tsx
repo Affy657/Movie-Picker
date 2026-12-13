@@ -47,6 +47,7 @@ const EventDetail = routeLazy('eventDetail');
 const NightRecapPage = routeLazy('nightRecap');
 const LoginPage = routeLazy('login');
 const RegisterPage = routeLazy('register');
+const OnboardingPage = routeLazy('onboarding');
 const ForgotPasswordPage = routeLazy('forgotPassword');
 const ResetPasswordPage = routeLazy('resetPassword');
 const VerifyEmailPage = routeLazy('verifyEmail');
@@ -67,6 +68,7 @@ const JoinListPage = routeLazy('joinList');
 const MyGroupsPage = routeLazy('groups');
 const GroupPage = routeLazy('group');
 const GroupWatchlistPage = routeLazy('groupWatchlist');
+const GroupSharedWishesPage = routeLazy('groupSharedWishes');
 const GroupYearReviewPage = routeLazy('groupYearReview');
 const PersonalYearReviewPage = routeLazy('personalYearReview');
 const SharedYearReviewPage = routeLazy('sharedYearReview');
@@ -160,6 +162,7 @@ export function AppRoutes() {
         />
         <Route path={ROUTES.login} element={<LoginPage />} />
         <Route path={ROUTES.register} element={<RegisterPage />} />
+        <Route path={ROUTES.welcome} element={<OnboardingPage />} />
         <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
         <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
@@ -295,6 +298,14 @@ export function AppRoutes() {
           element={
             <GroupRoute>
               <GroupWatchlistPage />
+            </GroupRoute>
+          }
+        />
+        <Route
+          path={ROUTES.groupSharedWishesPattern}
+          element={
+            <GroupRoute>
+              <GroupSharedWishesPage />
             </GroupRoute>
           }
         />

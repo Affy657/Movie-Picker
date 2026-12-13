@@ -64,6 +64,8 @@ internal sealed class FriendGroupTestKit
 
     public InMemoryWatchedTitleRepository WatchedTitles { get; } = new();
 
+    public InMemoryWatchlistRepository Watchlists { get; } = new();
+
     public RecordingSharedQuota Quota { get; } = new();
 
     public SteppingClock Clock { get; } = new(Start);
@@ -136,6 +138,8 @@ internal sealed class FriendGroupTestKit
         Options.Create(new MoviePickerOptions { TmdbApiKey = tmdbApiKey, TmdbWatchProvidersRegion = "FR" }));
 
     public RemoveGroupWatchlistItemHandler RemoveWatchlistItemHandler() => new(Groups);
+
+    public GetGroupSharedWishesHandler SharedWishesHandler() => new(Groups, Users, Watchlists, WatchlistReader());
 
     public ListGroupWatchlistsHandler ListWatchlistsHandler() => new(Groups, WatchlistReader());
 

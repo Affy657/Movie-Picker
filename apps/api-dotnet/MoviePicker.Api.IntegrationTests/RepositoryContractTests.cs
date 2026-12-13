@@ -402,6 +402,34 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task Watchlists_ShareTheTitlesThatEnoughOfTheGivenUsersKeep_WithTheirLatestCopy()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var watchlists = scope.ServiceProvider.GetRequiredService<IWatchlistRepository>();
+        var lea = ObjectId.GenerateNewId().ToString();
+        var sam = ObjectId.GenerateNewId().ToString();
+        var noe = ObjectId.GenerateNewId().ToString();
+        var outsider = ObjectId.GenerateNewId().ToString();
+        var shared = Random.Shared.Next(1_000_000, 9_000_000);
+        var alone = shared + 1;
+        var withOutsider = shared + 2;
+        await watchlists.AddAsync(NewWatchlistItem(lea, shared, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(sam, shared, 120, 7.1) with { Title = "Latest", CreatedAt = Now.AddHours(1) });
+        await watchlists.AddAsync(NewWatchlistItem(noe, shared, null, null) with { MediaType = MovieMediaType.Tv });
+        await watchlists.AddAsync(NewWatchlistItem(lea, alone, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(lea, withOutsider, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(outsider, withOutsider, null, null));
+
+        var titles = await watchlists.ListSharedTitlesAsync([lea, sam, noe], minUsers: 2);
+
+        var title = Assert.Single(titles);
+        Assert.Equal(
+            (shared, MovieMediaType.Movie, "Latest", 120, 7.1, sam),
+            (title.Latest.TmdbId, title.Latest.MediaType, title.Latest.Title, title.Latest.RuntimeMinutes, title.Latest.VoteAverage, title.Latest.UserId));
+        Assert.Equal(new[] { lea, sam }.Order(StringComparer.Ordinal), title.UserIds.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task ListInvitationNotifications_KeepTheirList_AndAreDeletedByList()
     {
         using var scope = _factory.Services.CreateScope();

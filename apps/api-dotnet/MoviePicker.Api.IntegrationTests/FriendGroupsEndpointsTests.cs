@@ -93,6 +93,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
     [InlineData("PATCH", "/" + UnknownObjectId)]
     [InlineData("DELETE", "/" + UnknownObjectId)]
     [InlineData("GET", "/" + UnknownObjectId + "/ranking")]
+    [InlineData("GET", "/" + UnknownObjectId + "/shared-wishes")]
     [InlineData("GET", "/" + UnknownObjectId + "/members")]
     [InlineData("GET", "/" + UnknownObjectId + "/invitable")]
     [InlineData("POST", "/" + UnknownObjectId + "/invitations")]
@@ -138,7 +139,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
         Assert.Equal("owner", summary.GetProperty("role").GetString());
         Assert.Equal((owner.Id, "LéaShape", 1), (summary.GetProperty("ownerId").GetString(), summary.GetProperty("ownerDisplayName").GetString(), summary.GetProperty("memberCount").GetInt32()));
         var person = summary.GetProperty("memberPreview").EnumerateArray().Single();
-        Assert.Equal(["userId", "displayName", "avatarId"], FieldsOf(person));
+        Assert.Equal(["userId", "displayName", "avatarId", "avatarFrame"], FieldsOf(person));
         Assert.Equal(owner.Id, person.GetProperty("userId").GetString());
         Assert.Equal(["groups", "invitations", "nextNights", "showcases"], FieldsOf(mine));
         Assert.Equal(groupId, mine.GetProperty("groups").EnumerateArray().Single().GetProperty("id").GetString());
@@ -211,6 +212,27 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
     }
 
     [Fact]
+    public async Task SharedWishes_AnswerMembers_WithTheFilmsInTwoOfTheirLists()
+    {
+        var (owner, member, groupId) = await SharedGroupAsync("Envies");
+        foreach (var account in new[] { owner, member })
+        {
+            var added = await account.Client.PostAsJsonAsync("/api/v1/watchlist", new { tmdbId = 603, title = "Matrix", year = "1999" });
+            Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+        }
+
+        var answered = await member.Client.GetAsync($"{Route}/{groupId}/shared-wishes");
+
+        Assert.Equal(HttpStatusCode.OK, answered.StatusCode);
+        var wish = Assert.Single((await BodyOfAsync(answered)).GetProperty("items").EnumerateArray());
+        Assert.Equal(603, wish.GetProperty("tmdbId").GetInt32());
+        Assert.Equal(
+            new[] { owner.Id, member.Id }.Order(StringComparer.Ordinal),
+            wish.GetProperty("memberIds").EnumerateArray().Select(id => id.GetString()!).Order(StringComparer.Ordinal));
+        Assert.False(wish.GetProperty("inGroupWatchlist").GetBoolean());
+    }
+
+    [Fact]
     public async Task Rename_ChangesTheNameForEveryMember()
     {
         var (owner, member, groupId) = await SharedGroupAsync("Rename");
@@ -241,7 +263,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
 
         Assert.Equal(HttpStatusCode.Created, invited.StatusCode);
         var invitation = await BodyOfAsync(invited);
-        Assert.Equal(["userId", "handle", "displayName", "avatarId", "invitedAt"], FieldsOf(invitation));
+        Assert.Equal(["userId", "handle", "displayName", "avatarId", "avatarFrame", "invitedAt"], FieldsOf(invitation));
         Assert.Equal((invitee.Id, "ZoéInvite"), (invitation.GetProperty("userId").GetString(), invitation.GetProperty("displayName").GetString()));
         Assert.Equal(HttpStatusCode.NotFound, beforeAccepting.StatusCode);
         Assert.Equal(ErrorCodes.GroupNotFound, await ReasonOfAsync(beforeAccepting));
@@ -358,7 +380,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
         var filtered = await owner.Client.GetFromJsonAsync<JsonElement>($"{Route}/{groupId}/invitable?query=beat", Json);
 
         var users = all.GetProperty("users").EnumerateArray().ToList();
-        Assert.Equal(["userId", "handle", "displayName", "avatarId"], FieldsOf(users[0]));
+        Assert.Equal(["userId", "handle", "displayName", "avatarId", "avatarFrame"], FieldsOf(users[0]));
         Assert.Equal(
             new[] { ana.Id, bea.Id }.Order(StringComparer.Ordinal),
             users.Select(user => user.GetProperty("userId").GetString()).Order(StringComparer.Ordinal));
@@ -379,6 +401,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
             await intruder.Client.PatchAsJsonAsync(groupRoute, new { name = "Volé" }),
             await intruder.Client.DeleteAsync(groupRoute),
             await intruder.Client.GetAsync($"{groupRoute}/ranking"),
+            await intruder.Client.GetAsync($"{groupRoute}/shared-wishes"),
             await intruder.Client.GetAsync($"{groupRoute}/members"),
             await intruder.Client.GetAsync($"{groupRoute}/invitable"),
             await intruder.Client.PostAsJsonAsync($"{groupRoute}/invitations", new { userId = owner.Id }),
@@ -482,7 +505,7 @@ public sealed class FriendGroupsEndpointsTests : IClassFixture<MoviePickerApplic
         Assert.Equal(["name", "ownerDisplayName", "memberCount", "memberPreview", "isFull", "role", "groupId"], FieldsOf(preview));
         Assert.Equal(("Les cinéphiles", "LéaLink", 1), (preview.GetProperty("name").GetString(), preview.GetProperty("ownerDisplayName").GetString(), preview.GetProperty("memberCount").GetInt32()));
         var shown = preview.GetProperty("memberPreview").EnumerateArray().Single();
-        Assert.Equal(["displayName", "avatarId"], FieldsOf(shown));
+        Assert.Equal(["displayName", "avatarId", "avatarFrame"], FieldsOf(shown));
         Assert.False(preview.GetProperty("isFull").GetBoolean());
         Assert.Equal(JsonValueKind.Null, preview.GetProperty("groupId").ValueKind);
         Assert.Equal(JsonValueKind.Null, preview.GetProperty("role").ValueKind);

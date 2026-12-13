@@ -15,6 +15,7 @@ import { useCloseOnPageChange } from '@/shared/hooks/useCloseOnPageChange';
 import ConsentDialog from '@/shared/components/ConsentDialog';
 import LanguageSelector from './LanguageSelector';
 import ThemeToggle from './ThemeToggle';
+import PopcornRunnerButton from './PopcornRunnerButton';
 import { BRAND_NAME } from '@/shared/brand/brandArt';
 import { BrandWordmark } from '@/shared/brand/BrandWordmark';
 import styles from './Footer.module.css';
@@ -258,6 +259,8 @@ export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>
             {t('footer.tmdbSuffix')}
           </p>
         </div>
+
+        <PopcornRunnerButton className={styles.popcornRunner} />
 
         <div className={styles.settings}>
           <div className={styles.appearance}>

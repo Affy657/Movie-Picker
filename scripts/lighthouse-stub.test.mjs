@@ -129,7 +129,7 @@ const PAGE_REQUESTS = [
     `/api/v1/users/${handle}`,
     `/api/v1/users/${handle}/stats`,
     `/api/v1/users/${handle}/watched-movies?take=24`,
-    `/api/v1/users/${handle}/watchlist?skip=0&take=6`,
+    `/api/v1/users/${handle}/watchlist?skip=0&take=8`,
     `/api/v1/users/${handle}/lists`,
   ]),
 ];

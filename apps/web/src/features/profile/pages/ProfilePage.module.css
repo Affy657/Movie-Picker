@@ -6,6 +6,15 @@
   composes: pageWithBanner from '@/shared/components/FadedBanner.module.css';
 }
 
+:global([data-theme='light']) .layout.layoutWithBanner {
+  --banner-fade-reach: var(--space-4);
+}
+
+.accentBand {
+  height: calc(var(--banner-overlap) + var(--space-12));
+  background: linear-gradient(to bottom, var(--color-primary-soft), var(--color-bg));
+}
+
 .overBanner {
   composes: overBanner from '@/shared/components/FadedBanner.module.css';
 }

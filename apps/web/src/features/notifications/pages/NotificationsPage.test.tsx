@@ -75,6 +75,7 @@ function inboxItem(
     actorHandle: null,
     actorDisplayName: null,
     actorAvatarId: null,
+    actorAvatarFrame: null,
     eventSlug: null,
     eventTitle: null,
     movieTitle: null,
@@ -261,6 +262,7 @@ describe('NotificationsPage (MSW)', () => {
               type: 'newfollower',
               actorHandle: 'bob',
               actorDisplayName: 'Bob',
+              actorAvatarFrame: 'critic',
             }),
           ],
           unreadCount: 1,
@@ -277,6 +279,7 @@ describe('NotificationsPage (MSW)', () => {
 
     const link = await screen.findByRole('link', { name: /bob/i });
     expect(link).toHaveAttribute('href', ROUTES.profile('bob'));
+    expect(link.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'critic');
 
     await user.click(link);
     await waitFor(() => expect(markedId).toBe('n1'));

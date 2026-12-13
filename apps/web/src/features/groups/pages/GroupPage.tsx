@@ -1,22 +1,21 @@
-import { useId, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useState, type ReactNode } from 'react';
+import { useNavigate, useParams } from 'react-router';
 import clsx from 'clsx';
-import { CalendarClock, CalendarPlus, Plus, UserPlus, Users } from 'lucide-react';
+import { CalendarClock, CalendarPlus, Plus, UserPlus } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
 import FadedBanner from '@/shared/components/FadedBanner';
 import BackLink from '@/shared/components/BackLink';
-import Button, { buttonClass } from '@/shared/components/Button';
+import Button from '@/shared/components/Button';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import EmptyState from '@/shared/components/EmptyState';
-import ErrorState from '@/shared/components/ErrorState';
 import InlineError from '@/shared/components/InlineError';
 import PageLayout from '@/shared/components/PageLayout';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
-import { TabPanel, Tabs, type TabDef } from '@/shared/components/Tabs';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { getErrorMessage, isNotFoundError } from '@/shared/api/apiError';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
 import { useLocale, useTranslation } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
@@ -29,18 +28,20 @@ import type {
   GroupPollSlot,
 } from '@/features/groups/api/groupsApi';
 import GroupFigures from '@/features/groups/components/GroupFigures';
-import GroupFilms from '@/features/groups/components/GroupFilms';
+import GroupNotFound from '@/features/groups/components/GroupNotFound';
 import GroupFormDialog from '@/features/groups/components/GroupFormDialog';
+import GroupHistory from '@/features/groups/components/GroupHistory';
 import GroupMembersPanel from '@/features/groups/components/GroupMembers';
 import GroupMembersDialog from '@/features/groups/components/GroupMembersDialog';
 import GroupNextNight from '@/features/groups/components/GroupNextNight';
 import GroupPollCard from '@/features/groups/components/GroupPollCard';
 import GroupPollDialog from '@/features/groups/components/GroupPollDialog';
-import GroupRanking from '@/features/groups/components/GroupRanking';
+import GroupRankingSummary from '@/features/groups/components/GroupRankingSummary';
 import GroupSection from '@/features/groups/components/GroupSection';
 import GroupSettingsMenu, {
   type GroupDialog,
 } from '@/features/groups/components/GroupSettingsMenu';
+import GroupSharedWishes from '@/features/groups/components/GroupSharedWishes';
 import GroupWatchlist from '@/features/groups/components/GroupWatchlist';
 import GroupYearReviewCard from '@/features/groups/yearReview/GroupYearReviewCard';
 import GroupUpcomingNights, {
@@ -57,8 +58,7 @@ const ARRIVAL_FLAG = 'openMembers';
 const NAMED_MEMBERS = 6;
 const NAMED_MEMBERS_ON_PHONE = 4;
 const STACKED_FACES = 6;
-
-type GroupTab = 'films' | 'ranking' | 'members';
+const TWO_COLUMNS_QUERY = '(min-width: 64rem)';
 
 function GroupBanner({ cover }: Readonly<{ cover: FriendGroupCover }>) {
   const { t } = useTranslation();
@@ -76,24 +76,6 @@ function GroupBanner({ cover }: Readonly<{ cover: FriendGroupCover }>) {
         ariaLabel: t('groups.page.coverCredit', { title: cover.title }),
       }}
     />
-  );
-}
-
-function GroupNotFound() {
-  const { t } = useTranslation();
-  return (
-    <PageLayout>
-      <ErrorState
-        icon={<Users size={ICON_SIZE['4xl']} />}
-        title={t('groups.page.notFoundTitle')}
-        message={t('groups.page.notFoundMessage')}
-        actions={
-          <Link to={ROUTES.groups} className={buttonClass({ variant: 'primary' })}>
-            {t('groups.page.back')}
-          </Link>
-        }
-      />
-    </PageLayout>
   );
 }
 
@@ -187,6 +169,7 @@ function GroupPeople({
         people={members.map((member) => ({
           key: member.userId,
           avatarId: member.avatarId,
+          frame: member.avatarFrame,
           pseudo: member.displayName,
         }))}
         max={STACKED_FACES}
@@ -209,12 +192,14 @@ function GroupPeople({
 function GroupHeader({
   group,
   viewerId,
+  showPeople,
   onNewNight,
   onProposeDates,
   onOpen,
 }: Readonly<{
   group: FriendGroupDetail;
   viewerId: string | undefined;
+  showPeople: boolean;
   onNewNight: () => void;
   onProposeDates: () => void;
   onOpen: (dialog: GroupDialog) => void;
@@ -222,6 +207,7 @@ function GroupHeader({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const isOwner = group.role === 'owner';
+  const overBanner = !!group.cover;
   const size = isMobile ? 'sm' : 'md';
   const canPropose = !group.availabilityPoll;
   const stacked = isMobile && isOwner && canPropose;
@@ -255,9 +241,11 @@ function GroupHeader({
   return (
     <header className={styles.header}>
       <div className={styles.identity}>
-        <BackLink to={ROUTES.groups}>{t('groups.page.back')}</BackLink>
+        <BackLink to={ROUTES.groups} tone={overBanner ? 'onPoster' : 'default'}>
+          {t('groups.page.back')}
+        </BackLink>
         <h1 className={styles.title}>{group.name}</h1>
-        <GroupPeople group={group} viewerId={viewerId} />
+        {showPeople ? <GroupPeople group={group} viewerId={viewerId} /> : null}
       </div>
       <div className={clsx(styles.actions, stacked && styles.actionsStacked)}>
         {stacked ? null : secondary}
@@ -319,64 +307,56 @@ function GroupUpcoming({
   );
 }
 
-function GroupTabs({
-  group,
-  viewerId,
-  onInvite,
-  onLeave,
+function GroupBlocks({
+  twoColumns,
+  upcoming,
+  watchlist,
+  wishes,
+  history,
+  members,
+  figures,
+  yearReview,
+  ranking,
 }: Readonly<{
-  group: FriendGroupDetail;
-  viewerId: string | undefined;
-  onInvite?: () => void;
-  onLeave?: () => void;
+  twoColumns: boolean;
+  upcoming: ReactNode;
+  watchlist: ReactNode;
+  wishes: ReactNode;
+  history: ReactNode;
+  members: ReactNode;
+  figures: ReactNode;
+  yearReview: ReactNode;
+  ranking: ReactNode;
 }>) {
-  const { t } = useTranslation();
-  const idBase = useId();
-  const [tab, setTab] = useState<GroupTab>('films');
-  const films = group.pastNights.filter((night) => night.winnerMovies.length > 0);
-  const tabs: TabDef<GroupTab>[] = [
-    { key: 'films', label: t('groups.page.films'), badge: films.length || undefined },
-    { key: 'ranking', label: t('groups.page.ranking') },
-    { key: 'members', label: t('groups.page.members'), badge: group.members.length },
-  ];
+  if (!twoColumns) {
+    return (
+      <>
+        {figures}
+        {upcoming}
+        {yearReview}
+        {members}
+        {watchlist}
+        {wishes}
+        {history}
+        {ranking}
+      </>
+    );
+  }
   return (
-    <section className={styles.tabs} aria-label={t('groups.page.sectionsAria')}>
-      <Tabs
-        idBase={idBase}
-        tabs={tabs}
-        active={tab}
-        onChange={setTab}
-        ariaLabel={t('groups.page.sectionsAria')}
-      />
-      <TabPanel idBase={idBase} tabKey="films" active={tab === 'films'} className={styles.panel}>
-        {films.length > 0 ? (
-          <GroupFilms nights={films} />
-        ) : (
-          <p className={styles.empty}>{t('groups.page.noFilms')}</p>
-        )}
-      </TabPanel>
-      <TabPanel
-        idBase={idBase}
-        tabKey="ranking"
-        active={tab === 'ranking'}
-        className={styles.panel}
-      >
-        <GroupRanking group={group} viewerId={viewerId} />
-      </TabPanel>
-      <TabPanel
-        idBase={idBase}
-        tabKey="members"
-        active={tab === 'members'}
-        className={styles.panel}
-      >
-        <GroupMembersPanel
-          group={group}
-          viewerId={viewerId}
-          onInvite={onInvite}
-          onLeave={onLeave}
-        />
-      </TabPanel>
-    </section>
+    <div className={styles.columns}>
+      <div className={styles.main}>
+        {upcoming}
+        {watchlist}
+        {wishes}
+        {history}
+      </div>
+      <div className={styles.side}>
+        {members}
+        {figures}
+        {yearReview}
+        {ranking}
+      </div>
+    </div>
   );
 }
 
@@ -417,6 +397,7 @@ export default function GroupPage() {
   const [dialog, setDialog] = useState<GroupDialog | null>(openMembersOnArrival ? 'members' : null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [proposing, setProposing] = useState(false);
+  const twoColumns = useMediaQuery(TWO_COLUMNS_QUERY);
   const query = useGroup(groupId, { enabled: !!user });
   const group = query.data;
   useNoindexPage(pageTitle(group?.name ?? t('groups.title')), ROUTES.group(groupId));
@@ -430,7 +411,6 @@ export default function GroupPage() {
 
   if (!group) return <GroupLoading />;
 
-  const isOwner = group.role === 'owner';
   const newNight = () => openCreateEvent({ groupId: group.id });
   const proposeDates = () => setProposing(true);
   const keepSlot = (slot: GroupPollSlot) => openCreateEvent(nightFromSlot(group, slot));
@@ -443,11 +423,11 @@ export default function GroupPage() {
         <GroupHeader
           group={group}
           viewerId={user?.userId}
+          showPeople={!twoColumns}
           onNewNight={newNight}
           onProposeDates={proposeDates}
           onOpen={setDialog}
         />
-        <GroupFigures stats={group.stats} />
 
         {actionError ? (
           <p className="error" role="alert">
@@ -455,20 +435,24 @@ export default function GroupPage() {
           </p>
         ) : null}
 
-        <GroupUpcoming
-          group={group}
-          viewerId={user?.userId}
-          onNewNight={newNight}
-          onProposeDates={proposeDates}
-          onKeepSlot={keepSlot}
-        />
-        <GroupYearReviewCard groupId={group.id} />
-        <GroupWatchlist groupId={group.id} viewerId={user?.userId} />
-        <GroupTabs
-          group={group}
-          viewerId={user?.userId}
-          onInvite={isOwner ? () => setDialog('members') : undefined}
-          onLeave={isOwner ? undefined : () => setDialog('leave')}
+        <GroupBlocks
+          twoColumns={twoColumns}
+          upcoming={
+            <GroupUpcoming
+              group={group}
+              viewerId={user?.userId}
+              onNewNight={newNight}
+              onProposeDates={proposeDates}
+              onKeepSlot={keepSlot}
+            />
+          }
+          watchlist={<GroupWatchlist groupId={group.id} viewerId={user?.userId} />}
+          wishes={<GroupSharedWishes group={group} />}
+          history={<GroupHistory nights={group.pastNights} />}
+          members={<GroupMembersPanel group={group} viewerId={user?.userId} />}
+          figures={<GroupFigures stats={group.stats} />}
+          yearReview={<GroupYearReviewCard groupId={group.id} />}
+          ranking={<GroupRankingSummary group={group} viewerId={user?.userId} />}
         />
       </div>
 

@@ -10,12 +10,11 @@ import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import { takeWelcomePending } from '@/features/auth/welcome';
 import UpcomingEventCard from '@/features/events/pages/my-events/UpcomingEventCard';
 import { useOpenCreateEvent } from '@/features/events/components/create-event/createEventDialogContext';
 import GlobalSearchResults from '@/app/components/globalSearch/GlobalSearchResults';
 import { useResultsKeyboard } from '@/app/components/globalSearch/resultsKeyboard';
-import HomePosterWall from './HomePosterWall';
+import PosterWall from '@/features/movies/components/PosterWall';
 import WheelGlyph from './WheelGlyph';
 import { useNextEvent } from './useNextEvent';
 import { useRunSearch } from './homeSearch';
@@ -103,18 +102,13 @@ function HomeSearch() {
   );
 }
 
-type Welcome = { name: string; handle: string };
-
 function CreateNightCard({
   isMobile,
   onCreate,
-  welcome,
-}: Readonly<{ isMobile: boolean; onCreate: (() => void) | null; welcome?: Welcome }>) {
+}: Readonly<{ isMobile: boolean; onCreate: (() => void) | null }>) {
   const { t } = useTranslation();
-  const title = welcome
-    ? t('home.welcome.title', { name: welcome.name })
-    : t('home.createNight.title');
-  const action = welcome ? t('home.welcome.action') : t('home.createNight.action');
+  const title = t('home.createNight.title');
+  const action = t('home.createNight.action');
 
   if (isMobile) {
     const content = (
@@ -122,9 +116,7 @@ function CreateNightCard({
         <WheelGlyph className={styles.wheelSmall} />
         <span className={styles.createText}>
           <span className={styles.createTitle}>{title}</span>
-          <span className={styles.createBody}>
-            {welcome ? action : t('home.createNight.bodyShort')}
-          </span>
+          <span className={styles.createBody}>{t('home.createNight.bodyShort')}</span>
         </span>
         <ChevronRight size={ICON_SIZE.md} aria-hidden className={styles.createChevron} />
       </>
@@ -158,11 +150,7 @@ function CreateNightCard({
       <WheelGlyph className={styles.wheel} />
       <div className={styles.createText}>
         <p className={styles.createTitle}>{title}</p>
-        <p className={styles.createBody}>
-          {welcome
-            ? t('home.welcome.body', { handle: welcome.handle })
-            : t('home.createNight.body')}
-        </p>
+        <p className={styles.createBody}>{t('home.createNight.body')}</p>
         <div className={styles.createActions}>
           {onCreate ? (
             <Button variant="primary" onClick={onCreate}>
@@ -189,22 +177,13 @@ function NightPanel() {
   const { user, isLoading } = useAuth();
   const isMobile = useIsMobile();
   const next = useNextEvent(!!user);
-  const [welcomePending] = useState(takeWelcomePending);
-  const welcome =
-    welcomePending && user ? { name: user.displayName, handle: user.handle } : undefined;
 
   if (isLoading || next.isPending) {
     return <div className={styles.panelPlaceholder} aria-hidden="true" />;
   }
 
   if (!next.event) {
-    return (
-      <CreateNightCard
-        isMobile={isMobile}
-        onCreate={user ? () => openCreateEvent() : null}
-        welcome={welcome}
-      />
-    );
+    return <CreateNightCard isMobile={isMobile} onCreate={user ? () => openCreateEvent() : null} />;
   }
 
   if (isMobile) {
@@ -232,7 +211,7 @@ function NightPanel() {
 export default function HomeHero() {
   return (
     <div className={styles.hero}>
-      <HomePosterWall />
+      <PosterWall />
       <div className={styles.inner}>
         <HomeSearch />
         <div className={styles.panel}>

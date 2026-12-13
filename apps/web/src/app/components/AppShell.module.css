@@ -287,7 +287,7 @@
 }
 
 @media (max-width: 47.9375rem) {
-  .root :global(.page) {
+  .root:not([data-focus]) :global(.page) {
     padding-bottom: calc(
       var(--mobile-nav-height) + var(--space-5) + var(--event-wheel-bar-height, 0px)
     );

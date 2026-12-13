@@ -16,6 +16,25 @@
   background: var(--color-surface-sunken);
 }
 
+.logoLink {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  flex-shrink: 0;
+  display: block;
+  border-radius: var(--radius-sm);
+  transition: opacity var(--duration-base) var(--ease-default);
+}
+
+@media (hover: hover) {
+  .logoLink:hover {
+    opacity: var(--opacity-hover);
+  }
+}
+
+.logoLink:focus-visible {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset);
+}
+
 .logoFallback {
   display: inline-flex;
   align-items: center;

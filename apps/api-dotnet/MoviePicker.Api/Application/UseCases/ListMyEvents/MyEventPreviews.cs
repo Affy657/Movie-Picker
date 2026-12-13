@@ -45,10 +45,15 @@ public sealed class MyEventPreviews
 
     public IReadOnlyList<MyEventParticipantPreviewDto> ParticipantsOf(string eventId) =>
         _participantsByEvent.TryGetValue(eventId, out var previewed)
-            ? previewed.ConvertAll(p => new MyEventParticipantPreviewDto
+            ? previewed.ConvertAll(p =>
             {
-                Pseudo = p.Pseudo,
-                AvatarId = DisplayedPerson.LinkedTo(p, _cardByUserId)?.AvatarId ?? string.Empty,
+                var person = DisplayedPerson.LinkedTo(p, _cardByUserId);
+                return new MyEventParticipantPreviewDto
+                {
+                    Pseudo = p.Pseudo,
+                    AvatarId = person?.AvatarId ?? string.Empty,
+                    AvatarFrame = person?.AvatarFrame,
+                };
             })
             : [];
 

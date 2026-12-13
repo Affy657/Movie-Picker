@@ -466,8 +466,8 @@ describe('MoviePage', () => {
         winCount: 1,
         rating: { average: 8.4, count: 6 },
         seenBy: [
-          { pseudo: 'Léa', avatarId: null },
-          { pseudo: 'Hugo', avatarId: null },
+          { pseudo: 'Léa', avatarId: null, avatarFrame: null },
+          { pseudo: 'Hugo', avatarId: null, avatarFrame: null },
         ],
         seenCount: 4,
       })

@@ -14,6 +14,7 @@ import PersonRow from './PersonRow';
 import ResponsiveDialog from './ResponsiveDialog';
 import styles from './ShareDialog.module.css';
 import { ICON_SIZE } from './iconSize';
+import type { AvatarFrameId } from './AvatarFrameRing';
 
 export type ShareView = 'main' | 'qr' | 'extra';
 
@@ -30,6 +31,7 @@ export interface ShareCard {
 
 export interface ShareIdentity {
   avatarId: string | null;
+  frame?: AvatarFrameId | null;
   name: string;
   detail: string;
 }
@@ -365,7 +367,14 @@ export default function ShareDialog({
         {identity ? (
           <ul className={styles.identity}>
             <PersonRow
-              avatar={<Avatar avatarId={identity.avatarId} pseudo={identity.name} size="md" />}
+              avatar={
+                <Avatar
+                  avatarId={identity.avatarId}
+                  pseudo={identity.name}
+                  frame={identity.frame}
+                  size="md"
+                />
+              }
               name={identity.name}
               detail={identity.detail}
             />

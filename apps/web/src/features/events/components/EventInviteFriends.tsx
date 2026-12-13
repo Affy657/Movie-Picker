@@ -172,7 +172,14 @@ export default function EventInviteFriends({
               {filtered.map((item) => (
                 <PersonRow
                   key={item.userId}
-                  avatar={<Avatar avatarId={item.avatarId} pseudo={item.displayName} size="md" />}
+                  avatar={
+                    <Avatar
+                      avatarId={item.avatarId}
+                      pseudo={item.displayName}
+                      frame={item.avatarFrame}
+                      size="md"
+                    />
+                  }
                   name={item.displayName}
                   detail={`@${item.handle}`}
                   action={actionOf(item)}

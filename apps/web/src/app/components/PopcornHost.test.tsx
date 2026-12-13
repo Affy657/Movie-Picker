@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LocaleProvider } from '@/shared/i18n';
-import { RAPID_TAP_WINDOW_MS, usePopcornTap } from '@/shared/contexts/PopcornTapContext';
+import {
+  RAPID_TAP_WINDOW_MS,
+  usePopcornOpen,
+  usePopcornTap,
+} from '@/shared/contexts/PopcornTapContext';
 import PopcornHost from './PopcornHost';
 
 const gameFails = vi.hoisted(() => ({ next: false }));
@@ -28,11 +32,21 @@ function Tapper() {
   );
 }
 
+function Opener() {
+  const open = usePopcornOpen();
+  return (
+    <button type="button" onClick={open}>
+      Mini-jeu
+    </button>
+  );
+}
+
 function renderHost() {
   return render(
     <LocaleProvider>
       <PopcornHost>
         <Tapper />
+        <Opener />
       </PopcornHost>
     </LocaleProvider>
   );
@@ -51,6 +65,14 @@ describe('PopcornHost', () => {
     expect(screen.getByText('Partie en cours')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /fermer/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens the game with a single click on a visible entry point', async () => {
+    const user = userEvent.setup();
+    renderHost();
+    await user.click(screen.getByRole('button', { name: 'Mini-jeu' }));
+    expect(await screen.findByRole('dialog', { name: 'Pop-corn' })).toBeInTheDocument();
+    expect(screen.getByText('Partie en cours')).toBeInTheDocument();
   });
 
   it('keeps the game closed when the taps are spread out', () => {

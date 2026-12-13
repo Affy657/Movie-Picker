@@ -11,6 +11,7 @@ type AuthPageShellProps = {
   returnTo?: string;
   titleRef?: Ref<HTMLHeadingElement>;
   announceDescription?: boolean;
+  overPosters?: boolean;
   children: ReactNode;
 };
 
@@ -20,6 +21,7 @@ export default function AuthPageShell({
   returnTo,
   titleRef,
   announceDescription,
+  overPosters = false,
   children,
 }: Readonly<AuthPageShellProps>) {
   const { t } = useTranslation();
@@ -34,6 +36,8 @@ export default function AuthPageShell({
       back={back}
       titleRef={titleRef}
       announceDescription={announceDescription}
+      backLinkClassName={overPosters ? styles.backOverPosters : undefined}
+      cardClassName={overPosters ? styles.cardOverPosters : undefined}
     >
       {children}
     </FormPageShell>

@@ -1,6 +1,7 @@
 export type PwaInstallMode = 'native' | 'ios' | 'in_app' | 'generic';
 export type PwaInstallGuideMode = 'ios' | 'in_app' | 'generic';
-export type PwaInstallSurface = 'footer' | 'user_menu' | 'notifications' | 'moved_origin';
+export type PwaInstallSurface =
+  'footer' | 'user_menu' | 'notifications' | 'moved_origin' | 'onboarding';
 
 export type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;

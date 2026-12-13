@@ -63,12 +63,6 @@
   content: '';
 }
 
-@media (hover: hover) {
-  .card:hover .titleLink {
-    text-decoration: underline;
-  }
-}
-
 .facts {
   display: flex;
   flex-wrap: wrap;

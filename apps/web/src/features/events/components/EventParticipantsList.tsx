@@ -174,7 +174,14 @@ function RemovedPeopleList({
                   key={person.id}
                   data-testid={`removed-person-${person.id}`}
                   muted
-                  avatar={<Avatar avatarId={person.avatarId} pseudo={name} size="md" />}
+                  avatar={
+                    <Avatar
+                      avatarId={person.avatarId}
+                      pseudo={name}
+                      frame={person.avatarFrame}
+                      size="md"
+                    />
+                  }
                   name={name}
                   to={person.handle ? ROUTES.profile(person.handle) : undefined}
                   linkAriaLabel={person.handle ? profileLinkLabelOf(name, [], t) : undefined}

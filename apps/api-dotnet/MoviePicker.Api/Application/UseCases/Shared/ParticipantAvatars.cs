@@ -1,5 +1,6 @@
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.UseCases.Shared;
@@ -32,4 +33,7 @@ public sealed class ParticipantAvatars
 
     public string? Of(Participant participant) =>
         DisplayedPerson.LinkedTo(participant, _cardByUserId)?.AvatarId is { Length: > 0 } avatarId ? avatarId : null;
+
+    public AvatarFrame? FrameOf(Participant participant) =>
+        DisplayedPerson.LinkedTo(participant, _cardByUserId)?.AvatarFrame;
 }

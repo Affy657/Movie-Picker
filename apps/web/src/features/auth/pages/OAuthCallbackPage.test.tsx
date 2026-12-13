@@ -8,6 +8,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import OAuthCallbackPage from '@/features/auth/pages/OAuthCallbackPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
+import { readOnboarding } from '@/features/auth/welcome';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -21,6 +22,7 @@ function renderCallback(initialPath: string) {
           <Route path="/my-events" element={<div data-testid="my-events-marker" />} />
           <Route path="/e/:slug" element={<div data-testid="night-marker" />} />
           <Route path="/" element={<div data-testid="home-marker" />} />
+          <Route path="/bienvenue" element={<div data-testid="onboarding-marker" />} />
         </Routes>
       </MemoryRouter>
     </AppTestProviders>
@@ -53,12 +55,31 @@ describe('OAuthCallbackPage (MSW)', () => {
       )
     );
 
-    renderCallback('/auth/callback?returnTo=%2Fmy-events&provider=google&event=signup');
+    renderCallback('/auth/callback?returnTo=%2Fmy-events&provider=google&event=login');
 
     await waitFor(() => {
       expect(screen.getByTestId('my-events-marker')).toBeInTheDocument();
     });
     expect(localStorage.getItem('mp.session-hint')).toBe('1');
+    expect(readOnboarding()).toBeNull();
+  });
+
+  it('takes an account just created with a provider to the onboarding', async () => {
+    server.use(authMeGuestHandler);
+
+    renderCallback('/auth/callback?returnTo=%2Fmy-events&provider=google&event=signup');
+
+    await waitFor(() => expect(screen.getByTestId('onboarding-marker')).toBeInTheDocument());
+    expect(readOnboarding()).toEqual({ step: null });
+  });
+
+  it('takes an account just created from an invitation to its night first', async () => {
+    server.use(authMeGuestHandler);
+
+    renderCallback('/auth/callback?returnTo=%2Fe%2Fsoiree&provider=github&event=signup');
+
+    await waitFor(() => expect(screen.getByTestId('night-marker')).toBeInTheDocument());
+    expect(readOnboarding()).toEqual({ step: null });
   });
 
   it('sans returnTo, redirige vers la home', async () => {

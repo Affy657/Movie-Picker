@@ -360,7 +360,7 @@ describe('SavedListPage', () => {
       sourceType: 'memberList',
       sourceId: 'l9',
       name: 'Ciné coréen',
-      creator: { handle: 'alice2', displayName: 'Alice Martin', avatarId: null },
+      creator: { handle: 'alice2', displayName: 'Alice Martin', avatarId: null, avatarFrame: null },
       items: [film(670, 'Old Boy', '2003', true), film(4553, 'Memories of Murder', '2003')],
     };
 

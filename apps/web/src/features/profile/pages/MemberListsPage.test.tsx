@@ -17,7 +17,12 @@ import {
 } from '@/mocks/handlers';
 import MemberListsPage from './MemberListsPage';
 
-const LEA: MockListCreator = { handle: 'lea', displayName: 'Léa Moreau', avatarId: null };
+const LEA: MockListCreator = {
+  handle: 'lea',
+  displayName: 'Léa Moreau',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const signedIn = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(

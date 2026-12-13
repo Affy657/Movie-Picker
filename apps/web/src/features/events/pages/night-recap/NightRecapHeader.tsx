@@ -72,7 +72,12 @@ export default function NightRecapHeader({
         <span className={styles.sep} aria-hidden />
         <span className={styles.stack}>
           <AvatarStack
-            people={stacked.map((p) => ({ key: p.id, avatarId: p.avatarId, pseudo: p.pseudo }))}
+            people={stacked.map((p) => ({
+              key: p.id,
+              avatarId: p.avatarId,
+              frame: p.avatarFrame,
+              pseudo: p.pseudo,
+            }))}
             max={MAX_STACKED_AVATARS}
             hidden={Math.max(participantCount - stacked.length, 0)}
           />

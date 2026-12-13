@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
-import { createEvent, registerAccount } from './helpers';
+import { asciiSlug, createEvent, registerAccount, TEST_PASSWORD, uniqueEmail } from './helpers';
 
 const IPHONES = ['iPhone SE', 'iPhone 12 Mini', 'iPhone 11', 'iPhone X landscape'] as const;
 const PUBLIC_PAGES = ['/', '/decouvrir', '/login', '/register', '/statut', '/nouveautes'] as const;
@@ -57,7 +57,7 @@ for (const iphone of IPHONES) {
 
     test('the sign-up fields are large enough for iOS not to zoom in', async ({ page }) => {
       await page.goto('/register');
-      await expect(page.getByLabel('Nom affiché')).toBeVisible();
+      await expect(page.getByLabel('E-mail', { exact: true })).toBeVisible();
       expect(await smallestFieldFontSize(page)).toBeGreaterThanOrEqual(IOS_ZOOM_FREE_FONT_SIZE_PX);
     });
 
@@ -87,6 +87,26 @@ for (const iphone of IPHONES) {
 test.describe('iPhone SE, signed in', () => {
   const { defaultBrowserType: _browser, ...device } = devices['iPhone SE'];
   test.use(device);
+
+  test('the onboarding of a new account fits the screen at every step', async ({ page }) => {
+    await page.goto('/register');
+    await expect(page.getByRole('button', { name: 'Créer mon compte' })).toBeInViewport();
+    await page.getByLabel('E-mail', { exact: true }).fill(uniqueEmail(asciiSlug('Petit ecran')));
+    await page.getByLabel('Mot de passe', { exact: true }).fill(TEST_PASSWORD);
+    await page.getByRole('button', { name: 'Créer mon compte' }).click();
+    await expect(page.getByRole('heading', { name: 'Votre nom et votre pseudo' })).toBeVisible();
+
+    for (const title of ['Votre photo', 'Votre bannière', 'Vos réglages']) {
+      await page.getByRole('button', { name: 'Passer' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      expect(await smallestFieldFontSize(page)).toBeGreaterThanOrEqual(IOS_ZOOM_FREE_FONT_SIZE_PX);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+      await expect
+        .poll(() => boxOutsideViewport(page, 'main >> role=button[name="Continuer"]'))
+        .toBeLessThanOrEqual(1);
+    }
+  });
 
   test('a night never scrolls sideways and its sheet fits', async ({ page }) => {
     await registerAccount(page, 'iPhone SE');

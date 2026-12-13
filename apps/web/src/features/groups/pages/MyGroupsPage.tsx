@@ -35,14 +35,23 @@ import {
   viewerFirst,
 } from '@/features/groups/utils/groupLabels';
 import styles from './MyGroupsPage.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 const NAMED_MEMBERS = 4;
 const STACKED_FACES = 6;
 
-function faces(people: readonly { userId: string; avatarId: string; displayName: string }[]) {
+function faces(
+  people: readonly {
+    userId: string;
+    avatarId: string;
+    avatarFrame?: AvatarFrameId | null;
+    displayName: string;
+  }[]
+) {
   return people.map((person) => ({
     key: person.userId,
     avatarId: person.avatarId,
+    frame: person.avatarFrame,
     pseudo: person.displayName,
   }));
 }

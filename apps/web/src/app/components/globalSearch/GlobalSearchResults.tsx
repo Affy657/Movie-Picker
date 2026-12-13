@@ -213,7 +213,14 @@ function foundSections(
       rows: found.members.map((member) => ({
         key: member.handle,
         to: ROUTES.profile(member.handle),
-        media: <Avatar avatarId={member.avatarId} pseudo={member.displayName} size="md" />,
+        media: (
+          <Avatar
+            avatarId={member.avatarId}
+            pseudo={member.displayName}
+            frame={member.avatarFrame}
+            size="md"
+          />
+        ),
         name: member.displayName,
         meta: [`@${member.handle}`],
       })),

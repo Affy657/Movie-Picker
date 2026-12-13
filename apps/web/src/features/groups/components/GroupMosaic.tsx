@@ -3,11 +3,13 @@ import { Users } from 'lucide-react';
 import Avatar from '@/shared/components/Avatar';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import styles from './GroupMosaic.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 const MOSAIC_TILES = 4;
 
 interface MosaicPerson {
   avatarId: string;
+  avatarFrame?: AvatarFrameId | null;
   displayName: string;
 }
 
@@ -31,6 +33,7 @@ export default function GroupMosaic({
             key={`${index}-${person.displayName}`}
             avatarId={person.avatarId}
             pseudo={person.displayName}
+            frame={person.avatarFrame}
             size="sm"
             className={styles.tile}
           />

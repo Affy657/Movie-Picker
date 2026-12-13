@@ -40,6 +40,19 @@ describe('IconButton', () => {
     expect(button).toHaveClass(styles.root!, styles.lg!, styles.danger!, styles.expandedHitArea!);
   });
 
+  it('draws an extra small button for a small poster, its tap area still enlarged', () => {
+    render(
+      <IconButton ariaLabel="Ajouter" size="xs" tone="onPoster" shape="round">
+        <svg aria-hidden />
+      </IconButton>
+    );
+
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass(
+      styles.xs!,
+      styles.expandedHitArea!
+    );
+  });
+
   it('while loading, replaces the icon with the spinner and disables itself', async () => {
     const onClick = vi.fn();
     render(

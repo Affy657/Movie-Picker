@@ -8,6 +8,7 @@ import SeenAutomaticDot, { seenAutomaticAnchorClass } from './SeenAutomaticDot';
 import styles from './SeenButton.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { Translate } from '@/shared/i18n';
+import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
 
 function seenLabel(title: string, iMarkedSeen: boolean, automatic: boolean, t: Translate): string {
   if (!iMarkedSeen) return t('movies.seen.markAria', { title });
@@ -35,7 +36,7 @@ function SeenButton({
   onToggle: () => void;
   others?: string[];
   othersHint?: string | null;
-  avatarsByPseudo?: Record<string, string>;
+  avatarsByPseudo?: ParticipantFaces;
   framed?: boolean;
   t: Translate;
 }>) {
@@ -79,7 +80,8 @@ function SeenButton({
             ariaLabel={othersHint}
             people={others.map((pseudo) => ({
               key: pseudo,
-              avatarId: avatarsByPseudo?.[pseudo] ?? '',
+              avatarId: avatarsByPseudo?.[pseudo]?.avatarId ?? '',
+              frame: avatarsByPseudo?.[pseudo]?.frame,
               pseudo,
             }))}
           />

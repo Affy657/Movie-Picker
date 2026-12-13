@@ -35,6 +35,8 @@ import type { RatingScale } from '@/shared/types/theme';
 import { useLocale, type Translate } from '@/shared/i18n';
 import { withElision } from '@/shared/i18n/withElision';
 import styles from './eventMovieCardParts.module.css';
+import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export interface MovieCardSelection {
   active: boolean;
@@ -95,8 +97,8 @@ export interface MovieCardCommonProps {
   refresh: () => void;
   onActionError: (message: string) => void;
   t: Translate;
-  participantAvatars?: Record<string, string>;
-  participantAvatarsByPseudo?: Record<string, string>;
+  participantAvatars?: ParticipantFaces;
+  participantAvatarsByPseudo?: ParticipantFaces;
   ratingScale?: RatingScale;
   shownRating?: number | null;
   letterboxdRatings?: boolean;
@@ -194,7 +196,7 @@ export function useMovieCardState({
   isFinished: boolean;
   wheelLocked?: boolean;
   isHost: boolean;
-  participantAvatars?: Record<string, string>;
+  participantAvatars?: ParticipantFaces;
   ratingScale?: RatingScale;
   shownRating?: number | null;
   refresh: () => void;
@@ -222,7 +224,9 @@ export function useMovieCardState({
     participantPseudo,
     refresh,
   });
-  const proposerAvatarId = participantAvatars?.[getParticipantId(m)] ?? '';
+  const proposerFace = participantAvatars?.[getParticipantId(m)];
+  const proposerAvatarId = proposerFace?.avatarId ?? '';
+  const proposerFrame = proposerFace?.frame ?? null;
   const votingAvailable = canVote ?? actions.canAct;
   const others = (m.seenByPseudos ?? []).filter((p) => p !== participantPseudo);
   const othersHint = othersAlreadySeenHint(m.seenByPseudos, participantPseudo, t);
@@ -244,6 +248,7 @@ export function useMovieCardState({
   return {
     isMine: actions.isMine,
     proposerAvatarId,
+    proposerFrame,
     canRemove: actions.canRemove,
     canAct: actions.canAct,
     canEditNote: actions.canEditNote,
@@ -410,11 +415,13 @@ export function VoteErrorNotice({
 
 export function ProposerBadge({
   avatarId,
+  frame = null,
   pseudo,
   handle,
   t,
 }: Readonly<{
   avatarId: string;
+  frame?: AvatarFrameId | null;
   pseudo: string;
   handle?: string | null;
   t: Translate;
@@ -429,7 +436,7 @@ export function ProposerBadge({
   }
   const content = (
     <>
-      <Avatar avatarId={avatarId} pseudo={pseudo} size="xs" />
+      <Avatar avatarId={avatarId} pseudo={pseudo} size="xs" frame={frame} />
       <span className={styles.proposerName}>{pseudo}</span>
     </>
   );
@@ -467,6 +474,7 @@ export function CardProposerFooter({
     <span className={styles.proposerGroup}>
       <ProposerBadge
         avatarId={s.proposerAvatarId}
+        frame={s.proposerFrame}
         pseudo={m.proposerPseudo}
         handle={m.proposerHandle}
         t={t}

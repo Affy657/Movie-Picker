@@ -189,4 +189,21 @@ public sealed class InMemoryWatchlistRepository : IWatchlistRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    public Task<IReadOnlyList<SharedWatchlistTitle>> ListSharedTitlesAsync(
+        IReadOnlyCollection<string> userIds,
+        int minUsers,
+        CancellationToken ct = default)
+    {
+        var wanted = userIds.ToHashSet(StringComparer.Ordinal);
+        IReadOnlyList<SharedWatchlistTitle> result = _store.Values
+            .Where(x => wanted.Contains(x.UserId))
+            .GroupBy(x => new MovieListTitle(x.TmdbId, x.MediaType))
+            .Select(g => new SharedWatchlistTitle(
+                g.MaxBy(x => x.CreatedAt)!,
+                g.Select(x => x.UserId).Distinct(StringComparer.Ordinal).ToList()))
+            .Where(title => title.UserIds.Count >= minUsers)
+            .ToList();
+        return Task.FromResult(result);
+    }
 }

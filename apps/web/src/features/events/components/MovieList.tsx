@@ -7,6 +7,7 @@ import { EventMovieRow, EventMovieRowHeader } from '@/features/events/components
 import { MovieTable } from '@/features/movies/components/MovieTable';
 import type { MovieCardSelection } from '@/features/events/components/eventMovieCardParts';
 import styles from './MovieList.module.css';
+import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
 
 export type MovieRowSortKey =
   | 'title'
@@ -32,8 +33,8 @@ interface MovieListProps {
   onRemoveNote?: (movie: MovieData) => void;
   refresh: () => void;
   onActionError: (message: string) => void;
-  participantAvatars?: Record<string, string>;
-  participantAvatarsByPseudo?: Record<string, string>;
+  participantAvatars?: ParticipantFaces;
+  participantAvatarsByPseudo?: ParticipantFaces;
   ratingScale?: RatingScale;
   ratingOf?: (movie: MovieData) => number | null;
   letterboxdRatings?: boolean;

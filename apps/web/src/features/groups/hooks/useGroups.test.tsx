@@ -184,8 +184,15 @@ describe('group hooks', () => {
     server.use(
       ...createGroupMembershipHandlers('g1', {
         members: [
-          { userId: 'u1', handle: 'alice', displayName: 'Alice', avatarId: null, role: 'owner' },
-          { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null },
+          {
+            userId: 'u1',
+            handle: 'alice',
+            displayName: 'Alice',
+            avatarId: null,
+            avatarFrame: null,
+            role: 'owner',
+          },
+          { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null, avatarFrame: null },
         ],
       })
     );

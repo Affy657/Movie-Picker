@@ -32,3 +32,8 @@ public interface IGetGroupWatchlistAvailabilityHandler
 {
     Task<WatchlistAvailabilityResponse> HandleAsync(string userId, string groupId, CancellationToken ct = default);
 }
+
+public interface IGetGroupSharedWishesHandler
+{
+    Task<FriendGroupSharedWishesResponse> HandleAsync(string userId, string groupId, CancellationToken ct = default);
+}

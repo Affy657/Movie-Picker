@@ -6,6 +6,7 @@ import {
   firstName,
   isMemberList,
   isSharedList,
+  itemContributor,
   listCompanionLabel,
   listOfLabel,
   membersPhrase,
@@ -16,7 +17,7 @@ const fr: Translate = (key, vars) => t(key, vars, 'fr');
 const en: Translate = (key, vars) => t(key, vars, 'en');
 
 function person(userId: string, displayName: string): MovieListPerson {
-  return { userId, handle: userId, displayName, avatarId: '' };
+  return { userId, handle: userId, displayName, avatarId: '', avatarFrame: null };
 }
 
 const ALICE = person('u1', 'Alice Martin');
@@ -140,5 +141,12 @@ describe('listOfLabel', () => {
     expect(listOfLabel('Alice Martin', fr)).toBe('liste d’Alice');
     expect(listOfLabel('Léa Moreau', fr)).toBe('liste de Léa');
     expect(listOfLabel('Léa Moreau', en)).toBe('Léa’s list');
+  });
+});
+
+describe('itemContributor', () => {
+  it('keeps the frame the person wears', () => {
+    expect(itemContributor({ ...LEA, avatarFrame: 'clap' }, ALICE.userId, fr)?.frame).toBe('clap');
+    expect(itemContributor(LEA, ALICE.userId, fr)?.frame).toBeNull();
   });
 });

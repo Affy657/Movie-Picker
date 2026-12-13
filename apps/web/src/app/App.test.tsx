@@ -211,7 +211,7 @@ describe('App (routes)', () => {
         authMeGuestHandler,
         ...createListJoinHandlers('7xK2pQ', {
           name: 'Ciné du dimanche',
-          owner: { handle: 'lea', displayName: 'Léa', avatarId: '' },
+          owner: { handle: 'lea', displayName: 'Léa', avatarId: '', avatarFrame: null },
           itemCount: 3,
           posterPaths: [],
           isFull: false,
@@ -379,7 +379,7 @@ describe('App (routes)', () => {
           )
         ),
         ...createPublicListsHandlers(
-          { handle: 'alice', displayName: 'Alice', avatarId: null },
+          { handle: 'alice', displayName: 'Alice', avatarId: null, avatarFrame: null },
           [{ id: 'l1', name: 'Ciné coréen' }],
           { viewerSignedIn: false }
         )
@@ -399,7 +399,7 @@ describe('App (routes)', () => {
       server.use(
         authMeGuestHandler,
         ...createPublicListsHandlers(
-          { handle: 'alice', displayName: 'Alice', avatarId: null },
+          { handle: 'alice', displayName: 'Alice', avatarId: null, avatarFrame: null },
           [{ id: 'l1', name: 'Ciné coréen' }],
           { viewerSignedIn: false }
         )

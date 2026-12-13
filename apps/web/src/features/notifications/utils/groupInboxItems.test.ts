@@ -9,6 +9,7 @@ function item(overrides: Partial<UserNotificationItem>): UserNotificationItem {
     actorHandle: null,
     actorDisplayName: null,
     actorAvatarId: null,
+    actorAvatarFrame: null,
     eventSlug: null,
     eventTitle: null,
     movieTitle: null,

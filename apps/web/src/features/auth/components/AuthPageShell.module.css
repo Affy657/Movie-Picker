@@ -2,3 +2,63 @@
   --page-max-width: var(--container-xs);
   padding-top: clamp(var(--space-6), 5vh, var(--space-12));
 }
+
+.note {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-comfortable);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.overBackdrop {
+  --page-max-width: none;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-height));
+  padding-block: var(--space-8);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.column {
+  width: 100%;
+  max-width: var(--container-xs);
+  margin-inline: auto;
+}
+
+@media (max-width: 47.9375rem) {
+  .overBackdrop {
+    justify-content: flex-start;
+    padding-top: var(--space-12);
+  }
+
+  .backdrop {
+    bottom: auto;
+    height: calc(var(--space-12) + var(--space-16));
+  }
+
+  .column {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  .backOverPosters {
+    display: none;
+  }
+
+  .cardOverPosters {
+    flex: 1 0 auto;
+    margin-inline: calc(var(--space-4) * -1);
+    border-bottom: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--space-6) var(--space-5);
+  }
+}

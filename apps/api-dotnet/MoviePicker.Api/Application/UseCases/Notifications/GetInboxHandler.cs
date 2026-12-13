@@ -58,6 +58,7 @@ public sealed class GetInboxHandler : IGetInboxHandler
                 ActorHandle = ActorOf(n, actors)?.PublicHandle,
                 ActorDisplayName = n.ActorDisplayName,
                 ActorAvatarId = ActorOf(n, actors)?.AvatarId ?? n.ActorAvatarId,
+                ActorAvatarFrame = ActorOf(n, actors)?.AvatarFrame,
                 EventSlug = n.EventSlug,
                 EventTitle = n.EventTitle,
                 MovieTitle = n.MovieTitle,

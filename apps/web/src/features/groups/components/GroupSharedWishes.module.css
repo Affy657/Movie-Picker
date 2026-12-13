@@ -1,0 +1,15 @@
+.grid {
+  composes: row from './GroupWatchlist.module.css';
+}
+
+.moreTile {
+  composes: tile from './GroupWatchlist.module.css';
+}
+
+.more {
+  composes: more from './GroupWatchlist.module.css';
+}
+
+.moreCount {
+  composes: moreCount from './GroupWatchlist.module.css';
+}

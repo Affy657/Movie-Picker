@@ -44,6 +44,19 @@ public sealed class FriendGroupWatchlistController : ControllerBase
         return Ok(await handler.HandleAsync(userId, id, ct));
     }
 
+    [HttpGet("{id}/shared-wishes")]
+    [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
+    [ProducesResponseType(typeof(FriendGroupSharedWishesResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetSharedWishes(
+        string id,
+        [FromServices] IGetGroupSharedWishesHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        return Ok(await handler.HandleAsync(userId, id, ct));
+    }
+
     [HttpGet("{id}/watchlist/availability")]
     [EnableRateLimiting(RateLimitingExtensions.WatchlistReadPolicy)]
     [ProducesResponseType(typeof(WatchlistAvailabilityResponse), StatusCodes.Status200OK)]

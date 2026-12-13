@@ -1,8 +1,8 @@
-import type { DailyActivityPoint } from '@/features/profile/api/userStatsApi';
+import type { DailyActivityPoint, GenreCount } from '@/features/profile/api/userStatsApi';
 
 export const STREAK_MIN_WEEKS = 2;
-
-const DAYS_IN_WEEK = 7;
+export const GENRES_MIN_PROPOSED = 5;
+const GENRES_SHOWN = 5;
 
 export interface MonthActivity {
   year: number;
@@ -10,11 +10,6 @@ export interface MonthActivity {
   count: number;
   startsMidMonth: boolean;
   inProgress: boolean;
-}
-
-export interface Streak {
-  weeks: number;
-  bestWeeks: number;
 }
 
 function utcDate(iso: string): Date | null {
@@ -53,17 +48,11 @@ export function monthlyActivity(points: readonly DailyActivityPoint[]): MonthAct
   return months;
 }
 
-export function weekdayActivity(points: readonly DailyActivityPoint[]): number[] {
-  const counts = Array.from({ length: DAYS_IN_WEEK }, () => 0);
-  for (const point of points) {
-    const date = utcDate(point.date);
-    if (!date) continue;
-    const mondayFirst = (date.getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
-    counts[mondayFirst] = (counts[mondayFirst] ?? 0) + point.count;
-  }
-  return counts;
+export function showsStreak(weeks: number): boolean {
+  return weeks >= STREAK_MIN_WEEKS;
 }
 
-export function shownStreak(weeks: number, bestWeeks: number): Streak | null {
-  return weeks >= STREAK_MIN_WEEKS ? { weeks, bestWeeks } : null;
+export function shownGenres(genres: readonly GenreCount[], moviesProposed: number): GenreCount[] {
+  if (moviesProposed < GENRES_MIN_PROPOSED) return [];
+  return genres.filter((genre) => genre.count > 0).slice(0, GENRES_SHOWN);
 }
