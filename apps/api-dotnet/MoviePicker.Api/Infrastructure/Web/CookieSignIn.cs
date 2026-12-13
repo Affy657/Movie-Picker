@@ -1,21 +1,34 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using MoviePicker.Api.Application.UseCases.GuestAccess;
 
 namespace MoviePicker.Api.Infrastructure.Web;
 
 public static class CookieSignIn
 {
-    public static Task SignInAsync(HttpContext http, string userId, string displayName, string method, TimeProvider clock)
+    public static async Task SignInAsync(HttpContext http, string userId, string displayName, string method, TimeProvider clock)
+    {
+        if (GuestPrincipal.UserIdOf(http.User) is { } guestUserId)
+            await http.RequestServices.GetRequiredService<IGuestHandover>().HandOverAsync(guestUserId, userId, http.RequestAborted);
+
+        var now = clock.GetUtcNow();
+        await http.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            CreatePrincipal(userId, displayName, now, isGuest: false),
+            Properties(now, method));
+    }
+
+    public static Task SignInGuestAsync(HttpContext http, string userId, string displayName, TimeProvider clock)
     {
         var now = clock.GetUtcNow();
         return http.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            CreatePrincipal(userId, displayName, now),
-            Properties(now, method));
+            CreatePrincipal(userId, displayName, now, isGuest: true),
+            Properties(now, method: null));
     }
 
-    private static ClaimsPrincipal CreatePrincipal(string userId, string displayName, DateTimeOffset authenticatedAt)
+    private static ClaimsPrincipal CreatePrincipal(string userId, string displayName, DateTimeOffset authenticatedAt, bool isGuest)
     {
         var claims = new List<Claim>
         {
@@ -23,11 +36,13 @@ public static class CookieSignIn
             new(ClaimTypes.Name, displayName),
             RecentAuthentication.ClaimFor(authenticatedAt)
         };
+        if (isGuest)
+            claims.Add(GuestPrincipal.Claim());
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         return new ClaimsPrincipal(identity);
     }
 
-    private static AuthenticationProperties Properties(DateTimeOffset now, string method)
+    private static AuthenticationProperties Properties(DateTimeOffset now, string? method)
     {
         var properties = new AuthenticationProperties
         {
@@ -35,7 +50,8 @@ public static class CookieSignIn
             ExpiresUtc = now.Add(AuthConstants.SessionLifetime),
             AllowRefresh = true
         };
-        SignInDeviceCookie.RememberMethod(properties, method);
+        if (method is not null)
+            SignInDeviceCookie.RememberMethod(properties, method);
         return properties;
     }
 }

@@ -211,6 +211,8 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
         public Task<User> AddAsync(User user, CancellationToken ct = default) => inner.AddAsync(user, ct);
         public Task<User> UpdateAsync(User user, CancellationToken ct = default) => inner.UpdateAsync(user, ct);
         public Task<bool> DeleteAsync(string id, CancellationToken ct = default) => inner.DeleteAsync(id, ct);
+        public Task<User?> GetGuestByReturnTokenHashAsync(string tokenHash, CancellationToken ct = default) => inner.GetGuestByReturnTokenHashAsync(tokenHash, ct);
+        public Task ExtendGuestAsync(string userId, DateTimeOffset expiresAt, CancellationToken ct = default) => inner.ExtendGuestAsync(userId, expiresAt, ct);
     }
 
     private static ExternalLoginInfo GoogleSignIn(string subject, string email) => new()

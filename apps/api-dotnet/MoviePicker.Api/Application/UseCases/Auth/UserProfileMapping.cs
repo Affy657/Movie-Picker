@@ -9,6 +9,7 @@ public static class UserProfileMapping
     {
         UserId = user.Id,
         DisplayName = user.DisplayName,
+        IsGuest = user.IsGuest,
         EmailMasked = EmailMasking.Mask(user.Email),
         Email = user.Email,
         EmailVerifiedAt = user.EmailVerifiedAt,

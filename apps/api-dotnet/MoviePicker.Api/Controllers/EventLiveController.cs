@@ -42,7 +42,7 @@ public sealed class EventLiveController : ControllerBase
     }
 
     [HttpPut("presence")]
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [EnableRateLimiting(RateLimitingExtensions.EventPresencePolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

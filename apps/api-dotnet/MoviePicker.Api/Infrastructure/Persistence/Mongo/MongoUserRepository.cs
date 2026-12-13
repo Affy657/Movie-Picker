@@ -114,10 +114,12 @@ public sealed class MongoUserRepository : IUserRepository
 
     public async Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default)
     {
-        var filter = Builders<UserDocument>.Filter.Or(
-            Builders<UserDocument>.Filter.Exists(x => x.Handle, false),
-            Builders<UserDocument>.Filter.Eq(x => x.Handle, null),
-            Builders<UserDocument>.Filter.Eq(x => x.Handle, string.Empty));
+        var filter = Builders<UserDocument>.Filter.And(
+            Builders<UserDocument>.Filter.Eq(x => x.GuestExpiresAt, null),
+            Builders<UserDocument>.Filter.Or(
+                Builders<UserDocument>.Filter.Exists(x => x.Handle, false),
+                Builders<UserDocument>.Filter.Eq(x => x.Handle, null),
+                Builders<UserDocument>.Filter.Eq(x => x.Handle, string.Empty)));
         var docs = await _collection.Find(filter).ToListAsync(ct);
         return docs.ConvertAll(UserDocumentMapper.ToDomain);
     }
@@ -125,6 +127,7 @@ public sealed class MongoUserRepository : IUserRepository
     public async Task<IReadOnlyList<User>> ListUnconfirmedPasswordlessAsync(CancellationToken ct = default)
     {
         var filter = Builders<UserDocument>.Filter.And(
+            Builders<UserDocument>.Filter.Eq(x => x.GuestExpiresAt, null),
             Builders<UserDocument>.Filter.Eq(x => x.EmailVerifiedAt, null),
             Builders<UserDocument>.Filter.Or(
                 Builders<UserDocument>.Filter.Eq(x => x.PasswordHash, null),

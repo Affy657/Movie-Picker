@@ -82,7 +82,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     public Task<IReadOnlyList<User>> ListUnconfirmedPasswordlessAsync(CancellationToken ct = default)
     {
         IReadOnlyList<User> result = _byId.Values
-            .Where(u => u.EmailVerifiedAt is null && string.IsNullOrEmpty(u.PasswordHash))
+            .Where(u => !u.IsGuest && u.EmailVerifiedAt is null && string.IsNullOrEmpty(u.PasswordHash))
             .ToList();
         return Task.FromResult(result);
     }
@@ -90,7 +90,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     public Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default)
     {
         IReadOnlyList<User> result = _byId.Values
-            .Where(u => string.IsNullOrEmpty(u.Handle))
+            .Where(u => !u.IsGuest && string.IsNullOrEmpty(u.Handle))
             .ToList();
         return Task.FromResult(result);
     }

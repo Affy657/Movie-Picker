@@ -75,6 +75,7 @@ function recapPayload(options: NightOptions): ApiSchemas['NightRecapResponse'] {
           _id: options.myParticipantId,
           eventId: 'evt-recap',
           pseudo: 'Sofia',
+          isGuest: false,
           createdAt: '2026-09-18T18:00:00Z',
           updatedAt: '2026-09-18T18:00:00Z',
         }
