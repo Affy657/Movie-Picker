@@ -45,7 +45,7 @@ const crawl: PopcornCrawl = {
   intro: 'Il y a bien longtemps, dans une salle obscure…',
   episode: 'ÉPISODE XII',
   title: 'LE RETOUR DU POP-CORN',
-  text: 'La séance a commencé. Un pot de pop-corn traverse la salle.',
+  text: 'La séance a commencé. Un pot de pop-corn traverse la salle.\n\nLe rang F a voté contre le pop-corn sucré.',
   font: 'sans-serif',
 };
 
@@ -65,7 +65,7 @@ function drawGenre(genre: (typeof POPCORN_GENRES)[number], stageTime: number, ti
 }
 
 describe('drawGenreFeature', () => {
-  it.each(POPCORN_GENRES.filter((genre) => genre !== 'adventure'))(
+  it.each(POPCORN_GENRES.filter((genre) => genre !== 'adventure' && genre !== 'saga'))(
     'paints the %s film on the screen itself',
     (genre) => {
       const { calls, adventure } = drawGenre(genre, 30);
@@ -92,31 +92,35 @@ describe('drawGenreFeature', () => {
     }
   );
 
-  it('opens the science fiction film on the intro line', () => {
-    const shown = texts(drawGenre('scifi', 1).calls).join(' ');
+  it('plays the science fiction film without any crawl', () => {
+    expect(texts(drawGenre('scifi', 1).calls)).toEqual([]);
+    expect(texts(drawGenre('scifi', 8).calls)).toEqual([]);
+  });
+
+  it('opens the space saga on the intro line, over the stars alone', () => {
+    const shown = texts(drawGenre('saga', 1).calls).join(' ');
     expect(shown).toContain('Il y a bien longtemps');
     expect(shown).not.toContain('ÉPISODE XII');
   });
 
   it('rolls the episode and its title after the intro', () => {
-    const shown = texts(drawGenre('scifi', 8).calls);
+    const shown = texts(drawGenre('saga', 8).calls);
     expect(shown).toContain('ÉPISODE XII');
     expect(shown).toContain('LE RETOUR DU POP-CORN');
     expect(shown.join(' ')).not.toContain('Il y a bien longtemps');
   });
 
-  it('leaves the science fiction scene alone once the crawl is over', () => {
-    expect(texts(drawGenre('scifi', 18).calls)).toEqual([]);
-    expect(signature(drawGenre('scifi', 25, 3).calls)).toBe(
-      signature(drawGenre('scifi', 400, 3).calls)
-    );
+  it('keeps the long text rolling for most of the film, paragraph after paragraph', () => {
+    expect(texts(drawGenre('saga', 12).calls).join(' ')).toContain('La séance a commencé.');
+    const later = texts(drawGenre('saga', 16.5).calls);
+    expect(later.join(' ')).toContain('Le rang F');
+    expect(later).not.toContain('ÉPISODE XII');
   });
 
-  it('fades the crawl out before handing over to the scene', () => {
-    const alphas = drawGenre('scifi', 17.7)
-      .calls.filter((call) => call.name === 'globalAlpha')
-      .map((call) => Number(call.args[0]));
-    expect(Math.min(...alphas)).toBeLessThan(0.3);
+  it('leaves only the stars once the text has rolled by', () => {
+    const { calls } = drawGenre('saga', 400);
+    expect(texts(calls)).toEqual([]);
+    expect(calls.filter((call) => call.name === 'fillRect').length).toBeGreaterThan(20);
   });
 });
 

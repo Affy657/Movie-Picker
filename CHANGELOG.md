@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Pop-corn, la saga spatiale** : le texte qui défile dans les étoiles devient un film à part entière, avec une histoire bien plus longue sur le retour du pop-corn. Le film de science-fiction garde sa planète, sans texte.
+
 ## [1.66.1] - 2026-12-13
 
 ### Changed

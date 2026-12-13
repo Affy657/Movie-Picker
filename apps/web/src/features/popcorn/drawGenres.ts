@@ -12,9 +12,18 @@ export type PopcornCrawl = {
   font: string;
 };
 
-const CRAWL_INTRO_SECONDS = 4;
-const CRAWL_SECONDS = 18;
-const CRAWL_FADE_SECONDS = 1.2;
+const CRAWL = {
+  introSeconds: 5,
+  lineSeconds: 10,
+  rowGap: 0.075,
+  size: 0.19,
+  wrap: 0.8,
+  horizon: 0.15,
+  bottom: 1.05,
+  shrink: 0.85,
+  tilt: 0.8,
+} as const;
+const STAR_COUNT = 60;
 
 function gradient(ctx: Ctx, screen: GenreScreen, stops: [number, string][]) {
   const sky = ctx.createLinearGradient(0, screen.y, 0, screen.y + screen.height);
@@ -903,16 +912,25 @@ function drawCrawlIntro(
   const lines = wrapLines(ctx, crawl.intro, width * 0.7);
   const lineHeight = height * 0.15;
   const top = y + height / 2 - ((lines.length - 1) * lineHeight) / 2;
-  withAlpha(ctx, Math.min(1, since * 1.5, (CRAWL_INTRO_SECONDS - since) * 1.5), () =>
+  withAlpha(ctx, Math.min(1, since * 1.5, (CRAWL.introSeconds - since) * 1.5), () =>
     lines.forEach((line, index) => ctx.fillText(line, x + width * 0.15, top + index * lineHeight))
   );
 }
 
-function crawlLines(ctx: Ctx, screen: GenreScreen, crawl: PopcornCrawl) {
-  const base = screen.height * 0.13;
-  ctx.font = `800 ${(base * 0.85).toFixed(1)}px ${crawl.font}`;
-  const body = wrapLines(ctx, crawl.text, screen.width * 0.8).map((text) => ({ text, size: 0.85 }));
-  return [{ text: crawl.episode, size: 0.8 }, { text: crawl.title, size: 1.25 }, ...body];
+type CrawlRow = { text: string; size: number };
+
+function crawlRows(ctx: Ctx, screen: GenreScreen, crawl: PopcornCrawl): CrawlRow[] {
+  ctx.font = `800 ${(screen.height * CRAWL.size * 0.85).toFixed(1)}px ${crawl.font}`;
+  const rows: CrawlRow[] = [
+    { text: crawl.episode, size: 0.8 },
+    { text: crawl.title, size: 1.25 },
+  ];
+  for (const paragraph of crawl.text.split('\n\n')) {
+    rows.push({ text: '', size: 0 });
+    for (const text of wrapLines(ctx, paragraph, screen.width * CRAWL.wrap))
+      rows.push({ text, size: 0.85 });
+  }
+  return rows;
 }
 
 function drawCrawlText(
@@ -920,59 +938,53 @@ function drawCrawlText(
   paint: PopcornPaint,
   screen: GenreScreen,
   crawl: PopcornCrawl,
-  progress: number
+  rolling: number
 ) {
   const { x, y, width, height } = screen;
-  const horizon = y - height * 0.15;
-  const bottom = y + height * 1.05;
+  const horizon = y - height * CRAWL.horizon;
+  const bottom = y + height * CRAWL.bottom;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const lines = crawlLines(ctx, screen, crawl);
   ctx.fillStyle = paint.yellow400;
-  lines.forEach((line, index) => {
-    const row = index < 2 ? index : index + 1;
-    const depth = progress * 1.9 - row * 0.085;
-    if (depth < 0 || depth > 1) return;
+  crawlRows(ctx, screen, crawl).forEach((row, index) => {
+    const depth = rolling / CRAWL.lineSeconds - index * CRAWL.rowGap;
+    if (!row.text || depth < 0 || depth > 1) return;
     const eased = 1 - Math.pow(1 - depth, 1.6);
-    const size = height * 0.13 * line.size * (1 - eased * 0.85);
+    const size = height * CRAWL.size * row.size * (1 - eased * CRAWL.shrink);
     if (size < 2) return;
     ctx.font = `800 ${size.toFixed(1)}px ${crawl.font}`;
     ctx.save();
     ctx.translate(x + width / 2, bottom - (bottom - horizon) * eased);
-    ctx.scale(1, 0.8);
-    withAlpha(ctx, Math.min(1, (1 - depth) * 4), () => ctx.fillText(line.text, 0, 0));
+    ctx.scale(1, CRAWL.tilt);
+    withAlpha(ctx, Math.min(1, (1 - depth) * 4), () => ctx.fillText(row.text, 0, 0));
     ctx.restore();
   });
   ctx.textAlign = 'left';
 }
 
-function drawSpaceCrawl(
+function drawStarfield(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time: number) {
+  const { x, y, width, height } = screen;
+  ctx.fillStyle = paint.black;
+  ctx.fillRect(x, y, width, height);
+  ctx.fillStyle = paint.slate200;
+  for (let star = 0; star < STAR_COUNT; star++) {
+    const twinkle = 0.3 + hash(star + 7) * 0.5 + Math.sin(time * 1.5 + star) * 0.2;
+    withAlpha(ctx, twinkle, () =>
+      ctx.fillRect(x + hash(star) * width, y + hash(star + 50) * height, 1, 1)
+    );
+  }
+}
+
+function drawSaga(
   ctx: Ctx,
   paint: PopcornPaint,
   screen: GenreScreen,
   crawl: PopcornCrawl,
-  since: number
+  { time, since }: { time: number; since: number }
 ) {
-  const { x, y, width, height } = screen;
-  const fade = Math.min(1, (CRAWL_SECONDS - since) / CRAWL_FADE_SECONDS);
-  withAlpha(ctx, fade, () => {
-    ctx.fillStyle = paint.black;
-    ctx.fillRect(x, y, width, height);
-    ctx.fillStyle = paint.slate200;
-    for (let star = 0; star < 40; star++)
-      withAlpha(ctx, 0.3 + hash(star + 7) * 0.6, () =>
-        ctx.fillRect(x + hash(star) * width, y + hash(star + 50) * height, 1, 1)
-      );
-    if (since < CRAWL_INTRO_SECONDS) drawCrawlIntro(ctx, paint, screen, crawl, since);
-    else
-      drawCrawlText(
-        ctx,
-        paint,
-        screen,
-        crawl,
-        (since - CRAWL_INTRO_SECONDS) / (CRAWL_SECONDS - CRAWL_INTRO_SECONDS)
-      );
-  });
+  drawStarfield(ctx, paint, screen, time);
+  if (since < CRAWL.introSeconds) drawCrawlIntro(ctx, paint, screen, crawl, since);
+  else drawCrawlText(ctx, paint, screen, crawl, since - CRAWL.introSeconds);
 }
 
 export function drawGenreFeature(
@@ -995,10 +1007,9 @@ export function drawGenreFeature(
 ) {
   if (genre === 'western') drawWestern(ctx, paint, screen, time);
   else if (genre === 'horror') drawHorror(ctx, paint, screen, time);
-  else if (genre === 'scifi') {
-    drawScifi(ctx, paint, screen, time);
-    if (stageTime < CRAWL_SECONDS) drawSpaceCrawl(ctx, paint, screen, crawl, stageTime);
-  } else if (genre === 'pirates') drawPirates(ctx, paint, screen, time);
+  else if (genre === 'scifi') drawScifi(ctx, paint, screen, time);
+  else if (genre === 'saga') drawSaga(ctx, paint, screen, crawl, { time, since: stageTime });
+  else if (genre === 'pirates') drawPirates(ctx, paint, screen, time);
   else if (genre === 'dinosaurs') drawDinosaurs(ctx, paint, screen, time);
   else if (genre === 'noir') drawNoir(ctx, paint, screen, time);
   else if (genre === 'romance') drawRomance(ctx, paint, screen, time);
