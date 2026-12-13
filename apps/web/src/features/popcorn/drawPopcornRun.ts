@@ -62,12 +62,16 @@ export type PopcornScene = {
   passed: string | null;
   effects: PopcornEffects;
   layers: PopcornLayers;
+  view: PopcornView;
 };
+
+export type PopcornView = { width: number; height: number; scale: number };
 
 const MARGIN = 14;
 const PASSED_NAME_MAX = 20;
 const PANEL = { width: 440, margin: 12, padding: 12, top: 0.2, bottom: 0.66, radius: 14 } as const;
 const END_PANEL = { top: 10, height: 154 } as const;
+const END_PANEL_SPACE = END_PANEL.top * 2 + END_PANEL.height;
 const RECORD_GAP = 74;
 const STAGE_TITLE_SECONDS = 2.8;
 const RESUME_STEP_SECONDS = 0.35;
@@ -117,7 +121,7 @@ function milestoneFlash(state: PopcornRunState): boolean {
 
 function drawCounters(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   const { palette, fonts, labels } = scene;
-  const right = state.width - MARGIN;
+  const right = scene.view.width - MARGIN;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'top';
   ctx.font = `600 14px ${fonts.mono}`;
@@ -142,7 +146,7 @@ function drawPowerIcons(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
     { kind: 'vip', left: state.shieldLeft, total: POPCORN_BONUS_TUNING.shieldSeconds },
     { kind: 'magnet', left: state.magnetLeft, total: POPCORN_BONUS_TUNING.magnetSeconds },
   ] as const;
-  let x = state.width - MARGIN - 12;
+  let x = scene.view.width - MARGIN - 12;
   for (const power of powers) {
     if (power.left <= 0) continue;
     drawBonusIcon(ctx, scene.palette.paint, power.kind, x, POWER_ICONS.y, POWER_ICONS.scale);
@@ -170,13 +174,13 @@ function drawBanner(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.font = `800 15px ${scene.fonts.body}`;
-    const y = state.height * 0.62 - (POPCORN_BANNER_SECONDS - banner.life) * 8;
+    const y = scene.view.height * 0.62 - (POPCORN_BANNER_SECONDS - banner.life) * 8;
     ctx.lineWidth = 4;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = scene.palette.sky;
-    ctx.strokeText(text, state.width / 2, y);
+    ctx.strokeText(text, scene.view.width / 2, y);
     ctx.fillStyle = scene.palette.paint.amber300;
-    ctx.fillText(text, state.width / 2, y);
+    ctx.fillText(text, scene.view.width / 2, y);
   });
 }
 
@@ -187,7 +191,7 @@ function drawPopups(ctx: Ctx, scene: PopcornScene) {
   ctx.fillStyle = scene.palette.kernel;
   for (const popup of scene.effects.popups) {
     withAlpha(ctx, clamp01(popup.life / 0.3), () =>
-      ctx.fillText(`+${popup.points}`, popup.x, popup.y)
+      ctx.fillText(`+${popup.points}`, popup.x * scene.view.scale, popup.y * scene.view.scale)
     );
   }
 }
@@ -227,7 +231,7 @@ function recordLine(
 
 function drawOverStats(ctx: Ctx, state: PopcornRunState, scene: PopcornScene, panelWidth: number) {
   const { palette, fonts, labels } = scene;
-  const centre = state.width / 2;
+  const centre = scene.view.width / 2;
   const reached = POPCORN_STAGES[popcornStageAt(state.score)]?.id ?? 'lobby';
   const stats = [
     { value: String(state.kernelsCaught), label: labels.stats.kernels(state.kernelsCaught) },
@@ -251,8 +255,8 @@ function drawOverStats(ctx: Ctx, state: PopcornRunState, scene: PopcornScene, pa
 
 function drawOverSummary(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   const { palette, fonts, labels } = scene;
-  const centre = state.width / 2;
-  const panelWidth = Math.min(state.width - PANEL.margin * 2, PANEL.width);
+  const centre = scene.view.width / 2;
+  const panelWidth = Math.min(scene.view.width - PANEL.margin * 2, PANEL.width);
   const top = END_PANEL.top;
   centredLine(ctx, labels.over, centre, top + 22, `800 14px ${fonts.body}`, palette.textDim);
   const record = recordLine(ctx, state, scene, panelWidth - PANEL.padding * 2);
@@ -283,33 +287,45 @@ function drawOverSummary(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) 
   );
 }
 
-function drawTextPanel(ctx: Ctx, state: PopcornRunState) {
-  const width = Math.min(state.width - PANEL.margin * 2, PANEL.width);
-  const left = (state.width - width) / 2;
+function drawTextPanel(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
+  const width = Math.min(scene.view.width - PANEL.margin * 2, PANEL.width);
+  const left = (scene.view.width - width) / 2;
   if (state.phase === 'over') {
     roundRect(ctx, left, END_PANEL.top, width, END_PANEL.height, PANEL.radius);
     return;
   }
-  const top = state.height * PANEL.top;
-  roundRect(ctx, left, top, width, state.height * PANEL.bottom - top, PANEL.radius);
+  const top = scene.view.height * PANEL.top;
+  roundRect(ctx, left, top, width, scene.view.height * PANEL.bottom - top, PANEL.radius);
+}
+
+function drawFittedSummary(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
+  const fit = Math.min(1, scene.view.height / END_PANEL_SPACE);
+  const centre = scene.view.width / 2;
+  ctx.save();
+  ctx.translate(centre, 0);
+  ctx.scale(fit, fit);
+  ctx.translate(-centre, 0);
+  drawTextPanel(ctx, state, scene);
+  drawOverSummary(ctx, state, scene);
+  ctx.restore();
 }
 
 function drawOverlay(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   if (!popcornOverlayShown(state, scene.effects)) return;
   const { palette, fonts, labels } = scene;
-  const centre = state.width / 2;
+  const centre = scene.view.width / 2;
   ctx.fillStyle = palette.scrim;
-  ctx.fillRect(0, 0, state.width, state.height);
-  if (state.phase === 'over' || state.phase === 'pause') drawTextPanel(ctx, state);
+  ctx.fillRect(0, 0, scene.view.width, scene.view.height);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
+  if (state.phase === 'pause') drawTextPanel(ctx, state, scene);
   switch (state.phase) {
     case 'ready':
       centredLine(
         ctx,
         labels.start,
         centre,
-        state.height * 0.42,
+        scene.view.height * 0.42,
         `700 18px ${fonts.body}`,
         palette.text
       );
@@ -319,7 +335,7 @@ function drawOverlay(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
         ctx,
         labels.pause,
         centre,
-        state.height * 0.4,
+        scene.view.height * 0.4,
         `800 22px ${fonts.body}`,
         palette.text
       );
@@ -327,7 +343,7 @@ function drawOverlay(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
         ctx,
         labels.resume,
         centre,
-        state.height * 0.4 + 26,
+        scene.view.height * 0.4 + 26,
         `600 13px ${fonts.body}`,
         palette.textDim
       );
@@ -337,13 +353,13 @@ function drawOverlay(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
         ctx,
         String(Math.max(1, Math.ceil(state.resumeLeft / RESUME_STEP_SECONDS))),
         centre,
-        state.height * 0.46,
+        scene.view.height * 0.46,
         `800 40px ${fonts.mono}`,
         palette.text
       );
       return;
     default:
-      drawOverSummary(ctx, state, scene);
+      drawFittedSummary(ctx, state, scene);
   }
 }
 
@@ -363,6 +379,7 @@ export function drawPopcornRun(ctx: Ctx, state: PopcornRunState, scene: PopcornS
   const time = effects.idle + state.elapsed;
   ctx.save();
   ctx.translate(effects.shakeX, effects.shakeY);
+  ctx.scale(scene.view.scale, scene.view.scale);
   drawPopcornRoom(
     ctx,
     palette,
@@ -393,7 +410,9 @@ export function drawPopcornRun(ctx: Ctx, state: PopcornRunState, scene: PopcornS
   ctx.restore();
   if (effects.flash > 0) {
     ctx.fillStyle = palette.paint.orange100;
-    withAlpha(ctx, effects.flash * 0.9, () => ctx.fillRect(0, 0, state.width, state.height));
+    withAlpha(ctx, effects.flash * 0.9, () =>
+      ctx.fillRect(0, 0, scene.view.width, scene.view.height)
+    );
   }
   drawStageTitle(ctx, scene, state.genre);
   if (state.phase !== 'over' || !popcornOverlayShown(state, effects))

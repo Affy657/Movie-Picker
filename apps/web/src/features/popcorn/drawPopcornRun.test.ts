@@ -105,6 +105,7 @@ function scene(overrides: Partial<PopcornScene> = {}): PopcornScene {
     passed: null,
     effects: createPopcornEffects(),
     layers: directPopcornLayers(),
+    view: { width: 560, height: 230, scale: 1 },
     ...overrides,
   };
 }
@@ -261,8 +262,11 @@ describe('drawPopcornRun', () => {
     const { context, calls } = recordingContext();
     drawPopcornRun(
       context,
-      stateWith({ phase: 'over', score: 900, width: 280 }),
-      overScene({ passed: 'Marie-Charlotte de La Tour du Pin' })
+      stateWith({ phase: 'over', score: 900, width: 600 }),
+      overScene({
+        passed: 'Marie-Charlotte de La Tour du Pin',
+        view: { width: 280, height: 112, scale: 280 / 600 },
+      })
     );
     const line = texts(calls).find((text) => text.startsWith('Vous passez devant'));
     expect(line).toMatch(/^Vous passez devant Marie.*…$/);
@@ -299,6 +303,44 @@ describe('drawPopcornRun', () => {
     };
     drawPopcornRun(context, stateWith({ phase: 'play' }), scene({ effects }));
     expect(texts(calls)).toContain('+50');
+  });
+
+  it('draws the room smaller on a phone and keeps the counters at the size of the screen', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'play', score: 120, width: 600, height: 240 }),
+      scene({ view: { width: 390, height: 156, scale: 0.65 } })
+    );
+    expect(calls).toContainEqual({ name: 'scale', args: [0.65, 0.65] });
+    const counter = calls.find((call) => call.name === 'fillText' && call.args[0] === '00120');
+    expect(counter?.args[1]).toBe(390 - 14);
+  });
+
+  it('shrinks the end of run summary to fit a short screen', () => {
+    const { context, calls } = recordingContext();
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'over', score: 900, width: 600, height: 300 }),
+      overScene({ view: { width: 320, height: 160, scale: 320 / 600 } })
+    );
+    const fit = calls.filter((call) => call.name === 'scale').at(-1);
+    expect(fit?.args[0]).toBeCloseTo(160 / 174);
+    expect(texts(calls)).toContain(labels.replay);
+  });
+
+  it('shows the points of a kernel where the kernel was, on a phone too', () => {
+    const { context, calls } = recordingContext();
+    const effects = {
+      ...createPopcornEffects(),
+      popups: [{ x: 100, y: 80, points: 50, life: 0.5 }],
+    };
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'play', width: 600, height: 240 }),
+      scene({ effects, view: { width: 300, height: 120, scale: 0.5 } })
+    );
+    expect(calls).toContainEqual({ name: 'fillText', args: ['+50', 50, 40] });
   });
 
   it('blinks the counter right after each thousand points', () => {

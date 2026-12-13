@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Link, MemoryRouter } from 'react-router';
 import { LocaleProvider } from '@/shared/i18n';
 import {
   RAPID_TAP_WINDOW_MS,
@@ -14,7 +15,12 @@ const gameFails = vi.hoisted(() => ({ next: false }));
 vi.mock('@/features/popcorn/PopcornGame', () => ({
   default: function FakeGame() {
     if (gameFails.next) throw new Error('jeu cassé');
-    return <p>Partie en cours</p>;
+    return (
+      <>
+        <p>Partie en cours</p>
+        <Link to="/u/lea">Léa</Link>
+      </>
+    );
   },
 }));
 
@@ -43,12 +49,14 @@ function Opener() {
 
 function renderHost() {
   return render(
-    <LocaleProvider>
-      <PopcornHost>
-        <Tapper />
-        <Opener />
-      </PopcornHost>
-    </LocaleProvider>
+    <MemoryRouter>
+      <LocaleProvider>
+        <PopcornHost>
+          <Tapper />
+          <Opener />
+        </PopcornHost>
+      </LocaleProvider>
+    </MemoryRouter>
   );
 }
 
@@ -73,6 +81,14 @@ describe('PopcornHost', () => {
     await user.click(screen.getByRole('button', { name: 'Mini-jeu' }));
     expect(await screen.findByRole('dialog', { name: 'Pop-corn' })).toBeInTheDocument();
     expect(screen.getByText('Partie en cours')).toBeInTheDocument();
+  });
+
+  it('closes the game when a link in it leads to another page', async () => {
+    const user = userEvent.setup();
+    renderHost();
+    await user.click(screen.getByRole('button', { name: 'Mini-jeu' }));
+    await user.click(await screen.findByRole('link', { name: 'Léa' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('keeps the game closed when the taps are spread out', () => {

@@ -187,24 +187,32 @@ describe('startPopcornLoop', () => {
 
   it('measures the screen on the first frame, once the window is open', () => {
     const { canvas, loop } = startLoop();
-    resizeCanvas(canvas, 360, 240);
+    resizeCanvas(canvas, 720, 240);
     runFrame();
-    expect(loop.state.width).toBe(360);
+    expect(loop.state.width).toBe(720);
+    expect(loop.state.height).toBe(240);
+  });
+
+  it('plays a phone on the scene of a computer, drawn smaller', () => {
+    const { canvas, loop } = startLoop();
+    resizeCanvas(canvas, 390, 156);
+    runFrame();
+    expect(loop.state.width).toBe(600);
     expect(loop.state.height).toBe(240);
   });
 
   it('fits a waiting game to the new size of the window', () => {
     const { canvas, loop } = startLoop();
     runFrame();
-    resizeCanvas(canvas, 380, 220);
+    resizeCanvas(canvas, 680, 220);
     window.dispatchEvent(new Event('resize'));
     runFrame();
-    expect(loop.state.width).toBe(380);
+    expect(loop.state.width).toBe(680);
     loop.press();
-    resizeCanvas(canvas, 600, 230);
+    resizeCanvas(canvas, 760, 230);
     window.dispatchEvent(new Event('resize'));
     runFrame();
-    expect(loop.state.width).toBe(380);
+    expect(loop.state.width).toBe(680);
   });
 
   it('fits the next run to a window resized after a crash', () => {
@@ -212,12 +220,12 @@ describe('startPopcornLoop', () => {
     loop.press();
     runFrame();
     crash(loop);
-    resizeCanvas(canvas, 380, 220);
+    resizeCanvas(canvas, 680, 220);
     window.dispatchEvent(new Event('resize'));
     runFrame(POPCORN_RESTART_DELAY_MS + 10);
     expect(loop.state.phase).toBe('over');
     loop.press();
-    expect(loop.state.width).toBe(380);
+    expect(loop.state.width).toBe(680);
     expect(loop.state.phase).toBe('play');
   });
 

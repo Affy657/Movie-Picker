@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Pop-corn aussi corsé sur téléphone que sur ordinateur** : sur téléphone, la salle est la même que sur ordinateur, en plus petit, et l’écran du jeu va d’un bord à l’autre. Les obstacles arrivent avec la même avance, alors qu’on avait jusqu’ici un quart de temps en moins pour les voir venir.
+
+### Fixed
+
+- **Pop-corn et classement entre amis** : ouvrir le profil d’un ami depuis le classement ferme maintenant la fenêtre du jeu.
+
 ## [1.66.0] - 2026-12-13
 
 ### Added
