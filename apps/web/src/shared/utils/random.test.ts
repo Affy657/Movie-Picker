@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { randomCenteredUnit, randomIndex } from '@/shared/utils/random';
+import { randomCenteredUnit, randomIndex, randomSignedUnits } from '@/shared/utils/random';
 
 const UINT32_RANGE = 2 ** 32;
 
@@ -62,5 +62,20 @@ describe('randomCenteredUnit', () => {
       expect(value).toBeGreaterThanOrEqual(-0.5);
       expect(value).toBeLessThanOrEqual(0.5);
     }
+  });
+});
+
+describe('randomSignedUnits', () => {
+  it('fills a long buffer in the slices the browser accepts, each value within [-1, 1]', () => {
+    const spy = vi.spyOn(crypto, 'getRandomValues');
+
+    const values = randomSignedUnits(40_000);
+
+    expect(values).toHaveLength(40_000);
+    expect(spy).toHaveBeenCalledTimes(3);
+    for (const call of spy.mock.calls)
+      expect((call[0] as Uint32Array).byteLength).toBeLessThanOrEqual(65_536);
+    expect(Math.min(...values)).toBeGreaterThanOrEqual(-1);
+    expect(Math.max(...values)).toBeLessThanOrEqual(1);
   });
 });

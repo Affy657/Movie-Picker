@@ -30,7 +30,6 @@ function EventWheelModalGate({
         open={wheel.isModalOpen}
         movies={wheel.spinPool}
         weights={wheel.spinWeights}
-        showChances={wheel.weightedDraw}
         winnerIndex={wheel.winnerIndex}
         winner={wheel.spinWinner}
         wheelKey={wheel.wheelKey}
