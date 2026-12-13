@@ -97,9 +97,9 @@ On crée une soirée, on partage le lien, chacun propose des films et vote, la r
 
 *Une soirée : chacun propose ses films, tout le monde vote.*
 
-<img src="docs/screenshots/03-roue.png" alt="La roue, avec les chances de chaque film selon les votes">
+<img src="docs/screenshots/03-roue.png" alt="La roue du tirage en train de tourner, une part par film">
 
-*La roue, pondérée par les votes : chaque film affiche ses chances.*
+*La roue, pondérée par les votes : la taille de chaque part suit les votes.*
 
 <img src="docs/screenshots/04-tirage.png" alt="Résultat du tirage de la roue">
 

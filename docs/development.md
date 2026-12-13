@@ -198,7 +198,7 @@ Tous se lancent à la racine du dépôt.
 `pnpm run capture:screenshots` refait les quatre images de `docs/screenshots/` sur l'application
 lancée en local. Le script se connecte au compte de démonstration, renomme le profil, crée une
 soirée propre (six films, quatre participants, des votes, roue selon les votes), retire de la liste les films sans
-affiche, puis photographie l'accueil, la soirée, la roue avec les chances de chaque film et le tirage en
+affiche, puis photographie l'accueil, la soirée, la roue qui tourne et le tirage en
 1280 x 800, thème sombre. Les films sont proposés par les quatre participants à tour de rôle.
 
 L'API doit tourner **sur une base jetable**, puisque le script y écrit sa soirée de démonstration,
@@ -218,6 +218,22 @@ docker exec -e HOME=/tmp movie-picker-mongo-test mongosh --quiet --eval 'db.getS
 
 Les états qui gâchent une capture sont déjà traités : bandeau de consentement et fenêtre « Quoi de
 neuf » fermés, images paresseuses chargées par un défilement complet, animations coupées.
+
+`pnpm run record:demo` enregistre sur la même installation l'animation du README, une soirée de la
+création au tirage, dans `artifacts/demo/demo.webm` (1280 x 800, thème sombre).
+`docs/screenshots/demo.gif` en est la conversion à 880 px de large et 10 images par seconde :
+
+```bash
+ffmpeg -i artifacts/demo/demo.webm -vf "fps=10,scale=880:-1:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" -loop 0 docs/screenshots/demo.gif
+```
+
+`apps/web/src/app/pages/tech/soiree-1280.webp` et `soiree-640.webp`, la capture du dossier
+technique, viennent de `02-soiree.png` :
+
+```bash
+ffmpeg -i docs/screenshots/02-soiree.png -c:v libwebp -quality 80 apps/web/src/app/pages/tech/soiree-1280.webp
+ffmpeg -i docs/screenshots/02-soiree.png -vf scale=640:-1:flags=lanczos -c:v libwebp -quality 80 apps/web/src/app/pages/tech/soiree-640.webp
+```
 
 ## Tests
 
