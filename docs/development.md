@@ -189,6 +189,7 @@ Tous se lancent à la racine du dépôt.
 | `pnpm --filter web prerender` | Prérendu des routes publiques indexables, à lancer après un build |
 | `pnpm run lighthouse` | Lighthouse sur le build, demande Node 22+ et Chrome |
 | `pnpm run capture:screenshots` | Captures du README, sur l'application lancée en local |
+| `pnpm run record:demo`, `pnpm run edit:demo` | Vidéo du README : tournage des plans, puis montage en MP4 (section « Vidéo du README ») |
 | `pnpm run usage [-- --days 30 \| --since AAAA-MM-JJ] [--db <base>] [--json]` | Ce qui sert sur une période de jours de Paris : l'entonnoir du lien d'une soirée, lu dans les totaux anonymes que l'API tient par jour (`usage_counts`), et l'usage des fonctionnalités, lu dans la base (notes, recaps, pioches, « À voir », Letterboxd). Lecture seule, par l'image MongoDB épinglée dans Docker ; l'URI vient de `MONGODB_URI` ou du secret du même nom par gcloud. La requête est testée par `scripts/mongo-tests/usage.test.mjs`, que joue `pnpm run test:api:mongo`, et ce test refuse un champ semé que les documents de l'API ne déclarent plus. Le tableau de bord PostHog « Ce qui sert » montre le détail des visiteurs qui acceptent la mesure |
 | `pnpm run photo:remove -- --handle <handle> --photo avatar\|banner [--db <base>]` | Retire une photo de profil ou une bannière signalée : efface le pointeur du compte et les images stockées, en une transaction, **en production** sans `--db`. Même accès que `pnpm run usage` (Docker, `MONGODB_URI` ou le secret par gcloud). Procédure complète dans [`runbook-photo-moderation.md`](runbook-photo-moderation.md) |
 | `pnpm run verify:local` | La chaîne complète, quatorze étapes en trois voies concurrentes puis la suite front seule, durées affichées en fin de run ; chaque porte qu'elle partage avec la CI y passe par le même `pnpm run` |
@@ -219,20 +220,52 @@ docker exec -e HOME=/tmp movie-picker-mongo-test mongosh --quiet --eval 'db.getS
 Les états qui gâchent une capture sont déjà traités : bandeau de consentement et fenêtre « Quoi de
 neuf » fermés, images paresseuses chargées par un défilement complet, animations coupées.
 
-`pnpm run record:demo` enregistre sur la même installation l'animation du README, une soirée de la
-création au tirage, dans `artifacts/demo/demo.webm` (1280 x 800, thème sombre).
-`docs/screenshots/demo.gif` en est la conversion à 880 px de large et 10 images par seconde :
-
-```bash
-ffmpeg -i artifacts/demo/demo.webm -vf "fps=10,scale=880:-1:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" -loop 0 docs/screenshots/demo.gif
-```
-
 `apps/web/src/app/pages/tech/soiree-1280.webp` et `soiree-640.webp`, la capture du dossier
 technique, viennent de `02-soiree.png` :
 
 ```bash
 ffmpeg -i docs/screenshots/02-soiree.png -c:v libwebp -quality 80 apps/web/src/app/pages/tech/soiree-1280.webp
 ffmpeg -i docs/screenshots/02-soiree.png -vf scale=640:-1:flags=lanczos -c:v libwebp -quality 80 apps/web/src/app/pages/tech/soiree-640.webp
+```
+
+## Vidéo du README
+
+La vidéo de présentation se fait en deux temps, sur la même installation que les captures (base
+jetable, clé TMDB, seed de Development).
+
+`pnpm run record:demo` tourne les plans dans Chromium et les range dans `artifacts/demo/takes/`,
+un dossier par plan (images JPEG de la capture d'écran continue de Chromium et leur horodatage) :
+une soirée créée depuis l'accueil, les amis qui la rejoignent, les propositions, les votes et la
+roue, puis la fiche d'un film, la page d'un groupe et son classement, le bilan de l'année, les
+avatars, le profil, Pop-corn, le top 500 Letterboxd (lu sur la production, page publique) et trois
+écrans de téléphone. Le compte de démonstration devient Adrien, ses amis du seed Alice, Bob et
+Carla. Un curseur dessiné dans la page montre chaque clic. Des noms de plans en argument n'en
+rejouent qu'une partie (`night`, `film`, `group`, `bilan`, `avatars`, `profile`, `popcorn`,
+`top500`, `phone`), et `phone` reprend la soirée du dernier `night`.
+
+Pour que l'adresse affichée dans l'application soit `www.movie-picker.fr`, Chromium résout
+`www.movie-picker.fr` et `api.movie-picker.fr` vers les serveurs locaux : le front se lance avec
+l'API sous ce nom et l'accepte comme hôte, l'API accepte cette origine.
+
+```bash
+ALLOWED_ORIGINS=http://www.movie-picker.fr MOVIEPICKER_TEST_CONTEXT=1 MONGODB_URI="mongodb://127.0.0.1:27018/moviepicker_captures?directConnection=true" TMDB_API_KEY=<clé> pnpm run dev:api-dotnet
+VITE_API_URL=http://api.movie-picker.fr __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=www.movie-picker.fr pnpm run dev:web
+pnpm run record:demo
+pnpm run edit:demo
+```
+
+`DEMO_WEB_PORT` et `DEMO_API_PORT` (5173 et 4000 par défaut) disent où tournent les deux serveurs.
+
+`pnpm run edit:demo` monte les plans dans `scripts/demo-video/stage.html` (titres animés, fenêtre
+de navigateur, zooms, accélérations, rafale de pages, téléphones) et encode
+`artifacts/demo/movie-picker.mp4`, en 1920 x 1080 à 30 images par seconde. Le découpage, les
+textes et les mouvements de caméra sont dans `scripts/demo-video/edit.mjs`. Des secondes en
+argument ne rendent que ces images, dans `/tmp/stills/`, pour vérifier un changement sans tout
+encoder. Le README affiche `docs/screenshots/demo.webp`, la conversion en WebP animé à 880 px et
+12 images par seconde (GitHub ne lit pas une vidéo rangée dans le dépôt) :
+
+```bash
+ffmpeg -i artifacts/demo/movie-picker.mp4 -vf "fps=12,scale=880:-1:flags=lanczos" -c:v libwebp -quality 55 -compression_level 5 -loop 0 -an docs/screenshots/demo.webp
 ```
 
 ## Tests

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Overpass';
+        font-weight: 400;
+        src: url('../../apps/web/node_modules/@fontsource/overpass/files/overpass-latin-400-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Overpass';
+        font-weight: 600;
+        src: url('../../apps/web/node_modules/@fontsource/overpass/files/overpass-latin-600-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Overpass';
+        font-weight: 800;
+        src: url('../../apps/web/node_modules/@fontsource/overpass/files/overpass-latin-800-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Overpass';
+        font-weight: 900;
+        src: url('../../apps/web/node_modules/@fontsource/overpass/files/overpass-latin-900-normal.woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #05080f;
+        font-family: 'Overpass', sans-serif;
+        color: #e2e8f0;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(1200px 700px at 20% 10%, rgba(37, 99, 235, 0.28), transparent 60%),
+          radial-gradient(900px 600px at 90% 100%, rgba(96, 165, 250, 0.16), transparent 60%),
+          #070b16;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: none;
+        will-change: transform, opacity;
+      }
+      .glow {
+        position: absolute;
+        width: 1400px;
+        height: 1400px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.35), transparent 60%);
+        left: 260px;
+        top: -160px;
+      }
+      .window {
+        position: absolute;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #0a0f1c;
+        box-shadow:
+          0 40px 120px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(148, 163, 184, 0.18);
+        transform-origin: 50% 50%;
+      }
+      .window .bar {
+        height: 44px;
+        background: #131a2b;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 18px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      }
+      .window .bar i {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #3a4861;
+      }
+      .window .bar .url {
+        margin-left: 18px;
+        flex: 1;
+        max-width: 520px;
+        height: 26px;
+        border-radius: 13px;
+        background: #0a0f1c;
+        color: #94a3b8;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+      }
+      .window img,
+      .phone img {
+        display: block;
+        width: 100%;
+      }
+      .phone {
+        position: absolute;
+        border-radius: 64px;
+        padding: 16px;
+        background: linear-gradient(145deg, #2a3550, #0f1524);
+        box-shadow:
+          0 50px 140px rgba(0, 0, 0, 0.65),
+          0 0 0 2px rgba(148, 163, 184, 0.25);
+      }
+      .phone .screen {
+        border-radius: 50px;
+        overflow: hidden;
+        background: #0a0f1c;
+        position: relative;
+      }
+      .phone .notch {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        width: 120px;
+        height: 34px;
+        margin-left: -60px;
+        border-radius: 20px;
+        background: #000;
+        z-index: 2;
+      }
+      .caption {
+        position: absolute;
+        left: 80px;
+        top: 52px;
+        padding: 14px 30px 10px 14px;
+        border-radius: 28px;
+        background: rgba(7, 11, 22, 0.88);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        z-index: 5;
+      }
+      .caption .step {
+        width: 66px;
+        height: 66px;
+        border-radius: 20px;
+        background: #3b82f6;
+        color: #05080f;
+        font-weight: 900;
+        font-size: 38px;
+        display: grid;
+        place-items: center;
+        padding-top: 6px;
+      }
+      .caption .text {
+        font-weight: 900;
+        font-size: 64px;
+        letter-spacing: -0.02em;
+        color: #f8fafc;
+        text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+      }
+      .caption .text em {
+        font-style: normal;
+        color: #60a5fa;
+      }
+      .title {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        z-index: 4;
+      }
+      .title .line {
+        font-weight: 900;
+        font-size: 132px;
+        line-height: 1.02;
+        letter-spacing: -0.035em;
+        color: #f8fafc;
+        white-space: nowrap;
+      }
+      .title .line.small {
+        font-size: 56px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #94a3b8;
+        margin-top: 26px;
+      }
+      .title .word {
+        display: inline-block;
+        will-change: transform, opacity, filter;
+      }
+      .title em {
+        font-style: normal;
+        color: #60a5fa;
+      }
+      .wall {
+        position: absolute;
+        inset: -200px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        transform: rotate(-8deg);
+      }
+      .wall .row {
+        display: flex;
+        gap: 22px;
+        will-change: transform;
+      }
+      .wall .row img {
+        width: 210px;
+        height: 315px;
+        object-fit: cover;
+        border-radius: 14px;
+        flex: none;
+      }
+      .veil {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(5, 8, 15, 0.55),
+          rgba(5, 8, 15, 0.92) 75%
+        );
+        z-index: 3;
+      }
+      .flash {
+        position: absolute;
+        inset: 0;
+        background: #f8fafc;
+        z-index: 50;
+        pointer-events: none;
+        opacity: 0;
+      }
+      .chips {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 70px;
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        z-index: 5;
+      }
+      .chips span {
+        padding: 16px 30px 12px;
+        border-radius: 999px;
+        background: rgba(19, 26, 43, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        font-weight: 800;
+        font-size: 30px;
+        color: #e2e8f0;
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 26px;
+        font-weight: 900;
+        font-size: 140px;
+        letter-spacing: -0.04em;
+      }
+      .logo img {
+        width: 150px;
+        height: 150px;
+      }
+      .logo b {
+        color: #60a5fa;
+        font-weight: 900;
+      }
+      .tile-grid {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div class="flash" id="flash"></div>
+    <script src="./stage.js"></script>
+  </body>
+</html>
