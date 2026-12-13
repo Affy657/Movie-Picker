@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.67.3] - 2026-12-13
+
 ### Changed
 
 - **Pop-corn, la saga spatiale** : le texte qui défile dans les étoiles devient un film à part entière, avec une histoire bien plus longue sur le retour du pop-corn. Le film de science-fiction garde sa planète, sans texte.
@@ -1684,7 +1686,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.3...HEAD
+[1.67.3]: https://github.com/Affy657/Movie-Picker/compare/v1.67.2...v1.67.3
 [1.67.2]: https://github.com/Affy657/Movie-Picker/compare/v1.67.1...v1.67.2
 [1.67.1]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...v1.67.1
 [1.67.0]: https://github.com/Affy657/Movie-Picker/compare/v1.66.2...v1.67.0
