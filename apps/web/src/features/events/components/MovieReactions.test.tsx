@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -7,14 +7,21 @@ import {
 } from '@/features/events/components/MovieReactions';
 import { LocaleProvider, t } from '@/shared/i18n';
 import type { MovieReactionSummary } from '@/shared/types/movie';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import {
+  removeVibrate,
+  restoreElementAnimate,
+  stubElementAnimate,
+  stubVibrate,
+} from '@/test-utils/motion';
 
 const reactions: MovieReactionSummary[] = [
   { reaction: 'love', count: 1, pseudos: ['Léa'], mine: false },
   { reaction: 'fire', count: 2, pseudos: ['Hugo', 'Moi'], mine: true },
 ];
 
-function renderPills(onToggle?: (kind: string) => void, list = reactions) {
-  return render(
+function pillsTree(onToggle?: (kind: string) => void, list = reactions) {
+  return (
     <LocaleProvider>
       <MovieReactionPills
         title="Dune"
@@ -25,6 +32,14 @@ function renderPills(onToggle?: (kind: string) => void, list = reactions) {
       />
     </LocaleProvider>
   );
+}
+
+function renderPills(onToggle?: (kind: string) => void, list = reactions) {
+  return render(pillsTree(onToggle, list));
+}
+
+function animatedElements(animate: ReturnType<typeof stubElementAnimate>) {
+  return animate.mock.contexts.map((element) => element as Element);
 }
 
 describe('MovieReactionPills', () => {
@@ -85,6 +100,59 @@ describe('MovieReactionPills', () => {
   });
 });
 
+describe('MovieReactionPills in motion', () => {
+  afterEach(() => {
+    restoreElementAnimate();
+    removeVibrate();
+    vi.unstubAllGlobals();
+  });
+
+  it('pops a new reaction in, and leaves the ones already there alone', () => {
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    const { rerender } = renderPills(vi.fn());
+    expect(animate).not.toHaveBeenCalled();
+
+    rerender(
+      pillsTree(vi.fn(), [
+        ...reactions,
+        { reaction: 'laugh', count: 1, pseudos: ['Léa'], mine: false },
+      ])
+    );
+
+    const [popped] = animatedElements(animate);
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(within(popped as HTMLElement).getByRole('button')).toHaveAccessibleName(
+      'Drôle\u00a0: Léa'
+    );
+  });
+
+  it('bounces the emoji of a reaction that just became mine', () => {
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    const { rerender } = renderPills(vi.fn());
+
+    rerender(
+      pillsTree(vi.fn(), [
+        { reaction: 'love', count: 2, pseudos: ['Léa', 'Moi'], mine: true },
+        reactions[1]!,
+      ])
+    );
+
+    const [bounced] = animatedElements(animate);
+    expect(bounced?.textContent).toBe('❤️');
+  });
+
+  it('taps the phone when I react', async () => {
+    const vibrate = stubVibrate();
+    renderPills(vi.fn());
+
+    await userEvent.click(screen.getByRole('button', { name: 'J’adore\u00a0: Léa' }));
+
+    expect(vibrate).toHaveBeenCalledWith(8);
+  });
+});
+
 describe('MovieReactionPicker', () => {
   it('opens the six reactions, mine checked, and closes once one is picked', async () => {
     const user = userEvent.setup();
@@ -111,9 +179,12 @@ describe('MovieReactionPicker', () => {
       'true'
     );
 
+    const vibrate = stubVibrate();
     await user.click(within(palette).getByRole('menuitemcheckbox', { name: 'Flippant' }));
 
     expect(onToggle).toHaveBeenCalledWith('scared');
+    expect(vibrate).toHaveBeenCalledWith(8);
+    removeVibrate();
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 });
