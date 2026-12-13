@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.69.0] - 2026-12-13
+
 ### Added
 
 - **Une app plus vivante** : les boutons s’enfoncent sous le doigt, le chiffre d’un vote roule, le classement glisse quand un film change de place et un film qu’un ami vient de proposer ou de voter s’éclaire. Les réactions apparaissent en rebondissant, les fenêtres et les feuilles se referment en douceur, le trait des onglets glisse et l’affiche d’un film vole jusqu’à sa fiche. Sur Android, le téléphone vibre brièvement au vote, aux réactions, à la proposition d’un film et à chaque part de la roue ; le réglage Vibrations, dans Apparence, les coupe. Tout reste immobile si votre appareil demande moins d’animations.
@@ -1706,7 +1708,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.68.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.69.0...HEAD
+[1.69.0]: https://github.com/Affy657/Movie-Picker/compare/v1.68.0...v1.69.0
 [1.68.0]: https://github.com/Affy657/Movie-Picker/compare/v1.67.4...v1.68.0
 [1.67.4]: https://github.com/Affy657/Movie-Picker/compare/v1.67.3...v1.67.4
 [1.67.3]: https://github.com/Affy657/Movie-Picker/compare/v1.67.2...v1.67.3
