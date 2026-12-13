@@ -22,6 +22,7 @@ using MoviePicker.Api.Application.UseCases.RemoveParticipant;
 using MoviePicker.Api.Application.UseCases.RemoveWinner;
 using MoviePicker.Api.Application.UseCases.ResetWheel;
 using MoviePicker.Api.Application.UseCases.SetManualWinner;
+using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Web;
 
 namespace MoviePicker.Api.Controllers;
@@ -146,6 +147,8 @@ public sealed class EventsController : ControllerBase
         [FromServices] TimeProvider clock,
         CancellationToken ct)
     {
+        if (User.Identity?.IsAuthenticated == true)
+            throw Errors.AlreadySignedIn();
         var result = await handler.HandleAsync(slug, request, ct);
         await CookieSignIn.SignInGuestAsync(HttpContext, result.UserId, result.DisplayName, clock);
         return Created(string.Empty, new GuestJoinResponse

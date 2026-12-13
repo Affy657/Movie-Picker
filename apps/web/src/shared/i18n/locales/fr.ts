@@ -3605,6 +3605,7 @@ export const fr = {
       'La clé a expiré. Recommencez l’activation pour en recevoir une nouvelle.',
     invalid_credentials: 'Identifiants incorrects.',
     account_required: 'Un compte est requis.',
+    already_signed_in: 'Vous êtes déjà connecté.',
     guest_link_invalid: 'Ce lien pour revenir ne marche plus.',
     wrong_password: 'Mot de passe incorrect.',
     current_password_incorrect: 'Mot de passe actuel incorrect.',

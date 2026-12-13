@@ -103,6 +103,29 @@ public sealed class GuestParticipationEndpointsTests : IClassFixture<MoviePicker
     }
 
     [Fact]
+    public async Task ASignedInCallerCannotOpenAGuestPlace_AndKeepsTheirSession()
+    {
+        var night = await NightWithAMovieAsync("Déjà connecté");
+        var member = await IntegrationTestAuth.NewRegisteredClientAsync(_factory, "Inès");
+        var hugo = await JoinAsGuestAsync(night.Slug, "Hugo");
+
+        var asMember = await GuestJoinAsync(member, night.Slug, "Inès");
+        var asGuest = await GuestJoinAsync(hugo.Client, night.Slug, "Hugo bis");
+
+        foreach (var refused in new[] { asMember, asGuest })
+        {
+            Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+            var body = await refused.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(ErrorCodes.AlreadySignedIn, body.GetProperty("reason").GetString());
+            Assert.False(refused.Headers.Contains("Set-Cookie"));
+        }
+        Assert.False((await MeAsync(member)).GetProperty("isGuest").GetBoolean());
+        Assert.DoesNotContain(
+            (await DetailAsync(night.Host, night.Slug)).GetProperty("participants").EnumerateArray(),
+            p => p.GetProperty("pseudo").GetString() is "Inès" or "Hugo bis");
+    }
+
+    [Fact]
     public async Task AGuestReadsTheirOwnProfileAsAGuest()
     {
         var night = await NightWithAMovieAsync("Profil invité");
@@ -142,6 +165,21 @@ public sealed class GuestParticipationEndpointsTests : IClassFixture<MoviePicker
         Assert.Equal("Hugo", (await MeAsync(safari)).GetProperty("displayName").GetString());
         Assert.Single((await DetailAsync(night.Host, night.Slug)).GetProperty("participants").EnumerateArray(),
             p => p.GetProperty("pseudo").GetString()!.StartsWith("Hugo", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AReturnLinkOpenedWhileSignedInToAnAccountKeepsTheAccount()
+    {
+        var night = await NightWithAMovieAsync("Lien ouvert connecté");
+        var hugo = await JoinAsGuestAsync(night.Slug, "Hugo");
+        var member = await IntegrationTestAuth.NewRegisteredClientAsync(_factory, "Inès");
+
+        var resume = await member.PostAsJsonAsync("/api/v1/auth/guest/resume", new { token = hugo.ReturnToken });
+
+        Assert.Equal(HttpStatusCode.Conflict, resume.StatusCode);
+        var body = await resume.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(ErrorCodes.AlreadySignedIn, body.GetProperty("reason").GetString());
+        Assert.Equal("Inès", (await MeAsync(member)).GetProperty("displayName").GetString());
     }
 
     [Fact]

@@ -127,6 +127,7 @@ public sealed class AuthController : ControllerBase
     [SharedRateLimit(RateLimitingExtensions.AuthLoginPolicy)]
     [ProducesResponseType(typeof(GuestResumeResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ResumeGuest(
         [FromBody] GuestResumeRequest request,
@@ -134,6 +135,8 @@ public sealed class AuthController : ControllerBase
         [FromServices] TimeProvider clock,
         CancellationToken ct)
     {
+        if (User.Identity?.IsAuthenticated == true && !GuestPrincipal.IsGuest(User))
+            throw Errors.AlreadySignedIn();
         var guest = await handler.HandleAsync(request.Token, ct);
         await CookieSignIn.SignInGuestAsync(HttpContext, guest.Id, guest.DisplayName, clock);
         return Ok(new GuestResumeResponse { DisplayName = guest.DisplayName });

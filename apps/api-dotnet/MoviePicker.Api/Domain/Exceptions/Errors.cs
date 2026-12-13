@@ -349,6 +349,9 @@ public static class Errors
     public static BadRequestException GuestLinkInvalid() =>
         new("This return link no longer works", ErrorCodes.GuestLinkInvalid);
 
+    public static ConflictException AlreadySignedIn() =>
+        new("Already signed in, join with the current session", ErrorCodes.AlreadySignedIn);
+
     public static UnauthorizedException WrongPassword() =>
         new("Wrong password", ErrorCodes.WrongPassword);
 
