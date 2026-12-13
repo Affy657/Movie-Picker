@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.66.2] - 2026-12-13
+
 ### Changed
 
 - **Un nouveau badge Soutien** : à côté du pseudo, le badge des personnes qui ont fait un don prend la forme d’un ticket de cinéma, aligné sur le nom.
@@ -1654,7 +1656,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.66.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.66.2...HEAD
+[1.66.2]: https://github.com/Affy657/Movie-Picker/compare/v1.66.1...v1.66.2
 [1.66.1]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...v1.66.1
 [1.66.0]: https://github.com/Affy657/Movie-Picker/compare/v1.65.3...v1.66.0
 [1.65.3]: https://github.com/Affy657/Movie-Picker/compare/v1.65.2...v1.65.3
