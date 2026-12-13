@@ -189,19 +189,23 @@ export function AuthProvider({
 
   const sessionUserId = sessionUser === undefined ? undefined : (sessionUser?.userId ?? null);
   const lastSessionUserIdRef = useRef(sessionUserId);
+  const lastSessionWasGuestRef = useRef(false);
+  const sessionIsGuest = sessionUser?.isGuest === true;
 
   useEffect(() => {
     const previousUserId = lastSessionUserIdRef.current;
+    const previousWasGuest = lastSessionWasGuestRef.current;
     lastSessionUserIdRef.current = sessionUserId;
-    if (sessionUserId !== undefined) keepAccountTracesOf(sessionUserId);
+    lastSessionWasGuestRef.current = sessionIsGuest;
+    if (sessionUserId !== undefined && !sessionIsGuest) keepAccountTracesOf(sessionUserId);
     const sessionStillUnknown = previousUserId === undefined || sessionUserId === undefined;
     if (sessionStillUnknown || previousUserId === sessionUserId) return;
-    if (previousUserId !== null) forgetAccountTraces();
+    if (previousUserId !== null && !previousWasGuest) forgetAccountTraces();
     const endedOnPurpose = sessionEndedOnPurposeRef.current;
     sessionEndedOnPurposeRef.current = false;
     setSessionExpired(previousUserId !== null && sessionUserId === null && !endedOnPurpose);
     void resetAccountQueries();
-  }, [sessionUserId, resetAccountQueries]);
+  }, [sessionUserId, sessionIsGuest, resetAccountQueries]);
 
   useEffect(
     () =>

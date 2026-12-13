@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from '@/features/auth/contexts/AuthContext';
 import { fetchAuthMeForSession, postGuestResume } from '@/features/auth/api/authApi';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { rememberGuestReturnToken, storedGuestReturnToken } from '@/shared/utils/guestReturnLink';
+import { readOnboarding } from '@/features/auth/welcome';
 
 vi.mock('@/features/auth/api/authApi', () => ({
   fetchAuthMeForSession: vi.fn(),
@@ -80,5 +81,19 @@ describe('AuthProvider with a guest session', () => {
     await waitFor(() => expect(auth.current().user?.userId).toBe('u1'));
     expect(auth.current().guest).toBeNull();
     expect(storedGuestReturnToken()).toBeNull();
+  });
+
+  it('keeps the onboarding of the account a guest just created, the place moves with it', async () => {
+    vi.mocked(fetchAuthMeForSession).mockResolvedValue(guestProfile);
+    const auth = renderAuth();
+    await waitFor(() => expect(auth.current().guest).not.toBeNull());
+    vi.mocked(fetchAuthMeForSession).mockResolvedValue(buildUserProfile({ userId: 'u1' }));
+
+    await act(async () => {
+      await auth.current().register('hugo@example.com', 'MoviePicker1', 'Hugo');
+    });
+
+    await waitFor(() => expect(auth.current().user?.userId).toBe('u1'));
+    expect(readOnboarding()).toEqual({ step: null });
   });
 });
