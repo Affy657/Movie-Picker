@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
-import { cancelDialogExit, closeDialogWithExit, finishDialogExits } from './dialogExit';
+import {
+  cancelDialogExit,
+  closeDialogWithExit,
+  finishDialogExits,
+  lingerRemovedDialog,
+} from './dialogExit';
 
 function openDialog() {
   const dialog = document.createElement('dialog');
@@ -106,5 +111,74 @@ describe('closeDialogWithExit', () => {
 
     expect(dialog.open).toBe(false);
     expect(dialog).not.toHaveAttribute('data-closing');
+  });
+});
+
+describe('lingerRemovedDialog', () => {
+  afterEach(() => {
+    restoreElementAnimate();
+    vi.unstubAllGlobals();
+    document.body.replaceChildren();
+  });
+
+  it('plays the exit of a window whose page part went away', async () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const dialog = openDialog();
+    dialog.close();
+
+    lingerRemovedDialog(dialog);
+    dialog.remove();
+    await Promise.resolve();
+
+    expect(dialog.isConnected).toBe(true);
+    expect(dialog.open).toBe(true);
+    expect(dialog.inert).toBe(true);
+    expect(dialog).toHaveAttribute('data-closing');
+    dialog.dispatchEvent(new Event('close'));
+    expect(dialog.isConnected).toBe(true);
+    dialog.dispatchEvent(new Event('animationend'));
+    expect(dialog.open).toBe(false);
+    expect(dialog.isConnected).toBe(false);
+  });
+
+  it('leaves a window that stayed in the page alone', async () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const dialog = openDialog();
+    dialog.close();
+
+    lingerRemovedDialog(dialog);
+    await Promise.resolve();
+
+    expect(dialog.open).toBe(false);
+    expect(dialog).not.toHaveAttribute('data-closing');
+  });
+
+  it('leaves a sheet already swiped out of the screen alone', async () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const dialog = openDialog();
+    dialog.dataset.exitDone = '';
+    dialog.close();
+
+    lingerRemovedDialog(dialog);
+    dialog.remove();
+    await Promise.resolve();
+
+    expect(dialog.isConnected).toBe(false);
+  });
+
+  it('does nothing when the device asks for less motion', async () => {
+    stubElementAnimate();
+    stubMatchMedia(true);
+    const dialog = openDialog();
+    dialog.close();
+
+    lingerRemovedDialog(dialog);
+    dialog.remove();
+    await Promise.resolve();
+
+    expect(dialog.isConnected).toBe(false);
   });
 });

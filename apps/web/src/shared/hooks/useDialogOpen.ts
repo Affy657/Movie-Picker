@@ -3,6 +3,7 @@ import {
   cancelDialogExit,
   closeDialogWithExit,
   finishDialogExits,
+  lingerRemovedDialog,
 } from '@/shared/utils/dialogExit';
 
 function landsOnBackdrop(dialog: HTMLDialogElement, event: MouseEvent): boolean {
@@ -39,6 +40,7 @@ export function useDialogOpen(
       cancelDialogExit(dlg);
       if (closingRef) closingRef.current = true;
       dlg.close();
+      lingerRemovedDialog(dlg);
     };
   }, [ref, closingRef]);
 }
