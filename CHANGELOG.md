@@ -11,6 +11,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Changed
 
 - **Page de connexion revue** : elle reprend la mise en page de l’inscription, avec les affiches du moment en fond et le formulaire en feuille sur téléphone. Clé d’accès, Google et GitHub passent sous le formulaire.
+- **Affiches de fond plus variées** : sur l’accueil, la connexion et l’inscription, le mur d’affiches montre quatre fois plus de films, mélangés pour qu’une même affiche ne revienne pas juste à côté.
 
 ## [1.66.0] - 2026-12-13
 
