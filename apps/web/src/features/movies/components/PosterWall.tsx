@@ -30,8 +30,8 @@ export default function PosterWall({ veil = 'side' }: Readonly<{ veil?: PosterWa
     <div className={clsx(styles.wall, veil === 'even' && styles.even)} aria-hidden="true">
       {ready && tiles.length > 0 ? (
         <div className={styles.track}>
-          {tiles.map((src, index) => (
-            <img key={index} src={src} alt="" className={styles.tile} decoding="async" />
+          {tiles.map((tile) => (
+            <img key={tile.key} src={tile.poster} alt="" className={styles.tile} decoding="async" />
           ))}
         </div>
       ) : null}

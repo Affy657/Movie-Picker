@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { POSTER_WALL_SPACING, posterWallTiles } from './posterWallTiles';
+import { POSTER_WALL_SPACING, posterWallTiles as wallTiles } from './posterWallTiles';
+
+const posterWallTiles = (posters: readonly string[], count: number) =>
+  wallTiles(posters, count).map((tile) => tile.poster);
 
 const posters = (count: number) => Array.from({ length: count }, (_, index) => `p${index}`);
 
@@ -46,6 +49,12 @@ describe('posterWallTiles', () => {
 
     expect(tiles).toHaveLength(12);
     expect(new Set(tiles)).toEqual(new Set(posters(3)));
+  });
+
+  it('gives each tile a key that no other tile shares', () => {
+    const tiles = wallTiles(posters(30), 160);
+
+    expect(new Set(tiles.map((tile) => tile.key)).size).toBe(160);
   });
 
   it('lays no tile without a poster', () => {

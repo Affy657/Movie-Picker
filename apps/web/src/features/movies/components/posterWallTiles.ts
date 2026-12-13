@@ -17,19 +17,25 @@ function shuffled(items: readonly string[], random: () => number): string[] {
     .map(({ item }) => item);
 }
 
-export function posterWallTiles(posters: readonly string[], count: number): string[] {
+export type PosterWallTile = Readonly<{ poster: string; key: string }>;
+
+export function posterWallTiles(posters: readonly string[], count: number): PosterWallTile[] {
   if (posters.length === 0) return [];
   const random = seededRandom(WALL_SEED);
   const spacing = Math.min(POSTER_WALL_SPACING, Math.floor(posters.length / 2));
-  const tiles: string[] = [];
+  const tiles: PosterWallTile[] = [];
   let pool: string[] = [];
+  let pass = 0;
   while (tiles.length < count) {
-    if (pool.length === 0) pool = shuffled(posters, random);
-    const recent = new Set(spacing > 0 ? tiles.slice(-spacing) : []);
+    if (pool.length === 0) {
+      pool = shuffled(posters, random);
+      pass += 1;
+    }
+    const recent = new Set(spacing > 0 ? tiles.slice(-spacing).map((tile) => tile.poster) : []);
     const freshIndex = pool.findIndex((poster) => !recent.has(poster));
-    const [tile] = pool.splice(Math.max(freshIndex, 0), 1);
-    if (tile === undefined) break;
-    tiles.push(tile);
+    const [poster] = pool.splice(Math.max(freshIndex, 0), 1);
+    if (poster === undefined) break;
+    tiles.push({ poster, key: `${pass}-${poster}` });
   }
   return tiles;
 }
