@@ -50,6 +50,7 @@ interface MovieHeroProps {
   personalScore?: PersonalScore | null;
   topLink: ReactNode;
   actions: ReactNode;
+  posterAction?: ReactNode;
   triggerWarnings?: ReactNode;
   rankMention?: ReactNode;
 }
@@ -199,7 +200,8 @@ function Streaming({ view, t }: Readonly<{ view: MovieHeroView; t: Translate }>)
 }
 
 function Genres({ view }: Readonly<{ view: MovieHeroView }>) {
-  if (view.genres.length > 0) return <p className={styles.genres}>{view.genres.join(', ')}</p>;
+  if (view.genres.length > 0)
+    return <span className={styles.genres}>{view.genres.join(', ')}</span>;
   return view.detailsPending ? <Skeleton variant="text" className={styles.genresPending} /> : null;
 }
 
@@ -217,7 +219,7 @@ function HeroTitle({ view, t }: Readonly<{ view: MovieHeroView; t: Translate }>)
   );
 }
 
-function Poster({ view }: Readonly<{ view: MovieHeroView }>) {
+function PosterImage({ view }: Readonly<{ view: MovieHeroView }>) {
   if (!view.posterSrc) {
     return (
       <div className={clsx(styles.poster, styles.posterPlaceholder)} aria-hidden>
@@ -237,6 +239,19 @@ function Poster({ view }: Readonly<{ view: MovieHeroView }>) {
   );
 }
 
+function Poster({ view, action }: Readonly<{ view: MovieHeroView; action: ReactNode }>) {
+  return (
+    <div className={styles.posterFrame}>
+      <PosterImage view={view} />
+      {action ? <div className={styles.posterAction}>{action}</div> : null}
+    </div>
+  );
+}
+
+function Badges({ children }: Readonly<{ children: ReactNode[] }>) {
+  return <div className={styles.badges}>{children}</div>;
+}
+
 export default function MovieHero({
   view,
   nights,
@@ -245,6 +260,7 @@ export default function MovieHero({
   personalScore,
   topLink,
   actions,
+  posterAction,
   triggerWarnings,
   rankMention,
 }: Readonly<MovieHeroProps>) {
@@ -268,14 +284,9 @@ export default function MovieHero({
       <div className={styles.inner}>
         {topLink ? <div className={styles.topLink}>{topLink}</div> : null}
         <div className={styles.grid}>
-          <Poster view={view} />
+          <Poster view={view} action={posterAction} />
           <div className={styles.heading}>
             <HeroTitle view={view} t={t} />
-            {view.originalTitle ? (
-              <p className={styles.originalTitle}>
-                {t('moviePage.originalTitle', { title: view.originalTitle })}
-              </p>
-            ) : null}
             <p className={styles.facts}>
               {view.facts.map((fact) => (
                 <span key={fact}>{fact}</span>
@@ -283,13 +294,15 @@ export default function MovieHero({
               {view.audience && !view.contentWarnings.includes('adult') ? (
                 <span className={styles.audience}>{audienceShort(view.audience, t)}</span>
               ) : null}
+              <Genres view={view} />
             </p>
           </div>
           <div className={styles.details}>
-            <Genres view={view} />
-            {rankMention}
-            <ContentWarningChips warnings={view.contentWarnings} />
-            {triggerWarnings}
+            <Badges>
+              {rankMention}
+              <ContentWarningChips warnings={view.contentWarnings} size="sm" />
+              {triggerWarnings}
+            </Badges>
             <Scores
               view={view}
               nights={nights}

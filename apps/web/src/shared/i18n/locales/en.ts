@@ -2581,7 +2581,7 @@ export const en: BaseLocale = {
       error: 'Could not delete the list.',
     },
     addTo: {
-      trigger: 'Add to a list',
+      trigger: 'Lists',
       inOne: 'In 1 list',
       inMany: 'In {{count}} lists',
       title: 'Add to a list',

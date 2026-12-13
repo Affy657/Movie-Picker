@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Haut de la page d’un film désencombré** : un seul gros bouton Proposer, puis À voir, Vu, Favori, Listes et Partager en icônes sur une rangée. La bande-annonce se lance depuis l’affiche, les infos tiennent sur une ligne et les pastilles (top 500, avertissements) sur une autre. Le texte se lit mieux sur les fonds clairs, et chaque plateforme n’apparaît plus qu’une fois parmi les logos de streaming.
+
 ## [1.66.0] - 2026-12-13
 
 ### Added

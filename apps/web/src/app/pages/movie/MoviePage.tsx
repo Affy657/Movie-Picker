@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import clsx from 'clsx';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Bookmark, BookmarkCheck, Film, PlayCircle, Plus, Share2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Film, Play, Plus, Share2 } from 'lucide-react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { NIGHT_QUERY_PARAM, ROUTES, parseMovieRef, withReturnTo } from '@/app/routes';
 import NotFoundPage from '@/app/pages/NotFoundPage';
@@ -149,11 +149,9 @@ interface HeroActionsProps {
   inWatchlist: boolean;
   watched: { status: WatchedStatus | undefined; pending: boolean; toggle: () => void };
   favorite: FavoriteToggleState;
-  trailer: MovieVideo | undefined;
   shareUrl: string;
   onPropose: () => void;
   onToggleWatchlist: () => void;
-  onPlay: (video: MovieVideo) => void;
   t: Translate;
 }
 
@@ -167,11 +165,9 @@ function HeroActions({
   inWatchlist,
   watched,
   favorite,
-  trailer,
   shareUrl,
   onPropose,
   onToggleWatchlist,
-  onPlay,
   t,
 }: Readonly<HeroActionsProps>) {
   const isMobile = useIsMobile();
@@ -182,65 +178,41 @@ function HeroActions({
     'movie'
   );
   const titleUnknown = !view.title;
-  const propose = fromNight ? null : (
-    <ProposeAction
-      signedIn={signedIn}
-      visitor={visitor}
-      disabled={titleUnknown}
-      fullWidth={isMobile}
-      returnTo={returnTo}
-      onPropose={onPropose}
-      t={t}
-    />
-  );
-  const trailerButton = trailer ? (
-    <Button className={styles.trailer} onClick={() => onPlay(trailer)}>
-      <PlayCircle aria-hidden size={ICON_SIZE.md} />
-      {t('moviePage.trailer')}
-    </Button>
-  ) : null;
-  const shareButton = (
-    <IconButton
-      ariaLabel={share.copied ? t('share.copied') : t('moviePage.share')}
-      disabled={titleUnknown}
-      onClick={() => void share.nativeShare()}
-    >
-      <Share2 aria-hidden size={ICON_SIZE.md} />
-    </IconButton>
-  );
-  const memberActions = signedIn ? (
-    <MemberActions
-      item={item}
-      inWatchlist={inWatchlist}
-      watched={watched}
-      favorite={favorite}
-      disabled={titleUnknown}
-      isMobile={isMobile}
-      onToggleWatchlist={onToggleWatchlist}
-      t={t}
-    />
-  ) : null;
-
-  if (isMobile) {
-    return (
-      <>
-        {propose}
-        {memberActions}
-        <div className={styles.actionRow}>
-          {trailerButton}
-          {shareButton}
-        </div>
-      </>
-    );
-  }
   return (
     <>
-      <div className={styles.actionRow}>
-        {propose}
-        {trailerButton}
-        {shareButton}
+      {fromNight ? null : (
+        <ProposeAction
+          signedIn={signedIn}
+          visitor={visitor}
+          disabled={titleUnknown}
+          fullWidth={isMobile}
+          returnTo={returnTo}
+          onPropose={onPropose}
+          t={t}
+        />
+      )}
+      <div className={styles.tools}>
+        {signedIn ? (
+          <MemberActions
+            item={item}
+            inWatchlist={inWatchlist}
+            watched={watched}
+            favorite={favorite}
+            disabled={titleUnknown}
+            onToggleWatchlist={onToggleWatchlist}
+            t={t}
+          />
+        ) : null}
+        <Button
+          variant="ghost"
+          layout="stacked"
+          disabled={titleUnknown}
+          onClick={() => void share.nativeShare()}
+        >
+          <Share2 aria-hidden size={ICON_SIZE.xl} />
+          {share.copied ? t('share.copied') : t('moviePage.share')}
+        </Button>
       </div>
-      {memberActions}
     </>
   );
 }
@@ -251,7 +223,6 @@ function MemberActions({
   watched,
   favorite,
   disabled,
-  isMobile,
   onToggleWatchlist,
   t,
 }: Readonly<{
@@ -260,63 +231,56 @@ function MemberActions({
   watched: HeroActionsProps['watched'];
   favorite: FavoriteToggleState;
   disabled: boolean;
-  isMobile: boolean;
   onToggleWatchlist: () => void;
   t: Translate;
 }>) {
-  const pairItem = isMobile ? styles.pairItem : undefined;
-  const watchlistToggle = (
-    <Button
-      variant={inWatchlist ? 'soft' : 'secondary'}
-      fullWidth={isMobile}
-      className={pairItem}
-      aria-pressed={inWatchlist}
-      disabled={disabled}
-      onClick={onToggleWatchlist}
-    >
-      {inWatchlist ? (
-        <BookmarkCheck aria-hidden size={ICON_SIZE.md} />
-      ) : (
-        <Bookmark aria-hidden size={ICON_SIZE.md} />
-      )}
-      {t('moviePage.watchlistToggle')}
-    </Button>
-  );
-  const watchedToggle = (
-    <WatchedToggle
-      status={watched.status}
-      disabled={disabled || watched.pending}
-      fullWidth={isMobile}
-      className={pairItem}
-      onToggle={watched.toggle}
-    />
-  );
-  const lists = <AddToListMenu item={item} disabled={disabled} fullWidth={isMobile} />;
-  const favoriteToggle = (
-    <FavoriteToggle title={item.title} favorite={favorite} disabled={disabled} compact={isMobile} />
-  );
-
-  if (isMobile) {
-    return (
-      <>
-        <div className={styles.actionRow}>
-          {watchlistToggle}
-          {watchedToggle}
-        </div>
-        <div className={styles.actionRow}>
-          <div className={styles.grow}>{lists}</div>
-          {favoriteToggle}
-        </div>
-      </>
-    );
-  }
   return (
-    <div className={styles.actionRow}>
-      {lists}
-      {watchlistToggle}
-      {favoriteToggle}
-      {watchedToggle}
-    </div>
+    <>
+      <Button
+        variant={inWatchlist ? 'soft' : 'ghost'}
+        layout="stacked"
+        aria-pressed={inWatchlist}
+        disabled={disabled}
+        onClick={onToggleWatchlist}
+      >
+        {inWatchlist ? (
+          <BookmarkCheck aria-hidden size={ICON_SIZE.xl} />
+        ) : (
+          <Bookmark aria-hidden size={ICON_SIZE.xl} />
+        )}
+        {t('moviePage.watchlistToggle')}
+      </Button>
+      <WatchedToggle
+        status={watched.status}
+        disabled={disabled || watched.pending}
+        onToggle={watched.toggle}
+      />
+      <FavoriteToggle title={item.title} favorite={favorite} disabled={disabled} />
+      <AddToListMenu item={item} disabled={disabled} />
+    </>
+  );
+}
+
+function TrailerAction({
+  trailer,
+  onPlay,
+  t,
+}: Readonly<{
+  trailer: MovieVideo | undefined;
+  onPlay: (video: MovieVideo) => void;
+  t: Translate;
+}>) {
+  if (!trailer) return null;
+  return (
+    <IconButton
+      ariaLabel={t('moviePage.trailer')}
+      tone="onPoster"
+      shape="round"
+      size="lg"
+      onClick={() => onPlay(trailer)}
+    >
+      <Play aria-hidden size={ICON_SIZE.xl} />
+    </IconButton>
   );
 }
 
@@ -527,7 +491,9 @@ function MoviePageContent({
               : null
           }
           topLink={nightSlug ? null : <BackLink onClick={goBack}>{t('moviePage.back')}</BackLink>}
-          triggerWarnings={<TriggerWarnings tmdbId={tmdbId} mediaType={mediaType} />}
+          triggerWarnings={
+            <TriggerWarnings tmdbId={tmdbId} mediaType={mediaType} size="sm" layout="inline" />
+          }
           rankMention={<FilmTopMention tmdbId={tmdbId} mediaType={mediaType} />}
           actions={
             <HeroActions
@@ -544,14 +510,13 @@ function MoviePageContent({
                 pending: watched.isPending,
                 toggle: watched.toggle,
               }}
-              trailer={videos[0]}
               shareUrl={absoluteUrl(canonicalPath)}
               onPropose={() => setProposeTarget(item)}
               onToggleWatchlist={() => watchlist.toggle(item)}
-              onPlay={setPlaying}
               t={t}
             />
           }
+          posterAction={<TrailerAction trailer={videos[0]} onPlay={setPlaying} t={t} />}
         />
         <div className={styles.content}>
           {watchlist.error || watched.error || favorite.error ? (

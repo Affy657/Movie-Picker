@@ -2610,7 +2610,7 @@ export const fr = {
       error: 'Suppression impossible.',
     },
     addTo: {
-      trigger: 'Ajouter à une liste',
+      trigger: 'Listes',
       inOne: 'Dans 1 liste',
       inMany: 'Dans {{count}} listes',
       title: 'Ajouter à une liste',

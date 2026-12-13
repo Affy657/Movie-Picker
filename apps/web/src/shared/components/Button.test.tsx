@@ -48,6 +48,17 @@ describe('Button', () => {
     expect(buttonClass({ fullWidth: true })).toBe(`${styles.btn} ${styles.fullWidth}`);
   });
 
+  it('stacks the icon over a short label for a row of actions', () => {
+    render(
+      <Button variant="ghost" layout="stacked">
+        Partager
+      </Button>
+    );
+
+    expect(screen.getByRole('button', { name: 'Partager' }).className).toContain(styles.stacked);
+    expect(buttonClass({ layout: 'stacked' })).toBe(`${styles.btn} ${styles.stacked}`);
+  });
+
   it('says an engaged state with the soft variant, not with a class of its own', () => {
     render(<Button variant="soft">Filtres</Button>);
 
