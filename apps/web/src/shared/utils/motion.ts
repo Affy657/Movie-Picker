@@ -88,15 +88,15 @@ export function enterElement(element: Element | null | undefined): Animation | n
   );
 }
 
-export function flashElement(element: Element | null | undefined): void {
+export function flashElement(element: HTMLElement | null | undefined): void {
   if (!element || !motionAllowed()) return;
-  element.removeAttribute('data-flash');
+  delete element.dataset.flash;
   element.getBoundingClientRect();
-  element.setAttribute('data-flash', '');
+  element.dataset.flash = '';
   const clear = () => {
     globalThis.clearTimeout(timer);
     element.removeEventListener('animationend', onEnd);
-    element.removeAttribute('data-flash');
+    delete element.dataset.flash;
   };
   const onEnd = (event: Event) => {
     if (event.target === element) clear();

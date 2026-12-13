@@ -112,6 +112,20 @@ describe('closeDialogWithExit', () => {
     expect(dialog.open).toBe(false);
     expect(dialog).not.toHaveAttribute('data-closing');
   });
+
+  it('closes every leaving window when another one opens', () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const first = openDialog();
+    const second = openDialog();
+
+    closeDialogWithExit(first);
+    closeDialogWithExit(second);
+    finishDialogExits();
+
+    expect(first.open).toBe(false);
+    expect(second.open).toBe(false);
+  });
 });
 
 describe('lingerRemovedDialog', () => {
