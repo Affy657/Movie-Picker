@@ -45,12 +45,16 @@ const crawl: PopcornCrawl = {
   intro: 'Il y a bien longtemps, dans une salle obscure…',
   episode: 'ÉPISODE XII',
   title: 'LE RETOUR DU POP-CORN',
-  text: 'La séance a commencé. Un pot de pop-corn traverse la salle.',
+  text: 'La séance a commencé. Un pot de pop-corn traverse la salle.\n\nLe rang F a voté contre le pop-corn sucré.',
   font: 'sans-serif',
 };
 
 function texts(calls: Call[]): string[] {
   return calls.filter((call) => call.name === 'fillText').map((call) => String(call.args[0]));
+}
+
+function fillStyles(calls: Call[]): string[] {
+  return calls.filter((call) => call.name === 'fillStyle').map((call) => String(call.args[0]));
 }
 
 function signature(calls: Call[]): string {
@@ -65,7 +69,7 @@ function drawGenre(genre: (typeof POPCORN_GENRES)[number], stageTime: number, ti
 }
 
 describe('drawGenreFeature', () => {
-  it.each(POPCORN_GENRES.filter((genre) => genre !== 'adventure'))(
+  it.each(POPCORN_GENRES.filter((genre) => genre !== 'adventure' && genre !== 'saga'))(
     'paints the %s film on the screen itself',
     (genre) => {
       const { calls, adventure } = drawGenre(genre, 30);
@@ -92,31 +96,53 @@ describe('drawGenreFeature', () => {
     }
   );
 
-  it('opens the science fiction film on the intro line', () => {
-    const shown = texts(drawGenre('scifi', 1).calls).join(' ');
+  it('flies a bike across the full moon of the science fiction film, now and then', () => {
+    const fills = (time: number) => fillStyles(drawGenre('scifi', 30, time).calls);
+    expect(fills(1.75)).toContain('paint-amber100');
+    expect(fills(1.75)).toContain('paint-blue950');
+    expect(fills(6)).toContain('paint-amber100');
+    expect(fills(6)).not.toContain('paint-blue950');
+    expect(fills(11.75)).toContain('paint-blue950');
+  });
+
+  it('circles a shark fin around the galleon, in front of it then behind it', () => {
+    const finInFront = (time: number) => {
+      const fills = fillStyles(drawGenre('pirates', 30, time).calls);
+      return fills.lastIndexOf('paint-rose300') > fills.lastIndexOf('paint-purple950');
+    };
+    expect(finInFront(2)).toBe(true);
+    expect(finInFront(6)).toBe(false);
+  });
+
+  it('plays the science fiction film without any crawl', () => {
+    expect(texts(drawGenre('scifi', 1).calls)).toEqual([]);
+    expect(texts(drawGenre('scifi', 8).calls)).toEqual([]);
+  });
+
+  it('opens the space saga on the intro line, over the stars alone', () => {
+    const shown = texts(drawGenre('saga', 1).calls).join(' ');
     expect(shown).toContain('Il y a bien longtemps');
     expect(shown).not.toContain('ÉPISODE XII');
   });
 
   it('rolls the episode and its title after the intro', () => {
-    const shown = texts(drawGenre('scifi', 8).calls);
+    const shown = texts(drawGenre('saga', 8).calls);
     expect(shown).toContain('ÉPISODE XII');
     expect(shown).toContain('LE RETOUR DU POP-CORN');
     expect(shown.join(' ')).not.toContain('Il y a bien longtemps');
   });
 
-  it('leaves the science fiction scene alone once the crawl is over', () => {
-    expect(texts(drawGenre('scifi', 18).calls)).toEqual([]);
-    expect(signature(drawGenre('scifi', 25, 3).calls)).toBe(
-      signature(drawGenre('scifi', 400, 3).calls)
-    );
+  it('keeps the long text rolling for most of the film, paragraph after paragraph', () => {
+    expect(texts(drawGenre('saga', 12).calls).join(' ')).toContain('La séance a commencé.');
+    const later = texts(drawGenre('saga', 16.5).calls);
+    expect(later.join(' ')).toContain('Le rang F');
+    expect(later).not.toContain('ÉPISODE XII');
   });
 
-  it('fades the crawl out before handing over to the scene', () => {
-    const alphas = drawGenre('scifi', 17.7)
-      .calls.filter((call) => call.name === 'globalAlpha')
-      .map((call) => Number(call.args[0]));
-    expect(Math.min(...alphas)).toBeLessThan(0.3);
+  it('leaves only the stars once the text has rolled by', () => {
+    const { calls } = drawGenre('saga', 400);
+    expect(texts(calls)).toEqual([]);
+    expect(calls.filter((call) => call.name === 'fillRect').length).toBeGreaterThan(20);
   });
 });
 
@@ -166,6 +192,17 @@ describe('screen stages', () => {
     const later = drawn((context) => draw(context, paint, screen, 4));
     expect(first.length).toBeGreaterThan(5);
     expect(signature(first)).not.toBe(signature(later));
+  });
+
+  it('sends an explorer running from a boulder across the adventure screen, now and then', () => {
+    const fills = (time: number) =>
+      fillStyles(drawn((context) => drawAdventureStage(context, paint, screen, time)));
+    for (const time of [2, 16]) {
+      expect(fills(time)).toContain('paint-amber700');
+      expect(fills(time)).toContain('paint-slate400');
+    }
+    expect(fills(8)).not.toContain('paint-amber700');
+    expect(fills(8)).not.toContain('paint-slate400');
   });
 
   it('keeps the credit rows inside the screen', () => {

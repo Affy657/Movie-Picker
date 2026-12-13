@@ -103,6 +103,7 @@ export default function PopcornGame() {
         western: t('popcorn.genres.western'),
         horror: t('popcorn.genres.horror'),
         scifi: t('popcorn.genres.scifi'),
+        saga: t('popcorn.genres.saga'),
         pirates: t('popcorn.genres.pirates'),
         dinosaurs: t('popcorn.genres.dinosaurs'),
         noir: t('popcorn.genres.noir'),

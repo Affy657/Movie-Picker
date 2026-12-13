@@ -26,6 +26,7 @@ const labels: PopcornLabels = {
     western: 'western',
     horror: 'horreur',
     scifi: 'science-fiction',
+    saga: 'saga spatiale',
     pirates: 'pirates',
     dinosaurs: 'dinosaures',
     noir: 'film noir',

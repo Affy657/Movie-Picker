@@ -5,6 +5,7 @@ export const POPCORN_GENRES = [
   'western',
   'horror',
   'scifi',
+  'saga',
   'pirates',
   'dinosaurs',
   'noir',

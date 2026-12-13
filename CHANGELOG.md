@@ -8,6 +8,11 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Pop-corn, la saga spatiale** : le texte qui défile dans les étoiles devient un film à part entière, avec une histoire bien plus longue sur le retour du pop-corn. Le film de science-fiction garde sa planète, sans texte.
+- **Quelques clins d’œil dans Pop-corn** : un vélo passe devant la pleine lune, un rocher poursuit un explorateur dans les montagnes et un aileron tourne autour du galion.
+
 ## [1.67.2] - 2026-12-13
 
 ### Changed

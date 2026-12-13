@@ -378,6 +378,84 @@ function peaksPanorama(
   }
 }
 
+const CHASE_EVERY_SECONDS = 14;
+const CHASE_RUN_SECONDS = 5;
+
+function explorer(
+  ctx: Ctx,
+  paint: PopcornPaint,
+  x: number,
+  base: number,
+  size: number,
+  time: number
+) {
+  const stride = Math.sin(time * 18) * size * 0.22;
+  ctx.strokeStyle = paint.amber900;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1.4, size * 0.12);
+  ctx.beginPath();
+  ctx.moveTo(x, base - size * 0.45);
+  ctx.lineTo(x + stride, base);
+  ctx.moveTo(x, base - size * 0.45);
+  ctx.lineTo(x - stride, base);
+  ctx.moveTo(x + size * 0.04, base - size * 0.72);
+  ctx.lineTo(x + size * 0.3, base - size * 0.55 + stride * 0.3);
+  ctx.moveTo(x + size * 0.04, base - size * 0.72);
+  ctx.lineTo(x - size * 0.22, base - size * 0.6 - stride * 0.3);
+  ctx.stroke();
+  ctx.fillStyle = paint.amber700;
+  ctx.beginPath();
+  ctx.moveTo(x - size * 0.1, base - size * 0.45);
+  ctx.lineTo(x + size * 0.14, base - size * 0.45);
+  ctx.lineTo(x + size * 0.12, base - size * 0.8);
+  ctx.lineTo(x - size * 0.06, base - size * 0.8);
+  ctx.fill();
+  ctx.fillStyle = paint.orange100;
+  dot(ctx, x + size * 0.05, base - size * 0.88, size * 0.09);
+  ctx.fillStyle = paint.amber900;
+  ctx.fillRect(x - size * 0.14, base - size * 0.95, size * 0.38, size * 0.05);
+  ctx.fillRect(x - size * 0.04, base - size * 1.04, size * 0.18, size * 0.1);
+}
+
+function boulder(ctx: Ctx, paint: PopcornPaint, x: number, base: number, radius: number) {
+  const centreY = base - radius;
+  ctx.fillStyle = paint.amber100;
+  withAlpha(ctx, 0.35, () => {
+    dot(ctx, x - radius * 1.1, base - radius * 0.25, radius * 0.35);
+    dot(ctx, x - radius * 1.5, base - radius * 0.45, radius * 0.25);
+  });
+  ctx.fillStyle = paint.slate400;
+  dot(ctx, x, centreY, radius);
+  ctx.fillStyle = paint.slate500;
+  ctx.beginPath();
+  ctx.arc(x, centreY, radius, -0.4, Math.PI * 0.75);
+  ctx.fill();
+  const spin = x / radius;
+  ctx.strokeStyle = paint.slate700;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (const crack of [0, 2.1, 4.2]) {
+    const angle = spin + crack;
+    ctx.moveTo(x + Math.cos(angle) * radius * 0.2, centreY + Math.sin(angle) * radius * 0.2);
+    ctx.lineTo(
+      x + Math.cos(angle + 0.3) * radius * 0.85,
+      centreY + Math.sin(angle + 0.3) * radius * 0.85
+    );
+  }
+  ctx.stroke();
+}
+
+function drawChase(ctx: Ctx, paint: PopcornPaint, screen: StageScreen, time: number) {
+  const run = (time % CHASE_EVERY_SECONDS) / CHASE_RUN_SECONDS;
+  if (run >= 1) return;
+  const { x, y, width, height } = screen;
+  const base = y + height * 0.95;
+  const runnerX = x - width * 0.1 + run * width * 1.4;
+  const radius = height * 0.22;
+  boulder(ctx, paint, runnerX - width * 0.19, base, radius);
+  explorer(ctx, paint, runnerX, base, height * 0.24, time);
+}
+
 export function drawAdventureStage(
   ctx: Ctx,
   paint: PopcornPaint,
@@ -419,6 +497,7 @@ export function drawAdventureStage(
     y + height * 0.3 + Math.sin(time * 0.8) * 3,
     height * 0.1
   );
+  drawChase(ctx, paint, screen, time);
 }
 
 function firework(ctx: Ctx, x: number, y: number, radius: number, fade: number, color: string) {
