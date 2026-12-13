@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.67.1] - 2026-12-13
+
 ### Changed
 
 - **Création d’une soirée plus simple** : la fenêtre ne demande plus que la date, avec qui (sans groupe ou un groupe, avec qui sera prévenu) et le nom. Les réglages restent repliés sous une ligne qui les résume, rangés en quatre groupes (participation, films acceptés, tirage, présentation), avec une phrase d’aide pour ceux qui ne s’expliquent pas seuls.
@@ -1670,7 +1672,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.1...HEAD
+[1.67.1]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...v1.67.1
 [1.67.0]: https://github.com/Affy657/Movie-Picker/compare/v1.66.2...v1.67.0
 [1.66.2]: https://github.com/Affy657/Movie-Picker/compare/v1.66.1...v1.66.2
 [1.66.1]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...v1.66.1
