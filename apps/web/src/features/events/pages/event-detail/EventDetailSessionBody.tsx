@@ -44,6 +44,7 @@ function EventWheelModalGate({
         remainingDraws={wheel.remainingDraws}
         ratingScale={user?.ratingScale}
         letterboxdRatings={letterboxdRatings}
+        spunHere={wheel.spunHere}
       />
     </Suspense>
   );

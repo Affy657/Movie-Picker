@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import buttonStyles from '@/shared/components/Button.module.css';
 import WheelModal, { confettiPalettes } from './WheelModal';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 vi.mock('canvas-confetti', () => ({
   default: Object.assign(vi.fn(), {
@@ -262,6 +263,35 @@ describe('WheelModal', () => {
     fireEvent.click(screen.getByTestId('spin-stop-trigger'));
     expect(sound.fanfare).toHaveBeenCalledOnce();
   });
+
+  it.each([
+    { spunHere: true, slice: [4], stop: [[12, 60, 18]] },
+    { spunHere: false, slice: [], stop: [] },
+  ])(
+    'buzzes at each slice and at the stop only for the one who spun (spun here: $spunHere)',
+    ({ spunHere, slice, stop }) => {
+      const vibrate = stubVibrate();
+      wrap(
+        <WheelModal
+          open
+          movies={movies}
+          winnerIndex={0}
+          winner={baseMovie}
+          wheelKey={1}
+          onClose={vi.fn()}
+          spunHere={spunHere}
+        />
+      );
+
+      fireEvent.click(screen.getByTestId('spin-slice-trigger'));
+      expect(vibrate.mock.calls.map(([pattern]) => pattern)).toEqual(slice);
+
+      vibrate.mockClear();
+      fireEvent.click(screen.getByTestId('spin-stop-trigger'));
+      expect(vibrate.mock.calls.map(([pattern]) => pattern)).toEqual(stop);
+      removeVibrate();
+    }
+  );
 
   it('turns the sound off and back on from the wheel', () => {
     sound.enabled = true;

@@ -24,8 +24,12 @@ export function restoreElementAnimate() {
 }
 
 export function stubVibrate() {
-  const vibrate = vi.fn(() => true);
-  Object.defineProperty(navigator, 'vibrate', { configurable: true, writable: true, value: vibrate });
+  const vibrate = vi.fn<Navigator['vibrate']>(() => true);
+  Object.defineProperty(navigator, 'vibrate', {
+    configurable: true,
+    writable: true,
+    value: vibrate,
+  });
   return vibrate;
 }
 

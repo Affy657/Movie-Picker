@@ -6,6 +6,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { fetchEventBySlug } from '@/features/events/api/eventsApi';
 import { addMovieToEvent } from '@/features/events/api/eventMoviesApi';
 import type { MovieData, TitleSummary } from '@/shared/types/movie';
+import { haptic } from '@/shared/utils/haptics';
 
 export type ProposableMovie = TitleSummary;
 
@@ -51,6 +52,7 @@ export function useProposeMovieToEvent() {
     async (slug: string, movie: ProposableMovie, options?: ProposeOptions): Promise<MovieData> => {
       const participantId = options?.participantId ?? (await myParticipantId(slug));
       const created = await addProposalToEvent(slug, movie, participantId, options?.pitchNote);
+      haptic('success');
       void invalidateMyNights(queryClient);
       void queryClient.invalidateQueries({ queryKey: queryKeys.movies.list(slug) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.event.detail(slug) });

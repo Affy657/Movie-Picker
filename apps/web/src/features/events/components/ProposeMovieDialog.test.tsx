@@ -9,6 +9,7 @@ import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import ProposeMovieDialog from '@/features/events/components/ProposeMovieDialog';
 import { fetchPersonCredits } from '@/features/events/api/peopleApi';
 import styles from '@/features/events/components/ProposeMovieDialog.module.css';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 const api = vi.hoisted(() => ({
   searchMovies: vi.fn(),
@@ -322,6 +323,7 @@ describe('ProposeMovieDialog', () => {
 
   it('proposes a movie in one click, keeps the results and counts it at the bottom', async () => {
     const user = userEvent.setup();
+    const vibrate = stubVibrate();
     const props = renderDialog();
     await search(user, 'dune');
 
@@ -340,6 +342,8 @@ describe('ProposeMovieDialog', () => {
     expect(screen.getByText('« Dune » est proposé à la soirée.').tagName).toBe('OUTPUT');
     expect(screen.getByText('Vous avez proposé 1 film')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Terminé' })).toBeInTheDocument();
+    expect(vibrate).toHaveBeenCalledWith([12, 60, 18]);
+    removeVibrate();
   });
 
   it('leaves the refresh of the night to the page, which asks for it once', async () => {
@@ -643,6 +647,7 @@ describe('ProposeMovieDialog', () => {
       new Error('Limite de 3 proposition(s) par participant atteinte.')
     );
     const user = userEvent.setup();
+    const vibrate = stubVibrate();
     renderDialog();
     await search(user, 'dune');
 
@@ -653,6 +658,8 @@ describe('ProposeMovieDialog', () => {
         'Limite de 3 proposition(s) par participant atteinte.'
       )
     );
+    expect(vibrate).toHaveBeenCalledWith([30, 50, 30]);
+    removeVibrate();
     expect(screen.getByRole('alert').closest(`.${styles.footer}`)).not.toBeNull();
     expect(screen.queryByText(/est proposé à la soirée/)).not.toBeInTheDocument();
   });

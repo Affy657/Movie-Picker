@@ -13,6 +13,7 @@ import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { wheelSound } from '@/features/events/lib/wheelSound';
 import SpinningWheel, { WHEEL_SEGMENT_TOKENS } from './SpinningWheel';
 import { readCssToken } from '@/shared/utils/cssToken';
+import { haptic } from '@/shared/utils/haptics';
 import PosterBackdrop from '@/shared/components/PosterBackdrop';
 import Modal from '@/shared/components/Modal';
 import styles from './WheelModal.module.css';
@@ -23,6 +24,11 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 const noop = () => {};
 
 const playSliceClick = (speed: number) => wheelSound.tick(speed);
+
+const feelSliceClick = (speed: number) => {
+  wheelSound.tick(speed);
+  haptic('tick');
+};
 
 function supportsPopover(element: HTMLElement): boolean {
   return typeof element.showPopover === 'function';
@@ -69,6 +75,7 @@ interface WheelModalProps {
   remainingDraws?: number;
   ratingScale?: RatingScale;
   letterboxdRatings?: boolean;
+  spunHere?: boolean;
 }
 
 export default function WheelModal({
@@ -89,6 +96,7 @@ export default function WheelModal({
   remainingDraws = 0,
   ratingScale,
   letterboxdRatings = false,
+  spunHere = false,
 }: Readonly<WheelModalProps>) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -165,7 +173,8 @@ export default function WheelModal({
   const handleWheelStop = useCallback(() => {
     setWheelStopped(true);
     wheelSound.fanfare();
-  }, []);
+    if (spunHere) haptic('success');
+  }, [spunHere]);
 
   const toggleSound = useCallback(() => {
     wheelSound.setEnabled(!wheelSound.active);
@@ -283,7 +292,7 @@ export default function WheelModal({
               weights={weights}
               winnerIndex={winnerIndex}
               durationMs={spinDurationMs}
-              onSliceChange={playSliceClick}
+              onSliceChange={spunHere ? feelSliceClick : playSliceClick}
               onStop={handleWheelStop}
               onDone={handleWheelDone}
             />
