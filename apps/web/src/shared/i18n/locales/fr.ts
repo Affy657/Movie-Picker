@@ -1458,13 +1458,33 @@ export const fr = {
         'La soirée est complète ({{max}} participants maximum). Demandez à l’hôte d’ouvrir une place pour la rejoindre.',
       full: 'La soirée est complète. Demandez à l’hôte d’ouvrir une place pour la rejoindre.',
       intro: 'Rejoignez la soirée pour proposer des films et voter.',
-      signedOutIntro:
-        'Chacun propose ses films et vote pour ceux des autres, puis la roue désigne le film de la soirée. Il suffit d’un compte pour participer.',
       invitedBy: '{{name}} vous invite à « {{title}} ».',
       invited: 'On vous invite à « {{title}} ».',
       votePrompt: 'Pour voter, rejoignez d’abord la soirée.',
       joinedTitle: 'Vous avez rejoint la soirée',
       joinedDescription: 'Proposez vos films et votez pour ceux des autres.',
+      joinedGuestDescription:
+        'Gardez ce lien pour retrouver votre place depuis un autre appareil ou navigateur.',
+      nameLabel: 'Votre prénom',
+      haveAccount: 'Vous avez un compte ?',
+      signIn: 'Se connecter',
+      namesake:
+        'Un invité s’appelle déjà {{name}}. Si c’est vous, ouvrez votre lien pour revenir : vous retrouverez votre place et vos votes.',
+      submitAs: 'Rejoindre en tant que {{name}}',
+      copyMyLink: 'Copier mon lien',
+      linkCopied: 'Lien copié',
+      createAccount: 'Créer un compte',
+      inApp: {
+        title: 'Ouvrez la soirée dans {{browser}}',
+        description:
+          '{{app}} oublie votre place quand vous le fermez. Dans {{browser}}, vous la retrouvez à chaque fois.',
+        descriptionUnnamed:
+          'Ce navigateur oublie votre place quand vous le fermez. Dans {{browser}}, vous la retrouvez à chaque fois.',
+        open: 'Ouvrir dans {{browser}}',
+        copyLink: 'Copier le lien',
+        copied: 'Lien copié',
+        joinHere: 'Rejoindre ici quand même',
+      },
     },
     removed: {
       kicker: 'Participation retirée',
@@ -1479,6 +1499,7 @@ export const fr = {
       title: 'Participants',
       empty: 'Personne n’a encore rejoint la soirée.',
       hostBadge: 'hôte',
+      guestBadge: 'invité',
       youBadge: 'Vous',
       youState: 'c’est vous',
       coHostBadge: 'Co-hôte',
@@ -4533,6 +4554,30 @@ export const fr = {
       openInBrowser: 'Ouvrir dans le navigateur',
       copyLink: 'Copier le lien',
       copied: 'Lien copié',
+    },
+  },
+  guest: {
+    menuAriaLabel: 'Votre place d’invité',
+    status: 'Invité, sans compte',
+    createAccount: 'Créer un compte',
+    copyLink: 'Copier mon lien pour revenir',
+    linkCopied: 'Lien copié',
+    signIn: 'Se connecter',
+    leave: 'Quitter la soirée sur cet appareil',
+    leaveTitle: 'Quitter la soirée sur cet appareil ?',
+    leaveBody:
+      'Votre place reste dans la soirée. Pour la retrouver, gardez votre lien pour revenir.',
+    leaveConfirm: 'Quitter',
+    keptNotice: 'Votre soirée, vos votes et vos notes passent dans le compte.',
+    browsers: {
+      safari: 'Safari',
+      chrome: 'Chrome',
+      other: 'votre navigateur',
+    },
+    inAppBanner: {
+      title: 'Votre place n’est gardée que dans {{app}}',
+      titleUnnamed: 'Votre place n’est gardée que dans ce navigateur',
+      description: 'Ouvrez la soirée dans {{browser}} pour la garder, vos votes vous suivent.',
     },
   },
   movedOrigin: {

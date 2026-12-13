@@ -40,6 +40,7 @@ export function mapEventData(raw: RawEventData): EventData {
         pseudo: p.pseudo,
         isCreator: p.isCreator ?? false,
         isCoHost: p.isCoHost ?? false,
+        isGuest: p.isGuest ?? false,
         avatarId: p.avatarId,
         handle: p.handle ?? null,
         accentColor: p.accentColor ?? null,

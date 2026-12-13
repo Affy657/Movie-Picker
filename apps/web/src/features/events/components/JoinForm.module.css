@@ -91,3 +91,23 @@
     animation: none;
   }
 }
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--container-xs);
+}
+
+.accountLine {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-comfortable);
+  color: var(--color-text-muted);
+}
+
+.accountLink {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-text);
+}

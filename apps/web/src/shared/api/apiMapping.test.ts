@@ -69,6 +69,7 @@ describe('mapEventData', () => {
         pseudo: 'Bob',
         isCreator: false,
         isCoHost: false,
+        isGuest: false,
         avatarId: undefined,
         handle: null,
         accentColor: null,

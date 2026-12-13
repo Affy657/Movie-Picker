@@ -14,6 +14,15 @@ describe('redactSensitiveUrl', () => {
     );
   });
 
+  it('masks a guest return link, in the fragment or in the query', () => {
+    expect(redactSensitiveUrl('https://www.movie-picker.fr/e/Ab3d#revenir=tok_1')).toBe(
+      `https://www.movie-picker.fr/e/Ab3d#revenir=${REDACTED_QUERY_VALUE}`
+    );
+    expect(redactSensitiveUrl('/e/Ab3d?revenir=tok_1&tab=movies')).toBe(
+      `/e/Ab3d?revenir=${REDACTED_QUERY_VALUE}&tab=movies`
+    );
+  });
+
   it('keeps the other parameters and the fragment untouched', () => {
     expect(redactSensitiveUrl('/reset?lang=fr&token=abc#form')).toBe(
       `/reset?lang=fr&token=${REDACTED_QUERY_VALUE}#form`

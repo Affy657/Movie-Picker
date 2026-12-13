@@ -2,6 +2,7 @@ import { ROUTES } from '@/app/routes';
 import { fetchApi, apiPath, apiUrl } from '@/shared/api/client';
 import type { ApiSchemas } from '@/shared/api/contract';
 import { mapEventData, mapParticipantData, mapMovieData } from '@/shared/api/apiMapping';
+import { setSessionHint } from '@/features/auth/session-hint';
 import type {
   EventConfigData,
   EventConfigPatchPayload,
@@ -100,6 +101,22 @@ export async function joinEvent(slug: string, pseudo: string): Promise<JoinEvent
     participant: mapParticipantData(raw.participant),
     isNew: raw.isNew,
     message: raw.message,
+  };
+}
+
+export type GuestJoinResponse = JoinEventResponse & { returnToken: string };
+
+export async function joinEventAsGuest(slug: string, pseudo: string): Promise<GuestJoinResponse> {
+  const raw = await fetchApi<ApiSchemas['GuestJoinResponse']>(
+    apiPath('events', slug, 'guest-join'),
+    { method: 'POST', body: JSON.stringify({ pseudo }) }
+  );
+  setSessionHint();
+  return {
+    participant: mapParticipantData(raw.participant),
+    isNew: raw.isNew,
+    message: '',
+    returnToken: raw.returnToken,
   };
 }
 

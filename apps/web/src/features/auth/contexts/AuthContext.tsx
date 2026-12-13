@@ -15,6 +15,7 @@ import {
   postAuthLogin,
   postAuthLogout,
   postAuthRegister,
+  postGuestResume,
   type LoginResult,
   type ProfilePatch,
 } from '@/features/auth/api/authApi';
@@ -42,9 +43,17 @@ import { entryOriginOf } from '@/shared/analytics/entryOrigin';
 import { applyUpdatedProfile } from '@/features/auth/utils/profileCache';
 import { endOnboarding, startOnboarding } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
+import {
+  forgetGuestReturnToken,
+  rememberGuestReturnToken,
+} from '@/shared/utils/guestReturnLink';
+
+export type GuestIdentity = { userId: string; displayName: string };
 
 type AuthContextValue = {
   user: UserProfile | null;
+  guest: GuestIdentity | null;
+  resumeGuest: (token: string) => Promise<void>;
   isLoading: boolean;
   authCheckFailed: boolean;
   signOutPending: boolean;
@@ -156,7 +165,18 @@ export function AuthProvider({
     retry: 2,
     retryDelay: sessionRetryDelay,
   });
-  const user = sessionUser ?? null;
+  const user = sessionUser && !sessionUser.isGuest ? sessionUser : null;
+  const guestId = sessionUser?.isGuest ? sessionUser.userId : null;
+  const guestName = sessionUser?.isGuest ? sessionUser.displayName : null;
+  const guest = useMemo<GuestIdentity | null>(
+    () => (guestId && guestName !== null ? { userId: guestId, displayName: guestName } : null),
+    [guestId, guestName]
+  );
+  const memberId = user?.userId ?? null;
+
+  useEffect(() => {
+    if (memberId) forgetGuestReturnToken();
+  }, [memberId]);
 
   const retryAuthCheck = useCallback(() => {
     void refetchSession();
@@ -318,9 +338,18 @@ export function AuthProvider({
       } finally {
         void dropBrowserPushSubscription();
       }
+      forgetGuestReturnToken();
       await endSession();
     },
     onSuccess: () => track('user_logged_out'),
+  });
+
+  const { mutateAsync: runResumeGuest } = useMutation({
+    mutationFn: async (token: string) => {
+      await postGuestResume(token);
+      rememberGuestReturnToken(token);
+      await invalidateSession();
+    },
   });
 
   const { mutateAsync: runPatchProfile } = useMutation({
@@ -361,6 +390,8 @@ export function AuthProvider({
 
   const logout = useCallback(() => runLogout(), [runLogout]);
 
+  const resumeGuest = useCallback((token: string) => runResumeGuest(token), [runResumeGuest]);
+
   const patchProfile = useCallback(
     (patch: ProfilePatch) => runPatchProfile(patch),
     [runPatchProfile]
@@ -369,6 +400,8 @@ export function AuthProvider({
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      guest,
+      resumeGuest,
       isLoading,
       authCheckFailed,
       signOutPending,
@@ -386,6 +419,8 @@ export function AuthProvider({
     }),
     [
       user,
+      guest,
+      resumeGuest,
       isLoading,
       authCheckFailed,
       signOutPending,

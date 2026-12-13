@@ -100,11 +100,8 @@ describe('EventDetail (MSW)', () => {
     expect(await screen.findByRole('heading', { name: 'Soirée démo' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /rejoindre la soirée/i })).toBeInTheDocument();
     expect(screen.getByText('Hôte vous invite à « Soirée démo ».')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
-      'href',
-      `/register?returnTo=${encodeURIComponent(`/e/${slug}?rejoindre=1`)}`
-    );
-    expect(screen.getByRole('link', { name: 'J’ai déjà un compte' })).toHaveAttribute(
+    expect(await screen.findByRole('textbox', { name: 'Votre prénom' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
       'href',
       `/login?returnTo=${encodeURIComponent(`/e/${slug}?rejoindre=1`)}`
     );
