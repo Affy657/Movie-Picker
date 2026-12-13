@@ -278,7 +278,7 @@ describe('JoinForm', () => {
       '/events/soiree/join',
       expect.objectContaining({ body: JSON.stringify({ pseudo: 'Hugo' }) })
     );
-    expect(screen.queryByRole('link', { name: 'Se connecter' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toBeInTheDocument();
   });
 
   it('still names the night when no participant is marked as its host', async () => {

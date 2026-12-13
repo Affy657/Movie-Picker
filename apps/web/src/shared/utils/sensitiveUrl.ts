@@ -12,7 +12,7 @@ const URL_SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
 
 const WHITESPACE_RUN = /(\s+)/;
 
-const GUEST_RETURN_FRAGMENT = new RegExp(`#${GUEST_RETURN_PARAM}=[^\\s#]*`, 'gi');
+const GUEST_RETURN_FRAGMENT = new RegExp(String.raw`#${GUEST_RETURN_PARAM}=[^\s#]*`, 'gi');
 
 const INVITE_PAGE_SEGMENTS = new Set(['l', 'g']);
 
