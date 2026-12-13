@@ -37,6 +37,14 @@
   background: var(--color-popcorn-sky);
 }
 
+@media (max-width: 47.9375rem) {
+  .view {
+    height: auto;
+    margin-inline: calc(var(--space-4) * -1);
+    aspect-ratio: 2 / 1;
+  }
+}
+
 .canvas {
   display: block;
   width: 100%;

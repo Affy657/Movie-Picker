@@ -12,6 +12,7 @@ import { readPopcornPalette, readPopcornSkinPalette } from './popcornPalette';
 import { createPopcornFrameWatch, nextPopcornDensity, popcornStartDensity } from './popcornQuality';
 import { createPopcornRun, type PopcornRun, type PopcornRunState } from './popcornRun';
 import type { PopcornSkinId } from './popcornSkins';
+import { popcornView, popcornWorldSize } from './popcornView';
 import type { PopcornSound } from './popcornSound';
 
 export const POPCORN_RESTART_DELAY_MS = 600;
@@ -81,7 +82,7 @@ function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, den
   canvas.width = Math.round(size.width * density);
   canvas.height = Math.round(size.height * density);
   ctx.setTransform(density, 0, 0, density, 0, 0);
-  return size;
+  return popcornView(size.width, size.height);
 }
 
 function idleLoop(state: PopcornRunState): PopcornLoop {
@@ -113,8 +114,9 @@ export function startPopcornLoop({
   now = () => performance.now(),
   reducedMotion = false,
 }: LoopOptions): PopcornLoop {
+  const startSize = canvasSize(canvas);
   let run: PopcornRun = createPopcornRun({
-    ...canvasSize(canvas),
+    ...popcornWorldSize(popcornView(startSize.width, startSize.height)),
     createRandom: createCourseRandom,
   });
   const ctx = canvas.getContext('2d');
@@ -122,7 +124,7 @@ export function startPopcornLoop({
 
   let density = popcornStartDensity(window.devicePixelRatio);
   const frameWatch = createPopcornFrameWatch();
-  fitCanvas(canvas, ctx, density);
+  const startView = fitCanvas(canvas, ctx, density);
   const scene: PopcornScene = {
     palette: readPopcornPalette(canvas),
     skin: readPopcornSkinPalette(skin, canvas),
@@ -135,7 +137,8 @@ export function startPopcornLoop({
     newBest: false,
     passed: null,
     effects: createPopcornEffects(),
-    layers: cachedPopcornLayers(density),
+    layers: cachedPopcornLayers(density * startView.scale),
+    view: startView,
   };
   let rivals: ReadonlyArray<PopcornRival> = [];
   const music = createPopcornMusic(() => sound.context());
@@ -172,9 +175,15 @@ export function startPopcornLoop({
   const sizeRun = (): boolean => {
     sized = true;
     resized = false;
-    const { width, height } = fitCanvas(canvas, ctx, density);
-    if (width === run.state.width && height === run.state.height) return false;
-    run = createPopcornRun({ width, height, createRandom: createCourseRandom });
+    const view = fitCanvas(canvas, ctx, density);
+    const world = popcornWorldSize(view);
+    if (view.scale !== scene.view.scale) {
+      scene.layers.release();
+      scene.layers = cachedPopcornLayers(density * view.scale);
+    }
+    scene.view = view;
+    if (world.width === run.state.width && world.height === run.state.height) return false;
+    run = createPopcornRun({ ...world, createRandom: createCourseRandom });
     return true;
   };
 
@@ -182,9 +191,9 @@ export function startPopcornLoop({
     const lighter = nextPopcornDensity(density);
     if (lighter === density) return;
     density = lighter;
-    fitCanvas(canvas, ctx, density);
+    scene.view = fitCanvas(canvas, ctx, density);
     scene.layers.release();
-    scene.layers = cachedPopcornLayers(density);
+    scene.layers = cachedPopcornLayers(density * scene.view.scale);
   };
 
   const watchFrame = (intervalMs: number) => {
