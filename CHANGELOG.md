@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.67.4] - 2026-12-13
+
 ### Changed
 
 - **Dossier technique réécrit** : il se lit comme une documentation et tient en trois fois moins de place. Il couvre la pile, l’architecture, six points techniques avec leur schéma et leurs liens vers le code, la sécurité, l’exploitation, les seuils qui bloquent une livraison et les choix techniques avec leur contrepartie.
@@ -1690,7 +1692,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.4...HEAD
+[1.67.4]: https://github.com/Affy657/Movie-Picker/compare/v1.67.3...v1.67.4
 [1.67.3]: https://github.com/Affy657/Movie-Picker/compare/v1.67.2...v1.67.3
 [1.67.2]: https://github.com/Affy657/Movie-Picker/compare/v1.67.1...v1.67.2
 [1.67.1]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...v1.67.1
