@@ -176,7 +176,7 @@ Seul endroit du projet où `<dialog>` et `::backdrop` sont écrits. Fermeture pa
 | `closeAriaLabel` | `string` | nom du bouton de fermeture, « Fermer » par défaut |
 | `onEscape` | `() => boolean` | reçoit Échap avant la fenêtre ; renvoyer `true` dit que la touche est traitée et garde la fenêtre ouverte (le retour d'une sous-vue), `false` laisse Échap fermer ; `Sheet` et `ResponsiveDialog` le transmettent |
 
-`data-testid` se pose sur le `<dialog>`, `dialogRef` en donne la référence à l'appelant. Une modale à titre passe par `title`, jamais par une barre de titre recopiée dans ses enfants. La fenêtre entre en fondu avec un léger glissement (`dialogEnter`, voile en `backdropEnter`), retirés sous `prefers-reduced-motion` ; la `Sheet` garde sa propre entrée. À l'ouverture, `showModal()` donne le focus au premier élément focalisable, la croix d'une modale à titre ; un descendant marqué `data-autofocus` le prend à sa place (l'`autoFocus` de React tombe avant `showModal()`, quand le `<dialog>` est encore fermé, et ne sert à rien ici).
+`data-testid` se pose sur le `<dialog>`, `dialogRef` en donne la référence à l'appelant. Une modale à titre passe par `title`, jamais par une barre de titre recopiée dans ses enfants. La fenêtre entre en fondu avec un léger glissement (`dialogEnter`, voile en `backdropEnter`) et sort de la même façon (`dialogExit`, `backdropExit`, `--duration-slow`), retirés sous `prefers-reduced-motion` ; la `Sheet` garde sa propre entrée et sa propre sortie. La sortie passe par `closeDialogWithExit` (`shared/utils/dialogExit.ts`), qu'appelle `useDialogOpen` : le `<dialog>` porte `data-closing` le temps de l'animation et ne se ferme qu'à sa fin (au plus `DIALOG_EXIT_MS`), rouvrir la fenêtre ou en ouvrir une autre termine la sortie, et une feuille déjà glissée hors de l'écran (`data-exit-done`) se ferme sans la rejouer. À l'ouverture, `showModal()` donne le focus au premier élément focalisable, la croix d'une modale à titre ; un descendant marqué `data-autofocus` le prend à sa place (l'`autoFocus` de React tombe avant `showModal()`, quand le `<dialog>` est encore fermé, et ne sert à rien ici).
 
 Trois briques donnent à toutes les modales le même corps et le même pied, exportées par `Modal.tsx` :
 
@@ -197,7 +197,7 @@ Dialogues déjà câblés dessus :
 
 ### Sheet
 
-Feuille ancrée en bas, glissable : le geste est `useSheetDrag` (`shared/hooks/`), `SheetDrag.module.css` porte la surface, la poignée et les animations d'entrée (`sheetEnter`, `sheetBackdropEnter`, retirées sous `prefers-reduced-motion`). `open`, `title`, `detail` (sur la ligne du titre), `onClose`, `footer`, `size` `md` / `lg`, `fixedHeight` (la feuille garde sa hauteur maximale), `titleSlots` (comme `Modal`), `bodyClassName`. Son en-tête est `DialogTitleBar`, toujours séparé du corps par un filet, dans la zone qu'on peut saisir pour glisser (un bouton, un champ ou un onglet ne lance pas le geste). La poignée ne se montre que sous 48 rem, là où le geste existe. Son corps prend toute la hauteur libre (`flex: 1 1 auto; min-height: 0`), donc le pied reste en bas même quand le contenu est court, et pose `overscroll-behavior: contain` : arrivé en butée, le geste ne passe pas à la page. Le pied est une rangée `space-between` : une rangée d'actions qui doit occuper toute la largeur passe par `ModalActions`.
+Feuille ancrée en bas, glissable : le geste est `useSheetDrag` (`shared/hooks/`), `SheetDrag.module.css` porte la surface, la poignée et les animations d'entrée et de sortie (`sheetEnter`, `sheetBackdropEnter`, `sheetExit`, `sheetBackdropExit`, retirées sous `prefers-reduced-motion`). Son contenu reste monté le temps de la sortie (`useLingeringOpen`). `open`, `title`, `detail` (sur la ligne du titre), `onClose`, `footer`, `size` `md` / `lg`, `fixedHeight` (la feuille garde sa hauteur maximale), `titleSlots` (comme `Modal`), `bodyClassName`. Son en-tête est `DialogTitleBar`, toujours séparé du corps par un filet, dans la zone qu'on peut saisir pour glisser (un bouton, un champ ou un onglet ne lance pas le geste). La poignée ne se montre que sous 48 rem, là où le geste existe. Son corps prend toute la hauteur libre (`flex: 1 1 auto; min-height: 0`), donc le pied reste en bas même quand le contenu est court, et pose `overscroll-behavior: contain` : arrivé en butée, le geste ne passe pas à la page. Le pied est une rangée `space-between` : une rangée d'actions qui doit occuper toute la largeur passe par `ModalActions`.
 
 ### ResponsiveDialog
 
@@ -314,6 +314,8 @@ Toute liste d'onglets du produit passe par là, y compris deux onglets dans une 
 | `ariaLabel` | `string` | |
 | `variant` | `underline` / `pill` / `chip` | `chip` : puces séparées, l'active pleine à la couleur du texte (sélections d'Explorer) |
 
+En `underline`, le trait de l'onglet actif est un indicateur posé dans l'onglet (`data-tab-indicator`), qui glisse et s'étire depuis l'onglet quitté (`MOTION_MS.slide`, immobile sous `prefers-reduced-motion`).
+
 `TabPanel` (`idBase`, le même que celui de `Tabs`, `tabKey`, `active`) rend le panneau associé.
 
 ### SegmentedRadioGroup
@@ -344,6 +346,8 @@ Cinq étoiles à demi-pas pour noter un film vu, valeur entière sur 10 (`1` à 
 | `size` | `md` / `lg` | `lg` (fenêtre de notation) porte des cellules de 44 px, `md` étend sa zone tactile |
 | `readOnly` | `true` | une note qu'on lit sans la changer (la note de soirée sur la fiche d'un film) : un seul `role="img"` nommé par `ariaLabel`, cinq étoiles dessinées sans bouton ; `onChange` et `starLabel` disparaissent du typage |
 
+L'étoile choisie rebondit (`pulseElement`) et le téléphone vibre brièvement là où il le peut (`haptic('select')`).
+
 ### ProgressBar
 
 La barre d'avancée fine suivie de son libellé : `value` (de 0 à 100, bornée), `label` (le texte visible à droite, un `<strong>` y passe en gras à la couleur du texte), `layout` (`inline` par défaut ; `stacked` pose le libellé au-dessus d'une piste pleine largeur et le laisse passer à la ligne, pour une tuile étroite), `className` (la largeur que l'appelant lui donne). La piste (`--space-1` de haut, `--color-surface-hover-strong`) est décorative (`aria-hidden`) : le libellé dit tout, aucun lecteur d'écran ne lit deux fois la même part. Le remplissage `--color-success` (`tone="primary"` le passe à `--color-primary`) prend sa largeur de `--progress-value`, posé en `style` par le composant. C'est l'avancée d'une liste créée ou enregistrée sous son titre (« 5 sur 8 vus, **63 %** », `ListProgress` de `features/library`), et celle d'une saga ou d'une sélection d'Explorer pour un membre connecté, comptée sur ses Films vus (`useWatchedKeys`). En `primary`, c'est la barre du classement d'un groupe (`GroupRanking`), la part de chaque membre rapportée au maximum de la stat, et en `stacked` l'avancée d'un cadre d'avatar verrouillé (`AvatarFramePanel`).
@@ -367,6 +371,18 @@ La barre d'avancée fine suivie de son libellé : `value` (de 0 à 100, bornée)
 - `ErrorBoundary` : attrape les erreurs de rendu et affiche `ServerErrorPage`.
 - `AccountChoiceLinks` : les deux liens d'un visiteur qui doit avoir un compte, « Créer un compte » en `primary` d'abord, « J’ai déjà un compte » en `secondary` ensuite, tous deux avec `returnTo` ; `fullWidth`, `onChoose('register' | 'login')` pour la mesure, `linkClassName` pour les dessiner en simples liens de la liste qui les porte (pied de page, encart « Une soirée ciné à plusieurs ? » de la fiche d'un film). Rendu sans conteneur, l'appelant pose sa rangée. C'est la carte « Rejoindre la soirée », les invitations à une liste ou à un groupe, les Paramètres d'un visiteur, et le pied de page une fois la session vérifiée.
 - `AccountPromptLink` : le lien d'une action réservée aux membres (Suivre, Enregistrer une liste) vu par un visiteur. Sans script il mène à l'inscription ; un clic simple ouvre un `ResponsiveDialog` (`title`, `message`) qui explique ce que le compte apporte puis propose `AccountChoiceLinks` en pleine largeur ; un clic avec modificateur garde l'ouverture dans un nouvel onglet. `aria-haspopup="dialog"`, `className` et `ariaLabel` pour le dessin du bouton qu'il remplace ; la fenêtre n'est montée qu'à la première ouverture.
+
+### Mouvement et vibration
+
+Tout ce qui bouge en JavaScript passe par `shared/utils/motion.ts` : `motionAllowed()` (faux sans `Element.animate`, donc dans les tests, et sous `prefers-reduced-motion`, que la règle globale de la fondation ne couvre pas pour les Web Animations), `MOTION_MS` et `MOTION_EASE` (les durées et courbes des jetons, en millisecondes), `pulseElement` (rebond), `popElementIn` (apparition), `rollElementIn` (chiffre qui roule), `slideElementFrom` (glissement FLIP), `enterElement` (entrée en fondu), `flashElement` (pose `data-flash` le temps de l'éclair). Rien n'y est jamais requis pour comprendre la page : sans mouvement, l'état final s'affiche d'un coup.
+
+- `RollingCount` : `value`, `className` ; un compteur dont la nouvelle valeur entre par le bas quand elle monte, par le haut quand elle descend. Ce sont les votes d'un film.
+- `useFlipList(ref, keys)` (`shared/hooks/`) : les enfants `data-flip-key` d'une liste glissent de leur ancienne place à la nouvelle quand l'ordre change, jusqu'à 60 éléments. C'est le classement d'une soirée ; `useMovieListLife` (`features/events/hooks/`) y ajoute l'éclair sur un film qu'un ami vient de proposer ou de voter et ramène à l'écran le film que je viens de proposer.
+- `motion.module.css` : `flashable` (l'éclair `--color-primary-tint` cerclé de `--color-primary` d'un élément marqué `data-flash`) et `popIn` (apparition à ressort, la pastille « Enregistré » des réglages et de la note), tous deux retirés sous `prefers-reduced-motion`.
+- Appui : `--press-scale` sur `:active` (tableau des jetons).
+- Page d'un film : `openWithPosterTransition` (`features/movies/utils/`) fait voler l'affiche touchée vers celle de la fiche (`data-hero-poster`) par une transition de vue, là où le navigateur en a (Safari 18) ; sinon la page s'ouvre comme avant.
+
+Vibration : `haptic(kind)` (`shared/utils/haptics.ts`), `tap` (vote), `select` (réaction, étoile), `tick` (part de la roue, espacé de 35 ms au moins), `success` (film proposé, roue arrêtée), `warning` (vote ou proposition refusés). Seulement sur Android : iPhone n'a pas `navigator.vibrate`. Jamais pour l'action d'un ami (la roue d'un autre ne vibre pas). La personne la coupe dans Apparence (`mp.haptics`), réglage absent quand l'appareil ne vibre pas.
 
 ### Divers
 
