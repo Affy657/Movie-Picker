@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import clsx from 'clsx';
 import { useTablistKeyboard } from '@/shared/hooks/useTablistKeyboard';
 import { useRailScroll } from '@/shared/hooks/useRailScroll';
+import { animateElement, MOTION_EASE, MOTION_MS } from '@/shared/utils/motion';
 import CountBadge from './CountBadge';
 import styles from './Tabs.module.css';
 
@@ -50,6 +51,35 @@ function useWheelToHorizontal(listRef: RefObject<HTMLDivElement | null>) {
     list.addEventListener('wheel', onWheel, { passive: false });
     return () => list.removeEventListener('wheel', onWheel);
   }, [listRef]);
+}
+
+interface IndicatorPlace {
+  left: number;
+  width: number;
+}
+
+function useSlidingIndicator(listRef: RefObject<HTMLDivElement | null>, active: string) {
+  const placeRef = useRef<IndicatorPlace | null>(null);
+
+  useLayoutEffect(() => {
+    const indicator = listRef.current?.querySelector('[data-tab-indicator]');
+    const previous = placeRef.current;
+    if (!indicator) {
+      placeRef.current = null;
+      return;
+    }
+    const rect = indicator.getBoundingClientRect();
+    placeRef.current = { left: rect.left, width: rect.width };
+    if (!previous || rect.width <= 0) return;
+    const dx = Math.round(previous.left - rect.left);
+    if (dx === 0 && previous.width === rect.width) return;
+    const scale = Math.round((previous.width / rect.width) * 1000) / 1000;
+    animateElement(
+      indicator,
+      [{ transform: `translateX(${dx}px) scaleX(${scale})` }, { transform: 'none' }],
+      { duration: MOTION_MS.slide, easing: MOTION_EASE.reveal }
+    );
+  }, [active, listRef]);
 }
 
 function tabButtonId(idBase: string, key: string): string {
@@ -106,7 +136,10 @@ export function Tabs<T extends string>({
     list.scrollTo({ left: list.scrollLeft + delta, behavior: 'instant' });
   }, [active]);
 
+  useSlidingIndicator(listRef, active);
+
   const fade = scrollFade(canScrollBack, canScrollForward);
+  const isUnderline = !isPill && !isChip;
 
   return (
     <div className={clsx(styles.listWrap, isPill && styles.pillWrap, className)}>
@@ -146,6 +179,9 @@ export function Tabs<T extends string>({
               {tab.badge != null && (
                 <CountBadge value={tab.badge} tone="neutral" className={styles.tabBadge} />
               )}
+              {isActive && isUnderline ? (
+                <span className={styles.indicator} aria-hidden data-tab-indicator />
+              ) : null}
             </button>
           );
         })}

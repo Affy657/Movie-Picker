@@ -42,6 +42,7 @@
 }
 
 .tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
@@ -80,7 +81,17 @@
 
 .tabActive {
   color: var(--color-primary-text);
-  border-bottom-color: var(--color-primary);
+}
+
+.indicator {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  background: var(--color-primary);
+  transform-origin: left;
+  pointer-events: none;
 }
 
 .tabLabel {
