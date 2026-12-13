@@ -303,6 +303,38 @@ function saucer(ctx: Ctx, paint: PopcornPaint, x: number, y: number, time: numbe
   }
 }
 
+const BIKE_EVERY_SECONDS = 10;
+const BIKE_PASS_SECONDS = 3.5;
+
+function flyingBike(ctx: Ctx, x: number, y: number, size: number, time: number) {
+  const wheel = size * 0.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(1.2, size * 0.06);
+  ctx.beginPath();
+  ctx.arc(x - size * 0.32, y, wheel, 0, FULL_TURN);
+  ctx.moveTo(x + size * 0.32 + wheel, y);
+  ctx.arc(x + size * 0.32, y, wheel, 0, FULL_TURN);
+  ctx.moveTo(x - size * 0.32, y);
+  ctx.lineTo(x - size * 0.05, y);
+  ctx.lineTo(x + size * 0.22, y - size * 0.28);
+  ctx.lineTo(x + size * 0.32, y);
+  ctx.moveTo(x - size * 0.32, y);
+  ctx.lineTo(x - size * 0.12, y - size * 0.26);
+  ctx.lineTo(x + size * 0.22, y - size * 0.28);
+  const pedal = Math.sin(time * 9) * size * 0.08;
+  ctx.moveTo(x - size * 0.12, y - size * 0.3);
+  ctx.lineTo(x - size * 0.02, y - size * 0.62);
+  ctx.moveTo(x - size * 0.1, y - size * 0.3);
+  ctx.lineTo(x - size * 0.02 + pedal, y - size * 0.04);
+  ctx.moveTo(x - size * 0.03, y - size * 0.55);
+  ctx.lineTo(x + size * 0.2, y - size * 0.36);
+  ctx.stroke();
+  dot(ctx, x - size * 0.02, y - size * 0.72, size * 0.09);
+  ctx.fillRect(x + size * 0.18, y - size * 0.38, size * 0.2, size * 0.12);
+  dot(ctx, x + size * 0.3, y - size * 0.45, size * 0.08);
+}
+
 function drawScifi(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time: number) {
   const { x, y, width, height } = screen;
   gradient(ctx, screen, [
@@ -365,10 +397,29 @@ function drawScifi(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time: num
     ctx.ellipse(planetX, planetY, planetR * 1.7, planetR * 0.38, -0.25, 0, Math.PI);
     ctx.stroke();
   });
-  ctx.fillStyle = paint.slate400;
-  dot(ctx, x + width * 0.82, y + height * 0.26, height * 0.07);
-  ctx.fillStyle = paint.slate500;
-  dot(ctx, x + width * 0.82 + 2, y + height * 0.26 + 1, height * 0.025);
+  const moonX = x + width * 0.8;
+  const moonY = y + height * 0.36;
+  const moonR = height * 0.24;
+  ctx.fillStyle = paint.amber100;
+  dot(ctx, moonX, moonY, moonR);
+  ctx.fillStyle = paint.slate300;
+  withAlpha(ctx, 0.45, () => {
+    dot(ctx, moonX - moonR * 0.35, moonY - moonR * 0.2, moonR * 0.18);
+    dot(ctx, moonX + moonR * 0.3, moonY + moonR * 0.3, moonR * 0.12);
+    dot(ctx, moonX + moonR * 0.15, moonY - moonR * 0.45, moonR * 0.08);
+  });
+  const ride = (time % BIKE_EVERY_SECONDS) / BIKE_PASS_SECONDS;
+  if (ride < 1) {
+    ctx.fillStyle = paint.blue950;
+    ctx.strokeStyle = paint.blue950;
+    flyingBike(
+      ctx,
+      moonX + (ride - 0.5) * width * 0.55,
+      moonY + moonR * 0.9 - moonR * 1.15 * Math.sin(ride * Math.PI),
+      moonR * 0.95,
+      time
+    );
+  }
   const pass = (time % 6) / 6;
   saucer(
     ctx,
@@ -463,6 +514,45 @@ function galleon(ctx: Ctx, size: number, time: number, sailColor: string) {
   ctx.fill();
 }
 
+function sharkFin(
+  ctx: Ctx,
+  paint: PopcornPaint,
+  x: number,
+  sea: number,
+  size: number,
+  facing: number
+) {
+  ctx.fillStyle = paint.violet950;
+  ctx.beginPath();
+  ctx.moveTo(x + facing * size * 0.45, sea);
+  ctx.quadraticCurveTo(
+    x + facing * size * 0.25,
+    sea - size * 0.75,
+    x - facing * size * 0.25,
+    sea - size
+  );
+  ctx.quadraticCurveTo(x - facing * size * 0.05, sea - size * 0.45, x - facing * size * 0.4, sea);
+  ctx.fill();
+  ctx.strokeStyle = paint.rose300;
+  ctx.lineWidth = 1;
+  withAlpha(ctx, 0.7, () => {
+    ctx.beginPath();
+    ctx.moveTo(x + facing * size * 0.45, sea);
+    ctx.quadraticCurveTo(
+      x + facing * size * 0.25,
+      sea - size * 0.75,
+      x - facing * size * 0.25,
+      sea - size
+    );
+    ctx.stroke();
+  });
+  ctx.fillStyle = paint.rose300;
+  withAlpha(ctx, 0.5, () => {
+    ctx.fillRect(x - size * 0.6, sea, size * 1.2, 1.2);
+    ctx.fillRect(x - facing * size * 1.3, sea + 2, size * 0.6, 1);
+  });
+}
+
 function drawPirates(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time: number) {
   const { x, y, width, height } = screen;
   const horizon = y + height * 0.64;
@@ -509,13 +599,27 @@ function drawPirates(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time: n
     );
   }
   const shipSize = height * 0.5;
+  const shipX = x + width * 0.28;
+  const circling = time * 0.7;
+  const finAhead = Math.sin(circling) > 0;
+  const circleFin = () =>
+    sharkFin(
+      ctx,
+      paint,
+      shipX + Math.cos(circling) * width * 0.2,
+      horizon + height * (0.15 + Math.sin(circling) * 0.07),
+      height * 0.13 * (0.85 + Math.sin(circling) * 0.15),
+      finAhead ? -1 : 1
+    );
+  if (!finAhead) circleFin();
   ctx.save();
-  ctx.translate(x + width * 0.28, horizon + height * 0.1 + Math.sin(time * 1.6) * 1.2);
+  ctx.translate(shipX, horizon + height * 0.1 + Math.sin(time * 1.6) * 1.2);
   ctx.rotate(Math.sin(time * 1.6 + 0.6) * 0.035);
   ctx.fillStyle = paint.violet950;
   ctx.strokeStyle = paint.violet950;
   galleon(ctx, shipSize, time, paint.purple950);
   ctx.restore();
+  if (finAhead) circleFin();
 }
 
 function fern(ctx: Ctx, x: number, base: number, size: number) {
@@ -595,6 +699,70 @@ function pterosaur(ctx: Ctx, x: number, y: number, time: number) {
   ctx.stroke();
 }
 
+function waterGlass(
+  ctx: Ctx,
+  paint: PopcornPaint,
+  x: number,
+  base: number,
+  size: number,
+  time: number
+) {
+  const beat = (time * 2.4) / Math.PI;
+  const age = beat - Math.floor(beat);
+  const jolt = Math.max(0, 1 - age * 5) * Math.sin(age * 60) * size * 0.015;
+  const topHalf = size * 0.3;
+  const footHalf = size * 0.23;
+  const top = base - size;
+  const waterY = base - size * 0.62;
+  const halfAt = (level: number) => footHalf + ((topHalf - footHalf) * (base - level)) / size;
+  const rim = size * 0.1;
+  ctx.save();
+  ctx.translate(jolt, 0);
+  ctx.fillStyle = paint.sky300;
+  withAlpha(ctx, 0.4, () => {
+    ctx.beginPath();
+    ctx.moveTo(x - halfAt(waterY), waterY);
+    ctx.lineTo(x + halfAt(waterY), waterY);
+    ctx.lineTo(x + footHalf, base);
+    ctx.lineTo(x - footHalf, base);
+    ctx.fill();
+  });
+  ctx.strokeStyle = paint.sky100;
+  ctx.lineWidth = 1.2;
+  withAlpha(ctx, 0.9, () => {
+    ctx.beginPath();
+    ctx.ellipse(x, waterY, halfAt(waterY), rim, 0, 0, FULL_TURN);
+    ctx.stroke();
+  });
+  for (const delay of [0, 0.25]) {
+    const spread = 0.2 + (0.8 * (age - delay)) / 0.6;
+    if (age < delay || spread >= 1) continue;
+    withAlpha(ctx, (1 - spread) * 1.25, () => {
+      ctx.beginPath();
+      ctx.ellipse(x, waterY, halfAt(waterY) * spread, rim * spread, 0, 0, FULL_TURN);
+      ctx.stroke();
+    });
+  }
+  ctx.strokeStyle = paint.slate100;
+  ctx.lineWidth = 1.5;
+  withAlpha(ctx, 0.85, () => {
+    ctx.beginPath();
+    ctx.moveTo(x - topHalf, top);
+    ctx.lineTo(x - footHalf, base);
+    ctx.lineTo(x + footHalf, base);
+    ctx.lineTo(x + topHalf, top);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x, top, topHalf, rim, 0, 0, FULL_TURN);
+    ctx.stroke();
+  });
+  ctx.fillStyle = paint.slate100;
+  withAlpha(ctx, 0.35, () =>
+    ctx.fillRect(x - topHalf * 0.7, top + size * 0.12, size * 0.05, size * 0.7)
+  );
+  ctx.restore();
+}
+
 function drawDinosaurs(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time: number) {
   const { x, y, width, height } = screen;
   const ground = y + height * 0.84;
@@ -646,6 +814,7 @@ function drawDinosaurs(ctx: Ctx, paint: PopcornPaint, screen: GenreScreen, time:
     if (hash(index + 4) < 0.4) return;
     fern(ctx, left + hash(index) * 50, y + height, height * (0.16 + hash(index + 6) * 0.1));
   });
+  waterGlass(ctx, paint, x + width * 0.86, y + height - 2, height * 0.5, time);
 }
 
 function detective(ctx: Ctx, x: number, base: number, size: number) {

@@ -378,6 +378,84 @@ function peaksPanorama(
   }
 }
 
+const CHASE_EVERY_SECONDS = 14;
+const CHASE_RUN_SECONDS = 5;
+
+function explorer(
+  ctx: Ctx,
+  paint: PopcornPaint,
+  x: number,
+  base: number,
+  size: number,
+  time: number
+) {
+  const stride = Math.sin(time * 18) * size * 0.22;
+  ctx.strokeStyle = paint.amber900;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1.4, size * 0.12);
+  ctx.beginPath();
+  ctx.moveTo(x, base - size * 0.45);
+  ctx.lineTo(x + stride, base);
+  ctx.moveTo(x, base - size * 0.45);
+  ctx.lineTo(x - stride, base);
+  ctx.moveTo(x + size * 0.04, base - size * 0.72);
+  ctx.lineTo(x + size * 0.3, base - size * 0.55 + stride * 0.3);
+  ctx.moveTo(x + size * 0.04, base - size * 0.72);
+  ctx.lineTo(x - size * 0.22, base - size * 0.6 - stride * 0.3);
+  ctx.stroke();
+  ctx.fillStyle = paint.amber700;
+  ctx.beginPath();
+  ctx.moveTo(x - size * 0.1, base - size * 0.45);
+  ctx.lineTo(x + size * 0.14, base - size * 0.45);
+  ctx.lineTo(x + size * 0.12, base - size * 0.8);
+  ctx.lineTo(x - size * 0.06, base - size * 0.8);
+  ctx.fill();
+  ctx.fillStyle = paint.orange100;
+  dot(ctx, x + size * 0.05, base - size * 0.88, size * 0.09);
+  ctx.fillStyle = paint.amber900;
+  ctx.fillRect(x - size * 0.14, base - size * 0.95, size * 0.38, size * 0.05);
+  ctx.fillRect(x - size * 0.04, base - size * 1.04, size * 0.18, size * 0.1);
+}
+
+function boulder(ctx: Ctx, paint: PopcornPaint, x: number, base: number, radius: number) {
+  const centreY = base - radius;
+  ctx.fillStyle = paint.amber100;
+  withAlpha(ctx, 0.35, () => {
+    dot(ctx, x - radius * 1.1, base - radius * 0.25, radius * 0.35);
+    dot(ctx, x - radius * 1.5, base - radius * 0.45, radius * 0.25);
+  });
+  ctx.fillStyle = paint.slate400;
+  dot(ctx, x, centreY, radius);
+  ctx.fillStyle = paint.slate500;
+  ctx.beginPath();
+  ctx.arc(x, centreY, radius, -0.4, Math.PI * 0.75);
+  ctx.fill();
+  const spin = x / radius;
+  ctx.strokeStyle = paint.slate700;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (const crack of [0, 2.1, 4.2]) {
+    const angle = spin + crack;
+    ctx.moveTo(x + Math.cos(angle) * radius * 0.2, centreY + Math.sin(angle) * radius * 0.2);
+    ctx.lineTo(
+      x + Math.cos(angle + 0.3) * radius * 0.85,
+      centreY + Math.sin(angle + 0.3) * radius * 0.85
+    );
+  }
+  ctx.stroke();
+}
+
+function drawChase(ctx: Ctx, paint: PopcornPaint, screen: StageScreen, time: number) {
+  const run = (time % CHASE_EVERY_SECONDS) / CHASE_RUN_SECONDS;
+  if (run >= 1) return;
+  const { x, y, width, height } = screen;
+  const base = y + height * 0.95;
+  const runnerX = x - width * 0.1 + run * width * 1.4;
+  const radius = height * 0.22;
+  boulder(ctx, paint, runnerX - width * 0.19, base, radius);
+  explorer(ctx, paint, runnerX, base, height * 0.24, time);
+}
+
 export function drawAdventureStage(
   ctx: Ctx,
   paint: PopcornPaint,
@@ -419,6 +497,7 @@ export function drawAdventureStage(
     y + height * 0.3 + Math.sin(time * 0.8) * 3,
     height * 0.1
   );
+  drawChase(ctx, paint, screen, time);
 }
 
 function firework(ctx: Ctx, x: number, y: number, radius: number, fade: number, color: string) {
@@ -486,6 +565,102 @@ function creditsFade(ctx: Ctx, paint: PopcornPaint, screen: StageScreen, from: n
   ctx.fillRect(screen.x, Math.min(from, to), screen.width, Math.abs(to - from));
 }
 
+const TIME_CAR_EVERY_SECONDS = 12;
+const TIME_CAR_DRIVE_SECONDS = 1.6;
+const TIME_CAR_TRAIL_SECONDS = 4;
+
+function timeCar(
+  ctx: Ctx,
+  paint: PopcornPaint,
+  x: number,
+  base: number,
+  size: number,
+  time: number
+) {
+  ctx.fillStyle = paint.slate300;
+  ctx.beginPath();
+  ctx.moveTo(x - size * 0.5, base - size * 0.07);
+  ctx.lineTo(x - size * 0.5, base - size * 0.22);
+  ctx.lineTo(x - size * 0.16, base - size * 0.24);
+  ctx.lineTo(x - size * 0.06, base - size * 0.34);
+  ctx.lineTo(x + size * 0.14, base - size * 0.34);
+  ctx.lineTo(x + size * 0.26, base - size * 0.22);
+  ctx.lineTo(x + size * 0.52, base - size * 0.16);
+  ctx.lineTo(x + size * 0.52, base - size * 0.07);
+  ctx.fill();
+  ctx.fillStyle = paint.slate700;
+  ctx.beginPath();
+  ctx.moveTo(x - size * 0.03, base - size * 0.31);
+  ctx.lineTo(x + size * 0.12, base - size * 0.31);
+  ctx.lineTo(x + size * 0.21, base - size * 0.23);
+  ctx.lineTo(x - size * 0.1, base - size * 0.23);
+  ctx.fill();
+  ctx.fillRect(x - size * 0.48, base - size * 0.17, size * 0.98, size * 0.015);
+  ctx.fillStyle = paint.red500;
+  ctx.fillRect(x - size * 0.5, base - size * 0.2, size * 0.04, size * 0.04);
+  ctx.fillStyle = paint.gray950;
+  dot(ctx, x - size * 0.3, base - size * 0.08, size * 0.09);
+  dot(ctx, x + size * 0.32, base - size * 0.08, size * 0.09);
+  ctx.fillStyle = paint.cyan400;
+  for (let spark = 0; spark < 3; spark++)
+    withAlpha(ctx, hash(Math.floor(time * 20) + spark * 7), () =>
+      dot(
+        ctx,
+        x + size * (hash(Math.floor(time * 20) + spark) - 0.5),
+        base - size * (0.1 + hash(Math.floor(time * 20) + spark + 3) * 0.35),
+        size * 0.03
+      )
+    );
+}
+
+function fireTrail(
+  ctx: Ctx,
+  paint: PopcornPaint,
+  from: number,
+  to: number,
+  line: number,
+  time: number
+) {
+  if (to <= from) return;
+  ctx.fillStyle = paint.orange600;
+  ctx.fillRect(from, line - 1.5, to - from, 2);
+  const flicker = Math.floor(time * 14);
+  for (let flame = from; flame < to; flame += 3) {
+    ctx.fillStyle = hash(flame * 3 + flicker) < 0.5 ? paint.orange400 : paint.amber400;
+    dot(ctx, flame, line - 1 - hash(flame + flicker) * 1.5, 0.8 + hash(flame + flicker + 5) * 0.9);
+  }
+}
+
+function drawTimeCar(ctx: Ctx, paint: PopcornPaint, screen: StageScreen, time: number) {
+  const { x, y, width, height } = screen;
+  const since = time % TIME_CAR_EVERY_SECONDS;
+  const ends = TIME_CAR_DRIVE_SECONDS + TIME_CAR_TRAIL_SECONDS;
+  if (since >= ends) return;
+  const base = y + height * 0.9;
+  const size = height * 0.42;
+  const start = x + size * 0.52;
+  const stop = x + width * 0.62;
+  const drive = Math.min(1, since / TIME_CAR_DRIVE_SECONDS);
+  const carX = start + (stop - start) * drive * drive;
+  const fade =
+    since <= TIME_CAR_DRIVE_SECONDS
+      ? 1
+      : 1 - (since - TIME_CAR_DRIVE_SECONDS) / TIME_CAR_TRAIL_SECONDS;
+  withAlpha(ctx, fade, () => {
+    fireTrail(ctx, paint, x, carX - size * 0.3, base - 1, time);
+    fireTrail(ctx, paint, x, carX - size * 0.4, base + 3, time + 0.5);
+  });
+  if (since < TIME_CAR_DRIVE_SECONDS) {
+    withAlpha(ctx, since / 0.3, () => timeCar(ctx, paint, carX, base, size, time));
+    return;
+  }
+  const flash = (since - TIME_CAR_DRIVE_SECONDS) / 0.5;
+  if (flash < 1) {
+    ctx.fillStyle = paint.slate50;
+    withAlpha(ctx, 1 - flash, () => dot(ctx, stop, base - size * 0.2, size * (0.15 + flash * 0.3)));
+  }
+}
+
 export function drawCreditsStage(ctx: Ctx, paint: PopcornPaint, screen: StageScreen, time: number) {
   const { x, y, width, height } = screen;
   ctx.fillStyle = paint.black;
@@ -516,4 +691,5 @@ export function drawCreditsStage(ctx: Ctx, paint: PopcornPaint, screen: StageScr
   }
   creditsFade(ctx, paint, screen, y, y + height * 0.25);
   creditsFade(ctx, paint, screen, y + height, y + height * 0.75);
+  drawTimeCar(ctx, paint, screen, time);
 }
