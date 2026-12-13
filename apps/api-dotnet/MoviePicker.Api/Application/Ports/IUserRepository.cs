@@ -98,4 +98,8 @@ public interface IUserRepository
     Task<User> AddAsync(User user, CancellationToken ct = default);
     Task<User> UpdateAsync(User user, CancellationToken ct = default);
     Task<bool> DeleteAsync(string id, CancellationToken ct = default);
+
+    Task<User?> GetGuestByReturnTokenHashAsync(string tokenHash, CancellationToken ct = default);
+
+    Task ExtendGuestAsync(string userId, DateTimeOffset expiresAt, CancellationToken ct = default);
 }

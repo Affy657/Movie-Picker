@@ -494,6 +494,22 @@ public sealed class MongoUserRepository : IUserRepository
         return result.IsAcknowledged && result.DeletedCount > 0;
     }
 
+    public async Task<User?> GetGuestByReturnTokenHashAsync(string tokenHash, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(tokenHash))
+            return null;
+        var doc = await _collection
+            .Find(x => x.GuestReturnTokenHash == tokenHash && x.GuestExpiresAt != null)
+            .FirstOrDefaultAsync(ct);
+        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+    }
+
+    public Task ExtendGuestAsync(string userId, DateTimeOffset expiresAt, CancellationToken ct = default) =>
+        _collection.UpdateOneAsync(
+            x => x.Id == userId && x.GuestExpiresAt != null,
+            Builders<UserDocument>.Update.Set(x => x.GuestExpiresAt, expiresAt.UtcDateTime),
+            cancellationToken: ct);
+
     public const string PasskeyCredentialIndexName = "users_passkeys_credentialId_unique";
 
     private static void ThrowTypedDuplicateKey(MongoWriteException ex)

@@ -3523,6 +3523,7 @@ export const en: BaseLocale = {
     two_factor_setup_expired: 'The key has expired. Start again to get a new one.',
     invalid_credentials: 'Invalid credentials.',
     account_required: 'An account is required.',
+    guest_link_invalid: 'This return link no longer works.',
     wrong_password: 'Wrong password.',
     current_password_incorrect: 'Current password is incorrect.',
     confirmation_incorrect: 'Confirmation is incorrect.',

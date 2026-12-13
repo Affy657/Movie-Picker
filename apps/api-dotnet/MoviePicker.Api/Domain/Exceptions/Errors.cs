@@ -346,6 +346,9 @@ public static class Errors
     public static UnauthorizedException AccountRequired() =>
         new("An account is required", ErrorCodes.AccountRequired);
 
+    public static BadRequestException GuestLinkInvalid() =>
+        new("This return link no longer works", ErrorCodes.GuestLinkInvalid);
+
     public static UnauthorizedException WrongPassword() =>
         new("Wrong password", ErrorCodes.WrongPassword);
 

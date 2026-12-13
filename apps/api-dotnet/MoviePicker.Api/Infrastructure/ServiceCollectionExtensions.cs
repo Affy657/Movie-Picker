@@ -22,6 +22,7 @@ using MoviePicker.Api.Application.UseCases.FriendGroups;
 using MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.GlobalSearch;
+using MoviePicker.Api.Application.UseCases.GuestAccess;
 using MoviePicker.Api.Application.UseCases.LetterboxdImport;
 using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
@@ -552,6 +553,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISignInDeviceHandler, SignInDeviceHandler>();
         services.AddScoped<EventAudienceNotifier>();
         services.AddScoped<HostedNightsHandover>();
+        services.AddScoped<IGuestHandover, GuestHandover>();
         services.AddScoped<IGroupNightAnnouncer, GroupNightAnnouncer>();
         services.AddScoped<MyEventSummaryEnricher>();
         services.AddScoped<FriendGroupShowcaseReader>();

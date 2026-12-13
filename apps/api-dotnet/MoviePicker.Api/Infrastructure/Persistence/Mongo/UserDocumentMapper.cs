@@ -13,7 +13,7 @@ public static class UserDocumentMapper
         new()
         {
             Id = doc.Id,
-            Email = doc.Email,
+            Email = doc.Email ?? string.Empty,
             EmailVerifiedAt = doc.EmailVerifiedAt is { } verifiedAt ? new DateTimeOffset(verifiedAt, TimeSpan.Zero) : null,
             PasswordHash = doc.PasswordHash,
             DisplayName = doc.DisplayName,
@@ -63,6 +63,8 @@ public static class UserDocumentMapper
             PopcornBest = doc.PopcornBest,
             PopcornWeek = doc.PopcornWeek,
             PopcornWeekBest = doc.PopcornWeekBest,
+            GuestExpiresAt = doc.GuestExpiresAt is { } guestExpiresAt ? new DateTimeOffset(guestExpiresAt, TimeSpan.Zero) : null,
+            GuestReturnTokenHash = doc.GuestReturnTokenHash,
             CreatedAt = new DateTimeOffset(doc.CreatedAt, TimeSpan.Zero),
             UpdatedAt = new DateTimeOffset(doc.UpdatedAt, TimeSpan.Zero),
             Version = doc.Version
@@ -72,7 +74,7 @@ public static class UserDocumentMapper
         new()
         {
             Id = user.Id,
-            Email = user.Email,
+            Email = string.IsNullOrEmpty(user.Email) ? null : user.Email,
             EmailVerifiedAt = user.EmailVerifiedAt?.UtcDateTime,
             PasswordHash = user.PasswordHash,
             DisplayName = user.DisplayName,
@@ -126,6 +128,8 @@ public static class UserDocumentMapper
             PopcornBest = user.PopcornBest,
             PopcornWeek = user.PopcornWeek,
             PopcornWeekBest = user.PopcornWeekBest,
+            GuestExpiresAt = user.GuestExpiresAt?.UtcDateTime,
+            GuestReturnTokenHash = user.GuestReturnTokenHash,
             CreatedAt = user.CreatedAt.UtcDateTime,
             UpdatedAt = user.UpdatedAt.UtcDateTime,
             Version = user.Version
