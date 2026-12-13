@@ -128,6 +128,7 @@ Pastille, badge, filtre ou étiquette d'état. Quatre formes, exclusives : une �
 | `trailingIcon` | composant Lucide | une icône après le texte, décorative (`aria-hidden`) : le chevron d'une pastille qui ouvre une fenêtre |
 | `dot` | `boolean` / `'pulsing'` | un `StatusDot` devant le texte, qui pulse pour un état en cours (enregistrement) |
 | `dashed` | `boolean` | bordure pointillée : une place à prendre (inviter), une étape à venir |
+| `ticket` | `boolean` | talon de billet : encoches sur les côtés (masque), perforation pointillée entre l'icône et le texte, texte en petites capitales avec le décalage optique des capitales ; le badge « Soutien » du profil |
 | `onClick`, `selected`, `ariaLabel`, `disabled` | | forme action ; `selected` pose le style plein et `aria-pressed`, laissé `undefined` le bouton est une action, pas un interrupteur |
 | `onRemove`, `removeAriaLabel` | | forme retirable : croix de retrait, zone tactile de 44 px |
 | `href`, `external`, `ariaLabel` | | forme lien : un `<Link>` du routeur pour une route de l'application, un `<a>` qui ouvre un nouvel onglet avec `rel="noopener noreferrer"` quand `external` est posé |
@@ -350,7 +351,7 @@ La barre d'avancée fine suivie de son libellé : `value` (de 0 à 100, bornée)
 
 | Composant | Props | Rôle |
 |---|---|---|
-| `Tooltip` | `label` (le texte de la bulle), `placement` `top` / `bottom` / `left` / `right`, `delayMs`, `focusable`, `disabled` (ne rend pas la bulle) | apparaît au survol et au focus, jamais seul vecteur d'une information |
+| `Tooltip` | `label` (le texte de la bulle), `placement` `top` / `bottom` / `left` / `right`, `delayMs`, `focusable` (souligné en pointillés, sauf `underline={false}` quand le déclencheur se lit déjà comme un badge), `disabled` (ne rend pas la bulle) | apparaît au survol et au focus, jamais seul vecteur d'une information |
 | `InfoBubble` | `label` (titre visible du panneau et nom du bouton d'aide), contenu en enfants | l'aide contextuelle d'un champ ou d'un réglage ; le panneau, sur la surface des panneaux flottants, se place par `useFixedPopover` (320 px au plus, 8 px du bord, retourné au-dessus du bouton et plafonné en hauteur quand la place manque, comme un menu), se ferme par son `LinkButton`, Échap ou un clic dehors ; le bouton Fermer et Échap rendent le focus au bouton d'aide |
 
 ### États de page

@@ -51,7 +51,7 @@ export default function ProfileHeader({
             <h1 id="profile-heading" className={styles.name}>
               {profile.displayName}
             </h1>
-            {profile.isSupporter && <SupporterBadge />}
+            {profile.isSupporter && <SupporterBadge className={styles.supporter} />}
           </div>
 
           <div className={styles.actions}>

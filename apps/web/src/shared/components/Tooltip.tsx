@@ -13,6 +13,7 @@ type TooltipProps = {
   disabled?: boolean;
   className?: string;
   focusable?: boolean;
+  underline?: boolean;
 };
 
 export default function Tooltip({
@@ -23,6 +24,7 @@ export default function Tooltip({
   disabled = false,
   className,
   focusable = false,
+  underline = true,
 }: Readonly<TooltipProps>) {
   const bubbleId = useId();
   const [visible, setVisible] = useState(false);
@@ -68,7 +70,12 @@ export default function Tooltip({
 
   return (
     <span
-      className={clsx(styles.wrapper, focusable && styles.wrapperFocusable, className)}
+      className={clsx(
+        styles.wrapper,
+        focusable && styles.wrapperFocusable,
+        focusable && underline && styles.underline,
+        className
+      )}
       onPointerEnter={() => show(false)}
       onPointerLeave={() => hide(true)}
       onFocus={() => show(true)}
