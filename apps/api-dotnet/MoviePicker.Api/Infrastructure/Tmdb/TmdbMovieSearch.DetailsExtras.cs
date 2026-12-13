@@ -9,6 +9,7 @@ public sealed partial class TmdbMovieSearch
 {
     private const string ProfileBase = "https://image.tmdb.org/t/p/w185";
     private const string CertificationRegion = "FR";
+    private const string ReleaseDatesProperty = "release_dates";
     private const int LimitedTheatricalReleaseType = 2;
     private const int TheatricalReleaseType = 3;
     private const int MaxProductionCompanies = 3;
@@ -88,8 +89,8 @@ public sealed partial class TmdbMovieSearch
 
     private static string? ReadFrenchTheatricalDate(JsonElement root)
     {
-        if (ReadRegionEntry(root, "release_dates", CertificationRegion) is not { } regional
-            || ReadArray(regional, "release_dates") is not { } releases)
+        if (ReadRegionEntry(root, ReleaseDatesProperty, CertificationRegion) is not { } regional
+            || ReadArray(regional, ReleaseDatesProperty) is not { } releases)
             return null;
         return releases.EnumerateArray()
             .Where(release => release.ValueKind == JsonValueKind.Object && IsTheatrical(release))
@@ -244,8 +245,8 @@ public sealed partial class TmdbMovieSearch
 
     private static string? ReadFilmCertification(JsonElement root, string region)
     {
-        if (ReadRegionEntry(root, "release_dates", region) is not { } regional
-            || ReadArray(regional, "release_dates") is not { } releases)
+        if (ReadRegionEntry(root, ReleaseDatesProperty, region) is not { } regional
+            || ReadArray(regional, ReleaseDatesProperty) is not { } releases)
             return null;
 
         string? firstRated = null;
