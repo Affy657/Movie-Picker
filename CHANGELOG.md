@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.67.0] - 2026-12-13
+
 ### Added
 
 - **Rejoindre une soirée sans compte** : un prénom suffit pour entrer dans une soirée et y faire comme les autres (proposer, voter, réagir, noter). Un lien pour revenir retrouve votre place depuis un autre appareil ou navigateur, et ouvert depuis Snapchat ou Instagram, la soirée propose d’abord de passer dans Safari ou Chrome. Créer un compte ou se connecter ensuite garde la soirée, les votes et les notes. Une place d’invité s’oublie 90 jours après la dernière visite.
@@ -1660,7 +1662,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.66.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...HEAD
+[1.67.0]: https://github.com/Affy657/Movie-Picker/compare/v1.66.2...v1.67.0
 [1.66.2]: https://github.com/Affy657/Movie-Picker/compare/v1.66.1...v1.66.2
 [1.66.1]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...v1.66.1
 [1.66.0]: https://github.com/Affy657/Movie-Picker/compare/v1.65.3...v1.66.0

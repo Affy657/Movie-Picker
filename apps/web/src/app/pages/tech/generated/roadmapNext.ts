@@ -2,7 +2,6 @@
 
 export const ROADMAP_NEXT: readonly { fr: string; en: string }[] = [
   { fr: 'Film ouvert sur sa plateforme', en: 'Open a movie on its platform' },
-  { fr: 'Plus de choses sans compte', en: 'More without an account' },
   { fr: 'Création d’une soirée', en: 'Creating an event' },
   { fr: 'Paramètres d’une soirée', en: 'Event settings' },
   { fr: 'Listes de la communauté', en: 'Community lists' },
