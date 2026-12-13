@@ -47,6 +47,7 @@ const canvas2dStub = {
   closePath: noop,
   moveTo: noop,
   lineTo: noop,
+  bezierCurveTo: noop,
   arc: noop,
   fill: noop,
   stroke: noop,

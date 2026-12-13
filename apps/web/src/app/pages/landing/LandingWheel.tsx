@@ -13,7 +13,7 @@ import shared from './landingShared.module.css';
 import styles from './LandingWheel.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 
-const SPIN_SAFETY_MS = WHEEL_SPIN_DURATION_MS + 600;
+const SPIN_SAFETY_MS = WHEEL_SPIN_DURATION_MS + 2000;
 const MOUNT_FALLBACK_MS = 1500;
 
 const WHEEL_MOVIES: MovieData[] = DEMO_WHEEL_MOVIES.map((title, index) => ({

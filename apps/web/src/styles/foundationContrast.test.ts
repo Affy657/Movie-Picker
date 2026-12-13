@@ -267,7 +267,7 @@ describe('foundation colour roles', () => {
     const segments = [...BLOCKS.flatMap((block) => [...block.declarations.keys()])].filter((name) =>
       /^--color-wheel-\d+$/.test(name)
     );
-    expect(segments).toHaveLength(12);
+    expect(segments).toHaveLength(6);
     expect(
       failures(
         scope,

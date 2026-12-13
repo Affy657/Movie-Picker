@@ -18,7 +18,6 @@ function wheelState(overrides: Partial<EventWheelState> = {}): EventWheelState {
     spinWinner: null,
     spinPool: [],
     spinWeights: [],
-    weightedDraw: false,
     winnerIndex: -1,
     wheelKey: 0,
     spinDurationMs: 7500,

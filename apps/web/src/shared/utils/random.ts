@@ -15,3 +15,13 @@ export function randomIndex(length: number): number {
 export function randomCenteredUnit(): number {
   return randomUint32() / UINT32_MAX - 0.5;
 }
+
+const MAX_RANDOM_VALUES_PER_CALL = 65_536 / Uint32Array.BYTES_PER_ELEMENT;
+
+export function randomSignedUnits(count: number): Float32Array {
+  const draws = new Uint32Array(count);
+  for (let start = 0; start < count; start += MAX_RANDOM_VALUES_PER_CALL) {
+    crypto.getRandomValues(draws.subarray(start, start + MAX_RANDOM_VALUES_PER_CALL));
+  }
+  return Float32Array.from(draws, (draw) => (draw / UINT32_MAX) * 2 - 1);
+}
