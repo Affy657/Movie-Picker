@@ -107,6 +107,8 @@ public sealed class GetMovieDetailsHandlerTests
     }
 
     private static readonly string[] ProductionCountries = ["GB", "US"];
+    private static readonly string[] Studios = ["Legendary Pictures", "Syncopy"];
+    private static readonly string[] Networks = ["Netflix"];
 
     private static Mock<ITmdbMovieSearch> TmdbAnswering(TmdbMovieDetailsExtras? extras)
     {
@@ -133,7 +135,10 @@ public sealed class GetMovieDetailsHandlerTests
             CastMembers: [new TmdbCastMember("Leonardo DiCaprio", "Cobb", "https://image.tmdb.org/t/p/w185/leo.jpg"), new TmdbCastMember("Elliot Page", null, null)],
             Crew: [new TmdbCrewCredit(TmdbCrewJobs.Director, "Christopher Nolan"), new TmdbCrewCredit(TmdbCrewJobs.Composer, "Hans Zimmer")],
             Videos: [new TmdbVideo("abc", "Bande-annonce VF", "Trailer", "fr"), new TmdbVideo("def", "Clip", "Clip", null)],
-            ContentWarnings: [ContentWarning.Adult, ContentWarning.Horror]));
+            ContentWarnings: [ContentWarning.Adult, ContentWarning.Horror],
+            FrenchReleaseDate: "2010-07-21",
+            Revenue: 839_030_630,
+            ProductionCompanies: Studios));
 
         var result = await Build(tmdb).HandleAsync(27205, MovieMediaType.Movie, CatalogLanguage.French);
 
@@ -162,6 +167,29 @@ public sealed class GetMovieDetailsHandlerTests
         Assert.Equal(("abc", "Bande-annonce VF", "Trailer", "fr"), (result.Videos[0].Key, result.Videos[0].Name, result.Videos[0].Type, result.Videos[0].Language));
         Assert.Null(result.Videos[1].Language);
         Assert.Equal([ContentWarning.Adult, ContentWarning.Horror], result.ContentWarnings);
+        Assert.Equal("2010-07-21", result.FrenchReleaseDate);
+        Assert.Equal(839_030_630L, result.Revenue);
+        Assert.Equal(Studios, result.ProductionCompanies);
+    }
+
+    [Fact]
+    public async Task HandleAsync_RunningSeries_MapsItsNetworksStatusAndNextEpisode()
+    {
+        var tmdb = new Mock<ITmdbMovieSearch>();
+        tmdb.Setup(t => t.GetDetailsAsync(1399, MovieMediaType.Tv, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TmdbMovieDetails(
+                1399, "Série", null, null, null, [], null, [], [], "2011-04-17",
+                Extras: new TmdbMovieDetailsExtras(
+                    null, null, [], null, null, null, null, null, [], [], [],
+                    Networks: Networks,
+                    SeriesStatus: SeriesStatus.Returning,
+                    NextEpisode: new TmdbNextEpisode("2027-02-18", 2, 5))));
+
+        var result = await Build(tmdb).HandleAsync(1399, MovieMediaType.Tv, CatalogLanguage.French);
+
+        Assert.Equal(Networks, result!.Networks);
+        Assert.Equal(SeriesStatus.Returning, result.SeriesStatus);
+        Assert.Equal(("2027-02-18", 2, 5), (result.NextEpisode!.AirDate, result.NextEpisode.SeasonNumber, result.NextEpisode.EpisodeNumber));
     }
 
     [Fact]
@@ -182,5 +210,11 @@ public sealed class GetMovieDetailsHandlerTests
         Assert.Empty(result.Crew);
         Assert.Empty(result.Videos);
         Assert.Empty(result.ContentWarnings);
+        Assert.Null(result.FrenchReleaseDate);
+        Assert.Null(result.Revenue);
+        Assert.Empty(result.ProductionCompanies);
+        Assert.Empty(result.Networks);
+        Assert.Null(result.SeriesStatus);
+        Assert.Null(result.NextEpisode);
     }
 }

@@ -80,7 +80,10 @@ public sealed class MovieDetailsEndpointTests : IClassFixture<MoviePickerApplica
                     DirectorId: 525,
                     CastMembers: [new TmdbCastMember("Leonardo DiCaprio", null, "https://image.tmdb.org/t/p/w185/leo.jpg")],
                     Crew: [new TmdbCrewCredit(TmdbCrewJobs.Writer, "Christopher Nolan")],
-                    Videos: [new TmdbVideo("abc", "Bande-annonce VF", "Trailer", "fr")]))
+                    Videos: [new TmdbVideo("abc", "Bande-annonce VF", "Trailer", "fr")],
+                    FrenchReleaseDate: "2010-07-21",
+                    Revenue: 839_030_630,
+                    ProductionCompanies: ["Syncopy"]))
         };
         using var client = CreateClientWith(fake);
 
@@ -112,6 +115,38 @@ public sealed class MovieDetailsEndpointTests : IClassFixture<MoviePickerApplica
         Assert.Equal("Bande-annonce VF", video.GetProperty("name").GetString());
         Assert.Equal("Trailer", video.GetProperty("type").GetString());
         Assert.Equal("fr", video.GetProperty("language").GetString());
+        Assert.Equal("2010-07-21", body.GetProperty("frenchReleaseDate").GetString());
+        Assert.Equal(839_030_630L, body.GetProperty("revenue").GetInt64());
+        Assert.Equal("Syncopy", Assert.Single(body.GetProperty("productionCompanies").EnumerateArray()).GetString());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("seriesStatus").ValueKind);
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("nextEpisode").ValueKind);
+    }
+
+    [Fact]
+    public async Task GetDetails_RunningSeries_ServesItsNetworksStatusAndNextEpisode()
+    {
+        var fake = new FakeTmdb
+        {
+            Details = new TmdbMovieDetails(
+                1399, "Série", null, null, null, [], null, [], [], "2011-04-17",
+                Extras: new TmdbMovieDetailsExtras(
+                    null, null, [], null, null, null, null, null, [], [], [],
+                    Networks: ["Netflix"],
+                    SeriesStatus: SeriesStatus.InProduction,
+                    NextEpisode: new TmdbNextEpisode("2027-02-18", 2, 5)))
+        };
+        using var client = CreateClientWith(fake);
+
+        var res = await client.GetAsync("/api/v1/movies/tmdb/1399/details?mediaType=tv");
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var body = await res.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
+        Assert.Equal("Netflix", Assert.Single(body.GetProperty("networks").EnumerateArray()).GetString());
+        Assert.Equal("inProduction", body.GetProperty("seriesStatus").GetString());
+        var next = body.GetProperty("nextEpisode");
+        Assert.Equal("2027-02-18", next.GetProperty("airDate").GetString());
+        Assert.Equal(2, next.GetProperty("seasonNumber").GetInt32());
+        Assert.Equal(5, next.GetProperty("episodeNumber").GetInt32());
     }
 
     [Fact]

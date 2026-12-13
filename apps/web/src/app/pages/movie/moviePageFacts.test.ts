@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   audienceOf,
-  budgetLabel,
+  dollarAmountLabel,
   countryNames,
   crewGroups,
   languageName,
@@ -45,15 +45,20 @@ describe('countryNames', () => {
   });
 });
 
-describe('budgetLabel', () => {
+describe('dollarAmountLabel', () => {
   it('writes the budget in compact dollars', () => {
-    expect(budgetLabel(165_000_000, 'fr')).toMatch(/^165\sM\s?\$$/u);
-    expect(budgetLabel(165_000_000, 'en')).toMatch(/165/);
+    expect(dollarAmountLabel(165_000_000, 'fr')).toMatch(/^165\sM\s?\$$/u);
+    expect(dollarAmountLabel(165_000_000, 'en')).toMatch(/165/);
+  });
+
+  it('keeps a decimal for a box office past a billion', () => {
+    expect(dollarAmountLabel(1_445_638_421, 'fr')).toMatch(/^1,4\sMd\s?\$$/u);
+    expect(dollarAmountLabel(1_445_638_421, 'en')).toMatch(/1\.4/);
   });
 
   it('gives nothing for an unknown budget', () => {
-    expect(budgetLabel(null, 'fr')).toBeNull();
-    expect(budgetLabel(0, 'fr')).toBeNull();
+    expect(dollarAmountLabel(null, 'fr')).toBeNull();
+    expect(dollarAmountLabel(0, 'fr')).toBeNull();
   });
 });
 

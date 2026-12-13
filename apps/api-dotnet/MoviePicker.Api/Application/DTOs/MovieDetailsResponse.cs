@@ -37,6 +37,19 @@ public sealed class MovieDetailsResponse
     public IReadOnlyList<MovieVideoResponse> Videos { get; init; } = Array.Empty<MovieVideoResponse>();
     public IReadOnlyList<ContentWarning> ContentWarnings { get; init; } = Array.Empty<ContentWarning>();
     public int? AgeRating { get; init; }
+    public string? FrenchReleaseDate { get; init; }
+    public long? Revenue { get; init; }
+    public IReadOnlyList<string> ProductionCompanies { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> Networks { get; init; } = Array.Empty<string>();
+    public SeriesStatus? SeriesStatus { get; init; }
+    public MovieNextEpisodeResponse? NextEpisode { get; init; }
+}
+
+public sealed class MovieNextEpisodeResponse
+{
+    public string AirDate { get; init; } = string.Empty;
+    public int SeasonNumber { get; init; }
+    public int EpisodeNumber { get; init; }
 }
 
 public sealed class MovieDetailsCollectionResponse

@@ -32,6 +32,14 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
           "runtime": 148,
           "release_date": "2010-07-15",
           "budget": 160000000,
+          "revenue": 839030630,
+          "status": "Released",
+          "production_companies": [
+            { "id": 923, "name": "Legendary Pictures" },
+            { "id": 9996, "name": "Syncopy" },
+            { "id": 174, "name": "Warner Bros. Pictures" },
+            { "id": 175, "name": "Fourth Studio" }
+          ],
           "vote_average": 8.4,
           "vote_count": 37112,
           "poster_path": "/inception.jpg",
@@ -84,9 +92,9 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
             "results": [
               { "iso_3166_1": "US", "release_dates": [{ "certification": "PG-13", "type": 3 }] },
               { "iso_3166_1": "FR", "release_dates": [
-                { "certification": "", "type": 1 },
-                { "certification": "U", "type": 4 },
-                { "certification": "12", "type": 3 }
+                { "certification": "", "type": 1, "release_date": "2010-07-08T00:00:00.000Z" },
+                { "certification": "U", "type": 4, "release_date": "2010-12-01T00:00:00.000Z" },
+                { "certification": "12", "type": 3, "release_date": "2010-07-21T00:00:00.000Z" }
               ] }
             ]
           }
@@ -100,6 +108,9 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
           "original_name": "Game of Thrones (original)",
           "original_language": "en",
           "first_air_date": "2011-04-17",
+          "status": "Ended",
+          "networks": [{ "id": 49, "name": "HBO" }],
+          "next_episode_to_air": null,
           "vote_count": 25000,
           "budget": 50000000,
           "belongs_to_collection": { "id": 1, "name": "Ignored" },
@@ -123,6 +134,9 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
         """;
 
     private static readonly string[] InceptionCountries = ["GB", "US"];
+    private static readonly string[] InceptionStudios = ["Legendary Pictures", "Syncopy", "Warner Bros. Pictures"];
+    private static readonly string[] SeriesNetworks = ["HBO"];
+    private static readonly string[] RunningSeriesNetworks = ["Netflix", "ABC"];
     private static readonly string[] SeriesCountries = ["US", "GB"];
     private static readonly string[] RankedVideoKeys = ["trailer-fr", "trailer-en", "trailer-none", "teaser-fr", "teaser-en", "clip-fr"];
 
@@ -171,6 +185,53 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
         Assert.Equal(37_112, extras.VoteCount);
         Assert.Equal(new TmdbCollectionReference(1_241, "Inception, la saga"), extras.Collection);
         Assert.Equal(525, extras.DirectorId);
+        Assert.Equal(839_030_630L, extras.Revenue);
+        Assert.Equal(InceptionStudios, extras.ProductionCompanies);
+        Assert.Empty(extras.Networks!);
+        Assert.Null(extras.SeriesStatus);
+        Assert.Null(extras.NextEpisode);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_Film_ReadsItsFrenchTheatricalReleaseDate()
+    {
+        var extras = await ExtrasOfAsync(InceptionJson, MovieMediaType.Movie);
+
+        Assert.Equal("2010-07-21", extras.FrenchReleaseDate);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_FilmFirstShownInAFewTheatres_TakesItsEarliestFrenchTheatricalDate()
+    {
+        var json = """
+            {"id":9,"title":"T","release_dates":{"results":[
+              {"iso_3166_1":"US","release_dates":[{"certification":"R","type":3,"release_date":"2026-01-02T00:00:00.000Z"}]},
+              {"iso_3166_1":"FR","release_dates":[
+                {"certification":"","type":3,"release_date":"2027-02-18T00:00:00.000Z"},
+                {"certification":"","type":2,"release_date":"2027-02-11T00:00:00.000Z"},
+                {"certification":"","type":4,"release_date":"2026-12-01T00:00:00.000Z"}
+              ]}
+            ]}}
+            """;
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Movie);
+
+        Assert.Equal("2027-02-11", extras.FrenchReleaseDate);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_FilmNeverShownInFrenchTheatres_HasNoFrenchReleaseDate()
+    {
+        var json = """
+            {"id":10,"title":"T","release_dates":{"results":[
+              {"iso_3166_1":"FR","release_dates":[{"certification":"","type":4,"release_date":"2026-12-01T00:00:00.000Z"}]},
+              {"iso_3166_1":"US","release_dates":[{"certification":"","type":3,"release_date":"2026-11-01T00:00:00.000Z"}]}
+            ]}}
+            """;
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Movie);
+
+        Assert.Null(extras.FrenchReleaseDate);
     }
 
     [Fact]
@@ -281,6 +342,12 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
         Assert.Equal(SeriesCountries, extras.ProductionCountries);
         Assert.Equal(25_000, extras.VoteCount);
         Assert.Equal("16", extras.Certification);
+        Assert.Equal(SeriesNetworks, extras.Networks);
+        Assert.Equal(SeriesStatus.Ended, extras.SeriesStatus);
+        Assert.Null(extras.NextEpisode);
+        Assert.Null(extras.FrenchReleaseDate);
+        Assert.Null(extras.Revenue);
+        Assert.Empty(extras.ProductionCompanies!);
         Assert.Null(extras.Budget);
         Assert.Null(extras.Collection);
         Assert.Null(extras.DirectorId);
@@ -410,5 +477,63 @@ public sealed class TmdbMovieSearchDetailsExtrasTests
 
         Assert.Single(requested);
         Assert.Equal(525, cached!.Extras!.DirectorId);
+    }
+
+    [Theory]
+    [InlineData("Returning Series", SeriesStatus.Returning)]
+    [InlineData("Ended", SeriesStatus.Ended)]
+    [InlineData("Canceled", SeriesStatus.Canceled)]
+    [InlineData("In Production", SeriesStatus.InProduction)]
+    [InlineData("Planned", SeriesStatus.Planned)]
+    [InlineData("Pilot", SeriesStatus.Pilot)]
+    public async Task GetDetailsAsync_Series_ReadsItsStatus(string tmdbStatus, SeriesStatus expected)
+    {
+        var json = $$"""{"id":11,"name":"S","status":"{{tmdbStatus}}"}""";
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Tv);
+
+        Assert.Equal(expected, extras.SeriesStatus);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_SeriesWithAnUnknownStatus_HasNoStatus()
+    {
+        var extras = await ExtrasOfAsync("""{"id":12,"name":"S","status":"Something new"}""", MovieMediaType.Tv);
+
+        Assert.Null(extras.SeriesStatus);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_RunningSeries_ReadsItsNextEpisode()
+    {
+        var json = """
+            {"id":13,"name":"S","status":"Returning Series",
+             "networks":[{"id":213,"name":"Netflix"},{"id":2,"name":"ABC"},{"id":3,"name":"Third"}],
+             "next_episode_to_air":{"id":1,"name":"Chapitre 5","air_date":"2027-02-18","season_number":2,"episode_number":5}}
+            """;
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Tv);
+
+        Assert.Equal(new TmdbNextEpisode("2027-02-18", 2, 5), extras.NextEpisode);
+        Assert.Equal(RunningSeriesNetworks, extras.Networks);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_NextEpisodeWithoutDate_IsLeftOut()
+    {
+        var json = """{"id":14,"name":"S","next_episode_to_air":{"air_date":null,"season_number":3,"episode_number":1}}""";
+
+        var extras = await ExtrasOfAsync(json, MovieMediaType.Tv);
+
+        Assert.Null(extras.NextEpisode);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_FilmWithoutBoxOffice_HasNoRevenue()
+    {
+        var extras = await ExtrasOfAsync("""{"id":15,"title":"T","revenue":0,"production_companies":[]}""", MovieMediaType.Movie);
+
+        Assert.Null(extras.Revenue);
+        Assert.Empty(extras.ProductionCompanies!);
     }
 }

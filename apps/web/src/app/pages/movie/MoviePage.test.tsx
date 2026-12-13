@@ -80,6 +80,12 @@ const dune: ApiSchemas['MovieDetailsResponse'] = {
   ],
   contentWarnings: [],
   ageRating: null,
+  frenchReleaseDate: '2021-09-15',
+  revenue: 402027830,
+  productionCompanies: ['Legendary Pictures'],
+  networks: [],
+  seriesStatus: null,
+  nextEpisode: null,
   videos: [
     { key: 'n9xhJrPXop4', name: 'Bande-annonce officielle', type: 'Trailer', language: 'fr' },
   ],
@@ -402,6 +408,86 @@ describe('MoviePage', () => {
     expect(within(infos).getByText('Anglais')).toBeInTheDocument();
     expect(within(infos).getByText('États-Unis, Canada')).toBeInTheDocument();
     expect(within(infos).getByText('Tous publics')).toBeInTheDocument();
+  });
+
+  it('gives the French release, the box office and the studios among the details', async () => {
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
+    renderPage();
+
+    const infos = await screen.findByRole('region', { name: 'Infos' });
+    expect(within(infos).getByText('Sortie en France')).toBeInTheDocument();
+    expect(within(infos).getByText('15 septembre 2021')).toBeInTheDocument();
+    expect(within(infos).queryByText('Sortie')).toBeNull();
+    expect(within(infos).getByText('Box-office')).toBeInTheDocument();
+    expect(within(infos).getByText(/^402\sM\s?\$$/u)).toBeInTheDocument();
+    expect(within(infos).getByText('Studios')).toBeInTheDocument();
+    expect(within(infos).getByText('Legendary Pictures')).toBeInTheDocument();
+  });
+
+  it('falls back on the first release when the film never came out in French theatres', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({ ...dune, frenchReleaseDate: null })
+      ),
+      showcaseHandler
+    );
+    renderPage();
+
+    const infos = await screen.findByRole('region', { name: 'Infos' });
+    expect(within(infos).getByText('Sortie')).toBeInTheDocument();
+    expect(within(infos).queryByText('Sortie en France')).toBeNull();
+  });
+
+  it('announces a film still to come with its date in French theatres', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({
+          ...dune,
+          releaseDate: '2099-02-11',
+          frenchReleaseDate: '2099-02-18',
+        })
+      ),
+      showcaseHandler
+    );
+    renderPage();
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    const hero = title.closest('header')!;
+    expect(within(hero).getByText('Au cinéma le 18 février 2099')).toBeInTheDocument();
+    expect(within(hero).queryByText('2099')).toBeNull();
+  });
+
+  it('tells the network, the status and the next episode of a running series', async () => {
+    server.use(
+      authMeGuestHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/1399/details`, () =>
+        apiJson<'MovieDetailsResponse'>({
+          ...dune,
+          tmdbId: 1399,
+          mediaType: 'tv',
+          title: 'Game of Thrones',
+          frenchReleaseDate: null,
+          revenue: null,
+          budget: null,
+          productionCompanies: [],
+          networks: ['HBO'],
+          seriesStatus: 'returning',
+          nextEpisode: { airDate: '2099-02-18', seasonNumber: 2, episodeNumber: 5 },
+        })
+      )
+    );
+    renderPage('/serie/1399');
+
+    const infos = await screen.findByRole('region', { name: 'Infos' });
+    expect(within(infos).getByText('Chaîne')).toBeInTheDocument();
+    expect(within(infos).getByText('HBO')).toBeInTheDocument();
+    expect(within(infos).getByText('Statut')).toBeInTheDocument();
+    expect(within(infos).getByText('En cours')).toBeInTheDocument();
+    expect(within(infos).getByText('Prochain épisode')).toBeInTheDocument();
+    expect(within(infos).getByText('18 février 2099 (saison 2, épisode 5)')).toBeInTheDocument();
   });
 
   it('shows the saga with this film marked, the director and similar films', async () => {

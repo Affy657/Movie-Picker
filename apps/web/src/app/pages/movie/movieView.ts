@@ -19,8 +19,8 @@ import type { MovieHeroView } from '@/app/pages/movie/MovieHero';
 import type { MovieInfoRow } from '@/app/pages/movie/MovieAside';
 import {
   audienceOf,
-  budgetLabel,
   countryNames,
+  dollarAmountLabel,
   languageName,
 } from '@/app/pages/movie/moviePageFacts';
 
@@ -58,6 +58,20 @@ export function yearOf(details: MovieDetails | undefined, seed: MoviePageSeed | 
   return yearFromDate(details?.releaseDate) ?? (seed?.year || undefined);
 }
 
+function todayIsoDate(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function upcomingReleaseLabel({ mediaType, details, t, locale }: ViewInput): string | null {
+  if (mediaType !== 'movie') return null;
+  const date = details?.frenchReleaseDate ?? details?.releaseDate;
+  if (!date || date <= todayIsoDate()) return null;
+  return t('moviePage.inTheatersOn', { date: formatReleaseDate(date, locale) });
+}
+
 export function buildHeroView(input: ViewInput, detailsPending: boolean): MovieHeroView {
   const { details, seed, mediaType } = input;
   const title = titleOf(details, seed);
@@ -66,7 +80,9 @@ export function buildHeroView(input: ViewInput, detailsPending: boolean): MovieH
   return {
     title,
     originalTitle: originalTitle && originalTitle !== title ? originalTitle : null,
-    facts: [yearOf(details, seed), lengthLabel(input)].filter((fact): fact is string => !!fact),
+    facts: [upcomingReleaseLabel(input) ?? yearOf(details, seed), lengthLabel(input)].filter(
+      (fact): fact is string => !!fact
+    ),
     genres: genresOf(input),
     audience: audienceOf(details?.certification ?? null),
     contentWarnings: details?.contentWarnings ?? [],
@@ -92,21 +108,68 @@ function audienceText(input: ViewInput, details: MovieDetails): string | null {
   });
 }
 
+function releaseRow({ t, locale, mediaType }: ViewInput, details: MovieDetails): InfoEntry {
+  if (mediaType === 'tv')
+    return [t('moviePage.infoFirstAired'), dateText(details.releaseDate, locale)];
+  if (details.frenchReleaseDate) {
+    return [t('moviePage.infoReleasedInFrance'), dateText(details.frenchReleaseDate, locale)];
+  }
+  return [t('moviePage.infoReleased'), dateText(details.releaseDate, locale)];
+}
+
+function dateText(date: string | null, locale: LocaleCode): string | null {
+  return date ? formatReleaseDate(date, locale) : null;
+}
+
+function namesText(names: readonly string[]): string | null {
+  return names.length > 0 ? names.join(', ') : null;
+}
+
+function nextEpisodeText({ t, locale }: ViewInput, details: MovieDetails): string | null {
+  const next = details.nextEpisode;
+  if (!next) return null;
+  return t('moviePage.nextEpisode', {
+    date: formatReleaseDate(next.airDate, locale),
+    season: next.seasonNumber,
+    episode: next.episodeNumber,
+  });
+}
+
+function seriesRows(input: ViewInput, details: MovieDetails): InfoEntry[] {
+  const { t } = input;
+  return [
+    [t('moviePage.infoNetworks'), namesText(details.networks)],
+    [
+      t('moviePage.infoStatus'),
+      details.seriesStatus ? t(`moviePage.seriesStatus.${details.seriesStatus}`) : null,
+    ],
+    [t('moviePage.infoNextEpisode'), nextEpisodeText(input, details)],
+  ];
+}
+
+function filmRows({ t, locale }: ViewInput, details: MovieDetails): InfoEntry[] {
+  return [
+    [t('moviePage.infoBudget'), dollarAmountLabel(details.budget, locale)],
+    [t('moviePage.infoBoxOffice'), dollarAmountLabel(details.revenue, locale)],
+    [t('moviePage.infoStudios'), namesText(details.productionCompanies)],
+  ];
+}
+
+type InfoEntry = [string, string | null];
+
 export function buildInfoRows(input: ViewInput, view: MovieHeroView): MovieInfoRow[] {
   const { details, t, locale, mediaType } = input;
   if (!details) return [];
   const isTv = mediaType === 'tv';
-  const rows: Array<[string, string | null]> = [
+  const rows: InfoEntry[] = [
     [t('moviePage.infoOriginalTitle'), view.originalTitle],
     [t('moviePage.infoLanguage'), languageName(details.originalLanguage, locale)],
-    [
-      t(isTv ? 'moviePage.infoFirstAired' : 'moviePage.infoReleased'),
-      details.releaseDate ? formatReleaseDate(details.releaseDate, locale) : null,
-    ],
+    releaseRow(input, details),
     [t(isTv ? 'moviePage.infoSeasons' : 'moviePage.infoRuntime'), lengthLabel(input)],
+    ...(isTv ? seriesRows(input, details) : []),
     [t('moviePage.infoAudience'), audienceText(input, details)],
     [t('moviePage.infoCountries'), countryNames(details.productionCountries, locale)],
-    [t('moviePage.infoBudget'), budgetLabel(details.budget, locale)],
+    ...(isTv ? [] : filmRows(input, details)),
   ];
   return rows
     .filter((row): row is [string, string] => !!row[1])
