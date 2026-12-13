@@ -119,6 +119,12 @@ describe('fetchMovieDetails', () => {
       castMembers: [],
       crew: [],
       videos: [],
+      frenchReleaseDate: null,
+      revenue: null,
+      productionCompanies: [],
+      networks: [],
+      seriesStatus: null,
+      nextEpisode: null,
     });
   });
 
@@ -140,6 +146,12 @@ describe('fetchMovieDetails', () => {
       castMembers,
       crew,
       videos,
+      frenchReleaseDate: '2021-09-15',
+      revenue: 402027830,
+      productionCompanies: ['Legendary Pictures'],
+      networks: ['HBO'],
+      seriesStatus: 'ended',
+      nextEpisode: { airDate: '2099-02-18', seasonNumber: 2, episodeNumber: 5 },
     });
 
     const res = await fetchMovieDetails(438631);
@@ -156,6 +168,12 @@ describe('fetchMovieDetails', () => {
       castMembers,
       crew,
       videos,
+      frenchReleaseDate: '2021-09-15',
+      revenue: 402027830,
+      productionCompanies: ['Legendary Pictures'],
+      networks: ['HBO'],
+      seriesStatus: 'ended',
+      nextEpisode: { airDate: '2099-02-18', seasonNumber: 2, episodeNumber: 5 },
     });
   });
 });

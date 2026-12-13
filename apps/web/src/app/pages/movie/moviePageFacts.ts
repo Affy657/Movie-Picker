@@ -5,6 +5,8 @@ import { RATING_MAX, ratingScaleMax } from '@/shared/utils/formatRating';
 
 const LOCALE_TAG: Record<LocaleCode, string> = { fr: 'fr-FR', en: 'en-GB' };
 
+const BILLION = 1_000_000_000;
+
 const ALL_AUDIENCES = new Set(['U', 'TP', 'TOUS PUBLICS', 'ALL']);
 
 const CREW_ORDER: readonly MovieCrewJob[] = [
@@ -54,15 +56,15 @@ export function countryNames(codes: readonly string[], locale: LocaleCode): stri
   return names.length > 0 ? names.join(', ') : null;
 }
 
-export function budgetLabel(budget: number | null, locale: LocaleCode): string | null {
-  if (!budget || budget <= 0) return null;
+export function dollarAmountLabel(amount: number | null, locale: LocaleCode): string | null {
+  if (!amount || amount <= 0) return null;
   return new Intl.NumberFormat(LOCALE_TAG[locale], {
     style: 'currency',
     currency: 'USD',
     currencyDisplay: 'narrowSymbol',
     notation: 'compact',
-    maximumFractionDigits: 0,
-  }).format(budget);
+    maximumFractionDigits: amount >= BILLION ? 1 : 0,
+  }).format(amount);
 }
 
 export function crewGroups(crew: readonly MovieCrewMember[]): CrewGroup[] {

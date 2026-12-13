@@ -83,6 +83,14 @@ public sealed class GetMovieDetailsHandler : IGetMovieDetailsHandler
             Videos = extras is null ? [] : extras.Videos.Select(ToVideoResponse).ToList(),
             ContentWarnings = extras?.ContentWarnings ?? [],
             AgeRating = extras?.AgeRating,
+            FrenchReleaseDate = extras?.FrenchReleaseDate,
+            Revenue = extras?.Revenue,
+            ProductionCompanies = extras?.ProductionCompanies ?? [],
+            Networks = extras?.Networks ?? [],
+            SeriesStatus = extras?.SeriesStatus,
+            NextEpisode = extras?.NextEpisode is { } next
+                ? new MovieNextEpisodeResponse { AirDate = next.AirDate, SeasonNumber = next.SeasonNumber, EpisodeNumber = next.EpisodeNumber }
+                : null,
         };
     }
 

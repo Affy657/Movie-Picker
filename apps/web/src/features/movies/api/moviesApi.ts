@@ -94,6 +94,12 @@ function mapPageFields(raw: RawMovieDetailsResponse) {
     videos: listOrEmpty(raw.videos),
     contentWarnings: listOrEmpty(raw.contentWarnings),
     ageRating: raw.ageRating ?? null,
+    frenchReleaseDate: raw.frenchReleaseDate ?? null,
+    revenue: raw.revenue ?? null,
+    productionCompanies: listOrEmpty(raw.productionCompanies),
+    networks: listOrEmpty(raw.networks),
+    seriesStatus: raw.seriesStatus ?? null,
+    nextEpisode: raw.nextEpisode ?? null,
   };
 }
 

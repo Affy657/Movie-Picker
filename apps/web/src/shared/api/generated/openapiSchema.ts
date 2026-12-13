@@ -17705,6 +17705,13 @@ export interface components {
             contentWarnings: components["schemas"]["ContentWarning"][];
             /** Format: int32 */
             ageRating: number | null;
+            frenchReleaseDate: string | null;
+            /** Format: int64 */
+            revenue: number | null;
+            productionCompanies: string[];
+            networks: string[];
+            seriesStatus: components["schemas"]["SeriesStatus"] | null;
+            nextEpisode: components["schemas"]["MovieNextEpisodeResponse"] | null;
         };
         MovieListInvitableUserResponse: {
             userId: string;
@@ -17832,6 +17839,13 @@ export interface components {
         };
         /** @enum {string} */
         MovieMediaType: "movie" | "tv";
+        MovieNextEpisodeResponse: {
+            airDate: string;
+            /** Format: int32 */
+            seasonNumber: number;
+            /** Format: int32 */
+            episodeNumber: number;
+        };
         MovieNightResponse: {
             slug: string;
             title: string;
@@ -18510,6 +18524,8 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @enum {string} */
+        SeriesStatus: "returning" | "ended" | "canceled" | "inProduction" | "planned" | "pilot";
         SetAvatarFrameRequest: {
             /** Format: Enumeration */
             frame: components["schemas"]["AvatarFrame"];

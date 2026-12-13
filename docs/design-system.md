@@ -83,6 +83,7 @@ Le bouton du produit. `buttonClass()` donne la même composition de classes à u
 | `tone` | `default` / `danger` / `warning` | `default` | couleur sémantique, cumulable avec la variante : en contour, la bordure prend la couleur ; en `ghost`, seul le texte la prend (« Supprimer la soirée », « Quitter » au pied d'une fenêtre) ; `warning` pour l'action qui répond à une alerte (confirmer les films Letterboxd non identifiés) |
 | `size` | `sm` / `md` / `lg` | `md` | `lg` pour les appels à l'action de la page d'accueil |
 | `fullWidth` | `boolean` | `false` | occupe la largeur du conteneur (soumission d'un formulaire) |
+| `layout` | `inline` / `stacked` | `inline` | `stacked` pose l'icône au-dessus d'un libellé court en `--font-size-xs`, 64 px de large au moins : une rangée d'actions secondaires (À voir, Vu, Favori, Listes, Partager sur la page d'un film) ; en `ghost` le libellé est atténué et l'icône garde la couleur du texte, en `soft` (état actif) le fond d'accent léger reste sans bordure |
 | `loading` | `boolean` | `false` | désactive, pose `aria-busy` et un `Spinner` devant le libellé ; le libellé reste |
 | `type` | | `button` | à poser à `submit` explicitement |
 

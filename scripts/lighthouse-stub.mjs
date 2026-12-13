@@ -407,6 +407,12 @@ function movieDetails(tmdbId, mediaType) {
     videos: [],
     contentWarnings: [],
     ageRating: null,
+    frenchReleaseDate: '2024-05-15',
+    revenue: 120_000_000,
+    productionCompanies: ['Studio Test'],
+    networks: [],
+    seriesStatus: null,
+    nextEpisode: null,
   };
 }
 

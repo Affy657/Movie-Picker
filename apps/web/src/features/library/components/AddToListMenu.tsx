@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronDown, ListChecks, ListPlus, Plus } from 'lucide-react';
+import { ListChecks, ListPlus, Plus } from 'lucide-react';
 import Button from '@/shared/components/Button';
 import InlineError from '@/shared/components/InlineError';
 import Sheet from '@/shared/components/Sheet';
@@ -177,9 +177,8 @@ interface ListsControlProps {
   membership: Membership;
   title: string;
   label: ReactNode;
-  variant: (open: boolean) => 'soft' | 'secondary';
+  variant: (open: boolean) => 'soft' | 'ghost';
   disabled: boolean;
-  fullWidth: boolean;
   onCreate: () => void;
 }
 
@@ -193,7 +192,6 @@ function MobileListsSheet({
   label,
   variant,
   disabled,
-  fullWidth,
   onCreate,
 }: Readonly<ListsControlProps>) {
   const { t } = useTranslation();
@@ -209,7 +207,7 @@ function MobileListsSheet({
     <>
       <Button
         variant={variant(open)}
-        fullWidth={fullWidth}
+        layout="stacked"
         disabled={disabled}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
@@ -267,7 +265,12 @@ function DesktopListsMenu({
   };
   return (
     <div ref={menu.containerRef} className={styles.container}>
-      <Button {...menu.triggerProps} variant={variant(menu.open)} disabled={disabled}>
+      <Button
+        {...menu.triggerProps}
+        variant={variant(menu.open)}
+        layout="stacked"
+        disabled={disabled}
+      >
         {label}
       </Button>
       {menu.open ? (
@@ -304,14 +307,9 @@ function DesktopListsMenu({
 interface AddToListMenuProps {
   item: MovieListItemBody;
   disabled?: boolean;
-  fullWidth?: boolean;
 }
 
-export default function AddToListMenu({
-  item,
-  disabled = false,
-  fullWidth = false,
-}: Readonly<AddToListMenuProps>) {
+export default function AddToListMenu({ item, disabled = false }: Readonly<AddToListMenuProps>) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const [createOpen, setCreateOpen] = useState(false);
@@ -325,16 +323,9 @@ export default function AddToListMenu({
       <Control
         membership={membership}
         title={t('lists.addTo.title')}
-        label={
-          <>
-            <Icon aria-hidden size={ICON_SIZE.md} />
-            {triggerLabel(count, t)}
-            <ChevronDown aria-hidden size={ICON_SIZE.sm} />
-          </>
-        }
-        variant={(open) => (count > 0 || open ? 'soft' : 'secondary')}
+        label={[<Icon key="icon" aria-hidden size={ICON_SIZE.xl} />, triggerLabel(count, t)]}
+        variant={(open) => (count > 0 || open ? 'soft' : 'ghost')}
         disabled={disabled}
-        fullWidth={fullWidth}
         onCreate={() => setCreateOpen(true)}
       />
       {createOpen ? (

@@ -57,7 +57,15 @@ public sealed record TmdbMovieDetailsExtras(
     IReadOnlyList<TmdbCrewCredit> Crew,
     IReadOnlyList<TmdbVideo> Videos,
     IReadOnlyList<ContentWarning>? ContentWarnings = null,
-    int? AgeRating = null);
+    int? AgeRating = null,
+    string? FrenchReleaseDate = null,
+    long? Revenue = null,
+    IReadOnlyList<string>? ProductionCompanies = null,
+    IReadOnlyList<string>? Networks = null,
+    SeriesStatus? SeriesStatus = null,
+    TmdbNextEpisode? NextEpisode = null);
+
+public sealed record TmdbNextEpisode(string AirDate, int SeasonNumber, int EpisodeNumber);
 
 public sealed record TmdbCollectionReference(int Id, string Name);
 

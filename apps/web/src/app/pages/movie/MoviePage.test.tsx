@@ -80,6 +80,12 @@ const dune: ApiSchemas['MovieDetailsResponse'] = {
   ],
   contentWarnings: [],
   ageRating: null,
+  frenchReleaseDate: '2021-09-15',
+  revenue: 402027830,
+  productionCompanies: ['Legendary Pictures'],
+  networks: [],
+  seriesStatus: null,
+  nextEpisode: null,
   videos: [
     { key: 'n9xhJrPXop4', name: 'Bande-annonce officielle', type: 'Trailer', language: 'fr' },
   ],
@@ -404,6 +410,86 @@ describe('MoviePage', () => {
     expect(within(infos).getByText('Tous publics')).toBeInTheDocument();
   });
 
+  it('gives the French release, the box office and the studios among the details', async () => {
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
+    renderPage();
+
+    const infos = await screen.findByRole('region', { name: 'Infos' });
+    expect(within(infos).getByText('Sortie en France')).toBeInTheDocument();
+    expect(within(infos).getByText('15 septembre 2021')).toBeInTheDocument();
+    expect(within(infos).queryByText('Sortie')).toBeNull();
+    expect(within(infos).getByText('Box-office')).toBeInTheDocument();
+    expect(within(infos).getByText(/^402\sM\s?\$$/u)).toBeInTheDocument();
+    expect(within(infos).getByText('Studios')).toBeInTheDocument();
+    expect(within(infos).getByText('Legendary Pictures')).toBeInTheDocument();
+  });
+
+  it('falls back on the first release when the film never came out in French theatres', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({ ...dune, frenchReleaseDate: null })
+      ),
+      showcaseHandler
+    );
+    renderPage();
+
+    const infos = await screen.findByRole('region', { name: 'Infos' });
+    expect(within(infos).getByText('Sortie')).toBeInTheDocument();
+    expect(within(infos).queryByText('Sortie en France')).toBeNull();
+  });
+
+  it('announces a film still to come with its date in French theatres', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({
+          ...dune,
+          releaseDate: '2099-02-11',
+          frenchReleaseDate: '2099-02-18',
+        })
+      ),
+      showcaseHandler
+    );
+    renderPage();
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    const hero = title.closest('header')!;
+    expect(within(hero).getByText('Au cinéma le 18 février 2099')).toBeInTheDocument();
+    expect(within(hero).queryByText('2099')).toBeNull();
+  });
+
+  it('tells the network, the status and the next episode of a running series', async () => {
+    server.use(
+      authMeGuestHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/1399/details`, () =>
+        apiJson<'MovieDetailsResponse'>({
+          ...dune,
+          tmdbId: 1399,
+          mediaType: 'tv',
+          title: 'Game of Thrones',
+          frenchReleaseDate: null,
+          revenue: null,
+          budget: null,
+          productionCompanies: [],
+          networks: ['HBO'],
+          seriesStatus: 'returning',
+          nextEpisode: { airDate: '2099-02-18', seasonNumber: 2, episodeNumber: 5 },
+        })
+      )
+    );
+    renderPage('/serie/1399');
+
+    const infos = await screen.findByRole('region', { name: 'Infos' });
+    expect(within(infos).getByText('Chaîne')).toBeInTheDocument();
+    expect(within(infos).getByText('HBO')).toBeInTheDocument();
+    expect(within(infos).getByText('Statut')).toBeInTheDocument();
+    expect(within(infos).getByText('En cours')).toBeInTheDocument();
+    expect(within(infos).getByText('Prochain épisode')).toBeInTheDocument();
+    expect(within(infos).getByText('18 février 2099 (saison 2, épisode 5)')).toBeInTheDocument();
+  });
+
   it('shows the saga with this film marked, the director and similar films', async () => {
     server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
     renderPage();
@@ -490,10 +576,10 @@ describe('MoviePage', () => {
     expect(screen.getByText('Vos soirées')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /proposer dans une soirée/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'À voir' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: /ajouter à une liste/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Listes' })).toBeInTheDocument();
   });
 
-  it('adds the film to a created list from the lists menu next to À voir', async () => {
+  it('adds the film to a list from the lists action', async () => {
     server.use(
       signedInHandler,
       watchlistHandler,
@@ -505,47 +591,70 @@ describe('MoviePage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(await screen.findByRole('button', { name: 'Listes' }));
     await user.click(await screen.findByRole('menuitemcheckbox', { name: /science-fiction/i }));
 
     expect(await screen.findByRole('button', { name: /dans 1 liste/i })).toBeInTheDocument();
   });
 
-  it('orders the actions for a phone: propose, À voir and seen, lists, then trailer and share', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    server.use(...signedInWith());
+  it.each([
+    ['a phone', true],
+    ['a computer', false],
+  ])(
+    'lays out one main action then À voir, seen, favorite, lists and share on %s',
+    async (_device, phone) => {
+      stubMatchMedia((query) => phone && query.includes('max-width'));
+      server.use(...signedInWith());
+      renderPage();
+
+      await screen.findByRole('button', { name: 'Je l’ai vu' });
+      const buttons = [
+        /proposer dans une soirée/i,
+        /^à voir$/i,
+        /^je l’ai vu$/i,
+        /^favori$/i,
+        /^listes$/i,
+        /^partager$/i,
+      ].map((name) => screen.getByRole('button', { name }));
+      expect(inDocumentOrder(buttons)).toBe(true);
+      expect(screen.queryByRole('link', { name: 'Proposer ce film à une soirée' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Une soirée ciné à plusieurs ?' })).toBeNull();
+      vi.unstubAllGlobals();
+    }
+  );
+
+  it('plays the trailer from the poster, ahead of the title', async () => {
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
+    const user = userEvent.setup();
     renderPage();
 
-    await screen.findByRole('button', { name: /ajouter à une liste/i });
-    await screen.findByRole('button', { name: 'Je l’ai vu' });
-    const buttons = [
-      /proposer dans une soirée/i,
-      /^à voir$/i,
-      /^je l’ai vu$/i,
-      /ajouter à une liste/i,
-      /^bande-annonce$/i,
-      /^partager$/i,
-    ].map((name) => screen.getByRole('button', { name }));
-    expect(inDocumentOrder(buttons)).toBe(true);
-    vi.unstubAllGlobals();
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    const trailer = screen.getByRole('button', { name: 'Bande-annonce' });
+    expect(inDocumentOrder([trailer, title])).toBe(true);
+
+    await user.click(trailer);
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
-  it('orders the actions for a computer: propose, trailer, share, then lists, À voir and seen', async () => {
-    server.use(...signedInWith());
+  it('leaves the original title to the details card and puts the genres among the facts', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({ ...dune, originalTitle: 'Dune: Part One' })
+      ),
+      showcaseHandler
+    );
     renderPage();
 
-    await screen.findByRole('button', { name: 'Je l’ai vu' });
-    const buttons = [
-      /proposer dans une soirée/i,
-      /^bande-annonce$/i,
-      /^partager$/i,
-      /ajouter à une liste/i,
-      /^à voir$/i,
-      /^je l’ai vu$/i,
-    ].map((name) => screen.getByRole('button', { name }));
-    expect(inDocumentOrder(buttons)).toBe(true);
-    expect(screen.queryByRole('link', { name: 'Proposer ce film à une soirée' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Une soirée ciné à plusieurs ?' })).toBeNull();
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    const hero = title.closest('header')!;
+    expect(within(hero).queryByText(/dune: part one/i)).toBeNull();
+    const infos = screen.getByRole('region', { name: 'Infos' });
+    expect(within(infos).getByText('Dune: Part One')).toBeInTheDocument();
+    expect(within(hero).getByText('Science-Fiction, Aventure').parentElement).toBe(
+      within(hero).getByText('2021').parentElement
+    );
   });
 
   it('marks the film seen elsewhere, the button turning to Vu and the rating showing up', async () => {
@@ -755,7 +864,7 @@ describe('MoviePage', () => {
 
     expect(await screen.findByRole('button', { name: 'À voir' })).toBeDisabled();
     expect(await screen.findByRole('button', { name: 'Je l’ai vu' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /ajouter à une liste/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Listes' })).toBeDisabled();
     expect(screen.getByRole('button', { name: /proposer dans une soirée/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Partager' })).toBeDisabled();
     expect(

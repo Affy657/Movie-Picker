@@ -201,7 +201,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(await screen.findByRole('button', { name: 'Listes' }));
     const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
 
     expect(
@@ -255,7 +255,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(await screen.findByRole('button', { name: 'Listes' }));
 
     expect(
       screen.getByText('Rangez vos films par thème, par envie ou par occasion.')
@@ -282,7 +282,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(screen.getByRole('button', { name: 'Listes' }));
     const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
 
     expect(within(menu).getByRole('status')).toHaveTextContent('Chargement de vos listes…');
@@ -305,7 +305,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(await screen.findByRole('button', { name: 'Listes' }));
     const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
     expect(await within(menu).findByText('Impossible de charger vos listes.')).toBeInTheDocument();
 

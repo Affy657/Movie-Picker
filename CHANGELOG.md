@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Plus d’infos sur la page d’un film** : la date de sortie en France, et « Au cinéma le… » pour un film pas encore sorti, le box-office et les studios. Pour une série, la chaîne, son statut (en cours, terminée, annulée) et la date du prochain épisode.
+
+### Changed
+
+- **Haut de la page d’un film désencombré** : un seul gros bouton Proposer, puis À voir, Vu, Favori, Listes et Partager en icônes sur une rangée. La bande-annonce se lance depuis l’affiche, les infos tiennent sur une ligne et les pastilles (top 500, avertissements) sur une autre. Le texte se lit mieux sur les fonds clairs, et chaque plateforme n’apparaît plus qu’une fois parmi les logos de streaming.
+
 ## [1.67.4] - 2026-12-13
 
 ### Changed

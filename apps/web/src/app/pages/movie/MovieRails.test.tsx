@@ -60,6 +60,12 @@ const handlers = [
       crew: [],
       contentWarnings: [],
       ageRating: null,
+      frenchReleaseDate: null,
+      revenue: null,
+      productionCompanies: [],
+      networks: [],
+      seriesStatus: null,
+      nextEpisode: null,
       videos: [],
     })
   ),
