@@ -13,6 +13,16 @@ version publiée est associée à un tag Git et à une release GitHub.
 - **Page de connexion revue** : elle reprend la mise en page de l’inscription, avec les affiches du moment en fond et le formulaire en feuille sur téléphone. Clé d’accès, Google et GitHub passent sous le formulaire.
 - **Affiches de fond plus variées** : sur l’accueil, la connexion et l’inscription, le mur d’affiches montre quatre fois plus de films, mélangés pour qu’une même affiche ne revienne pas juste à côté.
 
+## [1.67.1] - 2026-12-13
+
+### Changed
+
+- **Création d’une soirée plus simple** : la fenêtre ne demande plus que la date, avec qui (sans groupe ou un groupe, avec qui sera prévenu) et le nom. Les réglages restent repliés sous une ligne qui les résume, rangés en quatre groupes (participation, films acceptés, tirage, présentation), avec une phrase d’aide pour ceux qui ne s’expliquent pas seuls.
+- **Paramètres d’une soirée alignés sur la création** : mêmes blocs et mêmes groupes de réglages, toujours dépliés, sans feuille séparée sur téléphone.
+- **Thème imposé et ambiance s’ouvrent sur place** : plus de panneau qui déborde de la fenêtre ni de feuille par-dessus une feuille.
+- **Fenêtre « Soirée créée » à plat** : le menu « Ajouter au calendrier » s’y déplie en entier, Outlook et Apple Calendar compris.
+- **Sélecteurs redessinés** : les choix entre quelques options prennent un style en rail, dans toute l’application.
+
 ## [1.67.0] - 2026-12-13
 
 ### Added
@@ -1667,7 +1677,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.67.1...HEAD
+[1.67.1]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...v1.67.1
 [1.67.0]: https://github.com/Affy657/Movie-Picker/compare/v1.66.2...v1.67.0
 [1.66.2]: https://github.com/Affy657/Movie-Picker/compare/v1.66.1...v1.66.2
 [1.66.1]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...v1.66.1

@@ -97,18 +97,23 @@ describe('NightThemeField', () => {
     expect(screen.getByRole('button', { name: 'Autre' })).toHaveFocus();
   });
 
-  it('opens a sheet on a phone and applies the mood only once validated', async () => {
+  it('opens the other moods in place on a phone too, applied as they are picked', async () => {
     stubMatchMedia(true);
     const user = userEvent.setup();
     render(<Harness />);
 
     await user.click(screen.getByRole('button', { name: 'Autre' }));
-    const sheet = screen.getByRole('dialog', { name: 'Ambiance' });
-    await user.type(within(sheet).getByRole('textbox', { name: 'Thème' }), 'Nanars');
 
-    expect(screen.getByTestId('theme')).toHaveTextContent('|');
-    await user.click(within(sheet).getByRole('button', { name: 'Valider' }));
-
+    expect(screen.queryByRole('dialog', { name: 'Ambiance' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Thème' }), 'Nanars');
     expect(screen.getByTestId('theme')).toHaveTextContent('|Nanars');
+  });
+
+  it('says where the mood shows', () => {
+    stubMatchMedia(false);
+    render(<Harness />);
+
+    expect(screen.getByText('Affichée en tête de la soirée')).toBeInTheDocument();
+    expect(screen.getByText('Ambiance')).toBeInTheDocument();
   });
 });

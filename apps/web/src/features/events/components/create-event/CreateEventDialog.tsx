@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useNavigate } from 'react-router';
 import clsx from 'clsx';
-import { Users } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Button from '@/shared/components/Button';
 import Field from '@/shared/components/Field';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
-import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
@@ -25,7 +23,6 @@ import {
   fetchMyEventsList,
   patchEventConfig,
 } from '@/features/events/api/eventsApi';
-import type { FriendGroupSummary } from '@/features/events/api/myGroupsApi';
 import { loadEventLimits, useEventLimits } from '@/features/events/hooks/useEventLimits';
 import { useEventTemplates } from '@/features/events/hooks/useEventTemplates';
 import {
@@ -39,6 +36,7 @@ import {
 } from '@/features/events/lib/createEventValidation';
 import { validateEventLimits } from '@/features/events/lib/eventLimitValidation';
 import { firstRuleError } from '@/features/events/lib/eventLimits';
+import { describeTemplateConfig } from '@/features/events/lib/describeTemplateConfig';
 import { todayInEventZone } from '@/features/events/lib/eventStartShortcuts';
 import {
   buildTemplateDraft,
@@ -54,12 +52,9 @@ import {
 import type { EventLimitCaps, EventTemplateData } from '@/features/events/types';
 import EventTemplateSaveBar from '@/features/events/components/EventTemplateSaveBar';
 import NightDateField from '@/features/events/components/night-form/NightDateField';
-import NightFormLayout, {
-  useNightFormBodyClass,
-} from '@/features/events/components/night-form/NightFormLayout';
+import NightFormLayout from '@/features/events/components/night-form/NightFormLayout';
 import NightGroupField from '@/features/events/components/night-form/NightGroupField';
 import NightRuleStarts, {
-  ManageTemplatesButton,
   type RuleStart,
 } from '@/features/events/components/night-form/NightRuleStarts';
 import NightRules from '@/features/events/components/night-form/NightRules';
@@ -139,16 +134,24 @@ function summarizeRules(
   return { kind: 'custom' };
 }
 
-function rulesLabel(summary: RulesSummary, t: Translate): string {
+function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function rulesSummaryText(summary: RulesSummary, draft: TemplateConfigDraft, t: Translate): string {
   switch (summary.kind) {
     case 'template':
       return summary.template.name;
     case 'night':
       return t('events.create.rules.likeItem', { title: summary.title });
     case 'defaults':
-      return t('events.create.rules.defaultsItem');
-    default:
-      return t('events.form.rulesCustom');
+      return t('events.create.rules.defaultsSummary');
+    default: {
+      const described = describeTemplateConfig(withoutTheme(draft), t);
+      return described === t('events.settings.summary.defaults')
+        ? t('events.form.rulesCustom')
+        : capitalized(described);
+    }
   }
 }
 
@@ -216,22 +219,6 @@ function useLastHostedNight(enabled: boolean): CreateEventReuse | null {
     `${right.date}T${right.time}`.localeCompare(`${left.date}T${left.time}`)
   )[0];
   return latest ? { slug: latest.slug, title: latest.title } : null;
-}
-
-function groupNoteLabel(others: number, t: Translate): string {
-  if (others > 1) return t('events.form.groupNotifiedMany', { count: others });
-  if (others === 1) return t('events.form.groupNotifiedOne');
-  return t('events.create.groupHintAlone');
-}
-
-function GroupNote({ group, t }: Readonly<{ group: FriendGroupSummary; t: Translate }>) {
-  const label = groupNoteLabel(group.memberCount - 1, t);
-  return (
-    <p className={nightStyles.message}>
-      <Users size={ICON_SIZE.sm} aria-hidden />
-      <span className={nightStyles.messageText}>{label}</span>
-    </p>
-  );
 }
 
 function openingDraft(
@@ -324,7 +311,6 @@ export default function CreateEventDialog({
   const { user } = useAuth();
   const { track } = useAnalytics();
   const isMobile = useIsMobile();
-  const bodyClassName = useNightFormBodyClass();
 
   const [today] = useState(() => todayInEventZone(Date.now()));
   const [dateBounds] = useState(() => {
@@ -351,6 +337,7 @@ export default function CreateEventDialog({
   const [step, setStep] = useState<Step>('form');
   const [rulesOpen, setRulesOpen] = useState(false);
   const [managing, setManaging] = useState(false);
+  const [ruleToFocus, setRuleToFocus] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<CreateEventFieldErrors>({});
   const [templateError, setTemplateError] = useState<string | null>(null);
   const [created, setCreated] = useState<CreatedNight | null>(null);
@@ -539,13 +526,17 @@ export default function CreateEventDialog({
       t
     ).errors;
 
+  useEffect(() => {
+    if (!ruleToFocus || !rulesOpen) return;
+    document.getElementById(ruleToFocus)?.focus();
+    setRuleToFocus(null);
+  }, [ruleToFocus, rulesOpen]);
+
   const showRuleError = (errors: CreateEventFieldErrors) => {
-    if (isMobile) {
-      setRulesOpen(true);
-      return;
-    }
+    setRulesOpen(true);
+    if (isMobile) return;
     const target = firstRuleError('create', errors);
-    if (target) document.getElementById(target.inputId)?.focus();
+    if (target) setRuleToFocus(target.inputId);
   };
 
   const handleSubmit = async () => {
@@ -608,6 +599,11 @@ export default function CreateEventDialog({
         error={dateError ?? fieldErrors.time}
         notice={dateNotice({ pastDateHint, keptPollId, titleToPropose }, t)}
       />
+      <NightGroupField
+        groups={myGroups}
+        groupId={chosenGroup?.id ?? null}
+        onChange={setPickedGroupId}
+      />
       <div className={nightStyles.block}>
         <Field
           label={<span className={nightStyles.blockTitle}>{t('events.create.nameLabel')}</span>}
@@ -640,19 +636,16 @@ export default function CreateEventDialog({
           )}
         </Field>
       </div>
-      <NightThemeField
-        inputId="create-theme"
-        emoji={fields.themeEmoji}
-        text={fields.themeText}
-        onChange={(themeEmoji, themeText) => updateFields({ themeEmoji, themeText })}
-      />
-      <NightGroupField
-        groups={myGroups}
-        groupId={chosenGroup?.id ?? null}
-        onChange={setPickedGroupId}
-        note={chosenGroup ? <GroupNote group={chosenGroup} t={t} /> : null}
-      />
     </>
+  );
+
+  const ambiance = (
+    <NightThemeField
+      inputId="create-theme"
+      emoji={fields.themeEmoji}
+      text={fields.themeText}
+      onChange={(themeEmoji, themeText) => updateFields({ themeEmoji, themeText })}
+    />
   );
 
   const templates = eventTemplates.templates;
@@ -665,16 +658,7 @@ export default function CreateEventDialog({
       caps={limitCaps}
       errors={fieldErrors}
       onChange={updateFields}
-      showTitle={!isMobile}
-      titleAction={
-        templates.length > 0 ? (
-          <ManageTemplatesButton
-            managing={managing}
-            disabled={eventTemplates.isBusy}
-            onManagingChange={setManaging}
-          />
-        ) : undefined
-      }
+      ambiance={ambiance}
       start={
         <NightRuleStarts
           defaultsSelected={rules.kind === 'defaults'}
@@ -718,9 +702,8 @@ export default function CreateEventDialog({
       open={open}
       onClose={requestClose}
       title={t('events.create.title')}
-      size="xl"
+      size="md"
       sheetSize="lg"
-      bodyClassName={bodyClassName}
       footer={
         <div className={nightStyles.footer}>
           {error ? (
@@ -738,7 +721,8 @@ export default function CreateEventDialog({
       <NightFormLayout
         main={main}
         rules={rulesPanel}
-        rulesSummary={rulesLabel(rules, t)}
+        collapsible
+        rulesSummary={rulesSummaryText(rules, draft, t)}
         rulesError={firstRuleError('create', fieldErrors)?.message}
         rulesOpen={rulesOpen}
         onRulesOpenChange={setRulesOpen}

@@ -124,12 +124,13 @@ describe('CreateEvent route', () => {
       state: { reuseEventSlug: 'old', reuseEventTitle: 'Soirée du 31 octobre' },
     });
 
-    const rules = await screen.findByRole('region', { name: 'Règles' });
-    await waitFor(() =>
-      expect(
-        within(rules).getByRole('button', { name: 'Comme «\u00a0Soirée du 31 octobre\u00a0»' })
-      ).toHaveAttribute('aria-pressed', 'true')
-    );
+    const settings = await screen.findByRole('button', { name: /^Réglages/ });
+    await screen.findByRole('dialog', { name: 'Nouvelle soirée' });
+    await userEvent.setup().click(settings);
+    expect(
+      await screen.findByRole('button', { name: /^Comme «\u00a0Soirée du 31 octobre\u00a0»/ })
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(settings).toHaveTextContent(/Comme «\s*Soirée du 31 octobre\s*»/);
   });
 
   it('opens on the group and the title of a streaming arrival, the title to be proposed', async () => {
@@ -169,7 +170,7 @@ describe('CreateEvent route', () => {
       )
     ).toBeInTheDocument();
     expect(
-      await within(dialog).findByRole('button', { name: 'Les Cinéphiles', pressed: true })
+      await within(dialog).findByRole('radio', { name: /Les Cinéphiles/, checked: true })
     ).toBeInTheDocument();
   });
 

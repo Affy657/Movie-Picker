@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { LocaleProvider } from '@/shared/i18n';
 import EventCalendarMenu from './EventCalendarMenu';
 import buttonStyles from '@/shared/components/Button.module.css';
+import menuStyles from '@/shared/components/Menu.module.css';
 
 describe('EventCalendarMenu', () => {
   it('opens a menu with the two web calendars in a new tab and the ics download', async () => {
@@ -54,6 +55,28 @@ describe('EventCalendarMenu', () => {
 
     expect(screen.getByRole('menu', { name: 'Choisir un calendrier' })).toBeInTheDocument();
     expect(trigger.className).toContain(buttonStyles.soft);
+  });
+
+  it('unfolds its calendars in the flow of a window, where a floating menu would be cut off', async () => {
+    const user = userEvent.setup();
+    render(
+      <LocaleProvider>
+        <EventCalendarMenu
+          title="Soirée horreur"
+          date="2026-10-31"
+          time="21:00"
+          triggerLabel="Ajouter au calendrier"
+          inline
+        />
+      </LocaleProvider>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter au calendrier' }));
+
+    const menu = screen.getByRole('menu', { name: 'Choisir un calendrier' });
+    expect(menu.className).not.toContain(menuStyles.anchored);
+    expect(menu.className).toContain(menuStyles.embedded);
+    expect(menu).not.toHaveAttribute('style');
   });
 
   it('opens below its trigger by default', async () => {
