@@ -13,7 +13,7 @@ export function cancelDialogExit(dialog: HTMLDialogElement): void {
 }
 
 export function finishDialogExits(): void {
-  for (const exit of [...pendingExits.values()]) exit.finish();
+  for (const exit of pendingExits.values()) exit.finish();
 }
 
 export function closeDialogWithExit(dialog: HTMLDialogElement): void {
