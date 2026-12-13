@@ -27,6 +27,7 @@ type EventCalendarMenuProps = {
   triggerVariant?: 'secondary' | 'ghost';
   triggerTrailing?: ReactNode;
   className?: string;
+  inline?: boolean;
 };
 
 export default function EventCalendarMenu({
@@ -39,6 +40,7 @@ export default function EventCalendarMenu({
   triggerVariant = 'secondary',
   triggerTrailing,
   className,
+  inline = false,
 }: Readonly<EventCalendarMenuProps>) {
   const { t } = useTranslation();
   const menu = useMenuState({ placement: 'auto' });
@@ -66,13 +68,19 @@ export default function EventCalendarMenu({
   };
 
   const externalIcon = <ExternalLink size={ICON_SIZE.md} aria-hidden />;
+  const panelProps = inline
+    ? { ...menu.panelProps, style: undefined, 'data-placement': undefined }
+    : menu.panelProps;
 
   return (
-    <div className={clsx(styles.container, className)} ref={menu.containerRef}>
+    <div
+      className={clsx(styles.container, inline && styles.inline, className)}
+      ref={menu.containerRef}
+    >
       {triggerLabel ? (
         <Button
           {...menu.triggerProps}
-          variant={menu.open ? 'soft' : triggerVariant}
+          variant={menu.open && !inline ? 'soft' : triggerVariant}
           className={triggerClassName}
         >
           <CalendarPlus size={ICON_SIZE.md} aria-hidden />
@@ -86,7 +94,13 @@ export default function EventCalendarMenu({
       )}
 
       {menu.open ? (
-        <MenuPanel {...menu.panelProps} ariaLabel={t('events.calendar.menuLabel')}>
+        <MenuPanel
+          {...panelProps}
+          anchored={!inline}
+          embedded={inline}
+          className={inline ? styles.inlinePanel : undefined}
+          ariaLabel={t('events.calendar.menuLabel')}
+        >
           <MenuItem href={googleHref} external icon={externalIcon} onClick={menu.close}>
             {t('events.calendar.google')}
           </MenuItem>

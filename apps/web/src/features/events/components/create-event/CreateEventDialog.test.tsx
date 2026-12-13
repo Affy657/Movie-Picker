@@ -221,6 +221,10 @@ function holdCreation(): () => void {
   return () => finish({ slug: 'abc', shareUrl: '/e/abc' });
 }
 
+async function openSettings(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: /^Réglages/ }));
+}
+
 function whenTrigger() {
   return screen.getByRole('button', { name: /^date et heure/i });
 }
@@ -427,6 +431,7 @@ describe('CreateEventDialog', () => {
     it('picks a suggested theme and sends it with the night', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
 
       await user.click(screen.getByRole('button', { name: /horreur/i }));
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
@@ -437,6 +442,7 @@ describe('CreateEventDialog', () => {
     it('drops the theme when its chip is pressed again', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
 
       await user.click(screen.getByRole('button', { name: /horreur/i }));
       await user.click(screen.getByRole('button', { name: /horreur/i }));
@@ -448,6 +454,7 @@ describe('CreateEventDialog', () => {
     it('opens the other moods on « Autre », ready to type a free theme', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
 
       await user.click(screen.getByRole('button', { name: 'Autre' }));
 
@@ -458,6 +465,7 @@ describe('CreateEventDialog', () => {
     it('shows a free theme in place of « Autre » and sends it', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
 
       await user.click(screen.getByRole('button', { name: 'Autre' }));
       await user.type(screen.getByRole('textbox', { name: 'Thème' }), 'Nanars');
@@ -470,6 +478,7 @@ describe('CreateEventDialog', () => {
     it('picks one of the other moods and closes the panel', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
 
       await user.click(screen.getByRole('button', { name: 'Autre' }));
       await user.click(screen.getByRole('button', { name: /action/i }));
@@ -487,7 +496,7 @@ describe('CreateEventDialog', () => {
       routeApi({ groups: [THURSDAY_GROUP, FAMILY_GROUP] });
       renderDialog();
 
-      await user.click(await screen.findByRole('button', { name: 'Les jeudis ciné' }));
+      await user.click(await screen.findByRole('radio', { name: /Les jeudis ciné/ }));
 
       expect(screen.getByText('5 membres prévenus')).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
@@ -500,9 +509,9 @@ describe('CreateEventDialog', () => {
       renderDialog({ groupId: 'g2' });
 
       expect(
-        await screen.findByRole('button', { name: 'Famille', pressed: true })
+        await screen.findByRole('radio', { name: new RegExp('Famille'), checked: true })
       ).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Aucun' }));
+      await user.click(screen.getByRole('radio', { name: /Sans groupe/ }));
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
 
       await waitFor(() => expect(createBodies()[0]?.groupId).toBeNull());
@@ -530,7 +539,7 @@ describe('CreateEventDialog', () => {
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
 
       await waitFor(() => expect(createBodies()).toHaveLength(1));
-      expect(screen.queryByRole('heading', { name: /Groupe/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('radiogroup', { name: 'Avec qui' })).not.toBeInTheDocument();
       expect(createBodies()[0]?.groupId).toBeNull();
     });
 
@@ -539,7 +548,7 @@ describe('CreateEventDialog', () => {
       routeApi({ groups: [THURSDAY_GROUP] });
       renderDialog({ groupId: 'g1' });
 
-      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
+      await screen.findByRole('radio', { name: new RegExp('Les jeudis ciné'), checked: true });
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
       await screen.findByRole('heading', { name: 'Soirée créée' });
 
@@ -565,7 +574,7 @@ describe('CreateEventDialog', () => {
           'Créneau retenu dans le sondage du groupe. À la création, le sondage se ferme et tout le groupe est prévenu.'
         )
       ).toBeInTheDocument();
-      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
+      await screen.findByRole('radio', { name: new RegExp('Les jeudis ciné'), checked: true });
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
 
       await waitFor(() =>
@@ -584,8 +593,8 @@ describe('CreateEventDialog', () => {
       routeApi({ groups: [THURSDAY_GROUP] });
       renderDialog({ groupId: 'g1', fromPoll: { ...SLOT, title: null } });
 
-      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
-      await user.click(screen.getByRole('button', { name: 'Aucun' }));
+      await screen.findByRole('radio', { name: new RegExp('Les jeudis ciné'), checked: true });
+      await user.click(screen.getByRole('radio', { name: /Sans groupe/ }));
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
 
       await waitFor(() => expect(createBodies()).toHaveLength(1));
@@ -615,7 +624,7 @@ describe('CreateEventDialog', () => {
             element.textContent === 'Dune : Deuxième partie sera proposé dès la création.'
         )
       ).toBeInTheDocument();
-      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
+      await screen.findByRole('radio', { name: new RegExp('Les jeudis ciné'), checked: true });
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
       await screen.findByRole('heading', { name: 'Soirée créée' });
 
@@ -637,8 +646,8 @@ describe('CreateEventDialog', () => {
       routeApi({ groups: [THURSDAY_GROUP] });
       renderDialog({ groupId: 'g1', proposedTitle: DUNE });
 
-      await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true });
-      await user.click(screen.getByRole('button', { name: 'Aucun' }));
+      await screen.findByRole('radio', { name: new RegExp('Les jeudis ciné'), checked: true });
+      await user.click(screen.getByRole('radio', { name: /Sans groupe/ }));
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
       await screen.findByRole('heading', { name: 'Soirée créée' });
 
@@ -866,15 +875,21 @@ describe('CreateEventDialog', () => {
   });
 
   describe('rules', () => {
-    it('shows every starting point and every rule beside the night', async () => {
+    it('keeps every starting point and every rule folded under Réglages', async () => {
+      const user = userEvent.setup();
       routeApi({ templates: [HORROR_TEMPLATE], pastNights: [PAST_NIGHT] });
       renderDialog();
 
       await waitFor(() => expect(mockFetchApi).toHaveBeenCalledWith('/events/mine?scope=finished'));
 
-      expect(screen.getByRole('heading', { name: 'Règles' })).toBeInTheDocument();
+      expect(screen.queryByLabelText('Films par personne')).not.toBeInTheDocument();
+      await openSettings(user);
+      expect(screen.getByRole('button', { name: /^Réglages/ })).toHaveAttribute(
+        'aria-expanded',
+        'true'
+      );
       expect(
-        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
+        await screen.findByRole('button', { name: /^comme «\u00a0ciné-club du mercredi\u00a0»/i })
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Par défaut' })).toHaveAttribute(
         'aria-pressed',
@@ -897,12 +912,16 @@ describe('CreateEventDialog', () => {
       await user.clear(screen.getByLabelText('Nom'));
       await user.type(screen.getByLabelText('Nom'), 'Soirée frissons');
       expect(screen.queryByLabelText('Films par personne')).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Règles Par défaut' }));
-      const rules = await screen.findByRole('dialog', { name: 'Règles' });
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Réglages Par défaut\u00a0: sans limite, 1 film tiré selon les votes',
+        })
+      );
+      const rules = await screen.findByRole('dialog', { name: 'Réglages' });
       expect(within(rules).getByLabelText('Films par personne')).toBeInTheDocument();
       await user.click(within(rules).getByRole('button', { name: 'Terminé' }));
 
-      expect(screen.queryByRole('dialog', { name: 'Règles' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog', { name: 'Réglages' })).not.toBeInTheDocument();
       expect(screen.getByLabelText('Nom')).toHaveValue('Soirée frissons');
       expect(onClose).not.toHaveBeenCalled();
     });
@@ -911,6 +930,7 @@ describe('CreateEventDialog', () => {
       const user = userEvent.setup();
       routeApi({ templates: [HORROR_TEMPLATE] });
       renderDialog();
+      await openSettings(user);
 
       await user.click(await screen.findByRole('button', { name: 'Soirée horreur' }));
 
@@ -948,9 +968,10 @@ describe('CreateEventDialog', () => {
         },
       });
       renderDialog();
+      await openSettings(user);
 
       await user.click(
-        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
+        await screen.findByRole('button', { name: /^comme «\u00a0ciné-club du mercredi\u00a0»/i })
       );
       await waitFor(() => expect(screen.getByLabelText('Participants')).toHaveValue(8));
 
@@ -966,6 +987,7 @@ describe('CreateEventDialog', () => {
     });
 
     it('starts from a past night when asked to redo it', async () => {
+      const user = userEvent.setup();
       routeApi({
         reusedConfig: {
           theme: '🎃 Halloween',
@@ -978,26 +1000,29 @@ describe('CreateEventDialog', () => {
         },
       });
       renderDialog({ reuse: { slug: 'old', title: 'Soirée du 31 octobre' } });
+      await openSettings(user);
 
       await waitFor(() =>
         expect(
-          screen.getByRole('button', { name: /comme «\u00a0soirée du 31 octobre\u00a0»/i })
+          screen.getByRole('button', { name: /^comme «\u00a0soirée du 31 octobre\u00a0»/i })
         ).toHaveAttribute('aria-pressed', 'true')
       );
       expect(screen.getByLabelText('Participants')).toHaveValue(12);
     });
 
     it('highlights the night being redone, not the last night hosted', async () => {
+      const user = userEvent.setup();
       routeApi({ pastNights: [PAST_NIGHT], reusedConfig: { maxParticipants: 6 } });
       renderDialog({ reuse: { slug: 'old', title: 'Soirée du 31 octobre' } });
+      await openSettings(user);
 
       await waitFor(() =>
         expect(
-          screen.getByRole('button', { name: /comme «\u00a0soirée du 31 octobre\u00a0»/i })
+          screen.getByRole('button', { name: /^comme «\u00a0soirée du 31 octobre\u00a0»/i })
         ).toHaveAttribute('aria-pressed', 'true')
       );
       expect(
-        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
+        await screen.findByRole('button', { name: /^comme «\u00a0ciné-club du mercredi\u00a0»/i })
       ).toHaveAttribute('aria-pressed', 'false');
     });
 
@@ -1005,24 +1030,26 @@ describe('CreateEventDialog', () => {
       const user = userEvent.setup();
       routeApi({ pastNights: [PAST_NIGHT], reusedConfig: { maxParticipants: 6 } });
       renderDialog({ reuse: { slug: 'old', title: 'Soirée du 31 octobre' } });
+      await openSettings(user);
 
       await user.click(
-        await screen.findByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
+        await screen.findByRole('button', { name: /^comme «\u00a0ciné-club du mercredi\u00a0»/i })
       );
 
       await waitFor(() =>
         expect(
-          screen.getByRole('button', { name: /comme «\u00a0ciné-club du mercredi\u00a0»/i })
+          screen.getByRole('button', { name: /^comme «\u00a0ciné-club du mercredi\u00a0»/i })
         ).toHaveAttribute('aria-pressed', 'true')
       );
       expect(
-        screen.getByRole('button', { name: /comme «\u00a0soirée du 31 octobre\u00a0»/i })
+        screen.getByRole('button', { name: /^comme «\u00a0soirée du 31 octobre\u00a0»/i })
       ).toHaveAttribute('aria-pressed', 'false');
     });
 
     it('steps a limit down from unlimited to the usual cap and sends it', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
 
       const row = screen.getByLabelText('Films par personne').closest('div')!;
       await user.click(within(row).getByRole('button', { name: 'Diminuer' }));
@@ -1039,6 +1066,7 @@ describe('CreateEventDialog', () => {
     it('refuses an out-of-range limit, shows it beside the rule and takes the focus there', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
       await waitFor(() =>
         expect(screen.getByLabelText('Films par personne')).toHaveAttribute('max', '15')
       );
@@ -1055,6 +1083,7 @@ describe('CreateEventDialog', () => {
       const user = userEvent.setup();
       routeApi({ limits: { maxParticipants: 20, maxProposalsPerParticipant: 15 } });
       renderDialog();
+      await openSettings(user);
       await waitFor(() =>
         expect(screen.getByLabelText('Participants')).toHaveAttribute('max', '20')
       );
@@ -1066,6 +1095,43 @@ describe('CreateEventDialog', () => {
         screen.getByText('Nombre maximum de participants : entier entre 1 et 20.')
       ).toBeInTheDocument();
       expect(createBodies()).toHaveLength(0);
+    });
+
+    it('sums the changed rules up on the Réglages row', async () => {
+      const user = userEvent.setup();
+      renderDialog();
+
+      await openSettings(user);
+      await user.click(screen.getByRole('switch', { name: /séries tv/i }));
+
+      expect(screen.getByRole('button', { name: /^Réglages/ })).toHaveTextContent(
+        'Séries autorisées'
+      );
+    });
+
+    it('unfolds the rules on a computer when a rule is wrong, and takes the focus there', async () => {
+      const user = userEvent.setup();
+      sessionStorage.setItem(
+        'mp.create-event-draft',
+        JSON.stringify({
+          typedTitle: null,
+          date: '2026-11-12',
+          time: '20:00',
+          groupId: null,
+          fields: { proposalLimitEnabled: true, maxProposals: '99' },
+        })
+      );
+      renderDialog();
+
+      await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
+
+      await waitFor(() => expect(screen.getByLabelText('Films par personne')).toHaveFocus());
+      expect(screen.getByRole('button', { name: /^Réglages/ })).toHaveAttribute(
+        'aria-expanded',
+        'true'
+      );
+      expect(createBodies()).toHaveLength(0);
+      sessionStorage.removeItem('mp.create-event-draft');
     });
 
     it('opens the rules sheet on a phone when a rule is wrong', async () => {
@@ -1085,7 +1151,7 @@ describe('CreateEventDialog', () => {
 
       await user.click(screen.getByRole('button', { name: 'Créer la soirée' }));
 
-      const rules = await screen.findByRole('dialog', { name: 'Règles' });
+      const rules = await screen.findByRole('dialog', { name: 'Réglages' });
       expect(within(rules).getByText(/entre 1 et 15/)).toBeInTheDocument();
       expect(createBodies()).toHaveLength(0);
       sessionStorage.removeItem('mp.create-event-draft');
@@ -1094,6 +1160,7 @@ describe('CreateEventDialog', () => {
     it('saves changed rules as a template under a suggested name', async () => {
       const user = userEvent.setup();
       renderDialog();
+      await openSettings(user);
 
       expect(screen.queryByRole('button', { name: 'Enregistrer comme modèle' })).toBeNull();
       await user.click(screen.getByRole('switch', { name: /séries tv/i }));
@@ -1113,6 +1180,7 @@ describe('CreateEventDialog', () => {
       const user = userEvent.setup();
       routeApi({ templates: [HORROR_TEMPLATE] });
       renderDialog();
+      await openSettings(user);
 
       await user.click(await screen.findByRole('button', { name: 'Soirée horreur' }));
       await user.click(screen.getByRole('button', { name: 'Par défaut' }));
@@ -1128,6 +1196,7 @@ describe('CreateEventDialog', () => {
       const user = userEvent.setup();
       routeApi({ templates: [HORROR_TEMPLATE] });
       renderDialog();
+      await openSettings(user);
 
       await user.click(await screen.findByRole('button', { name: 'Gérer' }));
 

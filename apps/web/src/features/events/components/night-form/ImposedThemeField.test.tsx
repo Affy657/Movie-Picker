@@ -161,17 +161,47 @@ describe('ImposedThemeField', () => {
     expect(imposed()).toBeNull();
   });
 
-  it('opens a sheet on a phone', async () => {
+  it('opens in place on a phone too, never in a sheet over the sheet', async () => {
     stubMatchMedia(true);
     const user = userEvent.setup();
     render(<Harness />);
 
     await user.click(screen.getByRole('button', { name: /thème imposé/i }));
-    const sheet = screen.getByRole('dialog', { name: 'Thème imposé' });
-    await user.click(within(sheet).getByRole('button', { name: 'Western' }));
-    await user.click(within(sheet).getByRole('button', { name: 'Valider' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /thème imposé/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    await user.click(screen.getByRole('button', { name: 'Western' }));
+    await user.click(screen.getByRole('button', { name: 'Valider' }));
 
     expect(imposed()).toEqual(theme({ genreIds: [37] }));
+    expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
+  });
+
+  it('closes on Escape without closing the window around it, and gives the focus back', async () => {
+    stubMatchMedia(false);
+    const user = userEvent.setup();
+    render(<Harness />);
+    const chip = screen.getByRole('button', { name: /thème imposé/i });
+
+    await user.click(chip);
+    await user.click(screen.getByRole('button', { name: 'Western' }));
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    screen.getByRole('button', { name: 'Western' }).dispatchEvent(escape);
+
+    expect(escape.defaultPrevented).toBe(true);
+    expect(await screen.findByRole('button', { name: /thème imposé/i })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Valider' })).not.toBeInTheDocument();
+    expect(imposed()).toBeNull();
+  });
+
+  it('says what it is for', () => {
+    stubMatchMedia(false);
+    render(<Harness />);
+
+    expect(screen.getByText('Genres, période, acteur ou réalisateur')).toBeInTheDocument();
   });
 
   it('cannot be changed once locked', () => {

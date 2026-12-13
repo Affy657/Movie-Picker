@@ -117,4 +117,21 @@ describe('ChoiceGroup and ChoiceCard', () => {
     expect(screen.getByRole('radio', { name: 'A' })).toHaveClass(styles.tileTop!);
     expect(screen.getByRole('radio', { name: /B/ })).not.toHaveClass(styles.tileTop!);
   });
+
+  it('puts a trailing element after the texts, pushed to the end of the card', () => {
+    render(
+      <ChoiceGroup value="a" onChange={() => undefined} ariaLabel="Groupe">
+        <ChoiceCard
+          value="a"
+          title="Les jeudis"
+          description="5 membres prévenus"
+          trailing={<span data-testid="faces" />}
+        />
+      </ChoiceGroup>
+    );
+    const card = screen.getByRole('radio', { name: /Les jeudis/ });
+    const faces = screen.getByTestId('faces');
+    expect(card.lastElementChild).toHaveClass(styles.trailing!);
+    expect(card.lastElementChild).toContainElement(faces);
+  });
 });

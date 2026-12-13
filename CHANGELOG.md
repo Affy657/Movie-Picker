@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Création d’une soirée plus simple** : la fenêtre ne demande plus que la date, avec qui (sans groupe ou un groupe, avec qui sera prévenu) et le nom. Les réglages restent repliés sous une ligne qui les résume, rangés en quatre groupes (participation, films acceptés, tirage, présentation), avec une phrase d’aide pour ceux qui ne s’expliquent pas seuls.
+- **Paramètres d’une soirée alignés sur la création** : mêmes blocs et mêmes groupes de réglages, toujours dépliés, sans feuille séparée sur téléphone.
+- **Thème imposé et ambiance s’ouvrent sur place** : plus de panneau qui déborde de la fenêtre ni de feuille par-dessus une feuille.
+- **Fenêtre « Soirée créée » à plat** : le menu « Ajouter au calendrier » s’y déplie en entier, Outlook et Apple Calendar compris.
+- **Sélecteurs redessinés** : les choix entre quelques options prennent un style en rail, dans toute l’application.
+
 ## [1.67.0] - 2026-12-13
 
 ### Added

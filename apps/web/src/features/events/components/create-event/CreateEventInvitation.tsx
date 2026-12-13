@@ -140,6 +140,7 @@ export default function CreateEventInvitation({
             }
             triggerClassName={styles.actionRow}
             className={styles.actionMenu}
+            inline
           />
           <Button variant="ghost" className={styles.actionRow} onClick={onPropose}>
             <Plus size={ICON_SIZE.md} aria-hidden />

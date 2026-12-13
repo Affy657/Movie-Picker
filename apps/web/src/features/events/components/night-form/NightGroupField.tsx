@@ -1,41 +1,74 @@
-import { useId, type ReactNode } from 'react';
-import GroupChips from '@/features/events/components/GroupChips';
+import { useId } from 'react';
+import AvatarStack from '@/shared/components/AvatarStack';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
+import { useTranslation, type Translate } from '@/shared/i18n';
 import type { FriendGroupSummary } from '@/features/events/api/myGroupsApi';
-import { useTranslation } from '@/shared/i18n';
 import styles from './NightForm.module.css';
+
+const NO_GROUP = '';
 
 type NightGroupFieldProps = {
   groups: ReadonlyArray<FriendGroupSummary>;
   groupId: string | null;
   onChange: (groupId: string | null) => void;
   disabled?: boolean;
-  note?: ReactNode;
 };
+
+function notifiedLabel(group: FriendGroupSummary, t: Translate): string {
+  const others = group.memberCount - 1;
+  if (others > 1) return t('events.form.groupNotifiedMany', { count: others });
+  if (others === 1) return t('events.form.groupNotifiedOne');
+  return t('events.create.groupHintAlone');
+}
+
+function facesOf(group: FriendGroupSummary) {
+  return group.memberPreview.map((person) => ({
+    key: person.userId,
+    avatarId: person.avatarId,
+    pseudo: person.displayName,
+    frame: person.avatarFrame,
+  }));
+}
 
 export default function NightGroupField({
   groups,
   groupId,
   onChange,
   disabled = false,
-  note,
 }: Readonly<NightGroupFieldProps>) {
   const { t } = useTranslation();
-  const headingId = useId();
+  const labelId = useId();
   if (groups.length === 0) return null;
 
   return (
-    <section className={styles.block} aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles.blockTitle}>
-        {t('events.create.groupLabel')}
-      </h3>
-      <GroupChips
-        className={styles.chips}
-        groups={groups}
-        groupId={groupId}
-        disabled={disabled}
-        onChange={onChange}
-      />
-      {note}
-    </section>
+    <div className={styles.block}>
+      <span id={labelId} className={styles.blockTitle}>
+        {t('events.form.who')}
+      </span>
+      <ChoiceGroup
+        value={groupId ?? NO_GROUP}
+        onChange={(value) => onChange(value === NO_GROUP ? null : value)}
+        ariaLabelledBy={labelId}
+      >
+        <ChoiceCard
+          value={NO_GROUP}
+          indicator
+          disabled={disabled}
+          title={t('events.form.whoNone')}
+          description={t('events.form.whoNoneHint')}
+        />
+        {groups.map((group) => (
+          <ChoiceCard
+            key={group.id}
+            value={group.id}
+            indicator
+            disabled={disabled}
+            title={group.name}
+            description={notifiedLabel(group, t)}
+            trailing={<AvatarStack people={facesOf(group)} size="sm" />}
+          />
+        ))}
+      </ChoiceGroup>
+    </div>
   );
 }

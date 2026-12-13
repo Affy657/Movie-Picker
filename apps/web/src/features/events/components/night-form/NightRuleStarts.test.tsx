@@ -4,7 +4,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LocaleProvider } from '@/shared/i18n';
 import type { EventTemplateData } from '@/features/events/types';
-import NightRuleStarts, { ManageTemplatesButton } from './NightRuleStarts';
+import cardStyles from '@/shared/components/Card.module.css';
+import NightRuleStarts from './NightRuleStarts';
 
 function makeTemplate(overrides: Partial<EventTemplateData> = {}): EventTemplateData {
   return {
@@ -45,9 +46,6 @@ function renderStarts(overrides: Overrides = {}) {
     const templates = overrides.templates ?? [makeTemplate()];
     return (
       <LocaleProvider>
-        {templates.length > 0 ? (
-          <ManageTemplatesButton managing={managing} onManagingChange={setManaging} />
-        ) : null}
         <NightRuleStarts
           defaultsSelected={false}
           nights={overrides.nights}
@@ -112,6 +110,24 @@ describe('NightRuleStarts', () => {
 
     expect(onChoose).not.toHaveBeenCalled();
     expect(screen.getByText(/les modèles ne s’appliquent plus/i)).toBeInTheDocument();
+  });
+
+  it('heads the starting points with « Partir de », and offers no management without a template', () => {
+    renderStarts({ templates: [], nights: [{ slug: 'old', title: 'Ciné-club' }] });
+
+    expect(screen.getByRole('group', { name: 'Partir de' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gérer' })).toBeNull();
+  });
+
+  it('lists the templates to manage as plain rows, not cards', async () => {
+    const user = userEvent.setup();
+    renderStarts();
+
+    await user.click(screen.getByRole('button', { name: 'Gérer' }));
+
+    const row = screen.getByRole('listitem');
+    expect(row).not.toHaveClass(cardStyles.card!);
+    expect(row).toHaveTextContent('Soirée horreur');
   });
 
   it('switches to the management of the templates and back', async () => {

@@ -1,7 +1,6 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import Button from '@/shared/components/Button';
-import Card from '@/shared/components/Card';
 import Chip from '@/shared/components/Chip';
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import IconButton from '@/shared/components/IconButton';
@@ -32,7 +31,7 @@ type NightRuleStartsProps = {
   onDelete: (template: EventTemplateData) => void;
 };
 
-export function ManageTemplatesButton({
+function ManageTemplatesButton({
   managing,
   disabled = false,
   onManagingChange,
@@ -52,6 +51,40 @@ export function ManageTemplatesButton({
     >
       {managing ? t('events.settings.templates.manageDone') : t('events.settings.templates.manage')}
     </Button>
+  );
+}
+
+function StartsBlock({
+  managing,
+  onManagingChange,
+  canManage,
+  busy,
+  children,
+}: Readonly<{
+  managing: boolean;
+  onManagingChange: (managing: boolean) => void;
+  canManage: boolean;
+  busy: boolean;
+  children: ReactNode;
+}>) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  return (
+    <fieldset className={styles.startsBlock} aria-labelledby={titleId}>
+      <div className={styles.startsHead}>
+        <span id={titleId} className={styles.ruleGroupTitle}>
+          {t('events.create.rules.startFrom')}
+        </span>
+        {canManage ? (
+          <ManageTemplatesButton
+            managing={managing}
+            disabled={busy}
+            onManagingChange={onManagingChange}
+          />
+        ) : null}
+      </div>
+      {children}
+    </fieldset>
   );
 }
 
@@ -119,12 +152,14 @@ export default function NightRuleStarts({
     />
   );
 
+  const blockProps = { managing, onManagingChange, canManage: !noTemplate, busy };
+
   if (managing) {
     return (
-      <div className={styles.block}>
+      <StartsBlock {...blockProps}>
         <ul className={styles.manageList}>
           {templates.map((template) => (
-            <Card as="li" key={template.id} padding="none" className={styles.manageItem}>
+            <li key={template.id} className={styles.manageItem}>
               {renamingId === template.id ? (
                 <TemplateNameEditor
                   id={`${nameFieldId}-${template.id}`}
@@ -162,16 +197,16 @@ export default function NightRuleStarts({
                   </IconButton>
                 </>
               )}
-            </Card>
+            </li>
           ))}
         </ul>
         {confirmDialog}
-      </div>
+      </StartsBlock>
     );
   }
 
   return (
-    <div className={styles.block}>
+    <StartsBlock {...blockProps}>
       <div className={styles.chips}>
         <Chip
           size="md"
@@ -210,6 +245,6 @@ export default function NightRuleStarts({
         <p className={styles.message}>{t('events.settings.templates.lockedHint')}</p>
       ) : null}
       {confirmDialog}
-    </div>
+    </StartsBlock>
   );
 }

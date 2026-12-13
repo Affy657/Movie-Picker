@@ -620,9 +620,8 @@ describe('HostEventSettingsPanel', () => {
     expect(patchCalled).toBe(false);
   });
 
-  it('shows a refused rule on the rules row of a phone and opens the rules again', async () => {
+  it('shows a refused rule beside it on a phone, the rules laid out without a sheet', async () => {
     stubMatchMedia(true);
-    const user = userEvent.setup();
     server.use(
       http.patch(`${TEST_API_V1}/events/${slug}/config`, () =>
         apiJson<'EventConfigResponse'>(buildEventConfig({}))
@@ -642,18 +641,13 @@ describe('HostEventSettingsPanel', () => {
       />
     );
 
-    await user.click(screen.getByRole('button', { name: /^règles/i }));
-    const rules = screen.getByRole('dialog', { name: 'Règles' });
-    fireEvent.change(within(rules).getByLabelText('Participants'), { target: { value: '3' } });
-    await user.click(within(rules).getByRole('button', { name: 'Terminé' }));
+    expect(screen.queryByRole('button', { name: /^réglages/i })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Participants'), { target: { value: '3' } });
 
-    expect(screen.queryByRole('dialog', { name: 'Règles' })).not.toBeInTheDocument();
     expect(
-      await screen.findByRole('dialog', { name: 'Règles' }, { timeout: 3000 })
-    ).toHaveTextContent(/Impossible de réduire la capacité/i);
-    expect(screen.getByRole('button', { name: /^règles/i })).toHaveAccessibleDescription(
-      /Impossible de réduire la capacité/i
-    );
+      await screen.findByText(/Impossible de réduire la capacité/i, undefined, { timeout: 3000 })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
   });
 
   it('sends the number of movies to draw typed by the host', async () => {
@@ -1533,7 +1527,7 @@ describe('HostEventSettingsPanel', () => {
     );
 
     const chip = await screen.findByRole('button', { name: /Soirée horreur/ });
-    const rules = screen.getByRole('region', { name: 'Règles' });
+    const rules = screen.getByRole('region', { name: 'Réglages' });
 
     expect(rules).toContainElement(chip);
     expect(rules).toContainElement(
@@ -1592,7 +1586,7 @@ describe('HostEventSettingsPanel', () => {
         <HostEventSettingsPanel slug={slug} event={groupEvent(null)} open onClose={() => {}} />
       );
 
-      await user.click(await screen.findByRole('button', { name: 'Les jeudis ciné' }));
+      await user.click(await screen.findByRole('radio', { name: /Les jeudis ciné/ }));
 
       await waitFor(() => expect(bodies).toHaveLength(1));
       expect(bodies[0]!.groupId).toBe('g1');
@@ -1607,9 +1601,9 @@ describe('HostEventSettingsPanel', () => {
       );
 
       expect(
-        await screen.findByRole('button', { name: 'Les jeudis ciné', pressed: true })
+        await screen.findByRole('radio', { name: /Les jeudis ciné/, checked: true })
       ).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Aucun' }));
+      await user.click(screen.getByRole('radio', { name: /Sans groupe/ }));
 
       await waitFor(() => expect(bodies).toHaveLength(1));
       expect(bodies[0]!.clearGroup).toBe(true);
@@ -1624,7 +1618,7 @@ describe('HostEventSettingsPanel', () => {
       );
 
       expect(
-        await screen.findByRole('button', { name: 'Aucun', pressed: true })
+        await screen.findByRole('radio', { name: /Sans groupe/, checked: true })
       ).toBeInTheDocument();
     });
 
@@ -1648,7 +1642,7 @@ describe('HostEventSettingsPanel', () => {
       );
 
       await screen.findByRole('switch', { name: 'Répéter' });
-      expect(screen.queryByRole('button', { name: 'Aucun' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('radiogroup', { name: 'Avec qui' })).not.toBeInTheDocument();
     });
   });
 
