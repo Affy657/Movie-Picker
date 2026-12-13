@@ -1,10 +1,7 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
-import Button from '@/shared/components/Button';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import clsx from 'clsx';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import Chip from '@/shared/components/Chip';
-import Sheet from '@/shared/components/Sheet';
-import { useClickOutside } from '@/shared/hooks/useClickOutside';
-import { fixedPopoverStyle, useFixedPopover } from '@/shared/hooks/useFixedPopover';
-import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import ThemeField, { isPresetTheme, THEME_PRESETS } from '@/features/events/components/ThemeField';
 import styles from './NightForm.module.css';
@@ -34,14 +31,15 @@ type ThemePanelProps = {
   inputId: string;
   theme: Theme;
   onTheme: (theme: Theme) => void;
-  onPresetPicked?: () => void;
+  onPresetPicked: () => void;
 };
 
 function ThemePanelBody({ inputId, theme, onTheme, onPresetPicked }: Readonly<ThemePanelProps>) {
   const { t } = useTranslation();
   return (
     <>
-      <fieldset className={styles.chipsFieldset} aria-label={t('events.form.moreThemes')}>
+      <fieldset className={styles.chipsFieldset}>
+        <legend className={styles.panelTitle}>{t('events.form.moreThemes')}</legend>
         <div className={styles.chips}>
           {MORE_PRESETS.map((preset) => {
             const selected = isPreset(preset, theme);
@@ -53,7 +51,7 @@ function ThemePanelBody({ inputId, theme, onTheme, onPresetPicked }: Readonly<Th
                 selected={selected}
                 onClick={() => {
                   onTheme(selected ? NO_THEME : next);
-                  onPresetPicked?.();
+                  onPresetPicked();
                 }}
               >
                 {next.emoji} {next.text}
@@ -62,8 +60,10 @@ function ThemePanelBody({ inputId, theme, onTheme, onPresetPicked }: Readonly<Th
           })}
         </div>
       </fieldset>
-      <hr className={styles.separator} />
       <div>
+        <span className={styles.panelTitle} aria-hidden="true">
+          {t('events.form.customTheme')}
+        </span>
         <label className="visually-hidden" htmlFor={inputId}>
           {t('events.create.themeLabel')}
         </label>
@@ -95,48 +95,43 @@ export default function NightThemeField({
   disabled = false,
 }: Readonly<NightThemeFieldProps>) {
   const { t } = useTranslation();
-  const headingId = useId();
-  const isMobile = useIsMobile();
+  const labelId = useId();
+  const hintId = useId();
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Theme>(NO_THEME);
-  const anchorRef = useRef<HTMLSpanElement>(null);
+  const otherRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [chipRef] = useState<RefObject<HTMLElement | null>>(() => ({
-    get current() {
-      return anchorRef.current?.querySelector('button') ?? null;
-    },
-  }));
-  const popoverOpen = open && !isMobile;
-  const position = useFixedPopover(popoverOpen, anchorRef, panelRef);
   const theme: Theme = { emoji, text };
 
-  useClickOutside([anchorRef, panelRef], () => setOpen(false), popoverOpen, {
-    returnFocusTo: chipRef,
-    closeOnFocusLeave: true,
-  });
-
   useEffect(() => {
-    if (popoverOpen) document.getElementById(inputId)?.focus();
-  }, [popoverOpen, inputId]);
+    if (open) document.getElementById(inputId)?.focus();
+  }, [open, inputId]);
 
   const quickSelected = QUICK_PRESETS.find((preset) => isPreset(preset, theme));
   const custom = hasTheme(theme) && !quickSelected;
   const apply = (next: Theme) => onChange(next.emoji, next.text);
 
-  const toggle = () => {
-    if (open) {
-      setOpen(false);
-      return;
-    }
-    setDraft(theme);
-    setOpen(true);
+  const close = () => {
+    setOpen(false);
+    otherRef.current?.querySelector('button')?.focus();
+  };
+
+  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (panelRef.current?.querySelector('[aria-expanded="true"]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
   };
 
   return (
-    <section className={styles.block} aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles.blockTitle}>
+    <fieldset
+      className={clsx(styles.ruleRow, styles.ruleRowStacked, disabled && styles.lockedRow)}
+      aria-labelledby={labelId}
+      aria-describedby={hintId}
+    >
+      <span id={labelId} className={styles.ruleLabel}>
         {t('events.create.themeSectionLabel')}
-      </h3>
+      </span>
       <div className={styles.chips}>
         {QUICK_PRESETS.map((preset) => {
           const selected = quickSelected?.slug === preset.slug;
@@ -156,19 +151,24 @@ export default function NightThemeField({
             </Chip>
           );
         })}
-        <span ref={anchorRef} className={styles.chips}>
-          <Chip size="md" selected={custom} expanded={open} disabled={disabled} onClick={toggle}>
+        <span ref={otherRef} className={styles.chips}>
+          <Chip
+            size="md"
+            selected={custom}
+            expanded={open}
+            disabled={disabled}
+            trailingIcon={open ? ChevronUp : ChevronDown}
+            onClick={() => setOpen(!open)}
+          >
             {custom ? `${emoji} ${text}`.trim() : t('events.form.themeOther')}
           </Chip>
         </span>
       </div>
-      {popoverOpen ? (
-        <div
-          ref={panelRef}
-          className={styles.themePanel}
-          data-placement={position?.placement}
-          style={fixedPopoverStyle(position)}
-        >
+      <p id={hintId} className={clsx('hint', styles.ruleHint)}>
+        {t('events.create.rules.themeHint')}
+      </p>
+      {open ? (
+        <div ref={panelRef} className={styles.rulePanel} onKeyDown={closeOnEscape}>
           <ThemePanelBody
             inputId={inputId}
             theme={theme}
@@ -177,29 +177,6 @@ export default function NightThemeField({
           />
         </div>
       ) : null}
-      {isMobile ? (
-        <Sheet
-          open={open}
-          title={t('events.create.themeSectionLabel')}
-          onClose={() => setOpen(false)}
-          footer={
-            <Button
-              variant="primary"
-              fullWidth
-              onClick={() => {
-                apply(draft);
-                setOpen(false);
-              }}
-            >
-              {t('events.form.confirm')}
-            </Button>
-          }
-        >
-          <div className={styles.themeSheet}>
-            <ThemePanelBody inputId={inputId} theme={draft} onTheme={setDraft} />
-          </div>
-        </Sheet>
-      ) : null}
-    </section>
+    </fieldset>
   );
 }

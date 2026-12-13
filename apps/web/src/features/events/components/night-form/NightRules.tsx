@@ -44,12 +44,23 @@ type NightRulesProps = {
   locked?: boolean;
   anonymousLocked?: boolean;
   winnerMin?: number;
-  showTitle: boolean;
-  titleAction?: ReactNode;
   notice?: ReactNode;
   start?: ReactNode;
+  ambiance?: ReactNode;
   end?: ReactNode;
 };
+
+function RuleGroup({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
+  const headingId = useId();
+  return (
+    <section className={styles.ruleGroup} aria-labelledby={headingId}>
+      <h3 id={headingId} className={styles.ruleGroupTitle}>
+        {title}
+      </h3>
+      <div className={styles.rules}>{children}</div>
+    </section>
+  );
+}
 
 export default function NightRules({
   idPrefix,
@@ -60,19 +71,20 @@ export default function NightRules({
   locked = false,
   anonymousLocked = false,
   winnerMin = 1,
-  showTitle,
-  titleAction,
   notice,
   start,
+  ambiance,
   end,
 }: Readonly<NightRulesProps>) {
   const { t } = useTranslation();
-  const headingId = useId();
   const drawLabelId = useId();
+  const drawHintId = useId();
   const seriesLabelId = useId();
+  const seriesHintId = useId();
   const anonymousLabelId = useId();
   const anonymousHintId = useId();
   const ratingSourceLabelId = useId();
+  const ratingSourceHintId = useId();
   const ageLimitLabelId = useId();
   const ageLimitHintId = useId();
   const unlimitedLabel = t('events.create.rules.unlimited');
@@ -85,6 +97,7 @@ export default function NightRules({
       <Field
         key={kind}
         label={eventLimitLabel(kind, t)}
+        hint={kind === 'proposals' ? t('events.create.rules.proposalsHint') : undefined}
         error={errors[limit.valueField]}
         htmlFor={eventLimitInputId(idPrefix, kind)}
         className={clsx(styles.ruleRow, lockedRow)}
@@ -128,47 +141,33 @@ export default function NightRules({
     { value: 'letterboxd', label: t('moviePage.scoreLetterboxd') },
   ];
 
+  const anonymousIsLocked = locked || anonymousLocked;
+
   return (
-    <section
-      className={styles.stack}
-      aria-labelledby={showTitle ? headingId : undefined}
-      aria-label={showTitle ? undefined : t('events.form.rules')}
-    >
+    <section className={styles.stack} aria-label={t('events.form.rules')}>
       {notice}
-      {showTitle || titleAction ? (
-        <div className={clsx(styles.block, styles.blockHead)}>
-          {showTitle ? (
-            <h3 id={headingId} className={styles.blockTitle}>
-              {t('events.form.rules')}
-            </h3>
-          ) : (
-            <span />
-          )}
-          {titleAction}
-        </div>
-      ) : null}
       {start}
-      <div className={styles.rules}>
+      <RuleGroup title={t('events.create.rules.groupParticipation')}>
         {EVENT_LIMIT_KINDS.map(limitRow)}
-        <Field
-          label={t('events.create.rules.winners')}
-          error={errors.winnerCount}
-          htmlFor={winnerCountInputId(idPrefix)}
-          className={styles.ruleRow}
-        >
-          {({ id, describedBy, invalid }) => (
-            <NumberInput
-              id={id}
-              value={fields.winnerCount}
-              onChange={(value) => onChange({ winnerCount: value })}
-              min={winnerMin}
-              max={MAX_WINNERS_PER_EVENT}
-              invalid={invalid}
-              ariaDescribedBy={describedBy}
-              className={styles.ruleStepper}
-            />
-          )}
-        </Field>
+        <div className={clsx(styles.ruleRow, anonymousIsLocked && styles.lockedRow)}>
+          <span id={anonymousLabelId} className={styles.ruleLabel}>
+            {t('events.create.rules.anonymous')}
+          </span>
+          <Toggle
+            checked={fields.anonymousProposals}
+            onChange={(anonymousProposals) => onChange({ anonymousProposals })}
+            disabled={anonymousIsLocked}
+            ariaLabelledBy={anonymousLabelId}
+            ariaDescribedBy={anonymousHintId}
+          />
+          <p id={anonymousHintId} className={clsx('hint', styles.ruleHint)}>
+            {anonymousLocked
+              ? t('events.create.rules.anonymousLocked')
+              : t('events.create.rules.anonymousHint')}
+          </p>
+        </div>
+      </RuleGroup>
+      <RuleGroup title={t('events.create.rules.groupFilms')}>
         <ImposedThemeField
           value={fields.imposedTheme}
           onChange={(imposedTheme) => onChange({ imposedTheme })}
@@ -176,19 +175,6 @@ export default function NightRules({
           allowSeries={fields.allowSeries}
           className={lockedRow || undefined}
         />
-        <div className={clsx(styles.ruleRow, lockedRow)}>
-          <span id={drawLabelId} className={styles.ruleLabel}>
-            {t('events.create.rules.draw')}
-          </span>
-          <SegmentedRadioGroup
-            options={drawOptions}
-            value={fields.wheelMode}
-            onChange={(wheelMode) => onChange({ wheelMode })}
-            ariaLabelledBy={drawLabelId}
-            disabled={locked}
-            size="sm"
-          />
-        </div>
         <div className={clsx(styles.ruleRow, lockedRow)}>
           <span id={seriesLabelId} className={styles.ruleLabel}>
             {t('events.create.rules.series')}
@@ -198,37 +184,11 @@ export default function NightRules({
             onChange={(allowSeries) => onChange({ allowSeries })}
             disabled={locked}
             ariaLabelledBy={seriesLabelId}
+            ariaDescribedBy={seriesHintId}
           />
-        </div>
-        <div className={clsx(styles.ruleRow, (locked || anonymousLocked) && styles.lockedRow)}>
-          <span id={anonymousLabelId} className={styles.ruleLabel}>
-            {t('events.create.rules.anonymous')}
-          </span>
-          <Toggle
-            checked={fields.anonymousProposals}
-            onChange={(anonymousProposals) => onChange({ anonymousProposals })}
-            disabled={locked || anonymousLocked}
-            ariaLabelledBy={anonymousLabelId}
-            ariaDescribedBy={anonymousLocked ? anonymousHintId : undefined}
-          />
-          {anonymousLocked ? (
-            <p id={anonymousHintId} className={clsx('hint', styles.ruleHint)}>
-              {t('events.create.rules.anonymousLocked')}
-            </p>
-          ) : null}
-        </div>
-        <div className={clsx(styles.ruleRow, lockedRow)}>
-          <span id={ratingSourceLabelId} className={styles.ruleLabel}>
-            {t('events.create.rules.ratingSource')}
-          </span>
-          <SegmentedRadioGroup
-            options={ratingSourceOptions}
-            value={fields.letterboxdRatings ? 'letterboxd' : 'tmdb'}
-            onChange={(source) => onChange({ letterboxdRatings: source === 'letterboxd' })}
-            ariaLabelledBy={ratingSourceLabelId}
-            disabled={locked}
-            size="sm"
-          />
+          <p id={seriesHintId} className={clsx('hint', styles.ruleHint)}>
+            {t('events.create.rules.seriesHint')}
+          </p>
         </div>
         <div className={clsx(styles.ruleRow, styles.ruleRowStacked, lockedRow)}>
           <span id={ageLimitLabelId} className={styles.ruleLabel}>
@@ -248,7 +208,67 @@ export default function NightRules({
             {t('events.create.rules.maxAgeRatingHint')}
           </p>
         </div>
-      </div>
+      </RuleGroup>
+      <RuleGroup title={t('events.create.rules.groupDraw')}>
+        <Field
+          label={t('events.create.rules.winners')}
+          error={errors.winnerCount}
+          htmlFor={winnerCountInputId(idPrefix)}
+          className={styles.ruleRow}
+        >
+          {({ id, describedBy, invalid }) => (
+            <NumberInput
+              id={id}
+              value={fields.winnerCount}
+              onChange={(value) => onChange({ winnerCount: value })}
+              min={winnerMin}
+              max={MAX_WINNERS_PER_EVENT}
+              invalid={invalid}
+              ariaDescribedBy={describedBy}
+              className={styles.ruleStepper}
+            />
+          )}
+        </Field>
+        <div className={clsx(styles.ruleRow, lockedRow)}>
+          <span id={drawLabelId} className={styles.ruleLabel}>
+            {t('events.create.rules.drawMode')}
+          </span>
+          <SegmentedRadioGroup
+            options={drawOptions}
+            value={fields.wheelMode}
+            onChange={(wheelMode) => onChange({ wheelMode })}
+            ariaLabelledBy={drawLabelId}
+            ariaDescribedBy={drawHintId}
+            disabled={locked}
+            size="sm"
+          />
+          <p id={drawHintId} className={clsx('hint', styles.ruleHint)}>
+            {fields.wheelMode === 'strictRandom'
+              ? t('events.create.rules.drawRandomHint')
+              : t('events.create.rules.drawWeightedHint')}
+          </p>
+        </div>
+      </RuleGroup>
+      <RuleGroup title={t('events.create.rules.groupDisplay')}>
+        {ambiance}
+        <div className={clsx(styles.ruleRow, lockedRow)}>
+          <span id={ratingSourceLabelId} className={styles.ruleLabel}>
+            {t('events.create.rules.ratingSource')}
+          </span>
+          <SegmentedRadioGroup
+            options={ratingSourceOptions}
+            value={fields.letterboxdRatings ? 'letterboxd' : 'tmdb'}
+            onChange={(source) => onChange({ letterboxdRatings: source === 'letterboxd' })}
+            ariaLabelledBy={ratingSourceLabelId}
+            ariaDescribedBy={ratingSourceHintId}
+            disabled={locked}
+            size="sm"
+          />
+          <p id={ratingSourceHintId} className={clsx('hint', styles.ruleHint)}>
+            {t('events.create.rules.ratingSourceHint')}
+          </p>
+        </div>
+      </RuleGroup>
       {end ? <div className={styles.rulesEnd}>{end}</div> : null}
     </section>
   );

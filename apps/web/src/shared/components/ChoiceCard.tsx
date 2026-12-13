@@ -137,6 +137,7 @@ type ChoiceCardProps = Omit<
   layout?: 'row' | 'tile';
   tileAlign?: 'center' | 'top';
   dashed?: boolean;
+  trailing?: ReactNode;
   children?: ReactNode;
 };
 
@@ -149,6 +150,7 @@ export function ChoiceCard({
   layout = 'row',
   tileAlign = 'center',
   dashed = false,
+  trailing,
   className,
   children,
   ...rest
@@ -188,6 +190,7 @@ export function ChoiceCard({
           {description ? <span className={styles.description}>{description}</span> : null}
         </span>
       ) : null}
+      {trailing ? <span className={styles.trailing}>{trailing}</span> : null}
     </button>
   );
 }
