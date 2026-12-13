@@ -30,11 +30,14 @@ export function captureGuestReturnToken(
   const inFragment = location.hash.startsWith(FRAGMENT_PREFIX);
   const inQuery = params.has(GUEST_RETURN_PARAM);
   if (!inFragment && !inQuery) return;
-  const fromFragment = inFragment ? decodedOrNull(location.hash.slice(FRAGMENT_PREFIX.length)) : null;
+  const fromFragment = inFragment
+    ? decodedOrNull(location.hash.slice(FRAGMENT_PREFIX.length))
+    : null;
   capturedToken = fromFragment ?? (params.get(GUEST_RETURN_PARAM) || null);
   params.delete(GUEST_RETURN_PARAM);
   const search = params.toString();
-  replaceUrl(`${location.pathname}${search ? `?${search}` : ''}${inFragment ? '' : location.hash}`);
+  const query = search ? '?' + search : '';
+  replaceUrl(`${location.pathname}${query}${inFragment ? '' : location.hash}`);
 }
 
 export function takeCapturedGuestReturnToken(): string | null {

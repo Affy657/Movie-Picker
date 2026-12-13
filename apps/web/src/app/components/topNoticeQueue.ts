@@ -2,6 +2,7 @@ import { createContext, useContext, useLayoutEffect } from 'react';
 
 export const TOP_NOTICE_ORDER = [
   'sessionExpired',
+  'guestReturnLink',
   'signOutPending',
   'accountDeleted',
   'inAppBrowser',

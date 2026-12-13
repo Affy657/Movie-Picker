@@ -43,10 +43,7 @@ import { entryOriginOf } from '@/shared/analytics/entryOrigin';
 import { applyUpdatedProfile } from '@/features/auth/utils/profileCache';
 import { endOnboarding, startOnboarding } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
-import {
-  forgetGuestReturnToken,
-  rememberGuestReturnToken,
-} from '@/shared/utils/guestReturnLink';
+import { forgetGuestReturnToken, rememberGuestReturnToken } from '@/shared/utils/guestReturnLink';
 
 export type GuestIdentity = { userId: string; displayName: string };
 

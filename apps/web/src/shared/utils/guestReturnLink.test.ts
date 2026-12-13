@@ -18,7 +18,10 @@ describe('captureGuestReturnToken', () => {
   it('takes the token out of the fragment before anything reads the address', () => {
     const replaceUrl = vi.fn();
 
-    captureGuestReturnToken({ pathname: '/e/Ab3d', search: '?tab=movies', hash: '#revenir=tok_1' }, replaceUrl);
+    captureGuestReturnToken(
+      { pathname: '/e/Ab3d', search: '?tab=movies', hash: '#revenir=tok_1' },
+      replaceUrl
+    );
 
     expect(replaceUrl).toHaveBeenCalledWith('/e/Ab3d?tab=movies');
     expect(takeCapturedGuestReturnToken()).toBe('tok_1');
@@ -28,7 +31,10 @@ describe('captureGuestReturnToken', () => {
   it('also reads the query, where an Android intent has to carry it', () => {
     const replaceUrl = vi.fn();
 
-    captureGuestReturnToken({ pathname: '/e/Ab3d', search: '?revenir=tok_2&tab=movies', hash: '' }, replaceUrl);
+    captureGuestReturnToken(
+      { pathname: '/e/Ab3d', search: '?revenir=tok_2&tab=movies', hash: '' },
+      replaceUrl
+    );
 
     expect(replaceUrl).toHaveBeenCalledWith('/e/Ab3d?tab=movies');
     expect(takeCapturedGuestReturnToken()).toBe('tok_2');

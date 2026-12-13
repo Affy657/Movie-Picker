@@ -24,7 +24,8 @@ export function useJoinEvent(slug: string): (firstName?: string) => Promise<Join
       const typed = firstName?.trim();
       let joined;
       if (user || guest) {
-        const pseudo = (user ? user.displayName.trim() : typed || guest?.displayName) || 'Participant';
+        const pseudo =
+          (user ? user.displayName.trim() : typed || guest?.displayName) || 'Participant';
         joined = await joinEvent(slug, pseudo);
       } else {
         const asGuest = await joinEventAsGuest(slug, typed ?? '');

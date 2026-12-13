@@ -43,6 +43,26 @@ describe('EventParticipantsList', () => {
     expect(host).not.toHaveTextContent('propose un film…');
   });
 
+  it('marks a guest as such, and the host cannot make a guest co-host', () => {
+    const withGuest: EventParticipantSummary[] = [
+      ...participants,
+      { id: 'p-hugo', pseudo: 'Hugo', isCreator: false, isGuest: true },
+    ];
+    renderList({
+      participants: withGuest,
+      currentParticipantId: 'p-creator',
+      isHost: true,
+      viewerIsCreator: true,
+      onRemoveParticipant: vi.fn(),
+      onToggleCoHost: vi.fn(),
+    });
+
+    expect(screen.getByTestId('participant-p-hugo')).toHaveTextContent('invité');
+    expect(screen.getByTestId('participant-p-other')).not.toHaveTextContent('invité');
+    expect(screen.queryByRole('button', { name: 'Nommer Hugo co-hôte' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Retirer Hugo de la soirée' })).toBeInTheDocument();
+  });
+
   it('draws a halo around the avatar of whoever is proposing a movie', () => {
     renderList({
       onlineIds: new Set(['p-creator', 'p-other']),

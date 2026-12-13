@@ -252,7 +252,7 @@ function ParticipantRows({
           !isMe &&
           (viewerIsCreator || !isCoHost);
         const canToggleCoHost =
-          !!onToggleCoHost && !isCreator && !isMe && (isCoHost || !coHostNamingClosed);
+          !!onToggleCoHost && !isCreator && !isMe && coHostRoleCanChange(p, coHostNamingClosed);
         const isProposing = proposingIds?.has(p.id) ?? false;
         const isOnline = isProposing || (onlineIds?.has(p.id) ?? false);
         const presenceLabel = t(
@@ -285,6 +285,7 @@ function ParticipantRows({
               <ParticipantBadges
                 isCreator={isCreator}
                 isCoHost={isCoHost}
+                isGuest={!!p.isGuest}
                 isMe={isMe}
                 presenceLabel={isOnline ? presenceLabel : null}
               />
@@ -311,14 +312,24 @@ function ParticipantRows({
   );
 }
 
+function coHostRoleCanChange(
+  participant: EventParticipantSummary,
+  namingClosed: boolean | undefined
+): boolean {
+  if (participant.isCoHost) return true;
+  return !namingClosed && !participant.isGuest;
+}
+
 function ParticipantBadges({
   isCreator,
   isCoHost,
+  isGuest,
   isMe,
   presenceLabel,
 }: Readonly<{
   isCreator: boolean;
   isCoHost: boolean;
+  isGuest: boolean;
   isMe: boolean;
   presenceLabel: string | null;
 }>) {
@@ -336,6 +347,11 @@ function ParticipantBadges({
         </span>
       ) : null}
       {isCoHost ? <Chip size="sm">{t('events.participants.coHostBadge')}</Chip> : null}
+      {isGuest ? (
+        <Chip size="sm" tone="muted">
+          {t('events.participants.guestBadge')}
+        </Chip>
+      ) : null}
       {isMe ? <Chip size="sm">{t('events.participants.youBadge')}</Chip> : null}
       {presenceLabel ? <span className="visually-hidden">{presenceLabel}</span> : null}
     </>

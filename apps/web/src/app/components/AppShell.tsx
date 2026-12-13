@@ -18,6 +18,7 @@ import { returnToOf, safeReturnTo } from '@/shared/utils/returnTo';
 import { routeIntentHandlers } from '@/app/routeChunks';
 import { LANDING_ANCHORS } from '@/app/pages/landing/anchors';
 import UserMenu from './UserMenu';
+import GuestMenu from './GuestMenu';
 import InboxBell from '@/features/notifications/components/InboxBell';
 import Footer from './Footer';
 import PageFallback from './PageFallback';
@@ -30,6 +31,7 @@ import MovedOriginBanner from './MovedOriginBanner';
 import LanguageSuggestion from './LanguageSuggestion';
 import SignOutPendingNotice from './SignOutPendingNotice';
 import SessionExpiredNotice from './SessionExpiredNotice';
+import GuestReturnLinkSync from './GuestReturnLinkSync';
 import AccountDeletedNotice from './AccountDeletedNotice';
 import TopNoticeQueueProvider from './TopNoticeQueueProvider';
 import { useLegacyMovieLinkRedirect } from './useLegacyMovieLinkRedirect';
@@ -242,6 +244,7 @@ function HeaderNavActions({
   isAuthenticated,
   isOnAuthRoute,
   user,
+  guest,
   returnTo,
   t,
 }: Readonly<{
@@ -249,6 +252,7 @@ function HeaderNavActions({
   isAuthenticated: boolean;
   isOnAuthRoute: boolean;
   user: ReturnType<typeof useAuth>['user'];
+  guest: ReturnType<typeof useAuth>['guest'];
   returnTo: string;
   t: Translate;
 }>) {
@@ -262,6 +266,14 @@ function HeaderNavActions({
         <CreateEventHeaderButton label={t('nav.createEvent')} />
         <InboxBell />
         <UserMenu user={user} />
+      </div>
+    );
+  }
+
+  if (guest && !isOnAuthRoute) {
+    return (
+      <div className={styles.navActions}>
+        <GuestMenu guest={guest} />
       </div>
     );
   }
@@ -293,7 +305,7 @@ function HeaderNavActions({
 
 export default function AppShell() {
   const { t } = useTranslation();
-  const { user, isLoading } = useAuth();
+  const { user, guest, isLoading } = useAuth();
   const location = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const headerHidden = useHeaderAutoHide(headerRef);
@@ -373,6 +385,7 @@ export default function AppShell() {
                     isAuthenticated={isAuthenticated}
                     isOnAuthRoute={isOnAuthRoute}
                     user={user}
+                    guest={guest}
                     returnTo={returnTo}
                     t={t}
                   />
@@ -402,11 +415,18 @@ export default function AppShell() {
           <PwaAutoUpdate />
           <ConsentBanner />
           <TopNoticeQueueProvider>
-            <InAppBrowserBanner />
+            <InAppBrowserBanner
+              guest={!!guest}
+              suppressed={
+                isLoading ||
+                (!user && !guest && location.pathname.startsWith(ROUTES.eventDetail('')))
+              }
+            />
             <MovedOriginBanner />
             <LanguageSuggestion />
             <SignOutPendingNotice />
             <SessionExpiredNotice />
+            <GuestReturnLinkSync />
             <AccountDeletedNotice />
           </TopNoticeQueueProvider>
           {user ? <CreateEventDialogIdlePrefetch /> : null}

@@ -4,10 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from '@/features/auth/contexts/AuthContext';
 import { fetchAuthMeForSession, postGuestResume } from '@/features/auth/api/authApi';
 import { buildUserProfile } from '@/test-utils/userProfile';
-import {
-  rememberGuestReturnToken,
-  storedGuestReturnToken,
-} from '@/shared/utils/guestReturnLink';
+import { rememberGuestReturnToken, storedGuestReturnToken } from '@/shared/utils/guestReturnLink';
 
 vi.mock('@/features/auth/api/authApi', () => ({
   fetchAuthMeForSession: vi.fn(),
@@ -54,7 +51,9 @@ describe('AuthProvider with a guest session', () => {
 
     const auth = renderAuth();
 
-    await waitFor(() => expect(auth.current().guest).toEqual({ userId: 'g1', displayName: 'Hugo' }));
+    await waitFor(() =>
+      expect(auth.current().guest).toEqual({ userId: 'g1', displayName: 'Hugo' })
+    );
     expect(auth.current().user).toBeNull();
   });
 

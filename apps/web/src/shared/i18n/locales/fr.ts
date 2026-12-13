@@ -3926,7 +3926,7 @@ export const fr = {
     privacyDataTechnical:
       'Données techniques : adresse IP, date, adresse demandée et identifiant de compte de chaque requête reçue par l’API, dans ses journaux, et rapports d’erreur (voir « Suivi des erreurs »). Pour vous prévenir par e-mail d’une connexion depuis un appareil inhabituel, un cookie technique reconnaît chaque navigateur où vous vous connectez : Movie Picker en garde le nom du navigateur et du système, et les dates de première et de dernière connexion, sans adresse IP ni localisation, puis l’oublie 400 jours après la dernière connexion. Pour vous montrer vos appareils connectés, Movie Picker garde aussi, pour chaque appareil connecté à votre compte, le navigateur et le système annoncés par ce navigateur, la date de connexion et la dernière activité, jusqu’à sa déconnexion.',
     privacyDataAccount:
-      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché), identité liée via Google/GitHub, ou passkeys : pour chacune, sa clé publique (jamais la clé privée, qui reste sur votre appareil), le nom que vous lui donnez, le gestionnaire qui la garde, le navigateur et le système où elle a été créée, et ses dates de création et de dernière utilisation.',
+      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché), identité liée via Google/GitHub, ou passkeys : pour chacune, sa clé publique (jamais la clé privée, qui reste sur votre appareil), le nom que vous lui donnez, le gestionnaire qui la garde, le navigateur et le système où elle a été créée, et ses dates de création et de dernière utilisation. Sans compte, une place d’invité ne garde que le prénom choisi et une empreinte de son lien pour revenir, et s’oublie 90 jours après la dernière visite ; le prénom, les votes et les notes restent dans la soirée.',
     privacyDataUsage:
       'Usage du service : soirées créées, votes, notes de films (visibles sur la soirée et sur sa page recap publique), participations, listes de films et leurs membres, groupes d’amis et leurs membres (visibles des seuls membres), films vus et leur note (repris de Letterboxd si vous activez la synchronisation), films préférés, notifications, abonnements. Les listes que vous rendez publiques et vos films vus s’affichent sur votre profil public, et vous pouvez masquer vos films vus.',
     privacyDataAnalytics:
@@ -4568,6 +4568,7 @@ export const fr = {
     leaveBody:
       'Votre place reste dans la soirée. Pour la retrouver, gardez votre lien pour revenir.',
     leaveConfirm: 'Quitter',
+    linkFailedHint: 'Entrez votre prénom pour rejoindre la soirée de nouveau.',
     keptNotice: 'Votre soirée, vos votes et vos notes passent dans le compte.',
     browsers: {
       safari: 'Safari',

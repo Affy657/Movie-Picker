@@ -142,7 +142,7 @@ describe('JoinForm', () => {
     });
     renderForm(<JoinForm slug="soiree" event={EVENT} onJoined={onJoined} />);
 
-    await user.type((await screen.findByRole('textbox', { name: 'Votre prénom' })), ' Hugo ');
+    await user.type(await screen.findByRole('textbox', { name: 'Votre prénom' }), ' Hugo ');
     await user.click(screen.getByRole('button', { name: 'Rejoindre' }));
 
     await waitFor(() => expect(onJoined).toHaveBeenCalledWith('p1', 'Hugo'));
@@ -169,7 +169,7 @@ describe('JoinForm', () => {
 
     renderForm(<JoinForm slug="soiree" event={EVENT} onJoined={onJoined} />);
 
-    expect((await screen.findByRole('textbox', { name: 'Votre prénom' }))).toHaveValue('Hugo');
+    expect(await screen.findByRole('textbox', { name: 'Votre prénom' })).toHaveValue('Hugo');
   });
 
   it('signed out: warns when a guest already goes by that name, and says what the night will call me', async () => {
@@ -180,13 +180,15 @@ describe('JoinForm', () => {
     };
     renderForm(<JoinForm slug="soiree" event={withGuest} onJoined={onJoined} />);
 
-    await user.type((await screen.findByRole('textbox', { name: 'Votre prénom' })), 'húgo');
+    await user.type(await screen.findByRole('textbox', { name: 'Votre prénom' }), 'húgo');
 
     expect(screen.getByText(/Un invité s’appelle déjà Hugo/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Rejoindre en tant que húgo' })).toBeInTheDocument();
-    await user.clear((await screen.findByRole('textbox', { name: 'Votre prénom' })));
-    await user.type((await screen.findByRole('textbox', { name: 'Votre prénom' })), 'hugo');
-    expect(screen.getByRole('button', { name: 'Rejoindre en tant que hugo 2' })).toBeInTheDocument();
+    await user.clear(await screen.findByRole('textbox', { name: 'Votre prénom' }));
+    await user.type(await screen.findByRole('textbox', { name: 'Votre prénom' }), 'hugo');
+    expect(
+      screen.getByRole('button', { name: 'Rejoindre en tant que hugo 2' })
+    ).toBeInTheDocument();
   });
 
   it('in an app browser: asks to open Safari before entering, and still lets me join here', async () => {
@@ -210,16 +212,21 @@ describe('JoinForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Rejoindre ici quand même' }));
 
-    expect((await screen.findByRole('textbox', { name: 'Votre prénom' }))).toHaveFocus();
+    expect(await screen.findByRole('textbox', { name: 'Votre prénom' })).toHaveFocus();
   });
 
   it('as a guest of another night: joins with the guest session and the first name kept', async () => {
     const user = userEvent.setup();
     setSessionHint();
     mockFetchApi.mockImplementation(async (path: string) => {
-      if (path === '/auth/me') return { ...profile, userId: 'g1', displayName: 'Hugo', isGuest: true };
+      if (path === '/auth/me')
+        return { ...profile, userId: 'g1', displayName: 'Hugo', isGuest: true };
       if (path === '/events/soiree/join')
-        return { participant: { _id: 'p1', eventId: 'e1', pseudo: 'Hugo', isGuest: true }, isNew: true, message: '' };
+        return {
+          participant: { _id: 'p1', eventId: 'e1', pseudo: 'Hugo', isGuest: true },
+          isNew: true,
+          message: '',
+        };
       throw new Error(`fetchApi inattendu: ${path}`);
     });
     renderForm(<JoinForm slug="soiree" event={EVENT} onJoined={onJoined} />);

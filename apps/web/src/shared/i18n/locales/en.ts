@@ -1441,7 +1441,8 @@ export const en: BaseLocale = {
       votePrompt: 'To vote, join the event first.',
       joinedTitle: 'You joined the event',
       joinedDescription: 'Suggest your films and vote on the others.',
-      joinedGuestDescription: 'Keep this link to get your place back from another device or browser.',
+      joinedGuestDescription:
+        'Keep this link to get your place back from another device or browser.',
       nameLabel: 'Your first name',
       haveAccount: 'Have an account?',
       signIn: 'Sign in',
@@ -3869,7 +3870,7 @@ export const en: BaseLocale = {
     privacyDataTechnical:
       'Technical data: IP address, date, requested address and account identifier of each request the API receives, in its logs, and error reports (see “Error tracking”). To warn you by email of a sign-in from an unusual device, a technical cookie recognises each browser you sign in from: Movie Picker keeps the name of the browser and of the system, and the dates of the first and last sign-in, with no IP address or location, then forgets it 400 days after the last sign-in. To show you your signed-in devices, Movie Picker also keeps, for each device signed in to your account, the browser and system reported by that browser, the sign-in date and the last activity, until that device is logged out.',
     privacyDataAccount:
-      'Account: email, nickname, public handle, profile photo if you have one, hashed password, an identity linked via Google/GitHub, or passkeys: for each one, its public key (never the private key, which stays on your device), the name you give it, the manager that keeps it, the browser and system it was created on, and when it was created and last used.',
+      'Account: email, nickname, public handle, profile photo if you have one, hashed password, an identity linked via Google/GitHub, or passkeys: for each one, its public key (never the private key, which stays on your device), the name you give it, the manager that keeps it, the browser and system it was created on, and when it was created and last used. Without an account, a guest place only keeps the chosen first name and a fingerprint of its return link, and is forgotten 90 days after the last visit; the first name, votes and ratings stay in the night.',
     privacyDataUsage:
       'Service usage: events you create, votes, film ratings (visible on the event and on its public recap page), participations, film lists and their members, friend groups and their members (visible to members only), watched films and their rating (imported from Letterboxd if you turn on the sync), favorite films, notifications, follows. The lists you make public and your watched films show on your public profile, and you can hide your watched films.',
     privacyDataAnalytics:
@@ -4503,6 +4504,7 @@ export const en: BaseLocale = {
     leaveTitle: 'Leave the night on this device?',
     leaveBody: 'Your place stays in the night. To get it back, keep your return link.',
     leaveConfirm: 'Leave',
+    linkFailedHint: 'Enter your first name to join the night again.',
     keptNotice: 'Your night, votes and ratings move into the account.',
     browsers: {
       safari: 'Safari',
