@@ -275,7 +275,7 @@ describe('App (routes)', () => {
       expect(screen.queryByRole('heading', { name: /^connexion$/i })).not.toBeInTheDocument();
     });
 
-    it('the /e/:slug movie night is reachable without an account, with a CTA to join', async () => {
+    it('the /e/:slug movie night is reachable without an account, with a first name to join', async () => {
       server.use(
         authMeGuestHandler,
         ...createEventDetailHandlers({ slug: 'soiree-secrete', title: 'Soirée secrète' })
@@ -286,13 +286,10 @@ describe('App (routes)', () => {
       ).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: /rejoindre la soirée/i })).toBeInTheDocument();
       const main = screen.getByRole('main');
-      expect(within(main).getByRole('link', { name: 'J’ai déjà un compte' })).toHaveAttribute(
+      expect(within(main).getByRole('textbox', { name: 'Votre prénom' })).toBeInTheDocument();
+      expect(within(main).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
         'href',
         `/login?returnTo=${encodeURIComponent('/e/soiree-secrete?rejoindre=1')}`
-      );
-      expect(within(main).getByRole('link', { name: /^créer un compte$/i })).toHaveAttribute(
-        'href',
-        `/register?returnTo=${encodeURIComponent('/e/soiree-secrete?rejoindre=1')}`
       );
       expect(screen.queryByRole('heading', { name: /^connexion$/i })).not.toBeInTheDocument();
     });
