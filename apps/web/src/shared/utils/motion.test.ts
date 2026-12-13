@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  removeElementAnimate,
+  restoreElementAnimate,
+  stubElementAnimate as stubAnimate,
+} from '@/test-utils/motion';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import {
   animateElement,
@@ -9,28 +14,15 @@ import {
   slideElementFrom,
 } from './motion';
 
-function stubAnimate() {
-  const animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation);
-  Object.defineProperty(Element.prototype, 'animate', {
-    configurable: true,
-    writable: true,
-    value: animate,
-  });
-  return animate;
-}
-
 describe('motion', () => {
-  const original = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
-
   afterEach(() => {
-    if (original) Object.defineProperty(Element.prototype, 'animate', original);
-    else delete (Element.prototype as Partial<Element>).animate;
+    restoreElementAnimate();
     vi.unstubAllGlobals();
   });
 
   describe('motionAllowed', () => {
     it('refuses motion where the browser cannot animate an element', () => {
-      delete (Element.prototype as Partial<Element>).animate;
+      removeElementAnimate();
       stubMatchMedia(false);
 
       expect(motionAllowed()).toBe(false);

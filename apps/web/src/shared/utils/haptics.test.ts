@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 import { haptic, hapticsEnabled, hapticsSupported, setHapticsEnabled } from './haptics';
 
 describe('haptics', () => {
@@ -6,13 +7,12 @@ describe('haptics', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vibrate = vi.fn(() => true);
-    Object.defineProperty(navigator, 'vibrate', { configurable: true, writable: true, value: vibrate });
+    vibrate = stubVibrate();
     vi.useFakeTimers();
   });
 
   afterEach(() => {
-    delete (navigator as Partial<Navigator>).vibrate;
+    removeVibrate();
     vi.useRealTimers();
   });
 
@@ -55,7 +55,7 @@ describe('haptics', () => {
   });
 
   it('does nothing where the browser cannot vibrate', () => {
-    delete (navigator as Partial<Navigator>).vibrate;
+    removeVibrate();
 
     expect(hapticsSupported()).toBe(false);
     expect(() => haptic('tap')).not.toThrow();
