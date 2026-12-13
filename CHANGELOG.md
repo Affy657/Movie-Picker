@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.66.1] - 2026-12-13
+
 ### Changed
 
 - **Pop-corn aussi corsé sur téléphone que sur ordinateur** : sur téléphone, la salle est la même que sur ordinateur, en plus petit, et l’écran du jeu va d’un bord à l’autre. Les obstacles arrivent avec la même avance, alors qu’on avait jusqu’ici un quart de temps en moins pour les voir venir.
@@ -1648,7 +1650,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.66.1...HEAD
+[1.66.1]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...v1.66.1
 [1.66.0]: https://github.com/Affy657/Movie-Picker/compare/v1.65.3...v1.66.0
 [1.65.3]: https://github.com/Affy657/Movie-Picker/compare/v1.65.2...v1.65.3
 [1.65.2]: https://github.com/Affy657/Movie-Picker/compare/v1.65.1...v1.65.2
