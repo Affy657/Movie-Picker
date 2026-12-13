@@ -20,7 +20,7 @@ using MoviePicker.Api.Infrastructure.Web;
 namespace MoviePicker.Api.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthPolicies.MemberOrGuest)]
 [Route(ApiRoutePrefix.V1 + "/events/{slug}/movies")]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status500InternalServerError)]

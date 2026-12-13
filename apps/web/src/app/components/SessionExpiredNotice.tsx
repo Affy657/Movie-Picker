@@ -5,7 +5,7 @@ import Notice from '@/shared/components/Notice';
 import { buttonClass } from '@/shared/components/Button';
 import { returnToOf } from '@/shared/utils/returnTo';
 import { ROUTES, withReturnTo } from '@/app/routes';
-import { useTopNoticeTurn } from './topNoticeQueue';
+import { useTopNoticeTurn } from '@/shared/hooks/topNoticeQueue';
 
 const SIGN_IN_ROUTES: ReadonlySet<string> = new Set([
   ROUTES.login,

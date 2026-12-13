@@ -88,7 +88,7 @@ describe('EventDetail: joining on the way back from the invitation card', () => 
 
     renderNight(`/e/${SLUG}?rejoindre=1`);
 
-    expect(await screen.findByRole('link', { name: 'Créer un compte' })).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: 'Votre prénom' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId('location-search')).toHaveTextContent(''));
     expect(joinCalls).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Vous avez rejoint la soirée' })).toBeNull();
@@ -164,6 +164,7 @@ function nightWithBob(): ApiSchemas['EventDetailResponse'] {
     pseudo,
     isCreator,
     isCoHost: false,
+    isGuest: false,
     avatarId: '',
     handle: null,
     accentColor: null,
@@ -182,6 +183,7 @@ function nightWithBob(): ApiSchemas['EventDetailResponse'] {
       _id: 'p-bob',
       eventId: 'evt-msw',
       pseudo: 'Bob',
+      isGuest: false,
       createdAt: at,
       updatedAt: at,
     },

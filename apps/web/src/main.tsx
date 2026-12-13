@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { startPwaInstallRuntime } from '@/shared/hooks/usePwaInstall';
 import { showBootFailure } from '@/shared/pwa/bootFailure';
 import { captureMovedOriginMarker } from '@/shared/pwa/movedOrigin';
+import { captureGuestReturnToken } from '@/shared/utils/guestReturnLink';
 import { reloadIfStaleBuild } from '@/shared/pwa/staleBuildReload';
 import { captureException, scheduleSentryStart } from '@/shared/observability/sentry';
 import { reportContentSecurityPolicyViolations } from '@/shared/observability/cspViolations';
@@ -19,6 +20,9 @@ reportContentSecurityPolicyViolations(document, captureException);
 loadColorMixFallback();
 
 startPwaInstallRuntime();
+captureGuestReturnToken(window.location, (url) =>
+  window.history.replaceState(window.history.state, '', url)
+);
 captureMovedOriginMarker(window.location, (url) =>
   window.history.replaceState(window.history.state, '', url)
 );

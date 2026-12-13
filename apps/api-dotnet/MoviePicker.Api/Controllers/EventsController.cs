@@ -12,6 +12,7 @@ using MoviePicker.Api.Application.UseCases.EventConfiguration;
 using MoviePicker.Api.Application.UseCases.EventViewTag;
 using MoviePicker.Api.Application.UseCases.GetEligibleFollowsForEvent;
 using MoviePicker.Api.Application.UseCases.GetEventDetail;
+using MoviePicker.Api.Application.UseCases.GuestAccess;
 using MoviePicker.Api.Application.UseCases.InviteUser;
 using MoviePicker.Api.Application.UseCases.JoinEvent;
 using MoviePicker.Api.Application.UseCases.LaunchWheel;
@@ -21,6 +22,7 @@ using MoviePicker.Api.Application.UseCases.RemoveParticipant;
 using MoviePicker.Api.Application.UseCases.RemoveWinner;
 using MoviePicker.Api.Application.UseCases.ResetWheel;
 using MoviePicker.Api.Application.UseCases.SetManualWinner;
+using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Web;
 
 namespace MoviePicker.Api.Controllers;
@@ -128,8 +130,37 @@ public sealed class EventsController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost("{slug}/guest-join")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.GuestJoinPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.GuestJoinPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.GuestJoinHourlyPolicy)]
+    [ProducesResponseType(typeof(GuestJoinResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> JoinAsGuest(
+        string slug,
+        [FromBody] JoinEventRequest request,
+        [FromServices] IJoinAsGuestHandler handler,
+        [FromServices] TimeProvider clock,
+        CancellationToken ct)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+            throw Errors.AlreadySignedIn();
+        var result = await handler.HandleAsync(slug, request, ct);
+        await CookieSignIn.SignInGuestAsync(HttpContext, result.UserId, result.DisplayName, clock);
+        return Created(string.Empty, new GuestJoinResponse
+        {
+            Participant = result.Join.Participant,
+            IsNew = result.Join.IsNew,
+            ReturnToken = result.ReturnToken
+        });
+    }
+
     [HttpPost("{slug}/join")]
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [EnableRateLimiting(RateLimitingExtensions.JoinEventPolicy)]
     [ProducesResponseType(typeof(JoinEventResult), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(JoinEventResult), StatusCodes.Status200OK)]
@@ -253,7 +284,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPut("{slug}/rating-prompt")]
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [EnableRateLimiting(RateLimitingExtensions.RatingMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

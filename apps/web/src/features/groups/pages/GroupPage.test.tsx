@@ -473,6 +473,7 @@ describe('GroupPage', () => {
               _id: 'p9',
               eventId: 'e1',
               pseudo: 'Hugo',
+              isGuest: false,
               createdAt: '2026-11-01T00:00:00Z',
               updatedAt: '2026-11-01T00:00:00Z',
             },

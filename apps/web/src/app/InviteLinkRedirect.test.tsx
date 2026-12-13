@@ -108,9 +108,7 @@ describe('invite link: back to the movie night after authentication', () => {
     await expectEventPage();
     await userEvent
       .setup()
-      .click(
-        within(screen.getByRole('main')).getByRole('link', { name: /^j.ai déjà un compte$/i })
-      );
+      .click(within(screen.getByRole('main')).getByRole('link', { name: 'Se connecter' }));
     await screen.findByRole('heading', { name: /^connexion$/i }, { timeout: 20000 });
     await submitLoginForm();
 
@@ -154,9 +152,7 @@ describe('invite link: back to the movie night after authentication', () => {
     await expectEventPage();
     await userEvent
       .setup()
-      .click(
-        within(screen.getByRole('main')).getByRole('link', { name: /^j.ai déjà un compte$/i })
-      );
+      .click(within(screen.getByRole('main')).getByRole('link', { name: 'Se connecter' }));
     await screen.findByRole('heading', { name: /^connexion$/i }, { timeout: 20000 });
     await submitLoginForm();
 

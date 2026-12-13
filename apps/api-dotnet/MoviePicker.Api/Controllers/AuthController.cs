@@ -20,6 +20,7 @@ using MoviePicker.Api.Application.UseCases.Auth.OAuth;
 using MoviePicker.Api.Application.UseCases.Auth.PasswordReset;
 using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
+using MoviePicker.Api.Application.UseCases.GuestAccess;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain;
@@ -120,9 +121,30 @@ public sealed class AuthController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost("guest/resume")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AuthLoginPolicy)]
+    [ProducesResponseType(typeof(GuestResumeResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ResumeGuest(
+        [FromBody] GuestResumeRequest request,
+        [FromServices] IResumeGuestHandler handler,
+        [FromServices] TimeProvider clock,
+        CancellationToken ct)
+    {
+        if (User.Identity?.IsAuthenticated == true && !GuestPrincipal.IsGuest(User))
+            throw Errors.AlreadySignedIn();
+        var guest = await handler.HandleAsync(request.Token, ct);
+        await CookieSignIn.SignInGuestAsync(HttpContext, guest.Id, guest.DisplayName, clock);
+        return Ok(new GuestResumeResponse { DisplayName = guest.DisplayName });
+    }
+
     [HttpPost("logout")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLogoutPolicy)]
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Logout(
@@ -365,7 +387,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpGet("me")]
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

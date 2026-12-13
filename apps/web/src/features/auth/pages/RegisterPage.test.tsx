@@ -9,6 +9,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
+import { setSessionHint } from '@/features/auth/session-hint';
 
 function renderRegister(initialPath = '/register') {
   return render(
@@ -111,6 +112,34 @@ describe('RegisterPage (MSW)', () => {
       })
     );
     expect(await screen.findByRole('heading', { name: 'Parcours d’accueil' })).toBeInTheDocument();
+  });
+
+  it('keeps the first name of the guest place it takes over, and says the night follows', async () => {
+    const user = userEvent.setup();
+    let body: { displayName?: string } = {};
+    setSessionHint();
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(
+          buildUserProfile({ userId: 'g1', displayName: 'Hugo', isGuest: true })
+        )
+      ),
+      http.post(`${TEST_API_V1}/auth/register`, async ({ request }) => {
+        body = (await request.json()) as { displayName?: string };
+        return apiJson<'RegisterResponse'>({ userId: 'g1', displayName: 'Hugo' }, { status: 201 });
+      })
+    );
+
+    renderRegister('/register?returnTo=%2Fe%2Fsoiree');
+
+    expect(
+      await screen.findByText('Votre soirée, vos votes et vos notes passent dans le compte.')
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
+    await user.type(screen.getByLabelText(/^mot de passe$/i), 'abcd1234');
+    await user.click(screen.getByRole('button', { name: /créer mon compte/i }));
+
+    await waitFor(() => expect(body.displayName).toBe('Hugo'));
   });
 
   it('describes the page for link previews', () => {

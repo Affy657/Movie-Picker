@@ -23,11 +23,13 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
 
     private static readonly ExpectedIndex[] Expected =
     [
-        new("users", "users_email_unique", Unique: true),
+        new("users", "users_email_present_unique", Unique: true),
         new("users", "users_handle_unique", Unique: true),
         new("users", "users_updatedAt"),
         new("users", "users_identities_provider_subject_unique", Unique: true),
         new("users", "users_passkeys_credentialId_unique", Unique: true),
+        new("users", "users_guestExpiresAt_ttl", ExpireAfterSeconds: 0),
+        new("users", "users_guestReturnTokenHash_unique", Unique: true),
 
         new("events", "events_slug_unique", Unique: true),
         new("events", "events_recapSlug_unique", Unique: true),

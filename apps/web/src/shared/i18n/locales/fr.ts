@@ -1458,13 +1458,33 @@ export const fr = {
         'La soirée est complète ({{max}} participants maximum). Demandez à l’hôte d’ouvrir une place pour la rejoindre.',
       full: 'La soirée est complète. Demandez à l’hôte d’ouvrir une place pour la rejoindre.',
       intro: 'Rejoignez la soirée pour proposer des films et voter.',
-      signedOutIntro:
-        'Chacun propose ses films et vote pour ceux des autres, puis la roue désigne le film de la soirée. Il suffit d’un compte pour participer.',
       invitedBy: '{{name}} vous invite à « {{title}} ».',
       invited: 'On vous invite à « {{title}} ».',
       votePrompt: 'Pour voter, rejoignez d’abord la soirée.',
       joinedTitle: 'Vous avez rejoint la soirée',
       joinedDescription: 'Proposez vos films et votez pour ceux des autres.',
+      joinedGuestDescription:
+        'Gardez ce lien pour retrouver votre place depuis un autre appareil ou navigateur.',
+      nameLabel: 'Votre prénom',
+      haveAccount: 'Vous avez un compte ?',
+      signIn: 'Se connecter',
+      namesake:
+        'Un invité s’appelle déjà {{name}}. Si c’est vous, ouvrez votre lien pour revenir : vous retrouverez votre place et vos votes.',
+      submitAs: 'Rejoindre en tant que {{name}}',
+      copyMyLink: 'Copier mon lien',
+      linkCopied: 'Lien copié',
+      createAccount: 'Créer un compte',
+      inApp: {
+        title: 'Ouvrez la soirée dans {{browser}}',
+        description:
+          '{{app}} oublie votre place quand vous le fermez. Dans {{browser}}, vous la retrouvez à chaque fois.',
+        descriptionUnnamed:
+          'Ce navigateur oublie votre place quand vous le fermez. Dans {{browser}}, vous la retrouvez à chaque fois.',
+        open: 'Ouvrir dans {{browser}}',
+        copyLink: 'Copier le lien',
+        copied: 'Lien copié',
+        joinHere: 'Rejoindre ici quand même',
+      },
     },
     removed: {
       kicker: 'Participation retirée',
@@ -1479,6 +1499,7 @@ export const fr = {
       title: 'Participants',
       empty: 'Personne n’a encore rejoint la soirée.',
       hostBadge: 'hôte',
+      guestBadge: 'invité',
       youBadge: 'Vous',
       youState: 'c’est vous',
       coHostBadge: 'Co-hôte',
@@ -3603,6 +3624,8 @@ export const fr = {
       'La clé a expiré. Recommencez l’activation pour en recevoir une nouvelle.',
     invalid_credentials: 'Identifiants incorrects.',
     account_required: 'Un compte est requis.',
+    already_signed_in: 'Vous êtes déjà connecté.',
+    guest_link_invalid: 'Ce lien pour revenir ne marche plus.',
     wrong_password: 'Mot de passe incorrect.',
     current_password_incorrect: 'Mot de passe actuel incorrect.',
     confirmation_incorrect: 'Confirmation incorrecte.',
@@ -3901,7 +3924,7 @@ export const fr = {
     privacyDataTechnical:
       'Données techniques : adresse IP, date, adresse demandée et identifiant de compte de chaque requête reçue par l’API, dans ses journaux, et rapports d’erreur (voir « Suivi des erreurs »). Pour vous prévenir par e-mail d’une connexion depuis un appareil inhabituel, un cookie technique reconnaît chaque navigateur où vous vous connectez : Movie Picker en garde le nom du navigateur et du système, et les dates de première et de dernière connexion, sans adresse IP ni localisation, puis l’oublie 400 jours après la dernière connexion. Pour vous montrer vos appareils connectés, Movie Picker garde aussi, pour chaque appareil connecté à votre compte, le navigateur et le système annoncés par ce navigateur, la date de connexion et la dernière activité, jusqu’à sa déconnexion.',
     privacyDataAccount:
-      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché), identité liée via Google/GitHub, ou passkeys : pour chacune, sa clé publique (jamais la clé privée, qui reste sur votre appareil), le nom que vous lui donnez, le gestionnaire qui la garde, le navigateur et le système où elle a été créée, et ses dates de création et de dernière utilisation.',
+      'Compte : e-mail, nom affiché, pseudo public, photo de profil si vous en avez une, mot de passe (haché), identité liée via Google/GitHub, ou passkeys : pour chacune, sa clé publique (jamais la clé privée, qui reste sur votre appareil), le nom que vous lui donnez, le gestionnaire qui la garde, le navigateur et le système où elle a été créée, et ses dates de création et de dernière utilisation. Sans compte, une place d’invité ne garde que le prénom choisi et une empreinte de son lien pour revenir, et s’oublie 90 jours après la dernière visite ; le prénom, les votes et les notes restent dans la soirée.',
     privacyDataUsage:
       'Usage du service : soirées créées, votes, notes de films (visibles sur la soirée et sur sa page recap publique), participations, listes de films et leurs membres, groupes d’amis et leurs membres (visibles des seuls membres), films vus et leur note (repris de Letterboxd si vous activez la synchronisation), films préférés, notifications, abonnements. Les listes que vous rendez publiques et vos films vus s’affichent sur votre profil public, et vous pouvez masquer vos films vus.',
     privacyDataAnalytics:
@@ -4529,6 +4552,31 @@ export const fr = {
       openInBrowser: 'Ouvrir dans le navigateur',
       copyLink: 'Copier le lien',
       copied: 'Lien copié',
+    },
+  },
+  guest: {
+    menuAriaLabel: 'Votre place d’invité',
+    status: 'Invité, sans compte',
+    createAccount: 'Créer un compte',
+    copyLink: 'Copier mon lien pour revenir',
+    linkCopied: 'Lien copié',
+    signIn: 'Se connecter',
+    leave: 'Quitter la soirée sur cet appareil',
+    leaveTitle: 'Quitter la soirée sur cet appareil ?',
+    leaveBody:
+      'Votre place reste dans la soirée. Pour la retrouver, gardez votre lien pour revenir.',
+    leaveConfirm: 'Quitter',
+    linkFailedHint: 'Entrez votre prénom pour rejoindre la soirée de nouveau.',
+    keptNotice: 'Votre soirée, vos votes et vos notes passent dans le compte.',
+    browsers: {
+      safari: 'Safari',
+      chrome: 'Chrome',
+      other: 'votre navigateur',
+    },
+    inAppBanner: {
+      title: 'Votre place n’est gardée que dans {{app}}',
+      titleUnnamed: 'Votre place n’est gardée que dans ce navigateur',
+      description: 'Ouvrez la soirée dans {{browser}} pour la garder, vos votes vous suivent.',
     },
   },
   movedOrigin: {

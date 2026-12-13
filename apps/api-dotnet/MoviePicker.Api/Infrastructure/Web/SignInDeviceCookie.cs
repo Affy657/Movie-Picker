@@ -19,7 +19,7 @@ public static class SignInDeviceCookie
     public static async Task OnSigningInAsync(CookieSigningInContext context)
     {
         var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId))
+        if (string.IsNullOrEmpty(userId) || GuestPrincipal.UserIdOf(context.Principal) is not null)
             return;
 
         var http = context.HttpContext;

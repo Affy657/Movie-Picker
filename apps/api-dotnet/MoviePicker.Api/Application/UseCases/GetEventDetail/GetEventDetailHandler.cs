@@ -134,6 +134,7 @@ public sealed class GetEventDetailHandler : IGetEventDetailHandler
             Pseudo = p.Pseudo,
             IsCreator = evt.IsCreatedBy(p.UserId),
             IsCoHost = evt.IsCoHost(p.UserId),
+            IsGuest = p.IsGuest,
             AvatarId = person?.AvatarId ?? string.Empty,
             Handle = person?.PublicHandle,
             AccentColor = person?.AccentColor,

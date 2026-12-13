@@ -232,6 +232,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/guest/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["GuestResumeRequest"];
+                    "text/json": components["schemas"]["GuestResumeRequest"];
+                    "application/*+json": components["schemas"]["GuestResumeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GuestResumeResponse"];
+                        "application/json": components["schemas"]["GuestResumeResponse"];
+                        "text/json": components["schemas"]["GuestResumeResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -3157,6 +3236,96 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{slug}/guest-join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["JoinEventRequest"];
+                    "text/json": components["schemas"]["JoinEventRequest"];
+                    "application/*+json": components["schemas"]["JoinEventRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GuestJoinResponse"];
+                        "application/json": components["schemas"]["GuestJoinResponse"];
+                        "text/json": components["schemas"]["GuestJoinResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -16461,6 +16630,7 @@ export interface components {
             pseudo: string;
             isCreator: boolean;
             isCoHost: boolean;
+            isGuest: boolean;
             avatarId: string;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"] | null;
@@ -17148,6 +17318,17 @@ export interface components {
             agreed: components["schemas"]["YearReviewFilmResponse"][];
             regulars: components["schemas"]["YearReviewCompanionResponse"][];
             shareSlug: string | null;
+        };
+        GuestJoinResponse: {
+            participant: components["schemas"]["ParticipantResponse"];
+            isNew: boolean;
+            returnToken: string;
+        };
+        GuestResumeRequest: {
+            token: string;
+        };
+        GuestResumeResponse: {
+            displayName: string;
         };
         HandleAvailabilityResponse: {
             handle: string;
@@ -17956,6 +18137,7 @@ export interface components {
             _id: string;
             eventId: string;
             pseudo: string;
+            isGuest: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -18487,6 +18669,7 @@ export interface components {
         UserProfileResponse: {
             userId: string;
             displayName: string;
+            isGuest: boolean;
             emailMasked: string;
             email: string;
             /** Format: date-time */

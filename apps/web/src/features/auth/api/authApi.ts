@@ -78,6 +78,14 @@ export async function postAuthRegister(
   setSessionHint();
 }
 
+export async function postGuestResume(token: string): Promise<void> {
+  await fetchApi<ApiSchemas['GuestResumeResponse']>('/auth/guest/resume', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  setSessionHint();
+}
+
 async function currentPushEndpoint(): Promise<string | undefined> {
   try {
     return (await currentBrowserPushSubscription())?.endpoint;

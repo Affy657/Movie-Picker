@@ -7,13 +7,16 @@ namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 public sealed class UserDocument
 {
     public const string LetterboxdListSyncsElement = "letterboxdListSyncs";
+    public const string GuestExpiresAtElement = "guestExpiresAt";
+    public const string GuestReturnTokenHashElement = "guestReturnTokenHash";
 
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; set; } = string.Empty;
 
     [BsonElement("email")]
-    public string Email { get; set; } = string.Empty;
+    [BsonIgnoreIfNull]
+    public string? Email { get; set; }
 
     [BsonElement("emailVerifiedAt")]
     [BsonIgnoreIfNull]
@@ -186,6 +189,14 @@ public sealed class UserDocument
     [BsonElement("popcornWeekBest")]
     [BsonIgnoreIfDefault]
     public int PopcornWeekBest { get; set; }
+
+    [BsonElement(GuestExpiresAtElement)]
+    [BsonIgnoreIfNull]
+    public DateTime? GuestExpiresAt { get; set; }
+
+    [BsonElement(GuestReturnTokenHashElement)]
+    [BsonIgnoreIfNull]
+    public string? GuestReturnTokenHash { get; set; }
 
     [BsonElement("notificationPreferences")]
     [BsonIgnoreIfNull]

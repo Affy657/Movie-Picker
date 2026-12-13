@@ -122,6 +122,8 @@ public static class ErrorCodes
 
     public const string InvalidCredentials = "invalid_credentials";
     public const string AccountRequired = "account_required";
+    public const string GuestLinkInvalid = "guest_link_invalid";
+    public const string AlreadySignedIn = "already_signed_in";
     public const string WrongPassword = "wrong_password";
     public const string CurrentPasswordIncorrect = "current_password_incorrect";
     public const string ConfirmationIncorrect = "confirmation_incorrect";

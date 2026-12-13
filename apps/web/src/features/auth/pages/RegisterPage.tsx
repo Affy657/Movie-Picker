@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { KeyRound } from 'lucide-react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import AuthPageShell, { authPageShellStyles } from '@/features/auth/components/AuthPageShell';
+import GuestKeptNotice from '@/features/auth/components/GuestKeptNotice';
 import PageLayout from '@/shared/components/PageLayout';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import OAuthProviderButtons from '@/features/auth/components/OAuthProviderButtons';
@@ -58,7 +59,7 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
   const [params] = useSearchParams();
   const returnTo = safeReturnTo(params.get('returnTo'));
 
-  const { register, signUpWithPasskey, user } = useAuth();
+  const { register, signUpWithPasskey, user, guest } = useAuth();
   const [canUsePasskey] = useState(passkeysSupported);
   const [withPasskey, setWithPasskey] = useState(false);
   const [email, setEmail] = useState('');
@@ -67,7 +68,7 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
   const [signingUp, setSigningUp] = useState(false);
 
   const createAccount = useCallback(async (): Promise<boolean> => {
-    const displayName = displayNameFromEmail(email);
+    const displayName = guest?.displayName ?? displayNameFromEmail(email);
     if (!withPasskey) {
       await register(email.trim(), password, displayName, returnTo);
       return true;
@@ -78,7 +79,7 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
       (token, credential) => signUpWithPasskey(token, credential, returnTo),
       t('auth.passkeys.signUpFailed')
     );
-  }, [withPasskey, email, password, register, signUpWithPasskey, returnTo, t]);
+  }, [withPasskey, email, password, guest, register, signUpWithPasskey, returnTo, t]);
 
   const registerAction = useCallback(async () => {
     setSigningUp(true);
@@ -130,6 +131,7 @@ export default function RegisterPage({ backdrop }: Readonly<{ backdrop?: ReactNo
           returnTo={returnTo}
           overPosters={Boolean(backdrop)}
         >
+          <GuestKeptNotice />
           <form
             onSubmit={handleSubmit}
             className="form"

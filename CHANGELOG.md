@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Rejoindre une soirée sans compte** : un prénom suffit pour entrer dans une soirée et y faire comme les autres (proposer, voter, réagir, noter). Un lien pour revenir retrouve votre place depuis un autre appareil ou navigateur, et ouvert depuis Snapchat ou Instagram, la soirée propose d’abord de passer dans Safari ou Chrome. Créer un compte ou se connecter ensuite garde la soirée, les votes et les notes. Une place d’invité s’oublie 90 jours après la dernière visite.
+
 ## [1.66.2] - 2026-12-13
 
 ### Changed

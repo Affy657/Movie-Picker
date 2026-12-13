@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import AuthPageShell, { authPageShellStyles } from '@/features/auth/components/AuthPageShell';
+import GuestKeptNotice from '@/features/auth/components/GuestKeptNotice';
 import PageLayout from '@/shared/components/PageLayout';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import {
@@ -177,6 +178,7 @@ export default function LoginPage() {
         )}
         returnTo={returnTo}
       >
+        <GuestKeptNotice />
         <form
           onSubmit={handleSubmit}
           className="form"

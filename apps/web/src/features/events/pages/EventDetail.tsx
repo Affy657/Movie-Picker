@@ -221,7 +221,9 @@ export default function EventDetail() {
         offlineVoteOutcome={offlineVoteOutcome}
         onDismissOfflineVoteOutcome={dismissOfflineVoteOutcome}
       />
-      {joinedNotice.shown ? <JoinedNotice onClose={joinedNotice.dismiss} /> : null}
+      {joinedNotice.shown ? (
+        <JoinedNotice slug={slug ?? ''} onClose={joinedNotice.dismiss} />
+      ) : null}
     </JoinedAnnouncementContext>
   );
 }

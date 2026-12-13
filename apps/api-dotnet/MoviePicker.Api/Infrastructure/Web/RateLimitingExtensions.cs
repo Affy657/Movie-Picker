@@ -13,6 +13,8 @@ public static class RateLimitingExtensions
 {
     public const string CreateEventPolicy = "create-event";
     public const string JoinEventPolicy = "join-event";
+    public const string GuestJoinPolicy = "guest-join";
+    public const string GuestJoinHourlyPolicy = "guest-join-hourly";
     public const string SearchMoviesPolicy = "search-movies";
     public const string MovieDetailsPolicy = "movie-details";
     public const string MovieShowcasePolicy = "movie-showcase";
@@ -99,6 +101,8 @@ public static class RateLimitingExtensions
     [
         new(CreateEventPolicy, 20, 1),
         new(JoinEventPolicy, 60, 1),
+        new(GuestJoinPolicy, 10, 1, QuotaScope.Address),
+        new(GuestJoinHourlyPolicy, 30, 60, QuotaScope.Address),
         new(SearchMoviesPolicy, 40, 1),
         new(MovieDetailsPolicy, 120, 1),
         new(MovieShowcasePolicy, 240, 1),

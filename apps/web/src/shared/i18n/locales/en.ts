@@ -1436,13 +1436,33 @@ export const en: BaseLocale = {
         'The event is full ({{max}} participants max). Ask the host to raise the capacity to join.',
       full: 'The event is full. Ask the host to raise the capacity to join.',
       intro: 'Join the event to suggest films and vote.',
-      signedOutIntro:
-        'Everyone suggests films and votes on the others, then the wheel picks the film of the night. All it takes is an account.',
       invitedBy: '{{name}} invites you to “{{title}}”.',
       invited: 'You are invited to “{{title}}”.',
       votePrompt: 'To vote, join the event first.',
       joinedTitle: 'You joined the event',
       joinedDescription: 'Suggest your films and vote on the others.',
+      joinedGuestDescription:
+        'Keep this link to get your place back from another device or browser.',
+      nameLabel: 'Your first name',
+      haveAccount: 'Have an account?',
+      signIn: 'Sign in',
+      namesake:
+        'A guest is already called {{name}}. If that is you, open your return link: your place and your votes are waiting.',
+      submitAs: 'Join as {{name}}',
+      copyMyLink: 'Copy my link',
+      linkCopied: 'Link copied',
+      createAccount: 'Create an account',
+      inApp: {
+        title: 'Open the night in {{browser}}',
+        description:
+          '{{app}} forgets your place when you close it. In {{browser}}, you find it every time.',
+        descriptionUnnamed:
+          'This browser forgets your place when you close it. In {{browser}}, you find it every time.',
+        open: 'Open in {{browser}}',
+        copyLink: 'Copy the link',
+        copied: 'Link copied',
+        joinHere: 'Join here anyway',
+      },
     },
     removed: {
       kicker: 'Participation removed',
@@ -1457,6 +1477,7 @@ export const en: BaseLocale = {
       title: 'Participants',
       empty: 'Nobody has joined the event yet.',
       hostBadge: 'host',
+      guestBadge: 'guest',
       youBadge: 'You',
       youState: 'that’s you',
       coHostBadge: 'Co-host',
@@ -3554,6 +3575,8 @@ export const en: BaseLocale = {
     two_factor_setup_expired: 'The key has expired. Start again to get a new one.',
     invalid_credentials: 'Invalid credentials.',
     account_required: 'An account is required.',
+    already_signed_in: 'You are already signed in.',
+    guest_link_invalid: 'This return link no longer works.',
     wrong_password: 'Wrong password.',
     current_password_incorrect: 'Current password is incorrect.',
     confirmation_incorrect: 'Confirmation is incorrect.',
@@ -3845,7 +3868,7 @@ export const en: BaseLocale = {
     privacyDataTechnical:
       'Technical data: IP address, date, requested address and account identifier of each request the API receives, in its logs, and error reports (see “Error tracking”). To warn you by email of a sign-in from an unusual device, a technical cookie recognises each browser you sign in from: Movie Picker keeps the name of the browser and of the system, and the dates of the first and last sign-in, with no IP address or location, then forgets it 400 days after the last sign-in. To show you your signed-in devices, Movie Picker also keeps, for each device signed in to your account, the browser and system reported by that browser, the sign-in date and the last activity, until that device is logged out.',
     privacyDataAccount:
-      'Account: email, nickname, public handle, profile photo if you have one, hashed password, an identity linked via Google/GitHub, or passkeys: for each one, its public key (never the private key, which stays on your device), the name you give it, the manager that keeps it, the browser and system it was created on, and when it was created and last used.',
+      'Account: email, nickname, public handle, profile photo if you have one, hashed password, an identity linked via Google/GitHub, or passkeys: for each one, its public key (never the private key, which stays on your device), the name you give it, the manager that keeps it, the browser and system it was created on, and when it was created and last used. Without an account, a guest place only keeps the chosen first name and a fingerprint of its return link, and is forgotten 90 days after the last visit; the first name, votes and ratings stay in the night.',
     privacyDataUsage:
       'Service usage: events you create, votes, film ratings (visible on the event and on its public recap page), participations, film lists and their members, friend groups and their members (visible to members only), watched films and their rating (imported from Letterboxd if you turn on the sync), favorite films, notifications, follows. The lists you make public and your watched films show on your public profile, and you can hide your watched films.',
     privacyDataAnalytics:
@@ -4466,6 +4489,30 @@ export const en: BaseLocale = {
       openInBrowser: 'Open in browser',
       copyLink: 'Copy link',
       copied: 'Link copied',
+    },
+  },
+  guest: {
+    menuAriaLabel: 'Your guest place',
+    status: 'Guest, no account',
+    createAccount: 'Create an account',
+    copyLink: 'Copy my return link',
+    linkCopied: 'Link copied',
+    signIn: 'Sign in',
+    leave: 'Leave the night on this device',
+    leaveTitle: 'Leave the night on this device?',
+    leaveBody: 'Your place stays in the night. To get it back, keep your return link.',
+    leaveConfirm: 'Leave',
+    linkFailedHint: 'Enter your first name to join the night again.',
+    keptNotice: 'Your night, votes and ratings move into the account.',
+    browsers: {
+      safari: 'Safari',
+      chrome: 'Chrome',
+      other: 'your browser',
+    },
+    inAppBanner: {
+      title: 'Your place is only kept in {{app}}',
+      titleUnnamed: 'Your place is only kept in this browser',
+      description: 'Open the night in {{browser}} to keep it, your votes come along.',
     },
   },
   movedOrigin: {

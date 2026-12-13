@@ -37,7 +37,7 @@ export type EventParticipantSummary = Pick<ServedParticipant, 'pseudo'> &
   Partial<
     Pick<
       ServedParticipant,
-      'isCreator' | 'isCoHost' | 'avatarId' | 'handle' | 'accentColor' | 'avatarFrame'
+      'isCreator' | 'isCoHost' | 'isGuest' | 'avatarId' | 'handle' | 'accentColor' | 'avatarFrame'
     >
   > & {
     id: string;

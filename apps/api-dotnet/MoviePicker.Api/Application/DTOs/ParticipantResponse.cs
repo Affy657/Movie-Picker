@@ -9,6 +9,7 @@ public sealed class ParticipantResponse
     public string Id { get; init; } = string.Empty;
     public string EventId { get; init; } = string.Empty;
     public string Pseudo { get; init; } = string.Empty;
+    public bool IsGuest { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; }
 
@@ -17,6 +18,7 @@ public sealed class ParticipantResponse
         Id = p.Id,
         EventId = p.EventId,
         Pseudo = p.Pseudo,
+        IsGuest = p.IsGuest,
         CreatedAt = p.CreatedAt,
         UpdatedAt = p.UpdatedAt
     };

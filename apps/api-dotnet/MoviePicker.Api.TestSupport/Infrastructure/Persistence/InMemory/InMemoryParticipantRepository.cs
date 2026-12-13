@@ -138,6 +138,19 @@ public sealed class InMemoryParticipantRepository : IParticipantRepository
             .ToList();
     }
 
+    public Task<bool> HandOverToAccountAsync(string participantId, string eventId, string userId, CancellationToken ct = default)
+    {
+        if (!_byId.TryGetValue(participantId, out var p) || p.EventId != eventId)
+            return Task.FromResult(false);
+
+        if (!_eventUserToId.TryAdd((eventId, userId), participantId))
+            throw new ParticipantConflictException(ParticipantCollision.SameAccount);
+        if (!string.IsNullOrWhiteSpace(p.UserId))
+            _eventUserToId.TryRemove((eventId, p.UserId), out _);
+        _byId[participantId] = p with { UserId = userId, IsGuest = false };
+        return Task.FromResult(true);
+    }
+
     public Task<bool> MarkRatingPromptedAsync(
         string participantId,
         string eventId,

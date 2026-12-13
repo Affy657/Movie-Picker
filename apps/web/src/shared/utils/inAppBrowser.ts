@@ -39,3 +39,24 @@ export function buildSystemBrowserOpenUrl(href: string, userAgent: string): stri
 
   return null;
 }
+
+const NAMED_IN_APP_BROWSERS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/Snapchat/i, 'Snapchat'],
+  [/Instagram/i, 'Instagram'],
+  [/BytedanceWebview|TikTok|musical_ly/i, 'TikTok'],
+  [/Messenger|FB_IAB\/MESSENGER/i, 'Messenger'],
+  [/FBAN|FBAV|FB_IAB|FB4A|FBIOS/i, 'Facebook'],
+  [/WhatsApp/i, 'WhatsApp'],
+];
+
+export function inAppBrowserAppName(userAgent: string): string | null {
+  return NAMED_IN_APP_BROWSERS.find(([pattern]) => pattern.test(userAgent))?.[1] ?? null;
+}
+
+export type SystemBrowser = 'safari' | 'chrome';
+
+export function systemBrowserOf(userAgent: string): SystemBrowser | null {
+  if (/iPhone|iPad|iPod/i.test(userAgent)) return 'safari';
+  if (/Android/i.test(userAgent)) return 'chrome';
+  return null;
+}

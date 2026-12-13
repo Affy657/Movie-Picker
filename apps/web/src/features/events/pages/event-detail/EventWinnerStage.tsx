@@ -41,10 +41,11 @@ function useWinnerRating({
   refreshAll,
   holdRatingPrompt,
 }: Props): WinnerRatingContext {
-  const { user } = useAuth();
+  const { user, guest } = useAuth();
+  const canRate = !!user || !!guest;
   const movieRating = useEventMovieRating({ slug, participant, refreshAll });
   const queryClient = useQueryClient();
-  const signedInParticipantId = user ? (participant?.participantId ?? null) : null;
+  const signedInParticipantId = canRate ? (participant?.participantId ?? null) : null;
   const rememberPrompted = useCallback(() => {
     queryClient.setQueryData<EventData>(queryKeys.event.detail(slug), (cached) =>
       cached ? { ...cached, ratingPromptDue: false } : cached
@@ -67,7 +68,7 @@ function useWinnerRating({
     onClear: movieRating.clear,
     autoOpenMovieId: holdRatingPrompt ? null : ratingLink.movieId,
     onAutoOpen: ratingLink.consume,
-    signInHref: user
+    signInHref: canRate
       ? undefined
       : (movieId) => withReturnTo(ROUTES.login, ROUTES.eventDetailRating(slug, movieId)),
     hostYourOwnHref: event.isFinished && !participant ? hostYourOwnHref(!!user) : undefined,

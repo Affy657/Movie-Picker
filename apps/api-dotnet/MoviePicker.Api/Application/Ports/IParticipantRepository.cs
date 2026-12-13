@@ -38,6 +38,8 @@ public interface IParticipantRepository
 
     Task<bool> DeleteAsync(string participantId, string eventId, CancellationToken ct = default);
 
+    Task<bool> HandOverToAccountAsync(string participantId, string eventId, string userId, CancellationToken ct = default);
+
     Task<long> DeleteByEventIdAsync(string eventId, CancellationToken ct = default);
 
     Task<long> AnonymizeByUserIdAsync(string userId, string anonymizedPseudo, CancellationToken ct = default);

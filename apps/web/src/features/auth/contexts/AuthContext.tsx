@@ -15,6 +15,7 @@ import {
   postAuthLogin,
   postAuthLogout,
   postAuthRegister,
+  postGuestResume,
   type LoginResult,
   type ProfilePatch,
 } from '@/features/auth/api/authApi';
@@ -42,9 +43,14 @@ import { entryOriginOf } from '@/shared/analytics/entryOrigin';
 import { applyUpdatedProfile } from '@/features/auth/utils/profileCache';
 import { endOnboarding, startOnboarding } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
+import { forgetGuestReturnToken, rememberGuestReturnToken } from '@/shared/utils/guestReturnLink';
+
+export type GuestIdentity = { userId: string; displayName: string };
 
 type AuthContextValue = {
   user: UserProfile | null;
+  guest: GuestIdentity | null;
+  resumeGuest: (token: string) => Promise<void>;
   isLoading: boolean;
   authCheckFailed: boolean;
   signOutPending: boolean;
@@ -156,7 +162,18 @@ export function AuthProvider({
     retry: 2,
     retryDelay: sessionRetryDelay,
   });
-  const user = sessionUser ?? null;
+  const user = sessionUser && !sessionUser.isGuest ? sessionUser : null;
+  const guestId = sessionUser?.isGuest ? sessionUser.userId : null;
+  const guestName = sessionUser?.isGuest ? sessionUser.displayName : null;
+  const guest = useMemo<GuestIdentity | null>(
+    () => (guestId && guestName !== null ? { userId: guestId, displayName: guestName } : null),
+    [guestId, guestName]
+  );
+  const memberId = user?.userId ?? null;
+
+  useEffect(() => {
+    if (memberId) forgetGuestReturnToken();
+  }, [memberId]);
 
   const retryAuthCheck = useCallback(() => {
     void refetchSession();
@@ -172,19 +189,23 @@ export function AuthProvider({
 
   const sessionUserId = sessionUser === undefined ? undefined : (sessionUser?.userId ?? null);
   const lastSessionUserIdRef = useRef(sessionUserId);
+  const lastSessionWasGuestRef = useRef(false);
+  const sessionIsGuest = sessionUser?.isGuest === true;
 
   useEffect(() => {
     const previousUserId = lastSessionUserIdRef.current;
+    const previousWasGuest = lastSessionWasGuestRef.current;
     lastSessionUserIdRef.current = sessionUserId;
-    if (sessionUserId !== undefined) keepAccountTracesOf(sessionUserId);
+    lastSessionWasGuestRef.current = sessionIsGuest;
+    if (sessionUserId !== undefined && !sessionIsGuest) keepAccountTracesOf(sessionUserId);
     const sessionStillUnknown = previousUserId === undefined || sessionUserId === undefined;
     if (sessionStillUnknown || previousUserId === sessionUserId) return;
-    if (previousUserId !== null) forgetAccountTraces();
+    if (previousUserId !== null && !previousWasGuest) forgetAccountTraces();
     const endedOnPurpose = sessionEndedOnPurposeRef.current;
     sessionEndedOnPurposeRef.current = false;
     setSessionExpired(previousUserId !== null && sessionUserId === null && !endedOnPurpose);
     void resetAccountQueries();
-  }, [sessionUserId, resetAccountQueries]);
+  }, [sessionUserId, sessionIsGuest, resetAccountQueries]);
 
   useEffect(
     () =>
@@ -318,9 +339,18 @@ export function AuthProvider({
       } finally {
         void dropBrowserPushSubscription();
       }
+      forgetGuestReturnToken();
       await endSession();
     },
     onSuccess: () => track('user_logged_out'),
+  });
+
+  const { mutateAsync: runResumeGuest } = useMutation({
+    mutationFn: async (token: string) => {
+      await postGuestResume(token);
+      rememberGuestReturnToken(token);
+      await invalidateSession();
+    },
   });
 
   const { mutateAsync: runPatchProfile } = useMutation({
@@ -361,6 +391,8 @@ export function AuthProvider({
 
   const logout = useCallback(() => runLogout(), [runLogout]);
 
+  const resumeGuest = useCallback((token: string) => runResumeGuest(token), [runResumeGuest]);
+
   const patchProfile = useCallback(
     (patch: ProfilePatch) => runPatchProfile(patch),
     [runPatchProfile]
@@ -369,6 +401,8 @@ export function AuthProvider({
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      guest,
+      resumeGuest,
       isLoading,
       authCheckFailed,
       signOutPending,
@@ -386,6 +420,8 @@ export function AuthProvider({
     }),
     [
       user,
+      guest,
+      resumeGuest,
       isLoading,
       authCheckFailed,
       signOutPending,

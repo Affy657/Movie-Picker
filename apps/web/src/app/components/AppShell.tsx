@@ -18,6 +18,7 @@ import { returnToOf, safeReturnTo } from '@/shared/utils/returnTo';
 import { routeIntentHandlers } from '@/app/routeChunks';
 import { LANDING_ANCHORS } from '@/app/pages/landing/anchors';
 import UserMenu from './UserMenu';
+import GuestMenu from './GuestMenu';
 import InboxBell from '@/features/notifications/components/InboxBell';
 import Footer from './Footer';
 import PageFallback from './PageFallback';
@@ -30,6 +31,7 @@ import MovedOriginBanner from './MovedOriginBanner';
 import LanguageSuggestion from './LanguageSuggestion';
 import SignOutPendingNotice from './SignOutPendingNotice';
 import SessionExpiredNotice from './SessionExpiredNotice';
+import GuestReturnLinkSync from './GuestReturnLinkSync';
 import AccountDeletedNotice from './AccountDeletedNotice';
 import TopNoticeQueueProvider from './TopNoticeQueueProvider';
 import { useLegacyMovieLinkRedirect } from './useLegacyMovieLinkRedirect';
@@ -242,6 +244,7 @@ function HeaderNavActions({
   isAuthenticated,
   isOnAuthRoute,
   user,
+  guest,
   returnTo,
   t,
 }: Readonly<{
@@ -249,6 +252,7 @@ function HeaderNavActions({
   isAuthenticated: boolean;
   isOnAuthRoute: boolean;
   user: ReturnType<typeof useAuth>['user'];
+  guest: ReturnType<typeof useAuth>['guest'];
   returnTo: string;
   t: Translate;
 }>) {
@@ -262,6 +266,14 @@ function HeaderNavActions({
         <CreateEventHeaderButton label={t('nav.createEvent')} />
         <InboxBell />
         <UserMenu user={user} />
+      </div>
+    );
+  }
+
+  if (guest && !isOnAuthRoute) {
+    return (
+      <div className={styles.navActions}>
+        <GuestMenu guest={guest} />
       </div>
     );
   }
@@ -293,7 +305,7 @@ function HeaderNavActions({
 
 export default function AppShell() {
   const { t } = useTranslation();
-  const { user, isLoading } = useAuth();
+  const { user, guest, isLoading } = useAuth();
   const location = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const headerHidden = useHeaderAutoHide(headerRef);
@@ -340,77 +352,85 @@ export default function AppShell() {
   return (
     <CreateEventDialogProvider>
       <CommandPaletteProvider>
-        <div
-          className={styles.root}
-          data-header-hidden={headerHidden || undefined}
-          data-focus={isFocusRoute || undefined}
-        >
-          <a href="#main-content" className={styles.skipLink}>
-            {t('nav.skipToMain')}
-          </a>
-          <header ref={headerRef} className={styles.header}>
-            <div className={styles.headerInner}>
-              <HeaderBrand label={t('nav.brandLabel')} />
-              {isFocusRoute ? null : (
-                <>
-                  <nav
-                    className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
-                    aria-label={t('nav.navLabel')}
-                  >
-                    {isLandingRoute
-                      ? LANDING_NAV_ITEMS.map((item) => (
-                          <LandingNavItem
-                            key={item.anchor}
-                            anchor={item.anchor}
-                            label={t(item.labelKey)}
-                          />
-                        ))
-                      : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
-                  </nav>
-                  {isLandingRoute ? null : <HeaderSearch />}
-                  <HeaderNavActions
-                    isLoading={isLoading}
-                    isAuthenticated={isAuthenticated}
-                    isOnAuthRoute={isOnAuthRoute}
-                    user={user}
-                    returnTo={returnTo}
-                    t={t}
-                  />
-                </>
-              )}
+        <TopNoticeQueueProvider>
+          <div
+            className={styles.root}
+            data-header-hidden={headerHidden || undefined}
+            data-focus={isFocusRoute || undefined}
+          >
+            <a href="#main-content" className={styles.skipLink}>
+              {t('nav.skipToMain')}
+            </a>
+            <header ref={headerRef} className={styles.header}>
+              <div className={styles.headerInner}>
+                <HeaderBrand label={t('nav.brandLabel')} />
+                {isFocusRoute ? null : (
+                  <>
+                    <nav
+                      className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
+                      aria-label={t('nav.navLabel')}
+                    >
+                      {isLandingRoute
+                        ? LANDING_NAV_ITEMS.map((item) => (
+                            <LandingNavItem
+                              key={item.anchor}
+                              anchor={item.anchor}
+                              label={t(item.labelKey)}
+                            />
+                          ))
+                        : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
+                    </nav>
+                    {isLandingRoute ? null : <HeaderSearch />}
+                    <HeaderNavActions
+                      isLoading={isLoading}
+                      isAuthenticated={isAuthenticated}
+                      isOnAuthRoute={isOnAuthRoute}
+                      user={user}
+                      guest={guest}
+                      returnTo={returnTo}
+                      t={t}
+                    />
+                  </>
+                )}
+              </div>
+            </header>
+            <div className={styles.content}>
+              <ErrorBoundary key={location.pathname}>
+                <Suspense fallback={<PageFallback />}>
+                  <Outlet />
+                </Suspense>
+              </ErrorBoundary>
             </div>
-          </header>
-          <div className={styles.content}>
-            <ErrorBoundary key={location.pathname}>
-              <Suspense fallback={<PageFallback />}>
-                <Outlet />
-              </Suspense>
-            </ErrorBoundary>
-          </div>
-          {isFocusRoute ? null : <Footer clearMobileNav={!isLandingRoute} />}
-          {isLandingRoute || isFocusRoute ? null : (
-            <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
-              {mobileItemsBeforeCreate.map((item) => (
-                <MobileNavItem key={item.to} {...item} />
-              ))}
-              <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
-              {mobileItemsAfterCreate.map((item) => (
-                <MobileNavItem key={item.to} {...item} />
-              ))}
-            </nav>
-          )}
-          <PwaAutoUpdate />
-          <ConsentBanner />
-          <TopNoticeQueueProvider>
-            <InAppBrowserBanner />
+            {isFocusRoute ? null : <Footer clearMobileNav={!isLandingRoute} />}
+            {isLandingRoute || isFocusRoute ? null : (
+              <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
+                {mobileItemsBeforeCreate.map((item) => (
+                  <MobileNavItem key={item.to} {...item} />
+                ))}
+                <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
+                {mobileItemsAfterCreate.map((item) => (
+                  <MobileNavItem key={item.to} {...item} />
+                ))}
+              </nav>
+            )}
+            <PwaAutoUpdate />
+            <ConsentBanner />
+            <InAppBrowserBanner
+              guest={!!guest}
+              suppressed={
+                isLoading ||
+                (!user && !guest && location.pathname.startsWith(ROUTES.eventDetail('')))
+              }
+            />
             <MovedOriginBanner />
             <LanguageSuggestion />
             <SignOutPendingNotice />
             <SessionExpiredNotice />
+            <GuestReturnLinkSync />
             <AccountDeletedNotice />
-          </TopNoticeQueueProvider>
-          {user ? <CreateEventDialogIdlePrefetch /> : null}
-        </div>
+            {user ? <CreateEventDialogIdlePrefetch /> : null}
+          </div>
+        </TopNoticeQueueProvider>
       </CommandPaletteProvider>
     </CreateEventDialogProvider>
   );
