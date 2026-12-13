@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.66.0] - 2026-12-13
+
 ### Added
 
 - **Une nouvelle roue pour le tirage** : la roue reprend les couleurs de l’application, avec une couronne d’ampoules et une aiguille qui bascule à chaque part. Tous les titres s’écrivent à la même taille et les pourcentages disparaissent, la taille des parts suit toujours les votes. À l’arrêt, la part gagnante s’allume et son titre s’affiche sous la roue juste avant l’affiche. Le tirage a maintenant un son, qu’un bouton sur la roue coupe.
@@ -1637,7 +1639,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.65.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...HEAD
+[1.66.0]: https://github.com/Affy657/Movie-Picker/compare/v1.65.3...v1.66.0
 [1.65.3]: https://github.com/Affy657/Movie-Picker/compare/v1.65.2...v1.65.3
 [1.65.2]: https://github.com/Affy657/Movie-Picker/compare/v1.65.1...v1.65.2
 [1.65.1]: https://github.com/Affy657/Movie-Picker/compare/v1.65.0...v1.65.1
