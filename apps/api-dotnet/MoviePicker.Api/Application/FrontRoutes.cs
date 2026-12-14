@@ -77,6 +77,7 @@ public static class FrontRoutes
     public const string RateQueryParam = "rate";
     public const string ReturnToQueryParam = "returnTo";
     public const string TokenQueryParam = "token";
+    public const string GuestReturnQueryParam = "revenir";
     public const string EntryOriginQueryParam = "from";
     public const string OAuthErrorQueryParam = "oauthError";
     public const string OAuthLinkedQueryParam = "oauthLinked";
