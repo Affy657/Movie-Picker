@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from '@/shared/i18n';
 import { useConsent } from '@/shared/contexts/ConsentContext';
-import Card from './Card';
+import ToggleRow from './ToggleRow';
 import styles from './ConsentDialog.module.css';
 import Modal, { ModalActions, ModalBody, ModalFooter } from './Modal';
 import Button from '@/shared/components/Button';
@@ -56,39 +56,29 @@ export default function ConsentDialog({ open, onClose }: Readonly<Props>) {
         </p>
 
         <ul className={styles.categories}>
-          <Card as="li" padding="none" surface="sunken" className={styles.category}>
-            <div className={styles.categoryInfo}>
+          <li className={styles.category}>
+            <span className={styles.categoryInfo}>
               <strong className={styles.categoryName}>{t('consent.dialog.functional')}</strong>
-              <p className={styles.categoryDesc}>{t('consent.dialog.functionalDesc')}</p>
-            </div>
-            <span className={styles.requiredBadge}>{t('consent.dialog.required')}</span>
-          </Card>
-          <Card as="li" padding="none" surface="sunken" className={styles.category}>
-            <label
-              className={styles.categoryLabel}
-              htmlFor="consent-analytics"
-              aria-label={t('consent.dialog.analytics')}
-            >
-              <div className={styles.categoryInfo}>
-                <strong className={styles.categoryName}>{t('consent.dialog.analytics')}</strong>
-                <p className={styles.categoryDesc}>{t('consent.dialog.analyticsDesc')}</p>
-              </div>
-              <input
-                id="consent-analytics"
-                type="checkbox"
-                checked={analyticsChecked}
-                onChange={(e) => setAnalyticsChecked(e.target.checked)}
-                className={styles.checkbox}
-              />
-            </label>
-          </Card>
-          <Card as="li" padding="none" surface="sunken" className={styles.category}>
-            <div className={styles.categoryInfo}>
+              <span className={styles.categoryDesc}>{t('consent.dialog.functionalDesc')}</span>
+            </span>
+            <span className={styles.required}>{t('consent.dialog.required')}</span>
+          </li>
+          <li className={styles.category}>
+            <ToggleRow
+              className={styles.toggle}
+              title={t('consent.dialog.analytics')}
+              description={t('consent.dialog.analyticsDesc')}
+              checked={analyticsChecked}
+              onChange={setAnalyticsChecked}
+            />
+          </li>
+          <li className={styles.category}>
+            <span className={styles.categoryInfo}>
               <strong className={styles.categoryName}>{t('consent.dialog.errorMonitoring')}</strong>
-              <p className={styles.categoryDesc}>{t('consent.dialog.errorMonitoringDesc')}</p>
-            </div>
-            <span className={styles.requiredBadge}>{t('consent.dialog.required')}</span>
-          </Card>
+              <span className={styles.categoryDesc}>{t('consent.dialog.errorMonitoringDesc')}</span>
+            </span>
+            <span className={styles.required}>{t('consent.dialog.required')}</span>
+          </li>
         </ul>
       </ModalBody>
 

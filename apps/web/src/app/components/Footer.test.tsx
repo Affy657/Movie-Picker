@@ -227,7 +227,7 @@ describe('Footer cookie consent', () => {
 
     await user.click(screen.getByRole('button', { name: 'Gérer les cookies' }));
     const dialog = screen.getByRole('dialog', { name: 'Gestion des cookies' });
-    const analytics = within(dialog).getByRole('checkbox', { name: 'Analyse' });
+    const analytics = within(dialog).getByRole('switch', { name: 'Analyse' });
     expect(analytics).toBeChecked();
 
     await user.click(analytics);
