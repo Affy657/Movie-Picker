@@ -8,6 +8,11 @@ const easeOutCubic = (x) => 1 - (1 - x) ** 3;
 const easeInOutCubic = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const easeOutBack = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
 const EASINGS = { out: easeOutCubic, inOut: easeInOutCubic, back: easeOutBack, linear: (x) => x };
+const STATUS_ICONS = [
+  '<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>',
+  '<svg viewBox="0 0 16 12"><path d="M8 2.3c2.4 0 4.6.9 6.3 2.5l1.3-1.4A11 11 0 0 0 8 .4 11 11 0 0 0 .4 3.4l1.3 1.4A9.1 9.1 0 0 1 8 2.3z"/><path d="M8 5.9c1.4 0 2.7.5 3.7 1.4L13 5.9A7.3 7.3 0 0 0 8 4a7.3 7.3 0 0 0-5 1.9l1.3 1.4c1-.9 2.3-1.4 3.7-1.4z"/><path d="M8 9.4c.5 0 1 .2 1.3.5L8 11.6 6.7 9.9c.3-.3.8-.5 1.3-.5z"/></svg>',
+  '<svg viewBox="0 0 28 13"><rect x="0.6" y="0.6" width="23.4" height="11.8" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="19.8" height="8.2" rx="2.2"/><path d="M25.6 4.4v4.2c.9-.3 1.5-1.2 1.5-2.1s-.6-1.8-1.5-2.1z" fill-opacity=".45"/></svg>',
+].join('');
 
 function keyframes(points, time) {
   if (!points?.length) return null;
@@ -75,12 +80,19 @@ function buildTake(spec, root) {
   let image;
   if (spec.frame === 'phone') {
     holder = element('div', 'phone', root);
+    const width = spec.width ?? 400;
+    holder.style.setProperty('--w', `${width}px`);
+    for (const button of ['action', 'volume-up', 'volume-down', 'power']) {
+      element('i', `button ${button}`, holder);
+    }
     const screen = element('div', 'screen', holder);
-    element('div', 'notch', screen);
     image = element('img', '', screen);
-    const width = spec.width ?? 430;
-    screen.style.width = `${width}px`;
-    holder.style.left = `${spec.x ?? 960 - width / 2 - 16}px`;
+    const status = element('div', 'status', screen);
+    element('span', 'clock', status).textContent = spec.clock ?? '20:58';
+    element('span', 'icons', status).innerHTML = STATUS_ICONS;
+    element('div', 'island', screen);
+    element('div', 'home', screen);
+    holder.style.left = `${spec.x ?? 960 - width * 0.534}px`;
     holder.style.top = `${spec.y ?? 60}px`;
   } else {
     holder = element('div', 'window', root);
@@ -123,6 +135,7 @@ function buildTitle(spec, root) {
 }
 
 function buildWall(spec, root) {
+  const veil = spec.veil ? `veil ${spec.veil}` : 'veil';
   const wall = element('div', 'wall', root);
   const rows = [];
   const perRow = 14;
@@ -134,7 +147,7 @@ function buildWall(spec, root) {
     }
     rows.push(row);
   }
-  element('div', 'veil', root);
+  element('div', veil, root);
   return rows;
 }
 
@@ -148,6 +161,51 @@ function buildChips(spec, root) {
   });
 }
 
+function buildBrand(spec, root) {
+  const brand = element('div', `brand ${spec.align ?? 'left'}`, root);
+  const logo = element('div', 'logo', brand);
+  logo.innerHTML = `<img src="${spec.logo}">movie <b>picker</b>`;
+  const parts = [logo];
+  if (spec.tagline) {
+    const tagline = element('div', 'tagline', brand);
+    tagline.innerHTML = rich(spec.tagline);
+    parts.push(...tagline.querySelectorAll('.word'));
+  }
+  if (spec.url) {
+    const url = element('div', 'url', brand);
+    url.textContent = spec.url;
+    parts.push(url);
+  }
+  const chips = buildChips(spec, brand);
+  return { parts, chips };
+}
+
+function buildRings(spec, root) {
+  return (spec.rings ?? []).map((ring) => {
+    const node = element('div', 'ring', root);
+    node.style.width = `${ring.size}px`;
+    node.style.height = `${ring.size}px`;
+    node.style.left = `${ring.x - ring.size / 2}px`;
+    node.style.top = `${ring.y - ring.size / 2}px`;
+    return { ring, node };
+  });
+}
+
+function animateRings(rings, local) {
+  for (const { ring, node } of rings) {
+    const pulses = ring.pulses ?? 2;
+    let visible = false;
+    for (let pulse = 0; pulse < pulses; pulse += 1) {
+      const progress = (local - ring.at - pulse * 0.45) / 0.8;
+      if (progress < 0 || progress > 1) continue;
+      visible = true;
+      node.style.opacity = String(1 - progress);
+      node.style.transform = `scale(${0.55 + progress * 0.75})`;
+    }
+    node.style.display = visible ? 'block' : 'none';
+  }
+}
+
 function setup({ timeline, takeManifests }) {
   takes = takeManifests;
   timeline.forEach((spec, index) => {
@@ -157,16 +215,22 @@ function setup({ timeline, takeManifests }) {
     if (spec.glow) scene.glow = element('div', 'glow', root);
     if (spec.wall) scene.rows = buildWall(spec.wall, root);
     if (spec.type === 'take') Object.assign(scene, buildTake(spec, root));
-    if (spec.type === 'takes') {
+    if (spec.items) {
       scene.items = spec.items.map((item) => ({ item, ...buildTake(item, root) }));
     }
     scene.caption = buildCaption(spec, root);
     if (spec.lines) scene.words = buildTitle(spec, root);
     scene.chips = buildChips(spec, root);
+    if (spec.brand) {
+      const brand = buildBrand(spec.brand, root);
+      scene.words = brand.parts;
+      scene.chips = brand.chips;
+    }
+    scene.rings = buildRings(spec, root);
     scenes.push(scene);
   });
   return Promise.all(
-    [...stage.querySelectorAll('.wall img, .title img')].map((image) =>
+    [...stage.querySelectorAll('.wall img, .title img, .brand img')].map((image) =>
       image.decode().catch(() => {})
     )
   );
@@ -283,7 +347,7 @@ async function renderAt(time) {
         if (wait) pending.push(wait);
         const entrance = enterTransform(state.item.enter ?? 'up', itemLocal, 0.45);
         const camera = cameraTransform(state.item.camera, itemLocal);
-        state.holder.style.transform = `${entrance.transform} ${camera}`;
+        state.holder.style.transform = `${entrance.transform} ${camera} ${state.item.tilt ?? ''}`;
         state.holder.style.filter = entrance.blur > 0.3 ? `blur(${entrance.blur}px)` : 'none';
       }
     }
@@ -296,8 +360,9 @@ async function renderAt(time) {
       );
     }
     if (scene.words) animateWords(scene.words, local, spec.stagger ?? 0.09, spec.textDelay ?? 0.1);
+    animateRings(scene.rings, local);
     scene.chips.forEach((chip, index) => {
-      const progress = clamp((local - 0.5 - index * 0.12) / 0.35);
+      const progress = clamp((local - (spec.chipsDelay ?? 0.5) - index * 0.12) / 0.35);
       chip.style.opacity = String(progress);
       chip.style.transform = `translateY(${(1 - easeOutBack(progress)) * 40}px)`;
     });

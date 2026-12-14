@@ -237,15 +237,19 @@ jetable, clé TMDB, seed de Development).
 un dossier par plan (images JPEG de la capture d'écran continue de Chromium et `take.json`, qui
 horodate chaque image et relève l'instant de chaque clic et la position des éléments montrés, que
 le montage reprend pour couper et cadrer) : une soirée créée depuis l'accueil, le lien d'invitation
-et les amis qui la rejoignent, une invitée sans compte sur téléphone, la pioche filtrée de la
-fenêtre Proposer un film, les propositions des amis, les votes et les réactions, la roue, puis la
-note du film, la fiche d'un film, la page d'un groupe et son classement, le top 500 Letterboxd (lu
-sur la production, page publique) et trois écrans de téléphone. La soirée commence sept minutes
-après sa création, le temps que la note s'ouvre : le plan de la note attend ce début. Le compte de
-démonstration devient Adrien, ses amis du seed Alice, Bob et Carla, l'invitée s'appelle Léa. Un
-curseur dessiné dans la page montre chaque clic. Des noms de plans en argument n'en rejouent qu'une
-partie (`night`, `film`, `group`, `top500`, `phone`), et `phone` reprend la soirée du dernier
-`night`. `DEMO_TAKES` range les plans dans un autre dossier.
+et les amis qui arrivent un à un dans la liste des participants, une invitée sans compte sur
+iPhone, la pioche filtrée de la fenêtre Proposer un film, les propositions des amis, les votes et
+les réactions, la roue, le logo d'une plateforme sur le film choisi, la note du film, puis la fiche
+d'un film, la page d'un groupe et trois écrans de téléphone. La soirée commence sept minutes après
+sa création, le temps que la note s'ouvre : le plan de la note attend ce début. Le compte de
+démonstration devient Adrien, huit amis le rejoignent (Alice, Bob et Carla du seed, Hugo, Inès,
+Malik, Sarah et Tom créés au premier tournage), l'invitée s'appelle Léa ; les soirées du seed créées
+par le compte de démonstration sont supprimées, pour que l'accueil montre la soirée tournée. Les
+téléphones sont des iPhone 17 Pro en plein écran, comme l'application installée (marges de sécurité
+posées par CDP). Un curseur dessiné dans la page montre chaque clic, un rond chaque toucher sur
+téléphone. Des noms de plans en argument n'en rejouent qu'une partie (`night`, `film`, `group`,
+`phone`), et `phone` reprend la soirée du dernier `night`. `DEMO_TAKES` range les plans dans un
+autre dossier.
 
 Pour que l'adresse affichée dans l'application soit `www.movie-picker.fr`, Chromium résout
 `www.movie-picker.fr` et `api.movie-picker.fr` vers les serveurs locaux : le front se lance avec
@@ -266,7 +270,9 @@ téléphones) et encode
 `artifacts/demo/movie-picker.mp4`, en 1920 x 1080 à 30 images par seconde. Le découpage, les
 textes et les mouvements de caméra sont dans `scripts/demo-video/edit.mjs`. Des secondes en
 argument ne rendent que ces images, dans `/tmp/stills/`, pour vérifier un changement sans tout
-encoder, et `--plan` liste les scènes avec leur début et leur durée. Le README affiche `docs/screenshots/demo.webp`, la conversion en WebP animé à 880 px et
+encoder, et `--plan` liste les scènes avec leur début et leur durée. Le skill `/demo-video`
+(`.claude/skills/demo-video/SKILL.md`) dit comment faire évoluer la vidéo : ce qu'elle doit montrer,
+comment ajouter un plan et une scène, comment relire le montage. Le README affiche `docs/screenshots/demo.webp`, la conversion en WebP animé à 880 px et
 12 images par seconde (GitHub ne lit pas une vidéo rangée dans le dépôt). L'encodeur
 `libwebp_anim` ne réécrit que ce qui change d'une image à l'autre : le fichier tient sous 10 Mo,
 au-delà desquels GitHub peut ne plus afficher une image du README, quand `libwebp` dépasse 17 Mo

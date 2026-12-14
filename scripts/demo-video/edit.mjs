@@ -23,7 +23,6 @@ const takeManifests = loadTakes(TAKES, [
   'rate',
   'film',
   'group',
-  'top500',
   'phone-home',
   'phone-night',
   'phone-film',
@@ -44,20 +43,25 @@ function centre(take, name, [dx, dy] = [0, 0]) {
   return [box.x + box.width / 2 + dx, box.y + box.height / 2 + dy];
 }
 
+const RATIO = WINDOW.width / WINDOW.frame[0];
+const HALF = [WINDOW.width / 2, (WINDOW.bar + WINDOW.frame[1] * RATIO) / 2];
+const PIVOT = [WINDOW.left + HALF[0], WINDOW.top + HALF[1]];
+const inWindow = (point) => [point[0] * RATIO, WINDOW.bar + point[1] * RATIO];
+
 function view(point, scale, target = SUBJECT) {
-  const ratio = WINDOW.width / WINDOW.frame[0];
-  const size = [WINDOW.width, WINDOW.bar + WINDOW.frame[1] * ratio];
-  const corner = [WINDOW.left, WINDOW.top];
-  const local = [point[0] * ratio, WINDOW.bar + point[1] * ratio];
+  const local = inWindow(point);
   const offsets = [0, 1].map((axis) => {
-    const half = size[axis] / 2;
-    const pivot = corner[axis] + half;
-    const wanted = target[axis] - pivot - scale * (local[axis] - half);
-    const low = SCREEN[axis] - pivot - scale * half;
-    const high = scale * half - pivot;
+    const wanted = target[axis] - PIVOT[axis] - scale * (local[axis] - HALF[axis]);
+    const low = SCREEN[axis] - PIVOT[axis] - scale * HALF[axis];
+    const high = scale * HALF[axis] - PIVOT[axis];
     return low <= high ? Math.min(high, Math.max(low, wanted)) : wanted;
   });
   return [scale, ...offsets];
+}
+
+function project(point, [scale, ...offsets]) {
+  const local = inWindow(point);
+  return [0, 1].map((axis) => PIVOT[axis] + offsets[axis] + scale * (local[axis] - HALF[axis]));
 }
 
 function cut(take, pieces, { start = WIDE, beats = [] } = {}) {
@@ -134,17 +138,19 @@ function createScene() {
 }
 
 function joinScene() {
-  const alice = at('join', 'joined-Alice');
+  const copied = at('join', 'copied');
+  const list = at('join', 'list');
+  const full = at('join', 'full');
   const shot = cut(
     'join',
     [
-      [0, 1.0, 1.8],
-      [1.0, alice + 0.2],
-      [alice + 0.2, at('join', 'participants') + 1.3, 1.5],
+      [0, copied + 0.4, 1.4],
+      [copied + 0.4, list - 0.2, 2.2],
+      [list - 0.2, full + 1.0, 1.5],
     ],
     {
       start: view(centre('join', 'invite'), 1.4),
-      beats: [[alice - 0.1, view(centre('join', 'participants', [-28, 0]), 2.2), 0.8]],
+      beats: [[list - 0.7, view(centre('join', 'full'), 1.25, [1080, 600]), 0.7]],
     }
   );
   return {
@@ -152,7 +158,7 @@ function joinScene() {
     ...shot,
     enter: 'cut',
     flashes: [0],
-    ...step(2, 'Invitez d’un *lien*', 'Vos amis rejoignent en un clic.'),
+    ...step(2, 'Invitez d’un *lien*', 'Vos amis arrivent en un clic.'),
   };
 }
 
@@ -162,17 +168,18 @@ function guestScene() {
     'guest',
     [
       [0.2, typing, 1.3],
-      [typing, at('guest', 'joined') + 1.4],
+      [typing, at('guest', 'joinClicked') + 0.2],
+      [at('guest', 'noticeClosed') + 0.1, end('guest') - 0.3],
     ],
-    { beats: [[typing - 0.4, [1.08, 0, 0], 0.9]] }
+    { beats: [[typing - 0.4, [1.06, 0, 30], 0.9]] }
   );
   return {
     type: 'take',
     ...shot,
     frame: 'phone',
-    width: 520,
-    x: 1060,
-    y: 82,
+    width: 420,
+    x: 1110,
+    y: 66,
     enter: 'up',
     overlap: 0.2,
     caption: {
@@ -180,7 +187,7 @@ function guestScene() {
       text: 'Même *sans compte*',
       sub: 'Un prénom suffit pour entrer.',
       top: 440,
-      left: 140,
+      left: 200,
     },
   };
 }
@@ -285,13 +292,40 @@ function wheelScene() {
   };
 }
 
+function platformScene() {
+  const hovered = at('rate', 'logoHovered');
+  const clicked = at('rate', 'logoClicked');
+  const logo = centre('rate', 'logoHovered');
+  const close = view(centre('rate', 'logos', [40, -10]), 1.9);
+  const shot = cut(
+    'rate',
+    [
+      [0.5, hovered - 0.9, 1.2],
+      [hovered - 0.9, clicked + 1.0],
+    ],
+    {
+      start: view(centre('rate', 'winner'), 1.35),
+      beats: [[hovered - 1.4, close, 0.8]],
+    }
+  );
+  const [x, y] = project(logo, close);
+  return {
+    type: 'take',
+    ...shot,
+    enter: 'whip',
+    overlap: 0.25,
+    rings: [{ at: shot.at(clicked) - 0.1, x, y, size: 120 }],
+    ...step(8, 'Lancez-le en un *clic*', 'Chaque logo ouvre le film sur sa plateforme.'),
+  };
+}
+
 function rateScene() {
   const clicked = at('rate', 'rateClicked');
   const hovered = at('rate', 'hovered');
   const shot = cut(
     'rate',
     [
-      [0.6, clicked + 0.5, 1.2],
+      [at('rate', 'logoClicked') + 0.8, clicked + 0.5, 1.2],
       [clicked + 0.5, hovered - 0.8, 2],
       [hovered - 0.8, at('rate', 'rated') + 1.6],
     ],
@@ -305,7 +339,7 @@ function rateScene() {
     ...shot,
     enter: 'whip',
     overlap: 0.25,
-    ...step(8, 'Puis chacun *note*', 'Les notes de la soirée, après le film.'),
+    ...step(9, 'Puis chacun *note*', 'Les notes de la soirée, après le film.'),
   };
 }
 
@@ -331,27 +365,71 @@ function filmScene() {
 }
 
 function groupScene() {
-  const clicked = at('group', 'rankingClicked');
-  const shot = cut(
-    'group',
-    [
-      [0.8, at('group', 'scrolled') + 0.4, 1.3],
-      [clicked - 0.6, end('group')],
+  const scrolled = at('group', 'scrolled');
+  const shot = cut('group', [[0.8, end('group') - 0.3, 1.35]], {
+    start: view(centre('group', 'upcoming', [120, 40]), 1.45),
+    beats: [
+      [scrolled - 1.4, view([640, 430], 1.15), 1.0],
+      [at('group', 'history') - 0.9, view(centre('group', 'history', [230, 40]), 1.35), 1.0],
     ],
-    {
-      start: view(centre('group', 'upcoming', [120, 40]), 1.45),
-      beats: [[clicked - 0.1, view(centre('group', 'ranking', [0, -120]), 1.6), 0.6]],
-    }
-  );
-  return tourScene('Vos *groupes* d’amis', 'Prochaine soirée, envies communes, classement.', shot);
+  });
+  return tourScene('Vos *groupes* d’amis', 'Prochaine soirée, envies communes, historique.', shot);
 }
 
-function topScene() {
-  const shot = cut('top500', [[0.4, end('top500'), 1.3]], {
-    start: view([640, 330], 1.25),
-    beats: [[2.0, view([640, 380], 1.3), 2.0]],
-  });
-  return tourScene('Le *top 500* Letterboxd', 'Des classiques à piocher.', shot);
+function still(take, at, placement) {
+  return { take, from: at, rate: 0, enter: 'up', ...placement };
+}
+
+function opening(posters) {
+  return {
+    type: 'hero',
+    duration: 3.4,
+    overlap: 0.2,
+    enter: 'zoom',
+    exit: 'whip',
+    exitLength: 0.25,
+    wall: { posters, veil: 'top' },
+    brand: { align: 'top', logo: LOGO, tagline: 'Le film du soir, choisi *ensemble*.' },
+    stagger: 0.12,
+    items: [
+      still('vote', end('vote') - 0.4, {
+        frame: 'window',
+        x: 250,
+        y: 470,
+        width: 1180,
+        delay: 0.35,
+        camera: [
+          [0, 1, 0, 0],
+          [3.4, 1.03, 0, -18, 'linear'],
+        ],
+      }),
+      still('phone-night', 0.6, { frame: 'phone', x: 1330, y: 390, width: 300, delay: 0.55 }),
+    ],
+  };
+}
+
+function ending(posters) {
+  const tilt = 'perspective(2400px) rotateY(-14deg)';
+  return {
+    type: 'hero',
+    duration: 4.8,
+    overlap: 0.1,
+    enter: 'zoom',
+    wall: { posters, veil: 'left' },
+    brand: {
+      align: 'left',
+      logo: LOGO,
+      tagline: 'Moins de débats, plus de *films*.',
+      url: 'movie-picker.fr',
+      chips: ['Gratuit', 'Sans pub', 'Sans compte pour vos invités'],
+    },
+    stagger: 0.12,
+    chipsDelay: 1.1,
+    items: [
+      still('rate', 1.0, { frame: 'window', x: 1000, y: 200, width: 840, delay: 0.25, tilt }),
+      still('phone-home', 0.6, { frame: 'phone', x: 1560, y: 330, width: 270, delay: 0.45, tilt }),
+    ],
+  };
 }
 
 export function timeline(posters) {
@@ -365,17 +443,7 @@ export function timeline(posters) {
       exit: 'zoom',
       exitLength: 0.3,
     },
-    {
-      type: 'title',
-      duration: 2.5,
-      overlap: 0.2,
-      glow: true,
-      enter: 'zoom',
-      lines: [{ logo: LOGO }, { text: 'Le film du soir, choisi ensemble.', small: true }],
-      stagger: 0.18,
-      exit: 'whip',
-      exitLength: 0.25,
-    },
+    opening(posters),
     createScene(),
     joinScene(),
     guestScene(),
@@ -383,6 +451,7 @@ export function timeline(posters) {
     arrivalsScene(),
     voteScene(),
     wheelScene(),
+    platformScene(),
     rateScene(),
     {
       type: 'title',
@@ -397,30 +466,33 @@ export function timeline(posters) {
     },
     filmScene(),
     groupScene(),
-    topScene(),
     {
       type: 'takes',
-      duration: 4.2,
+      duration: 4.4,
       overlap: 0.2,
       enter: 'cut',
       flashes: [0],
-      caption: { text: 'Aussi sur *téléphone*', sub: 'Installable comme une app.' },
+      caption: {
+        text: 'Aussi sur *téléphone*',
+        sub: 'Installable comme une app.',
+        top: 440,
+        left: 80,
+      },
       items: [
-        { take: 'phone-home', frame: 'phone', x: 196, y: 245, width: 440, from: 0.3 },
-        { take: 'phone-night', frame: 'phone', x: 724, y: 215, width: 440, from: 0.4, delay: 0.12 },
-        { take: 'phone-film', frame: 'phone', x: 1252, y: 245, width: 440, from: 0.5, delay: 0.24 },
+        { take: 'phone-home', frame: 'phone', x: 790, y: 175, width: 330, from: 0.3 },
+        {
+          take: 'phone-night',
+          frame: 'phone',
+          x: 1150,
+          y: 145,
+          width: 330,
+          from: 0.4,
+          delay: 0.12,
+        },
+        { take: 'phone-film', frame: 'phone', x: 1510, y: 175, width: 330, from: 0.5, delay: 0.24 },
       ],
     },
-    {
-      type: 'title',
-      duration: 3.8,
-      overlap: 0.1,
-      glow: true,
-      enter: 'zoom',
-      lines: [{ logo: LOGO }, { text: 'movie-picker.fr', small: true }],
-      chips: ['Gratuit', 'Sans pub', 'Un lien suffit pour rejoindre'],
-      stagger: 0.16,
-    },
+    ending(posters),
   ]);
 }
 

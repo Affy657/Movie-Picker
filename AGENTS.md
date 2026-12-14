@@ -159,7 +159,7 @@ Pièges déjà rencontrés, à passer en revue sur tout code nouveau :
 - Ne jamais skip les hooks pre-push.
 - Préférer éditer les fichiers existants à en créer de nouveaux.
 
-Quatre procédures sont rappelées par leur nom plutôt que réexpliquées à chaque fois. Ce sont des skills du dépôt, dans `.claude/skills/` :
+Cinq procédures sont rappelées par leur nom plutôt que réexpliquées à chaque fois. Ce sont des skills du dépôt, dans `.claude/skills/` :
 
 | Procédure | Quand |
 |---|---|
@@ -167,6 +167,7 @@ Quatre procédures sont rappelées par leur nom plutôt que réexpliquées à ch
 | `/verify` | lancer web + API pour vérifier un changement à l'exécution |
 | `/weekly-maintenance` | passe hebdomadaire : Dependabot, SonarCloud, Sentry, alertes sécurité, métriques. À lancer depuis le checkout principal, pas depuis un worktree |
 | `/auto-maintenance quotidien` ou `hebdo` | la même passe sans aucun go, jusqu'au déploiement en production et au retour arrière, lancée à la main depuis que ses deux tâches planifiées locales sont désactivées (2026-11-25). Le label `maintenance-freeze` sur une issue ouverte la gèle |
+| `/demo-video` | refaire ou faire évoluer la vidéo de présentation du README : tournage Playwright de l'application, montage image par image, encodage MP4 et WebP, et les choix déjà faits sur son contenu |
 
 ## Portes de qualité
 

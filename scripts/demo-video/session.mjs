@@ -27,6 +27,31 @@ export const FRIENDS = [
     password: 'CarlaTest123!',
     profile: { displayName: 'Carla', avatarId: 'astronaut' },
   },
+  {
+    email: 'hugo@test.local',
+    password: 'HugoTest1234!',
+    profile: { displayName: 'Hugo', avatarId: 'pirate' },
+  },
+  {
+    email: 'ines@test.local',
+    password: 'InesTest1234!',
+    profile: { displayName: 'Inès', avatarId: 'elf' },
+  },
+  {
+    email: 'malik@test.local',
+    password: 'MalikTest1234!',
+    profile: { displayName: 'Malik', avatarId: 'gladiator' },
+  },
+  {
+    email: 'sarah@test.local',
+    password: 'SarahTest1234!',
+    profile: { displayName: 'Sarah', avatarId: 'femme-fatale' },
+  },
+  {
+    email: 'tom@test.local',
+    password: 'TomTest12345!',
+    profile: { displayName: 'Tom', avatarId: 'sheriff' },
+  },
 ];
 
 export const GUEST_NAME = 'Léa';
@@ -52,10 +77,16 @@ export function listOf(payload) {
 
 export async function login(user) {
   const context = await request.newContext({ baseURL: API });
+  const credentials = { email: user.email, password: user.password };
+  const signedIn = await context.post('/api/v1/auth/login', { data: credentials });
+  if (signedIn.ok()) return context;
   await json(
-    context.post('/api/v1/auth/login', { data: { email: user.email, password: user.password } }),
-    `login ${user.email}`
+    context.post('/api/v1/auth/register', {
+      data: { ...credentials, displayName: user.profile.displayName },
+    }),
+    `register ${user.email}`
   );
+  await json(context.post('/api/v1/auth/login', { data: credentials }), `login ${user.email}`);
   return context;
 }
 

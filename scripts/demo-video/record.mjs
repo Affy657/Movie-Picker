@@ -26,13 +26,24 @@ const TAKES = path.resolve(process.env.DEMO_TAKES ?? 'artifacts/demo/takes');
 const WEB_PORT = Number(process.env.DEMO_WEB_PORT ?? 5173);
 const API_PORT = Number(process.env.DEMO_API_PORT ?? 4000);
 const DESKTOP = { width: 1280, height: 800 };
-const PHONE = { ...devices['iPhone 13'], colorScheme: 'dark', locale: 'fr-FR' };
+const PHONE = {
+  ...devices['iPhone 17 Pro'],
+  viewport: { width: 402, height: 874 },
+  colorScheme: 'dark',
+  locale: 'fr-FR',
+};
+const PHONE_SAFE_AREA = { top: 62, bottom: 34, left: 0, right: 0 };
+const FIRST_ARRIVALS = 6;
 const FRIEND_PROPOSALS = [
   'Dune : Deuxième partie',
   'Everything Everywhere All at Once',
   'La La Land',
   'Spider-Man : Across the Spider-Verse',
+  'Le Comte de Monte-Cristo',
+  'Interstellar',
+  'Parasite',
 ];
+const REACTIONS = ['love', 'laugh', 'fire', 'love', 'scared', 'fire', 'laugh', 'love'];
 const WATCHLIST = [
   'Past Lives',
   'Aftersun',
@@ -85,8 +96,16 @@ async function signIn(page, user) {
 
 async function newContext(browser, options, { signedIn = true } = {}) {
   const context = await browser.newContext({ colorScheme: 'dark', locale: 'fr-FR', ...options });
-  await installCursor(context);
+  await installCursor(context, { touch: Boolean(options.isMobile) });
   await context.addInitScript(polyfillInsecureOrigin);
+  if (options.isMobile) {
+    await context.addInitScript(() =>
+      Object.defineProperty(Navigator.prototype, 'standalone', {
+        configurable: true,
+        get: () => true,
+      })
+    );
+  }
   await context.addInitScript(
     ([style, signed]) => {
       localStorage.setItem(
@@ -105,6 +124,34 @@ async function newContext(browser, options, { signedIn = true } = {}) {
     [DEMO_STYLE, signedIn]
   );
   return context;
+}
+
+async function phonePage(context) {
+  const page = await context.newPage();
+  const client = await context.newCDPSession(page);
+  await client.send('Emulation.setSafeAreaInsetsOverride', { insets: PHONE_SAFE_AREA });
+  return page;
+}
+
+async function clearOtherNights(host) {
+  const { events } = await json(host.get('/api/v1/events/mine'), 'my nights');
+  for (const event of events) {
+    if (event.isCreator && !event.groupId) await host.delete(`/api/v1/events/${event.slug}`);
+  }
+}
+
+async function fillGroup(host, group, friends) {
+  const { members } = await json(host.get(`/api/v1/groups/${group.id}/members`), 'members');
+  const inside = new Set(members.map((member) => member.displayName));
+  const missing = friends.filter((friend) => !inside.has(friend.profile.displayName));
+  if (missing.length === 0) return;
+  const { token } = await json(
+    host.post(`/api/v1/groups/${group.id}/invite-link`),
+    'group invite link'
+  );
+  for (const friend of missing) {
+    await json(friend.context.post(`/api/v1/groups/join/${token}`), `group join ${friend.email}`);
+  }
 }
 
 async function addToWatchlist(context, route, queries) {
@@ -135,11 +182,13 @@ async function prepareCast() {
     await present(context, friend);
     friends.push({ ...friend, context });
   }
+  await clearOtherNights(host);
   const watchlist = listOf(await json(host.get('/api/v1/watchlist'), 'watchlist'));
   for (const item of watchlist) await host.delete(`/api/v1/watchlist/${item.tmdbId}`);
   await addToWatchlist(host, '/api/v1/watchlist', WATCHLIST);
   const group = listOf(await json(host.get('/api/v1/groups'), 'groups'))[0];
   if (group) {
+    await fillGroup(host, group, friends.slice(0, 6));
     const groupList = listOf(
       await json(host.get(`/api/v1/groups/${group.id}/watchlist`), 'group list')
     );
@@ -199,7 +248,7 @@ async function callApi(page, method, route, body) {
 
 async function guestJoins(browser, slug) {
   const context = await newContext(browser, PHONE, { signedIn: false });
-  const page = await context.newPage();
+  const page = await phonePage(context);
   const director = createDirector(page);
   await page.goto(`${WEB_ORIGIN}/e/${slug}`, { waitUntil: 'networkidle' });
   await settle(page);
@@ -221,7 +270,17 @@ async function guestJoins(browser, slug) {
     participantId = payload.participant?._id ?? payload._id;
     await settle(page);
     await rec.mark('joined');
-    await pause(1600);
+    await pause(500);
+    await director.click(
+      page
+        .getByRole('button', { name: /^fermer$/i })
+        .filter({ visible: true })
+        .first(),
+      400
+    );
+    await pause(400);
+    await rec.mark('noticeClosed', page.getByText(/^\d+ participants$/).first());
+    await pause(2200);
   });
   return { page, context, participantId };
 }
@@ -277,25 +336,37 @@ async function liveNight(browser, cast) {
   await page.mouse.move(700, 500);
 
   const voters = [];
+  const arrive = async (friend) => {
+    const participantId = await joinEvent(friend.context, slug, friend.profile.displayName);
+    voters.push({ context: friend.context, participantId });
+  };
+  const arrived = `${FIRST_ARRIVALS + 1} participants`;
   await take(page, 'join', async (rec) => {
     await rec.mark('invite', page.getByRole('region', { name: 'Invitez vos amis' }));
     await pause(900);
     await director.click(page.getByRole('button', { name: /^copier$/i }), 700);
     await rec.mark('copied');
-    await pause(1400);
-    for (const friend of cast.friends.slice(0, 2)) {
-      const participantId = await joinEvent(friend.context, slug, friend.profile.displayName);
-      voters.push({ context: friend.context, participantId });
+    await pause(1200);
+    await director.click(page.locator('[data-participants-toggle]').first(), 700);
+    const list = page.getByRole('dialog');
+    await list.waitFor();
+    await pause(700);
+    await rec.mark('list', list);
+    for (const friend of cast.friends.slice(0, FIRST_ARRIVALS)) {
+      await arrive(friend);
       await rec.mark(`joined-${friend.profile.displayName}`);
-      await pause(1500);
+      await pause(1000);
     }
-    await page
-      .getByText(/^3 participants$/)
-      .first()
-      .waitFor({ timeout: 20000 });
-    await rec.mark('participants', page.getByText(/^3 participants$/).first());
-    await pause(1800);
+    await list.getByText(cast.friends[FIRST_ARRIVALS - 1].profile.displayName).waitFor();
+    await pause(900);
+    await rec.mark('full', list);
+    await pause(1200);
+    await page.keyboard.press('Escape');
+    await page.getByText(arrived).first().waitFor({ timeout: 20000 });
+    await rec.mark('participants', page.getByText(arrived).first());
+    await pause(1200);
   });
+  for (const friend of cast.friends.slice(FIRST_ARRIVALS)) await arrive(friend);
 
   const guest = await guestJoins(browser, slug);
   await page.reload({ waitUntil: 'networkidle' });
@@ -334,7 +405,11 @@ async function liveNight(browser, cast) {
     await rec.mark('closeClicked');
     await pause(500);
     await rec.mark('closed');
-    const proposers = [...voters, { context: null, participantId: guest.participantId }];
+    const proposers = [
+      ...voters.slice(0, 2),
+      { context: null, participantId: guest.participantId },
+      ...voters.slice(2),
+    ];
     for (const [index, movie] of cast.proposals.entries()) {
       const proposer = proposers[index % proposers.length];
       if (proposer.context) {
@@ -350,7 +425,7 @@ async function liveNight(browser, cast) {
           participantId: guest.participantId,
         });
       }
-      await pause(900);
+      await pause(800);
     }
     await pause(1200);
     await rec.mark('grid', page.locator('li[data-flip-key]').first());
@@ -381,7 +456,7 @@ async function liveNight(browser, cast) {
     await rec.mark('friends');
     for (const [index, voter] of voters.entries()) {
       for (const [position, movie] of movies.entries()) {
-        if ((position + index) % 3 === 0) continue;
+        if ((position + index) % 2 === 0 && position !== 0) continue;
         await vote(voter.context, slug, movie._id, voter.participantId, 1);
       }
       await react(
@@ -389,9 +464,9 @@ async function liveNight(browser, cast) {
         slug,
         movies[(index + 2) % movies.length]._id,
         voter.participantId,
-        ['love', 'laugh'][index]
+        REACTIONS[index % REACTIONS.length]
       );
-      await pause(900);
+      await pause(600);
     }
     for (const movie of movies.slice(0, 2)) {
       await callApi(guest.page, 'POST', `/api/v1/events/${slug}/movies/${movie._id}/vote`, {
@@ -424,10 +499,28 @@ async function liveNight(browser, cast) {
   await settle(page);
   await page.mouse.move(700, 500);
 
+  await page.evaluate(() =>
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (event.target.closest('a[target="_blank"]')) event.preventDefault();
+      },
+      true
+    )
+  );
   await take(page, 'rate', async (rec) => {
     await pause(900);
     const rate = page.getByRole('button', { name: /donner la première note/i }).first();
-    await rec.mark('winner', rate.locator('xpath=ancestor::section[1]'));
+    const winner = rate.locator('xpath=ancestor::section[1]');
+    await rec.mark('winner', winner);
+    const platform = winner.getByRole('link', { name: /abonnement\. ouvrir sur tmdb/i }).first();
+    await rec.mark('logos', platform.locator('xpath=..'));
+    await director.hover(platform, 900);
+    await rec.mark('logoHovered', platform);
+    await pause(700);
+    await director.click(platform, 200);
+    await rec.mark('logoClicked');
+    await pause(1300);
     await director.click(rate, 800);
     await rec.mark('rateClicked');
     const dialog = page.getByRole('dialog');
@@ -473,7 +566,7 @@ async function tour(browser, cast) {
       await director.hover(propose, 700);
       await rec.mark('hovered');
       await pause(900);
-      await director.scrollBy(380, 1200);
+      await director.scrollBy(260, 1200);
       await rec.mark('scrolled');
       await pause(1200);
     });
@@ -493,38 +586,19 @@ async function tour(browser, cast) {
       await pause(1200);
       await director.scrollBy(300, 1100);
       await rec.mark('scrolled');
-      await pause(1400);
-      await director.click(page.getByRole('button', { name: /tout le classement/i }), 800);
-      await rec.mark('rankingClicked');
-      await pause(500);
-      await rec.mark('ranking', page.getByRole('dialog'));
-      await pause(1900);
+      await pause(1200);
+      await director.scrollBy(340, 1200);
+      await rec.mark('history', page.getByRole('heading', { name: /^historique$/i }).first());
+      await pause(1800);
     });
   }
 
   await context.close();
 }
 
-async function publicPages(browser) {
-  const context = await newContext(browser, { viewport: DESKTOP }, { signedIn: false });
-  const page = await context.newPage();
-  const director = createDirector(page);
-  await page.goto('https://www.movie-picker.fr/films/top-500-letterboxd', {
-    waitUntil: 'networkidle',
-  });
-  await settle(page);
-  await page.mouse.move(900, 500);
-  await take(page, 'top500', async (rec) => {
-    await pause(1200);
-    await director.scrollBy(420, 1800);
-    await pause(900);
-  });
-  await context.close();
-}
-
 async function phones(browser, slug) {
   const context = await newContext(browser, PHONE);
-  const page = await context.newPage();
+  const page = await phonePage(context);
   const director = createDirector(page);
   await signIn(page, HOST);
   const shoot = async (name, url, scene) => {
@@ -555,7 +629,6 @@ const cast = await prepareCast();
 let night;
 if (wanted('night')) night = await liveNight(browser, cast);
 if (['film', 'group'].some(wanted)) await tour(browser, cast);
-if (wanted('top500')) await publicPages(browser);
 if (wanted('phone')) {
   const saved = path.join(TAKES, 'night.json');
   const slug =

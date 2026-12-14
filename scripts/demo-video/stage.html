@@ -104,30 +104,180 @@
         width: 100%;
       }
       .phone {
+        --w: 400px;
         position: absolute;
-        border-radius: 64px;
-        padding: 16px;
-        background: linear-gradient(145deg, #2a3550, #0f1524);
+        padding: calc(var(--w) * 0.012);
+        border-radius: calc(var(--w) * 0.167);
+        background: linear-gradient(
+          135deg,
+          #9aa3b5 0%,
+          #3b4252 10%,
+          #1c2130 45%,
+          #2b3142 85%,
+          #a3acbd 100%
+        );
         box-shadow:
-          0 50px 140px rgba(0, 0, 0, 0.65),
-          0 0 0 2px rgba(148, 163, 184, 0.25);
+          0 60px 140px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(0, 0, 0, 0.7),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.28);
       }
       .phone .screen {
-        border-radius: 50px;
-        overflow: hidden;
-        background: #0a0f1c;
         position: relative;
-      }
-      .phone .notch {
-        position: absolute;
-        top: 12px;
-        left: 50%;
-        width: 120px;
-        height: 34px;
-        margin-left: -60px;
-        border-radius: 20px;
+        width: calc(var(--w) * 1.044);
+        border: calc(var(--w) * 0.022) solid #000;
+        border-radius: calc(var(--w) * 0.155);
+        overflow: hidden;
         background: #000;
-        z-index: 2;
+      }
+      .phone .status {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: calc(var(--w) * 0.152);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 calc(var(--w) * 0.07) 0 calc(var(--w) * 0.125);
+        color: #fff;
+        font-weight: 800;
+        font-size: calc(var(--w) * 0.043);
+        letter-spacing: -0.01em;
+        z-index: 3;
+      }
+      .phone .clock {
+        padding-top: calc(var(--w) * 0.008);
+      }
+      .phone .icons {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--w) * 0.014);
+      }
+      .phone .icons svg {
+        height: calc(var(--w) * 0.03);
+        width: auto;
+        fill: #fff;
+      }
+      .phone .island {
+        position: absolute;
+        top: calc(var(--w) * 0.027);
+        left: 50%;
+        width: calc(var(--w) * 0.31);
+        height: calc(var(--w) * 0.092);
+        transform: translateX(-50%);
+        border-radius: 999px;
+        background: #000;
+        z-index: 3;
+      }
+      .phone .home {
+        position: absolute;
+        bottom: calc(var(--w) * 0.02);
+        left: 50%;
+        width: calc(var(--w) * 0.345);
+        height: calc(var(--w) * 0.0125);
+        transform: translateX(-50%);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 3;
+      }
+      .phone .button {
+        position: absolute;
+        width: calc(var(--w) * 0.009);
+        border-radius: 2px;
+        background: linear-gradient(90deg, #4b5466, #a3acbd);
+      }
+      .phone .button.action {
+        left: calc(var(--w) * -0.007);
+        top: calc(var(--w) * 0.42);
+        height: calc(var(--w) * 0.075);
+      }
+      .phone .button.volume-up {
+        left: calc(var(--w) * -0.007);
+        top: calc(var(--w) * 0.6);
+        height: calc(var(--w) * 0.15);
+      }
+      .phone .button.volume-down {
+        left: calc(var(--w) * -0.007);
+        top: calc(var(--w) * 0.8);
+        height: calc(var(--w) * 0.15);
+      }
+      .phone .button.power {
+        right: calc(var(--w) * -0.007);
+        top: calc(var(--w) * 0.66);
+        height: calc(var(--w) * 0.24);
+      }
+      .ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 5px solid #60a5fa;
+        box-shadow:
+          0 0 40px rgba(96, 165, 250, 0.7),
+          inset 0 0 24px rgba(96, 165, 250, 0.45);
+        z-index: 4;
+        display: none;
+      }
+      .brand {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        z-index: 4;
+      }
+      .brand.left {
+        left: 130px;
+        top: 0;
+        bottom: 0;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .brand.top {
+        left: 0;
+        right: 0;
+        top: 120px;
+        align-items: center;
+        text-align: center;
+      }
+      .brand > * {
+        will-change: transform, opacity, filter;
+      }
+      .brand .logo {
+        font-size: 118px;
+      }
+      .brand .logo img {
+        width: 124px;
+        height: 124px;
+      }
+      .brand .tagline {
+        margin-top: 18px;
+        font-size: 50px;
+        font-weight: 600;
+        color: #cbd5e1;
+        letter-spacing: -0.01em;
+      }
+      .brand .tagline em {
+        font-style: normal;
+        color: #60a5fa;
+      }
+      .brand .url {
+        margin-top: 46px;
+        padding: 20px 40px 14px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.22);
+        border: 2px solid rgba(96, 165, 250, 0.7);
+        box-shadow: 0 0 70px rgba(59, 130, 246, 0.4);
+        font-weight: 800;
+        font-size: 50px;
+        color: #f8fafc;
+        letter-spacing: -0.01em;
+      }
+      .brand .chips {
+        position: static;
+        margin-top: 34px;
+        justify-content: flex-start;
+        gap: 14px;
+      }
+      .brand .chips span {
+        font-size: 26px;
+        padding: 13px 24px 9px;
       }
       .caption {
         position: absolute;
@@ -239,6 +389,30 @@
           rgba(5, 8, 15, 0.55),
           rgba(5, 8, 15, 0.92) 75%
         );
+        z-index: 3;
+      }
+      .veil.left {
+        background:
+          linear-gradient(
+            90deg,
+            rgba(5, 8, 15, 0.97) 0%,
+            rgba(5, 8, 15, 0.9) 45%,
+            rgba(5, 8, 15, 0.72) 100%
+          ),
+          radial-gradient(900px 600px at 25% 50%, rgba(37, 99, 235, 0.25), transparent 70%);
+      }
+      .veil.top {
+        background:
+          linear-gradient(
+            180deg,
+            rgba(5, 8, 15, 0.95) 0%,
+            rgba(5, 8, 15, 0.86) 50%,
+            rgba(5, 8, 15, 0.7) 100%
+          ),
+          radial-gradient(1000px 500px at 50% 20%, rgba(37, 99, 235, 0.3), transparent 70%);
+      }
+      .scene > .window,
+      .scene > .phone {
         z-index: 3;
       }
       .flash {

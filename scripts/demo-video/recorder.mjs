@@ -1,7 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const CURSOR_SCRIPT = () => {
+const CURSOR_SCRIPT = (touch) => {
+  const tip = touch ? { x: 0, y: 0 } : { x: 4, y: 3 };
   const install = () => {
     if (document.getElementById('demo-pointer-layer')) return;
     const style = document.createElement('style');
@@ -11,6 +12,10 @@ const CURSOR_SCRIPT = () => {
       #demo-pointer-layer::backdrop { display: none; }
       #demo-cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px;
         transform: translate(-100px, -100px); }
+      #demo-cursor.touch { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+        background: rgba(255,255,255,.4); border: 2px solid rgba(255,255,255,.85);
+        box-shadow: 0 2px 10px rgba(0,0,0,.35); opacity: 0; transition: opacity .12s; }
+      #demo-cursor.touch.pressed { opacity: 1; }
       #demo-cursor svg { width: 26px; height: 26px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45));
         transition: transform .08s; transform-origin: 4px 3px; }
       #demo-cursor.pressed svg { transform: scale(.8); }
@@ -25,8 +30,10 @@ const CURSOR_SCRIPT = () => {
     layer.setAttribute('popover', 'manual');
     const cursor = document.createElement('div');
     cursor.id = 'demo-cursor';
-    cursor.innerHTML =
-      '<svg viewBox="0 0 24 24"><path d="M4 2.5l15 10.2-6.6 1.2 3.9 7.4-3 1.6-3.9-7.5L4.5 20z" fill="#fff" stroke="#0b1020" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    if (touch) cursor.className = 'touch';
+    else
+      cursor.innerHTML =
+        '<svg viewBox="0 0 24 24"><path d="M4 2.5l15 10.2-6.6 1.2 3.9 7.4-3 1.6-3.9-7.5L4.5 20z" fill="#fff" stroke="#0b1020" stroke-width="1.4" stroke-linejoin="round"/></svg>';
     layer.appendChild(cursor);
     document.body.appendChild(layer);
     const raise = () => {
@@ -42,7 +49,7 @@ const CURSOR_SCRIPT = () => {
       subtree: true,
     });
     const at = (event) => {
-      cursor.style.transform = `translate(${event.clientX - 4}px, ${event.clientY - 3}px)`;
+      cursor.style.transform = `translate(${event.clientX - tip.x}px, ${event.clientY - tip.y}px)`;
     };
     window.addEventListener('mousemove', at, true);
     window.addEventListener(
@@ -65,8 +72,8 @@ const CURSOR_SCRIPT = () => {
   else document.addEventListener('DOMContentLoaded', install);
 };
 
-export async function installCursor(context) {
-  await context.addInitScript(CURSOR_SCRIPT);
+export async function installCursor(context, { touch = false } = {}) {
+  await context.addInitScript(CURSOR_SCRIPT, touch);
 }
 
 export function pause(ms) {
