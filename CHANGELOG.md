@@ -8,6 +8,12 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Security
+
+- **Retirer une passkey ou détacher Google ou GitHub demande une connexion récente**, mot de passe ou non : sur une session ouverte depuis plus de dix minutes, l’application demande de se reconnecter d’abord.
+- **Un invité sans compte ne peut plus être nommé co-hôte.** Un ami qui a rejoint la soirée avec son compte peut toujours l’être.
+- **Le lien qui permet à un invité de revenir dans sa soirée n’est plus conservé dans les journaux du serveur.**
+
 ## [1.69.0] - 2026-12-13
 
 ### Added

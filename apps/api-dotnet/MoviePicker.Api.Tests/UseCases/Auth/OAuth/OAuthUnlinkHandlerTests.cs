@@ -71,14 +71,16 @@ public sealed class OAuthUnlinkHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_WithPassword_StaleSession_StillWorks()
+    public async Task HandleAsync_WithPassword_StaleSession_RequiresReauthentication()
     {
         var f = new Fixture();
         var user = await f.Users.AddAsync(Passwordless("google", "github") with { PasswordHash = "hash" });
 
-        await f.CreateHandler().HandleAsync(user.Id, "github", "session-1", recentlyAuthenticated: false);
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(
+            () => f.CreateHandler().HandleAsync(user.Id, "github", "session-1", recentlyAuthenticated: false));
 
-        Assert.DoesNotContain((await f.Users.GetByIdAsync(user.Id))!.Identities, i => i.Provider == "github");
+        Assert.Equal(ErrorCodes.ReauthenticationRequired, ex.Reason);
+        Assert.Contains((await f.Users.GetByIdAsync(user.Id))!.Identities, i => i.Provider == "github");
     }
 
     [Fact]
