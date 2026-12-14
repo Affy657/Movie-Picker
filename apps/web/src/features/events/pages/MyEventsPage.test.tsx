@@ -191,7 +191,9 @@ describe('MyEventsPage (MSW)', () => {
     expect(sectionTitles).toEqual(['À traiter', 'À venir', 'Historique']);
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
 
-    expect(screen.getByRole('heading', { name: 'Mes soirées', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mes soirées', level: 1 })).not.toHaveClass(
+      'visually-hidden'
+    );
     expect(screen.getByText('Soirée en suspens')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /choisir le film/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /clôturer sans film/i })).toBeInTheDocument();

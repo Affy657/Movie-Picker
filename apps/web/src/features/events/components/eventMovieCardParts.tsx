@@ -576,7 +576,11 @@ export function WinnerRibbon({
   return (
     <span className={styles.winnerRibbon}>
       <Trophy aria-hidden size={ICON_SIZE.xs} />
-      <span className={styles.winnerRibbonLabel}>{winnerBadgeLabel(t, winnerRank)}</span>
+      <span className={styles.winnerRibbonLabel}>
+        {winnerRank
+          ? t('events.wheel.winnerRankLabel', { rank: winnerRank })
+          : t('events.wheel.winnerRibbon')}
+      </span>
     </span>
   );
 }

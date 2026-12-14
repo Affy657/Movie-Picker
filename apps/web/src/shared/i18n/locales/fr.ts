@@ -79,6 +79,7 @@ export const fr = {
       'Cherchez un film, parcourez les tendances, les sorties en salles et les sélections thématiques, puis créez la soirée qui va avec.',
     nextEvent: {
       title: 'Votre prochaine soirée',
+      live: 'En ce moment',
       createAnother: 'Créer une autre soirée',
     },
     createNight: {
@@ -1790,6 +1791,7 @@ export const fr = {
     wheel: {
       emptyPlaceholder: 'Aucun film. Proposez au moins un film pour désigner un gagnant.',
       winnerLabel: 'Film gagnant',
+      winnerRibbon: 'Gagnant',
       launchButton: 'Lancer la roue',
       drawOneMoreButton: 'Tirer un film de plus',
       winnerRankLabel: 'Gagnant {{rank}}',
@@ -1853,7 +1855,7 @@ export const fr = {
       },
     },
     lifecycle: {
-      startsIn: 'Commence dans',
+      startsIn: 'Dans',
       upcoming: 'À venir',
       live: 'En cours',
       pending: 'En suspens',
@@ -2966,7 +2968,7 @@ export const fr = {
       seeAll: 'Tout voir, {{count}}',
       seeAllShort: 'Tout voir',
       emptyMessage:
-        'Notez ici les films que vous voulez voir ensemble. Tout le groupe peut la remplir.',
+        'Les films à voir ensemble. Tout le groupe peut en ajouter.',
       loadError: 'Impossible de charger la liste du groupe.',
       loading: 'Chargement de la liste du groupe…',
       name: 'À voir ensemble',
@@ -3042,10 +3044,12 @@ export const fr = {
       comingYou: 'Vous venez',
       comingOne: '{{names}} vient',
       coming: '{{names}} viennent',
+      comingWithYou: '{{names}} venez',
       comingCountOne: '1 sur {{total}} vient',
       comingCount: '{{count}} sur {{total}} viennent',
       missingOne: '{{names}} n’a pas encore rejoint',
       missing: '{{names}} n’ont pas encore rejoint',
+      missingWithYou: '{{names}} n’avez pas encore rejoint',
       proposedFilms: 'Films proposés',
       vote: 'Voter',
       propose: 'Proposer un film',

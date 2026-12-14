@@ -603,6 +603,7 @@ export default function CreateEventDialog({
         groups={myGroups}
         groupId={chosenGroup?.id ?? null}
         onChange={setPickedGroupId}
+        viewerId={user?.userId}
       />
       <div className={nightStyles.block}>
         <Field

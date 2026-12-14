@@ -56,7 +56,7 @@ describe('UpcomingEventCard', () => {
     expect(within(link).getByText('6 participants, 6 films')).toBeInTheDocument();
     expect(within(link).getByText('16')).toBeInTheDocument();
     expect(within(link).getByText(/vendredi 16 nov/i)).toBeInTheDocument();
-    expect(within(link).getByText('Commence dans')).toHaveTextContent(/Commence dans \d+ j/);
+    expect(within(link).getByText('Dans')).toHaveTextContent(/^Dans \d+ j$/);
     expect(within(link).getByText('+2')).toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe('UpcomingEventCard', () => {
     try {
       renderCard({ ...base, date: '2026-11-14', time: '20:00' });
 
-      expect(screen.getByText('Commence dans')).toHaveTextContent('Commence dans 2 j');
+      expect(screen.getByText('Dans')).toHaveTextContent('Dans 2 j');
     } finally {
       vi.useRealTimers();
     }
@@ -111,7 +111,7 @@ describe('UpcomingEventCard', () => {
     renderCard({ ...base, hasVoted: false });
 
     expect(screen.getByText('À vous de voter')).toBeInTheDocument();
-    expect(screen.queryByText('Commence dans')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dans')).not.toBeInTheDocument();
   });
 
   it('asks for the first movie and shows an empty slot when nothing is proposed', () => {

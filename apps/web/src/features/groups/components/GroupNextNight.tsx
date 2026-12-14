@@ -8,7 +8,8 @@ import EventLifecyclePill from '@/shared/components/EventLifecyclePill';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { useLocale, useTranslation } from '@/shared/i18n';
+import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
+import type { LocaleCode } from '@/shared/i18n/locales';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { formatEventDateLong, formatEventTime } from '@/shared/utils/formatMyEventsListDate';
 import { normalizeMyEventLifecycle } from '@/shared/utils/myEventLifecycle';
@@ -71,6 +72,20 @@ function PosterStrip({ night }: Readonly<{ night: MyEventSummary }>) {
   );
 }
 
+function missingLine(
+  names: readonly string[],
+  viewerMissing: boolean,
+  locale: LocaleCode,
+  t: Translate
+): string | null {
+  if (names.length === 0) return null;
+  const phrase = peoplePhrase(names, names.length, NAMED_MISSING, locale, t);
+  if (viewerMissing) return t('groups.page.missingWithYou', { names: phrase });
+  return pluralizeCount(names.length, 'groups.page.missingOne', 'groups.page.missing', t, {
+    names: phrase,
+  });
+}
+
 function Presence({
   group,
   viewerId,
@@ -83,7 +98,12 @@ function Presence({
     group.members.filter((member) => ids.has(member.userId)),
     viewerId
   );
-  const missing = group.members.filter((member) => !ids.has(member.userId));
+  const missing = viewerFirst(
+    group.members.filter((member) => !ids.has(member.userId)),
+    viewerId
+  );
+  const viewerComes = coming[0]?.userId === viewerId;
+  const viewerMissing = missing[0]?.userId === viewerId;
   if (coming.length === 0) return <p className={styles.presence}>{t('groups.page.nobodyYet')}</p>;
 
   const nameOf = (member: FriendGroupMember) => personName(member, viewerId, t);
@@ -96,19 +116,15 @@ function Presence({
       t,
       { total: group.members.length }
     );
-  } else if (coming.length === 1 && coming[0]?.userId === viewerId) {
+  } else if (coming.length === 1 && viewerComes) {
     comingText = t('groups.page.comingYou');
   } else {
-    comingText = pluralizeCount(coming.length, 'groups.page.comingOne', 'groups.page.coming', t, {
-      names: peoplePhrase(coming.map(nameOf), coming.length, NAMED_COMING, locale, t),
-    });
+    const names = peoplePhrase(coming.map(nameOf), coming.length, NAMED_COMING, locale, t);
+    comingText = viewerComes
+      ? t('groups.page.comingWithYou', { names })
+      : pluralizeCount(coming.length, 'groups.page.comingOne', 'groups.page.coming', t, { names });
   }
-  const missingText =
-    missing.length === 0
-      ? null
-      : pluralizeCount(missing.length, 'groups.page.missingOne', 'groups.page.missing', t, {
-          names: peoplePhrase(missing.map(nameOf), missing.length, NAMED_MISSING, locale, t),
-        });
+  const missingText = missingLine(missing.map(nameOf), viewerMissing, locale, t);
 
   return (
     <p className={styles.presence}>

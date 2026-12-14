@@ -78,6 +78,7 @@ export const en: BaseLocale = {
       'Search for a film, browse trending titles, cinema releases and themed selections, then create the movie night that goes with it.',
     nextEvent: {
       title: 'Your next movie night',
+      live: 'Happening now',
       createAnother: 'Create another night',
     },
     createNight: {
@@ -1766,6 +1767,7 @@ export const en: BaseLocale = {
     wheel: {
       emptyPlaceholder: 'No movies yet. Add at least one movie to pick a winner.',
       winnerLabel: 'Winning movie',
+      winnerRibbon: 'Winner',
       launchButton: 'Spin the wheel',
       drawOneMoreButton: 'Draw one more movie',
       winnerRankLabel: 'Winner {{rank}}',
@@ -1829,7 +1831,7 @@ export const en: BaseLocale = {
       },
     },
     lifecycle: {
-      startsIn: 'Starts in',
+      startsIn: 'In',
       upcoming: 'Upcoming',
       live: 'Live',
       pending: 'Pending',
@@ -2931,7 +2933,7 @@ export const en: BaseLocale = {
       seeAll: 'See all, {{count}}',
       seeAllShort: 'See all',
       emptyMessage:
-        'Note here the films you want to watch together. The whole group can fill it in.',
+        'The films to watch together. Anyone in the group can add one.',
       loadError: 'Could not load the group’s list.',
       loading: 'Loading the group’s list…',
       name: 'Watch together',
@@ -3007,10 +3009,12 @@ export const en: BaseLocale = {
       comingYou: 'You are coming',
       comingOne: '{{names}} is coming',
       coming: '{{names}} are coming',
+      comingWithYou: '{{names}} are coming',
       comingCountOne: '1 out of {{total}} is coming',
       comingCount: '{{count}} out of {{total}} are coming',
       missingOne: '{{names}} has not joined yet',
       missing: '{{names}} have not joined yet',
+      missingWithYou: '{{names}} have not joined yet',
       proposedFilms: 'Proposed films',
       vote: 'Vote',
       propose: 'Propose a film',

@@ -8,6 +8,7 @@ import ToggleRow from '@/shared/components/ToggleRow';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation, type Translate } from '@/shared/i18n';
+import { useSignedInUserId } from '@/features/auth/contexts/AuthContext';
 import { splitDateTimeLocal } from '@/shared/utils/eventDateTimeLocal';
 import { eventDateBounds } from '@/features/events/lib/eventStartShortcuts';
 import {
@@ -75,6 +76,7 @@ const DEFAULT_RULES = withoutTheme(buildTemplateDraft(defaultTemplateFields()));
 
 function SettingsMain({ draft, event }: Readonly<{ draft: SettingsDraft; event: EventData }>) {
   const { t } = useTranslation();
+  const viewerId = useSignedInUserId();
   const bounds = eventDateBounds(new Date());
   const chosenGroup = draft.groups.find((group) => group.id === draft.groupId) ?? null;
   const dateValue = splitDateTimeLocal(draft.eventDateLocal) ?? { date: '', time: '' };
@@ -107,6 +109,7 @@ function SettingsMain({ draft, event }: Readonly<{ draft: SettingsDraft; event: 
           groups={draft.groups}
           groupId={chosenGroup?.id ?? null}
           disabled={event.isFinished}
+          viewerId={viewerId}
           onChange={(next) => {
             draft.setGroupId(next);
             draft.scheduleAutoSave(true);

@@ -396,7 +396,7 @@ describe('GroupPage', () => {
       '/e/jeudi'
     );
     expect(next).toHaveTextContent('Polars');
-    expect(next).toHaveTextContent('Vous, Léa et Sam viennent');
+    expect(next).toHaveTextContent('Vous, Léa et Sam venez');
     expect(next).toHaveTextContent('Hugo n’a pas encore rejoint');
     expect(next).toHaveTextContent('21h, dans');
     const films = within(next).getByRole('list', { name: 'Films proposés' });
@@ -407,6 +407,29 @@ describe('GroupPage', () => {
       'href',
       '/e/jeudi'
     );
+  });
+
+  it('conjugates for the viewer when the viewer has not joined the next night', async () => {
+    server.use(signedInAs(HUGO), ...createGroupsHandlers([JEUDIS]));
+    renderPage();
+
+    const next = within(await screen.findByRole('region', { name: 'À venir' })).getByRole(
+      'article'
+    );
+    expect(next).toHaveTextContent('Vous n’avez pas encore rejoint');
+  });
+
+  it('puts the viewer first among the members who have not joined', async () => {
+    server.use(
+      signedInAs(HUGO),
+      ...createGroupsHandlers([{ ...JEUDIS, nextNightParticipantIds: ['u2', 'u1'] }])
+    );
+    renderPage();
+
+    const next = within(await screen.findByRole('region', { name: 'À venir' })).getByRole(
+      'article'
+    );
+    expect(next).toHaveTextContent('Vous et Sam n’avez pas encore rejoint');
   });
 
   it('counts who comes on a phone', async () => {

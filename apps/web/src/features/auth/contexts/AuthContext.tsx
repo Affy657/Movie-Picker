@@ -447,3 +447,7 @@ export function useAuth(): AuthContextValue {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 }
+
+export function useSignedInUserId(): string | undefined {
+  return useContext(AuthContext)?.user?.userId;
+}

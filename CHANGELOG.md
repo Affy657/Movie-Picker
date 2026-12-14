@@ -8,6 +8,13 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Des petits défauts d’affichage corrigés** : le thème d’une soirée garde ses accents (COMÉDIE), les rangées Vidéos et Distribution d’une fiche film gardent leur marge sur téléphone une fois défilées, et un lien en forme de bouton a la même hauteur qu’un bouton à côté.
+- **La carte de votre prochaine soirée, à l’accueil sur téléphone, est la même que dans Mes soirées**, avec son titre sur deux lignes au besoin et « En ce moment » pendant la soirée. Le compte à rebours dit « Dans 2 j » au lieu de « Commence dans 2 j ».
+- **Mes soirées et Paramètres affichent leur titre** en haut de page, comme les autres pages.
+- **Les bons accords sur la page d’un groupe** : « Vous et Bob n’avez pas encore rejoint », « Vous, Léa et Sam venez ». Le badge du film gagnant dit « Gagnant » en entier, et la liste des membres prévenus d’une soirée ne vous compte plus.
+
 ## [1.69.2] - 2026-12-14
 
 ### Changed

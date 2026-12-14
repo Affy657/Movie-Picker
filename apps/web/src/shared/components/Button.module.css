@@ -6,6 +6,7 @@
   padding: var(--space-2-5) var(--space-5);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
   text-align: center;
   text-decoration: none;
   border-radius: var(--radius-md);

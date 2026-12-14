@@ -24,7 +24,7 @@ function MyEventsShell({ children }: Readonly<{ children: ReactNode }>) {
   const { t } = useTranslation();
   return (
     <PageLayout className={styles.layout}>
-      <h1 className="visually-hidden">{t('events.myEvents.title')}</h1>
+      <h1 className={styles.pageTitle}>{t('events.myEvents.title')}</h1>
       {children}
     </PageLayout>
   );
@@ -100,7 +100,7 @@ export default function MyEventsPage() {
 
   return (
     <PageLayout className={styles.layout}>
-      <h1 className="visually-hidden">{t('events.myEvents.title')}</h1>
+      <h1 className={styles.pageTitle}>{t('events.myEvents.title')}</h1>
 
       {isGloballyEmpty ? (
         <MyEventsGloballyEmpty />

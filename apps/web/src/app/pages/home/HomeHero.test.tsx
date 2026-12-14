@@ -222,7 +222,7 @@ describe('HomeHero', () => {
     expect(screen.queryByText('Vous n’arrivez pas à choisir ?')).not.toBeInTheDocument();
   });
 
-  it('on a phone: a compact card, its label inside, no Créer une autre soirée', async () => {
+  it('on a phone: the same card as Mes soirées, its label above, no Créer une autre soirée', async () => {
     stubMatchMedia((query) => query.includes('max-width'));
     server.use(
       authedUserHandler,
@@ -232,10 +232,26 @@ describe('HomeHero', () => {
     renderHero();
 
     const card = (await screen.findByText('Soirée chez Léa')).closest('a') as HTMLElement;
-    expect(within(card).getByText('Votre prochaine soirée')).toBeInTheDocument();
+    expect(within(card).queryByText('Votre prochaine soirée')).not.toBeInTheDocument();
+    expect(screen.getByText('Votre prochaine soirée')).toBeInTheDocument();
+    expect(within(card).getByText('4 participants, 3 films')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mes soirées' })).toHaveAttribute('href', '/my-events');
     expect(
       screen.queryByRole('button', { name: 'Créer une autre soirée' })
     ).not.toBeInTheDocument();
+  });
+
+  it('says En ce moment, not prochaine, above a night that has started', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      eventsHandler([night({ slug: 'en-cours', title: 'Soirée en cours', lifecycle: 'live' })])
+    );
+    renderHero();
+
+    await screen.findByText('Soirée en cours');
+    expect(screen.getByText('En ce moment')).toBeInTheDocument();
+    expect(screen.queryByText('Votre prochaine soirée')).not.toBeInTheDocument();
   });
 
   it('visitor on a phone: one link to create a night, with the short line', async () => {
