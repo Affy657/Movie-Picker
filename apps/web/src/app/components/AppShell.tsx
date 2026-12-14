@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ComponentType,
+  type MouseEvent,
   type ReactNode,
   type SVGProps,
 } from 'react';
@@ -47,6 +48,10 @@ import {
   loadCreateEventDialog,
   useOpenCreateEvent,
 } from '@/features/events/components/create-event/createEventDialogContext';
+import { posterFlightRunning } from '@/features/movies/utils/posterViewTransition';
+import { usePageArrival } from '@/app/components/usePageArrival';
+import { haptic } from '@/shared/utils/haptics';
+import { pulseElement } from '@/shared/utils/motion';
 import { BrandMark } from '@/shared/brand/BrandMark';
 import { BrandWordmark } from '@/shared/brand/BrandWordmark';
 import { usePopcornTap } from '@/shared/contexts/PopcornTapContext';
@@ -106,12 +111,14 @@ function NavItemLink({
   end,
   activeOn,
   className,
+  onClick,
   children,
 }: Readonly<{
   to: string;
   end?: boolean;
   activeOn?: readonly string[];
   className: (state: { isActive: boolean }) => string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   children: ReactNode;
 }>) {
   const { pathname } = useLocation();
@@ -121,6 +128,7 @@ function NavItemLink({
         to={to}
         aria-current="page"
         className={className({ isActive: true })}
+        onClick={onClick}
         {...routeIntentHandlers(to)}
       >
         {children}
@@ -128,10 +136,16 @@ function NavItemLink({
     );
   }
   return (
-    <NavLink to={to} end={end} className={className} {...routeIntentHandlers(to)}>
+    <NavLink to={to} end={end} className={className} onClick={onClick} {...routeIntentHandlers(to)}>
       {children}
     </NavLink>
   );
+}
+
+function greetTabChange(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.currentTarget.getAttribute('aria-current') === 'page') return;
+  pulseElement(event.currentTarget.querySelector('svg'), 1.2);
+  haptic('select');
 }
 
 function DesktopNavItem({ to, end, activeOn, label }: Readonly<Omit<NavItemDef, 'Icon'>>) {
@@ -177,7 +191,13 @@ function HeaderBrand({ label }: Readonly<{ label: string }>) {
 
 function MobileNavItem({ to, end, activeOn, label, Icon }: Readonly<NavItemDef>) {
   return (
-    <NavItemLink to={to} end={end} activeOn={activeOn} className={navLinkClass}>
+    <NavItemLink
+      to={to}
+      end={end}
+      activeOn={activeOn}
+      className={navLinkClass}
+      onClick={greetTabChange}
+    >
       <Icon className={styles.navIcon} aria-hidden="true" focusable="false" />
       <span className={styles.navMobileLabel}>{label}</span>
     </NavItemLink>
@@ -307,6 +327,7 @@ export default function AppShell() {
   const { t } = useTranslation();
   const { user, guest, isLoading } = useAuth();
   const location = useLocation();
+  const contentRef = usePageArrival<HTMLDivElement>(posterFlightRunning);
   const headerRef = useRef<HTMLElement>(null);
   const headerHidden = useHeaderAutoHide(headerRef);
   useLetterboxdAutoSync();
@@ -394,7 +415,7 @@ export default function AppShell() {
                 )}
               </div>
             </header>
-            <div className={styles.content}>
+            <div ref={contentRef} className={styles.content}>
               <ErrorBoundary key={location.pathname}>
                 <Suspense fallback={<PageFallback />}>
                   <Outlet />

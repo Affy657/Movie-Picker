@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
-import { HERO_POSTER_ATTRIBUTE, openWithPosterTransition } from './posterViewTransition';
+import {
+  HERO_POSTER_ATTRIBUTE,
+  openWithPosterTransition,
+  posterFlightRunning,
+} from './posterViewTransition';
 
 type StartViewTransition = (update: () => Promise<void> | void) => ViewTransition;
 
@@ -53,6 +57,7 @@ describe('openWithPosterTransition', () => {
     openWithPosterTransition('/posters/tmdb/w342/dune.jpg', go);
 
     expect(start).toHaveBeenCalledOnce();
+    expect(posterFlightRunning()).toBe(true);
     await start.mock.results[0]?.value.finished;
     expect(go).toHaveBeenCalledOnce();
     expect(seen).toEqual({ sourceNamed: 'movie-poster', heroNamed: 'movie-poster' });
@@ -61,6 +66,7 @@ describe('openWithPosterTransition', () => {
         document.querySelector<HTMLElement>(`[${HERO_POSTER_ATTRIBUTE}]`)?.style.viewTransitionName
       ).toBe('')
     );
+    expect(posterFlightRunning()).toBe(false);
   });
 
   it('opens the page plainly when nothing pressed shows that poster', () => {

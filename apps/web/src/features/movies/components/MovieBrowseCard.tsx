@@ -65,6 +65,7 @@ interface MovieBrowseCardProps {
   showListBadge?: boolean;
   contributor?: MovieContributor | null;
   showCaption?: boolean;
+  flipKey?: string;
 }
 
 function PosterCaption({ title, year }: Readonly<{ title: string; year?: string }>) {
@@ -201,6 +202,7 @@ function BrowseMovieRow({
   eager,
   contributor,
   letterboxdRank,
+  flipKey,
 }: Readonly<MovieBrowseCardProps>) {
   const { t } = useTranslation();
   const { tmdbLanguage } = useLocale();
@@ -223,6 +225,7 @@ function BrowseMovieRow({
 
   return (
     <LibraryMovieRow
+      flipKey={flipKey}
       title={item.title}
       year={item.year}
       posterPath={item.posterPath}
@@ -274,6 +277,7 @@ function BrowseMoviePoster({
   contributor,
   showCaption = false,
   letterboxdRank,
+  flipKey,
 }: Readonly<MovieBrowseCardProps>) {
   const { t } = useTranslation();
   const topRank = useShownLetterboxdRank(item, letterboxdRank);
@@ -283,6 +287,7 @@ function BrowseMoviePoster({
 
   return (
     <ShowcaseMovieCard
+      flipKey={flipKey}
       title={item.title}
       year={item.year}
       posterPath={item.posterPath}

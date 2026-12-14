@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Check, Eye } from 'lucide-react';
 import Button, { buttonClass, buttonLabelClass } from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
+import { useToggleFeedback } from '@/shared/hooks/useToggleFeedback';
 import { useTranslation } from '@/shared/i18n';
 import { formatShortDate } from '@/shared/utils/formatMyEventsListDate';
 import { ROUTES } from '@/app/routes';
@@ -48,14 +49,19 @@ export default function WatchedToggle({
   onToggle,
 }: Readonly<WatchedToggleProps>) {
   const { t } = useTranslation();
-  if (status?.status === 'night') return <SeenAtNight status={status} />;
   const seen = status?.status === 'elsewhere';
+  const feedback = useToggleFeedback<HTMLButtonElement>(seen);
+  if (status?.status === 'night') return <SeenAtNight status={status} />;
   return (
     <Button
+      ref={feedback.ref}
       variant={seen ? 'soft' : 'ghost'}
       layout="stacked"
       disabled={disabled}
-      onClick={onToggle}
+      onClick={() => {
+        feedback.press();
+        onToggle();
+      }}
     >
       {seen ? <Check aria-hidden size={ICON_SIZE.xl} /> : <Eye aria-hidden size={ICON_SIZE.xl} />}
       {t(seen ? 'watched.button.marked' : 'watched.button.mark')}

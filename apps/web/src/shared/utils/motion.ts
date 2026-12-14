@@ -8,6 +8,8 @@ export const MOTION_MS = {
   slide: 360,
   enter: 320,
   exit: 200,
+  swing: 600,
+  arrive: 220,
 } as const;
 
 export const MOTION_EASE = {
@@ -86,6 +88,25 @@ export function enterElement(element: Element | null | undefined): Animation | n
     ],
     { duration: MOTION_MS.enter, easing: MOTION_EASE.reveal }
   );
+}
+
+export function swingElement(element: Element | null | undefined): Animation | null {
+  const origin = '50% 0%';
+  return animateElement(
+    element,
+    [0, 14, -12, 8, -4, 0].map((degrees) => ({
+      transform: `rotate(${degrees}deg)`,
+      transformOrigin: origin,
+    })),
+    { duration: MOTION_MS.swing, easing: 'ease-in-out' }
+  );
+}
+
+export function arriveElement(element: Element | null | undefined): Animation | null {
+  return animateElement(element, [{ opacity: 0 }, { opacity: 1 }], {
+    duration: MOTION_MS.arrive,
+    easing: MOTION_EASE.reveal,
+  });
 }
 
 export function flashElement(element: HTMLElement | null | undefined): void {

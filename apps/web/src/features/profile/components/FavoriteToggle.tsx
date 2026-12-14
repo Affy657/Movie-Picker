@@ -6,6 +6,7 @@ import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ModalActions } from '@/shared/components/Modal';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
+import { useToggleFeedback } from '@/shared/hooks/useToggleFeedback';
 import { useTranslation } from '@/shared/i18n';
 import type { FavoriteTitle } from '@/shared/types/movie';
 import { posterImageSrc, tmdbPosterSrcForListDisplay } from '@/shared/utils/posterUrl';
@@ -92,15 +93,21 @@ export default function FavoriteToggle({
   const heart = (
     <Heart aria-hidden size={ICON_SIZE.xl} fill={favorite.isFavorite ? 'currentColor' : 'none'} />
   );
-  const shared = {
-    'aria-pressed': favorite.isFavorite,
-    disabled: disabled || favorite.pending,
-    onClick: favorite.toggle,
-  };
+  const feedback = useToggleFeedback<HTMLButtonElement>(favorite.isFavorite);
 
   return (
     <>
-      <Button variant={favorite.isFavorite ? 'soft' : 'ghost'} layout="stacked" {...shared}>
+      <Button
+        ref={feedback.ref}
+        variant={favorite.isFavorite ? 'soft' : 'ghost'}
+        layout="stacked"
+        aria-pressed={favorite.isFavorite}
+        disabled={disabled || favorite.pending}
+        onClick={() => {
+          feedback.press();
+          favorite.toggle();
+        }}
+      >
         {heart}
         {label}
       </Button>

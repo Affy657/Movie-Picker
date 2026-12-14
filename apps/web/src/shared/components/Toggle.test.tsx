@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Toggle from '@/shared/components/Toggle';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 describe('Toggle', () => {
   it('is a named switch that reflects its state', () => {
@@ -52,5 +53,20 @@ describe('Toggle', () => {
     rerender(<Toggle checked={false} onChange={onChange} ariaLabel="x" disabled />);
     await userEvent.click(toggle);
     expect(onChange).toHaveBeenCalledTimes(3);
+  });
+
+  describe('on a phone that vibrates', () => {
+    afterEach(() => {
+      removeVibrate();
+    });
+
+    it('taps the phone when I flip it', async () => {
+      const vibrate = stubVibrate();
+      render(<Toggle checked={false} onChange={vi.fn()} ariaLabel="Mode sombre" />);
+
+      await userEvent.click(screen.getByRole('switch', { name: 'Mode sombre' }));
+
+      expect(vibrate).toHaveBeenCalledWith(8);
+    });
   });
 });

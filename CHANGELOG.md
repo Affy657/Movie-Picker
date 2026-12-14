@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Encore plus de vie** : la page s’ouvre en fondu et l’icône de l’onglet touché rebondit, la cloche se balance quand une notification arrive, À voir, Vu et Favori rebondissent sur la fiche d’un film comme l’œil « déjà vu » en soirée, une coche apparaît quand un lien est copié, les chiffres d’un groupe défilent à l’arrivée et un film retiré de votre liste s’efface pendant que les autres remontent. Sur Android, le téléphone vibre aussi sur ces gestes, sur les interrupteurs et les choix, et quand une feuille glissée vers le bas va se fermer.
+
 ## [1.69.3] - 2026-12-14
 
 ### Changed

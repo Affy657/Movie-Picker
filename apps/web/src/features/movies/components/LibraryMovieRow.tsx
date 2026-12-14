@@ -79,6 +79,7 @@ interface LibraryMovieRowProps {
   kebab?: ReactNode;
   dimmed?: boolean;
   contributor?: ReactNode | null;
+  flipKey?: string;
 }
 
 function LibraryRowMeta({ badge, genres }: Readonly<{ badge?: ReactNode; genres: string[] }>) {
@@ -130,6 +131,7 @@ export default function LibraryMovieRow({
   kebab,
   dimmed = false,
   contributor,
+  flipKey,
 }: Readonly<LibraryMovieRowProps>) {
   const hasContributorColumn = contributor !== undefined;
   const { t, locale } = useTranslation();
@@ -158,7 +160,7 @@ export default function LibraryMovieRow({
 
   if (isMobile) {
     return (
-      <li className={clsx(table.mobileRow, dimmed && styles.dimmed)}>
+      <li className={clsx(table.mobileRow, dimmed && styles.dimmed)} data-flip-key={flipKey}>
         {trigger}
         <div className={table.mobilePosterCol}>
           <MovieTablePoster src={posterSrc} srcSet={posterSrcSet} eager={eager} />
@@ -189,6 +191,7 @@ export default function LibraryMovieRow({
         styles.rowHoverable,
         dimmed && styles.dimmed
       )}
+      data-flip-key={flipKey}
     >
       {trigger}
       <div className={table.posterCol}>

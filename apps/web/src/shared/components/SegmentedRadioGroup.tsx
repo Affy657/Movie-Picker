@@ -1,6 +1,8 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
 import styles from './SegmentedRadioGroup.module.css';
+import { haptic } from '@/shared/utils/haptics';
+import { pulseElement } from '@/shared/utils/motion';
 
 export type SegmentedTone = 'success' | 'warning' | 'error';
 
@@ -114,7 +116,11 @@ export default function SegmentedRadioGroup<T extends string>({
               selected && styles.optionSelected,
               selected && opt.tone && TONE_CLASS[opt.tone]
             )}
-            onClick={() => {
+            onClick={(event) => {
+              if (!selected) {
+                haptic('select');
+                if (opt.icon) pulseElement(event.currentTarget.firstElementChild, 1.25);
+              }
               onChange(opt.value);
               onSelect?.(opt.value);
             }}

@@ -16,6 +16,7 @@ import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import type { RandomPickSource } from '@/shared/analytics/usageCounts';
 import { useHistoryEntryState } from '@/shared/hooks/useHistoryEntryState';
 import { useIdlePrefetch } from '@/shared/hooks/useIdlePrefetch';
+import { useRemovalSlide } from '@/shared/hooks/useRemovalSlide';
 import { randomIndex } from '@/shared/utils/random';
 import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 import { ROUTES } from '@/app/routes';
@@ -256,6 +257,7 @@ export interface ListMoviesCardActions<T extends LibraryEntry> {
     onSelect: (entry: T) => void;
   };
   canRemove?: (entry: T) => boolean;
+  toggleRemovesEntry?: boolean;
   leadingBadge?: (entry: T) => ReactNode;
   letterboxdRank?: (entry: T) => number | null;
   isWatched?: (entry: T) => boolean;
@@ -515,6 +517,9 @@ export default function ListMoviesPage<T extends LibraryEntry>({
   });
 
   const activeFilterCount = toolbar.activeFilterChips.length;
+  const listSectionRef = useRef<HTMLElement>(null);
+  const shownKeys = toolbar.visibleItems.map((item) => itemKey(item.tmdbId, item.mediaType));
+  const leaveList = useRemovalSlide(listSectionRef, shownKeys);
   const openAddPanel = () => setAddPanelOpen(true);
   const listView = viewMode === 'list';
   const withAvailability = availabilityPending !== undefined;
@@ -531,9 +536,12 @@ export default function ListMoviesPage<T extends LibraryEntry>({
   const renderItem = (item: T, index: number) => {
     const remove = card.remove;
     const removable = !!remove && (card.canRemove?.(item) ?? true);
+    const key = itemKey(item.tmdbId, item.mediaType);
+    const toggleWatchlist = () => card.onToggleWatchlist(item);
     return (
       <MovieBrowseCard
-        key={itemKey(item.tmdbId, item.mediaType)}
+        key={key}
+        flipKey={key}
         item={item}
         layout={listView ? 'row' : 'grid'}
         isMobile={isMobile}
@@ -547,13 +555,15 @@ export default function ListMoviesPage<T extends LibraryEntry>({
         leadingBadge={card.leadingBadge?.(item)}
         letterboxdRank={card.letterboxdRank?.(item)}
         contributor={card.contributor ? card.contributor.of(item) : undefined}
-        onToggleWatchlist={() => card.onToggleWatchlist(item)}
+        onToggleWatchlist={
+          card.toggleRemovesEntry ? () => leaveList(key, toggleWatchlist) : toggleWatchlist
+        }
         removeFromList={
           removable
             ? {
                 label: remove.label,
                 ariaLabel: remove.ariaLabel(item.title),
-                onSelect: () => remove.onSelect(item),
+                onSelect: () => leaveList(key, () => remove.onSelect(item)),
               }
             : undefined
         }
@@ -631,7 +641,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
         />
       ) : null}
 
-      <section className="section">
+      <section ref={listSectionRef} className="section">
         <h2 className="visually-hidden">{labels.listAria}</h2>
 
         {error ? (

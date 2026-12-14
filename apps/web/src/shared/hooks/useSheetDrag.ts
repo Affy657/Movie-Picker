@@ -6,6 +6,7 @@ import {
   type RefObject,
 } from 'react';
 import { DIALOG_EXIT_MS } from '@/shared/utils/dialogExit';
+import { haptic } from '@/shared/utils/haptics';
 
 const SHEET_VIEWPORT_QUERY = '(max-width: 767px)';
 const REDUCE_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -75,6 +76,7 @@ export function useSheetDrag(
     lastT: 0,
     velocity: 0,
     active: false,
+    pastDismiss: false,
   });
 
   const settleTimerRef = useRef<number | null>(null);
@@ -127,6 +129,7 @@ export function useSheetDrag(
         lastT: now,
         velocity: 0,
         active: true,
+        pastDismiss: false,
       };
 
       dialog.dataset.sheetDragging = '';
@@ -151,7 +154,12 @@ export function useSheetDrag(
         }
         dragRef.current.lastY = moveEvent.clientY;
         dragRef.current.lastT = nowMove;
-        applyOffset(moveEvent.clientY);
+        const { offset, height } = applyOffset(moveEvent.clientY);
+        const pastDismiss = offset > height * DISMISS_RATIO;
+        if (pastDismiss !== dragRef.current.pastDismiss) {
+          dragRef.current.pastDismiss = pastDismiss;
+          haptic('select');
+        }
       };
 
       const finishSettle = (dismiss: boolean) => {
