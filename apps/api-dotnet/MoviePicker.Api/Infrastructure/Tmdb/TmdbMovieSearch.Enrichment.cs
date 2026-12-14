@@ -176,23 +176,20 @@ public sealed partial class TmdbMovieSearch
     {
         var typeSegment = MediaTypeSegment(mediaType);
         var detailUrl = $"{ApiBase}/{typeSegment}/{tmdbId}?language={catalog.Language.TmdbCode()}&append_to_response={EnrichmentAppendedResponses(mediaType)}";
-        var watchUrl = $"{ApiBase}/{typeSegment}/{tmdbId}/watch/providers";
 
-        var detailTask = _http.GetAsync(detailUrl, HttpCompletionOption.ResponseHeadersRead, ct);
-        var watchTask = _http.GetAsync(watchUrl, HttpCompletionOption.ResponseHeadersRead, ct);
-        await Task.WhenAll(detailTask, watchTask).ConfigureAwait(false);
+        using var response = await _http.GetAsync(detailUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+        EnsureUsableAnswer(response);
+        if (!response.IsSuccessStatusCode)
+            return EnrichmentOf(EnrichmentDetail.Unknown, WatchProviders.None());
 
-        using var detailRes = await detailTask.ConfigureAwait(false);
-        using var watchRes = await watchTask.ConfigureAwait(false);
-        EnsureUsableAnswer(detailRes);
-        EnsureUsableAnswer(watchRes);
-        var detail = detailRes.IsSuccessStatusCode
-            ? await ReadEnrichmentDetailAsync(detailRes, mediaType, ct).ConfigureAwait(false)
-            : EnrichmentDetail.Unknown;
-        var watch = watchRes.IsSuccessStatusCode
-            ? await ReadWatchProvidersAsync(watchRes, catalog.Region, ct).ConfigureAwait(false)
-            : WatchProviders.None();
-        return new TmdbMovieEnrichment(
+        await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
+        var root = doc.RootElement;
+        return EnrichmentOf(ReadEnrichmentDetail(root, mediaType), ReadWatchProviders(root, catalog.Region));
+    }
+
+    private static TmdbMovieEnrichment EnrichmentOf(EnrichmentDetail detail, WatchProviders watch) =>
+        new(
             detail.VoteAverage,
             watch.Offers,
             watch.PageUrl,
@@ -201,10 +198,13 @@ public sealed partial class TmdbMovieSearch
             detail.Title,
             detail.ContentWarnings,
             detail.AgeRating);
-    }
 
     private static string EnrichmentAppendedResponses(MovieMediaType mediaType) =>
-        mediaType == MovieMediaType.Tv ? "content_ratings,keywords" : "release_dates,keywords";
+        mediaType == MovieMediaType.Tv
+            ? $"content_ratings,keywords,{WatchProvidersAppendix}"
+            : $"release_dates,keywords,{WatchProvidersAppendix}";
+
+    private const string WatchProvidersAppendix = "watch/providers";
 
     private sealed record EnrichmentDetail(
         double? VoteAverage,
@@ -222,14 +222,8 @@ public sealed partial class TmdbMovieSearch
         public static WatchProviders None() => new(null, []);
     }
 
-    private static async Task<EnrichmentDetail> ReadEnrichmentDetailAsync(
-        HttpResponseMessage response,
-        MovieMediaType mediaType,
-        CancellationToken ct)
+    private static EnrichmentDetail ReadEnrichmentDetail(JsonElement root, MovieMediaType mediaType)
     {
-        await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
-        var root = doc.RootElement;
         var ratings = ReadRatings(root, mediaType);
         return new EnrichmentDetail(
             root.TryGetProperty("vote_average", out var va) && va.ValueKind == JsonValueKind.Number ? va.GetDouble() : null,
@@ -240,14 +234,12 @@ public sealed partial class TmdbMovieSearch
             AgeRating.Of(ratings));
     }
 
-    private static async Task<WatchProviders> ReadWatchProvidersAsync(
-        HttpResponseMessage response,
-        string region,
-        CancellationToken ct)
+    private static WatchProviders ReadWatchProviders(JsonElement root, string region)
     {
-        await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
-        if (!doc.RootElement.TryGetProperty(ResultsProperty, out var results)
+        if (!root.TryGetProperty(WatchProvidersAppendix, out var watch)
+            || watch.ValueKind != JsonValueKind.Object
+            || !watch.TryGetProperty(ResultsProperty, out var results)
+            || results.ValueKind != JsonValueKind.Object
             || !results.TryGetProperty(region, out var regionObj)
             || regionObj.ValueKind != JsonValueKind.Object)
             return WatchProviders.None();
