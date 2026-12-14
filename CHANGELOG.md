@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Des pages plus légères** : les plateformes où voir les films de votre liste « À voir » arrivent plus vite, et l’accueil comme les profils chargent leurs petites affiches à la bonne taille, jusqu’à 200 Ko de moins sur téléphone.
+
 ## [1.69.0] - 2026-12-13
 
 ### Added
