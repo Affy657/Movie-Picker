@@ -202,6 +202,29 @@ describe('initPostHog', () => {
     );
   });
 
+  it('names the element behind the largest layout shift, besides the slow paint and the slow interaction', async () => {
+    vi.stubEnv('PROD', true);
+    vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
+      callback();
+      return 1;
+    });
+    const init = vi.fn();
+    vi.doMock('posthog-js', () => ({ default: { ...createStub(), init } }));
+
+    await initPostHog();
+
+    expect(init).toHaveBeenCalledWith(
+      'phc_test',
+      expect.objectContaining({
+        capture_performance: {
+          web_vitals: true,
+          web_vitals_attribution: ['CLS', 'INP', 'LCP'],
+        },
+      })
+    );
+  });
+
   it('catches a failed load quietly, and loads again on the next call', async () => {
     vi.stubEnv('PROD', true);
     vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
