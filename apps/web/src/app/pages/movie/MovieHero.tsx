@@ -123,9 +123,8 @@ function Scores({
   const community = letterboxd
     ? scoreParts(letterboxd.average * LETTERBOXD_TO_RATING, scale, locale)
     : null;
-  if (!tmdb && !community && !mine && !personal) {
-    return view.detailsPending ? <Skeleton className={styles.scoresPending} /> : null;
-  }
+  if (!tmdb && view.detailsPending) return <Skeleton className={styles.scoresPending} />;
+  if (!tmdb && !community && !mine && !personal) return null;
   const votes = view.voteCount
     ? pluralizeCount(view.voteCount, 'moviePage.votesOne', 'moviePage.votesMany', t, {
         count: countLabel(view.voteCount, locale),
@@ -299,11 +298,6 @@ export default function MovieHero({
             </p>
           </div>
           <div className={styles.details}>
-            <Badges>
-              {rankMention}
-              <ContentWarningChips warnings={view.contentWarnings} size="sm" />
-              {triggerWarnings}
-            </Badges>
             <Scores
               view={view}
               nights={nights}
@@ -315,6 +309,11 @@ export default function MovieHero({
             />
             <Streaming view={view} t={t} />
             <div className={styles.actions}>{actions}</div>
+            <Badges>
+              {rankMention}
+              <ContentWarningChips warnings={view.contentWarnings} size="sm" />
+              {triggerWarnings}
+            </Badges>
           </div>
         </div>
       </div>

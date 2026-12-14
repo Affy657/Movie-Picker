@@ -432,12 +432,7 @@ public sealed class TmdbMovieSearchAdvancedTests
     public async Task GetEnrichmentAsync_Tv_UsesEpisodeRunTime()
     {
         var detailJson = """{"vote_average":8.0,"episode_run_time":[42]}""";
-        var watchJson = """{"id":1,"results":{}}""";
-        var handler = Handler(req =>
-        {
-            var path = req.RequestUri?.AbsolutePath ?? "";
-            return Json(path.Contains("/watch/providers", StringComparison.Ordinal) ? watchJson : detailJson);
-        });
+        var handler = Handler(_ => Json(detailJson));
         var sut = CreateSut(CreateHttpClient(handler.Object));
 
         var enrichment = await sut.GetEnrichmentAsync(1, MovieMediaType.Tv, "FR", CatalogLanguage.French);

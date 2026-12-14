@@ -39,6 +39,7 @@ if (!string.IsNullOrWhiteSpace(sentryDsn))
 {
     builder.WebHost.UseSentry(options =>
         SentrySetup.Configure(options, sentryDsn, builder.Configuration, builder.Environment.EnvironmentName));
+    builder.Services.AddHostedService<MongoSentrySpans>();
 }
 
 builder.Services.AddResponseCompression(options =>

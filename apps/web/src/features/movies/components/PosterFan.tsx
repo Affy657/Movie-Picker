@@ -2,9 +2,12 @@ import type { CSSProperties, ReactNode } from 'react';
 import clsx from 'clsx';
 import { Film, Plus } from 'lucide-react';
 import { ICON_SIZE } from '@/shared/components/iconSize';
+import { posterSrcAtSize } from '@/shared/utils/posterUrl';
 import styles from './PosterFan.module.css';
 
 export const POSTER_FAN_MAX = 3;
+
+const FAN_POSTER_SIZE = 'w185';
 
 export type PosterFanLayout = 'stack' | 'spread';
 
@@ -54,7 +57,13 @@ export default function PosterFan({
         shown.map((src, index) => (
           <span key={`${index}-${src}`} className={clsx(classes.poster, classes.slots[index])}>
             {src ? (
-              <img src={src} alt="" className={styles.image} loading="lazy" decoding="async" />
+              <img
+                src={posterSrcAtSize(src, FAN_POSTER_SIZE)}
+                alt=""
+                className={styles.image}
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               <Film size={ICON_SIZE.lg} className={styles.fallback} />
             )}
