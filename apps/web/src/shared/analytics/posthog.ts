@@ -7,6 +7,8 @@ const MAX_REDACTION_DEPTH = 5;
 
 const STORED_DATA_PREFIX = 'ph_';
 
+const ATTRIBUTED_WEB_VITALS: Array<'CLS' | 'INP' | 'LCP'> = ['CLS', 'INP', 'LCP'];
+
 let posthog: PostHog | null = null;
 let initialized = false;
 let initPromise: Promise<void> | null = null;
@@ -163,7 +165,7 @@ async function doInit(): Promise<void> {
     autocapture: false,
     capture_pageview: 'history_change',
     capture_pageleave: true,
-    capture_performance: { web_vitals: true },
+    capture_performance: { web_vitals: true, web_vitals_attribution: ATTRIBUTED_WEB_VITALS },
     capture_heatmaps: false,
     capture_dead_clicks: false,
     capture_exceptions: false,
