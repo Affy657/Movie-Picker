@@ -62,7 +62,7 @@ public sealed class ManagePasskeysHandler : IManagePasskeysHandler
         Find(user, passkeyId);
         if (!PasskeyRules.CanRemove(user, passkeyId))
             throw Errors.LastLoginMethod();
-        if (string.IsNullOrEmpty(user.PasswordHash) && !recentlyAuthenticated)
+        if (!recentlyAuthenticated)
             throw Errors.ReauthenticationRequired();
 
         await _users.UpdateAsync(user with

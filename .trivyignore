@@ -2,4 +2,5 @@
 # AT_SECURE (setuid) programs. The chiseled aspnet runtime ships no setuid binary, no shell, and runs as a
 # non-root user, so nothing can reach it. Accepted by the user on 2026-12-09 until Microsoft republishes
 # aspnet:10.0-noble-chiseled-extra with 8.13: bump the Dockerfile digest then and delete this file.
-CVE-2026-136270 exp:2026-12-16
+# Extended on 2026-12-14: MCR still serves digest ec3eec86 with 8.12.
+CVE-2026-136270 exp:2026-12-30

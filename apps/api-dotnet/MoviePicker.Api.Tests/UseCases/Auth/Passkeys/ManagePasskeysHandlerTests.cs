@@ -73,9 +73,20 @@ public sealed class ManagePasskeysHandlerTests
     {
         await _kit.AddUserAsync(passkeys: [_kit.StoredPasskey()]);
 
-        await _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: false);
+        await _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: true);
 
         Assert.Empty((await _kit.StoredUserAsync()).Passkeys);
+    }
+
+    [Fact]
+    public async Task Delete_WithAPasswordOnAStaleSignIn_AsksToSignInAgain()
+    {
+        await _kit.AddUserAsync(passkeys: [_kit.StoredPasskey()]);
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(() => _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: false));
+
+        Assert.Equal(ErrorCodes.ReauthenticationRequired, ex.Reason);
+        Assert.Single((await _kit.StoredUserAsync()).Passkeys);
     }
 
     [Fact]
