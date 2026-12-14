@@ -407,10 +407,10 @@ export function popcornKernelY(state: PopcornRunState, kernel: PopcornKernel): n
 }
 
 function shuffledGenres(random: Random): PopcornGenre[] {
-  let seed = Math.floor(random() * 2 ** 31);
+  let seed = Math.floor(random() * 2 ** 32) >>> 0;
   const next = () => {
-    seed = (seed * 1103515245 + 12345) % 2 ** 31;
-    return seed / 2 ** 31;
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return seed / 2 ** 32;
   };
   const genres: PopcornGenre[] = [...POPCORN_GENRES];
   for (let index = genres.length - 1; index > 0; index -= 1) {

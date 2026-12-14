@@ -8,7 +8,7 @@ export type PopcornTints = {
     key: string,
     width: number,
     height: number,
-    samples: ReadonlyArray<(ctx: Ctx) => void>
+    samples: () => ReadonlyArray<(ctx: Ctx) => void>
   ) => PopcornTint | null;
   release: () => void;
 };
@@ -61,7 +61,7 @@ export function createPopcornTints(
         const oldest = known.keys().next().value;
         if (oldest !== undefined) known.delete(oldest);
       }
-      const tint = read(width, height, samples);
+      const tint = read(width, height, samples());
       known.set(key, tint);
       return tint;
     },

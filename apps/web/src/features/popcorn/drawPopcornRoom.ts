@@ -193,13 +193,14 @@ function tintOf(painting: Painting, stage: StageMoment): { key: string; tint: Po
   const screen = screenOf(view);
   const local = { x: 0, y: 0, width: screen.width, height: screen.height };
   const key = `${moment.key}:${Math.round(screen.width)}x${Math.round(screen.height)}`;
-  const samples = moment.samples.map(
-    (sample) => (probe: Ctx) =>
-      drawScreenContent(probe, palette, { ...view, time: sample.time }, local, {
-        index: stage.index,
-        stageTime: sample.stageTime,
-      })
-  );
+  const samples = () =>
+    moment.samples.map(
+      (sample) => (probe: Ctx) =>
+        drawScreenContent(probe, palette, { ...view, time: sample.time }, local, {
+          index: stage.index,
+          stageTime: sample.stageTime,
+        })
+    );
   return { key, tint: tints.measure(key, screen.width, screen.height, samples) };
 }
 
@@ -217,10 +218,11 @@ function drawBackdrop(painting: Painting, stage: StageMoment, seated: boolean) {
   const { room, light } = crowd;
   const { key, tint } = tintOf(painting, stage);
   const box = hallCrowdBox(room, view);
+  const people = seated ? crowdKey(crowd) : 'empty';
   rooms.draw(
     ctx,
     {
-      key: `hall:${view.width}x${view.height}:${view.groundY}:${key}:${seated ? crowdKey(crowd) : `${room}:${light}`}`,
+      key: `hall:${view.width}x${view.height}:${view.groundY}:${room}:${light}:${key}:${people}`,
       width: view.width,
       height: view.height,
       paint: (layer) => {
