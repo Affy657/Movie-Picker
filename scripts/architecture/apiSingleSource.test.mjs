@@ -7,6 +7,7 @@ import {
   frontPathViolations,
   frontPathsIn,
   genericErrorMessageViolations,
+  rawUserIdViolations,
 } from './apiSingleSource.mjs';
 
 const HANDLER = `${API_SOURCE_DIR}Application/UseCases/Probe/ProbeHandler.cs`;
@@ -98,6 +99,46 @@ describe('generic error messages', () => {
     assert.equal(
       genericErrorMessageViolations(new Map(), 'public static class GenericApiErrors {}').length,
       1
+    );
+  });
+});
+
+describe('the signed-in user id in a controller', () => {
+  const controller = `${API_SOURCE_DIR}Controllers/ProbeController.cs`;
+
+  it('refuses a user id read from the claims by hand', () => {
+    const text = [
+      'public sealed class ProbeController : ControllerBase',
+      '{',
+      '    public IActionResult Mine() => Ok(User.FindFirstValue(ClaimTypes.NameIdentifier));',
+      '    public IActionResult Theirs() => Ok(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value);',
+      '}',
+    ].join('\n');
+
+    const found = rawUserIdViolations(new Map([[controller, text]]));
+
+    assert.deepEqual(
+      found.map((violation) => violation.split(': ')[0]),
+      [`${controller}:3`, `${controller}:4`]
+    );
+  });
+
+  it('accepts the binder, the accessor, an external principal and a file outside the controllers', () => {
+    const text = [
+      'public IActionResult Mine([CurrentUserId] string userId) => Ok(userId);',
+      'public IActionResult Preview([FromServices] ICurrentUserAccessor currentUser) => Ok(currentUser.GetUserId());',
+      'var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier);',
+    ].join('\n');
+    const accessor = `${API_SOURCE_DIR}Infrastructure/Web/CurrentUserAccessor.cs`;
+
+    assert.deepEqual(
+      rawUserIdViolations(
+        new Map([
+          [controller, text],
+          [accessor, 'return user.FindFirstValue(ClaimTypes.NameIdentifier);'],
+        ])
+      ),
+      []
     );
   });
 });

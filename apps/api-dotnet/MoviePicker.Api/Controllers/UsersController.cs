@@ -1,9 +1,9 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.Sessions;
 using MoviePicker.Api.Application.UseCases.AvatarFrames;
 using MoviePicker.Api.Application.UseCases.AvatarPhotos;
@@ -36,11 +36,11 @@ public sealed class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Search(
         [FromQuery] string? q,
+        [CurrentUserId] string userId,
         [FromServices] ISearchUsersHandler handler,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var result = await handler.HandleAsync(q, currentUserId, ct);
+        var result = await handler.HandleAsync(q, userId, ct);
         return Ok(result);
     }
 
@@ -53,9 +53,10 @@ public sealed class UsersController : ControllerBase
     public async Task<IActionResult> GetPublicProfile(
         string handle,
         [FromServices] IGetPublicProfileHandler handler,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         var profile = await handler.HandleAsync(handle, currentUserId, ct);
         return Ok(profile);
     }
@@ -69,9 +70,10 @@ public sealed class UsersController : ControllerBase
     public async Task<IActionResult> GetUserStats(
         string handle,
         [FromServices] IGetUserStatsHandler handler,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         var stats = await handler.HandleAsync(handle, currentUserId, ct);
         return Ok(stats);
     }
@@ -87,9 +89,10 @@ public sealed class UsersController : ControllerBase
         [FromQuery] int skip,
         [FromQuery] int take,
         [FromServices] IGetUserWatchedMoviesHandler handler,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         var result = await handler.HandleAsync(handle, currentUserId, skip, take, ct);
         return Ok(result);
     }
@@ -104,9 +107,10 @@ public sealed class UsersController : ControllerBase
         string handle,
         [FromQuery] bool winningOnly,
         [FromServices] IGetUserProposedMoviesHandler handler,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         var result = await handler.HandleAsync(handle, currentUserId, winningOnly, ct);
         return Ok(result);
     }
@@ -122,9 +126,10 @@ public sealed class UsersController : ControllerBase
         [FromQuery] int skip,
         [FromQuery] int? take,
         [FromServices] IGetUserWatchlistHandler handler,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         var result = await handler.HandleAsync(handle, currentUserId, skip, take, ct);
         return Ok(result);
     }
@@ -609,9 +614,10 @@ public sealed class UsersController : ControllerBase
     public async Task<IActionResult> GetFollowing(
         string handle,
         [FromServices] IGetFollowingListHandler handler,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         var result = await handler.HandleAsync(handle, currentUserId, ct);
         return Ok(result);
     }
@@ -625,9 +631,10 @@ public sealed class UsersController : ControllerBase
     public async Task<IActionResult> GetFollowers(
         string handle,
         [FromServices] IGetFollowersListHandler handler,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         var result = await handler.HandleAsync(handle, currentUserId, ct);
         return Ok(result);
     }

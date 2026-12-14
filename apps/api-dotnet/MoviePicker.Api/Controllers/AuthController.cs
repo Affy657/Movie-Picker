@@ -149,9 +149,9 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Logout(
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] LogoutRequest? request,
+        [CurrentUserId] string userId,
         [FromServices] ILogoutHandler handler)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         await handler.HandleAsync(userId, request?.PushEndpoint, CancellationToken.None);
         return NoContent();
@@ -208,6 +208,7 @@ public sealed class AuthController : ControllerBase
         [FromServices] ISecretSealer sealer,
         [FromServices] TimeProvider clock,
         [FromServices] ILogger<AuthController> logger,
+        [FromServices] ICurrentUserAccessor currentUser,
         CancellationToken ct)
     {
         var webBase = options.Value.ResolvedWebBaseUrl();
@@ -236,7 +237,7 @@ public sealed class AuthController : ControllerBase
         if (info is null)
             return Redirect(BuildFrontUrl(webBase, FrontLoginPath, (FrontRoutes.OAuthErrorQueryParam, "provider_error"), (FrontRoutes.ReturnToQueryParam, returnTo)));
 
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = currentUser.GetUserId();
         if (!string.IsNullOrEmpty(currentUserId))
             return await LinkToSignedInAccountAsync(currentUserId, knownProvider, info, linkHandler, clock, webBase, logger, ct);
 

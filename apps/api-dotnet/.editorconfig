@@ -40,6 +40,17 @@ dotnet_diagnostic.S107.severity = none
 # confond avec une simple projection Select — le rewrite suggéré casserait le comportement.
 dotnet_diagnostic.S3267.severity = none
 
+# SonarCloud runs these Sonar way rules, which SonarAnalyzer.CSharp leaves off without a SonarLint.xml: on here, so the Release build (-warnaserror) stops them before a push.
+[MoviePicker.Api/**/*.cs]
+dotnet_diagnostic.S110.severity = warning
+dotnet_diagnostic.S1192.severity = warning
+dotnet_diagnostic.S1479.severity = warning
+dotnet_diagnostic.S2342.severity = warning
+dotnet_diagnostic.S2436.severity = warning
+dotnet_diagnostic.S3776.severity = warning
+dotnet_diagnostic.S6664.severity = warning
+dotnet_diagnostic.S6669.severity = warning
+
 # Code de seed Development (démo locale, déjà exclu de l'analyse SonarCloud) :
 # identifiants de démo (pas des secrets prod) et littéraux répétés volontaires.
 [**/Infrastructure/Development/*.cs]

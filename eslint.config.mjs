@@ -23,6 +23,17 @@ const SONAR_EXCLUDED_WEB_SOURCES = [
   'apps/web/src/**/generated/**',
 ];
 
+const TYPED_SONARJS_RULES_OUTSIDE_THE_SONARCLOUD_PROFILE = Object.fromEntries(
+  [
+    'sonarjs/argument-type',
+    'sonarjs/array-callback-without-return',
+    'sonarjs/different-types-comparison',
+    'sonarjs/function-return-type',
+    'sonarjs/in-operator-type-error',
+    'sonarjs/null-dereference',
+  ].map((rule) => [rule, 'off'])
+);
+
 export default defineConfig(
   eslint.configs.recommended,
   tseslint.configs.recommended,
@@ -75,6 +86,28 @@ export default defineConfig(
     ...sonarjs.configs.recommended,
     files: ['apps/web/src/**/*.{ts,tsx}'],
     ignores: SONAR_EXCLUDED_WEB_SOURCES,
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      ...sonarjs.configs.recommended.rules,
+      ...TYPED_SONARJS_RULES_OUTSIDE_THE_SONARCLOUD_PROFILE,
+    },
+  },
+  {
+    ...sonarjs.configs.recommended,
+    files: ['apps/web/tooling/**/*.ts'],
+    ignores: ['apps/web/tooling/**/*.test.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: './apps/web/tsconfig.node.json',
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      ...sonarjs.configs.recommended.rules,
+      ...TYPED_SONARJS_RULES_OUTSIDE_THE_SONARCLOUD_PROFILE,
+    },
   },
   {
     files: ['apps/web/src/**/*.{ts,tsx}'],
