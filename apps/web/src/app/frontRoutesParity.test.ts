@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import frontRoutesSource from '../../../api-dotnet/MoviePicker.Api/Application/FrontRoutes.cs?raw';
 import { SENSITIVE_QUERY_PARAMETERS } from '@/shared/utils/sensitiveUrl';
 import { ENTRY_ORIGIN_QUERY_PARAM } from '@/shared/analytics/entryOrigin';
+import { GUEST_RETURN_PARAM } from '@/shared/utils/guestReturnLink';
 import {
   OAUTH_ERROR_QUERY_PARAM,
   OAUTH_LINKED_QUERY_PARAM,
@@ -90,6 +91,7 @@ const routesOfTheWebApp = {
   RateQueryParam: RATE_QUERY_PARAM,
   ReturnToQueryParam: firstQueryKeyOf(withReturnTo(ROUTES.login, ROUTES.eventDetail('soiree'))),
   TokenQueryParam: 'token',
+  GuestReturnQueryParam: GUEST_RETURN_PARAM,
   EntryOriginQueryParam: ENTRY_ORIGIN_QUERY_PARAM,
   OAuthErrorQueryParam: OAUTH_ERROR_QUERY_PARAM,
   OAuthLinkedQueryParam: OAUTH_LINKED_QUERY_PARAM,
@@ -132,5 +134,9 @@ describe('front routes built by the API', () => {
 
   it('carries the reset and confirmation tokens in a query parameter redacted from logs', () => {
     expect(SENSITIVE_QUERY_PARAMETERS).toContain(declaredByTheApi.TokenQueryParam);
+  });
+
+  it('carries the guest return token in a query parameter redacted from logs', () => {
+    expect(SENSITIVE_QUERY_PARAMETERS).toContain(declaredByTheApi.GuestReturnQueryParam);
   });
 });
