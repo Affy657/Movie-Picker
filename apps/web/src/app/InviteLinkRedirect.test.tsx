@@ -1,16 +1,16 @@
 import { Suspense } from 'react';
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { AppRoutes } from '@/app/App';
 import { resetSessionHintMemoryForTests } from '@/features/auth/session-hint';
-import { createEventDetailHandlers, TEST_API_V1 } from '@/mocks/handlers';
+import { createEventDetailHandlers, createJoinHandler, TEST_API_V1 } from '@/mocks/handlers';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const SESSION_HINT_KEY = 'mp.session-hint';
 const EVENT_SLUG = 'soiree-invite';
@@ -25,6 +25,8 @@ const USER = buildUserProfile({
   accentColor: 'default',
 });
 
+setBaseHandlers(...createEventDetailHandlers({ slug: EVENT_SLUG, title: 'Soirée invitée' }));
+
 function renderRoutes(initialEntries: string[]) {
   return render(
     <AppTestProviders>
@@ -38,23 +40,19 @@ function renderRoutes(initialEntries: string[]) {
 }
 
 describe('invite link: back to the movie night after authentication', () => {
-  const server = setupServer();
   let sessionActive = false;
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   beforeEach(() => {
     sessionActive = false;
     resetSessionHintMemoryForTests();
     localStorage.setItem('moviepicker-locale', 'fr');
   });
   afterEach(() => {
-    server.resetHandlers();
     vi.restoreAllMocks();
     resetSessionHintMemoryForTests();
     localStorage.clear();
     sessionActive = false;
   });
-  afterAll(() => server.close());
 
   function useInviteHandlers() {
     server.use(
@@ -80,7 +78,7 @@ describe('invite link: back to the movie night after authentication', () => {
       http.get(`${TEST_API_V1}/auth/oauth/providers`, () =>
         apiJson<'OAuthProvidersResponse'>({ providers: [] })
       ),
-      ...createEventDetailHandlers({ slug: EVENT_SLUG, title: 'Soirée invitée' })
+      createJoinHandler(EVENT_SLUG)
     );
   }
 

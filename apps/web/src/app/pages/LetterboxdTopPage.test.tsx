@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -15,6 +14,7 @@ import {
   TEST_API_V1,
 } from '@/mocks/handlers';
 import LetterboxdTopPage from '@/app/pages/LetterboxdTopPage';
+import { server } from '@/mocks/server';
 
 const topHandler = http.get(`${TEST_API_V1}/movies/letterboxd-top`, () =>
   apiJson<'LetterboxdTopResponse'>(
@@ -40,14 +40,9 @@ function renderPage() {
 }
 
 describe('LetterboxdTopPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('lists the ranking with each place on its poster, its date and a link to Letterboxd', async () => {
     server.use(authMeGuestHandler, topHandler);

@@ -5,7 +5,7 @@ import type {
   CreateEventFromPoll,
   CreateEventProposedTitle,
   CreateEventReuse,
-} from './CreateEventDialog';
+} from './createEventDialogState';
 
 export type OpenCreateEventOptions = {
   reuse?: CreateEventReuse | null;

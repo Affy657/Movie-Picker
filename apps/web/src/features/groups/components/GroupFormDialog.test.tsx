@@ -1,14 +1,14 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { apiErrorJson } from '@/mocks/apiJson';
 import { authMeGuestHandler, createGroupsHandlers, TEST_API_V1 } from '@/mocks/handlers';
 import GroupFormDialog from './GroupFormDialog';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 function renderDialog(props: Partial<ComponentProps<typeof GroupFormDialog>> = {}) {
   const onSaved = vi.fn();
@@ -26,11 +26,7 @@ function renderDialog(props: Partial<ComponentProps<typeof GroupFormDialog>> = {
 const nameField = () => screen.getByRole('textbox', { name: 'Nom' });
 
 describe('GroupFormDialog', () => {
-  const server = setupServer(authMeGuestHandler);
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
+  setBaseHandlers(authMeGuestHandler);
 
   it('creates a group from its name, once a name is filled in', async () => {
     server.use(...createGroupsHandlers());

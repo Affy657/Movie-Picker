@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { LocaleProvider } from '@/shared/i18n';
@@ -9,6 +8,7 @@ import { createTestQueryClient, withQueryClient } from '@/test-utils/queryWrappe
 import { createWatchedHandlers, createWatchlistHandlers, TEST_API_V1 } from '@/mocks/handlers';
 import { useWatchlist } from '@/features/movies/hooks/useWatchlist';
 import { useWatchedKeys, useWatchedMovies, useWatchedTitle } from './useWatched';
+import { server } from '@/mocks/server';
 
 const dune = {
   tmdbId: 438631,
@@ -49,12 +49,6 @@ function settle(): Promise<void> {
 }
 
 describe('watched hooks', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('reads every watched film of the account, wherever it was seen', async () => {
     server.use(
       ...createWatchedHandlers([

@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeEach, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -13,6 +12,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { QueryClient } from '@tanstack/react-query';
 import { setSessionHint } from '@/features/auth/session-hint';
 import { createAppQueryClient } from '@/app/appQueryClient';
+import { server } from '@/mocks/server';
 
 const baseUser = buildUserProfile({
   userId: 'u1',
@@ -40,12 +40,6 @@ function renderProfile(client?: QueryClient) {
 }
 
 describe('ProfileEditPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   beforeEach(() => {
     setSessionHint();
     sessionStorage.clear();

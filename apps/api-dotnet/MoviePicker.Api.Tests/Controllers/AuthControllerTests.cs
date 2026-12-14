@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.OAuth;
 using MoviePicker.Api.Application.UseCases.Auth.PasswordReset;
@@ -44,6 +45,9 @@ public sealed class AuthControllerTests
     private static AuthController Controller(string? userId) =>
         new AuthController().WithContext(
             userId is null ? null : ControllerTestHelpers.AuthenticatedUser(userId));
+
+    private static ICurrentUserAccessor Viewer(string? userId) =>
+        Mock.Of<ICurrentUserAccessor>(accessor => accessor.GetUserId() == userId);
 
     private static AuthController SessionController(DateTimeOffset signedInAt, IAuthenticationService? authentication = null) =>
         new AuthController().WithContext(
@@ -111,6 +115,7 @@ public sealed class AuthControllerTests
             Sealer,
             Clock,
             NullLogger<AuthController>.Instance,
+            ControllerTestHelpers.CurrentUserOf(controller),
             CancellationToken.None);
 
     [Fact]
@@ -288,6 +293,7 @@ public sealed class AuthControllerTests
                 Sealer,
                 Clock,
                 NullLogger<AuthController>.Instance,
+                Viewer(null),
                 CancellationToken.None);
 
         usage.Verify(x => x.RecordAsync(It.IsAny<UsageCount>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -321,6 +327,7 @@ public sealed class AuthControllerTests
                 Sealer,
                 Clock,
                 NullLogger<AuthController>.Instance,
+                Viewer(null),
                 CancellationToken.None);
 
         VerifyCounted(usage, metric, "github.event");
@@ -341,6 +348,7 @@ public sealed class AuthControllerTests
             Sealer,
             Clock,
             NullLogger<AuthController>.Instance,
+            Viewer("u1"),
             CancellationToken.None);
 
         usage.Verify(x => x.RecordAsync(It.IsAny<UsageCount>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -353,6 +361,7 @@ public sealed class AuthControllerTests
 
         var result = await Controller("u1").Logout(
             new LogoutRequest { PushEndpoint = "https://fcm.googleapis.com/fcm/send/abc" },
+            "u1",
             handler.Object);
 
         Assert.IsType<NoContentResult>(result);
@@ -392,6 +401,7 @@ public sealed class AuthControllerTests
 
         var result = await controller.Logout(
             new LogoutRequest { PushEndpoint = "https://fcm.googleapis.com/fcm/send/abc" },
+            "u1",
             handler.Object);
 
         Assert.IsType<NoContentResult>(result);
@@ -471,6 +481,7 @@ public sealed class AuthControllerTests
                 Sealer,
                 Clock,
                 NullLogger<AuthController>.Instance,
+                ControllerTestHelpers.CurrentUserOf(controller),
                 CancellationToken.None);
 
             var redirect = Assert.IsType<RedirectResult>(result);
@@ -525,6 +536,7 @@ public sealed class AuthControllerTests
             Sealer,
             Clock,
             NullLogger<AuthController>.Instance,
+            Viewer(null),
             CancellationToken.None);
 
     [Fact]
@@ -606,6 +618,7 @@ public sealed class AuthControllerTests
             Sealer,
             Clock,
             NullLogger<AuthController>.Instance,
+            ControllerTestHelpers.CurrentUserOf(controller),
             CancellationToken.None);
 
         var redirect = Assert.IsType<RedirectResult>(result);

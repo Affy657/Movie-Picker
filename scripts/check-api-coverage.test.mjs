@@ -25,15 +25,15 @@ function gate(directory) {
 
 describe('check-api-coverage', () => {
   it('passes when lines and branches reach their floor', () => {
-    const result = gate(resultsWith('90', '78'));
+    const result = gate(resultsWith('91', '82'));
 
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /API line coverage:\s+90%/);
+    assert.match(result.stdout, /API line coverage:\s+91%/);
   });
 
   for (const [sequence, branch, message] of [
-    ['89.99', '80', /line coverage 89\.99% < 90%/],
-    ['95', '77.5', /branch coverage 77\.5% < 78%/],
+    ['90.99', '84', /line coverage 90\.99% < 91%/],
+    ['95', '81.5', /branch coverage 81\.5% < 82%/],
   ]) {
     it(`fails below a floor (${sequence} / ${branch})`, () => {
       const result = gate(resultsWith(sequence, branch));

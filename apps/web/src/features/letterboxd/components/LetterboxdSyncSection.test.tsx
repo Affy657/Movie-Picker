@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import {
@@ -18,6 +17,7 @@ import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { components } from '@/shared/api/generated/openapiSchema';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -77,28 +77,10 @@ function meHandler(
 }
 
 describe('LetterboxdSyncSection (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => {
-    server.listen({ onUnhandledFrame: 'error' });
-    if (!HTMLDialogElement.prototype.showModal) {
-      HTMLDialogElement.prototype.showModal = function showModal() {
-        this.setAttribute('open', '');
-      };
-    }
-    if (!HTMLDialogElement.prototype.close) {
-      HTMLDialogElement.prototype.close = function close() {
-        this.removeAttribute('open');
-        this.dispatchEvent(new Event('close'));
-      };
-    }
-  });
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     localStorage.setItem('moviepicker-ui-preference', 'light');
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('affiche le pseudo en lecture seule, sans champ de saisie', async () => {
     server.use(meHandler({ letterboxdUsername: 'dave_v' }));

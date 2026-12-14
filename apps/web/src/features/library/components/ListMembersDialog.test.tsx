@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -18,6 +17,7 @@ import { cancelListInvitation } from '@/features/library/api/listMembersApi';
 import modalStyles from '@/shared/components/Modal.module.css';
 import personRowStyles from '@/shared/components/PersonRow.module.css';
 import ListMembersDialog from './ListMembersDialog';
+import { server } from '@/mocks/server';
 
 vi.mock('@/shared/utils/copyTextToClipboard', () => ({ copyTextToClipboard: vi.fn() }));
 
@@ -137,19 +137,14 @@ async function findDialog(name = 'Membres de «\u00a0Halloween\u00a0»') {
 }
 
 describe('ListMembersDialog', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     vi.mocked(copyTextToClipboard).mockResolvedValue(true);
   });
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     vi.clearAllMocks();
     vi.useRealTimers();
   });
-  afterAll(() => server.close());
 
   it('shows the creator who is in the list, who is invited, and what members may do', async () => {
     server.use(authedAlice, ...createListMembershipHandlers('l1', OWNER_VIEW));

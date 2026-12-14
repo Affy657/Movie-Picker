@@ -1,9 +1,8 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import type { MyEventSummary } from '@/features/events/types';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -15,6 +14,7 @@ import { stubMatchMedia } from '@/test-utils/matchMedia';
 import HomeHero from './HomeHero';
 import { useHomeSearchHidden } from './homeSearchVisibility';
 import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { server } from '@/mocks/server';
 
 const authedUserHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(
@@ -135,15 +135,10 @@ async function expectCreateWindowButton() {
 }
 
 describe('HomeHero', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     openCreateEvent.mockReset();
   });
-  afterAll(() => server.close());
 
   it('keeps the title, the intro and the search on the left', () => {
     server.use(authMeGuestHandler, trendingHandler);

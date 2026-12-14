@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -14,6 +13,7 @@ import { loadLocale } from '@/shared/i18n';
 import { fr } from '@/shared/i18n/locales/fr';
 import { en } from '@/shared/i18n/locales/en';
 import { PopcornTapContext } from '@/shared/contexts/PopcornTapContext';
+import { server } from '@/mocks/server';
 
 const SNAPCHAT_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/12.71.0.34';
@@ -81,15 +81,10 @@ function renderShellWithTap(tap: () => boolean) {
 }
 
 describe('AppShell', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     loadDialog.mockClear();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   function runIdleCallbacksAtOnce() {
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => {

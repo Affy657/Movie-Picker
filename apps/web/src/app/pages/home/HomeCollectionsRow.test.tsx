@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import HomeCollectionsRow from './HomeCollectionsRow';
+import { server } from '@/mocks/server';
 
 const poster = (name: string) => `https://image.tmdb.org/t/p/w154/${name}.jpg`;
 
@@ -21,12 +21,6 @@ function renderRow() {
 }
 
 describe('HomeCollectionsRow', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('stacks the saga posters under its name and film count, leading to the saga', async () => {
     server.use(
       http.get(`${TEST_API_V1}/movies/collections`, () =>

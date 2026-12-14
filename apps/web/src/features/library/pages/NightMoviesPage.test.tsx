@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { openSortMenu, sortChoices } from '@/test-utils/sortMenu';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -15,6 +14,7 @@ import {
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import NightMoviesPage from './NightMoviesPage';
+import { server } from '@/mocks/server';
 
 const authedUser = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(
@@ -81,15 +81,10 @@ async function titles() {
 }
 
 describe('NightMoviesPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('lists the films of my nights, latest proposal first, under a link back to Mes listes', async () => {
     server.use(...useServer());

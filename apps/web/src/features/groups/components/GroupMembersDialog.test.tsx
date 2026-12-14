@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -14,6 +13,7 @@ import {
 } from '@/mocks/handlers';
 import { copyTextToClipboard } from '@/shared/utils/copyTextToClipboard';
 import GroupMembersDialog from './GroupMembersDialog';
+import { server } from '@/mocks/server';
 
 vi.mock('@/shared/utils/copyTextToClipboard', () => ({ copyTextToClipboard: vi.fn() }));
 
@@ -70,14 +70,9 @@ function renderDialog(role: 'owner' | 'member' = 'owner') {
 }
 
 describe('GroupMembersDialog', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.mocked(copyTextToClipboard).mockReset();
   });
-  afterAll(() => server.close());
 
   it('shows the creator who is in the group, who is invited, and what members may do', async () => {
     server.use(

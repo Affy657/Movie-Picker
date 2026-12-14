@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -10,6 +9,7 @@ import RegisterPage from '@/features/auth/pages/RegisterPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { setSessionHint } from '@/features/auth/session-hint';
+import { server } from '@/mocks/server';
 
 function renderRegister(initialPath = '/register') {
   return render(
@@ -27,19 +27,15 @@ function renderRegister(initialPath = '/register') {
 }
 
 describe('RegisterPage (MSW)', () => {
-  const server = setupServer();
   let sessionActive = false;
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     sessionActive = false;
     localStorage.setItem('moviepicker-locale', 'fr');
   });
   afterEach(() => {
-    server.resetHandlers();
     sessionActive = false;
   });
-  afterAll(() => server.close());
 
   it('takes a new account to the onboarding', async () => {
     const user = userEvent.setup();

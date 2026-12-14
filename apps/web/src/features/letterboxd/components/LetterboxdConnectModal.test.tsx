@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import {
@@ -17,6 +16,7 @@ import LetterboxdConnectModal from './LetterboxdConnectModal';
 import buttonStyles from '@/shared/components/Button.module.css';
 import modalStyles from '@/shared/components/Modal.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -58,27 +58,9 @@ function patchMeHandler() {
 }
 
 describe('LetterboxdConnectModal (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => {
-    server.listen({ onUnhandledFrame: 'error' });
-    if (!HTMLDialogElement.prototype.showModal) {
-      HTMLDialogElement.prototype.showModal = function showModal() {
-        this.setAttribute('open', '');
-      };
-    }
-    if (!HTMLDialogElement.prototype.close) {
-      HTMLDialogElement.prototype.close = function close() {
-        this.removeAttribute('open');
-        this.dispatchEvent(new Event('close'));
-      };
-    }
-  });
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('names the dialog by its title alone, the help staying one tap away', () => {
     server.use(authedUserHandler);

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
@@ -16,6 +15,7 @@ import {
 } from '@/mocks/handlers';
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
 import GroupPage from './GroupPage';
+import { server } from '@/mocks/server';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
@@ -90,15 +90,10 @@ async function watchlistSection() {
 }
 
 describe('the watch-together list of a group', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the seven latest additions with who added each, and opens the whole list', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([{ ...JEUDIS, watchlist: NINE_FILMS }]));

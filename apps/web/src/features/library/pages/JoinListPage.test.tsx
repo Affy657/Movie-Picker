@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -10,6 +9,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, createListJoinHandlers, TEST_API_V1 } from '@/mocks/handlers';
 import buttonStyles from '@/shared/components/Button.module.css';
 import JoinListPage from './JoinListPage';
+import { server } from '@/mocks/server';
 
 const authedAlice = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(
@@ -54,14 +54,9 @@ function renderPage(token = 'tok') {
 }
 
 describe('JoinListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows a visitor what the list holds, and asks them to create an account to join', async () => {
     server.use(authMeGuestHandler, ...createListJoinHandlers('tok', PREVIEW));

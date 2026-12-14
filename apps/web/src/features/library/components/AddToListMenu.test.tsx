@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -15,6 +14,7 @@ import {
   type MockList,
 } from '@/mocks/handlers';
 import AddToListMenu from './AddToListMenu';
+import { server } from '@/mocks/server';
 
 const dune = {
   tmdbId: 693134,
@@ -53,14 +53,9 @@ function renderMenu() {
 }
 
 describe('AddToListMenu', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('names the lists the film is already in', async () => {
     server.use(authMeGuestHandler, ...createListsHandlers(LISTS));

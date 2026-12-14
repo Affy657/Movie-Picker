@@ -2,7 +2,6 @@ import { beforeAll, afterEach, afterAll, describe, expect, it, vi } from 'vitest
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildEventMovie } from '@/test-utils/eventMovie';
@@ -21,6 +20,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { openSortMenu, pickSort } from '@/test-utils/sortMenu';
 import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({
@@ -191,16 +191,11 @@ afterAll(() => {
 });
 
 describe('WatchlistPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.removeItem('watchlist-view');
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('loads the film page code while the browser is idle', async () => {
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => {

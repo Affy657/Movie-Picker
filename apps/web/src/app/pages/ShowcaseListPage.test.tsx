@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -9,7 +9,6 @@ import {
   useNavigate,
   type InitialEntry,
 } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
@@ -25,6 +24,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import ShowcaseListPage, { type ShowcaseListVariant } from '@/app/pages/ShowcaseListPage';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
+import { server } from '@/mocks/server';
 
 const ACTION_GENRE = 28;
 const DRAMA_GENRE = 18;
@@ -174,16 +174,11 @@ function renderPage(
 }
 
 describe('ShowcaseListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('affiche le titre de la section et ses films', async () => {
     server.use(authMeGuestHandler, showcaseHandler);

@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { setupServer } from 'msw/node';
 import { delay, http } from 'msw';
 import { apiErrorJson } from '@/mocks/apiJson';
 import type { QueryClient } from '@tanstack/react-query';
@@ -21,6 +20,7 @@ import {
   useSavedLists,
   useUnsaveList,
 } from './useSavedLists';
+import { server } from '@/mocks/server';
 
 const HARRY_POTTER: MockSavedList = {
   id: 's1',
@@ -47,12 +47,6 @@ function wrapperFor(client: QueryClient = createTestQueryClient()) {
 }
 
 describe('saved lists hooks', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('reads the saved lists of the account and one of them with its films', async () => {
     server.use(...createSavedListsHandlers([HARRY_POTTER]));
     const wrapper = wrapperFor();

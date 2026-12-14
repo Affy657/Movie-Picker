@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -10,6 +9,7 @@ import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { authMeGuestHandler, createGroupJoinHandlers, TEST_API_V1 } from '@/mocks/handlers';
 import buttonStyles from '@/shared/components/Button.module.css';
 import JoinGroupPage from './JoinGroupPage';
+import { server } from '@/mocks/server';
 
 const authedAlice = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u1', displayName: 'Alice' }))
@@ -49,12 +49,6 @@ function renderPage(token = 'tok') {
 }
 
 describe('JoinGroupPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('shows a visitor the group behind the link, and asks them to create an account to join', async () => {
     server.use(authMeGuestHandler, ...createGroupJoinHandlers('tok', PREVIEW));
     renderPage();

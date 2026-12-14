@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import type { UserProfile } from '@/features/auth/types';
@@ -11,6 +10,7 @@ import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1, authMeGuestHandler } from '@/mocks/handlers';
 import { removeVibrate, stubVibrate } from '@/test-utils/motion';
+import { server } from '@/mocks/server';
 
 function renderAccount(initialPath = '/settings') {
   return render(
@@ -25,15 +25,10 @@ function renderAccount(initialPath = '/settings') {
 }
 
 describe('AccountPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     localStorage.setItem('moviepicker-ui-preference', 'light');
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('shows the preferences (language and theme) and sends uiTheme to the profile PATCH', async () => {
     const user = userEvent.setup();

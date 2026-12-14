@@ -1,9 +1,8 @@
 import { buttonClass } from '@/shared/components/Button';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import type { QueryClient } from '@tanstack/react-query';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
@@ -23,6 +22,7 @@ import type { FriendGroupMemberStats } from '@/features/groups/api/groupsApi';
 import backLinkStyles from '@/shared/components/BackLink.module.css';
 import GroupPage from './GroupPage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
+import { server } from '@/mocks/server';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
@@ -284,15 +284,10 @@ function renderPage(
 }
 
 describe('GroupPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('heads the page with the group and its people, and opens a new night already in the group', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));

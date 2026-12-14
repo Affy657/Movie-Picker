@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildSearchItem } from '@/test-utils/titleItems';
@@ -17,6 +16,7 @@ import {
   type MockWatchedMovie,
 } from '@/mocks/handlers';
 import WatchedMoviesPage from './WatchedMoviesPage';
+import { server } from '@/mocks/server';
 
 function authedUserWith(extra: Record<string, unknown>) {
   return http.get(`${TEST_API_V1}/auth/me`, () =>
@@ -83,15 +83,10 @@ async function titles() {
 }
 
 describe('WatchedMoviesPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the watched films, latest first, under a link back to Mes listes', async () => {
     server.use(...useServer());

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 
 const MAX_HISTORY = 5;
 
@@ -29,20 +30,17 @@ function sanitize(entries: unknown): string[] {
 }
 
 function readHistory(userId: string): string[] {
+  const raw = safeLocalStorageGet(storageKey(userId));
+  if (!raw) return [];
   try {
-    const raw = localStorage.getItem(storageKey(userId));
-    return raw ? sanitize(JSON.parse(raw)) : [];
+    return sanitize(JSON.parse(raw));
   } catch {
     return [];
   }
 }
 
 function writeHistory(userId: string, history: string[]) {
-  try {
-    localStorage.setItem(storageKey(userId), JSON.stringify(history));
-  } catch {
-    return;
-  }
+  safeLocalStorageSet(storageKey(userId), JSON.stringify(history));
 }
 
 function withQueryOnTop(history: string[], query: string): string[] {

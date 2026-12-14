@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -11,6 +10,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { groupYearReview } from '@/test-utils/yearReview';
 import GroupYearReviewPage from './GroupYearReviewPage';
+import { server } from '@/mocks/server';
 
 vi.mock('@/features/groups/yearReview/yearReviewCanvas', () => ({
   renderYearReviewImage: vi.fn(),
@@ -37,19 +37,14 @@ function renderPage(path = '/groupes/g1/bilan/2026') {
 }
 
 describe('GroupYearReviewPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     vi.mocked(renderYearReviewImage).mockResolvedValue(new Blob(['jpg'], { type: 'image/jpeg' }));
     URL.createObjectURL = vi.fn(() => 'blob:card');
     URL.revokeObjectURL = vi.fn();
   });
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('creates the link on the first share and lets a member stop sharing', async () => {
     const user = userEvent.setup();

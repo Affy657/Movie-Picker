@@ -24,7 +24,7 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import AddMoviePanel from '@/features/movies/components/AddMoviePanel';
 import PosterFan from '@/features/movies/components/PosterFan';
 import { posterStackSources } from '@/features/movies/utils/posterStack';
-import type { AddMovieFormProps } from '@/features/movies/components/AddMovieForm';
+import type { AddMovieFormProps } from '@/features/movies/components/addMovieFormTypes';
 import { toCollectionToolbarProps } from '@/features/movies/components/FilteredCollectionLayout';
 import MovieListFilteredLayout from '@/features/movies/components/MovieListFilteredLayout';
 import MovieBrowseCard, {

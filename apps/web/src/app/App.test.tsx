@@ -1,9 +1,8 @@
 import { Suspense } from 'react';
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildPublicProfile } from '@/test-utils/publicProfile';
@@ -19,6 +18,7 @@ import {
   createUserStatsHandler,
   TEST_API_V1,
 } from '@/mocks/handlers';
+import { server } from '@/mocks/server';
 
 function renderRoutes(initialEntries: string[]) {
   return render(
@@ -47,14 +47,9 @@ const authedUserHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
 );
 
 describe('App (routes)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.restoreAllMocks();
   });
-  afterAll(() => server.close());
 
   describe('visiteur anonyme', () => {
     it("route /decouvrir affiche la landing publique avec les CTA d'authentification", async () => {

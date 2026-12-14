@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -12,8 +11,9 @@ import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { setHomeSearchHidden } from '@/app/pages/home/homeSearchVisibility';
 import HeaderSearch from './HeaderSearch';
 import CommandPaletteProvider from './commandPalette/CommandPaletteProvider';
+import { setBaseHandlers } from '@/mocks/server';
 
-const server = setupServer(
+setBaseHandlers(
   authMeGuestHandler,
   http.get(`${TEST_API_V1}/search`, () =>
     apiJson<'GlobalSearchResponse'>({
@@ -37,9 +37,6 @@ const server = setupServer(
     })
   )
 );
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-afterAll(() => server.close());
 
 function Providers({ children }: Readonly<{ children: ReactNode }>) {
   return <AppTestProviders>{children}</AppTestProviders>;

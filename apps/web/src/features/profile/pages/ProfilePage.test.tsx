@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildWatchedMovie } from '@/test-utils/titleItems';
@@ -17,6 +16,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import type { QueryClient } from '@tanstack/react-query';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const EMPTY_STATS: ApiSchemas['UserStatsResponse'] = {
   eventsCreated: 0,
@@ -86,7 +86,7 @@ function renderProfile(handle: string, client?: QueryClient, withLocation = fals
 }
 
 describe('ProfilePage (MSW)', () => {
-  const server = setupServer(
+  setBaseHandlers(
     http.get(`${TEST_API_V1}/users/:handle/stats`, () => apiJson<'UserStatsResponse'>(EMPTY_STATS)),
     http.get(`${TEST_API_V1}/users/:handle/watched-movies`, () =>
       apiJson<'UserWatchedMoviesResponse'>({ items: [], total: null, hasMore: false })
@@ -95,10 +95,6 @@ describe('ProfilePage (MSW)', () => {
       apiJson<'WatchlistResponse'>({ items: [], total: 0, hasMore: false })
     )
   );
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('shows the public profile (name, handle, bio) without the joining date', async () => {
     server.use(

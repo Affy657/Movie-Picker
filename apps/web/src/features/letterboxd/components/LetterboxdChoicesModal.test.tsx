@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import {
@@ -13,6 +12,7 @@ import LetterboxdChoicesModal from './LetterboxdChoicesModal';
 import modalStyles from '@/shared/components/Modal.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import type { LetterboxdPendingChoice } from '@/features/letterboxd/api/letterboxdApi';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -114,25 +114,6 @@ function renderModal(
 }
 
 describe('LetterboxdChoicesModal (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => {
-    server.listen({ onUnhandledFrame: 'error' });
-    if (!HTMLDialogElement.prototype.showModal) {
-      HTMLDialogElement.prototype.showModal = function showModal() {
-        this.setAttribute('open', '');
-      };
-    }
-    if (!HTMLDialogElement.prototype.close) {
-      HTMLDialogElement.prototype.close = function close() {
-        this.removeAttribute('open');
-        this.dispatchEvent(new Event('close'));
-      };
-    }
-  });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('shows one title at a time with the candidates, none preselected', () => {
     renderModal(ONE_CHOICE);
 

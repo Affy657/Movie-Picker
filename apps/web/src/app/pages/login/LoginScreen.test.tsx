@@ -1,13 +1,13 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { buildShowcaseItem, requestedShowcaseSection } from '@/test-utils/titleItems';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import LoginScreen from './LoginScreen';
+import { server } from '@/mocks/server';
 
 const showcaseHandler = http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) =>
   apiJson<'MovieShowcaseListResponse'>({
@@ -34,9 +34,6 @@ function renderLoginScreen(path: string) {
 }
 
 describe('LoginScreen', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
@@ -46,10 +43,8 @@ describe('LoginScreen', () => {
     vi.stubGlobal('cancelIdleCallback', () => undefined);
   });
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it.each([
     ['the sign-in form', '/login', 'Connexion'],

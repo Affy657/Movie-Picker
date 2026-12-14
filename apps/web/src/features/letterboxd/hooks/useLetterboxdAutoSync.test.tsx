@@ -1,6 +1,5 @@
-import { describe, it, expect, vi, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { act, render, waitFor } from '@testing-library/react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -13,6 +12,7 @@ import {
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useLetterboxdAutoSync } from './useLetterboxdAutoSync';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -74,12 +74,6 @@ function renderProbe(client = createTestQueryClient()) {
 }
 
 describe('useLetterboxdAutoSync', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('calls the non-forced sync when a username is saved', async () => {
     let calls = 0;
     let sawForceFalse = false;

@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildEventConfig, buildEventDetail } from '@/test-utils/eventDetail';
@@ -14,6 +13,7 @@ import { TEST_API_V1, authMeGuestHandler } from '@/mocks/handlers';
 import { setSessionHint } from '@/features/auth/session-hint';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({
@@ -145,7 +145,7 @@ function renderRecap(path = `/r/${slug}`) {
 }
 
 describe('NightRecapPage (MSW)', () => {
-  const server = setupServer(authMeGuestHandler);
+  setBaseHandlers(authMeGuestHandler);
 
   function serveNight(options: NightOptions = {}) {
     server.use(
@@ -155,16 +155,13 @@ describe('NightRecapPage (MSW)', () => {
     );
   }
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
   });
   afterEach(() => {
-    server.resetHandlers();
     sessionStorage.clear();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows a visitor the night, its chosen movie, the average and every participant with their rating', async () => {
     serveNight();

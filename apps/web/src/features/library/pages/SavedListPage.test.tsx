@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -17,6 +16,7 @@ import {
   type MockSavedList,
 } from '@/mocks/handlers';
 import SavedListPage from './SavedListPage';
+import { server } from '@/mocks/server';
 
 const PROFILE = buildUserProfile({
   userId: 'u1',
@@ -122,15 +122,10 @@ function gridTitles(name: string) {
 }
 
 describe('SavedListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the saved saga under Mes listes like its row there, with its summary and its films in the order of the saga', async () => {
     server.use(...useServer());

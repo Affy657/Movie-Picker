@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { describe, it, expect, beforeAll, beforeEach, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { TEST_API_V1, authMeGuestHandler, eventLimitsHandler } from '@/mocks/handlers';
@@ -16,6 +15,7 @@ import modalStyles from '@/shared/components/Modal.module.css';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import type { EventData } from '@/features/events/types';
 import { setStoredParticipant, getStoredParticipant } from '@/shared/utils/eventIdentityStorage';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 beforeAll(() => {
   if (!HTMLDialogElement.prototype.showModal) {
@@ -82,9 +82,8 @@ const baseEvent: EventData = {
 };
 
 describe('HostEventSettingsPanel', () => {
-  const server = setupServer(authMeGuestHandler, eventLimitsHandler);
+  setBaseHandlers(authMeGuestHandler, eventLimitsHandler);
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2029-12-01T12:00:00Z'));
@@ -92,9 +91,7 @@ describe('HostEventSettingsPanel', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
-    server.resetHandlers();
   });
-  afterAll(() => server.close());
 
   it('stays open once a movie is drawn and only leaves the number of winners adjustable', () => {
     renderWithRouter(

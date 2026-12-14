@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Follow;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.SearchUsers;
@@ -17,12 +18,15 @@ public sealed class UsersControllerTests
         new UsersController().WithContext(
             userId is null ? null : ControllerTestHelpers.AuthenticatedUser(userId));
 
+    private static ICurrentUserAccessor Viewer(string? userId) =>
+        Mock.Of<ICurrentUserAccessor>(accessor => accessor.GetUserId() == userId);
+
     [Fact]
     public async Task Search_ForwardsQueryAndCurrentUser()
     {
         var handler = new Mock<ISearchUsersHandler>();
 
-        var result = await Controller("u1").Search("mor", handler.Object, CancellationToken.None);
+        var result = await Controller("u1").Search("mor", "u1", handler.Object, CancellationToken.None);
 
         Assert.IsType<OkObjectResult>(result);
         handler.Verify(h => h.HandleAsync("mor", "u1", It.IsAny<CancellationToken>()), Times.Once);
@@ -33,7 +37,7 @@ public sealed class UsersControllerTests
     {
         var handler = new Mock<ISearchUsersHandler>();
 
-        await Controller("u1").Search(null, handler.Object, CancellationToken.None);
+        await Controller("u1").Search(null, "u1", handler.Object, CancellationToken.None);
 
         handler.Verify(h => h.HandleAsync(null, "u1", It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -43,7 +47,7 @@ public sealed class UsersControllerTests
     {
         var handler = new Mock<IGetPublicProfileHandler>();
 
-        var result = await Controller("u1").GetPublicProfile("cinephile", handler.Object, CancellationToken.None);
+        var result = await Controller("u1").GetPublicProfile("cinephile", handler.Object, Viewer("u1"), CancellationToken.None);
 
         Assert.IsType<OkObjectResult>(result);
         handler.Verify(h => h.HandleAsync("cinephile", "u1", It.IsAny<CancellationToken>()), Times.Once);
@@ -54,7 +58,7 @@ public sealed class UsersControllerTests
     {
         var handler = new Mock<IGetUserStatsHandler>();
 
-        var result = await Controller(null).GetUserStats("cinephile", handler.Object, CancellationToken.None);
+        var result = await Controller(null).GetUserStats("cinephile", handler.Object, Viewer(null), CancellationToken.None);
 
         Assert.IsType<OkObjectResult>(result);
         handler.Verify(h => h.HandleAsync("cinephile", null, It.IsAny<CancellationToken>()), Times.Once);
@@ -65,7 +69,7 @@ public sealed class UsersControllerTests
     {
         var handler = new Mock<IGetUserStatsHandler>();
 
-        await Controller("u1").GetUserStats("cinephile", handler.Object, CancellationToken.None);
+        await Controller("u1").GetUserStats("cinephile", handler.Object, Viewer("u1"), CancellationToken.None);
 
         handler.Verify(h => h.HandleAsync("cinephile", "u1", It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -81,7 +85,7 @@ public sealed class UsersControllerTests
             .Setup(h => h.HandleAsync("cinephile", viewerId, 1_000, 12, It.IsAny<CancellationToken>()))
             .ReturnsAsync(response);
 
-        var result = await Controller(viewerId).GetUserWatchedMovies("cinephile", 1_000, 12, handler.Object, CancellationToken.None);
+        var result = await Controller(viewerId).GetUserWatchedMovies("cinephile", 1_000, 12, handler.Object, Viewer(viewerId), CancellationToken.None);
 
         Assert.Same(response, Assert.IsType<OkObjectResult>(result).Value);
     }
@@ -98,7 +102,7 @@ public sealed class UsersControllerTests
             .Setup(h => h.HandleAsync("cinephile", viewerId, winningOnly, It.IsAny<CancellationToken>()))
             .ReturnsAsync(response);
 
-        var result = await Controller(viewerId).GetUserProposedMovies("cinephile", winningOnly, handler.Object, CancellationToken.None);
+        var result = await Controller(viewerId).GetUserProposedMovies("cinephile", winningOnly, handler.Object, Viewer(viewerId), CancellationToken.None);
 
         Assert.Same(response, Assert.IsType<OkObjectResult>(result).Value);
     }
@@ -146,7 +150,7 @@ public sealed class UsersControllerTests
     {
         var handler = new Mock<IGetFollowingListHandler>();
 
-        var result = await Controller("u1").GetFollowing("cinephile", handler.Object, CancellationToken.None);
+        var result = await Controller("u1").GetFollowing("cinephile", handler.Object, Viewer("u1"), CancellationToken.None);
 
         Assert.IsType<OkObjectResult>(result);
         handler.Verify(h => h.HandleAsync("cinephile", "u1", It.IsAny<CancellationToken>()), Times.Once);
@@ -157,7 +161,7 @@ public sealed class UsersControllerTests
     {
         var handler = new Mock<IGetFollowersListHandler>();
 
-        var result = await Controller("u1").GetFollowers("cinephile", handler.Object, CancellationToken.None);
+        var result = await Controller("u1").GetFollowers("cinephile", handler.Object, Viewer("u1"), CancellationToken.None);
 
         Assert.IsType<OkObjectResult>(result);
         handler.Verify(h => h.HandleAsync("cinephile", "u1", It.IsAny<CancellationToken>()), Times.Once);

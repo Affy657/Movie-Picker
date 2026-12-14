@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -19,6 +18,7 @@ import type { PopcornPlayer, PopcornScores } from './popcornApi';
 import { renderPopcornShareImage } from './popcornShare';
 import { POPCORN_SKIN_KEY } from './popcornSkins';
 import { createPopcornSound, POPCORN_MUSIC_KEY, POPCORN_SOUND_KEY } from './popcornSound';
+import { server } from '@/mocks/server';
 
 vi.mock('./popcornLoop', () => ({ startPopcornLoop: vi.fn() }));
 vi.mock('./popcornShare', () => ({
@@ -38,8 +38,6 @@ const loop = {
   setLabels: vi.fn(),
   stop: vi.fn(),
 };
-
-const server = setupServer();
 
 function player(overrides: Partial<PopcornPlayer>): PopcornPlayer {
   return {
@@ -72,9 +70,6 @@ const BOARD: PopcornScores = {
   ],
 };
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-afterAll(() => server.close());
-
 beforeEach(() => {
   resetSessionHintMemoryForTests();
   localStorage.setItem('moviepicker-locale', 'fr');
@@ -87,7 +82,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  server.resetHandlers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   vi.restoreAllMocks();

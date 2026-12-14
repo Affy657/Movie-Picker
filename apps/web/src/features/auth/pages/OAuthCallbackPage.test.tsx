@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -9,6 +8,7 @@ import OAuthCallbackPage from '@/features/auth/pages/OAuthCallbackPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { readOnboarding } from '@/features/auth/welcome';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -30,15 +30,10 @@ function renderCallback(initialPath: string) {
 }
 
 describe('OAuthCallbackPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => localStorage.setItem('moviepicker-locale', 'fr'));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('pose le session hint puis redirige vers returnTo', async () => {
     server.use(

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { findOpenCoverReport } from './opencover-report.mjs';
 
-const MINIMUM_LINES = 90;
-const MINIMUM_BRANCHES = 78;
+const MINIMUM_LINES = 91;
+const MINIMUM_BRANCHES = 82;
 
 const resultsDirectory = resolve(process.argv[2] ?? 'coverage-unit');
 const report = findOpenCoverReport(resultsDirectory);

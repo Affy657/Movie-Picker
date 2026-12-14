@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -21,6 +20,7 @@ import {
 } from '@/test-utils/fakeWebAuthn';
 import { passkeysHere } from '@/features/auth/passkeys/passkeysHere';
 import { PASSKEY_CEREMONY_LIFETIME_MS } from '@/features/auth/passkeys/usePasskeySignIn';
+import { server } from '@/mocks/server';
 
 function renderLogin(initialPath = '/login') {
   return render(
@@ -36,7 +36,6 @@ function renderLogin(initialPath = '/login') {
 }
 
 describe('LoginPage with passkeys', () => {
-  const server = setupServer();
   let sessionActive = false;
   let passkeyCount = 0;
   let snoozed = 0;
@@ -88,7 +87,6 @@ describe('LoginPage with passkeys', () => {
     return user;
   }
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     sessionActive = false;
     passkeyCount = 0;
@@ -99,10 +97,8 @@ describe('LoginPage with passkeys', () => {
     useAccountHandlers();
   });
   afterEach(() => {
-    server.resetHandlers();
     webAuthn.restore();
   });
-  afterAll(() => server.close());
 
   it('signs in with the passkey button and remembers the passkey on this device', async () => {
     let sent: unknown;

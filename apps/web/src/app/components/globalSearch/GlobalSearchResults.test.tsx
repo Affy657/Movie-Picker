@@ -1,13 +1,13 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { delay, http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import GlobalSearchResults from './GlobalSearchResults';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 type SearchPayload = ApiSchemas['GlobalSearchResponse'];
 
@@ -75,14 +75,11 @@ function searchReturns(payload: SearchPayload) {
   });
 }
 
-const server = setupServer(authMeGuestHandler, searchReturns(FULL));
+setBaseHandlers(authMeGuestHandler, searchReturns(FULL));
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
 afterEach(() => {
-  server.resetHandlers();
   queries.length = 0;
 });
-afterAll(() => server.close());
 
 function LocationProbe() {
   const location = useLocation();

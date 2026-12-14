@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react';
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { delay, http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { mockWatchlistItem, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -13,6 +12,7 @@ import ProfileMoviesSection from './ProfileMoviesSection';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import type { FavoriteTitle } from '@/shared/types/movie';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const HEAT: FavoriteTitle = {
   tmdbId: 949,
@@ -56,14 +56,11 @@ function watched(tmdbId: number, title: string, watchedAt: string) {
 }
 
 describe('ProfileMoviesSection (MSW)', () => {
-  const server = setupServer(authMeGuestHandler);
+  setBaseHandlers(authMeGuestHandler);
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   const inceptionHandler = http.get(`${TEST_API_V1}/users/alice/watched-movies`, () =>
     apiJson<'UserWatchedMoviesResponse'>({

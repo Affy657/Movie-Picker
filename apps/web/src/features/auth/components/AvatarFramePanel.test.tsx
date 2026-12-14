@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -10,6 +9,7 @@ import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapp
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { ApiSchemas } from '@/shared/api/contract';
 import AvatarFramePanel from '@/features/auth/components/AvatarFramePanel';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 type FrameItem = ApiSchemas['AvatarFrameItem'];
 
@@ -47,11 +47,7 @@ function renderPanel(currentFrame: ApiSchemas['AvatarFrame'] | null = null) {
 }
 
 describe('AvatarFramePanel', () => {
-  const server = setupServer(meHandler);
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
+  setBaseHandlers(meHandler);
 
   it('lists no frame first, then every frame, the locked ones disabled with their progress', async () => {
     server.use(framesHandler());

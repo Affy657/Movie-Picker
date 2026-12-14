@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -22,6 +21,7 @@ import {
 } from '@/shared/hooks/usePwaInstall';
 import type { UserProfile } from '@/features/auth/types';
 import OnboardingPage from './OnboardingPage';
+import { server } from '@/mocks/server';
 
 vi.mock('@/features/notifications/hooks/usePushNotifications', () => ({
   isPushSupported: vi.fn(() => false),
@@ -108,18 +108,14 @@ function renderOnboarding(path = '/bienvenue') {
 }
 
 describe('OnboardingPage (MSW)', () => {
-  const server = setupServer();
   let me: UserProfile;
   let patches: Record<string, unknown>[];
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
     clearSessionHint();
     vi.clearAllMocks();
   });
-  afterAll(() => server.close());
 
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');

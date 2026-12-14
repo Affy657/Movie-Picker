@@ -1,9 +1,8 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { onlineManager } from '@tanstack/react-query';
-import { setupServer } from 'msw/node';
 import { delay, http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { TEST_API_BASE } from '@/mocks/handlers';
@@ -11,6 +10,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { APP_VERSION } from '@/shared/appVersion';
 import { ROUTES } from '@/app/routes';
 import ServiceStatusPage from '@/app/pages/ServiceStatusPage';
+import { server } from '@/mocks/server';
 
 const READY_URL = `${TEST_API_BASE}/health/ready`;
 
@@ -32,16 +32,11 @@ const answersDatabaseDown = () =>
   http.get(READY_URL, () => apiJson<'HealthReadyResponse'>(DATABASE_DOWN, { status: 503 }));
 const doesNotAnswer = () => http.get(READY_URL, () => HttpResponse.error());
 
-const server = setupServer();
-
-beforeAll(() => server.listen());
 afterEach(() => {
-  server.resetHandlers();
   onlineManager.setOnline(true);
   localStorage.removeItem('moviepicker-locale');
   vi.useRealTimers();
 });
-afterAll(() => server.close());
 
 function renderPage() {
   return render(

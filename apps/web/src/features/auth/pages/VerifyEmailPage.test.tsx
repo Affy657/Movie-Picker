@@ -1,9 +1,8 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -11,6 +10,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import { TEST_API_V1, authMeGuestHandler } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
+import { server } from '@/mocks/server';
 
 const CONFIRM_URL = `${TEST_API_V1}/auth/email-verification/confirm`;
 
@@ -34,10 +34,8 @@ function renderVerify(initialPath: string) {
 }
 
 describe('VerifyEmailPage', () => {
-  const server = setupServer();
   let confirmations: unknown[] = [];
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     confirmations = [];
@@ -50,11 +48,9 @@ describe('VerifyEmailPage', () => {
     );
   });
   afterEach(() => {
-    server.resetHandlers();
     clearSessionHint();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('confirms the address once with the token of the link, then hides the token from the address bar', async () => {
     renderVerify('/verify-email?token=tokenFromTheEmail');

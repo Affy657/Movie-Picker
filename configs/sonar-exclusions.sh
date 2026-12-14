@@ -17,6 +17,7 @@ EXCL=$(sonar_join \
   '**/bin/**' \
   '**/TestResults/**' \
   'coverage-unit/**' \
+  'coverage-mongo/**' \
   'archive/**' \
   'docs/**' \
   'design/**' \
@@ -46,6 +47,7 @@ EXCL=$(sonar_join \
   '**/*.stub.ts' \
   'apps/web/src/**/*.test.ts' \
   'apps/web/src/**/*.test.tsx' \
+  'apps/web/tooling/**/*.test.ts' \
   '**/*.spec.ts' \
   '**/*.spec.tsx' \
   'apps/web/src/test-setup.ts' \

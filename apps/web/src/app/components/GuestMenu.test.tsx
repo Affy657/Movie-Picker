@@ -1,16 +1,16 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import GuestMenu from '@/app/components/GuestMenu';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { rememberGuestReturnToken, storedGuestReturnToken } from '@/shared/utils/guestReturnLink';
+import { setBaseHandlers } from '@/mocks/server';
 
 const logoutCalls: string[] = [];
-const server = setupServer(
+setBaseHandlers(
   http.post(`${TEST_API_V1}/auth/logout`, () => {
     logoutCalls.push('logout');
     return new HttpResponse(null, { status: 204 });
@@ -28,13 +28,10 @@ function renderMenu() {
 }
 
 describe('GuestMenu', () => {
-  beforeAll(() => server.listen());
   beforeEach(() => {
     localStorage.clear();
     logoutCalls.length = 0;
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('says who I am in the night and offers the account, the return link and signing in', async () => {
     const user = userEvent.setup();

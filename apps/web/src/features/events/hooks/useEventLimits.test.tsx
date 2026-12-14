@@ -1,15 +1,15 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { http } from 'msw';
-import { setupServer } from 'msw/node';
 import type { ReactNode } from 'react';
 import { QueryClientWrapper, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { loadEventLimits, useEventLimits } from '@/features/events/hooks/useEventLimits';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 let served = 0;
-const server = setupServer(
+setBaseHandlers(
   http.get(`${TEST_API_V1}/events/limits`, () => {
     served += 1;
     return apiJson<'EventLimitsResponse'>({ maxParticipants: 50, maxProposalsPerParticipant: 15 });
@@ -17,12 +17,9 @@ const server = setupServer(
 );
 
 describe('useEventLimits', () => {
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     served = 0;
   });
-  afterAll(() => server.close());
 
   it('serves the caps the API enforces, asked once for every form of the session', async () => {
     const client = createTestQueryClient();

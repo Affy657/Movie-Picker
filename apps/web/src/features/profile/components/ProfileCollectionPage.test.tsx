@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildPublicProfile } from '@/test-utils/publicProfile';
@@ -13,6 +12,7 @@ import type { TitleSummary } from '@/shared/types/movie';
 import ProfileCollectionPage, {
   type ProfileCollectionTexts,
 } from '@/features/profile/components/ProfileCollectionPage';
+import { setBaseHandlers } from '@/mocks/server';
 
 const ALICE_PROFILE = buildPublicProfile({
   handle: 'alice',
@@ -73,18 +73,15 @@ function renderCollectionAt(entry: { pathname: string; key: string }) {
 }
 
 describe('ProfileCollectionPage', () => {
-  const server = setupServer(
+  setBaseHandlers(
     http.get(`${TEST_API_V1}/users/:handle`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE))
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('comes back from a film page with the search and the sort left on the list', async () => {
     const user = userEvent.setup();

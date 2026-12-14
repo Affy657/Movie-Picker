@@ -1,7 +1,6 @@
-import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -10,6 +9,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import LandingPage from '@/app/pages/LandingPage';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { SITE_URL } from '@/shared/seo/siteMeta';
+import { setBaseHandlers } from '@/mocks/server';
 
 vi.mock('@/features/events/components/SpinningWheel', () => ({
   default: () => <div data-testid="spinning-wheel" />,
@@ -93,7 +93,7 @@ describe('LandingPage', () => {
   });
 
   describe('signed in', () => {
-    const server = setupServer(
+    setBaseHandlers(
       http.get(`${TEST_API_V1}/auth/me`, () =>
         apiJson<'UserProfileResponse'>(
           buildUserProfile({
@@ -107,10 +107,6 @@ describe('LandingPage', () => {
         )
       )
     );
-
-    beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-    afterEach(() => server.resetHandlers());
-    afterAll(() => server.close());
 
     it('the closing call to action offers to create a night instead of signing up or in', async () => {
       renderLanding();
