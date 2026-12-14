@@ -47,10 +47,10 @@ export default defineConfig({
       thresholds: coverageShard
         ? undefined
         : {
-            statements: 84,
-            lines: 86,
-            functions: 81,
-            branches: 77,
+            statements: 93,
+            lines: 94,
+            functions: 92,
+            branches: 88,
           },
     },
   },

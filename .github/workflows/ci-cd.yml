@@ -430,7 +430,7 @@ jobs:
             --results-directory ./coverage-unit
         env:
           MONGODB_URI: ""
-      - name: API coverage gate (lines >= 90%, branches >= 78%)
+      - name: API coverage gate (lines >= 91%, branches >= 82%)
         run: pnpm run check:api-coverage coverage-unit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

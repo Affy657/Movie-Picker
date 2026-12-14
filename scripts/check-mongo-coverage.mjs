@@ -6,8 +6,8 @@ import { findOpenCoverReport } from './opencover-report.mjs';
 const root = resolve(import.meta.dirname, '..');
 const resultsDirectory = join(root, process.argv[2] ?? 'coverage-mongo');
 const NAMESPACE = 'MoviePicker.Api.Infrastructure.Persistence.Mongo.';
-const MINIMUM_SEQUENCE = Number(process.env.MONGO_COVERAGE_MIN_SEQUENCE ?? 86);
-const MINIMUM_BRANCH = Number(process.env.MONGO_COVERAGE_MIN_BRANCH ?? 58);
+const MINIMUM_SEQUENCE = Number(process.env.MONGO_COVERAGE_MIN_SEQUENCE ?? 94);
+const MINIMUM_BRANCH = Number(process.env.MONGO_COVERAGE_MIN_BRANCH ?? 75);
 
 const report = findOpenCoverReport(resultsDirectory);
 if (!report) {
