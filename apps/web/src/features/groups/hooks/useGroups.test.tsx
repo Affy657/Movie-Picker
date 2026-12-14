@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import type { QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/shared/hooks/queryKeys';
@@ -31,6 +30,7 @@ import {
   useLeaveGroup,
   useRenameGroup,
 } from './useGroups';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const authedLea = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u2', displayName: 'Léa Moreau' }))
@@ -51,14 +51,11 @@ function seed(client: QueryClient, ...keys: ReadonlyArray<readonly unknown[]>) {
 }
 
 describe('group hooks', () => {
-  const server = setupServer(authMeGuestHandler);
+  setBaseHandlers(authMeGuestHandler);
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('reads a group with its members and nights', async () => {
     server.use(...createGroupsHandlers([{ id: 'g1', name: 'Les jeudis ciné' }]));

@@ -1,6 +1,5 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -8,6 +7,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import type { TriggerWarning } from '@/features/movies/utils/triggerWarnings';
 import TriggerWarnings from './TriggerWarnings';
+import { server } from '@/mocks/server';
 
 const warningsOf = (tmdbId: number, mediaType: string, warnings: TriggerWarning[]) =>
   http.get(`${TEST_API_V1}/movies/tmdb/${tmdbId}/trigger-warnings`, ({ request }) =>
@@ -34,12 +34,6 @@ function renderWarnings(mediaType: 'movie' | 'tv' = 'movie') {
 }
 
 describe('TriggerWarnings', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('shows each warning and credits the source with a link', async () => {
     server.use(visitor, warningsOf(22660, 'movie', ['animalDeath', 'flashingLights']));
 

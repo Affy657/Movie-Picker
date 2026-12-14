@@ -1,14 +1,16 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
-import { TEST_API_V1 } from '@/mocks/handlers';
+import { activeSessionsHandler, passkeysHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { setSessionHint } from '@/features/auth/session-hint';
+import { server, setBaseHandlers } from '@/mocks/server';
+
+setBaseHandlers(activeSessionsHandler(), passkeysHandler());
 
 const ME = buildUserProfile({
   userId: 'u-index',
@@ -53,17 +55,10 @@ function renderAccount(path = '/settings') {
 }
 
 describe('AccountIndexPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     setSessionHint();
     server.use(http.get(`${TEST_API_V1}/auth/me`, () => apiJson<'UserProfileResponse'>(ME)));
   });
-  afterEach(() => {
-    server.resetHandlers();
-  });
-  afterAll(() => server.close());
 
   it('opens the profile on a computer, inside the settings menu', async () => {
     stubMatchMedia(false);

@@ -1,7 +1,6 @@
-import { describe, it, expect, vi, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { LocaleProvider, useLocale } from '@/shared/i18n';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
 import AddMovieForm from '@/features/movies/components/AddMovieForm';
@@ -10,6 +9,7 @@ import { TEST_API_V1, createSearchAndAddHandlers } from '@/mocks/handlers';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildSearchItem } from '@/test-utils/titleItems';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 vi.mock('@/features/auth/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { userId: 'test-user' }, isLoading: false }),
@@ -73,12 +73,9 @@ describe('AddMovieForm (MSW)', () => {
   const onAdded = vi.fn();
   const onAddItem = vi.fn((_item: MovieSearchItem) => Promise.resolve());
 
-  const server = setupServer(...createSearchAndAddHandlers(slug));
+  setBaseHandlers(...createSearchAndAddHandlers(slug));
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => localStorage.removeItem(HISTORY_KEY));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('searches TMDB then adds the selected movie (debounce or button)', async () => {
     const user = userEvent.setup();

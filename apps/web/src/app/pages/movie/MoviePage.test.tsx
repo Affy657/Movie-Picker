@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -9,7 +9,6 @@ import {
   useNavigate,
   type InitialEntry,
 } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildShowcaseItem, requestedShowcaseSection } from '@/test-utils/titleItems';
@@ -26,6 +25,7 @@ import { stubMatchMedia } from '@/test-utils/matchMedia';
 import MoviePage from '@/app/pages/movie/MoviePage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 import { HERO_POSTER_ATTRIBUTE } from '@/features/movies/utils/posterViewTransition';
+import { server } from '@/mocks/server';
 
 vi.mock('@/features/events/components/MovieNightBar', () => ({
   default: ({ slug, onRemoved }: { slug: string; onRemoved: () => void }) => (
@@ -213,12 +213,6 @@ function renderPage(entries: InitialEntry | InitialEntry[] = '/film/438631-dune'
 }
 
 describe('MoviePage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('shows the film with its facts, scores and where to watch it', async () => {
     server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
     renderPage();
@@ -556,6 +550,7 @@ describe('MoviePage', () => {
       watchlistHandler,
       detailsHandler,
       showcaseHandler,
+      ...createWatchedHandlers(),
       nightsHandler({
         nights: [
           {
@@ -605,6 +600,7 @@ describe('MoviePage', () => {
       watchlistHandler,
       detailsHandler,
       showcaseHandler,
+      ...createWatchedHandlers(),
       nightsHandler({}),
       ...createListsHandlers([{ id: 'l1', name: 'Science-fiction' }])
     );
@@ -991,6 +987,7 @@ describe('MoviePage', () => {
       watchlistHandler,
       detailsHandler,
       showcaseHandler,
+      ...createWatchedHandlers(),
       nightsHandler({}),
       http.post(`${TEST_API_V1}/watchlist`, () => apiErrorJson(400, 'validation_failed'))
     );
@@ -1008,6 +1005,7 @@ describe('MoviePage', () => {
       watchlistHandler,
       detailsHandler,
       showcaseHandler,
+      ...createWatchedHandlers(),
       nightsHandler({})
     );
     renderPage([
@@ -1029,6 +1027,7 @@ describe('MoviePage', () => {
       watchlistHandler,
       detailsHandler,
       showcaseHandler,
+      ...createWatchedHandlers(),
       nightsHandler({})
     );
     renderPage(['/', '/film/438631-dune?soiree=Ab3x']);

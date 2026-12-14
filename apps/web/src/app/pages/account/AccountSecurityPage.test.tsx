@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -10,6 +9,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import { TEST_API_V1, activeSessionsHandler, passkeysHandler } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const RESEND_URL = `${TEST_API_V1}/auth/me/email-verification`;
 
@@ -49,20 +49,17 @@ function signedInAs(emailVerifiedAt: string | null) {
 }
 
 describe('AccountSecurityPage, address confirmation', () => {
-  const server = setupServer(activeSessionsHandler(), passkeysHandler());
+  setBaseHandlers(activeSessionsHandler(), passkeysHandler());
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     setSessionHint();
     stubDesktop();
   });
   afterEach(() => {
-    server.resetHandlers();
     clearSessionHint();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('reminds me that my address is not confirmed, and flags the section in the menu', async () => {
     server.use(signedInAs(null));

@@ -1,6 +1,24 @@
 import '@testing-library/jest-dom/vitest';
-import { beforeEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { listenFailingUnhandledRequests, server, takeUnhandledRequests } from '@/mocks/server';
 import { loadLocale } from '@/shared/i18n';
+
+function failOnUnhandledRequests(): void {
+  const unhandled = takeUnhandledRequests();
+  if (unhandled.length > 0) {
+    throw new Error(`Requests that no mock handler answered:\n${unhandled.join('\n')}`);
+  }
+}
+
+beforeAll(() => listenFailingUnhandledRequests());
+afterEach(() => {
+  server.resetHandlers();
+  failOnUnhandledRequests();
+});
+afterAll(() => {
+  server.close();
+  failOnUnhandledRequests();
+});
 
 if (!('AnimationEvent' in window)) {
   class AnimationEventStub extends Event {

@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { type MyEventSummary } from '@/features/events/types';
@@ -14,6 +13,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
+import { server } from '@/mocks/server';
 
 function clearGuestParticipantKeys() {
   const toRemove: string[] = [];
@@ -82,14 +82,9 @@ beforeAll(() => {
 });
 
 describe('MyEventsPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     clearGuestParticipantKeys();
   });
-  afterAll(() => server.close());
 
   it('opens the creation window over the page from the empty state', async () => {
     const user = userEvent.setup();

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
@@ -17,6 +16,7 @@ import {
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
 import type { GroupPoll } from '@/features/groups/api/groupsApi';
 import GroupPage from './GroupPage';
+import { server } from '@/mocks/server';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
@@ -128,15 +128,10 @@ function slotRow(card: HTMLElement, index: number) {
 }
 
 describe('the availability poll of a group', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('names the viewer in lower case among those who have not answered yet', async () => {
     const unanswered: GroupPoll = {

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -13,6 +12,7 @@ import { WHEEL_SPIN_DURATION_MS } from '@/shared/utils/wheelSpin';
 import type { EventWheelState } from '@/features/events/hooks/useEventWheel';
 import type { EventData } from '@/features/events/types';
 import type { MovieData } from '@/shared/types/movie';
+import { server } from '@/mocks/server';
 
 const wheelOverride = vi.hoisted(() => ({
   current: null as Partial<EventWheelState> | null,
@@ -68,8 +68,6 @@ function wheelPickEndingIn(remainingMs: number) {
     },
   ];
 }
-
-const server = setupServer();
 
 function serveSignedInAlice() {
   server.use(
@@ -154,7 +152,6 @@ function winnerCard() {
 }
 
 describe('EventDetailSession: the chosen movie and the wheel', () => {
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   beforeEach(() => {
     localStorage.clear();
     localStorage.setItem('moviepicker-locale', 'fr');
@@ -164,9 +161,7 @@ describe('EventDetailSession: the chosen movie and the wheel', () => {
   });
   afterEach(() => {
     wheelOverride.current = null;
-    server.resetHandlers();
   });
-  afterAll(() => server.close());
 
   it('keeps the movie out of the winner card until the wheel has stopped for the guests', async () => {
     const { rerenderWith } = renderSession({ ...EVENT, lifecycle: 'live' });
@@ -202,6 +197,12 @@ describe('EventDetailSession: the chosen movie and the wheel', () => {
       date: new Date().toISOString().slice(0, 10),
       winners: [{ movieId: MOVIE.id, pickMethod: 'manual', pickedAt: new Date().toISOString() }],
     };
+    server.use(
+      http.put(
+        `${TEST_API_V1}/events/${EVENT.slug}/rating-prompt`,
+        () => new HttpResponse(null, { status: 204 })
+      )
+    );
     wheelOverride.current = { isModalOpen: true, winnerIds: [MOVIE.id] };
     const { rerenderWith } = renderSession(finishedEvent);
     expect(

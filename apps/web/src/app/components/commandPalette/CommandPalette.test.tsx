@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { CalendarDays, Film } from 'lucide-react';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -15,11 +14,12 @@ import { usePageCommands } from '@/shared/commands/pageCommands';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { PaletteCommand } from '@/shared/commands/paletteCommand';
 import CommandPaletteProvider from './CommandPaletteProvider';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const signedInUser = buildUserProfile({ userId: 'u1', handle: 'lea' });
 const searchRequests = vi.fn();
 
-const server = setupServer(
+setBaseHandlers(
   authMeGuestHandler,
   http.get(`${TEST_API_V1}/search`, ({ request }) => {
     const query = new URL(request.url).searchParams.get('q') ?? '';
@@ -39,9 +39,7 @@ const server = setupServer(
   })
 );
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
 afterEach(() => {
-  server.resetHandlers();
   searchRequests.mockReset();
   forgetRecentPages();
   vi.unstubAllGlobals();
@@ -49,7 +47,6 @@ afterEach(() => {
   delete document.documentElement.dataset.accent;
   localStorage.clear();
 });
-afterAll(() => server.close());
 
 function signIn(user = signedInUser) {
   server.use(http.get(`${TEST_API_V1}/auth/me`, () => apiJson<'UserProfileResponse'>(user)));

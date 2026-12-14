@@ -1,6 +1,5 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { authMeGuestHandler, createSavedListsHandlers, TEST_API_V1 } from '@/mocks/handlers';
@@ -9,6 +8,7 @@ import { letterboxdTopRanks } from '@/test-utils/letterboxdTop';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { useLetterboxdCardRank } from '@/features/movies/hooks/useLetterboxdTop';
 import LetterboxdCardRanksProvider from './LetterboxdCardRanksProvider';
+import { server } from '@/mocks/server';
 
 let topReads = 0;
 
@@ -49,14 +49,9 @@ function renderRank() {
 }
 
 describe('LetterboxdCardRanksProvider', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     topReads = 0;
   });
-  afterAll(() => server.close());
 
   it('gives the cards the places of the top once the member saved it with ranks on', async () => {
     server.use(memberHandler, topHandler, ...savedTop(true));

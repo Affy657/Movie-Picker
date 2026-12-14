@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -9,7 +9,6 @@ import {
   useNavigate,
   type NavigateFunction,
 } from 'react-router';
-import { setupServer } from 'msw/node';
 import EventDetail from '@/features/events/pages/EventDetail';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
@@ -29,6 +28,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { setStoredParticipant, getStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { JOIN_PROMPT_ANCHOR_ID } from '@/features/events/joinPrompt';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 beforeAll(() => {
   if (!HTMLDialogElement.prototype.showModal) {
@@ -80,20 +80,17 @@ async function openParticipantsPanel(user: ReturnType<typeof userEvent.setup>) {
 describe('EventDetail (MSW)', () => {
   const slug = 'soiree-msw';
 
-  const server = setupServer(
+  setBaseHandlers(
     authMeGuestHandler,
     ...createEventDetailHandlers({ slug, title: 'Soirée démo' }),
     createJoinHandler(slug),
     ...createSearchAndAddHandlers(slug)
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     sessionStorage.clear();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('signed out: shows the movie night, the movies and the CTAs to join', async () => {
     renderEventDetail(`/e/${slug}`);
@@ -199,7 +196,8 @@ describe('EventDetail (MSW)', () => {
 
   it('shows a missing movie night like the other missing pages: heading, message, filled way home', async () => {
     server.use(
-      http.get(`${TEST_API_V1}/events/slug/:s`, () => apiErrorJson(404, 'event_not_found'))
+      http.get(`${TEST_API_V1}/events/slug/:s`, () => apiErrorJson(404, 'event_not_found')),
+      http.get(`${TEST_API_V1}/events/:s/movies`, () => apiErrorJson(404, 'event_not_found'))
     );
     renderEventDetail('/e/inconnu');
 
@@ -358,7 +356,12 @@ describe('EventDetail (MSW)', () => {
 
   it('as the host, no longer shows a separate "host" link (only the public link)', async () => {
     const user = userEvent.setup();
-    server.use(...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }));
+    server.use(
+      ...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }),
+      http.get(`${TEST_API_V1}/events/${slug}/invitations/eligible-follows`, () =>
+        apiJson<'EligibleFollowsResponse'>({ follows: [] })
+      )
+    );
     renderEventDetail(`/e/${slug}`);
     expect(await screen.findByRole('heading', { name: 'Soirée démo' })).toBeInTheDocument();
     expect(document.title).toBe(pageTitle('Soirée démo'));

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -18,6 +17,7 @@ import {
   type FakeWebAuthn,
 } from '@/test-utils/fakeWebAuthn';
 import { passkeysHere } from '@/features/auth/passkeys/passkeysHere';
+import { server } from '@/mocks/server';
 
 function renderRegister(initialPath = '/register?returnTo=%2F') {
   return render(
@@ -34,13 +34,11 @@ function renderRegister(initialPath = '/register?returnTo=%2F') {
 }
 
 describe('RegisterPage with a passkey', () => {
-  const server = setupServer();
   let sessionActive = false;
   let optionsSent: unknown;
   let signUpSent: unknown;
   let webAuthn: FakeWebAuthn;
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     sessionActive = false;
     optionsSent = undefined;
@@ -74,10 +72,8 @@ describe('RegisterPage with a passkey', () => {
     );
   });
   afterEach(() => {
-    server.resetHandlers();
     webAuthn.restore();
   });
-  afterAll(() => server.close());
 
   async function fillWithPasskey() {
     const user = userEvent.setup();

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { setupServer } from 'msw/node';
 import { delay, http, HttpResponse } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -23,6 +22,7 @@ import {
   type MockWatchedMovie,
 } from '@/mocks/handlers';
 import MyListsPage from './MyListsPage';
+import { server } from '@/mocks/server';
 
 function authedUser(extra: Record<string, unknown> = {}) {
   return http.get(`${TEST_API_V1}/auth/me`, () =>
@@ -198,14 +198,9 @@ async function chooseSort(
 }
 
 describe('MyListsPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('puts À voir, Films vus and Films de mes soirées first as shortcuts, then one row per list, the latest updated first', async () => {
     server.use(...fullServer());

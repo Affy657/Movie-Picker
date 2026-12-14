@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, type InitialEntry } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildShowcaseItem, requestedShowcaseSection } from '@/test-utils/titleItems';
@@ -15,6 +14,7 @@ import {
   TEST_API_V1,
 } from '@/mocks/handlers';
 import CatalogListPage from '@/app/pages/CatalogListPage';
+import { server } from '@/mocks/server';
 
 const SUMMARY = 'Les aventures du jeune sorcier, de son arrivée à Poudlard à la bataille finale.';
 
@@ -102,16 +102,11 @@ function renderSaga() {
 }
 
 describe('CatalogListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows a saga like a list: back to the sagas, its summary, Piocher and its films', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);

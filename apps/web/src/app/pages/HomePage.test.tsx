@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, onTestFinished, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { mockWatchlistItem, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -17,6 +16,7 @@ import { personalYearReview } from '@/test-utils/yearReview';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
 import HomePage from '@/app/pages/HomePage';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
+import { server } from '@/mocks/server';
 
 function showcaseItems(prefix: string, count: number) {
   return Array.from({ length: count }, (_, index) =>
@@ -160,16 +160,11 @@ function renderPage(initialEntry = '/') {
 }
 
 describe('HomePage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('comes back on the genre and the platform picked before leaving', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);

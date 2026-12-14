@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import InboxBell from '@/features/notifications/components/InboxBell';
@@ -9,6 +8,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { ROUTES } from '@/app/routes';
 import { queryKeys } from '@/shared/hooks/queryKeys';
+import { server } from '@/mocks/server';
 
 const UNREAD_COUNT_URL = `${TEST_API_V1}/notifications/inbox/unread-count`;
 
@@ -23,12 +23,6 @@ function renderBell() {
 }
 
 describe('InboxBell (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('affiche un lien vers la page notifications sans badge quand inbox vide', async () => {
     server.use(
       authMeGuestHandler,

@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, onTestFinished, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import UserMenu from '@/app/components/UserMenu';
@@ -14,6 +13,7 @@ import type { UserProfile } from '@/features/auth/types';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { personalYearReview } from '@/test-utils/yearReview';
 import { markYearReviewOpened } from '@/features/groups/yearReview/yearReviewOpened';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const baseUser = buildUserProfile({
   userId: 'u1',
@@ -69,15 +69,12 @@ function renderMenu(user: UserProfile = baseUser) {
 }
 
 describe('UserMenu', () => {
-  const server = setupServer(...createGroupsHandlers());
+  setBaseHandlers(...createGroupsHandlers());
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
     resetPwaInstallRuntime();
   });
-  afterAll(() => server.close());
 
   it('draws the frame the member wears around the avatar of the header button', () => {
     renderMenu({ ...baseUser, avatarFrame: 'flame' });

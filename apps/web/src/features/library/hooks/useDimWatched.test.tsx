@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -9,6 +8,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useDimWatched } from './useDimWatched';
+import { server } from '@/mocks/server';
 
 const profile = buildUserProfile({
   userId: 'u1',
@@ -31,12 +31,6 @@ function useSignedInDimWatched() {
 }
 
 describe('useDimWatched', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('dims at once and saves the choice on the account', async () => {
     let patched: unknown = null;
     server.use(

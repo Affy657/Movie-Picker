@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -21,6 +20,7 @@ import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
 import { passkeysHere, rememberPasskeyHere } from '@/features/auth/passkeys/passkeysHere';
 import type { Passkey } from '@/features/auth/api/passkeysApi';
 import type { UserProfile } from '@/features/auth/types';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const PASSKEYS_URL = `${TEST_API_V1}/auth/me/passkeys`;
 
@@ -70,10 +70,9 @@ async function passkeysCard() {
 }
 
 describe('Passkeys in Connexion et sécurité', () => {
-  const server = setupServer(activeSessionsHandler());
+  setBaseHandlers(activeSessionsHandler());
   let webAuthn: FakeWebAuthn;
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     setSessionHint();
@@ -81,12 +80,10 @@ describe('Passkeys in Connexion et sécurité', () => {
     stubMatchMedia(false);
   });
   afterEach(() => {
-    server.resetHandlers();
     webAuthn.restore();
     clearSessionHint();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('lists the passkeys and marks the one kept on this device', async () => {
     rememberPasskeyHere('pk-mac');

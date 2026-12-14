@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -12,6 +11,7 @@ import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapp
 import { TEST_API_V1, activeSessionsHandler, passkeysHandler } from '@/mocks/handlers';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const ME_NO_PASSWORD = buildUserProfile({
   userId: 'u-oauth-acc',
@@ -41,9 +41,8 @@ function renderAccount(initialPath = '/settings', client?: QueryClient) {
 }
 
 describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
-  const server = setupServer(activeSessionsHandler(), passkeysHandler());
+  setBaseHandlers(activeSessionsHandler(), passkeysHandler());
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     localStorage.setItem('moviepicker-ui-preference', 'light');
@@ -58,11 +57,9 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
     );
   });
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows Google as linked, the only sign-in method, and offers to link GitHub', async () => {
     renderAccount('/settings/securite');

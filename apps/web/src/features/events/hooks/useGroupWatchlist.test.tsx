@@ -1,9 +1,8 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { setupServer } from 'msw/node';
 import { LocaleProvider } from '@/shared/i18n';
 import { createTestQueryClient, withQueryClient } from '@/test-utils/queryWrapper';
 import { createGroupWatchlistHandlers, MOCK_LIST_OWNER } from '@/mocks/handlers';
@@ -14,6 +13,7 @@ import {
   useGroupWatchlistMembershipToggle,
   useRemoveGroupWatchlistItem,
 } from './useGroupWatchlist';
+import { server } from '@/mocks/server';
 
 const perfectDays = {
   tmdbId: 976573,
@@ -24,12 +24,6 @@ const perfectDays = {
 };
 
 const sam = { userId: 'u2', handle: 'sam', displayName: 'Sam', avatarId: null };
-
-const server = setupServer();
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
 
 function wrapper({ children }: { children: ReactNode }) {
   return withQueryClient(<LocaleProvider>{children}</LocaleProvider>, createTestQueryClient());

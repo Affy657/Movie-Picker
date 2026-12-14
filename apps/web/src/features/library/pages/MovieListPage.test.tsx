@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildSearchItem } from '@/test-utils/titleItems';
@@ -23,6 +22,7 @@ import {
 } from '@/mocks/handlers';
 import MovieListPage from './MovieListPage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
+import { server } from '@/mocks/server';
 
 const PROFILE = buildUserProfile({
   userId: 'u1',
@@ -139,15 +139,10 @@ function useServer(lists: MockList[] = [HALLOWEEN], watchlist: MockWatchlistItem
 }
 
 describe('MovieListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the list under a link back to Mes listes, with its count, description and films', async () => {
     server.use(...useServer());

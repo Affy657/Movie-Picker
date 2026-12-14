@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import {
@@ -51,6 +50,7 @@ import { Bookmark, CalendarPlus } from 'lucide-react';
 import SessionGate from '@/app/components/SessionGate';
 import { ROUTES } from '@/app/routes';
 import { clearSessionHint, resetSessionHintMemoryForTests } from '@/features/auth/session-hint';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 vi.setConfig({ testTimeout: 60000, hookTimeout: 60000 });
 
@@ -65,7 +65,7 @@ const AUTH_USER = buildUserProfile({
 const HEAVIEST_PAGE_AXE_BUDGET = 60000;
 
 describe('accessibility (axe)', () => {
-  const server = setupServer(
+  setBaseHandlers(
     authMeGuestHandler,
     http.get(`${TEST_API_V1}/auth/oauth/providers`, () =>
       apiJson<'OAuthProvidersResponse'>({ providers: [] })
@@ -76,13 +76,10 @@ describe('accessibility (axe)', () => {
     createUserStatsHandler('alice')
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
     cleanup();
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   function renderPage(ui: React.ReactElement) {
     const queryClient = createTestQueryClient();

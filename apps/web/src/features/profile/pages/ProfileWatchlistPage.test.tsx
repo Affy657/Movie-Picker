@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { mockWatchlistItem, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -11,6 +10,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import ProfileWatchlistPage from '@/features/profile/pages/ProfileWatchlistPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const ALICE_PROFILE = buildPublicProfile({
   handle: 'alice',
@@ -62,7 +62,7 @@ function renderPage(handle: string) {
 }
 
 describe('ProfileWatchlistPage (MSW)', () => {
-  const server = setupServer(
+  setBaseHandlers(
     authMeGuestHandler,
     http.get(`${TEST_API_V1}/users/:handle`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
     http.get(`${TEST_API_V1}/users/:handle/watchlist`, () =>
@@ -78,12 +78,9 @@ describe('ProfileWatchlistPage (MSW)', () => {
     )
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('shows the title, the counter and the movies to watch, with a link back to the profile', async () => {
     renderPage('alice');

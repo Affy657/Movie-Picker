@@ -1,16 +1,18 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
-import { TEST_API_V1 } from '@/mocks/handlers';
+import { passkeysHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
 import type { ActiveSession } from '@/features/auth/types';
+import { server, setBaseHandlers } from '@/mocks/server';
+
+setBaseHandlers(passkeysHandler());
 
 const SESSIONS_URL = `${TEST_API_V1}/users/me/sessions`;
 
@@ -89,9 +91,6 @@ async function devicesCard() {
 }
 
 describe('Active sessions in Connexion et sécurité', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-27T12:00:00Z'));
@@ -101,11 +100,9 @@ describe('Active sessions in Connexion et sécurité', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
-    server.resetHandlers();
     clearSessionHint();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('lists this device first, then the others with their last activity', async () => {
     server.use(signedIn, listing(THIS_DEVICE, PHONE, LEGACY));

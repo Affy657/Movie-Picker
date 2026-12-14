@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -12,6 +11,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import { personalYearReview } from '@/test-utils/yearReview';
 import { useYearReviewOpened } from '@/features/groups/yearReview/yearReviewOpened';
 import PersonalYearReviewPage from './PersonalYearReviewPage';
+import { server } from '@/mocks/server';
 
 vi.mock('@/features/groups/yearReview/yearReviewCanvas', () => ({
   renderYearReviewImage: vi.fn(),
@@ -37,20 +37,15 @@ function renderPage(path = '/bilan/2026') {
 }
 
 describe('PersonalYearReviewPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     vi.mocked(renderYearReviewImage).mockResolvedValue(new Blob(['jpg'], { type: 'image/jpeg' }));
     URL.createObjectURL = vi.fn(() => 'blob:card');
     URL.revokeObjectURL = vi.fn();
   });
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('opens the story of the member on the cover without a download button', async () => {
     const user = userEvent.setup();

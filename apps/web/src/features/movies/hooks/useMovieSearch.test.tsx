@@ -1,15 +1,15 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { onlineManager, QueryClient } from '@tanstack/react-query';
 import { delay, http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildSearchItem } from '@/test-utils/titleItems';
-import { setupServer } from 'msw/node';
 import type { ReactNode } from 'react';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import type { MovieSearchFilters } from '@/features/movies/api/moviesApi';
 import { useMovieSearch } from '@/features/movies/hooks/useMovieSearch';
+import { server } from '@/mocks/server';
 
 const NO_FILTERS: MovieSearchFilters = {};
 
@@ -27,8 +27,6 @@ const ONE_RESULT = {
   disclaimer: '',
   tmdbAttributionUrl: 'https://www.themoviedb.org/',
 };
-
-const server = setupServer();
 
 type Props = {
   term: string;
@@ -74,13 +72,10 @@ function serveResults(seen: string[] = []) {
 }
 
 describe('useMovieSearch', () => {
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.useRealTimers();
     onlineManager.setOnline(true);
   });
-  afterAll(() => server.close());
 
   it('waits for the typing to settle and sends a single request', async () => {
     const seen = serveResults();

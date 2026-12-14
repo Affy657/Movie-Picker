@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -9,6 +8,7 @@ import { TEST_API_V1 } from '@/mocks/handlers';
 import { letterboxdTop, letterboxdTopItem } from '@/test-utils/letterboxdTop';
 import { THEME_KEYS } from '@/features/movies/showcaseSections';
 import HomeThemeFans from './HomeThemeFans';
+import { server } from '@/mocks/server';
 
 function posters(prefix: string, count: number) {
   return Array.from({ length: count }, (_, index) => ({
@@ -36,12 +36,6 @@ function renderFans() {
 }
 
 describe('HomeThemeFans', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('fans out three posters per theme, in the app order, each leading to its theme', async () => {
     server.use(
       http.get(`${TEST_API_V1}/movies/showcase/themes`, () =>

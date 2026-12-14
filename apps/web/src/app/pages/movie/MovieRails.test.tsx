@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { requestedShowcaseSection, buildShowcaseItem } from '@/test-utils/titleItems';
@@ -11,6 +10,7 @@ import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import MovieRails from '@/app/pages/movie/MovieRails';
 import CatalogListPage from '@/app/pages/CatalogListPage';
 import ShowcaseListPage from '@/app/pages/ShowcaseListPage';
+import { setBaseHandlers } from '@/mocks/server';
 
 const DUNE = { tmdbId: 438631, mediaType: 'movie' as const };
 
@@ -124,11 +124,7 @@ function renderRails() {
 }
 
 describe('MovieRails', () => {
-  const server = setupServer(...handlers);
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
+  setBaseHandlers(...handlers);
 
   it('opens a saga missing from the catalog under its own name', async () => {
     const user = userEvent.setup();

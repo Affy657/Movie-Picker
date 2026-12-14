@@ -1,16 +1,16 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import GuestReturnLinkSync from '@/app/components/GuestReturnLinkSync';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { captureGuestReturnToken, storedGuestReturnToken } from '@/shared/utils/guestReturnLink';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const resumed: unknown[] = [];
-const server = setupServer(
+setBaseHandlers(
   http.post(`${TEST_API_V1}/auth/guest/resume`, async ({ request }) => {
     resumed.push(await request.json());
     return apiJson<'GuestResumeResponse'>({ displayName: 'Hugo' });
@@ -32,13 +32,10 @@ function openWithLink(token: string) {
 }
 
 describe('GuestReturnLinkSync', () => {
-  beforeAll(() => server.listen());
   beforeEach(() => {
     localStorage.clear();
     resumed.length = 0;
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('takes back the place of the return link the page was opened with', async () => {
     openWithLink('tok_1');

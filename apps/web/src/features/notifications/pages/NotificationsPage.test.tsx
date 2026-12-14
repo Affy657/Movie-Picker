@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import NotificationsPage from '@/features/notifications/pages/NotificationsPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -10,6 +9,7 @@ import { TEST_API_V1, listSummaryOf, groupSummaryOf } from '@/mocks/handlers';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { ROUTES } from '@/app/routes';
+import { server } from '@/mocks/server';
 
 function renderPage() {
   return render(
@@ -139,12 +139,6 @@ const authedUserHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
 );
 
 describe('NotificationsPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('says the inbox could not load and retries, instead of claiming it is empty', async () => {
     const user = userEvent.setup();
     let calls = 0;

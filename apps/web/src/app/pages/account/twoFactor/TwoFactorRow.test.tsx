@@ -1,16 +1,18 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
-import { TEST_API_V1 } from '@/mocks/handlers';
+import { activeSessionsHandler, passkeysHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
+import { server, setBaseHandlers } from '@/mocks/server';
+
+setBaseHandlers(activeSessionsHandler(), passkeysHandler());
 
 const CODES = [
   '4F7K-9QMB',
@@ -38,7 +40,6 @@ function renderSecurity() {
 }
 
 describe('TwoFactorRow', () => {
-  const server = setupServer();
   let enabled = false;
   let remaining = 0;
   let hasPassword = true;
@@ -64,7 +65,6 @@ describe('TwoFactorRow', () => {
     );
   }
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     enabled = false;
     remaining = 0;
@@ -76,11 +76,9 @@ describe('TwoFactorRow', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
-    server.resetHandlers();
     clearSessionHint();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   async function openSetup(user: ReturnType<typeof userEvent.setup>) {
     renderSecurity();

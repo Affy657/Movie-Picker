@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -15,6 +14,7 @@ import {
   setSessionHint,
 } from '@/features/auth/session-hint';
 import { ROUTES } from '@/app/routes';
+import { server } from '@/mocks/server';
 
 const ME = buildUserProfile({
   userId: 'u-gate',
@@ -49,16 +49,11 @@ function renderGate(entry: string = ROUTES.watchlist) {
   );
 }
 
-const server = setupServer();
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => {
   resetSessionHintMemoryForTests();
   clearSessionHint();
   pageRenders = 0;
 });
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
 
 describe('SessionGate', () => {
   it('renders the signed-out state without ever mounting the page when no session is possible', async () => {

@@ -1,8 +1,7 @@
-import { afterEach, afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { delay, http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildEventMovie } from '@/test-utils/eventMovie';
@@ -15,6 +14,7 @@ import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapp
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import type { WatchlistItem } from '@/features/movies/api/watchlistApi';
+import { server } from '@/mocks/server';
 
 const MOVIE: WatchlistItem = {
   tmdbId: 200,
@@ -54,12 +54,6 @@ beforeAll(() => {
 });
 
 describe('ProposeToEventModal (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('affiche le titre avec le nom du film', async () => {
     server.use(
       authMeGuestHandler,

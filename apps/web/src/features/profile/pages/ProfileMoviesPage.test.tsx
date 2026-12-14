@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildWatchedMovie } from '@/test-utils/titleItems';
@@ -12,6 +11,7 @@ import ProfileMoviesPage from '@/features/profile/pages/ProfileMoviesPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
 import { authMeGuestHandler, createSavedListsHandlers, TEST_API_V1 } from '@/mocks/handlers';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const ALICE_PROFILE = buildPublicProfile({
   handle: 'alice',
@@ -60,7 +60,7 @@ function renderPage(handle: string) {
 }
 
 describe('ProfileMoviesPage (MSW)', () => {
-  const server = setupServer(
+  setBaseHandlers(
     http.get(`${TEST_API_V1}/users/:handle`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
     http.get(`${TEST_API_V1}/users/:handle/watched-movies`, () =>
       apiJson<'UserWatchedMoviesResponse'>({
@@ -75,12 +75,9 @@ describe('ProfileMoviesPage (MSW)', () => {
     )
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('affiche le titre, le sous-titre et les films vus', async () => {
     renderPage('alice');

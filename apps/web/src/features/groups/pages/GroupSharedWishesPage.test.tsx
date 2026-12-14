@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -14,6 +13,7 @@ import {
   type MockListPerson,
 } from '@/mocks/handlers';
 import GroupSharedWishesPage from './GroupSharedWishesPage';
+import { server } from '@/mocks/server';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
@@ -70,14 +70,9 @@ function renderPage() {
 }
 
 describe('GroupSharedWishesPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('lists every shared wish under a link back to its group', async () => {
     const wishes = Array.from({ length: 12 }, (_, index) => wish(index + 1, `Envie ${index + 1}`));

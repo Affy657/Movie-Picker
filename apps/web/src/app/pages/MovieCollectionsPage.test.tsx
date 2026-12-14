@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -15,6 +14,7 @@ import {
 } from '@/mocks/handlers';
 import { pickSort } from '@/test-utils/sortMenu';
 import MovieCollectionsPage from '@/app/pages/MovieCollectionsPage';
+import { server } from '@/mocks/server';
 
 const collectionsHandler = http.get(`${TEST_API_V1}/movies/collections`, () =>
   apiJson<'MovieCollectionListResponse'>({
@@ -92,12 +92,6 @@ function rowOf(name: string) {
 }
 
 describe('MovieCollectionsPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('keeps the order served by the API by default', async () => {
     server.use(authMeGuestHandler, collectionsHandler);
     renderPage();

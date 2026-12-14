@@ -1,22 +1,17 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import OAuthProviderButtons from '@/features/auth/components/OAuthProviderButtons';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
+import { server } from '@/mocks/server';
 
 describe('OAuthProviderButtons (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => localStorage.setItem('moviepicker-locale', 'fr'));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('renders nothing when no provider is configured', async () => {
     server.use(
