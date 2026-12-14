@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.72.0] - 2026-12-14
+
 ### Added
 
 - **Une app installée qui s’ouvre comme une vraie app sur iPhone et iPad** : plus d’écran blanc au lancement, mais le logo sur un fond clair ou sombre selon le thème de l’appareil (pour en profiter, retirez l’icône puis ajoutez-la de nouveau à l’écran d’accueil). L’icône affiche aussi le nombre de notifications non lues.
@@ -1765,7 +1767,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.71.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.72.0...HEAD
+[1.72.0]: https://github.com/Affy657/Movie-Picker/compare/v1.71.0...v1.72.0
 [1.71.0]: https://github.com/Affy657/Movie-Picker/compare/v1.70.0...v1.71.0
 [1.70.0]: https://github.com/Affy657/Movie-Picker/compare/v1.69.4...v1.70.0
 [1.69.4]: https://github.com/Affy657/Movie-Picker/compare/v1.69.3...v1.69.4
