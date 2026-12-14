@@ -149,6 +149,30 @@ public sealed class SetEventCoHostHandlerTests
     }
 
     [Fact]
+    public async Task AGuestWithoutAccountCannotBeNamedCoHost()
+    {
+        var (night, _, _) = await NightAsync();
+        var guestWithoutAccount = await _participants.AddAsync(Participant(night.Id, "Léo", "guest-account") with { IsGuest = true });
+
+        var ex = await Assert.ThrowsAsync<BadRequestException>(() =>
+            Handler().HandleAsync(Creator, "jeudi-cine", guestWithoutAccount.Id, coHost: true));
+
+        Assert.Equal(ErrorCodes.CoHostTargetInvalid, ex.Reason);
+        Assert.Empty((await ReloadAsync()).CoHostUserIds);
+    }
+
+    [Fact]
+    public async Task AGuestWithoutAccountNamedBeforeTheRule_CanStillBeWithdrawn()
+    {
+        var (night, _, _) = await NightAsync(coHosts: ["guest-account"]);
+        var guestWithoutAccount = await _participants.AddAsync(Participant(night.Id, "Léo", "guest-account") with { IsGuest = true });
+
+        await Handler().HandleAsync(Creator, "jeudi-cine", guestWithoutAccount.Id, coHost: false);
+
+        Assert.Empty((await ReloadAsync()).CoHostUserIds);
+    }
+
+    [Fact]
     public async Task AnUnknownParticipant_IsNotFound()
     {
         await NightAsync();
