@@ -81,6 +81,14 @@ for (const iphone of IPHONES) {
       expect(await smallestFieldFontSize(page)).toBeGreaterThanOrEqual(IOS_ZOOM_FREE_FONT_SIZE_PX);
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
     });
+
+    test('the presentation video opens in a window that fits the screen', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Voir la vidéo (2 min)' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Movie Picker en 2 minutes' });
+      await expect(dialog.locator('video')).toBeVisible();
+      await expect.poll(() => boxOutsideViewport(page, 'dialog[open]')).toBeLessThanOrEqual(1);
+    });
   });
 }
 

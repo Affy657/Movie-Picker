@@ -88,6 +88,17 @@ export const en: BaseLocale = {
       howItWorks: 'How it works',
     },
     searchExamplesLabel: 'For example',
+    visitor: {
+      titleLead: 'Pick tonight’s film',
+      titleAccent: 'without losing the night to it.',
+      lead: 'Everyone suggests films, everyone votes, the wheel decides. Friends join from a link, no account needed.',
+      create: 'Create a night',
+      watchVideo: 'Watch the video (2 min)',
+      note: 'Free, no ads.',
+      pausePreview: 'Pause the preview',
+      playPreview: 'Play the preview',
+      videoTitle: 'Movie Picker in 2 minutes',
+    },
   },
 
   onboarding: {
@@ -370,7 +381,6 @@ export const en: BaseLocale = {
       lead: 'Create the event, share the link, everyone suggests films and votes. Still no agreement? The wheel decides.',
       free: 'Free, no ads.',
       alreadyAccount: 'Already have an account?',
-      seeHow: 'See how it works',
     },
     demo: {
       cardLabel: 'Preview of a movie night in Movie Picker',
@@ -535,7 +545,7 @@ export const en: BaseLocale = {
       title: 'What we get asked the most',
       q1: {
         q: 'Do I need an account to join a movie night?',
-        a: 'Yes. It takes thirty seconds with an email, or one click with Google or GitHub. That is what lets you find your events again and know who suggested and voted for what.',
+        a: 'No. Friends open the link, pick a first name and take part: suggestions, votes and rating. An account is needed to create a night and to find your past nights again.',
       },
       q2: {
         q: 'Is it really free?',

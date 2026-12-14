@@ -89,6 +89,17 @@ export const fr = {
       howItWorks: 'Comment ça marche',
     },
     searchExamplesLabel: 'Par exemple',
+    visitor: {
+      titleLead: 'Choisissez le film de la soirée,',
+      titleAccent: 'sans y passer la soirée.',
+      lead: 'Chacun propose ses films, tout le monde vote, la roue tranche. Vos amis rejoignent par un lien, sans compte.',
+      create: 'Créer une soirée',
+      watchVideo: 'Voir la vidéo (2 min)',
+      note: 'Gratuit, sans publicité.',
+      pausePreview: 'Mettre l’extrait en pause',
+      playPreview: 'Lancer l’extrait',
+      videoTitle: 'Movie Picker en 2 minutes',
+    },
   },
 
   onboarding: {
@@ -373,7 +384,6 @@ export const fr = {
       lead: 'Créez la soirée, partagez le lien, chacun propose ses films et vote. Toujours pas d’accord ? La roue tranche.',
       free: 'Gratuit, sans publicité.',
       alreadyAccount: 'Déjà un compte ?',
-      seeHow: 'Voir comment ça marche',
     },
     demo: {
       cardLabel: 'Aperçu d’une soirée dans Movie Picker',
@@ -538,7 +548,7 @@ export const fr = {
       title: 'Ce qu’on nous demande le plus',
       q1: {
         q: 'Faut-il un compte pour rejoindre une soirée ?',
-        a: 'Oui. Il se crée en trente secondes avec un e-mail, ou en un clic avec Google ou GitHub. C’est ce qui permet de retrouver vos soirées et de savoir qui a proposé et voté quoi.',
+        a: 'Non. Vos amis ouvrent le lien, choisissent un prénom et participent : propositions, votes et note. Il faut un compte pour créer une soirée et retrouver ses soirées passées.',
       },
       q2: {
         q: 'C’est vraiment gratuit ?',

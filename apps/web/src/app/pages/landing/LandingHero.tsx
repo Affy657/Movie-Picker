@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router';
+import { Play } from 'lucide-react';
 import Avatar from '@/shared/components/Avatar';
-import { buttonClass } from '@/shared/components/Button';
+import Button, { buttonClass } from '@/shared/components/Button';
+import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { ROUTES } from '@/app/routes';
+import PresentationVideoDialog from '../home/PresentationVideoDialog';
 import EventPreviewCard from './EventPreviewCard';
-import { LANDING_ANCHORS } from './anchors';
 import demo from './landingDemo.module.css';
 import shared from './landingShared.module.css';
 import styles from './LandingHero.module.css';
@@ -15,6 +18,7 @@ export default function LandingHero() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const isSignedIn = !!user;
+  const [videoOpen, setVideoOpen] = useState(false);
 
   return (
     <section className={clsx('on-dark', shared.ink, styles.hero)} aria-labelledby="landing-hero">
@@ -41,9 +45,10 @@ export default function LandingHero() {
             >
               {isSignedIn ? t('events.myEvents.createCta') : t('home.ctaRegister')}
             </Link>
-            <a href={`#${LANDING_ANCHORS.steps}`} className={buttonClass({ size: 'lg' })}>
-              {t('landing.hero.seeHow')}
-            </a>
+            <Button size="lg" onClick={() => setVideoOpen(true)}>
+              <Play size={ICON_SIZE.sm} aria-hidden />
+              {t('home.visitor.watchVideo')}
+            </Button>
           </div>
 
           <p className={styles.note}>
@@ -72,6 +77,7 @@ export default function LandingHero() {
           </p>
         </div>
       </div>
+      <PresentationVideoDialog open={videoOpen} onClose={() => setVideoOpen(false)} />
     </section>
   );
 }

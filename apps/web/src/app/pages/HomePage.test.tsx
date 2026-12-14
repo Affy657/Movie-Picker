@@ -17,6 +17,7 @@ import { stubHoverCapability } from '@/test-utils/matchMedia';
 import HomePage from '@/app/pages/HomePage';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
 import { server } from '@/mocks/server';
+import { resetSessionHintMemoryForTests } from '@/features/auth/session-hint';
 
 function showcaseItems(prefix: string, count: number) {
   return Array.from({ length: count }, (_, index) =>
@@ -293,14 +294,40 @@ describe('HomePage', () => {
     await waitFor(() => expect(requested).toEqual(expect.arrayContaining(LOWER_ROWS)));
   });
 
-  it('ouvre sur un titre de niveau un et son introduction', () => {
+  it('ouvre sur un titre de niveau un et son introduction', async () => {
+    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
+    expect(
+      screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/parcourez les sélections/i)).toBeInTheDocument();
+  });
+
+  it('presents the app to a visitor without a session, before any search', () => {
+    localStorage.removeItem('mp.session-hint');
+    resetSessionHintMemoryForTests();
+    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
+    renderPage();
+
+    expect(
+      screen.getByRole('heading', { name: /sans y passer la soirée/i, level: 1 })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voir la vidéo (2 min)' })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/chercher un film/i)).not.toBeInTheDocument();
+  });
+
+  it('keeps the member top while a remembered session loads, then presents the app if it is gone', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
 
     expect(
       screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })
     ).toBeInTheDocument();
-    expect(screen.getByText(/parcourez les sélections/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /sans y passer la soirée/i, level: 1 })
+    ).toBeInTheDocument();
   });
 
   it('aligns the rows on a single heading level under the h1', async () => {
@@ -769,7 +796,7 @@ describe('HomePage', () => {
   });
 
   it('leads the search to the results page', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
+    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
     renderPage();
 
     await userEvent.type(screen.getByLabelText(/chercher un film/i), 'dune{enter}');
@@ -780,7 +807,7 @@ describe('HomePage', () => {
   });
 
   it('starts a search from a suggested example', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
+    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
     renderPage();
 
     await userEvent.click(screen.getByRole('button', { name: 'Dune' }));
@@ -928,7 +955,7 @@ describe('HomePage', () => {
 
     expect((await screen.findAllByText(/momentanément indisponible/i)).length).toBeGreaterThan(0);
     expect(
-      screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })
+      screen.getByRole('heading', { name: /sans y passer la soirée/i, level: 1 })
     ).toBeInTheDocument();
   });
 

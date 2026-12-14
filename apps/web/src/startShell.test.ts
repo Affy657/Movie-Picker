@@ -90,7 +90,9 @@ function homeShellScript(): string {
   return script!;
 }
 
-function paintHomeShell(lang: 'fr' | 'en'): HTMLElement {
+function paintHomeShell(lang: 'fr' | 'en', { signedIn = true } = {}): HTMLElement {
+  if (signedIn) localStorage.setItem('mp.session-hint', '1');
+  else localStorage.removeItem('mp.session-hint');
   document.documentElement.lang = lang;
   document.documentElement.dataset.startRoute = 'home';
   document.body.innerHTML =
@@ -117,6 +119,23 @@ describe('coquille de demarrage', () => {
       expect(title.firstChild?.textContent).toBe(locale.home.title);
       expect(title.querySelector('br')).not.toBeNull();
       expect(title.querySelector('.splash-intro')).toHaveTextContent(locale.home.intro);
+      expect(title.querySelector('.splash-intro')?.tagName).toBe('SPAN');
+    }
+  );
+
+  it.each([
+    ['fr', fr],
+    ['en', en],
+  ] as const)(
+    'paints the visitor title and lead in one text block when no session is remembered, in %s',
+    (lang, locale) => {
+      const title = paintHomeShell(lang, { signedIn: false });
+
+      expect(title.firstChild?.textContent).toBe(
+        `${locale.home.visitor.titleLead} ${locale.home.visitor.titleAccent}`
+      );
+      expect(title.querySelector('br')).not.toBeNull();
+      expect(title.querySelector('.splash-intro')).toHaveTextContent(locale.home.visitor.lead);
       expect(title.querySelector('.splash-intro')?.tagName).toBe('SPAN');
     }
   );

@@ -135,18 +135,21 @@ describe('App (routes)', () => {
       expect(mark).not.toHaveClass(brandStyles.animated!);
     });
 
-    it("route / affiche la home d'exploration, plus la landing", async () => {
+    it("route / présente l'app au-dessus de la home d'exploration, plus la landing", async () => {
       server.use(authMeGuestHandler);
       renderRoutes(['/']);
       expect(
         await screen.findByRole(
           'heading',
-          { name: /on regarde ce soir/i, level: 1 },
+          { name: /sans y passer la soirée/i, level: 1 },
           { timeout: 20000 }
         )
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('heading', { name: /choisissez le film de la soirée/i })
+        await screen.findByRole('heading', { name: /tendances de la semaine/i, level: 2 })
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: /ce qu.on nous demande le plus/i })
       ).not.toBeInTheDocument();
     });
 
@@ -155,7 +158,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       const banner = screen.getByRole('banner');
@@ -408,7 +411,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       const navs = screen.getAllByRole('navigation', { name: /navigation principale/i });
@@ -472,7 +475,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       const banner = screen.getByRole('banner');
@@ -495,7 +498,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       expect(screen.queryByRole('button', { name: /nouveautés/i })).not.toBeInTheDocument();
@@ -708,7 +711,7 @@ describe('App (routes)', () => {
     renderRoutes(['/']);
     await screen.findByRole(
       'heading',
-      { name: /on regarde ce soir/i, level: 1 },
+      { name: /sans y passer la soirée/i, level: 1 },
       { timeout: 20000 }
     );
     await waitFor(() => {
