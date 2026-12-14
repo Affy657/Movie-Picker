@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.69.4] - 2026-12-14
+
 ### Fixed
 
 - **Des petits défauts d’affichage corrigés** : le thème d’une soirée garde ses accents (COMÉDIE), les rangées Vidéos et Distribution d’une fiche film gardent leur marge sur téléphone une fois défilées, et un lien en forme de bouton a la même hauteur qu’un bouton à côté.
@@ -1743,7 +1745,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.69.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.69.4...HEAD
+[1.69.4]: https://github.com/Affy657/Movie-Picker/compare/v1.69.3...v1.69.4
 [1.69.3]: https://github.com/Affy657/Movie-Picker/compare/v1.69.2...v1.69.3
 [1.69.2]: https://github.com/Affy657/Movie-Picker/compare/v1.69.1...v1.69.2
 [1.69.1]: https://github.com/Affy657/Movie-Picker/compare/v1.69.0...v1.69.1
