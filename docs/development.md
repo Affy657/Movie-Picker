@@ -234,14 +234,18 @@ La vidéo de présentation se fait en deux temps, sur la même installation que 
 jetable, clé TMDB, seed de Development).
 
 `pnpm run record:demo` tourne les plans dans Chromium et les range dans `artifacts/demo/takes/`,
-un dossier par plan (images JPEG de la capture d'écran continue de Chromium et leur horodatage) :
-une soirée créée depuis l'accueil, les amis qui la rejoignent, les propositions, les votes et la
-roue, puis la fiche d'un film, la page d'un groupe et son classement, le bilan de l'année, les
-avatars, le profil, Pop-corn, le top 500 Letterboxd (lu sur la production, page publique) et trois
-écrans de téléphone. Le compte de démonstration devient Adrien, ses amis du seed Alice, Bob et
-Carla. Un curseur dessiné dans la page montre chaque clic. Des noms de plans en argument n'en
-rejouent qu'une partie (`night`, `film`, `group`, `bilan`, `avatars`, `profile`, `popcorn`,
-`top500`, `phone`), et `phone` reprend la soirée du dernier `night`.
+un dossier par plan (images JPEG de la capture d'écran continue de Chromium et `take.json`, qui
+horodate chaque image et relève l'instant de chaque clic et la position des éléments montrés, que
+le montage reprend pour couper et cadrer) : une soirée créée depuis l'accueil, le lien d'invitation
+et les amis qui la rejoignent, une invitée sans compte sur téléphone, la pioche filtrée de la
+fenêtre Proposer un film, les propositions des amis, les votes et les réactions, la roue, puis la
+note du film, la fiche d'un film, la page d'un groupe et son classement, le top 500 Letterboxd (lu
+sur la production, page publique) et trois écrans de téléphone. La soirée commence sept minutes
+après sa création, le temps que la note s'ouvre : le plan de la note attend ce début. Le compte de
+démonstration devient Adrien, ses amis du seed Alice, Bob et Carla, l'invitée s'appelle Léa. Un
+curseur dessiné dans la page montre chaque clic. Des noms de plans en argument n'en rejouent qu'une
+partie (`night`, `film`, `group`, `top500`, `phone`), et `phone` reprend la soirée du dernier
+`night`. `DEMO_TAKES` range les plans dans un autre dossier.
 
 Pour que l'adresse affichée dans l'application soit `www.movie-picker.fr`, Chromium résout
 `www.movie-picker.fr` et `api.movie-picker.fr` vers les serveurs locaux : le front se lance avec
@@ -257,15 +261,19 @@ pnpm run edit:demo
 `DEMO_WEB_PORT` et `DEMO_API_PORT` (5173 et 4000 par défaut) disent où tournent les deux serveurs.
 
 `pnpm run edit:demo` monte les plans dans `scripts/demo-video/stage.html` (titres animés, fenêtre
-de navigateur, zooms, accélérations, rafale de pages, téléphones) et encode
+de navigateur, zooms centrés sur les éléments relevés au tournage, accélérations des temps morts,
+téléphones) et encode
 `artifacts/demo/movie-picker.mp4`, en 1920 x 1080 à 30 images par seconde. Le découpage, les
 textes et les mouvements de caméra sont dans `scripts/demo-video/edit.mjs`. Des secondes en
 argument ne rendent que ces images, dans `/tmp/stills/`, pour vérifier un changement sans tout
-encoder. Le README affiche `docs/screenshots/demo.webp`, la conversion en WebP animé à 880 px et
-12 images par seconde (GitHub ne lit pas une vidéo rangée dans le dépôt) :
+encoder, et `--plan` liste les scènes avec leur début et leur durée. Le README affiche `docs/screenshots/demo.webp`, la conversion en WebP animé à 880 px et
+12 images par seconde (GitHub ne lit pas une vidéo rangée dans le dépôt). L'encodeur
+`libwebp_anim` ne réécrit que ce qui change d'une image à l'autre : le fichier tient sous 10 Mo,
+au-delà desquels GitHub peut ne plus afficher une image du README, quand `libwebp` dépasse 17 Mo
+pour la même vidéo :
 
 ```bash
-ffmpeg -i artifacts/demo/movie-picker.mp4 -vf "fps=12,scale=880:-1:flags=lanczos" -c:v libwebp -quality 55 -compression_level 5 -loop 0 -an docs/screenshots/demo.webp
+ffmpeg -i artifacts/demo/movie-picker.mp4 -vf "fps=12,scale=880:-1:flags=lanczos" -c:v libwebp_anim -quality 50 -compression_level 5 -loop 0 -an docs/screenshots/demo.webp
 ```
 
 ## Tests

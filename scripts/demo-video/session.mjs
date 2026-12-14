@@ -29,6 +29,8 @@ export const FRIENDS = [
   },
 ];
 
+export const GUEST_NAME = 'Léa';
+
 export function browserArgs(webPort, apiPort) {
   return [
     `--host-resolver-rules=MAP www.movie-picker.fr:80 127.0.0.1:${webPort}, MAP api.movie-picker.fr:80 127.0.0.1:${apiPort}`,
@@ -62,12 +64,6 @@ export async function present(context, user) {
   if (user.frame) {
     await context.put('/api/v1/users/me/avatar-frame', { data: { frame: user.frame } });
   }
-}
-
-export function tomorrow() {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  return date.toISOString().slice(0, 10);
 }
 
 export async function searchMovie(context, query) {

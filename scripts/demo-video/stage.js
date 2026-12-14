@@ -103,7 +103,9 @@ function buildCaption(spec, root) {
   if (!spec.caption) return null;
   const caption = element('div', 'caption', root);
   if (spec.caption.step) element('div', 'step', caption).textContent = spec.caption.step;
-  element('div', 'text', caption).innerHTML = rich(spec.caption.text);
+  const body = element('div', 'body', caption);
+  element('div', 'text', body).innerHTML = rich(spec.caption.text);
+  if (spec.caption.sub) element('div', 'sub', body).innerHTML = rich(spec.caption.sub);
   if (spec.caption.top !== undefined) caption.style.top = `${spec.caption.top}px`;
   if (spec.caption.left !== undefined) caption.style.left = `${spec.caption.left}px`;
   return caption;

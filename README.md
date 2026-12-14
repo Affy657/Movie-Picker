@@ -28,9 +28,9 @@
 
 <p align="center">
   <img src="docs/screenshots/demo.webp"
-    alt="Movie Picker en 40 secondes : une soirée créée, les amis qui la rejoignent, les films proposés, les votes et la roue qui tire le film, puis la fiche d'un film, le top 500 Letterboxd, un groupe, le bilan de l'année, les avatars, le profil, le mini-jeu et l'application sur téléphone"
+    alt="Movie Picker en vidéo : une soirée créée, le lien envoyé aux amis, une invitée qui la rejoint sans compte, la pioche filtrée, les propositions, les votes et les réactions, la roue qui tire le film, la note après la séance, puis la fiche d'un film, un groupe et son classement, le top 500 Letterboxd et l'application sur téléphone"
     width="880"><br>
-  <sub>Une soirée de la création au tirage, puis le tour de l’application.</sub>
+  <sub>Une soirée de la création à la note du film, puis le tour de l’application.</sub>
 </p>
 
 ## L’auteur

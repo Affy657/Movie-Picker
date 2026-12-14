@@ -145,17 +145,27 @@ export async function startTake(page, directory, { maxWidth, maxHeight, quality 
     maxHeight,
     everyNthFrame: 1,
   });
-  const marks = {};
-  const startedAt = Date.now();
+  const moments = [];
   return {
-    mark(name) {
-      marks[name] = Number(((Date.now() - startedAt) / 1000).toFixed(3));
+    async mark(name, locator) {
+      const at = Date.now();
+      const box = locator ? await locator.boundingBox({ timeout: 3000 }).catch(() => null) : null;
+      moments.push({ name, at, box });
     },
     async stop() {
       await pause(250);
       await client.send('Page.stopScreencast').catch(() => {});
       await client.detach().catch(() => {});
-      const duration = frames.length ? frames.at(-1).t + 0.04 : 0;
+      const duration = frames.length
+        ? Math.max(frames.at(-1).t + 0.04, Date.now() / 1000 - first)
+        : 0;
+      const origin = (first ?? Date.now() / 1000) * 1000;
+      const marks = Object.fromEntries(
+        moments.map(({ name, at, box }) => [
+          name,
+          { t: Number(((at - origin) / 1000).toFixed(3)), ...(box && { box }) },
+        ])
+      );
       writeFileSync(
         path.join(directory, 'take.json'),
         JSON.stringify({ duration, marks, frames }, null, 1)
