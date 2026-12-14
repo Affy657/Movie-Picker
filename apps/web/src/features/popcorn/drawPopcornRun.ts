@@ -64,6 +64,7 @@ export type PopcornScene = {
   passed: string | null;
   effects: PopcornEffects;
   layers: PopcornLayers;
+  rooms: PopcornLayers;
   tints: PopcornTints;
   view: PopcornView;
 };

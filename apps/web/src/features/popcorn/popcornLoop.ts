@@ -6,7 +6,7 @@ import {
   resetPopcornEffects,
   stepPopcornEffects,
 } from './popcornEffects';
-import { cachedPopcornLayers } from './popcornLayers';
+import { cachedPopcornLayers, cachedPopcornRoomLayers } from './popcornLayers';
 import { createPopcornMusic } from './popcornMusic';
 import { readPopcornPalette, readPopcornSkinPalette } from './popcornPalette';
 import { createPopcornFrameWatch, nextPopcornDensity, popcornStartDensity } from './popcornQuality';
@@ -144,6 +144,7 @@ export function startPopcornLoop({
     passed: null,
     effects: createPopcornEffects(),
     layers: cachedPopcornLayers(density * startView.scale),
+    rooms: cachedPopcornRoomLayers(density * startView.scale),
     tints: createPopcornTints(),
     view: startView,
   };
@@ -179,14 +180,20 @@ export function startPopcornLoop({
     }
   };
 
+  const renewLayers = (layerDensity: number) => {
+    scene.layers.release();
+    scene.rooms.release();
+    scene.layers = cachedPopcornLayers(layerDensity);
+    scene.rooms = cachedPopcornRoomLayers(layerDensity);
+  };
+
   const sizeRun = (): boolean => {
     sized = true;
     resized = false;
     const view = fitCanvas(canvas, ctx, density);
     const world = popcornWorldSize(view);
     if (view.scale !== scene.view.scale) {
-      scene.layers.release();
-      scene.layers = cachedPopcornLayers(density * view.scale);
+      renewLayers(density * view.scale);
     }
     scene.view = view;
     if (world.width === run.state.width && world.height === run.state.height) return false;
@@ -199,8 +206,7 @@ export function startPopcornLoop({
     if (lighter === density) return;
     density = lighter;
     scene.view = fitCanvas(canvas, ctx, density);
-    scene.layers.release();
-    scene.layers = cachedPopcornLayers(density * scene.view.scale);
+    renewLayers(density * scene.view.scale);
   };
 
   const watchFrame = (intervalMs: number) => {
@@ -293,6 +299,7 @@ export function startPopcornLoop({
       cancelAnimationFrame(frame);
       music.stop();
       scene.layers.release();
+      scene.rooms.release();
       scene.tints.release();
       document.removeEventListener('visibilitychange', pauseWhenHidden);
       window.removeEventListener('blur', pause);

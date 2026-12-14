@@ -27,7 +27,7 @@ import {
 } from './popcornHall';
 import type { PopcornLayers } from './popcornLayers';
 import type { PopcornPalette } from './popcornPalette';
-import { POPCORN_STAGES } from './popcornRun';
+import { POPCORN_STAGES, type PopcornRoom } from './popcornRun';
 import type { PopcornTint, PopcornTints } from './popcornTint';
 
 export type { PopcornRoomView } from './popcornHall';
@@ -176,8 +176,11 @@ type Painting = {
   palette: PopcornPalette;
   view: PopcornRoomView;
   layers: PopcornLayers;
+  rooms: PopcornLayers;
   tints: PopcornTints;
 };
+
+type Crowd = { room: PopcornRoom; fill: number; cheer: boolean; light: number };
 
 function tintOf(painting: Painting, stage: StageMoment): { key: string; tint: PopcornTint | null } {
   const { palette, view, tints } = painting;
@@ -200,58 +203,55 @@ function tintOf(painting: Painting, stage: StageMoment): { key: string; tint: Po
   return { key, tint: tints.measure(key, screen.width, screen.height, samples) };
 }
 
-function drawBackdrop(painting: Painting, stage: StageMoment) {
-  const { ctx, palette, view, layers } = painting;
-  const room = hallRoomOf(stage.index);
-  const light = stageLight(stage.index);
+function crowdOf(stage: number): Crowd {
+  return { room: hallRoomOf(stage), light: stageLight(stage), ...hallCrowd(stage) };
+}
+
+function crowdKey({ room, fill, cheer, light }: Crowd): string {
+  return `${room}:${fill}:${cheer}:${light}`;
+}
+
+function drawBackdrop(painting: Painting, stage: StageMoment, seated: boolean) {
+  const { ctx, palette, view, rooms } = painting;
+  const crowd = crowdOf(stage.index);
+  const { room, light } = crowd;
   const { key, tint } = tintOf(painting, stage);
-  layers.draw(
+  const box = hallCrowdBox(room, view);
+  rooms.draw(
     ctx,
     {
-      key: `hall:${room}:${view.width}x${view.height}:${view.groundY}:${light}:${key}`,
+      key: `hall:${view.width}x${view.height}:${view.groundY}:${key}:${seated ? crowdKey(crowd) : `${room}:${light}`}`,
       width: view.width,
       height: view.height,
-      paint: (layer) => paintHallBackdrop(layer, palette.hall, view, { room, light, tint }),
+      paint: (layer) => {
+        paintHallBackdrop(layer, palette.hall, view, { room, light, tint });
+        if (!seated) return;
+        layer.save();
+        layer.translate(box.left, box.top);
+        paintHallCrowd(layer, palette.hall, view, crowd);
+        layer.restore();
+      },
     },
     0,
     0
   );
 }
 
-function drawCrowd(painting: Painting, stage: number, offset: { x: number; y: number }) {
-  const { ctx, palette, view, layers } = painting;
-  const room = hallRoomOf(stage);
-  const light = stageLight(stage);
-  const { fill, cheer } = hallCrowd(stage);
-  const box = hallCrowdBox(view);
-  layers.draw(
+function drawMovingCrowd(painting: Painting, offset: { x: number; y: number }) {
+  const { ctx, palette, view, rooms } = painting;
+  const crowd = crowdOf(view.stageTo);
+  const box = hallCrowdBox(crowd.room, view);
+  rooms.draw(
     ctx,
     {
-      key: `crowd:${room}:${view.width}x${view.groundY}:${fill}:${cheer}:${light}`,
-      width: view.width,
+      key: `crowd:${view.width}x${view.groundY}:${crowdKey(crowd)}`,
+      width: box.width,
       height: box.height,
-      paint: (layer) => paintHallCrowd(layer, palette.hall, view, { room, fill, cheer, light }),
+      paint: (layer) => paintHallCrowd(layer, palette.hall, view, crowd),
     },
-    offset.x,
+    box.left + offset.x,
     box.top + offset.y
   );
-}
-
-function drawAudience(painting: Painting) {
-  const { ctx, view } = painting;
-  if (!blending(view)) {
-    const cheering = hallCrowd(view.stageTo).cheer;
-    const sway = cheering ? Math.sin(view.time * CHEER_SWAY) : 0;
-    drawCrowd(painting, view.stageTo, { x: sway, y: -hallStartle(view) });
-    return;
-  }
-  const growing = hallCrowd(view.stageTo).fill >= hallCrowd(view.stageFrom).fill;
-  const [base, arriving] = growing
-    ? [view.stageFrom, view.stageTo]
-    : [view.stageTo, view.stageFrom];
-  const weight = growing ? view.stageBlend : 1 - view.stageBlend;
-  drawCrowd(painting, base, { x: 0, y: 0 });
-  withAlpha(ctx, weight, () => drawCrowd(painting, arriving, { x: 0, y: 0 }));
 }
 
 function drawStrip(painting: Painting, light: number) {
@@ -279,15 +279,20 @@ export function drawPopcornRoom(
   ctx: Ctx,
   palette: PopcornPalette,
   view: PopcornRoomView,
-  { layers, tints }: { layers: PopcornLayers; tints: PopcornTints }
+  { layers, rooms, tints }: { layers: PopcornLayers; rooms: PopcornLayers; tints: PopcornTints }
 ) {
-  const painting: Painting = { ctx, palette, view, layers, tints };
-  const settled = { index: view.stageTo, stageTime: view.stageTime };
+  const painting: Painting = { ctx, palette, view, layers, rooms, tints };
   const changing = blending(view);
+  const usher = changing ? null : hallUsherProgress(view);
+  const cheering = !changing && hallCrowd(view.stageTo).cheer;
+  const sway = cheering ? Math.sin(view.time * CHEER_SWAY) : 0;
+  const startle = changing ? 0 : hallStartle(view);
+  const moving = usher !== null || cheering || startle !== 0;
+  const settled = { index: view.stageTo, stageTime: view.stageTime };
   if (changing) {
-    drawBackdrop(painting, { index: view.stageFrom, stageTime: FINISHED_STAGE_SECONDS });
-    withAlpha(ctx, view.stageBlend, () => drawBackdrop(painting, settled));
-  } else drawBackdrop(painting, settled);
+    drawBackdrop(painting, { index: view.stageFrom, stageTime: FINISHED_STAGE_SECONDS }, true);
+    withAlpha(ctx, view.stageBlend, () => drawBackdrop(painting, settled, true));
+  } else drawBackdrop(painting, settled, !moving);
   const light = blendedLight(view);
   const room = hallRoomOf(view.stageTo);
   const screen = screenOf(view);
@@ -297,10 +302,9 @@ export function drawPopcornRoom(
     opening: hallCurtainOpening(view),
     darkness: hallDarkness(room, light),
   });
-  const usher = hallUsherProgress(view);
   if (usher !== null)
     drawHallUsher(ctx, palette.hall, view, { room, progress: usher, time: view.stageTime });
-  drawAudience(painting);
+  if (moving) drawMovingCrowd(painting, { x: sway, y: -startle });
   drawRoomFade(painting);
   if (changing) {
     drawStrip(painting, stageLight(view.stageFrom));

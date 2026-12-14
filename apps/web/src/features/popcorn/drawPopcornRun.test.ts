@@ -38,7 +38,11 @@ function recordingContext() {
   const context = new Proxy(target, {
     get(store, key: string) {
       if (key in store) return store[key];
-      if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => gradient;
+      if (key === 'createLinearGradient' || key === 'createRadialGradient')
+        return (...args: unknown[]) => {
+          calls.push({ name: key, args });
+          return gradient;
+        };
       return (...args: unknown[]) => {
         calls.push({ name: key, args });
       };
@@ -113,6 +117,7 @@ function scene(overrides: Partial<PopcornScene> = {}): PopcornScene {
     passed: null,
     effects: createPopcornEffects(),
     layers: directPopcornLayers(),
+    rooms: directPopcornLayers(),
     tints: createPopcornTints(() => ({ getContext: () => null }) as unknown as HTMLCanvasElement),
     view: { width: 560, height: 230, scale: 1 },
     ...overrides,
@@ -410,17 +415,17 @@ describe('drawPopcornRun', () => {
         kernels: [{ x: 330, lift: 90, seed: 0, factor: 1, missed: false }],
       });
     const first = recordingContext();
-    drawPopcornRun(first.context, busy(), scene({ layers }));
+    drawPopcornRun(first.context, busy(), scene({ layers, rooms: layers }));
     const painted = layerContexts.length;
     const second = recordingContext();
-    drawPopcornRun(second.context, busy(), scene({ layers }));
+    drawPopcornRun(second.context, busy(), scene({ layers, rooms: layers }));
     const direct = recordingContext();
     drawPopcornRun(direct.context, busy(), scene());
     const arcs = (calls: Call[]) =>
       calls.filter((call) => call.name === 'arc' || call.name === 'ellipse').length;
     expect(painted).toBeGreaterThan(0);
     expect(layerContexts).toHaveLength(painted);
-    expect(second.calls.filter((call) => call.name === 'drawImage').length).toBeGreaterThan(5);
+    expect(second.calls.filter((call) => call.name === 'drawImage').length).toBeGreaterThan(4);
     expect(arcs(second.calls)).toBeLessThan(arcs(direct.calls) - 20);
     expect(second.calls.some((call) => call.name === 'fill' && call.args[0] === 'evenodd')).toBe(
       false
@@ -439,12 +444,55 @@ describe('drawPopcornRun', () => {
       drawPopcornRun(
         context,
         stateWith({ phase: 'play' }),
-        scene({ layers, effects: { ...blending, stageBlend } })
+        scene({ layers, rooms: layers, effects: { ...blending, stageBlend } })
       );
       return painted;
     });
     expect(paintedAfter[0]).toBeGreaterThan(0);
     expect(new Set(paintedAfter).size).toBe(1);
+  });
+
+  it('keeps the seated audience in the copy of the room until it moves', () => {
+    const layers = cachedPopcornLayers(2, () => {
+      return { getContext: () => recordingContext().context } as unknown as HTMLCanvasElement;
+    });
+    const wideCopies = (stage: number, stageTime: number) => {
+      const effects = {
+        ...createPopcornEffects(),
+        stageFrom: stage,
+        stageTo: stage,
+        stageShownAt: 0,
+        clock: stageTime,
+      };
+      const { context, calls } = recordingContext();
+      drawPopcornRun(
+        context,
+        stateWith({ phase: 'play' }),
+        scene({ layers, rooms: layers, effects })
+      );
+      return calls.filter((call) => call.name === 'drawImage' && Number(call.args[3]) > 280).length;
+    };
+    expect(wideCopies(2, 2)).toBe(1);
+    expect(wideCopies(3, 2)).toBe(2);
+  });
+
+  it('draws every room and every change of room with real coordinates', () => {
+    for (let stage = 0; stage < 9; stage++)
+      for (const stageBlend of [0.5, 1]) {
+        const effects = {
+          ...createPopcornEffects(),
+          stageFrom: Math.max(0, stage - 1),
+          stageTo: stage,
+          stageBlend,
+          stageShownAt: 0,
+          clock: 10,
+        };
+        const { context, calls } = recordingContext();
+        drawPopcornRun(context, stateWith({ phase: 'play' }), scene({ effects }));
+        const numbers = calls.flatMap((call) => call.args.filter((arg) => typeof arg === 'number'));
+        expect(numbers.length).toBeGreaterThan(100);
+        expect(numbers.every(Number.isFinite)).toBe(true);
+      }
   });
 
   it('fades from one room to the next instead of cutting', () => {
@@ -461,7 +509,11 @@ describe('drawPopcornRun', () => {
       clock: 0.75,
     };
     const { context, calls } = recordingContext();
-    drawPopcornRun(context, stateWith({ phase: 'play' }), scene({ layers, effects }));
+    drawPopcornRun(
+      context,
+      stateWith({ phase: 'play' }),
+      scene({ layers, rooms: layers, effects })
+    );
     const wholeRooms = calls.filter(
       (call) => call.name === 'drawImage' && call.args[3] === 560 && call.args[4] === 230
     );

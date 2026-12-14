@@ -8,8 +8,8 @@ type Size = Pick<PopcornRoomView, 'width' | 'groundY'>;
 
 export type HallCrowdLook = { room: PopcornRoom; fill: number; cheer: boolean; light: number };
 
-const PEOPLE_TOP_MARGIN = 34;
-const PEOPLE_BOTTOM_MARGIN = 4;
+const BOX_MARGIN = 1;
+const ARMS = { spread: 2.31, reach: 4.2, width: 0.35 } as const;
 const HEAD_RADIUS = 7.6;
 const SEATED_DROP = 3;
 const CHEERING_SHARE = 0.45;
@@ -69,20 +69,45 @@ function person(
     layer.fill();
   }
   if (!cheer) return;
-  layer.lineWidth = radius * 0.7;
+  layer.lineWidth = radius * ARMS.width * 2;
   layer.lineCap = 'round';
   layer.beginPath();
+  const raised = radius * ARMS.spread;
   layer.moveTo(x - shoulders * 0.7, base - radius * 1.2);
-  layer.lineTo(x - shoulders * 1.1, base - radius * 4.2);
+  layer.lineTo(x - raised, base - radius * ARMS.reach);
   layer.moveTo(x + shoulders * 0.7, base - radius * 1.2);
-  layer.lineTo(x + shoulders * 1.1, base - radius * 4.2);
+  layer.lineTo(x + raised, base - radius * ARMS.reach);
   layer.stroke();
 }
 
-export function hallCrowdBox(size: Size): { top: number; height: number } {
-  const geometry = hallGeometry(size);
-  const top = geometry.floor - PEOPLE_TOP_MARGIN;
-  return { top, height: geometry.frontTop - top + PEOPLE_BOTTOM_MARGIN };
+export type HallCrowdBox = { left: number; top: number; width: number; height: number };
+
+export function hallCrowdBox(room: PopcornRoom, size: Size): HallCrowdBox {
+  let left = size.width;
+  let right = 0;
+  let top = size.groundY;
+  let bottom = 0;
+  for (const row of hallRows(room, size)) {
+    const first = row.seats[0];
+    const last = row.seats.at(-1);
+    if (first === undefined || last === undefined) continue;
+    const radius = HEAD_RADIUS * row.scale;
+    const reach = radius * (ARMS.spread + ARMS.width);
+    const base = row.top + SEATED_DROP * row.scale;
+    left = Math.min(left, first + row.seatWidth / 2 - reach);
+    right = Math.max(right, last + row.seatWidth / 2 + reach);
+    top = Math.min(top, base - radius * (ARMS.reach + ARMS.width));
+    bottom = Math.max(bottom, base);
+  }
+  if (right <= left) return { left: 0, top: 0, width: 1, height: 1 };
+  const x = Math.floor(left - BOX_MARGIN);
+  const y = Math.floor(top - BOX_MARGIN);
+  return {
+    left: x,
+    top: y,
+    width: Math.ceil(right + BOX_MARGIN) - x,
+    height: Math.ceil(bottom + BOX_MARGIN) - y,
+  };
 }
 
 export function paintHallCrowd(
@@ -91,10 +116,10 @@ export function paintHallCrowd(
   size: Size,
   look: HallCrowdLook
 ) {
-  const { top } = hallCrowdBox(size);
+  const box = hallCrowdBox(look.room, size);
   const tone = headTone(hall, look.room);
   const body = popcornMix(tone.head, tone.seat, look.light * LIT_BODY);
-  layer.translate(0, -top);
+  layer.translate(-box.left, -box.top);
   layer.fillStyle = body;
   layer.strokeStyle = body;
   hallRows(look.room, size).forEach((row, rowIndex) => {
