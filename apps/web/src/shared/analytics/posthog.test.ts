@@ -10,6 +10,7 @@ import {
   redactCapturedUrls,
   resetIdentity,
   resetPostHogForTests,
+  sanitizeCapturedProperties,
   stripPersonPii,
 } from '@/shared/analytics/posthog';
 
@@ -42,6 +43,37 @@ describe('stripPersonPii', () => {
 
   it('laisse passer undefined', () => {
     expect(stripPersonPii(undefined)).toBeUndefined();
+  });
+});
+
+describe('sanitizeCapturedProperties', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function stubDisplayMode(standalone: boolean): void {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({ matches: standalone && query === '(display-mode: standalone)' }))
+    );
+  }
+
+  it('tells an event sent from the app opened on the home screen', () => {
+    stubDisplayMode(true);
+
+    expect(sanitizeCapturedProperties({ value: 1, handle: 'lea' })).toEqual({
+      value: 1,
+      display_mode: 'standalone',
+    });
+  });
+
+  it('tells an event sent from a browser tab', () => {
+    stubDisplayMode(false);
+
+    expect(sanitizeCapturedProperties({ value: 1 })).toEqual({
+      value: 1,
+      display_mode: 'browser',
+    });
   });
 });
 
@@ -197,6 +229,7 @@ describe('initPostHog', () => {
         capture_dead_clicks: false,
         capture_exceptions: false,
         mask_personal_data_properties: true,
+        sanitize_properties: sanitizeCapturedProperties,
         custom_personal_data_properties: expect.arrayContaining(['token', 'host', 'api_key']),
       })
     );
