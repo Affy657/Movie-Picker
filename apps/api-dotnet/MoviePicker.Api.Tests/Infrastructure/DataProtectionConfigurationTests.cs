@@ -8,6 +8,7 @@ using MongoDB.Driver;
 using Moq;
 using MoviePicker.Api.Infrastructure;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
+using MoviePicker.Api.Infrastructure.Security;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure;
@@ -83,6 +84,33 @@ public sealed class DataProtectionConfigurationTests
         var options = ResolveKeyManagementOptions(provider);
 
         Assert.Null(options.XmlRepository);
+    }
+
+    [Fact]
+    public void AddSharedDataProtection_WithAnEncryptionKey_SealsTheNewKeys()
+    {
+        var builder = BuildWith(new Dictionary<string, string?>
+        {
+            [DataProtectionKeyEncryptionKey.ConfigurationKey] = Convert.ToBase64String(new byte[32])
+        });
+
+        builder.AddSharedDataProtection();
+
+        using var provider = builder.Services.BuildServiceProvider();
+        Assert.IsType<AesGcmXmlEncryptor>(ResolveKeyManagementOptions(provider).XmlEncryptor);
+        Assert.True(provider.GetRequiredService<DataProtectionKeyEncryptionKey>().IsConfigured);
+    }
+
+    [Fact]
+    public void AddSharedDataProtection_WithoutAnEncryptionKey_StillKnowsItHasNone()
+    {
+        var builder = BuildWith([]);
+
+        builder.AddSharedDataProtection();
+
+        using var provider = builder.Services.BuildServiceProvider();
+        Assert.Null(ResolveKeyManagementOptions(provider).XmlEncryptor);
+        Assert.False(provider.GetRequiredService<DataProtectionKeyEncryptionKey>().IsConfigured);
     }
 
     [Fact]

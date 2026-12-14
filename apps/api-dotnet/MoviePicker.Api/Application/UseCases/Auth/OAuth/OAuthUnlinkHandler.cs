@@ -36,9 +36,7 @@ public sealed class OAuthUnlinkHandler : IOAuthUnlinkHandler
         if (!PasskeyRules.HasSignInMethodBesides(user, provider))
             throw Errors.LastLoginMethod();
 
-        var hasPassword = !string.IsNullOrEmpty(user.PasswordHash);
-
-        if (!hasPassword && !recentlyAuthenticated)
+        if (!recentlyAuthenticated)
         {
             _logger.LogWarning("OAuth unlink: refused on a stale session for {UserId}", LogText.SingleLine(userId));
             throw Errors.ReauthenticationRequired();

@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using Microsoft.AspNetCore.DataProtection.Repositories;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
@@ -25,6 +26,19 @@ public sealed class MongoXmlRepository : IXmlRepository
         return elements;
     }
 
+    public IReadOnlyList<StoredKeyElement> GetElementsAwaitingEncryption()
+    {
+        var plain = Builders<DataProtectionKeyDocument>.Filter.Regex(
+            x => x.Xml, new BsonRegularExpression("requiresEncryption=\"true\"", "i"));
+        return _collection.Find(plain).ToList()
+            .Select(doc => new StoredKeyElement(doc.Id, XElement.Parse(doc.Xml)))
+            .ToList();
+    }
+
+    public bool HasSealedElements() =>
+        _collection.Find(Builders<DataProtectionKeyDocument>.Filter.Regex(
+            x => x.Xml, new BsonRegularExpression("encryptedSecret"))).Any();
+
     public void StoreElement(XElement element, string friendlyName)
     {
         var id = string.IsNullOrWhiteSpace(friendlyName)
@@ -38,3 +52,5 @@ public sealed class MongoXmlRepository : IXmlRepository
         _collection.ReplaceOne(x => x.Id == id, doc, new ReplaceOptions { IsUpsert = true });
     }
 }
+
+public sealed record StoredKeyElement(string FriendlyName, XElement Element);

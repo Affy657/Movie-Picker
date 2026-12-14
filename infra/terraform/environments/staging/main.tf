@@ -5,6 +5,7 @@ locals {
   production                        = data.terraform_remote_state.production.outputs
 
   own_secret_names = toset([
+    "DATA_PROTECTION_KEY_ENCRYPTION_KEY",
     "MONGODB_URI",
     "OAUTH_GITHUB_CLIENT_ID",
     "OAUTH_GITHUB_CLIENT_SECRET",
@@ -92,10 +93,19 @@ resource "google_secret_manager_secret_iam_member" "shared" {
 }
 
 resource "google_secret_manager_secret_iam_member" "ci_sees_optional_versions" {
+  for_each = toset(["DOES_THE_DOG_DIE_API_KEY", "STAGING_DATA_PROTECTION_KEY_ENCRYPTION_KEY"])
+
   project   = var.project_id
-  secret_id = "DOES_THE_DOG_DIE_API_KEY"
+  secret_id = each.value
   role      = "roles/secretmanager.viewer"
   member    = "serviceAccount:${module.ci.email}"
+
+  depends_on = [module.api_secrets]
+}
+
+moved {
+  from = google_secret_manager_secret_iam_member.ci_sees_optional_versions
+  to   = google_secret_manager_secret_iam_member.ci_sees_optional_versions["DOES_THE_DOG_DIE_API_KEY"]
 }
 
 module "api" {
