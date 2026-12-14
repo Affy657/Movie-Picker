@@ -127,8 +127,15 @@ public sealed class DataProtectionKeyEncryptionTests
     [Fact]
     public async Task WithoutMongo_TheKeyRingGuardHasNothingToCheck()
     {
-        await new DataProtectionKeyRingGuard(null, KeyFrom(null)).StartAsync(CancellationToken.None);
-        await new DataProtectionKeyRingGuard(null, KeyFrom(null)).StopAsync(CancellationToken.None);
+        var guard = new DataProtectionKeyRingGuard(null, KeyFrom(null));
+
+        var failure = await Record.ExceptionAsync(async () =>
+        {
+            await guard.StartAsync(CancellationToken.None);
+            await guard.StopAsync(CancellationToken.None);
+        });
+
+        Assert.Null(failure);
     }
 
     [Fact]
