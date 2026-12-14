@@ -94,7 +94,11 @@
           stored = localStorage.getItem('moviepicker-locale');
         } catch {}
         document.documentElement.lang = stored === 'en' ? 'en' : 'fr';
-        if (location.pathname === '/') document.documentElement.dataset.startRoute = 'home';
+        var installed =
+          navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+        if (location.pathname === '/' && !installed) {
+          document.documentElement.dataset.startRoute = 'home';
+        }
       })();
     </script>
     <style>

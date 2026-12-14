@@ -8,6 +8,11 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Une app installée qui s’ouvre comme une vraie app sur iPhone et iPad** : plus d’écran blanc au lancement, mais le logo sur un fond clair ou sombre selon le thème de l’appareil (pour en profiter, retirez l’icône puis ajoutez-la de nouveau à l’écran d’accueil). L’icône affiche aussi le nombre de notifications non lues.
+- **Un guide d’installation à jour pour iOS 26** : sur iPhone, le bouton Installer l’app explique en quatre étapes où trouver Partager, désormais rangé derrière ⋯ dans Safari.
+
 ## [1.69.3] - 2026-12-14
 
 ### Changed

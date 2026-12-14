@@ -6,6 +6,7 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { PRERENDERED_ROUTES } from '@/app/prerenderRoutes';
 import { ROUTES } from '@/app/routes';
+import { countOneMoreOnAppBadge } from '@/shared/pwa/appBadge';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -90,13 +91,16 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: '/icons/clap-192x192.png',
-      badge: '/icons/clap-64x64.png',
-      tag: data.tag,
-      data: data.url ? { url: data.url } : undefined,
-    })
+    Promise.all([
+      self.registration.showNotification(data.title, {
+        body: data.body,
+        icon: '/icons/clap-192x192.png',
+        badge: '/icons/clap-64x64.png',
+        tag: data.tag,
+        data: data.url ? { url: data.url } : undefined,
+      }),
+      countOneMoreOnAppBadge({ navigator: self.navigator, caches: self.caches }),
+    ])
   );
 });
 

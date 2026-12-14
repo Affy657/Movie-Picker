@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { Bell } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import styles from './InboxBell.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import CountBadge from '@/shared/components/CountBadge';
 import { iconButtonClass } from '@/shared/components/IconButton';
+import { syncAppBadge } from '@/shared/pwa/appBadge';
 
 const INBOX_POLL_INTERVAL_MS = 60_000;
 
@@ -24,6 +26,11 @@ export default function InboxBell() {
   });
 
   const unreadCount = unreadCountQuery.data?.unreadCount ?? 0;
+  const knownUnreadCount = unreadCountQuery.data?.unreadCount;
+
+  useEffect(() => {
+    if (knownUnreadCount !== undefined) void syncAppBadge(knownUnreadCount);
+  }, [knownUnreadCount]);
   const displayCount = unreadCount > 9 ? '9+' : String(unreadCount);
 
   return (

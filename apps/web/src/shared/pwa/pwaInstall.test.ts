@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  iosHomeScreenFlow,
   isIosDevice,
   isStandaloneDisplayMode,
   resolvePwaInstallMode,
@@ -127,5 +128,37 @@ describe('toPwaInstallGuideMode', () => {
     expect(toPwaInstallGuideMode('native')).toBe('generic');
     expect(toPwaInstallGuideMode('generic')).toBe('generic');
     expect(toPwaInstallGuideMode(null)).toBe('generic');
+  });
+});
+
+describe('iosHomeScreenFlow', () => {
+  const safari = (version: string) =>
+    `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Mobile/15E148 Safari/604.1`;
+
+  it('goes through the ⋯ menu from Safari 26 on', () => {
+    expect(iosHomeScreenFlow(safari('26.0'))).toBe('menu');
+    expect(iosHomeScreenFlow(safari('27.2'))).toBe('menu');
+  });
+
+  it('keeps the Share button path on older Safari', () => {
+    expect(iosHomeScreenFlow(safari('18.6'))).toBe('share');
+    expect(iosHomeScreenFlow(safari('15.4'))).toBe('share');
+  });
+
+  it('keeps the Share button path in other iOS browsers', () => {
+    expect(
+      iosHomeScreenFlow(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 EdgiOS/143.0 Mobile/15E148 Safari/605.1.15'
+      )
+    ).toBe('share');
+    expect(
+      iosHomeScreenFlow(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.0.0 Mobile/15E148 Safari/604.1'
+      )
+    ).toBe('share');
+  });
+
+  it('falls back to the Share button path without a Safari version', () => {
+    expect(iosHomeScreenFlow('')).toBe('share');
   });
 });
