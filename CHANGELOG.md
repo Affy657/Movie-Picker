@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Pop-corn change de salle à chaque film** : la séance commence dans une salle bleue, passe au palace rouge et or pour le deuxième film, puis au cinéma en plein air pour le troisième, chaque fois avec un nouveau film. Le rideau s’ouvre et se referme, le public remplit la salle, lève les bras au grand final et sursaute devant un film d’horreur, une ouvreuse passe avec sa lampe, et la salle prend la couleur du film projeté. La vitesse plafonne un peu plus tôt : au-delà, la partie devient une épreuve d’endurance.
+
 ## [1.72.0] - 2026-12-14
 
 ### Added

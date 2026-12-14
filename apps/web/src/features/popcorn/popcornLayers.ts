@@ -13,6 +13,7 @@ export type PopcornLayers = {
 };
 
 const MAX_LAYERS = 32;
+const MAX_ROOM_LAYERS = 6;
 
 function paintInPlace(ctx: Ctx, sprite: PopcornSprite, x: number, y: number) {
   ctx.save();
@@ -33,7 +34,8 @@ function freeMemory(canvas: HTMLCanvasElement | null | undefined) {
 
 export function cachedPopcornLayers(
   density: number,
-  createCanvas: () => HTMLCanvasElement = () => document.createElement('canvas')
+  createCanvas: () => HTMLCanvasElement = () => document.createElement('canvas'),
+  maxLayers = MAX_LAYERS
 ): PopcornLayers {
   const layers = new Map<string, HTMLCanvasElement | null>();
 
@@ -51,7 +53,7 @@ export function cachedPopcornLayers(
   const layerFor = (sprite: PopcornSprite): HTMLCanvasElement | null => {
     const known = layers.get(sprite.key);
     if (known !== undefined) return known;
-    if (layers.size >= MAX_LAYERS) {
+    if (layers.size >= maxLayers) {
       const oldest = layers.keys().next().value;
       if (oldest !== undefined) {
         freeMemory(layers.get(oldest));
@@ -74,4 +76,11 @@ export function cachedPopcornLayers(
       layers.clear();
     },
   };
+}
+
+export function cachedPopcornRoomLayers(
+  density: number,
+  createCanvas: () => HTMLCanvasElement = () => document.createElement('canvas')
+): PopcornLayers {
+  return cachedPopcornLayers(density, createCanvas, MAX_ROOM_LAYERS);
 }

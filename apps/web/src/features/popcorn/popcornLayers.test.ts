@@ -76,6 +76,16 @@ describe('cachedPopcornLayers', () => {
     expect(made[0]).toMatchObject({ width: 0, height: 0 });
   });
 
+  it('holds no more large layers than it is allowed', () => {
+    const { create, made } = fakeCanvasFactory();
+    const layers = cachedPopcornLayers(1, create, 3);
+    const screen = fakeContext() as unknown as CanvasRenderingContext2D;
+    for (let index = 0; index < 5; index++) layers.draw(screen, sprite(`room:${index}`), 0, 0);
+    expect(made.filter(({ width }) => width > 0)).toHaveLength(3);
+    layers.draw(screen, sprite('room:4'), 0, 0);
+    expect(made).toHaveLength(5);
+  });
+
   it('gives the memory of every layer back once released', () => {
     const { create, made } = fakeCanvasFactory();
     const layers = cachedPopcornLayers(2, create);

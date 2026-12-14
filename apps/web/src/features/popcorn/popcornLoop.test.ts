@@ -333,6 +333,17 @@ describe('startPopcornLoop', () => {
     expect(music.stop).toHaveBeenCalled();
   });
 
+  it('plays the credits music at the end of every film, whatever the room', () => {
+    const sound = createPopcornSound({ enabled: false, musicEnabled: true }, () => null);
+    const { loop } = startLoop({ sound });
+    loop.press();
+    runFrame();
+    loop.state.stage = 7;
+    loop.state.bonus = 16000;
+    runFrame();
+    expect(music.update).toHaveBeenLastCalledWith(true, 4, expect.any(Number));
+  });
+
   it('waits a moment after a crash before a press starts a new run', () => {
     const { loop } = startLoop();
     loop.press();

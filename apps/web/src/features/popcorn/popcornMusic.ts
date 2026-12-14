@@ -36,7 +36,7 @@ const CREDITS_TEMPO = 0.9;
 const CREDITS_STAGE = 4;
 const FINALE_STAGE = 3;
 const START_SPEED = 300;
-const SPEED_RANGE = 750;
+const SPEED_RANGE = 650;
 
 export const POPCORN_MUSIC_LEVEL = 0.08;
 export const POPCORN_MUSIC_TICK_MS = 25;
