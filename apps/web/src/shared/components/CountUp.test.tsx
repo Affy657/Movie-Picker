@@ -52,6 +52,20 @@ describe('CountUp', () => {
     expect(shown.textContent).toBe('40');
   });
 
+  it('counts on from the figure already shown when it grows', () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const advance = stubFrames();
+    const { container, rerender } = render(<CountUp value={3} format={format} />);
+    advance(0);
+    advance(800);
+
+    rerender(<CountUp value={5} format={format} />);
+    advance(0);
+
+    expect(container.textContent).toBe('3');
+  });
+
   it('follows a new figure once counted', () => {
     stubElementAnimate();
     stubMatchMedia(false);
@@ -63,7 +77,9 @@ describe('CountUp', () => {
     rerender(<CountUp value={5} format={format} />);
     advance(0);
     advance(800);
-
     expect(container.textContent).toBe('5');
+
+    rerender(<CountUp value={2} format={format} />);
+    expect(container.textContent).toBe('2');
   });
 });
