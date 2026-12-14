@@ -300,6 +300,52 @@ describe('MoviePage', () => {
     ).toBeInTheDocument();
   });
 
+  it('sets the warnings after the scores and the actions, where coming late they push neither', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({ ...dune, contentWarnings: ['violence'] })
+      ),
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/trigger-warnings`, () =>
+        apiJson<'TriggerWarningsResponse'>({ warnings: ['flashingLights'] })
+      )
+    );
+    renderPage();
+
+    const triggerWarnings = await screen.findByRole('list', { name: 'Trigger warnings' });
+    const contentWarnings = screen.getByRole('list', { name: 'Avertissements' });
+    const scores = screen.getByLabelText('Notes');
+    const share = screen.getByRole('button', { name: 'Partager' });
+    for (const warnings of [contentWarnings, triggerWarnings]) {
+      expect(scores.compareDocumentPosition(warnings)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(share.compareDocumentPosition(warnings)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  });
+
+  it('keeps the room of the scores while the details load, the Letterboxd rating waiting for the TMDB one it sits after', async () => {
+    server.use(
+      authMeGuestHandler,
+      pendingDetailsHandler,
+      showcaseHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/letterboxd-rating`, () =>
+        apiJson<'LetterboxdRatingResponse'>({
+          rating: { average: 3.92, count: 1204512, url: 'https://letterboxd.com/film/dune-2021/' },
+        })
+      )
+    );
+    renderPage(duneSeedEntry);
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
+    await waitFor(() =>
+      expect(
+        title.closest('header')!.querySelector('[class*="scoresPending"]')
+      ).toBeInTheDocument()
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByLabelText('Notes')).toBeNull();
+  });
+
   it('shows the Letterboxd rating next to the TMDB one, in the scale of the reader, with a link to the film there', async () => {
     server.use(
       authMeGuestHandler,

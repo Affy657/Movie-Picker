@@ -10,7 +10,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ### Changed
 
-- **Des pages plus légères** : les plateformes où voir les films de votre liste « À voir » arrivent plus vite, et l’accueil comme les profils chargent leurs petites affiches à la bonne taille, jusqu’à 200 Ko de moins sur téléphone.
+- **Des pages plus légères** : les plateformes où voir les films de votre liste « À voir » arrivent plus vite, et l’accueil, la connexion comme les profils chargent leurs petites affiches à la bonne taille, jusqu’à 400 Ko de moins sur téléphone.
+- **Une fiche film qui ne saute plus** : les notes et les boutons restent en place pendant le chargement, le classement du top 500 et les avertissements se rangeant sous les boutons.
 
 ## [1.69.0] - 2026-12-13
 
