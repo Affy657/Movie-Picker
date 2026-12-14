@@ -1,5 +1,10 @@
 import type { EventData } from '@/shared/types/event';
 import type { MovieData } from '@/shared/types/movie';
+import {
+  safeLocalStorageGet,
+  safeLocalStorageRemove,
+  safeLocalStorageSet,
+} from '@/shared/utils/safeStorage';
 
 export type LastEventSnapshot = {
   slug: string;
@@ -26,28 +31,21 @@ const VOTE_QUEUE_KEY = 'mp.offline-votes';
 const queueListeners = new Set<() => void>();
 
 function readJson(key: string): unknown {
+  const raw = safeLocalStorageGet(key);
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as unknown) : null;
+    return JSON.parse(raw) as unknown;
   } catch {
     return null;
   }
 }
 
 function writeJson(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    return;
-  }
+  safeLocalStorageSet(key, JSON.stringify(value));
 }
 
 function remove(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    return;
-  }
+  safeLocalStorageRemove(key);
 }
 
 export function saveLastEventSnapshot(snapshot: LastEventSnapshot): void {

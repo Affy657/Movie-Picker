@@ -7,6 +7,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import {
+  safeLocalStorageGet,
+  safeLocalStorageRemove,
+  safeLocalStorageSet,
+} from '@/shared/utils/safeStorage';
 
 const CONSENT_STORAGE_KEY = 'moviepicker-consent';
 
@@ -28,9 +33,9 @@ const ConsentContext = createContext<ConsentContextValue | null>(null);
 
 function readStored(): ConsentPrefs {
   if (globalThis.window === undefined) return { decided: false, analytics: false };
+  const raw = safeLocalStorageGet(CONSENT_STORAGE_KEY);
+  if (!raw) return { decided: false, analytics: false };
   try {
-    const raw = localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (!raw) return { decided: false, analytics: false };
     const parsed = JSON.parse(raw) as unknown;
     const p = parsed as Record<string, unknown>;
     if (
@@ -46,9 +51,7 @@ function readStored(): ConsentPrefs {
 }
 
 function persist(prefs: ConsentPrefs): void {
-  try {
-    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(prefs));
-  } catch {}
+  safeLocalStorageSet(CONSENT_STORAGE_KEY, JSON.stringify(prefs));
 }
 
 export function ConsentProvider({ children }: Readonly<{ children: ReactNode }>) {
@@ -85,9 +88,7 @@ export function ConsentProvider({ children }: Readonly<{ children: ReactNode }>)
   const reset = useCallback(() => {
     const next = { decided: false, analytics: false };
     setPrefs(next);
-    try {
-      localStorage.removeItem(CONSENT_STORAGE_KEY);
-    } catch {}
+    safeLocalStorageRemove(CONSENT_STORAGE_KEY);
   }, []);
 
   const value = useMemo<ConsentContextValue>(
