@@ -338,9 +338,7 @@ describe('MoviePage', () => {
 
     const title = await screen.findByRole('heading', { level: 1, name: 'Dune' });
     await waitFor(() =>
-      expect(
-        title.closest('header')!.querySelector('[class*="scoresPending"]')
-      ).toBeInTheDocument()
+      expect(title.closest('header')!.querySelector('[class*="scoresPending"]')).toBeInTheDocument()
     );
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByLabelText('Notes')).toBeNull();

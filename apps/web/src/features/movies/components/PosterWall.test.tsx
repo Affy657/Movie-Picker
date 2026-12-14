@@ -37,7 +37,9 @@ afterAll(() => server.close());
 async function wallSources(): Promise<Set<string>> {
   const { container } = render(withQueryClient(<PosterWall />));
   await waitFor(() => expect(container.querySelector('img')).not.toBeNull());
-  return new Set([...container.querySelectorAll('img')].map((img) => img.getAttribute('src') ?? ''));
+  return new Set(
+    [...container.querySelectorAll('img')].map((img) => img.getAttribute('src') ?? '')
+  );
 }
 
 describe('PosterWall', () => {
@@ -50,8 +52,6 @@ describe('PosterWall', () => {
   it('keeps sharper posters on a wide screen', async () => {
     vi.mocked(useIsMobile).mockReturnValue(false);
 
-    expect(await wallSources()).toEqual(
-      new Set(['https://image.tmdb.org/t/p/w154/inception.jpg'])
-    );
+    expect(await wallSources()).toEqual(new Set(['https://image.tmdb.org/t/p/w154/inception.jpg']));
   });
 });
