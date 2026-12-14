@@ -499,7 +499,7 @@ jobs:
   # `test-api` keeps its coverage gate; this job only needs the report.
   sonar:
     name: 📊 SonarCloud (analysis + coverage, blocking Quality Gate)
-    needs: [changes, test-web]
+    needs: [changes, test-web, test-api]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     if: >-
@@ -507,7 +507,8 @@ jobs:
       github.event.pull_request.head.repo.fork != true &&
       github.actor != 'dependabot[bot]' &&
       needs.changes.result == 'success' &&
-      (needs.test-web.result == 'success' || needs.test-web.result == 'skipped')
+      (needs.test-web.result == 'success' || needs.test-web.result == 'skipped') &&
+      (needs.test-api.result == 'success' || needs.test-api.result == 'skipped')
     permissions:
       contents: read
       pull-requests: read
@@ -541,6 +542,14 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm run test:coverage --filter=web
+      # The controllers and the Mongo adapters are mostly run by the integration suite, which the
+      # unit report below does not see: without this report, Sonar read 68% on the controllers.
+      - name: "API integration coverage: download artifact (if test-api ran)"
+        if: needs.test-api.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: coverage-api-mongo
+          path: coverage-mongo
       - name: Install SonarScanner for .NET
         run: |
           dotnet tool install --global dotnet-sonarscanner --version "$SONARSCANNER_VERSION"
@@ -585,7 +594,7 @@ jobs:
             /d:sonar.coverage.exclusions="$COV_EXCL" \
             /d:sonar.cpd.exclusions="$CPD" \
             /d:sonar.javascript.lcov.reportPaths="apps/web/coverage/lcov.info" \
-            /d:sonar.cs.opencover.reportsPaths="coverage-unit/**/coverage.opencover.xml" \
+            /d:sonar.cs.opencover.reportsPaths="coverage-unit/**/coverage.opencover.xml,coverage-mongo/**/coverage.opencover.xml" \
             /d:sonar.qualitygate.wait=true \
             /d:sonar.qualitygate.timeout=300 \
             "${REFARGS[@]}"
