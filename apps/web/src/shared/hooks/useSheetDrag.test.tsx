@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useEffect, useRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useSheetDrag } from '@/shared/hooks/useSheetDrag';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 const DRAG_START_MS = 1_000;
 
@@ -120,6 +121,25 @@ describe('useSheetDrag', () => {
     expect(dialog.style.transform).toBe('');
     expect(dialog).not.toHaveAttribute('data-exit-done');
     vi.useRealTimers();
+  });
+
+  it('taps the phone each time the drag crosses the point where the sheet would close', () => {
+    stubMatchMedia((query) => query.includes('max-width'));
+    const vibrate = stubVibrate();
+    render(<DragHarness onClose={vi.fn()} />);
+    const zone = screen.getByTestId('drag-zone');
+
+    fireEvent.pointerDown(zone, { pointerId: 1, button: 0, clientY: 80 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientY: 150 });
+    expect(vibrate).not.toHaveBeenCalled();
+    fireEvent.pointerMove(window, { pointerId: 1, clientY: 200 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientY: 260 });
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    fireEvent.pointerMove(window, { pointerId: 1, clientY: 120 });
+    expect(vibrate).toHaveBeenCalledTimes(2);
+    expect(vibrate).toHaveBeenLastCalledWith(8);
+    fireEvent.pointerUp(window, { pointerId: 1, clientY: 120 });
+    removeVibrate();
   });
 
   it('keeps the sheet open after a short slow drag', () => {

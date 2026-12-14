@@ -1,3 +1,4 @@
+import { haptic } from '@/shared/utils/haptics';
 import styles from './Toggle.module.css';
 
 interface Props {
@@ -27,7 +28,10 @@ export default function Toggle({
       aria-describedby={ariaDescribedBy}
       className={styles.toggle}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        onChange(!checked);
+        haptic('select');
+      }}
     >
       <span className={styles.thumb} />
     </button>

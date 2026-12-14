@@ -26,6 +26,7 @@ interface ShowcaseMovieCardProps {
   rankLabel?: string;
   dimmed?: boolean;
   className?: string;
+  flipKey?: string;
   caption?: ReactNode;
 }
 
@@ -47,6 +48,7 @@ export default function ShowcaseMovieCard({
   dimmed = false,
   className,
   caption,
+  flipKey,
 }: Readonly<ShowcaseMovieCardProps>) {
   const { t, locale } = useTranslation();
   const posterRaw = posterImageSrc(posterPath);
@@ -107,6 +109,7 @@ export default function ShowcaseMovieCard({
       <li
         className={clsx(styles.card, styles.ranked, dimmed && styles.dimmed, className)}
         data-no-poster={posterSrc ? undefined : true}
+        data-flip-key={flipKey}
       >
         <span className={styles.rankNumeral} aria-hidden>
           {rank}
@@ -122,6 +125,7 @@ export default function ShowcaseMovieCard({
     <li
       className={clsx(styles.card, dimmed && styles.dimmed, className)}
       data-no-poster={posterSrc ? undefined : true}
+      data-flip-key={flipKey}
     >
       {body}
       {caption}

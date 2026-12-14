@@ -3,6 +3,7 @@ import { Eye } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
 import Button from '@/shared/components/Button';
 import Tooltip from '@/shared/components/Tooltip';
+import { useToggleFeedback } from '@/shared/hooks/useToggleFeedback';
 import type { MovieData } from '@/shared/types/movie';
 import SeenAutomaticDot, { seenAutomaticAnchorClass } from './SeenAutomaticDot';
 import styles from './SeenButton.module.css';
@@ -40,8 +41,13 @@ function SeenButton({
   framed?: boolean;
   t: Translate;
 }>) {
+  const feedback = useToggleFeedback<HTMLButtonElement>(iMarkedSeen);
   const shared = {
-    onClick: onToggle,
+    ref: feedback.ref,
+    onClick: () => {
+      feedback.press();
+      onToggle();
+    },
     disabled: seenPending,
     'aria-pressed': iMarkedSeen,
     'aria-label': seenLabel(m.title, iMarkedSeen, automatic, t),

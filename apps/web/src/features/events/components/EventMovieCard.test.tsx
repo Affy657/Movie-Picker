@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
+import { http } from 'msw';
+import { server } from '@/mocks/server';
+import { TEST_API_V1 } from '@/mocks/handlers';
 import MovieList from '@/features/events/components/MovieList';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { LocaleProvider } from '@/shared/i18n';
@@ -180,6 +183,24 @@ describe('EventMovieCard, the film sheet', () => {
     });
     expect(eye).toHaveAttribute('aria-pressed', 'false');
     expect(eye).toHaveTextContent('');
+  });
+
+  it('taps the phone when I tap the eye', async () => {
+    const vibrate = stubVibrate();
+    server.use(
+      http.post(
+        `${TEST_API_V1}/events/:slug/movies/:id/seen`,
+        () => new Promise<never>(() => undefined)
+      )
+    );
+    const { card } = renderCard();
+
+    await userEvent.click(
+      within(card).getByRole('button', { name: 'Marquer «\u00a0déjà vu\u00a0» pour Inception' })
+    );
+
+    expect(vibrate).toHaveBeenCalledWith(10);
+    removeVibrate();
   });
 
   it('flags my seen mark set from my watched films with a dot and says why', () => {

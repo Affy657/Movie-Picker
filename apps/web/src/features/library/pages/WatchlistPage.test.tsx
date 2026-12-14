@@ -21,6 +21,7 @@ import { openSortMenu, pickSort } from '@/test-utils/sortMenu';
 import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
 import { server } from '@/mocks/server';
+import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({
@@ -441,6 +442,32 @@ describe('WatchlistPage (MSW)', () => {
     );
 
     await waitFor(() => expect(removeCalled).toBe(true));
+  });
+
+  it('fades out the film I remove before the others close the gap', async () => {
+    stubHoverCapability();
+    const animate = stubElementAnimate();
+    server.use(
+      authedUserHandler,
+      ...watchlistHandler([ITEM_A]),
+      removeHandler(() => undefined)
+    );
+
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByText('Ancien Mais Bien Noté');
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Retirer «\u00a0Ancien Mais Bien Noté\u00a0» de ma liste',
+      })
+    );
+
+    const faded = animate.mock.contexts[0] as Element;
+    expect(faded.tagName).toBe('LI');
+    expect(within(faded as HTMLElement).getByText('Ancien Mais Bien Noté')).toBeInTheDocument();
+    expect((animate.mock.calls[0]![0] as Keyframe[]).at(-1)).toMatchObject({ opacity: 0 });
+    restoreElementAnimate();
   });
 
   it('hover: the poster offers the details, the watchlist toggle and Proposer, no kebab', async () => {

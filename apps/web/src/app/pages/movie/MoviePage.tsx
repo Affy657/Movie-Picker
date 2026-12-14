@@ -42,6 +42,7 @@ import { useWatchedTitle } from '@/features/library/hooks/useWatched';
 import { ApiError } from '@/shared/api/apiError';
 import BackLink from '@/shared/components/BackLink';
 import Button, { buttonClass } from '@/shared/components/Button';
+import CopiedIcon from '@/shared/components/CopiedIcon';
 import ErrorState from '@/shared/components/ErrorState';
 import IconButton from '@/shared/components/IconButton';
 import InlineError from '@/shared/components/InlineError';
@@ -52,6 +53,7 @@ import { useHasHoverCapability } from '@/shared/hooks/useHasHoverCapability';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { usePageSeo } from '@/shared/hooks/usePageSeo';
 import { useShareAction } from '@/shared/hooks/useShareAction';
+import { useToggleFeedback } from '@/shared/hooks/useToggleFeedback';
 import { useLocale, useTranslation, type Translate, type TranslationKey } from '@/shared/i18n';
 import { absoluteUrl } from '@/shared/seo/siteMeta';
 import type { MovieMediaType } from '@/shared/types/movie';
@@ -209,7 +211,7 @@ function HeroActions({
           disabled={titleUnknown}
           onClick={() => void share.nativeShare()}
         >
-          <Share2 aria-hidden size={ICON_SIZE.xl} />
+          <CopiedIcon copied={share.copied} idle={Share2} size={ICON_SIZE.xl} />
           {share.copied ? t('share.copied') : t('moviePage.share')}
         </Button>
       </div>
@@ -234,14 +236,19 @@ function MemberActions({
   onToggleWatchlist: () => void;
   t: Translate;
 }>) {
+  const watchlistFeedback = useToggleFeedback<HTMLButtonElement>(inWatchlist);
   return (
     <>
       <Button
+        ref={watchlistFeedback.ref}
         variant={inWatchlist ? 'soft' : 'ghost'}
         layout="stacked"
         aria-pressed={inWatchlist}
         disabled={disabled}
-        onClick={onToggleWatchlist}
+        onClick={() => {
+          watchlistFeedback.press();
+          onToggleWatchlist();
+        }}
       >
         {inWatchlist ? (
           <BookmarkCheck aria-hidden size={ICON_SIZE.xl} />

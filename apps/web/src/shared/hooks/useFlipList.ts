@@ -4,7 +4,7 @@ import { motionAllowed, slideElementFrom } from '@/shared/utils/motion';
 const MAX_SLIDING_ITEMS = 60;
 const FLIP_KEY_ATTRIBUTE = 'data-flip-key';
 
-interface Placement {
+export interface Placement {
   element: Element;
   x: number;
   y: number;
@@ -16,7 +16,7 @@ interface Snapshot {
   placements: Map<string, Placement>;
 }
 
-function measure(container: HTMLElement): Map<string, Placement> {
+export function measureFlipPlacements(container: HTMLElement): Map<string, Placement> {
   const origin = container.getBoundingClientRect();
   const placements = new Map<string, Placement>();
   for (const element of container.querySelectorAll(`[${FLIP_KEY_ATTRIBUTE}]`)) {
@@ -42,7 +42,7 @@ export function useFlipList(
       snapshotRef.current = null;
       return;
     }
-    const placements = measure(container);
+    const placements = measureFlipPlacements(container);
     snapshotRef.current = { container, order: orderKey, placements };
     if (previous?.container !== container || previous.order === orderKey) return;
     for (const [key, now] of placements) {

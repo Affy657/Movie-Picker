@@ -9,6 +9,11 @@ const HERO_POLL_MS = 16;
 const MAX_CARD_DEPTH = 8;
 
 let lastPressed: Element | null = null;
+let flightRunning = false;
+
+export function posterFlightRunning(): boolean {
+  return flightRunning;
+}
 
 if (typeof document !== 'undefined') {
   document.addEventListener(
@@ -65,6 +70,7 @@ export function openWithPosterTransition(
     return;
   }
   lastPressed = null;
+  flightRunning = true;
   source.style.viewTransitionName = POSTER_TRANSITION_NAME;
   let hero: HTMLElement | null = null;
   const transition = document.startViewTransition(async () => {
@@ -76,6 +82,7 @@ export function openWithPosterTransition(
   void transition.finished
     .catch(() => undefined)
     .finally(() => {
+      flightRunning = false;
       if (hero) hero.style.viewTransitionName = '';
     });
 }

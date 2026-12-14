@@ -3,12 +3,7 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import Card from '@/shared/components/Card';
 import Field from '@/shared/components/Field';
 import ToggleRow from '@/shared/components/ToggleRow';
-import {
-  haptic,
-  hapticsEnabled,
-  hapticsSupported,
-  setHapticsEnabled,
-} from '@/shared/utils/haptics';
+import { hapticsEnabled, hapticsSupported, setHapticsEnabled } from '@/shared/utils/haptics';
 import { useTranslation } from '@/shared/i18n';
 import AccentColorPicker from '@/app/components/AccentColorPicker';
 import LanguageSelector from '@/app/components/LanguageSelector';
@@ -91,7 +86,6 @@ function HapticsRow({ onSaved }: Readonly<{ onSaved: () => void }>) {
       onChange={(checked) => {
         setHapticsEnabled(checked);
         setEnabled(checked);
-        if (checked) haptic('tap');
         onSaved();
       }}
       className={styles.field}

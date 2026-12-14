@@ -12,6 +12,8 @@ import {
   pulseElement,
   rollElementIn,
   slideElementFrom,
+  arriveElement,
+  swingElement,
 } from './motion';
 
 describe('motion', () => {
@@ -62,6 +64,30 @@ describe('motion', () => {
     it('does nothing without an element', () => {
       expect(animateElement(null, [{ opacity: 0 }], { duration: 100 })).toBeNull();
       expect(animate).not.toHaveBeenCalled();
+    });
+
+    it('swings an element from its top, like a bell', () => {
+      const element = document.createElement('span');
+
+      swingElement(element);
+
+      const [keyframes, options] = animate.mock.calls[0]!;
+      const frames = keyframes as Keyframe[];
+      expect(frames[0]).toMatchObject({ transform: 'rotate(0deg)', transformOrigin: '50% 0%' });
+      expect(frames.at(-1)).toMatchObject({ transform: 'rotate(0deg)' });
+      expect(frames.some((frame) => frame.transform === 'rotate(14deg)')).toBe(true);
+      expect(options).toMatchObject({ duration: 600 });
+    });
+
+    it('brings a page in with a short fade, without moving it, so fixed bars stay put', () => {
+      const element = document.createElement('main');
+
+      arriveElement(element);
+
+      expect(animate).toHaveBeenCalledWith(
+        [{ opacity: 0 }, { opacity: 1 }],
+        expect.objectContaining({ duration: 220 })
+      );
     });
 
     it('pulses an element by scaling it up and back', () => {

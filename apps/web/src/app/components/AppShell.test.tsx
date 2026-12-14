@@ -14,6 +14,13 @@ import { fr } from '@/shared/i18n/locales/fr';
 import { en } from '@/shared/i18n/locales/en';
 import { PopcornTapContext } from '@/shared/contexts/PopcornTapContext';
 import { server } from '@/mocks/server';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import {
+  removeVibrate,
+  restoreElementAnimate,
+  stubElementAnimate,
+  stubVibrate,
+} from '@/test-utils/motion';
 
 const SNAPCHAT_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/12.71.0.34';
@@ -248,6 +255,30 @@ describe('AppShell', () => {
     await screen.findAllByRole('link', { name: /^se connecter$/i }, { timeout: 20000 });
     const [, mobileNav] = screen.getAllByRole('navigation', { name: 'Navigation principale' });
     expect(within(mobileNav!).getByRole('link', { name: 'Créer' })).toHaveAttribute('href', '/new');
+  });
+
+  it('bounces the icon of the tab I open from the mobile bar and taps the phone', async () => {
+    server.use(authMeGuestHandler);
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    const vibrate = stubVibrate();
+    renderShell('/films/tendances');
+
+    await screen.findAllByRole('link', { name: /^se connecter$/i }, { timeout: 20000 });
+    const [, mobileNav] = screen.getAllByRole('navigation', { name: 'Navigation principale' });
+    const other = within(mobileNav!)
+      .getAllByRole('link')
+      .find((link) => !link.hasAttribute('aria-current') && link.getAttribute('href') !== '/new')!;
+
+    fireEvent.click(other);
+    expect(vibrate).toHaveBeenCalledWith(8);
+    expect(animate.mock.contexts).toContain(other.querySelector('svg'));
+
+    await waitFor(() => expect(other).toHaveAttribute('aria-current', 'page'));
+    fireEvent.click(other);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    restoreElementAnimate();
+    removeVibrate();
   });
 
   it('slides the header away while the page scrolls down on a phone', async () => {

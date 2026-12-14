@@ -1,9 +1,16 @@
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SegmentedRadioGroup from '@/shared/components/SegmentedRadioGroup';
 import styles from '@/shared/components/SegmentedRadioGroup.module.css';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import {
+  removeVibrate,
+  restoreElementAnimate,
+  stubElementAnimate,
+  stubVibrate,
+} from '@/test-utils/motion';
 
 type Choice = 'grid' | 'list' | 'map';
 
@@ -190,5 +197,33 @@ describe('SegmentedRadioGroup', () => {
     );
 
     expect(screen.getByRole('radiogroup')).not.toHaveAttribute('aria-label');
+  });
+
+  describe('on a phone that vibrates', () => {
+    afterEach(() => {
+      removeVibrate();
+      restoreElementAnimate();
+    });
+
+    it('bounces the icon of the option I pick', async () => {
+      const animate = stubElementAnimate();
+      stubMatchMedia(false);
+      setup({ value: 'list' });
+
+      await userEvent.click(screen.getByRole('radio', { name: 'Grille' }));
+
+      expect(animate.mock.contexts[0]).toBe(screen.getByTestId('icon-grid'));
+    });
+
+    it('taps the phone when I pick another option, not when I tap the one already chosen', async () => {
+      const vibrate = stubVibrate();
+      setup();
+
+      await userEvent.click(screen.getByRole('radio', { name: 'Grille' }));
+      expect(vibrate).not.toHaveBeenCalled();
+
+      await userEvent.click(screen.getByRole('radio', { name: 'Liste' }));
+      expect(vibrate).toHaveBeenCalledWith(8);
+    });
   });
 });

@@ -161,6 +161,7 @@ export default function WatchlistPage() {
       card={{
         inWatchlist: () => true,
         showListBadge: false,
+        toggleRemovesEntry: true,
         onToggleWatchlist: (entry) => watchlistToggle.toggle(entry),
         error: visibility.error ?? watchlistToggle.error,
       }}

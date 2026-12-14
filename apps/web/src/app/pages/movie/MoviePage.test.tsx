@@ -22,6 +22,7 @@ import {
   type MockWatchedMovie,
 } from '@/mocks/handlers';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 import MoviePage from '@/app/pages/movie/MoviePage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 import { HERO_POSTER_ATTRIBUTE } from '@/features/movies/utils/posterViewTransition';
@@ -1170,6 +1171,25 @@ describe('MoviePage', () => {
       await user.click(toggle);
       await waitFor(() => expect(toggle).toHaveAttribute('aria-pressed', 'false'));
       expect(calls).toEqual([`add ${DUNE.tmdbId}`, `remove ${DUNE.tmdbId}`]);
+    });
+
+    it('taps the phone when I keep, mark as seen or star the film', async () => {
+      const vibrate = stubVibrate();
+      const user = userEvent.setup();
+      const { handlers } = favoritesServer([]);
+      server.use(
+        http.post(`${TEST_API_V1}/watchlist`, () => new Promise<never>(() => undefined)),
+        ...handlers,
+        ...signedInWith()
+      );
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: 'À voir' }));
+      await user.click(screen.getByRole('button', { name: 'Je l’ai vu' }));
+      await user.click(screen.getByRole('button', { name: 'Favori' }));
+
+      expect(vibrate.mock.calls).toEqual([[10], [10], [10]]);
+      removeVibrate();
     });
 
     it('asks which favorite to replace once the three places are taken', async () => {
