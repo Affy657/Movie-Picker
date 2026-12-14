@@ -1,6 +1,8 @@
 import { chromium, devices } from '@playwright/test';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fillGroupHistory } from './history.mjs';
+import { announceArrivals, prepareShowcase } from './showcase.mjs';
 import { createDirector, installCursor, pause, startTake } from './recorder.mjs';
 import {
   API_ORIGIN,
@@ -25,6 +27,7 @@ import {
 const TAKES = path.resolve(process.env.DEMO_TAKES ?? 'artifacts/demo/takes');
 const WEB_PORT = Number(process.env.DEMO_WEB_PORT ?? 5173);
 const API_PORT = Number(process.env.DEMO_API_PORT ?? 4000);
+const SCALE = Number(process.env.DEMO_SCALE ?? 1.5);
 const DESKTOP = { width: 1280, height: 800 };
 const PHONE = {
   ...devices['iPhone 17 Pro'],
@@ -34,6 +37,18 @@ const PHONE = {
 };
 const PHONE_SAFE_AREA = { top: 62, bottom: 34, left: 0, right: 0 };
 const FIRST_ARRIVALS = 6;
+const TOUR = [
+  'explore',
+  'film',
+  'lists',
+  'group',
+  'settings',
+  'notifications',
+  'profile',
+  'appearance',
+  'popcorn',
+  'tech',
+];
 const FRIEND_PROPOSALS = [
   'Dune : Deuxième partie',
   'Everything Everywhere All at Once',
@@ -42,7 +57,13 @@ const FRIEND_PROPOSALS = [
   'Le Comte de Monte-Cristo',
   'Interstellar',
   'Parasite',
+  'Top Gun : Maverick',
+  'The Dark Knight',
+  'Les Évadés',
+  'Pulp Fiction',
+  'Retour vers le futur',
 ];
+const PROPOSAL_COUNT = 7;
 const REACTIONS = ['love', 'laugh', 'fire', 'love', 'scared', 'fire', 'laugh', 'love'];
 const WATCHLIST = [
   'Past Lives',
@@ -63,6 +84,10 @@ const GROUP_WATCHLIST = [
 ];
 const DEMO_STYLE = `
   [aria-label*="Connexion rapide compte développeur"] { display: none !important; }
+  :root, ::backdrop {
+    --backdrop-blur-overlay: none !important;
+    --color-overlay-backdrop: rgba(0, 0, 0, 0.72) !important;
+  }
 `;
 
 const only = process.argv.slice(2);
@@ -188,7 +213,11 @@ async function prepareCast() {
   await addToWatchlist(host, '/api/v1/watchlist', WATCHLIST);
   const group = listOf(await json(host.get('/api/v1/groups'), 'groups'))[0];
   if (group) {
-    await fillGroup(host, group, friends.slice(0, 6));
+    await fillGroup(host, group, friends);
+    await fillGroupHistory({ host, friends, group });
+  }
+  await prepareShowcase({ host, friends, group });
+  if (group) {
     const groupList = listOf(
       await json(host.get(`/api/v1/groups/${group.id}/watchlist`), 'group list')
     );
@@ -203,8 +232,10 @@ async function prepareCast() {
   );
   const proposals = [];
   for (const query of FRIEND_PROPOSALS) {
+    if (proposals.length === PROPOSAL_COUNT) break;
     const movie = await searchMovie(host, query);
-    if (movie && !watched.has(movie.id)) proposals.push(movie);
+    const streamed = movie?.watchProviders?.some((offer) => offer.type === 'flatrate');
+    if (movie && streamed && !watched.has(movie.id)) proposals.push(movie);
   }
   return { host, friends, proposals, group };
 }
@@ -214,8 +245,8 @@ async function take(page, name, scene) {
   rmSync(directory, { recursive: true, force: true });
   const viewport = page.viewportSize();
   const recording = await startTake(page, directory, {
-    maxWidth: viewport.width,
-    maxHeight: viewport.height,
+    maxWidth: Math.round(viewport.width * SCALE),
+    maxHeight: Math.round(viewport.height * SCALE),
   });
   try {
     await scene(recording);
@@ -310,20 +341,60 @@ async function liveNight(browser, cast) {
     await rec.mark('typed', name);
     await director.click(page.getByRole('button', { name: /créer la soirée/i }), 650);
     await rec.mark('createClicked');
-    const open = page.getByRole('button', { name: /ouvrir la soirée/i });
-    await open.waitFor();
+    const invitation = page.getByRole('dialog');
+    const copy = invitation.getByRole('button', { name: /^copier$/i });
+    await copy.waitFor();
     await pause(300);
-    await rec.mark('created', page.getByRole('dialog'));
-    await pause(1500);
-    await director.click(open, 600);
+    await rec.mark('created', invitation);
+    await pause(1300);
+    await rec.mark('link', copy.locator('xpath=..'));
+    await director.click(copy, 700);
+    await rec.mark('copied', copy);
+    await pause(1400);
+    const propose = invitation.getByRole('button', { name: /^proposer un film$/i });
+    await rec.mark('proposeAction', propose);
+    await director.click(propose, 700);
+    await rec.mark('proposeClicked');
     await page.waitForURL(/\/e\//);
-    await settle(page);
-    await rec.mark('opened');
-    await pause(500);
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /en streaming/i })
+      .waitFor();
+    await pause(400);
   });
 
   const slug = page.url().split('/e/')[1].split(/[?#/]/)[0];
   writeFileSync(path.join(TAKES, 'night.json'), JSON.stringify({ slug }));
+
+  await take(page, 'propose', async (rec) => {
+    const dialog = page.getByRole('dialog');
+    await pause(500);
+    await rec.mark('dialog', dialog);
+    await rec.mark('filters', dialog.getByRole('button', { name: /en streaming/i }));
+    await director.click(dialog.getByRole('button', { name: /en streaming/i }), 650);
+    await rec.mark('streamingClicked');
+    await pause(700);
+    await director.click(dialog.getByRole('button', { name: /moins de 2 h/i }), 500);
+    await rec.mark('shortClicked');
+    await pause(900);
+    await rec.mark('pick', dialog.getByRole('button', { name: /piocher parmi/i }));
+    await director.click(dialog.getByRole('button', { name: /piocher parmi/i }), 700);
+    await rec.mark('pickClicked');
+    await pause(600);
+    await rec.mark('picked', dialog);
+    await pause(1600);
+    const propose = dialog.getByRole('button', { name: /^proposer/i }).first();
+    await rec.mark('propose', propose);
+    await director.click(propose, 650);
+    await rec.mark('proposeDone');
+    await pause(1000);
+    await director.click(dialog.getByRole('button', { name: /fermer/i }).last(), 600);
+    await rec.mark('closeClicked');
+    await pause(900);
+    await rec.mark('closed', page.locator('main'));
+    await pause(900);
+  });
+
   const startsAt = startingSoon(7);
   await json(
     cast.host.patch(`/api/v1/events/${slug}/config`, {
@@ -342,12 +413,10 @@ async function liveNight(browser, cast) {
   };
   const arrived = `${FIRST_ARRIVALS + 1} participants`;
   await take(page, 'join', async (rec) => {
-    await rec.mark('invite', page.getByRole('region', { name: 'Invitez vos amis' }));
-    await pause(900);
-    await director.click(page.getByRole('button', { name: /^copier$/i }), 700);
-    await rec.mark('copied');
-    await pause(1200);
-    await director.click(page.locator('[data-participants-toggle]').first(), 700);
+    const toggle = page.locator('[data-participants-toggle]').first();
+    await rec.mark('toggle', toggle);
+    await pause(700);
+    await director.click(toggle, 700);
     const list = page.getByRole('dialog');
     await list.waitFor();
     await pause(700);
@@ -373,38 +442,12 @@ async function liveNight(browser, cast) {
   await settle(page);
   await page.mouse.move(700, 500);
 
-  await take(page, 'propose', async (rec) => {
+  await take(page, 'proposals', async (rec) => {
+    await pause(400);
     await director.click(page.getByRole('button', { name: 'Affichage grille' }), 600);
     await rec.mark('gridClicked');
-    await pause(400);
-    await director.click(page.getByRole('button', { name: 'Proposer un film' }).first(), 700);
-    await rec.mark('proposeClicked');
-    const dialog = page.getByRole('dialog');
-    await dialog.waitFor();
-    await pause(1200);
-    await rec.mark('dialog', dialog);
-    await rec.mark('filters', dialog.getByRole('button', { name: /en streaming/i }));
-    await director.click(dialog.getByRole('button', { name: /en streaming/i }), 650);
-    await rec.mark('streamingClicked');
-    await pause(700);
-    await director.click(dialog.getByRole('button', { name: /moins de 2 h/i }), 500);
-    await rec.mark('shortClicked');
     await pause(900);
-    await rec.mark('pick', dialog.getByRole('button', { name: /piocher parmi/i }));
-    await director.click(dialog.getByRole('button', { name: /piocher parmi/i }), 700);
-    await rec.mark('pickClicked');
-    await pause(600);
-    await rec.mark('picked', dialog);
-    await pause(1600);
-    const propose = dialog.getByRole('button', { name: /^proposer/i }).first();
-    await rec.mark('propose', propose);
-    await director.click(propose, 650);
-    await rec.mark('proposeDone');
-    await pause(1000);
-    await director.click(dialog.getByRole('button', { name: /fermer/i }).last(), 600);
-    await rec.mark('closeClicked');
-    await pause(500);
-    await rec.mark('closed');
+    await rec.mark('start');
     const proposers = [
       ...voters.slice(0, 2),
       { context: null, participantId: guest.participantId },
@@ -552,6 +595,32 @@ async function tour(browser, cast) {
     await settle(page);
     await page.mouse.move(900, 520);
   };
+  const hideYearReview = () =>
+    page
+      .getByRole('heading', { name: /^Votre année \d{4}$/ })
+      .locator('xpath=../..')
+      .evaluateAll((cards) => {
+        for (const card of cards) card.style.display = 'none';
+      });
+
+  if (wanted('explore')) {
+    await visit('/');
+    await hideYearReview();
+    await take(page, 'explore', async (rec) => {
+      await rec.mark('hero', page.getByRole('heading', { level: 1 }));
+      await pause(1000);
+      await director.scrollBy(520, 1600);
+      await rec.mark('scrolled');
+      await pause(700);
+      const streaming = page.getByRole('heading', { name: /ce soir en streaming/i }).first();
+      const section = streaming.locator('xpath=ancestor::section[1]');
+      await rec.mark('streaming', section);
+      const chip = section.getByRole('tab', { name: /^disney\+$/i }).first();
+      await director.click(chip, 700);
+      await rec.mark('chipClicked', section);
+      await pause(1800);
+    });
+  }
 
   if (wanted('film')) {
     await visit('/film/693134');
@@ -572,24 +641,148 @@ async function tour(browser, cast) {
     });
   }
 
+  if (wanted('lists')) {
+    await visit('/listes');
+    await take(page, 'lists', async (rec) => {
+      await rec.mark('title', page.getByRole('heading', { level: 1 }));
+      await pause(1300);
+      await director.scrollBy(430, 1500);
+      await rec.mark('scrolled', page.getByRole('heading', { name: /^vos listes/i }).first());
+      await pause(1600);
+    });
+  }
+
   if (wanted('group') && cast.group) {
     await visit(`/groupes/${cast.group.id}`);
-    await page
-      .getByRole('heading', { name: /^Votre année \d{4}$/ })
-      .locator('xpath=../..')
-      .evaluateAll((cards) => {
-        for (const card of cards) card.style.display = 'none';
-      });
+    await hideYearReview();
     await take(page, 'group', async (rec) => {
       await rec.mark('title', page.getByRole('heading', { level: 1 }));
-      await rec.mark('upcoming', page.getByText('Jeudi ciné des copains').first());
+      const poll = page.getByText(/quand êtes-vous libre/i).first();
+      const card = poll.locator('xpath=ancestor::*[.//button[contains(., "Retenir")]][1]');
+      await rec.mark('poll', card);
       await pause(1200);
-      await director.scrollBy(300, 1100);
+      const free = card.getByRole('radio', { name: /^libre$/i }).nth(1);
+      await rec.mark('free', free);
+      await director.click(free, 700);
+      await rec.mark('answered', card);
+      await pause(1600);
+      await director.scrollBy(420, 1300);
       await rec.mark('scrolled');
+      await pause(1600);
+      const heading = page.getByRole('heading', { name: /^historique$/i }).first();
+      const { y } = await heading.boundingBox();
+      await director.scrollBy(y - 90, 1400);
+      await rec.mark('history', heading.locator('xpath=ancestor::section[1]'));
+      await pause(2400);
+    });
+  }
+
+  if (wanted('settings')) {
+    await visit('/');
+    await hideYearReview();
+    await take(page, 'settings', async (rec) => {
+      await pause(500);
+      await director.click(page.getByRole('button', { name: /nouvelle soirée/i }).first(), 700);
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor();
+      await pause(700);
+      const settings = dialog.getByRole('button', { name: /^réglages/i });
+      await rec.mark('toggle', settings);
+      await director.click(settings, 700);
+      await rec.mark('opened', dialog);
       await pause(1200);
-      await director.scrollBy(340, 1200);
-      await rec.mark('history', page.getByRole('heading', { name: /^historique$/i }).first());
+      await director.hover(dialog, 300);
+      await director.scrollBy(640, 2000);
+      await rec.mark('scrolled', dialog);
+      await pause(1500);
+      await page.keyboard.press('Escape');
+      await pause(400);
+    });
+  }
+
+  if (wanted('notifications')) {
+    await announceArrivals(cast.host);
+    await visit('/notifications');
+    await take(page, 'notifications', async (rec) => {
+      const first = page.getByRole('link', { name: /créer une soirée/i }).first();
+      const item = first.locator('xpath=../../..');
+      await rec.mark('arrival', item);
+      await pause(1200);
+      await director.hover(first, 800);
+      await rec.mark('hovered', item);
       await pause(1800);
+    });
+  }
+
+  if (wanted('profile')) {
+    const { handle } = await json(cast.host.get('/api/v1/auth/me'), 'me');
+    await visit(`/u/${handle}`);
+    await hideYearReview();
+    await take(page, 'profile', async (rec) => {
+      await rec.mark('identity', page.getByRole('heading', { level: 1 }));
+      await pause(1500);
+      await director.scrollBy(360, 1400);
+      await rec.mark('scrolled');
+      await pause(1600);
+    });
+  }
+
+  if (wanted('appearance')) {
+    await visit('/settings/apparence');
+    await take(page, 'appearance', async (rec) => {
+      const accents = page
+        .getByRole('radiogroup', { name: /couleur d’accent/i })
+        .getByRole('radio');
+      await rec.mark('panel', page.getByRole('radiogroup', { name: /couleur d’accent/i }));
+      await pause(700);
+      for (const index of [2, 5, 6, 7]) {
+        await director.click(accents.nth(index), 380);
+        await pause(500);
+      }
+      await rec.mark('accents');
+      await director.click(page.getByRole('radio', { name: /^clair$/i }).first(), 600);
+      await rec.mark('light');
+      await pause(1300);
+      await director.click(page.getByRole('radio', { name: /^sombre$/i }).first(), 600);
+      await director.click(accents.nth(0), 500);
+      await rec.mark('restored');
+      await pause(800);
+    });
+  }
+
+  if (wanted('popcorn')) {
+    await visit('/');
+    await hideYearReview();
+    const opener = page.getByRole('button', { name: /mini-jeu pop-corn/i }).first();
+    await opener.scrollIntoViewIfNeeded();
+    await settle(page);
+    await take(page, 'popcorn', async (rec) => {
+      await director.click(opener, 700);
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor();
+      await pause(1200);
+      await rec.mark('game', dialog);
+      await page.keyboard.press('Space');
+      await rec.mark('started');
+      for (let jump = 0; jump < 9; jump += 1) {
+        await pause(520);
+        await page.keyboard.press('Space');
+      }
+      await pause(800);
+      await rec.mark('played');
+      await page.keyboard.press('Escape');
+      await pause(300);
+    });
+  }
+
+  if (wanted('tech')) {
+    await visit('/tech');
+    await take(page, 'tech', async (rec) => {
+      await rec.mark('title', page.getByRole('heading', { level: 1 }));
+      await pause(1400);
+      await director.scrollBy(300, 1300);
+      await rec.mark('scrolled');
+      await pause(1400);
     });
   }
 
@@ -624,11 +817,13 @@ async function phones(browser, slug) {
   await context.close();
 }
 
-const browser = await chromium.launch({ args: browserArgs(WEB_PORT, API_PORT) });
+const browser = await chromium.launch({
+  args: [...browserArgs(WEB_PORT, API_PORT), `--force-device-scale-factor=${SCALE}`],
+});
 const cast = await prepareCast();
 let night;
 if (wanted('night')) night = await liveNight(browser, cast);
-if (['film', 'group'].some(wanted)) await tour(browser, cast);
+if (TOUR.some(wanted)) await tour(browser, cast);
 if (wanted('phone')) {
   const saved = path.join(TAKES, 'night.json');
   const slug =

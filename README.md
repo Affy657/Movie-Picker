@@ -28,7 +28,7 @@
 
 <p align="center">
   <img src="docs/screenshots/demo.webp"
-    alt="Movie Picker en vidéo : une soirée créée, le lien envoyé aux amis qui arrivent un à un, une invitée qui la rejoint sans compte sur son iPhone, la pioche filtrée, les propositions, les votes et les réactions, la roue qui tire le film, le logo de la plateforme qui ouvre le film, la note après la séance, puis la fiche d'un film, un groupe d'amis et l'application sur téléphone"
+    alt="Movie Picker en vidéo : une soirée créée et son lien copié, la pioche filtrée qui propose le premier film, les amis qui arrivent un à un, une invitée qui la rejoint sans compte sur son iPhone, les propositions, les votes et les réactions, la roue qui tire le film, le logo de la plateforme qui ouvre le film, la note après la séance, puis le tour de l'application : l'accueil, la fiche d'un film, les listes, le sondage de dates et l'historique d'un groupe d'amis, les réglages d'une soirée, l'alerte d'arrivée en streaming, le profil, les thèmes et couleurs, le mini-jeu Pop-corn, le dossier technique et l'application sur téléphone"
     width="880"><br>
   <sub>Une soirée de la création à la note du film, puis le tour de l’application.</sub>
 </p>

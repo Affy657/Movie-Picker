@@ -236,19 +236,27 @@ jetable, clé TMDB, seed de Development).
 `pnpm run record:demo` tourne les plans dans Chromium et les range dans `artifacts/demo/takes/`,
 un dossier par plan (images JPEG de la capture d'écran continue de Chromium et `take.json`, qui
 horodate chaque image et relève l'instant de chaque clic et la position des éléments montrés, que
-le montage reprend pour couper et cadrer) : une soirée créée depuis l'accueil, le lien d'invitation
-et les amis qui arrivent un à un dans la liste des participants, une invitée sans compte sur
-iPhone, la pioche filtrée de la fenêtre Proposer un film, les propositions des amis, les votes et
-les réactions, la roue, le logo d'une plateforme sur le film choisi, la note du film, puis la fiche
-d'un film, la page d'un groupe et trois écrans de téléphone. La soirée commence sept minutes après
-sa création, le temps que la note s'ouvre : le plan de la note attend ce début. Le compte de
-démonstration devient Adrien, huit amis le rejoignent (Alice, Bob et Carla du seed, Hugo, Inès,
-Malik, Sarah et Tom créés au premier tournage), l'invitée s'appelle Léa ; les soirées du seed créées
-par le compte de démonstration sont supprimées, pour que l'accueil montre la soirée tournée. Les
-téléphones sont des iPhone 17 Pro en plein écran, comme l'application installée (marges de sécurité
-posées par CDP). Un curseur dessiné dans la page montre chaque clic, un rond chaque toucher sur
-téléphone. Des noms de plans en argument n'en rejouent qu'une partie (`night`, `film`, `group`,
-`phone`), et `phone` reprend la soirée du dernier `night`. `DEMO_TAKES` range les plans dans un
+le montage reprend pour couper et cadrer) : une soirée créée depuis l'accueil, le lien copié dans
+la fenêtre « Soirée créée », la pioche filtrée lancée depuis cette fenêtre (la soirée n'apparaît
+jamais vide), les amis qui arrivent un à un dans la liste des participants, une invitée sans
+compte sur iPhone, les propositions des amis, les votes et les réactions, la roue, le logo d'une
+plateforme sur le film choisi, la note du film, puis un tour des features (Découvrir, fiche d'un
+film, listes, sondage de dates et page d'un groupe, réglages d'une soirée, notifications, profil,
+apparence, mini-jeu Pop-corn, dossier technique) et trois écrans de téléphone. La soirée commence
+sept minutes après sa création, le temps que la note s'ouvre : le plan de la note attend ce début.
+Le compte de démonstration devient Adrien, huit amis le rejoignent (Alice, Bob et Carla du seed,
+Hugo, Inès, Malik, Sarah et Tom créés au premier tournage), l'invitée s'appelle Léa ; les soirées du
+seed créées par le compte de démonstration sont supprimées, pour que l'accueil montre la soirée
+tournée. Le groupe reçoit six soirées passées, avec gagnant et notes, que `history.mjs` crée par
+l'API puis antidate dans la base par `mongosh` (conteneur `mp-mongo` et base `moviepicker_dev` par
+défaut, `DEMO_MONGO_CONTAINER` et `DEMO_MONGO_DATABASE` sinon) ; `showcase.mjs` pose les favoris, la
+bannière, un sondage de dates et des notifications d'arrivée en streaming. La capture se fait à
+1,5 fois la taille de la page (`DEMO_SCALE`), et le flou derrière les fenêtres est remplacé par un
+voile plus sombre pendant le tournage, sans quoi Chromium ne suit plus. Les téléphones sont des
+iPhone 17 Pro en plein écran, comme l'application installée (marges de sécurité posées par CDP). Un
+curseur dessiné dans la page montre chaque clic, un rond chaque toucher sur téléphone. Des noms de
+plans en argument n'en rejouent qu'une partie (`night`, `phone` et les plans du tour, liste dans le
+skill), et `phone` reprend la soirée du dernier `night`. `DEMO_TAKES` range les plans dans un
 autre dossier.
 
 Pour que l'adresse affichée dans l'application soit `www.movie-picker.fr`, Chromium résout
@@ -276,11 +284,15 @@ comment ajouter un plan et une scène, comment relire le montage. Le README affi
 12 images par seconde (GitHub ne lit pas une vidéo rangée dans le dépôt). L'encodeur
 `libwebp_anim` ne réécrit que ce qui change d'une image à l'autre : le fichier tient sous 10 Mo,
 au-delà desquels GitHub peut ne plus afficher une image du README, quand `libwebp` dépasse 17 Mo
-pour la même vidéo :
+pour la même vidéo. À 2 min 09, la qualité 42 donne 9,6 Mo ; baisser `-quality` si le montage
+s'allonge :
 
 ```bash
-ffmpeg -i artifacts/demo/movie-picker.mp4 -vf "fps=12,scale=880:-1:flags=lanczos" -c:v libwebp_anim -quality 50 -compression_level 5 -loop 0 -an docs/screenshots/demo.webp
+ffmpeg -i artifacts/demo/movie-picker.mp4 -vf "fps=12,scale=880:-1:flags=lanczos" -c:v libwebp_anim -quality 42 -compression_level 5 -loop 0 -an docs/screenshots/demo.webp
 ```
+
+Le MP4 1080p du montage et une version 720p (`-vf scale=1280:-2:flags=lanczos -crf 20`) se
+livrent à part, pour la page d'accueil ou un partage : l'image animée du README reste petite.
 
 ## Tests
 

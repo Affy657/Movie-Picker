@@ -13,16 +13,29 @@ const WINDOW = { left: 180, top: 135, width: 1560, bar: 44, frame: [1280, 800] }
 const SUBJECT = [960, 640];
 const WIDE = [1, 0, 0];
 
+const TOUR = [
+  'explore',
+  'film',
+  'lists',
+  'group',
+  'settings',
+  'notifications',
+  'profile',
+  'appearance',
+  'popcorn',
+  'tech',
+];
+
 const takeManifests = loadTakes(TAKES, [
   'create',
+  'propose',
   'join',
   'guest',
-  'propose',
+  'proposals',
   'vote',
   'wheel',
   'rate',
-  'film',
-  'group',
+  ...TOUR,
   'phone-home',
   'phone-night',
   'phone-film',
@@ -94,6 +107,10 @@ function cut(take, pieces, { start = WIDE, beats = [] } = {}) {
   return shot;
 }
 
+function fit(from, to, seconds) {
+  return [from, to, (to - from) / seconds];
+}
+
 function step(number, text, sub, options = {}) {
   return { caption: { step: String(number), text, sub }, ...options };
 }
@@ -118,13 +135,13 @@ function createScene() {
       [clicked + 0.9, typing - 0.2, 3],
       [typing - 0.2, at('create', 'typed') + 0.1, 1.2],
       [at('create', 'typed') + 0.1, created + 0.3, 2.6],
-      [created + 0.3, at('create', 'created') + 1.3],
+      [created + 0.3, at('create', 'created') + 0.9],
     ],
     {
       beats: [
-        [clicked + 0.5, view(centre('create', 'dialog', [0, 40]), 1.3)],
+        [clicked + 0.5, view(centre('create', 'dialog', [0, 14]), 1.15)],
         [typing - 0.4, view(centre('create', 'typed'), 1.85), 0.7],
-        [created + 0.2, view(centre('create', 'created'), 1.55), 0.7],
+        [created + 0.2, view(centre('create', 'created', [0, -53]), 1.55), 0.7],
       ],
     }
   );
@@ -137,28 +154,89 @@ function createScene() {
   };
 }
 
-function joinScene() {
-  const copied = at('join', 'copied');
-  const list = at('join', 'list');
-  const full = at('join', 'full');
+function inviteScene() {
+  const created = at('create', 'created');
+  const copied = at('create', 'copied');
+  const proposed = at('create', 'proposeClicked');
+  const close = view(centre('create', 'link'), 1.9);
   const shot = cut(
-    'join',
+    'create',
     [
-      [0, copied + 0.4, 1.4],
-      [copied + 0.4, list - 0.2, 2.2],
-      [list - 0.2, full + 1.0, 1.5],
+      [created + 0.9, copied - 0.8, 1.4],
+      [copied - 0.8, copied + 1.2],
+      [copied + 1.2, proposed + 0.25, 1.3],
     ],
     {
-      start: view(centre('join', 'invite'), 1.4),
-      beats: [[list - 0.7, view(centre('join', 'full'), 1.25, [1080, 600]), 0.7]],
+      start: view(centre('create', 'created'), 1.55),
+      beats: [
+        [created + 1.0, close, 0.7],
+        [copied + 0.9, view(centre('create', 'proposeAction', [0, -90]), 1.6), 0.6],
+      ],
     }
   );
+  const [x, y] = project(centre('create', 'copied'), close);
   return {
     type: 'take',
     ...shot,
     enter: 'cut',
     flashes: [0],
-    ...step(2, 'Invitez d’un *lien*', 'Vos amis arrivent en un clic.'),
+    rings: [{ at: shot.at(copied) - 0.1, x, y, size: 110 }],
+    ...step(2, 'Invitez d’un *lien*', 'Copiez-le, envoyez-le à vos amis.'),
+  };
+}
+
+function pickScene() {
+  const streaming = at('propose', 'streamingClicked');
+  const short = at('propose', 'shortClicked');
+  const picked = at('propose', 'pickClicked');
+  const proposed = at('propose', 'proposeDone');
+  const shot = cut(
+    'propose',
+    [
+      [0.1, streaming - 0.6, 1.6],
+      [streaming - 0.6, short + 0.8, 1.25],
+      [short + 0.8, picked - 0.5, 3],
+      [picked - 0.5, picked + 2.2],
+      [picked + 2.2, proposed - 0.5, 3],
+      [proposed - 0.5, proposed + 1.0],
+    ],
+    {
+      start: view(centre('propose', 'filters', [230, 120]), 1.6),
+      beats: [
+        [picked - 0.9, view(centre('propose', 'pick', [160, -90]), 1.6), 0.6],
+        [picked + 0.15, view(centre('propose', 'propose', [40, -200]), 1.55), 0.6],
+      ],
+    }
+  );
+  return {
+    type: 'take',
+    ...shot,
+    enter: 'whip',
+    overlap: 0.25,
+    ...step(3, 'Filtrez, puis *piochez*', 'La pioche tire un film de votre liste.'),
+  };
+}
+
+function joinScene() {
+  const list = at('join', 'list');
+  const full = at('join', 'full');
+  const shot = cut(
+    'join',
+    [
+      [Math.max(0, at('join', 'toggle') - 0.2), list - 0.2, 1.2],
+      [list - 0.2, full + 1.0, 1.5],
+    ],
+    {
+      start: view(centre('join', 'toggle', [60, 20]), 1.5),
+      beats: [[list - 0.5, view(centre('join', 'full'), 1.25, [1080, 600]), 0.7]],
+    }
+  );
+  return {
+    type: 'take',
+    ...shot,
+    enter: 'whip',
+    overlap: 0.25,
+    ...step(4, 'Vos amis *arrivent*', 'Un clic sur le lien, et ils sont là.'),
   };
 }
 
@@ -183,7 +261,7 @@ function guestScene() {
     enter: 'up',
     overlap: 0.2,
     caption: {
-      step: '3',
+      step: '5',
       text: 'Même *sans compte*',
       sub: 'Un prénom suffit pour entrer.',
       top: 440,
@@ -192,52 +270,17 @@ function guestScene() {
   };
 }
 
-function pickScene() {
-  const opened = at('propose', 'proposeClicked');
-  const streaming = at('propose', 'streamingClicked');
-  const short = at('propose', 'shortClicked');
-  const picked = at('propose', 'pickClicked');
-  const proposed = at('propose', 'proposeDone');
-  const shot = cut(
-    'propose',
-    [
-      [opened - 0.9, opened + 0.8],
-      [opened + 0.8, streaming - 0.6, 3],
-      [streaming - 0.6, short + 0.8, 1.25],
-      [short + 0.8, picked - 0.5, 3],
-      [picked - 0.5, picked + 2.2],
-      [picked + 2.2, proposed - 0.5, 3],
-      [proposed - 0.5, proposed + 1.0],
-    ],
-    {
-      beats: [
-        [opened + 0.4, view(centre('propose', 'filters', [230, 120]), 1.6), 0.8],
-        [picked - 0.9, view(centre('propose', 'pick', [160, -90]), 1.6), 0.6],
-        [picked + 0.15, view(centre('propose', 'propose', [40, -200]), 1.55), 0.6],
-        [proposed + 0.1, view(centre('propose', 'dialog', [0, 160]), 1.45), 0.6],
-      ],
-    }
-  );
-  return {
-    type: 'take',
-    ...shot,
-    enter: 'whip',
-    overlap: 0.25,
-    ...step(4, 'Filtrez, puis *piochez*', 'La pioche tire un film de votre liste.'),
-  };
-}
-
-function arrivalsScene() {
-  const grid = view(centre('propose', 'grid', [383, 143]), 1.3);
-  const shot = cut('propose', [[at('propose', 'closed') - 0.2, end('propose'), 1.5]], {
+function proposalsScene() {
+  const grid = view(centre('proposals', 'grid', [383, 143]), 1.3);
+  const shot = cut('proposals', [[at('proposals', 'start') - 0.2, end('proposals'), 1.5]], {
     start: grid,
   });
   return {
     type: 'take',
     ...shot,
-    enter: 'cut',
-    flashes: [0],
-    ...step(5, 'Chacun *propose*', 'Chaque ami ajoute ses envies.'),
+    enter: 'whip',
+    overlap: 0.25,
+    ...step(6, 'Chacun *propose*', 'Chaque ami ajoute ses envies.'),
   };
 }
 
@@ -261,7 +304,7 @@ function voteScene() {
     ...shot,
     enter: 'whip',
     overlap: 0.25,
-    ...step(6, 'Votez, *réagissez*', 'Le classement bouge en direct.'),
+    ...step(7, 'Votez, *réagissez*', 'Le classement bouge en direct.'),
   };
 }
 
@@ -288,7 +331,7 @@ function wheelScene() {
     enter: 'whip',
     overlap: 0.25,
     flashes: [shot.at(winner)],
-    ...step(7, 'La roue *tranche*', 'Fini les débats, le film est choisi.'),
+    ...step(8, 'La roue *tranche*', 'Fini les débats, le film est choisi.'),
   };
 }
 
@@ -315,7 +358,7 @@ function platformScene() {
     enter: 'whip',
     overlap: 0.25,
     rings: [{ at: shot.at(clicked) - 0.1, x, y, size: 120 }],
-    ...step(8, 'Lancez-le en un *clic*', 'Chaque logo ouvre le film sur sa plateforme.'),
+    ...step(9, 'Lancez-le en un *clic*', 'Chaque logo ouvre le film sur sa plateforme.'),
   };
 }
 
@@ -339,12 +382,26 @@ function rateScene() {
     ...shot,
     enter: 'whip',
     overlap: 0.25,
-    ...step(9, 'Puis chacun *note*', 'Les notes de la soirée, après le film.'),
+    ...step(10, 'Puis chacun *note*', 'Les notes de la soirée, après le film.'),
   };
 }
 
 function tourScene(text, sub, shot) {
   return { type: 'take', ...shot, enter: 'whip', overlap: 0.25, caption: { text, sub } };
+}
+
+function exploreScene() {
+  const scrolled = at('explore', 'scrolled');
+  const clicked = at('explore', 'chipClicked');
+  const shot = cut(
+    'explore',
+    [fit(0.3, 1.3, 0.8), fit(1.3, scrolled, 1.2), fit(scrolled, clicked + 1.3, 1.8)],
+    {
+      start: view(centre('explore', 'hero', [180, 120]), 1.3),
+      beats: [[scrolled - 0.4, view(centre('explore', 'streaming', [0, 20]), 1.3), 0.8]],
+    }
+  );
+  return tourScene('Trouvez *quoi regarder*', 'Tendances, au cinéma, sur vos plateformes.', shot);
 }
 
 function filmScene() {
@@ -364,16 +421,115 @@ function filmScene() {
   return tourScene('Chaque film en *détail*', 'Notes, plateformes, bandes-annonces.', shot);
 }
 
-function groupScene() {
-  const scrolled = at('group', 'scrolled');
-  const shot = cut('group', [[0.8, end('group') - 0.3, 1.35]], {
-    start: view(centre('group', 'upcoming', [120, 40]), 1.45),
-    beats: [
-      [scrolled - 1.4, view([640, 430], 1.15), 1.0],
-      [at('group', 'history') - 0.9, view(centre('group', 'history', [230, 40]), 1.35), 1.0],
-    ],
+function listsScene() {
+  const shot = cut('lists', [fit(0.3, 1.5, 1.0), fit(1.5, at('lists', 'scrolled') + 1.0, 2.2)], {
+    start: view([640, 360], 1.2),
   });
-  return tourScene('Vos *groupes* d’amis', 'Prochaine soirée, envies communes, historique.', shot);
+  return tourScene(
+    'Toutes vos *listes*',
+    'À voir, vus, partagées, synchronisées avec Letterboxd.',
+    shot
+  );
+}
+
+function pollScene() {
+  const free = at('group', 'free');
+  const answered = at('group', 'answered');
+  const close = view(centre('group', 'poll'), 1.45);
+  const shot = cut('group', [fit(0.2, free - 0.7, 0.9), [free - 0.7, answered + 1.1]], {
+    start: close,
+  });
+  const [x, y] = project(centre('group', 'free'), close);
+  return {
+    ...tourScene('Trouvez la *date*', 'Chacun coche ses soirs libres.', shot),
+    rings: [{ at: shot.at(free) - 0.1, x, y, size: 100 }],
+  };
+}
+
+function groupScene() {
+  const answered = at('group', 'answered');
+  const scrolled = at('group', 'scrolled');
+  const history = at('group', 'history');
+  const shot = cut(
+    'group',
+    [
+      fit(answered + 1.1, scrolled + 1.0, 1.5),
+      fit(scrolled + 1.0, history + 0.2, 1.0),
+      [history + 0.2, end('group') - 0.3],
+    ],
+    {
+      start: view([640, 430], 1.15),
+      beats: [[history - 0.4, view(centre('group', 'history', [0, 20]), 1.3), 0.8]],
+    }
+  );
+  return tourScene(
+    'Vos *groupes* d’amis',
+    'Envies communes, classement, historique des soirées.',
+    shot
+  );
+}
+
+function settingsScene() {
+  const toggle = at('settings', 'toggle');
+  const opened = at('settings', 'opened');
+  const scrolled = at('settings', 'scrolled');
+  const shot = cut(
+    'settings',
+    [
+      fit(toggle - 0.9, opened + 0.6, 1.3),
+      fit(opened + 0.6, scrolled + 0.3, 1.8),
+      [scrolled + 0.3, scrolled + 1.2],
+    ],
+    { start: view(centre('settings', 'opened', [0, 40]), 1.4) }
+  );
+  return tourScene('Réglez la *soirée*', 'Modèles, limites, thème imposé, âge maximal.', shot);
+}
+
+function notificationsScene() {
+  const shot = cut('notifications', [fit(0.2, end('notifications') - 0.2, 3.0)], {
+    start: view(centre('notifications', 'arrival'), 1.7),
+  });
+  return tourScene(
+    'Ne ratez *rien*',
+    'Un film de votre liste arrive en streaming ? Vous êtes prévenu.',
+    shot
+  );
+}
+
+function profileScene() {
+  const shot = cut(
+    'profile',
+    [fit(0.3, 1.6, 1.2), fit(1.6, at('profile', 'scrolled') + 1.2, 2.2)],
+    { start: view([640, 360], 1.15) }
+  );
+  return tourScene('Votre *profil* ciné', 'Avatar de film, cadre, favoris, statistiques.', shot);
+}
+
+function appearanceScene() {
+  const accents = at('appearance', 'accents');
+  const light = at('appearance', 'light');
+  const shot = cut('appearance', [fit(0.3, accents, 1.9), [accents, light + 1.1]], {
+    start: view(centre('appearance', 'panel', [60, -50]), 1.6),
+  });
+  return tourScene('À *votre* goût', 'Clair ou sombre, huit couleurs d’accent.', shot);
+}
+
+function popcornScene() {
+  const game = at('popcorn', 'game');
+  const started = at('popcorn', 'started');
+  const shot = cut(
+    'popcorn',
+    [fit(game - 0.6, started + 0.1, 0.6), fit(started + 0.1, at('popcorn', 'played'), 2.6)],
+    { start: view(centre('popcorn', 'game', [0, -130]), 1.6) }
+  );
+  return tourScene('Un *mini-jeu* en bonus', 'Pop-corn, pour patienter avant le film.', shot);
+}
+
+function techScene() {
+  const shot = cut('tech', [fit(0.3, 1.5, 1.0), fit(1.5, at('tech', 'scrolled') + 1.0, 2.2)], {
+    start: view(centre('tech', 'title', [160, 170]), 1.25),
+  });
+  return tourScene('Sous le *capot*', 'Tests, architecture et choix techniques documentés.', shot);
 }
 
 function still(take, at, placement) {
@@ -445,10 +601,11 @@ export function timeline(posters) {
     },
     opening(posters),
     createScene(),
+    inviteScene(),
+    pickScene(),
     joinScene(),
     guestScene(),
-    pickScene(),
-    arrivalsScene(),
+    proposalsScene(),
     voteScene(),
     wheelScene(),
     platformScene(),
@@ -464,8 +621,17 @@ export function timeline(posters) {
       exit: 'whip',
       exitLength: 0.22,
     },
+    exploreScene(),
     filmScene(),
+    listsScene(),
+    pollScene(),
     groupScene(),
+    settingsScene(),
+    notificationsScene(),
+    profileScene(),
+    appearanceScene(),
+    popcornScene(),
+    techScene(),
     {
       type: 'takes',
       duration: 4.4,
