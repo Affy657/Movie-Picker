@@ -145,6 +145,7 @@ function ParticipantsButton({
 
 export type EventDetailHeaderProps = {
   title: string;
+  slug?: string;
   dateFormatted: string;
   rawDate: string;
   rawTime: string;
@@ -181,6 +182,7 @@ type UtilityActionsProps = {
   isFinished: boolean;
   shareUrl: string | undefined;
   title: string;
+  slug: string | undefined;
   rawDate: string;
   rawTime: string;
   onOpenShare: (() => void) | undefined;
@@ -193,6 +195,7 @@ function UtilityActions({
   isFinished,
   shareUrl,
   title,
+  slug,
   rawDate,
   rawTime,
   onOpenShare,
@@ -203,7 +206,7 @@ function UtilityActions({
     <div className={styles.utilityActions}>
       {shareUrl && onOpenShare ? <EventShareButton onClick={onOpenShare} /> : null}
       {!condensed && !isFinished && shareUrl ? (
-        <EventCalendarMenu title={title} date={rawDate} time={rawTime} url={shareUrl} />
+        <EventCalendarMenu title={title} date={rawDate} time={rawTime} url={shareUrl} slug={slug} />
       ) : null}
       {onOpenSettings ? (
         <IconButton
@@ -246,6 +249,7 @@ function LifecycleStatus({
 
 export default function EventDetailHeader({
   title,
+  slug,
   dateFormatted,
   rawDate,
   rawTime,
@@ -335,6 +339,7 @@ export default function EventDetailHeader({
           isFinished={isFinished}
           shareUrl={shareUrl}
           title={title}
+          slug={slug}
           rawDate={rawDate}
           rawTime={rawTime}
           onOpenShare={onOpenShare}

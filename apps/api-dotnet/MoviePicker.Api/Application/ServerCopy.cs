@@ -91,6 +91,12 @@ public static class ServerCopy
         public static string WinnerProgrammeOn(string day, string programme) => $"{day} : {programme}";
     }
 
+    public static class Calendar
+    {
+        public static string Description(string url) =>
+            $"Soirée ciné sur Movie Picker. Rejoignez-la ici\u00A0: {url}";
+    }
+
     public static class SharePreviews
     {
         public const string SiteDescription =

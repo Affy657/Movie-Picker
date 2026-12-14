@@ -6,6 +6,7 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { PRERENDERED_ROUTES } from '@/app/prerenderRoutes';
 import { ROUTES } from '@/app/routes';
+import { readPushedNotification } from '@/shared/pwa/pushPayload';
 import { countOneMoreOnAppBadge } from '@/shared/pwa/appBadge';
 
 declare const self: ServiceWorkerGlobalScope;
@@ -83,12 +84,8 @@ registerRoute(
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
-  const data = event.data.json() as {
-    title: string;
-    body: string;
-    tag?: string;
-    url?: string;
-  };
+  const data = readPushedNotification(event.data.json());
+  if (!data) return;
 
   event.waitUntil(
     Promise.all([

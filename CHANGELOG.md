@@ -11,6 +11,9 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Added
 
 - **Une app installée qui s’ouvre comme une vraie app sur iPhone et iPad** : plus d’écran blanc au lancement, mais le logo sur un fond clair ou sombre selon le thème de l’appareil (pour en profiter, retirez l’icône puis ajoutez-la de nouveau à l’écran d’accueil). L’icône affiche aussi le nombre de notifications non lues.
+- **Ajouter une soirée à Calendrier sur iPhone** : le choix Apple Calendar ouvre directement la fiche d’ajout de Calendrier, y compris depuis l’app installée.
+- **Des notifications qui arrivent même quand l’app dort** : sur iPhone et iPad récents, le système affiche la notification lui-même si l’app installée ne répond pas.
+- **Des boutons qui se comportent comme ceux d’une app** : un appui long sur un bouton, un onglet ou la barre de navigation ne sélectionne plus le texte et n’ouvre plus le menu des liens.
 - **Un guide d’installation à jour pour iOS 26** : sur iPhone, le bouton Installer l’app explique en quatre étapes où trouver Partager, désormais rangé derrière ⋯ dans Safari.
 
 ## [1.69.3] - 2026-12-14

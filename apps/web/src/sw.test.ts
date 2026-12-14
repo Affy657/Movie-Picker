@@ -354,6 +354,25 @@ describe('service worker — notifications', () => {
     );
   });
 
+  it('shows a declarative push message', async () => {
+    const event = {
+      ...pending(),
+      data: {
+        json: () => ({
+          web_push: 8030,
+          notification: { title: 'Soirée ce soir', body: '20h30', navigate: '/e/x' },
+        }),
+      },
+    };
+    listeners.get('push')!(event as unknown as Record<string, unknown>);
+    await event.settled();
+
+    expect(showNotification).toHaveBeenCalledWith(
+      'Soirée ce soir',
+      expect.objectContaining({ body: '20h30', data: { url: '/e/x' } })
+    );
+  });
+
   it('counts the pushed notification on the icon of the installed app', async () => {
     storedInCaches.clear();
     setAppBadge.mockClear();
