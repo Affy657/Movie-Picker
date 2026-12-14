@@ -1,5 +1,6 @@
 import { API_ERROR_REASONS } from '@/shared/api/apiError';
 import type { Translate, TranslationKey } from '@/shared/i18n';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import type {
   LetterboxdList,
   LetterboxdListReport,
@@ -11,17 +12,46 @@ export const LETTERBOXD_MAX_CHOICES = 300;
 
 const LIST_REPORT_KEYS: Record<
   LetterboxdList,
-  { changes: TranslationKey; truncated: TranslationKey }
+  { changes: TranslationKey; truncatedOne: TranslationKey; truncated: TranslationKey }
 > = {
   watchlist: {
     changes: 'auth.account.letterboxd.reportChanges',
+    truncatedOne: 'auth.account.letterboxd.reportTruncatedOne',
     truncated: 'auth.account.letterboxd.reportTruncated',
   },
   watched: {
     changes: 'auth.account.letterboxd.reportWatchedChanges',
+    truncatedOne: 'auth.account.letterboxd.reportWatchedPartialOne',
     truncated: 'auth.account.letterboxd.reportWatchedPartial',
   },
 };
+
+export function filmsAddedText(count: number, t: Translate): string {
+  return pluralizeCount(
+    count,
+    'auth.account.letterboxd.filmsAddedOne',
+    'auth.account.letterboxd.filmsAdded',
+    t
+  );
+}
+
+export function pendingChoicesText(count: number, t: Translate): string {
+  return pluralizeCount(
+    count,
+    'auth.account.letterboxd.reportPendingOne',
+    'auth.account.letterboxd.reportPending',
+    t
+  );
+}
+
+export function unmatchedTitlesText(count: number, t: Translate): string {
+  return pluralizeCount(
+    count,
+    'auth.account.letterboxd.reportUnmatchedOne',
+    'auth.account.letterboxd.reportUnmatched',
+    t
+  );
+}
 
 export function pendingChoicesOf(report: LetterboxdSyncReport): LetterboxdPendingChoice[] {
   return report.lists.flatMap((list) => list.pendingChoices);
@@ -55,8 +85,13 @@ export function reportedLists(report: LetterboxdSyncReport): LetterboxdListRepor
 
 export function listChangesText(list: LetterboxdListReport, t: Translate): string {
   return t(LIST_REPORT_KEYS[list.target].changes, {
-    added: String(list.added),
-    removed: String(list.removed),
+    added: filmsAddedText(list.added, t),
+    removed: pluralizeCount(
+      list.removed,
+      'auth.account.letterboxd.filmsRemovedOne',
+      'auth.account.letterboxd.filmsRemoved',
+      t
+    ),
   });
 }
 
@@ -65,7 +100,8 @@ export function truncatedLists(report: LetterboxdSyncReport): LetterboxdListRepo
 }
 
 export function listTruncatedText(list: LetterboxdListReport, t: Translate): string {
-  return t(LIST_REPORT_KEYS[list.target].truncated, { count: String(list.totalTruncated) });
+  const keys = LIST_REPORT_KEYS[list.target];
+  return pluralizeCount(list.totalTruncated, keys.truncatedOne, keys.truncated, t);
 }
 
 export function unmatchedTitlesOf(report: LetterboxdSyncReport): string[] {

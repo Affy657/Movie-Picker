@@ -16,6 +16,7 @@ import GlobalSearchResults from '@/app/components/globalSearch/GlobalSearchResul
 import { useResultsKeyboard } from '@/app/components/globalSearch/resultsKeyboard';
 import PosterWall from '@/features/movies/components/PosterWall';
 import WheelGlyph from './WheelGlyph';
+import { normalizeMyEventLifecycle } from '@/shared/utils/myEventLifecycle';
 import { useNextEvent } from './useNextEvent';
 import { useRunSearch } from './homeSearch';
 import SearchExamples from './SearchExamples';
@@ -186,24 +187,26 @@ function NightPanel() {
     return <CreateNightCard isMobile={isMobile} onCreate={user ? () => openCreateEvent() : null} />;
   }
 
-  if (isMobile) {
-    return <UpcomingEventCard event={next.event} eyebrow={t('home.nextEvent.title')} />;
-  }
+  const isLive = normalizeMyEventLifecycle(next.event.lifecycle) === 'live';
 
   return (
     <div className={styles.nextEvent}>
       <div className={styles.nextEventHeader}>
-        <p className={styles.eyebrow}>{t('home.nextEvent.title')}</p>
+        <p className={styles.eyebrow}>
+          {t(isLive ? 'home.nextEvent.live' : 'home.nextEvent.title')}
+        </p>
         <Link to={ROUTES.myEvents} className={styles.textLink}>
           {t('nav.myEvents')}
           <ChevronRight size={ICON_SIZE.sm} aria-hidden />
         </Link>
       </div>
       <UpcomingEventCard event={next.event} />
-      <Button variant="secondary" fullWidth onClick={() => openCreateEvent()}>
-        <Plus size={ICON_SIZE.sm} aria-hidden />
-        {t('home.nextEvent.createAnother')}
-      </Button>
+      {isMobile ? null : (
+        <Button variant="secondary" fullWidth onClick={() => openCreateEvent()}>
+          <Plus size={ICON_SIZE.sm} aria-hidden />
+          {t('home.nextEvent.createAnother')}
+        </Button>
+      )}
     </div>
   );
 }

@@ -56,7 +56,7 @@ describe('PendingEventCard', () => {
     expect(screen.getByText('20h30').parentElement).toHaveTextContent('juin10');
     expect(screen.getByText('mercredi 10 juin à 20h30')).toHaveClass('visually-hidden');
     expect(screen.getByText('il y a 5 jours')).toBeInTheDocument();
-    expect(screen.getByText('Hôte')).toBeInTheDocument();
+    expect(screen.getByText('hôte')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Choisir le film' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Clôturer sans film' })).toBeInTheDocument();
   });
@@ -101,6 +101,6 @@ describe('PendingEventCard', () => {
 
     expect(screen.getByText('Clôture dans 4 jours')).toBeInTheDocument();
     expect(screen.getByText('il y a 5 j')).toBeInTheDocument();
-    expect(screen.getByText('Hôte')).toHaveClass('visually-hidden');
+    expect(screen.getByText('hôte')).toHaveClass('visually-hidden');
   });
 });

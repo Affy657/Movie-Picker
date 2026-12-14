@@ -247,11 +247,11 @@ describe('ShowcaseListPage', () => {
     );
   });
 
-  it('renvoie vers la home', () => {
+  it('names the home page it goes back to', () => {
     server.use(authMeGuestHandler, showcaseHandler);
     renderPage('trending', '/films/tendances', '/films/tendances');
 
-    expect(screen.getByRole('link', { name: /retour à l’accueil/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
   });
 
   it('signale une section en panne', async () => {

@@ -114,7 +114,7 @@ public sealed class GetEventRecapDocumentHandlerTests
         var document = await CreateSut().HandleAsync("7fKq2p", "https://api.example/", default);
 
         Assert.Equal(200, document.StatusCode);
-        Assert.Equal("Soirée du vendredi, le recap", Meta(document.Html, "og:title"));
+        Assert.Equal("Soirée du vendredi, le récap", Meta(document.Html, "og:title"));
         Assert.Equal(
             "On a vu Heat (1995), noté 4,3/5 par 3 participants, le vendredi 18 septembre 2026.",
             Meta(document.Html, "og:description"));
@@ -123,8 +123,8 @@ public sealed class GetEventRecapDocumentHandlerTests
         Assert.Equal("https://web.example/r/7fKq2p", Meta(document.Html, "og:url"));
         Assert.Equal("Movie Picker", Meta(document.Html, "og:site_name"));
         Assert.Equal("noindex, nofollow", Meta(document.Html, "robots"));
-        Assert.Equal("Soirée du vendredi, le recap", Meta(document.Html, "twitter:title"));
-        Assert.Contains("<title>Soirée du vendredi, le recap | Movie Picker</title>", document.Html);
+        Assert.Equal("Soirée du vendredi, le récap", Meta(document.Html, "twitter:title"));
+        Assert.Contains("<title>Soirée du vendredi, le récap | Movie Picker</title>", document.Html);
         Assert.Contains("<link rel=\"canonical\" href=\"https://web.example/r/7fKq2p\" />", document.Html);
         Assert.DoesNotContain("night-7fKq2p", document.Html);
         Assert.Contains("<div id=\"root\"></div>", document.Html);
@@ -208,7 +208,7 @@ public sealed class GetEventRecapDocumentHandlerTests
         var document = await CreateSut().HandleAsync("Q2mZ8x", "https://api.example", default);
 
         Assert.Equal(200, document.StatusCode);
-        Assert.Equal("Nuit Nolan, le recap", Meta(document.Html, "og:title"));
+        Assert.Equal("Nuit Nolan, le récap", Meta(document.Html, "og:title"));
         Assert.Equal(
             "Le film n'est pas encore choisi. Soirée ciné organisée sur Movie Picker.",
             Meta(document.Html, "og:description"));
@@ -243,7 +243,7 @@ public sealed class GetEventRecapDocumentHandlerTests
         var document = await CreateSut().HandleAsync("7fKq2p", "https://api.example", default);
 
         Assert.Equal(200, document.StatusCode);
-        Assert.Equal("Soirée du vendredi, le recap", Meta(document.Html, "og:title"));
+        Assert.Equal("Soirée du vendredi, le récap", Meta(document.Html, "og:title"));
         Assert.Contains("<meta http-equiv=\"refresh\" content=\"0; url=https://web.example/\" />", document.Html);
         Assert.Contains("<a href=\"https://web.example/\">", document.Html);
         Assert.DoesNotContain("night-7fKq2p", document.Html);
@@ -270,7 +270,7 @@ public sealed class GetEventRecapDocumentHandlerTests
 
         var document = await CreateSut().HandleAsync("s2", "https://api.example", default);
 
-        Assert.Contains("content=\"&lt;script&gt;alert(1)&lt;/script&gt;, le recap\"", document.Html);
+        Assert.Contains("content=\"&lt;script&gt;alert(1)&lt;/script&gt;, le récap\"", document.Html);
         Assert.DoesNotContain("<script>alert(1)</script>", document.Html);
     }
 
@@ -284,7 +284,7 @@ public sealed class GetEventRecapDocumentHandlerTests
 
         var document = await CreateSut().HandleAsync("abc", "https://api.example", default);
 
-        Assert.Contains("<title>Soirée, le recap | Movie Picker</title>", document.Html);
+        Assert.Contains("<title>Soirée, le récap | Movie Picker</title>", document.Html);
         Assert.Contains("</title>", document.Html[..document.Html.IndexOf("</head>", StringComparison.Ordinal)]);
         Assert.Contains("<div id=\"root\"></div>", document.Html);
     }

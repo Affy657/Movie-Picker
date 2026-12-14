@@ -540,7 +540,7 @@ describe('HomePage', () => {
     ) as HTMLElement;
     const tabs = within(section).getAllByRole('tab');
     expect(tabs.map((tab) => tab.textContent)).toEqual([
-      'Dans votre liste',
+      'À voir',
       'Recommandés',
       'Vos amis ont vu',
     ]);
@@ -550,7 +550,7 @@ describe('HomePage', () => {
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     const mineCard = within(section).getByText('Film de ma liste').closest('li');
     expect(mineCard).toHaveTextContent('2021');
-    expect(within(section).getByRole('link', { name: /voir ma liste/i })).toHaveAttribute(
+    expect(within(section).getByRole('link', { name: /^tout voir/i })).toHaveAttribute(
       'href',
       '/watchlist'
     );
@@ -612,7 +612,7 @@ describe('HomePage', () => {
       within(section)
         .getAllByRole('tab')
         .map((tab) => tab.textContent)
-    ).toEqual(['Dans votre liste']);
+    ).toEqual(['À voir']);
   });
 
   it('hover, visitor: the poster offers no library action', async () => {

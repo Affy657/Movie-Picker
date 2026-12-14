@@ -169,7 +169,7 @@ describe('NightRecapPage (MSW)', () => {
     renderRecap();
 
     expect(await screen.findByRole('heading', { name: 'Soirée du vendredi' })).toBeInTheDocument();
-    expect(screen.getByText('Le recap de la soirée')).toBeInTheDocument();
+    expect(screen.getByText('Le récap de la soirée')).toBeInTheDocument();
     expect(screen.getByText(/vendredi 18 septembre 2026/)).toBeInTheDocument();
     expect(screen.getByText('4 participants')).toBeInTheDocument();
     expect(screen.getByText('12 films proposés')).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe('NightRecapPage (MSW)', () => {
     expect(within(card).getByRole('link', { name: 'Claire' })).toHaveAttribute('href', '/u/claire');
     expect(screen.queryByText('Collateral')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Noter/ })).not.toBeInTheDocument();
-    expect(document.title).toBe('Soirée du vendredi, le recap | Movie Picker');
+    expect(document.title).toBe('Soirée du vendredi, le récap | Movie Picker');
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain(
       'noindex'
     );
@@ -387,7 +387,7 @@ describe('NightRecapPage (MSW)', () => {
     await screen.findByRole('region', { name: 'Les 2 films de la soirée' });
     await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+    const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Story' }));
 
     const story = screen.getByRole('dialog', { name: 'Story' });
@@ -406,7 +406,7 @@ describe('NightRecapPage (MSW)', () => {
 
       await screen.findByRole('region', { name: 'Ce soir, vous regardez' });
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       await userEvent.click(within(dialog).getByRole('button', { name: 'Partager' }));
 
       expect(share).toHaveBeenCalledWith(
@@ -450,10 +450,10 @@ describe('NightRecapPage (MSW)', () => {
     renderRecap();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Recap introuvable' })
+      await screen.findByRole('heading', { level: 1, name: 'Récap introuvable' })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retour à l’accueil' })).toHaveAttribute('href', '/');
-    expect(document.title).toBe(pageTitle('Recap introuvable'));
+    expect(document.title).toBe(pageTitle('Récap introuvable'));
     expect(track).not.toHaveBeenCalledWith('recap_viewed', expect.anything());
   });
 
@@ -499,7 +499,7 @@ describe('NightRecapPage (MSW)', () => {
     );
     renderRecap();
 
-    expect(await screen.findByText('Le recap n’a pas pu être chargé')).toBeInTheDocument();
+    expect(await screen.findByText('Le récap n’a pas pu être chargé')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
 
     expect(await screen.findByRole('heading', { name: 'Soirée du vendredi' })).toBeInTheDocument();

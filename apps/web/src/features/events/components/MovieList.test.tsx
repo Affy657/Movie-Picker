@@ -289,6 +289,15 @@ describe('MovieList', () => {
       expect(badge.closest('[class*=posterCol]')).not.toBeNull();
     });
 
+    it('in grid view, a single winner reads Gagnant so the poster ribbon never truncates', () => {
+      renderWithLocale(
+        <MovieList movies={movies} {...baseProps()} viewMode="grid" winnerMovieIds={['m1']} />
+      );
+      const badge = screen.getByText('Gagnant', { exact: true });
+      expect(badge.closest('[class*=posterCol]')).not.toBeNull();
+      expect(screen.queryByText('Film gagnant')).not.toBeInTheDocument();
+    });
+
     it('numbers the winners as soon as there are several', () => {
       renderWithLocale(
         <MovieList movies={movies} {...baseProps()} viewMode="list" winnerMovieIds={['m2', 'm1']} />

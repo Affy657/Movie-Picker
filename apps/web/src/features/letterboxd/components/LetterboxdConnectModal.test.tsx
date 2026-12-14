@@ -124,7 +124,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     await user.type(screen.getByLabelText('Pseudo Letterboxd'), 'affy657');
     await user.click(screen.getByRole('button', { name: 'Connecter et importer' }));
 
-    const summary = await screen.findByText('À voir : 3 film(s) ajouté(s), 0 retiré(s).');
+    const summary = await screen.findByText('À voir : 3 films ajoutés, 0 retirés.');
     expect(track).toHaveBeenCalledWith('letterboxd_connected');
     expect(screen.queryByText(/introuvable/)).not.toBeInTheDocument();
     expect(screen.queryByText(/laissé/)).not.toBeInTheDocument();
@@ -239,9 +239,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     expect(undecidedList).not.toBeNull();
     expect(undecidedList).not.toHaveTextContent('Unfindable Movie');
 
-    expect(
-      await screen.findByText('À voir : 2 film(s) ajouté(s), 0 retiré(s).')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('À voir : 2 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre confirmé à la main')).toBeInTheDocument();
   });
 
@@ -269,10 +267,8 @@ describe('LetterboxdConnectModal (MSW)', () => {
     renderModal();
     await connect(user);
 
-    expect(
-      await screen.findByText('Films vus : 42 film(s) ajouté(s), 0 retiré(s).')
-    ).toBeInTheDocument();
-    expect(screen.getByText('À voir : 0 film(s) ajouté(s), 0 retiré(s).')).toBeInTheDocument();
+    expect(await screen.findByText('Films vus : 42 films ajoutés, 0 retirés.')).toBeInTheDocument();
+    expect(screen.getByText('À voir : 0 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre introuvable sur TMDB')).toBeInTheDocument();
     expect(screen.getByText('Court Oublié (1981)')).toBeInTheDocument();
   });
@@ -302,7 +298,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
         /Watchlist Letterboxd inaccessible\. Vérifiez l’orthographe du pseudo/
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Films vus : 5 film(s) ajouté(s), 0 retiré(s).')).toBeInTheDocument();
+    expect(screen.getByText('Films vus : 5 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.queryByText(/^À voir :/)).not.toBeInTheDocument();
   });
 

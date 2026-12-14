@@ -311,7 +311,7 @@ describe('ShareDialog', () => {
     renderDialog(
       <ShareDialog
         {...baseProps}
-        title="Partager le recap"
+        title="Partager le récap"
         qrImage={readyImage()}
         onViewChange={onViewChange}
         extraView={{

@@ -12,6 +12,7 @@ type NightGroupFieldProps = {
   groupId: string | null;
   onChange: (groupId: string | null) => void;
   disabled?: boolean;
+  viewerId?: string;
 };
 
 function notifiedLabel(group: FriendGroupSummary, t: Translate): string {
@@ -21,13 +22,15 @@ function notifiedLabel(group: FriendGroupSummary, t: Translate): string {
   return t('events.create.groupHintAlone');
 }
 
-function facesOf(group: FriendGroupSummary) {
-  return group.memberPreview.map((person) => ({
-    key: person.userId,
-    avatarId: person.avatarId,
-    pseudo: person.displayName,
-    frame: person.avatarFrame,
-  }));
+function facesOf(group: FriendGroupSummary, viewerId: string | undefined) {
+  return group.memberPreview
+    .filter((person) => person.userId !== viewerId)
+    .map((person) => ({
+      key: person.userId,
+      avatarId: person.avatarId,
+      pseudo: person.displayName,
+      frame: person.avatarFrame,
+    }));
 }
 
 export default function NightGroupField({
@@ -35,6 +38,7 @@ export default function NightGroupField({
   groupId,
   onChange,
   disabled = false,
+  viewerId,
 }: Readonly<NightGroupFieldProps>) {
   const { t } = useTranslation();
   const labelId = useId();
@@ -65,7 +69,7 @@ export default function NightGroupField({
             disabled={disabled}
             title={group.name}
             description={notifiedLabel(group, t)}
-            trailing={<AvatarStack people={facesOf(group)} size="sm" />}
+            trailing={<AvatarStack people={facesOf(group, viewerId)} size="sm" />}
           />
         ))}
       </ChoiceGroup>

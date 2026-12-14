@@ -293,7 +293,7 @@ public sealed class StreamingArrivalPassTests
         Assert.Equal(("Dune : Deuxième partie", null, null, Dune), (notice.MovieTitle, notice.GroupId, notice.GroupName, notice.TmdbId));
         _sender.Verify(s => s.SendAsync(
             It.IsAny<PushSubscription>(),
-            It.Is<PushMessage>(push => push.Body == "Dans votre liste à voir." && push.Url == "/new?movie=693134&mediaType=movie"),
+            It.Is<PushMessage>(push => push.Body == "Dans votre liste À voir." && push.Url == "/new?movie=693134&mediaType=movie"),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

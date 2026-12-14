@@ -290,7 +290,7 @@ describe('MoviePage', () => {
     const warnings = await within(hero).findByRole('list', { name: 'Trigger warnings' });
     expect(warnings).toHaveTextContent('Lumières clignotantes');
     expect(
-      within(hero).getByRole('link', { name: 'Powered by DoesTheDogDie.com' })
+      within(hero).getByRole('link', { name: 'Source\u00a0: DoesTheDogDie.com' })
     ).toBeInTheDocument();
   });
 
@@ -1094,7 +1094,7 @@ describe('MoviePage', () => {
     server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Retour' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Accueil' }));
 
     expect(screen.getByTestId('location')).toHaveTextContent('/');
   });

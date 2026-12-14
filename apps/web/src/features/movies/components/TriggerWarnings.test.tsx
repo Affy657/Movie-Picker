@@ -42,7 +42,7 @@ describe('TriggerWarnings', () => {
     const list = await screen.findByRole('list', { name: 'Trigger warnings' });
     expect(list).toHaveTextContent('Mort d’un animal');
     expect(list).toHaveTextContent('Lumières clignotantes');
-    const credit = screen.getByRole('link', { name: 'Powered by DoesTheDogDie.com' });
+    const credit = screen.getByRole('link', { name: 'Source\u00a0: DoesTheDogDie.com' });
     expect(credit).toHaveAttribute('href', 'https://www.doesthedogdie.com');
     expect(credit).toHaveAttribute('target', '_blank');
   });

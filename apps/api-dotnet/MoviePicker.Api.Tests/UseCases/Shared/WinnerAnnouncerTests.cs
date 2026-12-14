@@ -156,7 +156,7 @@ public sealed class WinnerAnnouncerTests
         await _sut.AnnounceAsync(Soiree, "Winner", WinnerPickMethod.Manual, pickedBy: null);
 
         _pushSender.Verify(
-            s => s.SendAsync(It.IsAny<PushSubscription>(), It.Is<PushMessage>(m => m.Title.Contains("choisi par l'hôte")), It.IsAny<CancellationToken>()),
+            s => s.SendAsync(It.IsAny<PushSubscription>(), It.Is<PushMessage>(m => m.Title == "Film choisi par l’hôte"), It.IsAny<CancellationToken>()),
             Times.Once);
         _notifications.Verify(
             n => n.AddAsync(It.Is<UserNotification>(u => u.Type == UserNotificationType.MoviePickedManually), It.IsAny<CancellationToken>()),

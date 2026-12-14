@@ -1,14 +1,16 @@
-.confirmationReminder {
-  flex-wrap: wrap;
-  margin-bottom: var(--space-3-5);
+.unconfirmed {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  margin: var(--space-1-5) 0 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-warning);
 }
 
-.confirmationReminder .reminderText {
-  flex: 1 1 12rem;
-}
-
-.confirmationReminder > button {
-  margin-left: auto;
+.unconfirmedIcon {
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
 }
 
 .resendStatus {

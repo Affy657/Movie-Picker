@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -11,6 +11,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1, authMeGuestHandler } from '@/mocks/handlers';
 import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 import { server } from '@/mocks/server';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
 
 function renderAccount(initialPath = '/settings') {
   return render(
@@ -28,6 +29,9 @@ describe('AccountPage (MSW)', () => {
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     localStorage.setItem('moviepicker-ui-preference', 'light');
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('shows the preferences (language and theme) and sends uiTheme to the profile PATCH', async () => {
@@ -67,6 +71,39 @@ describe('AccountPage (MSW)', () => {
     const darkRadio = await screen.findByRole('radio', { name: /sombre/i });
     await user.click(darkRadio);
     await waitFor(() => expect(patchedTheme).toBe('dark'));
+  });
+
+  it('shows the Paramètres title above the rubrics on a computer', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    renderAccount('/settings/apparence');
+
+    const title = await screen.findByRole('heading', { name: 'Paramètres', level: 1 });
+    expect(title).not.toHaveClass('visually-hidden');
+  });
+
+  it('on a phone: the title shows on the rubric list, the back link names it on a rubric', async () => {
+    stubMatchMedia((query) => query.includes('max-width'));
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    const { unmount } = renderAccount('/settings');
+    expect(await screen.findByRole('heading', { name: 'Paramètres', level: 1 })).not.toHaveClass(
+      'visually-hidden'
+    );
+    unmount();
+
+    renderAccount('/settings/apparence');
+    expect(await screen.findByRole('heading', { name: 'Paramètres', level: 1 })).toHaveClass(
+      'visually-hidden'
+    );
   });
 
   it('turns vibrations off on a phone that vibrates, and keeps the choice', async () => {

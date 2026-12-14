@@ -12,7 +12,6 @@ import OAuthConnectionsCard from './OAuthConnectionsCard';
 import { patchChangePassword, postEmailVerificationResend } from '@/features/auth/api/authApi';
 import type { UserProfile } from '@/features/auth/types';
 import { isRegisterPasswordCompliant } from '@/shared/utils/authPasswordRules';
-import clsx from 'clsx';
 import sharedStyles from '@/shared/components/SettingsSection.module.css';
 import styles from './AccountSecurityPage.module.css';
 import Button from '@/shared/components/Button';
@@ -251,7 +250,7 @@ function PasswordRow({ user }: Readonly<{ user: UserProfile }>) {
   );
 }
 
-function EmailConfirmationReminder({ email }: Readonly<{ email: string }>) {
+function useConfirmationResend() {
   const { t, locale } = useTranslation();
   const [sent, setSent] = useState(false);
   const resendAction = useCallback(async () => {
@@ -259,46 +258,18 @@ function EmailConfirmationReminder({ email }: Readonly<{ email: string }>) {
     await postEmailVerificationResend(locale);
     setSent(true);
   }, [locale]);
-  const {
-    run: resend,
-    loading: resending,
-    error: resendError,
-  } = useAsyncAction(resendAction, t('auth.account.emailConfirmationResendError'));
-
-  return (
-    <>
-      <div className={clsx(sharedStyles.attention, styles.confirmationReminder)}>
-        <TriangleAlert size={ICON_SIZE.md} aria-hidden />
-        <span className={clsx(sharedStyles.attentionText, styles.reminderText)}>
-          {t('auth.account.emailUnconfirmed')}
-        </span>
-        <Button
-          type="button"
-          size="sm"
-          tone="warning"
-          loading={resending}
-          onClick={() => void resend()}
-        >
-          {resending
-            ? t('auth.account.emailConfirmationResending')
-            : t('auth.account.emailConfirmationResend')}
-        </Button>
-      </div>
-      <output className={styles.resendStatus}>
-        {sent ? t('auth.account.emailConfirmationSent', { email }) : null}
-      </output>
-      {resendError && (
-        <p className="error" role="alert">
-          {resendError}
-        </p>
-      )}
-    </>
+  const { run, loading, error } = useAsyncAction(
+    resendAction,
+    t('auth.account.emailConfirmationResendError')
   );
+  return { sent, resend: run, resending: loading, resendError: error };
 }
 
 function EmailRow({ user }: Readonly<{ user: UserProfile }>) {
   const { t } = useTranslation();
   const email = user.email ?? user.emailMasked;
+  const unconfirmed = user.emailVerifiedAt === null;
+  const { sent, resend, resending, resendError } = useConfirmationResend();
 
   return (
     <>
@@ -307,9 +278,31 @@ function EmailRow({ user }: Readonly<{ user: UserProfile }>) {
         <div className={sharedStyles.rowMain}>
           <p className={sharedStyles.rowLabel}>{t('auth.account.emailLabel')}</p>
           <p className={sharedStyles.rowSub}>{email}</p>
+          {unconfirmed ? (
+            <p className={styles.unconfirmed}>
+              <TriangleAlert size={ICON_SIZE.sm} aria-hidden className={styles.unconfirmedIcon} />
+              <span>{t('auth.account.emailUnconfirmed')}</span>
+            </p>
+          ) : null}
         </div>
+        {unconfirmed ? (
+          <Button type="button" size="sm" loading={resending} onClick={() => void resend()}>
+            {resending
+              ? t('auth.account.emailConfirmationResending')
+              : t('auth.account.emailConfirmationResend')}
+          </Button>
+        ) : null}
       </div>
-      {user.emailVerifiedAt === null && <EmailConfirmationReminder email={email} />}
+      {unconfirmed ? (
+        <output className={styles.resendStatus}>
+          {sent ? t('auth.account.emailConfirmationSent', { email }) : null}
+        </output>
+      ) : null}
+      {resendError && (
+        <p className="error" role="alert">
+          {resendError}
+        </p>
+      )}
     </>
   );
 }

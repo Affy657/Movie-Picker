@@ -42,7 +42,7 @@ public sealed class InviteToFriendGroupHandlerTests : FriendGroupTestBase
         Kit.Push.Verify(
             p => p.SendAsync(
                 It.Is<PushSubscription>(s => s.UserId == Invitee),
-                It.Is<PushMessage>(m => m.Body == "Léa vous invite à rejoindre le groupe « Les cinéphiles »"
+                It.Is<PushMessage>(m => m.Body == "Léa vous invite à rejoindre le groupe « Les cinéphiles »."
                     && m.Url == "/groupes"
                     && m.Tag == $"group-invite-{group.Id}"),
                 It.IsAny<CancellationToken>()),

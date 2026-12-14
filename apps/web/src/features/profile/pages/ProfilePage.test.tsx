@@ -1038,8 +1038,8 @@ describe('ProfilePage (MSW)', () => {
 
       renderProfile('alice');
 
-      expect(await screen.findByRole('heading', { name: 'Sa watchlist 24' })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /tout voir sa watchlist/i })).toHaveAttribute(
+      expect(await screen.findByRole('heading', { name: 'À voir 24' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /tout voir à voir/i })).toHaveAttribute(
         'href',
         '/u/alice/watchlist'
       );
@@ -1079,8 +1079,8 @@ describe('ProfilePage (MSW)', () => {
 
       renderProfile('moi');
 
-      expect(await screen.findByRole('heading', { name: 'Ma watchlist 9' })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /tout voir ma watchlist/i })).toHaveAttribute(
+      expect(await screen.findByRole('heading', { name: 'À voir 9' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /tout voir à voir/i })).toHaveAttribute(
         'href',
         '/watchlist'
       );
@@ -1104,7 +1104,7 @@ describe('ProfilePage (MSW)', () => {
 
       renderProfile('moi');
 
-      expect(await screen.findByRole('heading', { name: 'Ma watchlist' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'À voir' })).toBeInTheDocument();
       expect(screen.getByText('Masquée')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /rendre visible/i })).toHaveAttribute(
         'href',
@@ -1129,7 +1129,7 @@ describe('ProfilePage (MSW)', () => {
 
       renderProfile('moi');
 
-      await screen.findByRole('heading', { name: 'Ma watchlist 3' });
+      await screen.findByRole('heading', { name: 'À voir 3' });
       expect(screen.queryByRole('link', { name: /rendre visible/i })).not.toBeInTheDocument();
     });
   });

@@ -124,7 +124,7 @@ describe('HistoryEventRow', () => {
 
     expect(screen.getByText('sept.')).toBeInTheDocument();
     expect(screen.getByText('mer.')).toBeInTheDocument();
-    expect(screen.getByTitle('Vous organisez cette soirée')).toHaveTextContent('Hôte');
+    expect(screen.getByTitle('Vous organisez cette soirée')).toHaveTextContent('hôte');
     expect(screen.queryByText('6 / 8')).not.toBeInTheDocument();
     expect(screen.queryByText('8 films proposés')).not.toBeInTheDocument();
   });

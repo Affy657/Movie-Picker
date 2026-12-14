@@ -192,7 +192,7 @@ describe('useStoryShare', () => {
     await user.click(await screen.findByRole('button', { name: 'Partager' }));
 
     expect(
-      await screen.findByText('Lien du recap copié. Collez-le dans un sticker Lien de votre story.')
+      await screen.findByText('Lien du récap copié. Collez-le dans un sticker Lien de votre story.')
     ).toBeVisible();
     expect(await navigator.clipboard.readText()).toBe('https://www.movie-picker.fr/r/abc');
   });
@@ -206,7 +206,7 @@ describe('useStoryShare', () => {
     await user.click(await screen.findByRole('button', { name: 'Partager' }));
 
     await waitFor(() => expect(share).toHaveBeenCalled());
-    expect(screen.queryByText(/Lien du recap copié/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Lien du récap copié/)).not.toBeInTheDocument();
   });
 
   it('says nothing about the link when the share sheet is dismissed', async () => {
@@ -218,7 +218,7 @@ describe('useStoryShare', () => {
     await user.click(await screen.findByRole('button', { name: 'Partager' }));
 
     await waitFor(() => expect(share).toHaveBeenCalled());
-    expect(screen.queryByText(/Lien du recap copié/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Lien du récap copié/)).not.toBeInTheDocument();
   });
 
   it('says when the image could not be created', async () => {

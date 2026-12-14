@@ -362,7 +362,7 @@ public sealed class EventReminderPassTests
         _sender.Verify(
             s => s.SendAsync(
                 It.IsAny<PushSubscription>(),
-                It.Is<PushMessage>(m => m.Title == "J-1 !" && m.Body.Contains("Demain", StringComparison.Ordinal)),
+                It.Is<PushMessage>(m => m.Body == "La soirée a lieu demain."),
                 It.IsAny<CancellationToken>()),
             Times.Once);
         VerifyInboxAdded("u1", UserNotificationType.EventReminder24h, Times.Once());
@@ -604,7 +604,7 @@ public sealed class EventReminderPassTests
         _sender.Verify(
             s => s.SendAsync(
                 It.IsAny<PushSubscription>(),
-                It.Is<PushMessage>(m => m.Title == "Toujours rien au programme ?"),
+                It.Is<PushMessage>(m => m.Body == "Plus qu’une heure, et aucun film n’est encore choisi."),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -624,7 +624,7 @@ public sealed class EventReminderPassTests
         _sender.Verify(
             s => s.SendAsync(
                 It.IsAny<PushSubscription>(),
-                It.Is<PushMessage>(m => m.Title == "Dans 1 heure !"),
+                It.Is<PushMessage>(m => m.Body == "La soirée commence dans une heure."),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }

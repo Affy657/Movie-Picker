@@ -31,11 +31,24 @@ const GROUPS = [
   group({ id: 'g3', name: 'Duo', memberCount: 2 }),
 ];
 
-function Harness({ initial = null }: Readonly<{ initial?: string | null }>) {
+function Harness({
+  initial = null,
+  groups = GROUPS,
+  viewerId,
+}: Readonly<{
+  initial?: string | null;
+  groups?: ReadonlyArray<FriendGroupSummary>;
+  viewerId?: string;
+}>) {
   const [groupId, setGroupId] = useState<string | null>(initial);
   return (
     <LocaleProvider>
-      <NightGroupField groups={GROUPS} groupId={groupId} onChange={setGroupId} />
+      <NightGroupField
+        groups={groups}
+        groupId={groupId}
+        onChange={setGroupId}
+        viewerId={viewerId}
+      />
       <p data-testid="picked">{groupId ?? 'none'}</p>
     </LocaleProvider>
   );
@@ -68,6 +81,22 @@ describe('NightGroupField', () => {
     expect(
       screen.getByRole('radio', { name: /Sans groupe/ }).querySelector(`.${stackStyles.stack!}`)
     ).toBeNull();
+  });
+
+  it('leaves the viewer out of the faces, since only the others are notified', () => {
+    const withViewer = group({
+      memberCount: 3,
+      memberPreview: [
+        { userId: 'u1', displayName: 'Alice', avatarId: 'a0', avatarFrame: null },
+        { userId: 'u2', displayName: 'Léa', avatarId: 'a1', avatarFrame: null },
+        { userId: 'u3', displayName: 'Hugo', avatarId: 'a2', avatarFrame: null },
+      ],
+    });
+    render(<Harness groups={[withViewer]} viewerId="u1" />);
+
+    const card = screen.getByRole('radio', { name: /Les jeudis ciné/ });
+    expect(card).toHaveTextContent('2 membres prévenus');
+    expect(card.querySelectorAll(`.${stackStyles.item!}`)).toHaveLength(2);
   });
 
   it('picks a group, then goes back to no group', async () => {

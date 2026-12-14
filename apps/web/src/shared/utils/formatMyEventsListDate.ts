@@ -59,6 +59,10 @@ export function formatShortDate(isoDate: string, locale: LocaleCode): string {
   return formatIsoDate(isoDate, locale, { month: 'short' }) ?? isoDate.trim();
 }
 
+export function formatDayMonth(isoDate: string, locale: LocaleCode): string {
+  return formatIsoDate(isoDate, locale, { month: 'long' }) ?? isoDate.trim();
+}
+
 export function formatEventTime(time: string): string {
   const [hStr, mStr] = time.split(':');
   const h = Number.parseInt(hStr ?? '', 10);

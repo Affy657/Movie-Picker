@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import ConsentDialog from './ConsentDialog';
 import buttonStyles from './Button.module.css';
 import modalStyles from './Modal.module.css';
+import cardStyles from './Card.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 
 describe('ConsentDialog', () => {
@@ -56,7 +57,7 @@ describe('ConsentDialog', () => {
       </AppTestProviders>
     );
 
-    await user.click(screen.getByRole('checkbox', { name: /analyse/i }));
+    await user.click(screen.getByRole('switch', { name: /analyse/i }));
     await user.click(screen.getByRole('button', { name: /enregistrer/i }));
     expect(onClose).toHaveBeenCalled();
   });
@@ -95,5 +96,19 @@ describe('ConsentDialog', () => {
       'Tout accepter',
     ]);
     for (const choice of choices) expect(choice).not.toHaveClass(buttonStyles.sm!);
+  });
+
+  it('lays the categories flat in the window, analytics behind a switch', () => {
+    render(
+      <AppTestProviders>
+        <ConsentDialog open onClose={vi.fn()} />
+      </AppTestProviders>
+    );
+
+    const categories = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(categories).toHaveLength(3);
+    for (const category of categories) expect(category).not.toHaveClass(cardStyles.card!);
+    expect(screen.getByRole('switch', { name: /analyse/i })).toBeInTheDocument();
+    expect(screen.getAllByText('Requis')).toHaveLength(2);
   });
 });
