@@ -484,6 +484,25 @@ public sealed class ServiceCollectionExtensionsBranchTests
     }
 
     [Fact]
+    public void EveryRepositoryPortIsServedByItsMongoAdapterForTheRequest()
+    {
+        var services = Wire([]);
+        var ports = typeof(IEventRepository).Assembly.GetTypes()
+            .Where(type => type.IsInterface && type.Name.EndsWith("Repository", StringComparison.Ordinal))
+            .Where(type => type.Namespace?.StartsWith(typeof(IEventRepository).Namespace!, StringComparison.Ordinal) == true)
+            .ToList();
+        var leafPorts = ports.Where(port => !ports.Any(other => other != port && port.IsAssignableFrom(other))).ToList();
+
+        Assert.NotEmpty(leafPorts);
+        Assert.All(leafPorts, port =>
+        {
+            var registration = Assert.Single(services, descriptor => descriptor.ServiceType == port);
+            Assert.Equal(ServiceLifetime.Scoped, registration.Lifetime);
+            Assert.Equal("Mongo" + port.Name[1..], registration.ImplementationType?.Name);
+        });
+    }
+
+    [Fact]
     public void WebPush_SendsThroughANamedPooledHttpClient()
     {
         using var provider = Wire([]).BuildServiceProvider();
