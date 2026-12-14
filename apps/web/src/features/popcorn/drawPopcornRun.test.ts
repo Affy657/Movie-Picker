@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPopcornRun, type PopcornObstacle, type PopcornRunState } from './popcornRun';
+import {
+  createPopcornRun,
+  popcornStageAt,
+  type PopcornObstacle,
+  type PopcornRunState,
+} from './popcornRun';
+import { createPopcornTints } from './popcornTint';
 import {
   drawPopcornRun,
   popcornCounter,
@@ -9,6 +15,7 @@ import {
 import { createPopcornEffects } from './popcornEffects';
 import { cachedPopcornLayers, directPopcornLayers } from './popcornLayers';
 import {
+  POPCORN_HALL_TOKENS,
   POPCORN_PAINT_TOKENS,
   POPCORN_PALETTE_TOKENS,
   readPopcornPalette,
@@ -106,6 +113,7 @@ function scene(overrides: Partial<PopcornScene> = {}): PopcornScene {
     passed: null,
     effects: createPopcornEffects(),
     layers: directPopcornLayers(),
+    tints: createPopcornTints(() => ({ getContext: () => null }) as unknown as HTMLCanvasElement),
     view: { width: 560, height: 230, scale: 1 },
     ...overrides,
   };
@@ -187,7 +195,7 @@ describe('drawPopcornRun', () => {
       score: 2600,
       kernelsCaught: 12,
       bestStreak: 7,
-      genre: 'western',
+      genres: ['western'],
     });
     drawPopcornRun(context, state, overScene({ best: 3000 }));
     expect(texts(calls)).toEqual(
@@ -303,7 +311,7 @@ describe('drawPopcornRun', () => {
   it('names the part of the show that just started', () => {
     const { context, calls } = recordingContext();
     const effects = { ...createPopcornEffects(), stageTo: 2, stageShownAt: 0, clock: 1 };
-    drawPopcornRun(context, stateWith({ phase: 'play', genre: 'noir' }), scene({ effects }));
+    drawPopcornRun(context, stateWith({ phase: 'play', genres: ['noir'] }), scene({ effects }));
     expect(texts(calls)).toContain('Le film : film noir');
   });
 
@@ -419,22 +427,46 @@ describe('drawPopcornRun', () => {
     );
   });
 
-  it('keeps no copy of the room while the light changes between two parts of the show', () => {
+  it('paints each look of the room once while the light changes between two parts of the show', () => {
     let painted = 0;
     const layers = cachedPopcornLayers(2, () => {
       painted += 1;
       return { getContext: () => recordingContext().context } as unknown as HTMLCanvasElement;
     });
     const blending = { ...createPopcornEffects(), stageFrom: 0, stageTo: 1 };
-    for (const stageBlend of [0.2, 0.4, 0.6, 0.8]) {
+    const paintedAfter = [0.2, 0.4, 0.6, 0.8].map((stageBlend) => {
       const { context } = recordingContext();
       drawPopcornRun(
         context,
         stateWith({ phase: 'play' }),
         scene({ layers, effects: { ...blending, stageBlend } })
       );
-    }
-    expect(painted).toBe(0);
+      return painted;
+    });
+    expect(paintedAfter[0]).toBeGreaterThan(0);
+    expect(new Set(paintedAfter).size).toBe(1);
+  });
+
+  it('fades from one room to the next instead of cutting', () => {
+    const layers = cachedPopcornLayers(2, () => {
+      return { getContext: () => recordingContext().context } as unknown as HTMLCanvasElement;
+    });
+    const nextRoom = popcornStageAt(9500);
+    const effects = {
+      ...createPopcornEffects(),
+      stageFrom: nextRoom - 1,
+      stageTo: nextRoom,
+      stageBlend: 0.5,
+      stageShownAt: 0,
+      clock: 0.75,
+    };
+    const { context, calls } = recordingContext();
+    drawPopcornRun(context, stateWith({ phase: 'play' }), scene({ layers, effects }));
+    const wholeRooms = calls.filter(
+      (call) => call.name === 'drawImage' && call.args[3] === 560 && call.args[4] === 230
+    );
+    expect(wholeRooms).toHaveLength(2);
+    expect(wholeRooms[0]?.args[0]).not.toBe(wholeRooms[1]?.args[0]);
   });
 
   it('keeps the popcorn of the bucket above its rim and within its width', () => {
@@ -485,9 +517,12 @@ describe('drawPopcornRun', () => {
   });
 
   it('crosses out the eyes of the bucket when the run is over', () => {
-    const { context, calls } = recordingContext();
-    drawPopcornRun(context, stateWith({ phase: 'over' }), scene());
-    expect(calls.filter((call) => call.name === 'stroke')).toHaveLength(2);
+    const strokes = (phase: PopcornRunState['phase']) => {
+      const { context, calls } = recordingContext();
+      drawPopcornRun(context, stateWith({ phase }), scene());
+      return calls.filter((call) => call.name === 'stroke').length;
+    };
+    expect(strokes('over') - strokes('play')).toBe(2);
   });
 
   it('puts the 3D glasses on the bucket that wears them', () => {
@@ -522,8 +557,10 @@ describe('readPopcornPalette', () => {
     expect(Object.keys(readPopcornPalette(root))).toEqual([
       ...Object.keys(POPCORN_PALETTE_TOKENS),
       'paint',
+      'hall',
     ]);
     expect(Object.keys(readPopcornPalette(root).paint)).toEqual(Object.keys(POPCORN_PAINT_TOKENS));
+    expect(Object.keys(readPopcornPalette(root).hall)).toEqual(Object.keys(POPCORN_HALL_TOKENS));
     expect(readPopcornSkinPalette('caramel', root).stripe).toBe('#b45309');
     root.style.removeProperty('--color-popcorn-sky');
     root.style.removeProperty('--color-popcorn-caramel-stripe');

@@ -77,7 +77,7 @@ export type PopcornRunState = {
   bestStreak: number;
   kernelsCaught: number;
   stage: number;
-  genre: PopcornGenre;
+  genres: PopcornGenre[];
   obstacles: PopcornObstacle[];
   kernels: PopcornKernel[];
   bonuses: PopcornBonus[];
@@ -113,7 +113,7 @@ export const POPCORN_TUNING = {
   boost: 780,
   boostSeconds: 110,
   creep: 1,
-  maxSpeed: 1300,
+  maxSpeed: 950,
   distancePerPoint: 12,
   referenceWidth: 600,
   slowestPace: 0.7,
@@ -141,7 +141,11 @@ export const POPCORN_UNLOCKS = {
   tightest: 15000,
 } as const;
 
-export const POPCORN_STAGES = [
+export const POPCORN_ROOMS = ['blue', 'palace', 'open'] as const;
+
+export type PopcornRoom = (typeof POPCORN_ROOMS)[number];
+
+const FIRST_SHOW = [
   { id: 'lobby', at: 0, light: 1 },
   { id: 'trailers', at: 600, light: 0.45 },
   { id: 'feature', at: 2000, light: 0.2 },
@@ -149,7 +153,43 @@ export const POPCORN_STAGES = [
   { id: 'credits', at: 8000, light: 0.3 },
 ] as const;
 
-export type PopcornStageId = (typeof POPCORN_STAGES)[number]['id'];
+export type PopcornStageId = (typeof FIRST_SHOW)[number]['id'];
+
+export type PopcornStage = {
+  id: PopcornStageId;
+  at: number;
+  light: number;
+  film: number;
+  room: number;
+};
+
+const NEXT_SHOWS = { first: 9500, every: 8000, count: 60 } as const;
+
+const NEXT_SHOW_PARTS = [
+  { id: 'feature', offset: 0, light: 0.2 },
+  { id: 'finale', offset: 4000, light: 0.2 },
+  { id: 'credits', offset: 6500, light: 0.3 },
+] as const;
+
+export const POPCORN_STAGES: readonly PopcornStage[] = [
+  ...FIRST_SHOW.map((stage) => ({ ...stage, film: 0, room: 0 })),
+  ...Array.from({ length: NEXT_SHOWS.count }, (_, index) => {
+    const film = index + 1;
+    const start = NEXT_SHOWS.first + index * NEXT_SHOWS.every;
+    return NEXT_SHOW_PARTS.map((part) => ({
+      id: part.id,
+      at: start + part.offset,
+      light: part.light,
+      film,
+      room: film % POPCORN_ROOMS.length,
+    }));
+  }).flat(),
+];
+
+export function popcornStagePart(stage: number): number {
+  const id = POPCORN_STAGES[stage]?.id ?? 'lobby';
+  return FIRST_SHOW.findIndex((part) => part.id === id);
+}
 
 export const POPCORN_PLAYER = { x: 56, width: 32, height: 38 } as const;
 
@@ -366,9 +406,28 @@ export function popcornKernelY(state: PopcornRunState, kernel: PopcornKernel): n
   return state.groundY - kernel.lift + Math.sin(state.elapsed * 4 + kernel.seed) * 3;
 }
 
-function pickGenre(random: Random): PopcornGenre {
-  const index = Math.min(POPCORN_GENRES.length - 1, Math.floor(random() * POPCORN_GENRES.length));
-  return POPCORN_GENRES[index] ?? 'adventure';
+function shuffledGenres(random: Random): PopcornGenre[] {
+  let seed = Math.floor(random() * 2 ** 31);
+  const next = () => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return seed / 2 ** 31;
+  };
+  const genres: PopcornGenre[] = [...POPCORN_GENRES];
+  for (let index = genres.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(next() * (index + 1));
+    const swapped = genres[other] ?? 'adventure';
+    genres[other] = genres[index] ?? 'adventure';
+    genres[index] = swapped;
+  }
+  return genres;
+}
+
+export function popcornGenreOf(
+  state: Pick<PopcornRunState, 'genres'>,
+  stage: number
+): PopcornGenre {
+  const film = POPCORN_STAGES[stage]?.film ?? 0;
+  return state.genres[film % state.genres.length] ?? 'adventure';
 }
 
 function freshState(
@@ -398,7 +457,7 @@ function freshState(
     bestStreak: 0,
     kernelsCaught: 0,
     stage: 0,
-    genre: pickGenre(random),
+    genres: shuffledGenres(random),
     obstacles: [],
     kernels: [],
     bonuses: [],

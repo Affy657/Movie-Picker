@@ -4,16 +4,10 @@ import type { PopcornSkinId } from './popcornSkins';
 export const POPCORN_PALETTE_TOKENS = {
   skyTop: '--color-popcorn-sky-top',
   sky: '--color-popcorn-sky',
-  ceiling: '--color-popcorn-ceiling',
-  wall: '--color-popcorn-wall',
   beam: '--color-popcorn-beam',
   beamFade: '--color-popcorn-beam-fade',
-  sconce: '--color-popcorn-sconce',
-  sconceOff: '--color-popcorn-sconce-off',
   glow: '--color-popcorn-glow',
   glowFade: '--color-popcorn-glow-fade',
-  seat: '--color-popcorn-seat',
-  seatEdge: '--color-popcorn-seat-edge',
   strip: '--color-popcorn-strip',
   stripEdge: '--color-popcorn-strip-edge',
   hole: '--color-popcorn-hole',
@@ -40,9 +34,6 @@ export const POPCORN_PALETTE_TOKENS = {
   viewerPinkRim: '--color-popcorn-viewer-pink-rim',
   kernel: '--color-popcorn-kernel',
   kernelLight: '--color-popcorn-kernel-light',
-  curtain: '--color-popcorn-curtain',
-  curtainFold: '--color-popcorn-curtain-fold',
-  valance: '--color-popcorn-valance',
   text: '--color-popcorn-text',
   textDim: '--color-popcorn-text-dim',
   highlight: '--color-popcorn-highlight',
@@ -180,6 +171,91 @@ export const POPCORN_PAINT_TOKENS = {
   yellow400: '--color-popcorn-paint-yellow-400',
 } as const;
 
+export const POPCORN_HALL_TOKENS = {
+  night: '--color-popcorn-hall-night',
+  palaceVoid: '--color-popcorn-hall-palace-void',
+  palaceSideWall: '--color-popcorn-hall-palace-side-wall',
+  palacePilaster: '--color-popcorn-hall-palace-pilaster',
+  palaceWallTop: '--color-popcorn-hall-palace-wall-top',
+  palaceWallBottom: '--color-popcorn-hall-palace-wall-bottom',
+  palaceArch: '--color-popcorn-hall-palace-arch',
+  palaceFloor: '--color-popcorn-hall-palace-floor',
+  palaceStage: '--color-popcorn-hall-palace-stage',
+  palaceStageLip: '--color-popcorn-hall-palace-stage-lip',
+  palaceSeat: '--color-popcorn-hall-palace-seat',
+  palaceSeatEdge: '--color-popcorn-hall-palace-seat-edge',
+  palaceRowSeat: '--color-popcorn-hall-palace-row-seat',
+  palaceHead: '--color-popcorn-hall-palace-head',
+  palaceCurtain: '--color-popcorn-hall-palace-curtain',
+  palaceCurtainFold: '--color-popcorn-hall-palace-curtain-fold',
+  palaceCurtainLight: '--color-popcorn-hall-palace-curtain-light',
+  palaceGold: '--color-popcorn-hall-palace-gold',
+  palaceSconceGlow: '--color-popcorn-hall-palace-sconce-glow',
+  palaceSconceLit: '--color-popcorn-hall-palace-sconce-lit',
+  palaceSconceOff: '--color-popcorn-hall-palace-sconce-off',
+  palaceSconceStem: '--color-popcorn-hall-palace-sconce-stem',
+  blueSideWall: '--color-popcorn-hall-blue-side-wall',
+  bluePanel: '--color-popcorn-hall-blue-panel',
+  blueWallTop: '--color-popcorn-hall-blue-wall-top',
+  blueWallBottom: '--color-popcorn-hall-blue-wall-bottom',
+  blueMask: '--color-popcorn-hall-blue-mask',
+  blueFloor: '--color-popcorn-hall-blue-floor',
+  blueStage: '--color-popcorn-hall-blue-stage',
+  blueSeat: '--color-popcorn-hall-blue-seat',
+  blueSeatEdge: '--color-popcorn-hall-blue-seat-edge',
+  blueRowSeat: '--color-popcorn-hall-blue-row-seat',
+  blueHead: '--color-popcorn-hall-blue-head',
+  blueCurtain: '--color-popcorn-hall-blue-curtain',
+  blueCurtainFold: '--color-popcorn-hall-blue-curtain-fold',
+  blueCurtainLight: '--color-popcorn-hall-blue-curtain-light',
+  closedScreen: '--color-popcorn-hall-closed-screen',
+  blueDoor: '--color-popcorn-hall-blue-door',
+  blueDoorFrame: '--color-popcorn-hall-blue-door-frame',
+  blueExitGlow: '--color-popcorn-hall-blue-exit-glow',
+  blueExitSign: '--color-popcorn-hall-blue-exit-sign',
+  blueExitMark: '--color-popcorn-hall-blue-exit-mark',
+  blueLed: '--color-popcorn-hall-blue-led',
+  blueLedHalo: '--color-popcorn-hall-blue-led-halo',
+  blueAisleLight: '--color-popcorn-hall-blue-aisle-light',
+  openSunsetTop: '--color-popcorn-hall-open-sunset-top',
+  openSunsetMiddle: '--color-popcorn-hall-open-sunset-middle',
+  openSunsetLow: '--color-popcorn-hall-open-sunset-low',
+  openDuskTop: '--color-popcorn-hall-open-dusk-top',
+  openDuskMiddle: '--color-popcorn-hall-open-dusk-middle',
+  openDuskLow: '--color-popcorn-hall-open-dusk-low',
+  openNightTop: '--color-popcorn-hall-open-night-top',
+  openNightMiddle: '--color-popcorn-hall-open-night-middle',
+  openNightLow: '--color-popcorn-hall-open-night-low',
+  openSun: '--color-popcorn-hall-open-sun',
+  openSunGlow: '--color-popcorn-hall-open-sun-glow',
+  openMoon: '--color-popcorn-hall-open-moon',
+  openMoonGlow: '--color-popcorn-hall-open-moon-glow',
+  openHillFarDay: '--color-popcorn-hall-open-hill-far-day',
+  openHillFarNight: '--color-popcorn-hall-open-hill-far-night',
+  openHillNearDay: '--color-popcorn-hall-open-hill-near-day',
+  openHillNearNight: '--color-popcorn-hall-open-hill-near-night',
+  openGrassTopDay: '--color-popcorn-hall-open-grass-top-day',
+  openGrassTopNight: '--color-popcorn-hall-open-grass-top-night',
+  openGrassBottomDay: '--color-popcorn-hall-open-grass-bottom-day',
+  openGrassBottomNight: '--color-popcorn-hall-open-grass-bottom-night',
+  openPineDay: '--color-popcorn-hall-open-pine-day',
+  openPineNight: '--color-popcorn-hall-open-pine-night',
+  openPost: '--color-popcorn-hall-open-post',
+  openScreenFrame: '--color-popcorn-hall-open-screen-frame',
+  openWire: '--color-popcorn-hall-open-wire',
+  openBulbOff: '--color-popcorn-hall-open-bulb-off',
+  openBulbOn: '--color-popcorn-hall-open-bulb-on',
+  openBulbGlow: '--color-popcorn-hall-open-bulb-glow',
+  openDeckStripe: '--color-popcorn-hall-open-deck-stripe',
+  openDeckCloth: '--color-popcorn-hall-open-deck-cloth',
+  openDeckWood: '--color-popcorn-hall-open-deck-wood',
+  openRowSeat: '--color-popcorn-hall-open-row-seat',
+  openHead: '--color-popcorn-hall-open-head',
+  openBlankTop: '--color-popcorn-hall-open-blank-top',
+  openBlankBottom: '--color-popcorn-hall-open-blank-bottom',
+  usherLamp: '--color-popcorn-hall-usher-lamp',
+} as const;
+
 type SkinTokens = {
   stripe: string;
   stripeAlt: string;
@@ -221,8 +297,11 @@ export const POPCORN_SKIN_TOKENS: Record<PopcornSkinId, SkinTokens> = {
 
 export type PopcornPaint = Record<keyof typeof POPCORN_PAINT_TOKENS, string>;
 
+export type PopcornHallPaint = Record<keyof typeof POPCORN_HALL_TOKENS, string>;
+
 export type PopcornPalette = Record<keyof typeof POPCORN_PALETTE_TOKENS, string> & {
   paint: PopcornPaint;
+  hall: PopcornHallPaint;
 };
 
 export type PopcornSkinPalette = SkinTokens & { glasses: boolean };
@@ -236,6 +315,7 @@ export function readPopcornPalette(element: Element): PopcornPalette {
   return {
     ...readTokens(POPCORN_PALETTE_TOKENS, element),
     paint: readTokens(POPCORN_PAINT_TOKENS, element),
+    hall: readTokens(POPCORN_HALL_TOKENS, element),
   };
 }
 

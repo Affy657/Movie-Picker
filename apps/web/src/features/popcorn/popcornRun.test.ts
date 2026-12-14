@@ -12,6 +12,9 @@ import {
   popcornSpeed,
   popcornStageAt,
   popcornBonusY,
+  popcornGenreOf,
+  popcornStagePart,
+  POPCORN_ROOMS,
   popcornViewerHeight,
   spawnObstacleGroup,
   type PopcornKernel,
@@ -362,9 +365,13 @@ describe('popcornSpeed', () => {
     expect(popcornSpeed(0, 600)).toBe(POPCORN_TUNING.startSpeed);
     expect(popcornSpeed(60, 600)).toBeGreaterThan(popcornSpeed(42, 600));
     expect(popcornSpeed(120, 600)).toBeGreaterThan(popcornSpeed(60, 600) + 100);
-    expect(popcornSpeed(150, 600)).toBeLessThan(POPCORN_TUNING.maxSpeed);
-    expect(popcornSpeed(300, 600)).toBe(POPCORN_TUNING.maxSpeed);
-    expect(POPCORN_TUNING.maxSpeed).toBeGreaterThan(1000);
+    expect(popcornSpeed(110, 600)).toBeLessThan(POPCORN_TUNING.maxSpeed);
+    expect(popcornSpeed(150, 600)).toBe(POPCORN_TUNING.maxSpeed);
+  });
+
+  it('stops speeding up where a player can still hold on for minutes', () => {
+    expect(POPCORN_TUNING.maxSpeed).toBeGreaterThanOrEqual(900);
+    expect(POPCORN_TUNING.maxSpeed).toBeLessThanOrEqual(950);
   });
 
   it('runs slower on a narrow screen', () => {
@@ -377,15 +384,33 @@ describe('popcornSpeed', () => {
 describe('popcornStageAt', () => {
   it('follows the screening from the lobby to the credits', () => {
     expect(popcornStageAt(TRAILERS_AT)).toBe(1);
-    expect([0, 599, 600, 1999, 2000, 4999, 5000, 8000, 20000].map(popcornStageAt)).toEqual([
+    expect([0, 599, 600, 1999, 2000, 4999, 5000, 8000, 9499].map(popcornStageAt)).toEqual([
       0, 0, 1, 1, 2, 2, 3, 4, 4,
     ]);
   });
 
+  it('moves to the next room for a new film once the credits are over', () => {
+    const placeAt = (points: number) => {
+      const stage = POPCORN_STAGES[popcornStageAt(points)];
+      return [stage?.id, POPCORN_ROOMS[stage?.room ?? -1], stage?.film];
+    };
+    expect(placeAt(0)).toEqual(['lobby', 'blue', 0]);
+    expect(placeAt(8000)).toEqual(['credits', 'blue', 0]);
+    expect(placeAt(9500)).toEqual(['feature', 'palace', 1]);
+    expect(placeAt(13500)).toEqual(['finale', 'palace', 1]);
+    expect(placeAt(16000)).toEqual(['credits', 'palace', 1]);
+    expect(placeAt(17500)).toEqual(['feature', 'open', 2]);
+    expect(placeAt(25500)).toEqual(['feature', 'blue', 3]);
+    expect(placeAt(400000)[0]).toBeDefined();
+  });
+
+  it('names the part of the show the same way in every room', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(popcornStagePart)).toEqual([0, 1, 2, 3, 4, 2, 3, 4, 2]);
+  });
+
   it('keeps the room softly lit while the film plays', () => {
-    const [, , feature, finale] = POPCORN_STAGES;
-    expect(feature.light).toBeGreaterThanOrEqual(0.2);
-    expect(finale.light).toBeGreaterThanOrEqual(0.2);
+    for (const stage of POPCORN_STAGES.filter(({ id }) => id === 'feature' || id === 'finale'))
+      expect(stage.light).toBeGreaterThanOrEqual(0.2);
   });
 
   it('keeps the lobby short and gives the trailers time to play every cut', () => {
@@ -397,9 +422,10 @@ describe('popcornStageAt', () => {
         if (distance / POPCORN_TUNING.distancePerPoint >= points) return elapsed;
       }
     };
-    const [, trailers, feature] = POPCORN_STAGES;
-    expect(reachedAt(trailers.at)).toBeLessThan(21);
-    expect(reachedAt(feature.at) - reachedAt(trailers.at)).toBeGreaterThan(28);
+    const trailersAt = POPCORN_STAGES[1]?.at ?? 0;
+    const featureAt = POPCORN_STAGES[2]?.at ?? 0;
+    expect(reachedAt(trailersAt)).toBeLessThan(21);
+    expect(reachedAt(featureAt) - reachedAt(trailersAt)).toBeGreaterThan(28);
   });
 });
 
@@ -488,9 +514,28 @@ describe('spawnObstacleGroup', () => {
 });
 
 describe('film genre', () => {
-  it('draws the genre of the film shown on the screen at the start of every run', () => {
-    expect(startedRun(() => 0).state.genre).toBe(POPCORN_GENRES[0]);
-    expect(startedRun(() => 0.99).state.genre).toBe(POPCORN_GENRES.at(-1));
+  it('draws a different first film from one run to the next', () => {
+    const firsts = [0, 0.2, 0.4, 0.6, 0.8, 0.99].map((value) =>
+      popcornGenreOf(startedRun(() => value).state, 0)
+    );
+    expect(new Set(firsts).size).toBeGreaterThan(2);
+  });
+
+  it('shows every film once before one comes back', () => {
+    const { state } = startedRun(() => 0.37);
+    const films = POPCORN_STAGES.filter((stage) => stage.id === 'feature')
+      .slice(0, POPCORN_GENRES.length)
+      .map((stage) => popcornGenreOf(state, POPCORN_STAGES.indexOf(stage)));
+    expect(new Set(films).size).toBe(POPCORN_GENRES.length);
+  });
+
+  it('keeps the film on the screen from its start to its credits', () => {
+    const { state } = startedRun(() => 0.37);
+    const film = [9500, 13500, 16000].map((points) =>
+      popcornGenreOf(state, popcornStageAt(points))
+    );
+    expect(new Set(film).size).toBe(1);
+    expect(popcornGenreOf(state, popcornStageAt(17500))).not.toBe(film[0]);
   });
 });
 

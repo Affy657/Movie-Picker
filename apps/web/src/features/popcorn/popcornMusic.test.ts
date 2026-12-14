@@ -61,7 +61,7 @@ describe('popcorn music', () => {
 
   it('speeds up with the bucket and slows down for the credits', () => {
     expect(popcornMusicTempo(1, 300)).toBe(138);
-    expect(popcornMusicTempo(2, 1050)).toBeCloseTo(138 * 1.22);
+    expect(popcornMusicTempo(2, 950)).toBeCloseTo(138 * 1.22);
     expect(popcornMusicTempo(2, 1300)).toBeCloseTo(138 * 1.22);
     expect(popcornMusicTempo(4, 1300)).toBeCloseTo(138 * 0.9);
   });

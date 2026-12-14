@@ -10,10 +10,16 @@ import { cachedPopcornLayers } from './popcornLayers';
 import { createPopcornMusic } from './popcornMusic';
 import { readPopcornPalette, readPopcornSkinPalette } from './popcornPalette';
 import { createPopcornFrameWatch, nextPopcornDensity, popcornStartDensity } from './popcornQuality';
-import { createPopcornRun, type PopcornRun, type PopcornRunState } from './popcornRun';
+import {
+  createPopcornRun,
+  popcornStagePart,
+  type PopcornRun,
+  type PopcornRunState,
+} from './popcornRun';
 import type { PopcornSkinId } from './popcornSkins';
 import { popcornView, popcornWorldSize } from './popcornView';
 import type { PopcornSound } from './popcornSound';
+import { createPopcornTints } from './popcornTint';
 
 export const POPCORN_RESTART_DELAY_MS = 600;
 
@@ -138,6 +144,7 @@ export function startPopcornLoop({
     passed: null,
     effects: createPopcornEffects(),
     layers: cachedPopcornLayers(density * startView.scale),
+    tints: createPopcornTints(),
     view: startView,
   };
   let rivals: ReadonlyArray<PopcornRival> = [];
@@ -220,7 +227,8 @@ export function startPopcornLoop({
     stepPopcornEffects(scene.effects, run.state, seconds, random);
     drawPopcornRun(ctx, run.state, scene);
     const { phase, stage, speed } = run.state;
-    music.update(sound.musicEnabled && (phase === 'play' || phase === 'resume'), stage, speed);
+    const playing = sound.musicEnabled && (phase === 'play' || phase === 'resume');
+    music.update(playing, popcornStagePart(stage), speed);
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
@@ -285,6 +293,7 @@ export function startPopcornLoop({
       cancelAnimationFrame(frame);
       music.stop();
       scene.layers.release();
+      scene.tints.release();
       document.removeEventListener('visibilitychange', pauseWhenHidden);
       window.removeEventListener('blur', pause);
       window.removeEventListener('resize', refitWhileWaiting);

@@ -24,6 +24,7 @@ import {
   POPCORN_TUNING,
   popcornBonusY,
   popcornKernelY,
+  popcornGenreOf,
   popcornMultiplier,
   popcornStageAt,
   type PopcornBonusKind,
@@ -31,6 +32,7 @@ import {
   type PopcornRunState,
   type PopcornStageId,
 } from './popcornRun';
+import type { PopcornTints } from './popcornTint';
 
 export type PopcornLabels = {
   best: string;
@@ -62,6 +64,7 @@ export type PopcornScene = {
   passed: string | null;
   effects: PopcornEffects;
   layers: PopcornLayers;
+  tints: PopcornTints;
   view: PopcornView;
 };
 
@@ -388,6 +391,7 @@ function drawBucketWithPowers(ctx: Ctx, state: PopcornRunState, scene: PopcornSc
 export function drawPopcornRun(ctx: Ctx, state: PopcornRunState, scene: PopcornScene) {
   const { effects, palette, layers, labels, fonts } = scene;
   const time = effects.idle + state.elapsed;
+  const genre = popcornGenreOf(state, effects.stageTo);
   ctx.save();
   ctx.translate(effects.shakeX, effects.shakeY);
   ctx.scale(scene.view.scale, scene.view.scale);
@@ -404,10 +408,11 @@ export function drawPopcornRun(ctx: Ctx, state: PopcornRunState, scene: PopcornS
       stageTo: effects.stageTo,
       stageBlend: effects.stageBlend,
       stageTime: effects.stageShownAt === null ? time : effects.clock - effects.stageShownAt,
-      genre: state.genre,
+      genre,
       crawl: { ...labels.crawl, font: fonts.body },
+      closing: state.phase === 'over' ? effects.deathTime : 0,
     },
-    layers
+    scene
   );
   for (const kernel of state.kernels)
     drawPopcornKernel(ctx, palette, kernel, popcornKernelY(state, kernel), layers);
@@ -425,7 +430,7 @@ export function drawPopcornRun(ctx: Ctx, state: PopcornRunState, scene: PopcornS
       ctx.fillRect(0, 0, scene.view.width, scene.view.height)
     );
   }
-  drawStageTitle(ctx, scene, state.genre);
+  drawStageTitle(ctx, scene, genre);
   if (state.phase !== 'over' || !popcornOverlayShown(state, effects))
     drawCounters(ctx, state, scene);
   drawPowerIcons(ctx, state, scene);
