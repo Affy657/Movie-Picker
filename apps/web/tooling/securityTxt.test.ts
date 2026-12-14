@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { SECURITY_TXT_FILE, SECURITY_TXT_VALIDITY_DAYS, buildSecurityTxt } from './securityTxt';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  SECURITY_TXT_FILE,
+  SECURITY_TXT_VALIDITY_DAYS,
+  buildSecurityTxt,
+  securityTxtPlugin,
+} from './securityTxt';
 
 function field(text: string, name: string): string[] {
   return text
@@ -49,5 +54,29 @@ describe('buildSecurityTxt', () => {
         .slice(0, -1)
         .every((line) => /^[A-Z][\w-]*: \S/.test(line))
     ).toBe(true);
+  });
+});
+
+describe('securityTxtPlugin', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('emits the file dated from the build, only when building', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-14T08:00:00Z') });
+    const emitted: unknown[] = [];
+    const plugin = securityTxtPlugin();
+    const hook = plugin.generateBundle as unknown as (this: {
+      emitFile: (file: unknown) => void;
+    }) => void;
+    hook.call({ emitFile: (file) => emitted.push(file) });
+    expect(plugin.apply).toBe('build');
+    expect(emitted).toEqual([
+      {
+        type: 'asset',
+        fileName: SECURITY_TXT_FILE,
+        source: buildSecurityTxt(new Date('2026-12-14T08:00:00Z')),
+      },
+    ]);
   });
 });

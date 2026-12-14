@@ -1,11 +1,32 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BRAND_COLORS } from '../src/shared/brand/brandArt';
 import {
   LAUNCH_SCREENS,
   launchScreenFiles,
   launchScreenLinks,
+  launchScreensPlugin,
   renderLaunchScreenSvg,
 } from './launchScreens';
+
+const sharpInputs = vi.hoisted(() => [] as string[]);
+
+vi.mock('sharp', () => ({
+  default: (input: Buffer) => {
+    sharpInputs.push(input.toString('utf8'));
+    return {
+      png: () => ({ toBuffer: async () => Buffer.from(`png:${sharpInputs.length}`) }),
+    };
+  },
+}));
+
+interface EmittedAsset {
+  type: string;
+  fileName: string;
+  source: Buffer;
+}
+
+type GenerateBundle = (this: { emitFile: (file: EmittedAsset) => void }) => Promise<void>;
+type IndexHtmlTransform = { order: string; handler: (html: string) => string };
 
 const iphone13 = LAUNCH_SCREENS.find((screen) => screen.width === 390 && screen.height === 844);
 
@@ -87,5 +108,37 @@ describe('renderLaunchScreenSvg', () => {
     const svg = renderLaunchScreenSvg(ipad!, 'landscape', 'light');
     expect(svg).toContain('width="2732" height="2048"');
     expect(svg).toContain(`fill="${BRAND_COLORS.clap}"`);
+  });
+});
+
+describe('launchScreensPlugin', () => {
+  it('runs only for the build', () => {
+    expect(launchScreensPlugin().apply).toBe('build');
+  });
+
+  it('declares every launch screen in the head of the shell, after the other tags', () => {
+    const transform = launchScreensPlugin().transformIndexHtml as unknown as IndexHtmlTransform;
+    const html = transform.handler(
+      '<html><head><title>Movie Picker</title></head><body></body></html>'
+    );
+    expect(transform.order).toBe('post');
+    expect(html).toBe(
+      `<html><head><title>Movie Picker</title>${launchScreenLinks()}\n</head><body></body></html>`
+    );
+  });
+
+  it('emits one PNG per screen, orientation and theme, rendered from its own drawing', async () => {
+    sharpInputs.length = 0;
+    const emitted: EmittedAsset[] = [];
+    const hook = launchScreensPlugin().generateBundle as unknown as GenerateBundle;
+    await hook.call({ emitFile: (file) => emitted.push(file) });
+    const files = launchScreenFiles();
+    expect(emitted.map((asset) => asset.fileName)).toEqual(files.map((file) => file.fileName));
+    expect(emitted.every((asset) => asset.type === 'asset')).toBe(true);
+    expect(sharpInputs).toEqual(
+      files.map(({ screen, orientation, theme }) =>
+        renderLaunchScreenSvg(screen, orientation, theme)
+      )
+    );
   });
 });
