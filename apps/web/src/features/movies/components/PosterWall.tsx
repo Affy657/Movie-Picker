@@ -10,6 +10,7 @@ import styles from './PosterWall.module.css';
 const WALL_TILES = 448;
 const WALL_TILES_MOBILE = 42;
 const WALL_POSTER_SIZE = 'w154';
+const WALL_POSTER_SIZE_MOBILE = 'w92';
 
 type PosterWallVeil = 'side' | 'even';
 
@@ -18,13 +19,14 @@ export default function PosterWall({ veil = 'side' }: Readonly<{ veil?: PosterWa
   const isMobile = useIsMobile();
   const trending = useMovieShowcase({ section: 'trending' });
   const count = isMobile ? WALL_TILES_MOBILE : WALL_TILES;
+  const posterSize = isMobile ? WALL_POSTER_SIZE_MOBILE : WALL_POSTER_SIZE;
   const items = trending.data?.items;
   const tiles = useMemo(() => {
     const posters = (items ?? [])
-      .map((item) => posterSrcAtSize(posterImageSrc(item.posterPath), WALL_POSTER_SIZE))
+      .map((item) => posterSrcAtSize(posterImageSrc(item.posterPath), posterSize))
       .filter((src): src is string => src != null);
     return posterWallTiles([...new Set(posters)].slice(0, count), count);
-  }, [items, count]);
+  }, [items, count, posterSize]);
 
   return (
     <div className={clsx(styles.wall, veil === 'even' && styles.even)} aria-hidden="true">
