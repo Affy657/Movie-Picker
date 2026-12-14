@@ -13,9 +13,18 @@ interface PendingRemoval {
 
 export function useRemovalSlide(
   containerRef: RefObject<HTMLElement | null>,
-  keys: readonly string[]
+  keys: readonly string[],
+  failed: boolean
 ): (key: string, remove: () => void) => void {
   const pendingRef = useRef<PendingRemoval | null>(null);
+  useLayoutEffect(() => {
+    const pending = pendingRef.current;
+    if (!pending || !failed) return;
+    pendingRef.current = null;
+    globalThis.clearTimeout(pending.giveUp);
+    pending.exit.cancel();
+  }, [failed]);
+
   useLayoutEffect(() => {
     const pending = pendingRef.current;
     const container = containerRef.current;

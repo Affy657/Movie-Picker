@@ -519,7 +519,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
   const activeFilterCount = toolbar.activeFilterChips.length;
   const listSectionRef = useRef<HTMLElement>(null);
   const shownKeys = toolbar.visibleItems.map((item) => itemKey(item.tmdbId, item.mediaType));
-  const leaveList = useRemovalSlide(listSectionRef, shownKeys);
+  const leaveList = useRemovalSlide(listSectionRef, shownKeys, !!error);
   const openAddPanel = () => setAddPanelOpen(true);
   const listView = viewMode === 'list';
   const withAvailability = availabilityPending !== undefined;

@@ -8,7 +8,8 @@ import { useRemovalSlide } from './useRemovalSlide';
 function List({ initial, removes = true }: Readonly<{ initial: string[]; removes?: boolean }>) {
   const ref = useRef<HTMLUListElement>(null);
   const [keys, setKeys] = useState(initial);
-  const leave = useRemovalSlide(ref, keys);
+  const [failed, setFailed] = useState(false);
+  const leave = useRemovalSlide(ref, keys, failed);
   return (
     <>
       <ul ref={ref}>
@@ -29,6 +30,9 @@ function List({ initial, removes = true }: Readonly<{ initial: string[]; removes
       </ul>
       <button type="button" onClick={() => setKeys((now) => [...now].reverse())}>
         Trier
+      </button>
+      <button type="button" onClick={() => setFailed(true)}>
+        Échec
       </button>
     </>
   );
@@ -104,6 +108,18 @@ describe('useRemovalSlide', () => {
     act(() => {
       vi.advanceTimersByTime(5000);
     });
+
+    expect(exit.cancel).toHaveBeenCalled();
+  });
+
+  it('brings the film back at once when the removal fails', () => {
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    render(<List initial={['a', 'b']} removes={false} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer a' }));
+    const exit = animate.mock.results[0]!.value as Animation;
+    fireEvent.click(screen.getByRole('button', { name: 'Échec' }));
 
     expect(exit.cancel).toHaveBeenCalled();
   });

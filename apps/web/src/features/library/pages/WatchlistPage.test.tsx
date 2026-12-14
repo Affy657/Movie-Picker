@@ -470,6 +470,31 @@ describe('WatchlistPage (MSW)', () => {
     restoreElementAnimate();
   });
 
+  it('brings the film back as soon as its removal fails', async () => {
+    stubHoverCapability();
+    const animate = stubElementAnimate();
+    server.use(
+      authedUserHandler,
+      ...watchlistHandler([ITEM_A]),
+      http.delete(`${TEST_API_V1}/watchlist/200`, () => apiErrorJson(500, 'internal_error'))
+    );
+
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByText('Ancien Mais Bien Noté');
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Retirer «\u00a0Ancien Mais Bien Noté\u00a0» de ma liste',
+      })
+    );
+
+    const exit = animate.mock.results[0]!.value as Animation;
+    await screen.findByRole('alert');
+    expect(exit.cancel).toHaveBeenCalled();
+    restoreElementAnimate();
+  });
+
   it('hover: the poster offers the details, the watchlist toggle and Proposer, no kebab', async () => {
     stubHoverCapability();
     server.use(authedUserHandler, ...watchlistHandler([ITEM_A]));
