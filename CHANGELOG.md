@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.71.0] - 2026-12-14
+
 ### Added
 
 - **Encore plus de vie** : la page s’ouvre en fondu et l’icône de l’onglet touché rebondit, la cloche se balance quand une notification arrive, À voir, Vu et Favori rebondissent sur la fiche d’un film comme l’œil « déjà vu » en soirée, une coche apparaît quand un lien est copié, les chiffres d’un groupe défilent à l’arrivée et un film retiré de votre liste s’efface pendant que les autres remontent. Sur Android, le téléphone vibre aussi sur ces gestes, sur les interrupteurs et les choix, et quand une feuille glissée vers le bas va se fermer.
@@ -1755,7 +1757,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.70.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.71.0...HEAD
+[1.71.0]: https://github.com/Affy657/Movie-Picker/compare/v1.70.0...v1.71.0
 [1.70.0]: https://github.com/Affy657/Movie-Picker/compare/v1.69.4...v1.70.0
 [1.69.4]: https://github.com/Affy657/Movie-Picker/compare/v1.69.3...v1.69.4
 [1.69.3]: https://github.com/Affy657/Movie-Picker/compare/v1.69.2...v1.69.3
