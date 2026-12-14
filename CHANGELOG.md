@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.69.1] - 2026-12-14
+
 ### Security
 
 - **Retirer une passkey ou détacher Google ou GitHub demande une connexion récente**, mot de passe ou non : sur une session ouverte depuis plus de dix minutes, l’application demande de se reconnecter d’abord.
@@ -1714,7 +1716,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.69.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.69.1...HEAD
+[1.69.1]: https://github.com/Affy657/Movie-Picker/compare/v1.69.0...v1.69.1
 [1.69.0]: https://github.com/Affy657/Movie-Picker/compare/v1.68.0...v1.69.0
 [1.68.0]: https://github.com/Affy657/Movie-Picker/compare/v1.67.4...v1.68.0
 [1.67.4]: https://github.com/Affy657/Movie-Picker/compare/v1.67.3...v1.67.4
