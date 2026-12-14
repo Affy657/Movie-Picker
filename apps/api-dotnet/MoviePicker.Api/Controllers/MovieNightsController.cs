@@ -16,6 +16,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class MovieNightsController : ControllerBase
 {
     [HttpGet("tmdb/{tmdbId:int}/nights")]
+    [EndpointSummary("List the account's movie nights where a movie was proposed")]
     [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
     [ProducesResponseType(typeof(MovieNightsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]

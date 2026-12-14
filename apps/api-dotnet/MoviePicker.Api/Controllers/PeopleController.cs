@@ -13,6 +13,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class PeopleController : ControllerBase
 {
     [HttpGet("search")]
+    [EndpointSummary("Search people: actors, directors, crew")]
     [EnableRateLimiting(RateLimitingExtensions.SearchMoviesPolicy)]
     [ProducesResponseType(typeof(PeopleSearchResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
@@ -25,6 +26,7 @@ public sealed class PeopleController : ControllerBase
         Ok(await handler.HandleAsync(q, interfaceLanguage, ct));
 
     [HttpGet("{personId:int:min(1)}/credits")]
+    [EndpointSummary("Get a person's filmography")]
     [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
     [ProducesResponseType(typeof(PersonCreditsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

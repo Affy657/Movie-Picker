@@ -51,6 +51,7 @@ public sealed class AuthController : ControllerBase
     };
 
     [HttpPost("register")]
+    [EndpointSummary("Create an account with an email and a password")]
     [EnableRateLimiting(RateLimitingExtensions.AuthRegisterPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthRegisterPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthRegisterHourlyPolicy)]
@@ -72,6 +73,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EndpointSummary("Sign in with an email and a password")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthLoginPolicy)]
     [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
@@ -100,6 +102,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("two-factor/verify")]
+    [EndpointSummary("Finish a sign-in with a two-factor or backup code")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthLoginPolicy)]
     [ProducesResponseType(typeof(TwoFactorLoginResponse), StatusCodes.Status200OK)]
@@ -122,6 +125,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("guest/resume")]
+    [EndpointSummary("Resume a guest session from its return token")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthLoginPolicy)]
@@ -143,6 +147,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("logout")]
+    [EndpointSummary("Sign out and end the current session")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLogoutPolicy)]
     [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -165,11 +170,13 @@ public sealed class AuthController : ControllerBase
     private const string ReauthenticationRequiredError = "reauthentication_required";
 
     [HttpGet("oauth/providers")]
+    [EndpointSummary("List the OAuth providers enabled on this server")]
     [ProducesResponseType(typeof(OAuthProvidersResponse), StatusCodes.Status200OK)]
     public IActionResult ListOAuthProviders([FromServices] OAuthProviderCatalog catalog) =>
         Ok(new OAuthProvidersResponse { Providers = catalog.Enabled });
 
     [HttpGet("oauth/{provider}/start")]
+    [EndpointSummary("Start a Google or GitHub sign-in")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
     [ProducesResponseType(StatusCodes.Status302Found)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -196,6 +203,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpGet("oauth/{provider}/callback")]
+    [EndpointSummary("Complete a Google or GitHub sign-in")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
     [ProducesResponseType(StatusCodes.Status302Found)]
     public async Task<IActionResult> OAuthCallback(
@@ -338,6 +346,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpDelete("me/identities/{provider}")]
+    [EndpointSummary("Unlink a Google or GitHub identity from the account")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -388,6 +397,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpGet("me")]
+    [EndpointSummary("Get the signed-in account")]
     [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -402,6 +412,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPatch("me")]
+    [EndpointSummary("Update the signed-in account")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -426,6 +437,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPatch("me/password")]
+    [EndpointSummary("Change the account password")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.AuthChangePasswordPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthChangePasswordPolicy)]
@@ -454,6 +466,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpGet("me/export")]
+    [EndpointSummary("Export every piece of data the account owns")]
     [RequestTimeout(RequestTimeoutPolicies.LongRunning)]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.AuthExportDataPolicy)]
@@ -478,6 +491,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpDelete("me")]
+    [EndpointSummary("Delete the account and everything it owns")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.AuthDeleteAccountPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthDeleteAccountPolicy)]
@@ -506,6 +520,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("me/email-verification")]
+    [EndpointSummary("Send the email confirmation link again")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.AuthEmailVerificationRequestPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthEmailVerificationRequestPolicy)]
@@ -525,6 +540,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("email-verification/confirm")]
+    [EndpointSummary("Confirm an email address from its link")]
     [EnableRateLimiting(RateLimitingExtensions.AuthEmailVerificationConfirmPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthEmailVerificationConfirmPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -540,6 +556,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("password-reset/request")]
+    [EndpointSummary("Email a password reset link")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPasswordResetRequestPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthPasswordResetRequestPolicy)]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
@@ -557,6 +574,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("password-reset/verify")]
+    [EndpointSummary("Check that a password reset token is still valid")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPasswordResetConfirmPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthPasswordResetConfirmPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -572,6 +590,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("password-reset/confirm")]
+    [EndpointSummary("Set a new password from a reset token")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPasswordResetConfirmPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthPasswordResetConfirmPolicy)]
     [ProducesResponseType(typeof(PasswordResetConfirmResponse), StatusCodes.Status200OK)]

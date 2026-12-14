@@ -16,6 +16,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class WatchlistController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("Get the account's watchlist")]
     [EnableRateLimiting(RateLimitingExtensions.WatchlistReadPolicy)]
     [ProducesResponseType(typeof(WatchlistResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
@@ -31,6 +32,7 @@ public sealed class WatchlistController : ControllerBase
     }
 
     [HttpGet("availability")]
+    [EndpointSummary("Get the streaming availability of the watchlist")]
     [EnableRateLimiting(RateLimitingExtensions.WatchlistReadPolicy)]
     [ProducesResponseType(typeof(WatchlistAvailabilityResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
@@ -46,6 +48,7 @@ public sealed class WatchlistController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Add a movie to the watchlist")]
     [EnableRateLimiting(RateLimitingExtensions.WatchlistMutationPolicy)]
     [ProducesResponseType(typeof(WatchlistItemResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -61,6 +64,7 @@ public sealed class WatchlistController : ControllerBase
     }
 
     [HttpDelete("{tmdbId:int}")]
+    [EndpointSummary("Remove a movie from the watchlist")]
     [EnableRateLimiting(RateLimitingExtensions.WatchlistMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]

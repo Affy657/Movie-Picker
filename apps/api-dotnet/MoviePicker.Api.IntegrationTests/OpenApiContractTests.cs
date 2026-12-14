@@ -6,6 +6,9 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.Extensions.DependencyInjection;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Domain;
 using Xunit;
@@ -337,6 +340,53 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
             EnumOf(Schemas(contract), "NotificationTypePreference", "type"),
             served.GetProperty("preferences").EnumerateArray().Select(p => p.GetProperty("type").GetString()!));
     }
+
+    [Fact]
+    public async Task EveryOperation_CarriesASummary()
+    {
+        using var contract = await ContractAsync();
+
+        var withoutSummary = (
+            from operation in Operations(contract)
+            where !operation.Value.TryGetProperty("summary", out var summary) || string.IsNullOrWhiteSpace(summary.GetString())
+            select operation.Name).ToList();
+
+        Assert.Empty(withoutSummary);
+    }
+
+    [Fact]
+    public async Task OperationsBehindAnAuthorizationPolicy_DeclareTheSessionCookie()
+    {
+        using var contract = await ContractAsync();
+        var scheme = contract.RootElement.GetProperty("components").GetProperty("securitySchemes").GetProperty("session");
+        Assert.Equal("apiKey", scheme.GetProperty("type").GetString());
+        Assert.Equal("cookie", scheme.GetProperty("in").GetString());
+        Assert.Equal("moviepicker_auth", scheme.GetProperty("name").GetString());
+
+        var provider = _factory.Services.GetRequiredService<IApiDescriptionGroupCollectionProvider>();
+        var expected = (
+            from description in provider.ApiDescriptionGroups.Items.SelectMany(descriptionGroup => descriptionGroup.Items)
+            let metadata = description.ActionDescriptor.EndpointMetadata
+            where metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any()
+            select OperationKey(description.HttpMethod!, "/" + description.RelativePath!)).Order(StringComparer.Ordinal).ToList();
+        var declared = (
+            from operation in Operations(contract)
+            where operation.Value.TryGetProperty("security", out var security)
+                  && security.EnumerateArray().Any(requirement => requirement.TryGetProperty("session", out _))
+            select operation.Name).Order(StringComparer.Ordinal).ToList();
+
+        Assert.Equal(expected, declared);
+        Assert.Contains(OperationKey("GET", "/api/v1/auth/me"), declared);
+        Assert.DoesNotContain(OperationKey("GET", "/api/v1/movies/search"), declared);
+    }
+
+    private static string OperationKey(string method, string path) => $"{method.ToUpperInvariant()} {path}";
+
+    private static IEnumerable<(string Name, JsonElement Value)> Operations(JsonDocument contract) =>
+        from path in contract.RootElement.GetProperty("paths").EnumerateObject()
+        from operation in path.Value.EnumerateObject()
+        where operation.Name != "parameters"
+        select (OperationKey(operation.Name, path.Name), operation.Value);
 
     [Fact]
     public async Task SwaggerJson_ExposesCriticalPaths()

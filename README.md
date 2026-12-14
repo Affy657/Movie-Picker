@@ -151,10 +151,12 @@ flowchart LR
 ```
 
 L’API expose `/api/v1`. Son contrat OpenAPI décrit le JSON qu’elle écrit vraiment (propriétés
-requises, enveloppe d’erreur, énumérations). Il n’est pas versionné en JSON :
+requises, enveloppe d’erreur, énumérations, résumé de chaque route, routes qui demandent le cookie de
+session). La documentation tirée de ce contrat est en ligne :
+[www.movie-picker.fr/tech/api](https://www.movie-picker.fr/tech/api).
 `pnpm run openapi:export` l’écrit dans `artifacts/openapi-v1.json`, ignoré par git, et chaque run
-de CI le joint en artefact `openapi-v1`. Ce qui est versionné, ce sont les types TypeScript que le
-front en tire (`apps/web/src/shared/api/generated/openapiSchema.ts`) : la liste des routes qu’il
+de CI le joint en artefact `openapi-v1`. Sont versionnés la copie compacte que sert cette
+documentation (`apps/web/public/openapi-v1.json`) et les types TypeScript que le front en tire (`apps/web/src/shared/api/generated/openapiSchema.ts`) : la liste des routes qu’il
 peut appeler, le type de ses réponses et celui des réponses simulées de ses tests. Une route retirée
 côté API casse donc la compilation du front, et `check:contract-compat` refuse qu’une route ou un
 champ de réponse disparaisse d’une version à la suivante. L’authentification passe par cookie de

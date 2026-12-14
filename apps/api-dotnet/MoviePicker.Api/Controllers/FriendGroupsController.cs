@@ -18,6 +18,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class FriendGroupsController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("List the account's friend groups and pending invitations")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(MyGroupsResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> List(
@@ -29,6 +30,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Create a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(FriendGroupSummaryResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -43,6 +45,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [EndpointSummary("Get a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(FriendGroupDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -56,6 +59,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpGet("{id}/ranking")]
+    [EndpointSummary("Get the member ranking of a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(FriendGroupRankingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -69,6 +73,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpGet("{id}/year-reviews/{year:int}")]
+    [EndpointSummary("Get the year in review of a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(GroupYearReviewResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -83,6 +88,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost("{id}/year-reviews/{year:int}/share")]
+    [EndpointSummary("Share the year in review of a group with a public link")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(YearReviewShareResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -97,6 +103,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpDelete("{id}/year-reviews/{year:int}/share")]
+    [EndpointSummary("Stop sharing the year in review of a group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -112,6 +119,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [EndpointSummary("Rename or restyle a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(FriendGroupSummaryResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -128,6 +136,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [EndpointSummary("Delete a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -143,6 +152,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpGet("{id}/members")]
+    [EndpointSummary("List the members of a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(FriendGroupMembersResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -156,6 +166,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpGet("{id}/invitable")]
+    [EndpointSummary("List the followed members who can be invited to a group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(FriendGroupInvitableUsersResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -171,6 +182,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost("{id}/invitations")]
+    [EndpointSummary("Invite members to a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.InviteUserPolicy)]
     [ProducesResponseType(typeof(FriendGroupPendingInvitationResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -188,6 +200,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpDelete("{id}/invitations/{userId}")]
+    [EndpointSummary("Cancel a group invitation")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -204,6 +217,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost("{id}/invitation/accept")]
+    [EndpointSummary("Accept a group invitation")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(FriendGroupSummaryResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -217,6 +231,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost("{id}/invitation/decline")]
+    [EndpointSummary("Decline a group invitation")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeclineInvitation(
@@ -230,6 +245,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpDelete("{id}/members/{userId}")]
+    [EndpointSummary("Remove a member from a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -247,6 +263,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost("{id}/leave")]
+    [EndpointSummary("Leave a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -262,6 +279,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost("{id}/invite-link")]
+    [EndpointSummary("Create an invite link for a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(FriendGroupInviteLinkResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -276,6 +294,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpDelete("{id}/invite-link")]
+    [EndpointSummary("Disable the invite link of a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -291,6 +310,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpGet("join/{token}")]
+    [EndpointSummary("Preview the friend group behind an invite link")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupJoinPolicy)]
     [ProducesResponseType(typeof(FriendGroupInvitePreviewResponse), StatusCodes.Status200OK)]
@@ -306,6 +326,7 @@ public sealed class FriendGroupsController : ControllerBase
     }
 
     [HttpPost("join/{token}")]
+    [EndpointSummary("Join a friend group from an invite link")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupJoinPolicy)]
     [ProducesResponseType(typeof(FriendGroupJoinResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(FriendGroupJoinResponse), StatusCodes.Status200OK)]

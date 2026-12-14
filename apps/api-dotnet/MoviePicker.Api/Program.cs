@@ -124,7 +124,7 @@ app.MapGet("/", () => Results.Json(new
     ready = "/health/ready",
     api = $"/{ApiRoutePrefix.V1}",
     docs = app.Environment.IsDevelopment() ? "/swagger" : (object?)null
-}));
+})).WithSummary("List the API entry points");
 
 await app.RunAsync();
 

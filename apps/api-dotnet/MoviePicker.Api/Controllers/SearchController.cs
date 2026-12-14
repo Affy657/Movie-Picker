@@ -15,6 +15,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class SearchController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("Search movies, members and lists at once")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.GlobalSearchPolicy)]
     [ProducesResponseType(typeof(GlobalSearchResponse), StatusCodes.Status200OK)]

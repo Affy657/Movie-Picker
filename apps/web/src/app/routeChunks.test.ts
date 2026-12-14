@@ -32,9 +32,8 @@ describe('preloadRouteChunk', () => {
 
   it('ignores a path that matches no page', () => {
     resetPreloadedRoutesForTests();
-    const loads = (Object.keys(ROUTE_CHUNKS) as Array<keyof typeof ROUTE_CHUNKS>).map((name) =>
-      vi.spyOn(ROUTE_CHUNKS, name).mockResolvedValue({} as never)
-    );
+    const chunks: Record<string, () => Promise<unknown>> = ROUTE_CHUNKS;
+    const loads = Object.keys(chunks).map((name) => vi.spyOn(chunks, name).mockResolvedValue({}));
 
     preloadRouteChunk('/nulle-part');
 
@@ -78,6 +77,7 @@ describe('routeChunkForPath', () => {
       '/politique-de-confidentialite': 'privacyPolicy',
       '/soutenir': 'donate',
       '/tech': 'tech',
+      '/tech/api': 'apiDocs',
       '/nouveautes': 'releaseNotes',
       '/statut': 'serviceStatus',
       '/settings/profil': 'account',

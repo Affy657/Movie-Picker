@@ -6,7 +6,8 @@ import { usePageSeo } from '@/shared/hooks/usePageSeo';
 import { SITE_URL } from '@/shared/seo/siteMeta';
 import { useTranslation, type TranslationKey } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
-import TechHero, { SOURCE_REPOSITORY_URL } from './tech/TechHero';
+import TechHero from './tech/TechHero';
+import { SOURCE_REPOSITORY_URL } from './tech/externalProfiles';
 import {
   ACCOUNT_DELETION_COLLECTIONS,
   AgentsDiagram,
@@ -126,6 +127,13 @@ function PointArticle({ point }: Readonly<{ point: TechPoint }>) {
       </div>
       <Diagram />
       <ul className={styles.code} aria-label={t('tech.points.codeLabel', { title })}>
+        {point.page ? (
+          <li>
+            <Link to={point.page} className={styles.codeLink}>
+              {t(`tech.points.${point.id}.page` as TranslationKey)}
+            </Link>
+          </li>
+        ) : null}
         {point.code.map((path) => (
           <li key={path}>
             <a

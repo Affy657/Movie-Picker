@@ -14,6 +14,7 @@ export const techEn: TechStrings = {
     source: 'Source code',
     sourceAria: 'Source code on GitHub (new tab)',
     tryApp: 'Try the app',
+    apiDocs: 'API documentation',
     metricsLabel: 'Project figures',
     metricTests: 'automated tests',
     metricEndpoints: 'HTTP routes',
@@ -117,6 +118,7 @@ export const techEn: TechStrings = {
     },
     contract: {
       title: 'OpenAPI contract typed end to end',
+      page: 'API documentation',
       problem: 'A DTO changed on the server breaks the front end without a compile error.',
       solution:
         'OpenAPI contract exported at build time, true to the JSON actually written: nullability, enumerations, error envelope. TypeScript types generated from that contract, typed routes, test mock responses typed on the same contract.',

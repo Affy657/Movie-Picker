@@ -5,14 +5,12 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ROUTES } from '@/app/routes';
 import { TECH_METRICS, TECH_METRICS_BUILD_DATE } from './generated/techMetrics';
 import { TECH_PAGE_LAST_UPDATE } from './lastUpdate';
+import { LINKEDIN_PROFILE_URL, SOURCE_REPOSITORY_URL } from './externalProfiles';
 import { GitHubLogo, LinkedInLogo } from './TechLogos';
 import { useTechFormat } from './techFormat';
 import captureLarge from './soiree-1280.webp';
 import captureSmall from './soiree-640.webp';
 import styles from './techPage.module.css';
-
-export const SOURCE_REPOSITORY_URL = 'https://github.com/Affy657/Movie-Picker';
-export const LINKEDIN_PROFILE_URL = 'https://www.linkedin.com/in/adrien-morand/';
 
 const CAPTURE_WIDTH = 1280;
 const CAPTURE_HEIGHT = 800;
@@ -21,7 +19,7 @@ export default function TechHero() {
   const { t } = useTranslation();
   const format = useTechFormat();
 
-  const metrics = [
+  const metrics: { key: string; value: string; label: string; to?: string }[] = [
     {
       key: 'tests',
       value: format.number(TECH_METRICS.testCases),
@@ -31,6 +29,7 @@ export default function TechHero() {
       key: 'endpoints',
       value: format.number(TECH_METRICS.endpoints),
       label: t('tech.hero.metricEndpoints'),
+      to: ROUTES.apiDocs,
     },
     {
       key: 'releases',
@@ -67,15 +66,27 @@ export default function TechHero() {
         >
           {withNudgedText([<GitHubLogo key="logo" size={ICON_SIZE.md} />, t('tech.hero.source')])}
         </a>
+        <Link to={ROUTES.apiDocs} className={buttonClass({ variant: 'secondary' })}>
+          {withNudgedText(t('tech.hero.apiDocs'))}
+        </Link>
         <Link to={ROUTES.howItWorks} className={buttonClass({ variant: 'secondary' })}>
           {withNudgedText(t('tech.hero.tryApp'))}
         </Link>
       </div>
       <ul className={styles.metrics} aria-label={t('tech.hero.metricsLabel')}>
-        {metrics.map(({ key, value, label }) => (
-          <li key={key} className={styles.metric}>
-            <span className={styles.metricValue}>{value}</span>
-            <span className={styles.metricLabel}>{label}</span>
+        {metrics.map(({ key, value, label, to }) => (
+          <li key={key}>
+            {to ? (
+              <Link to={to} className={`${styles.metric} ${styles.metricLink}`}>
+                <span className={styles.metricValue}>{value}</span>{' '}
+                <span className={styles.metricLabel}>{label}</span>
+              </Link>
+            ) : (
+              <span className={styles.metric}>
+                <span className={styles.metricValue}>{value}</span>{' '}
+                <span className={styles.metricLabel}>{label}</span>
+              </span>
+            )}
           </li>
         ))}
       </ul>

@@ -37,6 +37,7 @@ public sealed class EventsController : ControllerBase
     private const string CalendarContentType = "text/calendar; charset=utf-8";
 
     [HttpPost]
+    [EndpointSummary("Create a movie night")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.CreateEventPolicy)]
     [SharedRateLimit(RateLimitingExtensions.CreateEventPolicy)]
@@ -55,6 +56,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpGet("mine")]
+    [EndpointSummary("List the movie nights the account hosts or joined")]
     [Authorize]
     [ProducesResponseType(typeof(MyEventsListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -73,6 +75,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpGet("limits")]
+    [EndpointSummary("Get the limits that apply when creating a movie night")]
     [ProducesResponseType(typeof(EventLimitsResponse), StatusCodes.Status200OK)]
     public IActionResult GetLimits()
     {
@@ -81,6 +84,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpGet("{slug}/config")]
+    [EndpointSummary("Get the settings of a movie night (host)")]
     [ProducesResponseType(typeof(EventConfigResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetConfig(
@@ -93,6 +97,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPatch("{slug}/config")]
+    [EndpointSummary("Update the settings of a movie night (host)")]
     [EnableRateLimiting(RateLimitingExtensions.PatchEventConfigPolicy)]
     [ProducesResponseType(typeof(EventConfigResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -111,6 +116,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpGet("slug/{slug}")]
+    [EndpointSummary("Get a movie night by its slug")]
     [EnableRateLimiting(RateLimitingExtensions.EventViewPollPolicy)]
     [ProducesResponseType(typeof(EventDetailResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status304NotModified)]
@@ -133,6 +139,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpGet("{slug}/calendar.ics")]
+    [EndpointSummary("Download a movie night as an iCalendar file")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.InvitationDocumentPolicy)]
     [Produces(CalendarContentType)]
@@ -152,6 +159,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPost("{slug}/guest-join")]
+    [EndpointSummary("Join a movie night without an account")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.GuestJoinPolicy)]
     [SharedRateLimit(RateLimitingExtensions.GuestJoinPolicy)]
@@ -181,6 +189,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPost("{slug}/join")]
+    [EndpointSummary("Join a movie night")]
     [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [EnableRateLimiting(RateLimitingExtensions.JoinEventPolicy)]
     [ProducesResponseType(typeof(JoinEventResult), StatusCodes.Status201Created)]
@@ -206,6 +215,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPost("{slug}/wheel")]
+    [EndpointSummary("Spin the wheel among the proposed movies (host)")]
     [EnableRateLimiting(RateLimitingExtensions.HostActionPolicy)]
     [ProducesResponseType(typeof(WheelResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -224,6 +234,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPost("{slug}/wheel/announce")]
+    [EndpointSummary("Announce the wheel result to the participants (host)")]
     [EnableRateLimiting(RateLimitingExtensions.HostActionPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -240,6 +251,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPost("{slug}/winner")]
+    [EndpointSummary("Pick the winning movie by hand (host)")]
     [EnableRateLimiting(RateLimitingExtensions.HostActionPolicy)]
     [ProducesResponseType(typeof(WheelResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -258,6 +270,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpDelete("{slug}/winners/{movieId}")]
+    [EndpointSummary("Remove a winning movie (host)")]
     [EnableRateLimiting(RateLimitingExtensions.HostActionPolicy)]
     [ProducesResponseType(typeof(ResetWheelResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -274,6 +287,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpDelete("{slug}/wheel")]
+    [EndpointSummary("Reset the wheel (host)")]
     [EnableRateLimiting(RateLimitingExtensions.HostActionPolicy)]
     [ProducesResponseType(typeof(ResetWheelResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -289,6 +303,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPost("{slug}/close")]
+    [EndpointSummary("Close a movie night (host)")]
     [EnableRateLimiting(RateLimitingExtensions.HostActionPolicy)]
     [ProducesResponseType(typeof(CloseEventResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -305,6 +320,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPut("{slug}/rating-prompt")]
+    [EndpointSummary("Record that the rating prompt was shown")]
     [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [EnableRateLimiting(RateLimitingExtensions.RatingMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -322,6 +338,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpDelete("{slug}/participants/{participantId}")]
+    [EndpointSummary("Remove a participant from a movie night (host)")]
     [EnableRateLimiting(RateLimitingExtensions.RemoveParticipantPolicy)]
     [ProducesResponseType(typeof(RemoveParticipantResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -340,6 +357,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpDelete("{slug}/removed-people/{userId}")]
+    [EndpointSummary("Let a removed person join again (host)")]
     [EnableRateLimiting(RateLimitingExtensions.RemoveParticipantPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -357,6 +375,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPut("{slug}/co-hosts/{participantId}")]
+    [EndpointSummary("Make a participant co-host (host)")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.RemoveParticipantPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -378,6 +397,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpDelete("{slug}/co-hosts/{participantId}")]
+    [EndpointSummary("Withdraw a co-host role (host)")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.RemoveParticipantPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -399,6 +419,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpGet("{slug}/invitations/eligible-follows")]
+    [EndpointSummary("List the followed members who can be invited")]
     [Authorize]
     [ProducesResponseType(typeof(EligibleFollowsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -415,6 +436,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpPost("{slug}/invitations")]
+    [EndpointSummary("Invite followed members to a movie night")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.InviteUserPolicy)]
     [ProducesResponseType(typeof(InviteUserResponse), StatusCodes.Status201Created)]
@@ -436,6 +458,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpDelete("{slug}")]
+    [EndpointSummary("Delete a movie night (host)")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.DeleteEventPolicy)]
     [ProducesResponseType(typeof(DeleteEventResponse), StatusCodes.Status200OK)]

@@ -12,5 +12,7 @@ public static class ServedJsonContract
         options.SchemaFilter<ServedStringValuesSchemaFilter>();
         options.ParameterFilter<ServedParameterValuesFilter>();
         options.OperationFilter<ApiErrorResponseOperationFilter>();
+        options.AddSecurityDefinition(SessionCookieSecurityOperationFilter.SchemeName, SessionCookieSecurityOperationFilter.Scheme);
+        options.OperationFilter<SessionCookieSecurityOperationFilter>();
     }
 }

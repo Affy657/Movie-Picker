@@ -19,6 +19,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class MovieListsController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("List the account's movie lists")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListReadPolicy)]
     [ProducesResponseType(typeof(MovieListsResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> List(
@@ -33,6 +34,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Create a movie list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(typeof(MovieListSummaryResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -47,6 +49,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [EndpointSummary("Get a movie list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListReadPolicy)]
     [ProducesResponseType(typeof(MovieListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -60,6 +63,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [EndpointSummary("Update a movie list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(typeof(MovieListSummaryResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -77,6 +81,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [EndpointSummary("Delete a movie list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -92,6 +97,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost("{id}/items")]
+    [EndpointSummary("Add a movie to a list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(typeof(MovieListItemResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(MovieListItemResponse), StatusCodes.Status200OK)]
@@ -110,6 +116,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpDelete("{id}/items/{tmdbId:int}")]
+    [EndpointSummary("Remove a movie from a list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -126,6 +133,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpGet("{id}/members")]
+    [EndpointSummary("List the members of a shared list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListReadPolicy)]
     [ProducesResponseType(typeof(MovieListMembersResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -139,6 +147,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpGet("{id}/invitable")]
+    [EndpointSummary("List the followed members who can be invited to a list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListReadPolicy)]
     [ProducesResponseType(typeof(MovieListInvitableUsersResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -154,6 +163,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost("{id}/invitations")]
+    [EndpointSummary("Invite members to a list")]
     [EnableRateLimiting(RateLimitingExtensions.InviteUserPolicy)]
     [ProducesResponseType(typeof(MovieListPendingInvitationResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -171,6 +181,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpDelete("{id}/invitations/{userId}")]
+    [EndpointSummary("Cancel a list invitation")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -187,6 +198,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost("{id}/invitation/accept")]
+    [EndpointSummary("Accept a list invitation")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(typeof(MovieListSummaryResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -200,6 +212,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost("{id}/invitation/decline")]
+    [EndpointSummary("Decline a list invitation")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeclineInvitation(
@@ -213,6 +226,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpDelete("{id}/members/{userId}")]
+    [EndpointSummary("Remove a member from a list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -230,6 +244,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost("{id}/leave")]
+    [EndpointSummary("Leave a shared list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -245,6 +260,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost("{id}/invite-link")]
+    [EndpointSummary("Create an invite link for a list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(typeof(MovieListInviteLinkResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -259,6 +275,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpDelete("{id}/invite-link")]
+    [EndpointSummary("Disable the invite link of a list")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -274,6 +291,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpGet("join/{token}")]
+    [EndpointSummary("Preview the list behind an invite link")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieListJoinPolicy)]
     [ProducesResponseType(typeof(MovieListInvitePreviewResponse), StatusCodes.Status200OK)]
@@ -289,6 +307,7 @@ public sealed class MovieListsController : ControllerBase
     }
 
     [HttpPost("join/{token}")]
+    [EndpointSummary("Join a list from an invite link")]
     [EnableRateLimiting(RateLimitingExtensions.MovieListJoinPolicy)]
     [ProducesResponseType(typeof(MovieListSummaryResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(MovieListSummaryResponse), StatusCodes.Status200OK)]

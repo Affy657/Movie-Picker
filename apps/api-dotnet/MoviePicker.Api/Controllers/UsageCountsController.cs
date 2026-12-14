@@ -12,6 +12,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class UsageCountsController : ControllerBase
 {
     [HttpPost]
+    [EndpointSummary("Count an anonymous product usage event")]
     [EnableRateLimiting(RateLimitingExtensions.UsageCountPolicy)]
     [SharedRateLimit(RateLimitingExtensions.UsageCountPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

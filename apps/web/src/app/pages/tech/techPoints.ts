@@ -1,3 +1,5 @@
+import { ROUTES } from '@/app/routes';
+
 export type TechFact =
   'problem' | 'solution' | 'check' | 'principle' | 'guards' | 'rollback' | 'control';
 
@@ -8,6 +10,7 @@ export type TechPoint = {
   id: TechPointId;
   facts: readonly TechFact[];
   code: readonly string[];
+  page?: string;
 };
 
 const PROBLEM_SOLUTION_CHECK = ['problem', 'solution', 'check'] as const;
@@ -33,6 +36,7 @@ export const TECH_POINTS: readonly TechPoint[] = [
   {
     id: 'contract',
     facts: PROBLEM_SOLUTION_CHECK,
+    page: ROUTES.apiDocs,
     code: [
       'apps/api-dotnet/MoviePicker.Api.IntegrationTests/OpenApiContractTests.cs',
       'apps/web/src/shared/api/apiRoutes.ts',

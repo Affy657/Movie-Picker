@@ -22,13 +22,13 @@ const LOCALE_MODULES: Record<LocaleCode, () => Promise<BaseLocale>> = {
 
 const loadedLocales = new Map<LocaleCode, Locale>();
 
-type PageSections = Pick<Locale, 'tech'>;
+type PageSections = Partial<Pick<Locale, 'tech' | 'apiDocs'>>;
 
 const pageSections = new Map<LocaleCode, PageSections>();
 
 export function addPageSections(sections: Record<LocaleCode, PageSections>): void {
   for (const code of SUPPORTED_LOCALES) {
-    pageSections.set(code, sections[code]);
+    pageSections.set(code, { ...pageSections.get(code), ...sections[code] });
     const loaded = loadedLocales.get(code);
     if (loaded) Object.assign(loaded, sections[code]);
   }

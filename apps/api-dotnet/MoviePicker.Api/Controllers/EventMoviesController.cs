@@ -27,6 +27,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class EventMoviesController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("List the movies proposed to a movie night, with votes and scores")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.EventViewPollPolicy)]
     [ProducesResponseType(typeof(IReadOnlyList<MovieWithScoreResponse>), StatusCodes.Status200OK)]
@@ -51,6 +52,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Propose a movie to a movie night")]
     [EnableRateLimiting(RateLimitingExtensions.MovieMutationPolicy)]
     [ProducesResponseType(typeof(MovieWithScoreResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -68,6 +70,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpDelete("{movieId}")]
+    [EndpointSummary("Withdraw a proposed movie")]
     [EnableRateLimiting(RateLimitingExtensions.MovieMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -87,6 +90,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpPost("{movieId}/vote")]
+    [EndpointSummary("Vote for a proposed movie")]
     [EnableRateLimiting(RateLimitingExtensions.VoteMutationPolicy)]
     [ProducesResponseType(typeof(VoteResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -106,6 +110,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpDelete("{movieId}/vote")]
+    [EndpointSummary("Withdraw a vote")]
     [EnableRateLimiting(RateLimitingExtensions.VoteMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -127,6 +132,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpPost("{movieId}/seen")]
+    [EndpointSummary("Mark a proposed movie as already seen")]
     [EnableRateLimiting(RateLimitingExtensions.SeenMarksMutationPolicy)]
     [ProducesResponseType(typeof(SeenMarkResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -146,6 +152,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpPut("{movieId}/reactions")]
+    [EndpointSummary("React to a proposed movie with an emoji")]
     [EnableRateLimiting(RateLimitingExtensions.ReactionMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -166,6 +173,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpDelete("{movieId}/reactions")]
+    [EndpointSummary("Remove a reaction")]
     [EnableRateLimiting(RateLimitingExtensions.ReactionMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -186,6 +194,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpPut("{movieId}/note")]
+    [EndpointSummary("Write a short pitch for a proposed movie")]
     [EnableRateLimiting(RateLimitingExtensions.NoteMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -206,6 +215,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpDelete("{movieId}/note")]
+    [EndpointSummary("Remove the pitch of a proposed movie")]
     [EnableRateLimiting(RateLimitingExtensions.NoteMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -226,6 +236,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpPut("{movieId}/wheel-exclusion")]
+    [EndpointSummary("Keep a movie out of the wheel draw, or put it back")]
     [EnableRateLimiting(RateLimitingExtensions.MovieMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -244,6 +255,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpPut("{movieId}/rating")]
+    [EndpointSummary("Rate the movie watched at a movie night")]
     [EnableRateLimiting(RateLimitingExtensions.RatingMutationPolicy)]
     [ProducesResponseType(typeof(MovieRatingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -264,6 +276,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpDelete("{movieId}/rating")]
+    [EndpointSummary("Remove a rating")]
     [EnableRateLimiting(RateLimitingExtensions.RatingMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -283,6 +296,7 @@ public sealed class EventMoviesController : ControllerBase
     }
 
     [HttpDelete("{movieId}/seen")]
+    [EndpointSummary("Remove an already seen mark")]
     [EnableRateLimiting(RateLimitingExtensions.SeenMarksMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

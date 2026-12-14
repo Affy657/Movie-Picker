@@ -1,5 +1,6 @@
 import type { DeepStringify } from './deepStringify';
 import type { TechStrings } from './techFr';
+import type { ApiDocsStrings } from './apiDocsEn';
 
 export const fr = {
   common: {
@@ -4728,4 +4729,4 @@ export const fr = {
 
 export type BaseLocale = DeepStringify<typeof fr>;
 
-export type Locale = BaseLocale & { tech: TechStrings };
+export type Locale = BaseLocale & { tech: TechStrings; apiDocs: ApiDocsStrings };

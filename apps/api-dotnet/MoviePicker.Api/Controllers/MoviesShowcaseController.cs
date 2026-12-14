@@ -21,6 +21,7 @@ public sealed class MoviesShowcaseController : ControllerBase
     private const string IncompleteCacheControl = "public, max-age=60";
 
     [HttpGet("showcase")]
+    [EndpointSummary("Get an Explore section: trending, now playing, provider, theme")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [SharedRateLimit(RateLimitingExtensions.MovieShowcaseFreeKeyHourlyPolicy)]
@@ -57,6 +58,7 @@ public sealed class MoviesShowcaseController : ControllerBase
     }
 
     [HttpGet("letterboxd-top")]
+    [EndpointSummary("Get the Letterboxd top 500")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [ProducesResponseType(typeof(LetterboxdTopResponse), StatusCodes.Status200OK)]
@@ -74,6 +76,7 @@ public sealed class MoviesShowcaseController : ControllerBase
     }
 
     [HttpGet("letterboxd-top/ranks")]
+    [EndpointSummary("Get the Letterboxd top 500 rank of given movies")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [ProducesResponseType(typeof(LetterboxdTopRanksResponse), StatusCodes.Status200OK)]
@@ -88,6 +91,7 @@ public sealed class MoviesShowcaseController : ControllerBase
     }
 
     [HttpGet("showcase/themes")]
+    [EndpointSummary("List the Explore themes")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [ProducesResponseType(typeof(MovieShowcaseThemeListResponse), StatusCodes.Status200OK)]
@@ -104,6 +108,7 @@ public sealed class MoviesShowcaseController : ControllerBase
     }
 
     [HttpGet("collections")]
+    [EndpointSummary("List movie collections and sagas")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [ProducesResponseType(typeof(MovieCollectionListResponse), StatusCodes.Status200OK)]
