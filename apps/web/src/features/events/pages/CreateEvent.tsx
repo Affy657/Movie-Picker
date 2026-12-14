@@ -14,7 +14,7 @@ import {
   useDismissCreateEvent,
   useOpenCreateEvent,
 } from '@/features/events/components/create-event/createEventDialogContext';
-import type { CreateEventProposedTitle } from '@/features/events/components/create-event/CreateEventDialog';
+import type { CreateEventProposedTitle } from '@/features/events/components/create-event/createEventDialogState';
 import MyEventsPage from './MyEventsPage';
 
 type ReuseState = { reuseEventSlug?: string; reuseEventTitle?: string } | null;
