@@ -19,15 +19,10 @@ Zones, dans l'ordre où elles se rangent dans chaque partie : **Produit** (ce qu
 
 ## Sommaire
 
-### Pour un agent (5)
+### Pour un agent (0)
 
 | Dette | Zone | Sujet |
 |---|---|---|
-| DEBT-127 | Front | trois composants de plus de 700 lignes portent l'ajout de film et la création de soirée |
-| DEBT-124 | Tests, CI et outillage | chaque fichier de test front monte son propre serveur MSW, et les requêtes non simulées passent |
-| DEBT-125 | Tests, CI et outillage | 224 règles TypeScript de SonarCloud n'ont aucun équivalent au poste |
-| DEBT-126 | Tests, CI et outillage | SonarCloud ne voit pas la couverture des tests d'intégration ni celle de `apps/web/tooling` |
-| DEBT-128 | Tests, CI et outillage | aucun parcours e2e pour la liste partagée ni pour la note après la soirée |
 
 ### Geste humain (0)
 
@@ -44,86 +39,6 @@ Zones, dans l'ordre où elles se rangent dans chaque partie : **Produit** (ce qu
 # Pour un agent
 
 Se traite en autonomie, sans attendre personne.
-
-## DEBT-127 trois composants de plus de 700 lignes portent l'ajout de film et la création de soirée
-
-- state: agent
-- impact: `ProposeMovieDialog.tsx` (1 083 lignes, complexité cognitive 98 selon SonarCloud, 24 commits entre le 2026-10-14 et le 2026-12-14), `AddMovieForm.tsx` (933 lignes, 71) et `CreateEventDialog.tsx` (732 lignes, 69) mêlent requêtes, état de formulaire, règles de l'hôte et rendu. Ce sont des zones que les tickets touchent souvent (pioche filtrée, thème imposé, âge maximal) : chaque passage relit tout le fichier, et un test de rendu y couvre plusieurs comportements à la fois.
-- ou: `apps/web/src/features/events/components/ProposeMovieDialog.tsx` (le composant principal tient les lignes 460 à 776), `apps/web/src/features/movies/components/AddMovieForm.tsx`, `apps/web/src/features/events/components/create-event/CreateEventDialog.tsx`.
-- verify: liste ceux des trois fichiers qui dépassent 500 lignes ; vide une fois tous découpés.
-
-  ```bash
-  for f in apps/web/src/features/events/components/ProposeMovieDialog.tsx apps/web/src/features/movies/components/AddMovieForm.tsx apps/web/src/features/events/components/create-event/CreateEventDialog.tsx; do
-    [ -f "$f" ] && awk 'END { if (NR > 500) print FILENAME ": " NR " lignes" }' "$f"
-  done
-  ```
-
-- fix: sortir l'état et les requêtes dans des hooks testés seuls (sources de suggestions, navigation de l'aperçu, tirage dans la pioche pour `ProposeMovieDialog` ; brouillon et validation pour `CreateEventDialog`, sur le modèle de `useHostEventSettingsDraft`), puis les sous-composants déjà nommés dans le fichier (`ProposeFooter`, `MoviePreview`, `SourceTabs`) dans leurs propres fichiers. Un fichier par commit, tests existants verts avant et après, aucun changement visible.
-- fini-quand: `verify` vide, aucune régression des tests de rendu existants.
-- piege: `AddMovieForm` sert aussi les favoris du profil et les listes (`ProfileEditFavorites`, `ListMoviesPage`) : un découpage qui suppose le contexte d'une soirée casse ces deux écrans.
-
-## DEBT-124 chaque fichier de test front monte son propre serveur MSW, et les requêtes non simulées passent
-
-- state: agent
-- impact: 122 fichiers de test appellent `setupServer` eux-mêmes, avec quatre politiques différentes (`onUnhandledFrame` à `error`, `warn`, `bypass` ou par défaut). Un run vert de la CI de master (49129672418) écrit 380 erreurs « intercepted a request without a matching request handler » sans échouer : un test passe alors que le composant a reçu une erreur réseau sur `groups/{id}/year-reviews`, `auth/me`, `groups` ou `trigger-warnings`. Le test vérifie donc un écran d'erreur partiel sans le dire, et le bruit cache les vrais messages quand un shard tombe.
-- ou: les fichiers listés par `verify`, `apps/web/src/test-setup.ts`, `apps/web/src/mocks/handlers.ts`.
-- verify: liste les fichiers qui montent leur propre serveur ; vide une fois le serveur centralisé.
-
-  ```bash
-  grep -rl "setupServer(" apps/web/src | grep -v "^apps/web/src/mocks/"
-  ```
-
-- fix: un seul serveur dans `apps/web/src/mocks/server.ts`, démarré par `test-setup.ts` avec les gestionnaires de `handlers.ts` ; chaque test ne garde que ses `server.use(...)`. La politique sur une requête non simulée collecte la requête et fait échouer le test dans un `afterEach`, au lieu d'un simple message. Migrer par lots de fichiers, en ajoutant au besoin les gestionnaires manquants à `handlers.ts` (typés par `apiJson`).
-- fini-quand: `verify` vide et le journal du job de tests web d'un run de master ne contient plus « without a matching request handler ».
-- piege: `App.test.tsx`, `serviceReadiness.test.ts` et `usageCounts.test.ts` ont des besoins propres (démarrage de l'application, sondes) : vérifier qu'ils supportent le serveur partagé avant de les migrer. Un test qui compte des appels doit remettre ses compteurs à zéro lui-même.
-
-## DEBT-125 224 règles TypeScript de SonarCloud n'ont aucun équivalent au poste
-
-- state: agent
-- impact: le profil « Sonar way comprehensive » active 440 règles TypeScript ; `eslint-plugin-sonarjs` en couvre 216, les autres viennent d'extensions que SonarCloud embarque (React S64xx et S67xx, unicorn S77xx, typescript-eslint, jsx-a11y hors S6819 et S6847, assertions de test S2699, S5906, S9027). Sur les 29 runs rouges de master entre le 2026-11-29 et le 2026-12-13, 26 venaient du seul job `sonar` ; depuis le 2026-11-26, S7718, S7761, S7747, S6478, S6479, S6754, S6825, S6848, S7780, S7781, S9379, S5906, S9027 ont chacune fait tomber master au moins une fois. Le lint typé du 2026-12-14 n'a couvert que la part `sonarjs` (S1874, S5850).
-- ou: `eslint.config.mjs`, `scripts/eslint-sonar-a11y.mjs` (modèle d'enveloppe d'une extension avec les exceptions de SonarJS), `package.json` racine.
-- verify: liste les extensions absentes de la configuration ; vide une fois branchées.
-
-  ```bash
-  grep -L "eslint-plugin-unicorn" eslint.config.mjs | sed 's/$/ : eslint-plugin-unicorn absent/'
-  grep -L "eslint-plugin-react'" eslint.config.mjs | sed 's/$/ : eslint-plugin-react absent/'
-  ```
-
-- fix: relever la liste active (`curl "https://sonarcloud.io/api/rules/search?qprofile=<CLE_DU_PROFIL_TS>&activation=true&ps=500&organization=affy657"`, clé par `api/qualityprofiles/search?organization=affy657&defaults=true`), retrouver pour chaque clé la règle ESLint d'origine (table des règles décorées du dépôt SonarJS), ajouter `eslint-plugin-unicorn` et `eslint-plugin-react` en dépendances de développement et n'activer que les règles du profil, sur les mêmes fichiers que le bloc `sonarjs`, plus les règles d'assertion de test sur `*.test.{ts,tsx}`. Mesurer la durée de `pnpm run lint:eslint` avant et après.
-- fini-quand: `verify` vide, et quatre semaines de master sans échec du job `sonar` sur une règle TypeScript qu'ESLint connaît.
-- piege: une règle reprise d'une extension n'a pas toujours les options par défaut de l'extension (S7718 attend `error_`) : comparer sur l'arbre courant, où SonarCloud ne voit aucune issue, et ajuster l'option jusqu'à zéro signalement plutôt que de corriger le code.
-
-## DEBT-126 SonarCloud ne voit pas la couverture des tests d'intégration ni celle de `apps/web/tooling`
-
-- state: agent
-- impact: le job `sonar` ne lit que le rapport des tests unitaires de l'API : les contrôleurs y apparaissent couverts à 68,5 % et `JoinAsGuestHandler`, `GuestHandover`, `LetterboxdExportHandlers` à 0 %, alors que `MoviePicker.Api.IntegrationTests` les exerce par HTTP. Côté front, `vitest.config.ts` ne mesure que `src/`, donc `apps/web/tooling/` (329 lignes, toutes testées par `tooling/*.test.ts`) compte à 0 %. Le plancher `COVERAGE_FLOOR` et la liste des fichiers les moins couverts mentent dans les deux sens : on ne sait plus ce qui manque vraiment de tests.
-- ou: `.github/workflows/ci-cd.yml` (job `sonar`, `sonar.cs.opencover.reportsPaths`, artefact `coverage-api-mongo` du job `test-api`), `apps/web/vitest.config.ts` (`coverage.include`), `scripts/check-sonar.mjs`.
-- verify: affiche les deux réglages tant qu'ils n'ont pas bougé ; vide une fois corrigés.
-
-  ```bash
-  grep -n 'opencover.reportsPaths="coverage-unit/\*\*/coverage.opencover.xml"' .github/workflows/ci-cd.yml
-  grep -n "include: \['src/\*\*/\*.{ts,tsx}'\]," apps/web/vitest.config.ts
-  ```
-
-- fix: télécharger l'artefact `coverage-api-mongo` dans le job `sonar` et l'ajouter à `sonar.cs.opencover.reportsPaths` (les fichiers `Mongo*` restent dans `COV_EXCL`) ; ajouter `tooling/**/*.ts` à `coverage.include` du front, hors tests. Relever ensuite `COVERAGE_FLOOR` au nouveau chiffre.
-- fini-quand: `verify` vide, contrôleurs au-dessus de 85 % dans SonarCloud, plancher relevé.
-- piege: le job `sonar` tourne aussi quand `test-api` n'a pas tourné (filtre de chemins d'une PR) : garder un repli sans l'artefact, comme pour `coverage-web`.
-
-## DEBT-128 aucun parcours e2e pour la liste partagée ni pour la note après la soirée
-
-- state: agent
-- impact: les 27 parcours Playwright couvrent la soirée, l'invitation, le groupe et son sondage, Letterboxd et la mise en page iPhone, mais pas deux parcours qui engagent plusieurs comptes : rejoindre une liste partagée par son lien (`/l/<jeton>/rejoindre`) puis y ajouter un titre, et noter les films d'une soirée terminée. Leur logique est testée en unitaire et par HTTP, pas la chaîne navigateur, cookie, jeton dans le chemin et rendu.
-- ou: `e2e/` (modèle : `e2e/group-poll.spec.ts` pour l'invitation par lien, `e2e/event-draw.spec.ts` pour une soirée terminée), `e2e/helpers.ts`.
-- verify: dit quel parcours manque encore ; vide une fois les deux écrits.
-
-  ```bash
-  grep -qE "/l/[^'\"]*rejoindre|lists/join" e2e/*.spec.ts || echo "aucun parcours e2e de liste partagée"
-  grep -qiE "rating|noter le film|note du film" e2e/*.spec.ts || echo "aucun parcours e2e de note après la soirée"
-  ```
-
-- fix: un spec par parcours, deux contextes de navigateur (propriétaire et invité), sur la base `moviepicker_e2e` du job `e2e`, TMDB simulé (`E2E_STUB_TMDB`).
-- fini-quand: `verify` vide, job `e2e` vert trois runs de suite.
-
 
 ---
 
