@@ -5,6 +5,7 @@ export const BRAND_COLORS = {
   clapOnDark: '#3b82f6',
   ink: '#ffffff',
   tile: '#0f172a',
+  page: '#f4f6fa',
   word: '#0f172a',
   wordOnDark: '#f8fafc',
   picker: '#2563eb',

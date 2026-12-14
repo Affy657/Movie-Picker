@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.CloseEvent;
 using MoviePicker.Api.Application.UseCases.CreateEvent;
 using MoviePicker.Api.Application.UseCases.DeleteEvent;
+using MoviePicker.Api.Application.UseCases.EventCalendar;
 using MoviePicker.Api.Application.UseCases.EventConfiguration;
 using MoviePicker.Api.Application.UseCases.EventViewTag;
 using MoviePicker.Api.Application.UseCases.GetEligibleFollowsForEvent;
@@ -97,6 +98,22 @@ public sealed class EventsControllerTests
         Assert.Equal("W/\"tag\"", controller.Response.Headers.ETag);
         Assert.Equal("private, no-cache", controller.Response.Headers.CacheControl);
         handler.Verify(h => h.HandleAsync("e", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Calendar_ServesTheNightAsACalendarFileThatOpensInPlace()
+    {
+        var handler = new Mock<IGetEventCalendarHandler>();
+        handler.Setup(h => h.HandleAsync("e", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EventCalendarFile("BEGIN:VCALENDAR\r\n", "soiree-heat.ics"));
+        var controller = Controller(null);
+
+        var result = await controller.Calendar("e", handler.Object, CancellationToken.None);
+
+        var file = Assert.IsType<FileContentResult>(result);
+        Assert.Equal("text/calendar; charset=utf-8", file.ContentType);
+        Assert.Equal("BEGIN:VCALENDAR\r\n", System.Text.Encoding.UTF8.GetString(file.FileContents));
+        Assert.StartsWith("inline; filename=soiree-heat.ics", controller.Response.Headers.ContentDisposition.ToString());
     }
 
     [Fact]

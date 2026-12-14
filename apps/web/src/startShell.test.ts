@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { en } from '@/shared/i18n/locales/en';
 import { fr } from '@/shared/i18n/locales/fr';
@@ -164,5 +164,39 @@ describe('coquille de demarrage', () => {
   it('titre la coquille comme la page d accueil, en francais', () => {
     expect(indexHtml).toContain(`<title>${fr.home.seoTitle}</title>`);
     expect(indexHtml).toContain(`<meta property="og:title" content="${fr.home.seoTitle}" />`);
+  });
+});
+
+function startRouteScript(): string {
+  const parsed = new DOMParser().parseFromString(indexHtml, 'text/html');
+  const script = [...parsed.querySelectorAll('script')]
+    .map((element) => element.textContent ?? '')
+    .find((code) => code.includes('dataset.startRoute ='));
+  expect(script).toBeDefined();
+  return script!;
+}
+
+describe('start route of the shell', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete document.documentElement.dataset.startRoute;
+  });
+
+  function runAt(standalone: boolean): string | undefined {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({ matches: standalone && query === '(display-mode: standalone)' }))
+    );
+    new Function(startRouteScript())();
+    return document.documentElement.dataset.startRoute;
+  }
+
+  it('paints the home title on the root route in a browser tab', () => {
+    expect(globalThis.location.pathname).toBe('/');
+    expect(runAt(false)).toBe('home');
+  });
+
+  it('keeps the logo on the root route of the installed app, so it follows the launch screen of iOS', () => {
+    expect(runAt(true)).toBeUndefined();
   });
 });

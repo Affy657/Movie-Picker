@@ -1,5 +1,6 @@
 import type { CaptureResult, PostHog, Properties } from 'posthog-js';
 import { redactSensitiveUrl, SENSITIVE_QUERY_PARAMETERS } from '@/shared/utils/sensitiveUrl';
+import { isStandaloneDisplayMode } from '@/shared/pwa/pwaInstall';
 
 const PERSON_PII_KEYS = ['displayName', 'handle'] as const;
 
@@ -23,6 +24,19 @@ export function stripPersonPii(properties?: Properties): Properties | undefined 
     delete next[key];
   }
   return next;
+}
+
+function currentDisplayMode(): 'standalone' | 'browser' {
+  const navigatorStandalone = (navigator as Navigator & { standalone?: boolean }).standalone;
+  const standalone = isStandaloneDisplayMode({
+    matchMedia: (query) => globalThis.matchMedia(query),
+    navigatorStandalone,
+  });
+  return standalone ? 'standalone' : 'browser';
+}
+
+export function sanitizeCapturedProperties(properties: Properties): Properties {
+  return { ...stripPersonPii(properties), display_mode: currentDisplayMode() };
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -176,7 +190,7 @@ async function doInit(): Promise<void> {
     opt_out_capturing_by_default: true,
     opt_out_persistence_by_default: true,
     person_profiles: 'identified_only',
-    sanitize_properties: (properties) => stripPersonPii(properties) ?? {},
+    sanitize_properties: sanitizeCapturedProperties,
     before_send: redactCapturedUrls,
   });
   posthog = ph;

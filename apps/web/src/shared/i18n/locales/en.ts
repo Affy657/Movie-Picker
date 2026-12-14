@@ -4504,10 +4504,15 @@ export const en: BaseLocale = {
     guide: {
       ios: {
         title: 'Add to Home Screen',
-        intro: 'On iPhone and iPad, Safari has no install button. Here is how to add Movie Picker:',
-        step1: 'Tap the Share button (the square with an arrow pointing up).',
-        step2: 'Scroll and choose “Add to Home Screen”.',
-        step3: 'Confirm. Movie Picker will appear as an app.',
+        menuStep1: 'Tap **⋯** next to the address.',
+        menuStep2: 'Tap **Share**.',
+        menuStep3: 'Choose **Add to Home Screen**.',
+        menuStep4: 'Leave **Open as Web App** on, then tap **Add**.',
+        menuHint: 'If Share is already in the bar, tap it directly.',
+        shareStep1: 'Tap **Share**, the square with an arrow pointing up.',
+        shareStep2: 'Choose **Add to Home Screen**.',
+        shareStep3: 'Tap **Add**.',
+        done: 'Got it',
       },
       inApp: {
         title: 'Open in your browser',

@@ -83,7 +83,7 @@ public sealed class ServerCopyTests
     {
         var groups = FrenchCopy().Select(entry => entry.Member.Split('.')[0]).Distinct().Order().ToList();
 
-        Assert.Equal(["DeletedAccount", "EmailVerificationEmail", "IdeaIssue", "NewSignInEmail", "PasswordResetEmail", "PhotoReportEmail", "Push", "SharePreviews"], groups);
+        Assert.Equal(["Calendar", "DeletedAccount", "EmailVerificationEmail", "IdeaIssue", "NewSignInEmail", "PasswordResetEmail", "PhotoReportEmail", "Push", "SharePreviews"], groups);
     }
 
     private static (string Form, Regex Pattern)[] LoadFamiliarForms()

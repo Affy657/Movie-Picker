@@ -4564,11 +4564,15 @@ export const fr = {
     guide: {
       ios: {
         title: 'Ajouter à l’écran d’accueil',
-        intro:
-          'Sur iPhone et iPad, Safari n’affiche pas de bouton d’installation. Voici comment faire :',
-        step1: 'Appuyez sur le bouton Partager (le carré avec la flèche vers le haut).',
-        step2: 'Faites défiler et choisissez « Sur l’écran d’accueil ».',
-        step3: 'Validez. Movie Picker apparaîtra comme une application.',
+        menuStep1: 'Appuyez sur **⋯** à droite de l’adresse.',
+        menuStep2: 'Appuyez sur **Partager**.',
+        menuStep3: 'Choisissez **Sur l’écran d’accueil**.',
+        menuStep4: 'Laissez **Ouvrir en tant qu’app web** activé, puis **Ajouter**.',
+        menuHint: 'Si Partager est déjà dans la barre, appuyez dessus directement.',
+        shareStep1: 'Appuyez sur **Partager**, le carré avec une flèche vers le haut.',
+        shareStep2: 'Choisissez **Sur l’écran d’accueil**.',
+        shareStep3: 'Appuyez sur **Ajouter**.',
+        done: 'Compris',
       },
       inApp: {
         title: 'Ouvrir dans le navigateur',

@@ -18,6 +18,7 @@ import { endOnboarding, readOnboarding, startOnboarding } from '@/features/auth/
 import { ApiError } from '@/shared/api/apiError';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
+import { syncAppBadge } from '@/shared/pwa/appBadge';
 import { postTwoFactorVerify } from '@/features/auth/api/twoFactorApi';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { readRecentPages, recordRecentPage } from '@/shared/commands/recentPages';
@@ -44,6 +45,9 @@ vi.mock('@/features/auth/api/twoFactorApi', () => ({
 }));
 vi.mock('@/shared/utils/browserPushSubscription', () => ({
   dropBrowserPushSubscription: vi.fn(async () => undefined),
+}));
+vi.mock('@/shared/pwa/appBadge', () => ({
+  syncAppBadge: vi.fn(async () => undefined),
 }));
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -87,6 +91,16 @@ describe('AuthProvider logout', () => {
 
     expect(postAuthLogout).toHaveBeenCalledTimes(1);
     expect(dropBrowserPushSubscription).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the count on the icon of the installed app, which belongs to the account leaving', async () => {
+    const logout = await renderLogout();
+
+    await act(async () => {
+      await logout();
+    });
+
+    expect(syncAppBadge).toHaveBeenCalledWith(0);
   });
 
   it('still drops the push subscription when the server refuses the logout', async () => {

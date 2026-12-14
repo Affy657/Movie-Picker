@@ -7,6 +7,7 @@ using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
 using MoviePicker.Api.Application.UseCases.CloseEvent;
 using MoviePicker.Api.Application.UseCases.CreateEvent;
 using MoviePicker.Api.Application.UseCases.DeleteEvent;
+using MoviePicker.Api.Application.UseCases.EventCalendar;
 using MoviePicker.Api.Application.UseCases.EventCoHosts;
 using MoviePicker.Api.Application.UseCases.EventConfiguration;
 using MoviePicker.Api.Application.UseCases.EventViewTag;
@@ -33,6 +34,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class EventsController : ControllerBase
 {
     private const string LimitsCacheControl = "public, max-age=3600";
+    private const string CalendarContentType = "text/calendar; charset=utf-8";
 
     [HttpPost]
     [Authorize]
@@ -128,6 +130,25 @@ public sealed class EventsController : ControllerBase
 
         var result = await handler.HandleAsync(slug, ct);
         return Ok(result);
+    }
+
+    [HttpGet("{slug}/calendar.ics")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.InvitationDocumentPolicy)]
+    [Produces(CalendarContentType)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Calendar(
+        string slug,
+        [FromServices] IGetEventCalendarHandler handler,
+        CancellationToken ct)
+    {
+        var calendar = await handler.HandleAsync(slug, ct);
+        var disposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("inline");
+        disposition.SetHttpFileName(calendar.FileName);
+        Response.Headers.ContentDisposition = disposition.ToString();
+        return File(System.Text.Encoding.UTF8.GetBytes(calendar.Content), CalendarContentType);
     }
 
     [HttpPost("{slug}/guest-join")]

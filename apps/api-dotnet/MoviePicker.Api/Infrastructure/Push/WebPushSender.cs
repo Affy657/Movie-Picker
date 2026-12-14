@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -24,6 +23,7 @@ public sealed class WebPushSender : IPushNotificationSender
     private readonly string? _publicKey;
     private readonly string? _privateKey;
     private readonly string _subject;
+    private readonly string _webBaseUrl;
 
     public WebPushSender(
         IOptions<MoviePickerOptions> options,
@@ -38,6 +38,7 @@ public sealed class WebPushSender : IPushNotificationSender
         _publicKey = options.Value.VapidPublicKey;
         _privateKey = options.Value.VapidPrivateKey;
         _subject = options.Value.VapidSubject;
+        _webBaseUrl = options.Value.ResolvedWebBaseUrl();
     }
 
     public async Task<bool> SendAsync(
@@ -74,15 +75,7 @@ public sealed class WebPushSender : IPushNotificationSender
                 subscription.Auth
             );
 
-            var payload = JsonSerializer.Serialize(
-                new
-                {
-                    title = message.Title,
-                    body = message.Body,
-                    tag = message.Tag,
-                    url = message.Url,
-                }
-            );
+            var payload = WebPushPayload.Serialize(message, _webBaseUrl);
 
             var options = new Dictionary<string, object> { ["TTL"] = TimeToLiveSeconds(message) };
             await webPushClient.SendNotificationAsync(pushSubscription, payload, options, ct);

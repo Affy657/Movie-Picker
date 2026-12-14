@@ -30,6 +30,13 @@ public sealed class EventEntityBuilder
         return this;
     }
 
+    public EventEntityBuilder WithSchedule(string date, string time)
+    {
+        _date = date;
+        _time = time;
+        return this;
+    }
+
     public EventEntityBuilder WithConfig(EventConfig config)
     {
         _config = config;

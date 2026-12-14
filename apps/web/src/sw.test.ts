@@ -37,6 +37,17 @@ type ServiceWorkerListener = (event: Record<string, unknown>) => void;
 const listeners = new Map<string, ServiceWorkerListener>();
 const skipWaiting = vi.fn();
 const deleteCache = vi.fn(() => Promise.resolve(true));
+const storedInCaches = new Map<string, string>();
+const openCache = vi.fn(async () => ({
+  match: async (key: string) => {
+    const body = storedInCaches.get(key);
+    return body === undefined ? undefined : new Response(body);
+  },
+  put: async (key: string, response: Response) => {
+    storedInCaches.set(key, await response.text());
+  },
+}));
+const setAppBadge = vi.fn(async () => undefined);
 const showNotification = vi.fn();
 const openWindow = vi.fn();
 let openClients: Array<{ url: string; focus: ReturnType<typeof vi.fn> }> = [];
@@ -122,7 +133,7 @@ beforeAll(async () => {
   Object.assign(globalThis, {
     __WB_MANIFEST: [],
     skipWaiting,
-    caches: { delete: deleteCache },
+    caches: { delete: deleteCache, open: openCache },
     registration: { showNotification },
     clients: {
       claim: vi.fn(() => Promise.resolve()),
@@ -130,6 +141,7 @@ beforeAll(async () => {
       openWindow,
     },
   });
+  Object.assign(navigator, { setAppBadge, clearAppBadge: vi.fn(async () => undefined) });
   vi.spyOn(window, 'addEventListener').mockImplementation((type, listener) => {
     listeners.set(type as string, listener as unknown as ServiceWorkerListener);
   });
@@ -340,6 +352,41 @@ describe('service worker — notifications', () => {
       'Soirée ce soir',
       expect.objectContaining({ body: '20h30', tag: 'evt-1', data: { url: '/e/x' } })
     );
+  });
+
+  it('shows a declarative push message', async () => {
+    const event = {
+      ...pending(),
+      data: {
+        json: () => ({
+          web_push: 8030,
+          notification: { title: 'Soirée ce soir', body: '20h30', navigate: '/e/x' },
+        }),
+      },
+    };
+    listeners.get('push')!(event as unknown as Record<string, unknown>);
+    await event.settled();
+
+    expect(showNotification).toHaveBeenCalledWith(
+      'Soirée ce soir',
+      expect.objectContaining({ body: '20h30', data: { url: '/e/x' } })
+    );
+  });
+
+  it('counts the pushed notification on the icon of the installed app', async () => {
+    storedInCaches.clear();
+    setAppBadge.mockClear();
+    const push = () => ({
+      ...pending(),
+      data: { json: () => ({ title: 'Soirée ce soir', body: '20h30' }) },
+    });
+
+    for (const event of [push(), push()]) {
+      listeners.get('push')!(event as unknown as Record<string, unknown>);
+      await event.settled();
+    }
+
+    expect(setAppBadge).toHaveBeenLastCalledWith(2);
   });
 
   it('ignores a push without payload', () => {

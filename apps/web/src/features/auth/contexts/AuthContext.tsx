@@ -37,6 +37,7 @@ import { clearStoredEventIdentities } from '@/shared/utils/eventIdentityStorage'
 import { forgetRecentPages } from '@/shared/commands/recentPages';
 import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 import { dropBrowserPushSubscription } from '@/shared/utils/browserPushSubscription';
+import { syncAppBadge } from '@/shared/pwa/appBadge';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { entryOriginOf } from '@/shared/analytics/entryOrigin';
@@ -338,6 +339,7 @@ export function AuthProvider({
         }
       } finally {
         void dropBrowserPushSubscription();
+        void syncAppBadge(0);
       }
       forgetGuestReturnToken();
       await endSession();

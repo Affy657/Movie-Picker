@@ -133,6 +133,7 @@ export default function CreateEventInvitation({
             date={night.date}
             time={night.time}
             url={night.url}
+            slug={night.slug}
             triggerLabel={t('events.calendar.addButton')}
             triggerVariant="ghost"
             triggerTrailing={

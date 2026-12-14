@@ -17,6 +17,7 @@ import {
   readColorMixTokenSheets,
 } from './tooling/colorMixFallback.ts';
 import { securityTxtPlugin } from './tooling/securityTxt.ts';
+import { launchScreensPlugin } from './tooling/launchScreens.ts';
 import { invitationDocumentsPlugin } from './tooling/invitationDocuments.ts';
 import { notFoundDocumentPlugin } from './tooling/notFoundDocument.ts';
 import {
@@ -428,6 +429,7 @@ export default defineConfig(({ mode }) => {
       }),
       appShellClosurePlugin(appShellModules),
       securityTxtPlugin(),
+      launchScreensPlugin(),
       preloadCriticalAssetsPlugin(),
       cspMetaPlugin(apiOrigin, sentryOrigin),
       invitationDocumentsPlugin(),

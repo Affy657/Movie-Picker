@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Bell } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 import CountBadge from '@/shared/components/CountBadge';
 import { iconButtonClass } from '@/shared/components/IconButton';
 import { popElementIn, pulseElement, swingElement } from '@/shared/utils/motion';
+import { syncAppBadge } from '@/shared/pwa/appBadge';
 
 const INBOX_POLL_INTERVAL_MS = 60_000;
 
@@ -44,6 +45,11 @@ export default function InboxBell() {
   });
 
   const unreadCount = unreadCountQuery.data?.unreadCount ?? 0;
+  const knownUnreadCount = unreadCountQuery.data?.unreadCount;
+
+  useEffect(() => {
+    if (knownUnreadCount !== undefined) void syncAppBadge(knownUnreadCount);
+  }, [knownUnreadCount]);
   const displayCount = unreadCount > 9 ? '9+' : String(unreadCount);
   const linkRef = useNewNotificationMotion(unreadCountQuery.data?.unreadCount);
 

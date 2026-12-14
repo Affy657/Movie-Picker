@@ -15,6 +15,7 @@ import {
   type CalendarEvent,
 } from '@/shared/utils/icsCalendar';
 import { downloadBlob } from '@/shared/utils/downloadBlob';
+import { apiPath, apiUrl } from '@/shared/api/client';
 import styles from './EventCalendarMenu.module.css';
 
 type EventCalendarMenuProps = {
@@ -22,6 +23,7 @@ type EventCalendarMenuProps = {
   date: string;
   time: string;
   url?: string;
+  slug?: string;
   triggerLabel?: string;
   triggerClassName?: string;
   triggerVariant?: 'secondary' | 'ghost';
@@ -35,6 +37,7 @@ export default function EventCalendarMenu({
   date,
   time,
   url,
+  slug,
   triggerLabel,
   triggerClassName,
   triggerVariant = 'secondary',
@@ -68,6 +71,7 @@ export default function EventCalendarMenu({
   };
 
   const externalIcon = <ExternalLink size={ICON_SIZE.md} aria-hidden />;
+  const downloadIcon = <Download size={ICON_SIZE.md} aria-hidden />;
   const panelProps = inline
     ? { ...menu.panelProps, style: undefined, 'data-placement': undefined }
     : menu.panelProps;
@@ -107,9 +111,19 @@ export default function EventCalendarMenu({
           <MenuItem href={outlookHref} external icon={externalIcon} onClick={menu.close}>
             {t('events.calendar.outlook')}
           </MenuItem>
-          <MenuItem icon={<Download size={ICON_SIZE.md} aria-hidden />} onClick={handleDownloadIcs}>
-            {t('events.calendar.apple')}
-          </MenuItem>
+          {slug ? (
+            <MenuItem
+              href={apiUrl(apiPath('events', slug, 'calendar.ics'))}
+              icon={downloadIcon}
+              onClick={menu.close}
+            >
+              {t('events.calendar.apple')}
+            </MenuItem>
+          ) : (
+            <MenuItem icon={downloadIcon} onClick={handleDownloadIcs}>
+              {t('events.calendar.apple')}
+            </MenuItem>
+          )}
         </MenuPanel>
       ) : null}
     </div>

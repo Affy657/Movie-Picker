@@ -35,6 +35,28 @@ describe('EventCalendarMenu', () => {
     expect(screen.getByRole('menuitem', { name: 'Apple Calendar (.ics)' }).tagName).toBe('BUTTON');
   });
 
+  it('links Apple Calendar to the file the API serves once the night has an address', async () => {
+    const user = userEvent.setup();
+    render(
+      <LocaleProvider>
+        <EventCalendarMenu
+          title="Soirée horreur"
+          date="2026-10-31"
+          time="21:00"
+          url="https://example.test/e/horreur"
+          slug="horreur"
+        />
+      </LocaleProvider>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter au calendrier' }));
+
+    const apple = screen.getByRole('menuitem', { name: 'Apple Calendar (.ics)' });
+    expect(apple.tagName).toBe('A');
+    expect(apple.getAttribute('href')).toMatch(/\/api\/v1\/events\/horreur\/calendar\.ics$/);
+    expect(apple).not.toHaveAttribute('target');
+  });
+
   it('can show a labelled trigger instead of the icon', async () => {
     const user = userEvent.setup();
     render(

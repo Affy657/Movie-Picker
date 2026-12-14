@@ -1106,6 +1106,16 @@ textarea {
   touch-action: manipulation;
 }
 
+button,
+[role='button'],
+[role='tab'],
+[role='menuitem'],
+nav a {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .page {
   padding: var(--space-6) var(--space-4) var(--space-4);
   padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));

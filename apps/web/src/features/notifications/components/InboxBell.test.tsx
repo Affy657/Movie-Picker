@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { http } from 'msw';
@@ -30,6 +30,10 @@ function renderBell(client = createTestQueryClient()) {
 }
 
 describe('InboxBell (MSW)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('affiche un lien vers la page notifications sans badge quand inbox vide', async () => {
     server.use(
       authMeGuestHandler,
@@ -56,6 +60,25 @@ describe('InboxBell (MSW)', () => {
     renderBell();
 
     expect(await screen.findByText('4')).toBeInTheDocument();
+  });
+
+  it('puts the unread count on the icon of the installed app, and clears it at zero', async () => {
+    const setAppBadge = vi.fn(async () => undefined);
+    const clearAppBadge = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { ...navigator, setAppBadge, clearAppBadge });
+    let unreadCount = 3;
+    server.use(
+      authMeGuestHandler,
+      http.get(UNREAD_COUNT_URL, () => apiJson<'NotificationUnreadCountResponse'>({ unreadCount }))
+    );
+
+    const { unmount } = renderBell();
+    await vi.waitFor(() => expect(setAppBadge).toHaveBeenCalledWith(3));
+    unmount();
+
+    unreadCount = 0;
+    renderBell();
+    await vi.waitFor(() => expect(clearAppBadge).toHaveBeenCalledOnce());
   });
 
   it('shows 9+ when the unread count exceeds 9', async () => {
