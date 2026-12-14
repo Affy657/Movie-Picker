@@ -133,7 +133,7 @@ export default function LetterboxdTopPage() {
         loadError: t('showcase.error'),
       }}
       header={{
-        back: { to: ROUTES.home, label: t('showcase.backToHome') },
+        back: { to: ROUTES.home, label: t('nav.home') },
         progress: watchedPercent(watched, items.length),
         metaExtra: top.data ? (
           <TopMeta updatedAt={updatedOn(top.data.updatedAt, locale)} url={top.data.url} />

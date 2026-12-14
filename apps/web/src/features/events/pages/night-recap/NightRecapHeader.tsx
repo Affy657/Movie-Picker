@@ -1,3 +1,4 @@
+import { ROUTES } from '@/app/routes';
 import { useState } from 'react';
 import { Clapperboard } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
@@ -5,7 +6,6 @@ import EventShareButton from '@/features/events/components/EventShareButton';
 import EventThemeBanner from '@/features/events/components/EventThemeBanner';
 import BackLink from '@/shared/components/BackLink';
 import EventShareDialog from '@/features/events/pages/event-detail/EventShareDialog';
-import { useEventBack } from '@/features/events/pages/event-detail/useEventBack';
 import { nightRecapFrontendUrl } from '@/features/events/api/eventsApi';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useEverOpened } from '@/shared/hooks/useEverOpened';
@@ -30,7 +30,6 @@ export default function NightRecapHeader({
   const recapOf = winners[0] ?? null;
   const { t } = useTranslation();
   const { locale } = useLocale();
-  const goBack = useEventBack();
   const [shareOpen, setShareOpen] = useState(false);
   const shareEverOpened = useEverOpened(shareOpen);
 
@@ -55,8 +54,8 @@ export default function NightRecapHeader({
   return (
     <>
       <div className={styles.top}>
-        <BackLink onClick={goBack} className={styles.back}>
-          {t('events.detail.backNav')}
+        <BackLink to={ROUTES.home} className={styles.back}>
+          {t('nav.home')}
         </BackLink>
         {recapOf ? <EventShareButton onClick={() => setShareOpen(true)} /> : null}
       </div>

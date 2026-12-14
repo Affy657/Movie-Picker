@@ -1,10 +1,11 @@
+import { ROUTES } from '@/app/routes';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, Settings } from 'lucide-react';
 import clsx from 'clsx';
 import EventShareButton from '@/features/events/components/EventShareButton';
 import EventCalendarMenu from '@/features/events/components/EventCalendarMenu';
 import EventLifecyclePill from '@/shared/components/EventLifecyclePill';
-import { useEventBack } from './useEventBack';
+import { useBackDestination } from '@/shared/navigation/useBackDestination';
 import ViewModeToggle from '@/shared/components/ViewModeToggle';
 import AvatarStack from '@/shared/components/AvatarStack';
 import StatusDot from '@/shared/components/StatusDot';
@@ -266,7 +267,7 @@ export default function EventDetailHeader({
   onViewModeChange,
 }: Readonly<EventDetailHeaderProps>) {
   const { t } = useTranslation();
-  const goBack = useEventBack();
+  const back = useBackDestination({ to: ROUTES.home, label: t('nav.home') });
   const sentinelRef = useRef<HTMLDivElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
@@ -308,7 +309,11 @@ export default function EventDetailHeader({
       >
         {condensed ? (
           <>
-            <IconButton size="lg" ariaLabel={t('events.detail.backNav')} onClick={goBack}>
+            <IconButton
+              size="lg"
+              ariaLabel={t('events.detail.backTo', { page: back.label })}
+              onClick={back.onClick}
+            >
               <ArrowLeft size={ICON_SIZE.lg} aria-hidden />
             </IconButton>
             <span className={styles.condensedTitle}>{title}</span>
@@ -325,8 +330,8 @@ export default function EventDetailHeader({
             ) : null}
           </>
         ) : (
-          <BackLink onClick={goBack} className={styles.backLink}>
-            {t('events.detail.backNav')}
+          <BackLink to={ROUTES.home} className={styles.backLink}>
+            {t('nav.home')}
           </BackLink>
         )}
         <span className={styles.grow} aria-hidden />

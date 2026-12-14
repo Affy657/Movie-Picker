@@ -15,6 +15,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 - **Mes soirées et Paramètres affichent leur titre** en haut de page, comme les autres pages.
 - **Des textes plus nets** : la liste « À voir » porte ce nom partout (profil, accueil, réglage de visibilité), les notifications disent simplement ce qui s’est passé, sans emoji (« Alice a rejoint la soirée », « La soirée commence dans une heure »), le bilan Letterboxd accorde ses pluriels (« 1 film ajouté »), on écrit « récap » partout, la date d’un film à venir s’écrit en entier (« Le 20 décembre, vous regardez »), et quelques phrases qui répétaient l’écran ont disparu.
 - **Plus de cadre dans un cadre** : la fenêtre des cookies pose ses trois catégories à plat, l’analyse derrière un interrupteur, et dans Connexion et sécurité, « Adresse non confirmée » s’affiche sous l’adresse, le bouton pour renvoyer le courriel à côté.
+- **Les liens de retour disent où ils mènent** : « Accueil », le nom du groupe ou du membre, ou la page d’où vous venez (« Mes listes », le titre d’un film), au lieu d’un simple « Retour ». Ils ramènent à cette page, filtres et défilement compris.
 - **Les bons accords sur la page d’un groupe** : « Vous et Bob n’avez pas encore rejoint », « Vous, Léa et Sam venez ». Le badge du film gagnant dit « Gagnant » en entier, et la liste des membres prévenus d’une soirée ne vous compte plus.
 
 ## [1.69.2] - 2026-12-14

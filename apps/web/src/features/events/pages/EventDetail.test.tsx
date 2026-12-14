@@ -1587,9 +1587,9 @@ describe('EventDetail (MSW)', () => {
       expect(
         nightTitle.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Accueil' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Partager' })).toBeInTheDocument();
-      expect(within(card).queryByRole('button', { name: 'Retour' })).not.toBeInTheDocument();
+      expect(within(card).queryByRole('link', { name: 'Accueil' })).not.toBeInTheDocument();
       expect(within(card).queryByRole('button', { name: 'Partager' })).not.toBeInTheDocument();
     });
 

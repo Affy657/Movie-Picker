@@ -134,7 +134,7 @@ describe('EventDetailHeader', () => {
     expect(screen.queryByText('En suspens')).not.toBeInTheDocument();
   });
 
-  it('puts Back, share, calendar, settings and the actions above the title', () => {
+  it('puts the way home, share, calendar, settings and the actions above the title', () => {
     stubDesktopViewport(true);
     renderHeader(
       <EventDetailHeader
@@ -146,8 +146,8 @@ describe('EventDetailHeader', () => {
     );
     const bar = screen.getByRole('banner');
     const heading = screen.getByRole('heading', { name: 'Soirée ciné' });
+    expect(bar).toContainElement(screen.getByRole('link', { name: 'Accueil' }));
     for (const name of [
-      'Retour',
       /^partager$/i,
       /ajouter au calendrier/i,
       /paramètres de la soirée/i,

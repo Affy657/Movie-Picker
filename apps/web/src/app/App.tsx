@@ -35,6 +35,7 @@ import { usePublicProfilePrefetch } from '@/features/profile/publicProfilePrefet
 import { useEventPagePrefetch } from '@/features/events/eventPagePrefetch';
 import { useMoviePagePrefetch } from '@/app/pages/movie/moviePagePrefetch';
 import { ICON_SIZE } from '@/shared/components/iconSize';
+import { usePageTrail } from '@/shared/navigation/usePageTrail';
 
 const HomePage = routeLazy('home');
 const ShowcaseListPage = routeLazy('showcaseList');
@@ -364,6 +365,7 @@ export function AppRoutes() {
 }
 
 export function AppRoutesWithErrorBoundary() {
+  usePageTrail();
   useHomeShowcasePrefetch();
   usePublicProfilePrefetch();
   useMoviePagePrefetch();

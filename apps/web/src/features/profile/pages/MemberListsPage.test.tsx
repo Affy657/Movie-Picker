@@ -136,10 +136,7 @@ describe('MemberListsPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Les listes de Léa Moreau' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Retour au profil' })).toHaveAttribute(
-      'href',
-      '/u/lea'
-    );
+    expect(screen.getByRole('link', { name: 'Léa Moreau' })).toHaveAttribute('href', '/u/lea');
     expect(await screen.findByText('3 listes créées')).toBeInTheDocument();
     expect(await cardNames()).toEqual(['Halloween', 'Ciné coréen', 'Hitchcock en entier']);
     expect(screen.getByRole('link', { name: /ciné coréen/i })).toHaveAttribute(

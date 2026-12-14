@@ -490,7 +490,7 @@ function MoviePageContent({
                 }
               : null
           }
-          topLink={nightSlug ? null : <BackLink onClick={goBack}>{t('moviePage.back')}</BackLink>}
+          topLink={nightSlug ? null : <BackLink to={ROUTES.home}>{t('nav.home')}</BackLink>}
           triggerWarnings={
             <TriggerWarnings tmdbId={tmdbId} mediaType={mediaType} size="sm" layout="inline" />
           }

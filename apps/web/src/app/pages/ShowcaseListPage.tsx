@@ -386,7 +386,7 @@ export default function ShowcaseListPage({ variant }: Readonly<Props>) {
 
   return (
     <PageLayout className={styles.layout}>
-      <BackLink to={ROUTES.home}>{t('showcase.backToHome')}</BackLink>
+      <BackLink to={ROUTES.home}>{t('nav.home')}</BackLink>
 
       <div className={styles.headerText}>
         <h1 className={styles.pageTitle}>{headingText}</h1>

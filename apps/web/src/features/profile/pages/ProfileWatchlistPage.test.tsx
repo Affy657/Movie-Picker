@@ -100,10 +100,7 @@ describe('ProfileWatchlistPage (MSW)', () => {
     expect(screen.getByText('Inception')).toBeInTheDocument();
     expect(screen.getByText('Interstellar')).toBeInTheDocument();
     expect(screen.getByText('Arrival')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /retour au profil/i })).toHaveAttribute(
-      'href',
-      '/u/alice'
-    );
+    expect(screen.getByRole('link', { name: 'Alice' })).toHaveAttribute('href', '/u/alice');
   });
 
   it('trie par date d’ajout et filtre par la recherche', async () => {
