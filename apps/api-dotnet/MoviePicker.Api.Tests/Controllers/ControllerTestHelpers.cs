@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MoviePicker.Api.Application.Ports;
 
 namespace MoviePicker.Api.Tests.Controllers;
 
@@ -21,6 +22,9 @@ internal static class ControllerTestHelpers
             CookieAuthenticationDefaults.AuthenticationScheme);
         return new ClaimsPrincipal(identity);
     }
+
+    public static ICurrentUserAccessor CurrentUserOf(ControllerBase controller) =>
+        new ControllerUserAccessor(controller);
 
     public static TController WithContext<TController>(
         this TController controller,
@@ -41,4 +45,9 @@ internal static class ControllerTestHelpers
         controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
         return controller;
     }
+}
+
+internal sealed class ControllerUserAccessor(ControllerBase controller) : ICurrentUserAccessor
+{
+    public string? GetUserId() => controller.User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
