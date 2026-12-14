@@ -154,9 +154,7 @@ describe('GroupWatchlistPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText(
-        'Les films à voir ensemble. Tout le groupe peut en ajouter.'
-      )
+      await screen.findByText('Les films à voir ensemble. Tout le groupe peut en ajouter.')
     ).toBeInTheDocument();
   });
 

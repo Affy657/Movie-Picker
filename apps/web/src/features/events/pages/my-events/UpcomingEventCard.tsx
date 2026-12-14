@@ -105,10 +105,7 @@ type UpcomingEventCardProps = {
   onLeave?: () => void;
 };
 
-export default function UpcomingEventCard({
-  event,
-  onLeave,
-}: Readonly<UpcomingEventCardProps>) {
+export default function UpcomingEventCard({ event, onLeave }: Readonly<UpcomingEventCardProps>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const preview = event.participantsPreview ?? [];

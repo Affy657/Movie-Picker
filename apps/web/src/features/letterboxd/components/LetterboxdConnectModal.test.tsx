@@ -257,9 +257,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     expect(undecidedList).not.toBeNull();
     expect(undecidedList).not.toHaveTextContent('Unfindable Movie');
 
-    expect(
-      await screen.findByText('À voir : 2 films ajoutés, 0 retirés.')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('À voir : 2 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre confirmé à la main')).toBeInTheDocument();
   });
 
@@ -287,9 +285,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     renderModal();
     await connect(user);
 
-    expect(
-      await screen.findByText('Films vus : 42 films ajoutés, 0 retirés.')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Films vus : 42 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.getByText('À voir : 0 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre introuvable sur TMDB')).toBeInTheDocument();
     expect(screen.getByText('Court Oublié (1981)')).toBeInTheDocument();

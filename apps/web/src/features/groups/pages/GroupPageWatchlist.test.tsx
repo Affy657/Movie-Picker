@@ -145,9 +145,7 @@ describe('the watch-together list of a group', () => {
 
     const section = await watchlistSection();
     expect(
-      await within(section).findByText(
-        'Les films à voir ensemble. Tout le groupe peut en ajouter.'
-      )
+      await within(section).findByText('Les films à voir ensemble. Tout le groupe peut en ajouter.')
     ).toBeInTheDocument();
     expect(within(section).queryByRole('button', { name: /piocher/i })).toBeNull();
 

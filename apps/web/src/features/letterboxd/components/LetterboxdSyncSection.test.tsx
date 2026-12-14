@@ -248,9 +248,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
     await waitFor(() => expect(syncButton).toBeEnabled());
     await user.click(syncButton);
 
-    expect(
-      await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')).toBeInTheDocument();
     expect(syncUrl).toContain('force=true');
     expect(
       screen.queryByRole('heading', { name: 'Choisir les bonnes correspondances' })
@@ -551,9 +549,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
     await waitFor(() => expect(syncButton).toBeEnabled());
     await user.click(syncButton);
 
-    expect(
-      await screen.findByText('Voir le film introuvable sur TMDB')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Voir le film introuvable sur TMDB')).toBeInTheDocument();
     expect(screen.getByText('Film Obscur (1974)')).toBeInTheDocument();
   });
 
@@ -824,12 +820,8 @@ describe('LetterboxdSyncSection (MSW)', () => {
       renderAccount();
       await clickSync(user);
 
-      expect(
-        await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText('Films vus : 12 films ajoutés, 2 retirés.')
-      ).toBeInTheDocument();
+      expect(await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')).toBeInTheDocument();
+      expect(screen.getByText('Films vus : 12 films ajoutés, 2 retirés.')).toBeInTheDocument();
     });
 
     it('reports only the lists that are synced', async () => {
@@ -934,9 +926,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
       renderAccount();
       await clickSync(user);
 
-      expect(
-        await screen.findByText('Voir les 2 films introuvables sur TMDB')
-      ).toBeInTheDocument();
+      expect(await screen.findByText('Voir les 2 films introuvables sur TMDB')).toBeInTheDocument();
       expect(screen.getByText('Film Obscur (1974)')).toBeInTheDocument();
       expect(screen.getByText('Court Oublié (1981)')).toBeInTheDocument();
     });

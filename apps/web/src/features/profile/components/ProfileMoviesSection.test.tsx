@@ -673,11 +673,15 @@ describe('ProfileMoviesSection (MSW)', () => {
 
       renderSection('alice', [], { watchlist: { count: 12, isHidden: false } });
 
-      expect(await screen.findByText('Les films à voir n’ont pas pu être chargés.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Les films à voir n’ont pas pu être chargés.')
+      ).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Réessayer' }));
 
       expect(await screen.findByRole('heading', { name: 'Dune', level: 3 })).toBeInTheDocument();
-      expect(screen.queryByText('Les films à voir n’ont pas pu être chargés.')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('Les films à voir n’ont pas pu être chargés.')
+      ).not.toBeInTheDocument();
     });
 
     it('shows nothing to a visitor when the watchlist is empty', async () => {
