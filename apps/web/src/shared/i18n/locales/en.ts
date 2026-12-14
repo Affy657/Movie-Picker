@@ -2073,6 +2073,8 @@ export const en: BaseLocale = {
       voteDown: 'Vote down',
       voteUpRemoveAria: 'Remove my upvote for "{{title}}"',
       voteDownRemoveAria: 'Remove my downvote for "{{title}}"',
+      voteCountOne: '1 vote',
+      voteCountMany: '{{count}} votes',
       votePendingAria: 'Vote waiting for the network',
       voteError: 'Vote failed',
       voteErrorRow: 'Your vote was not saved. Check your connection.',

@@ -129,10 +129,12 @@ export default function ThemeField({
     closeOnFocusLeave: true,
   });
 
+  const pickerPlaced = !popoverOpen || position !== null;
+
   useEffect(() => {
-    if (!pickerOpen) return;
+    if (!pickerOpen || !pickerPlaced) return;
     emojiGridRef.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
-  }, [pickerOpen]);
+  }, [pickerOpen, pickerPlaced]);
 
   const closeAfterPick = () => {
     setPickerOpen(false);

@@ -2099,6 +2099,8 @@ export const fr = {
       voteDown: 'Voter contre',
       voteUpRemoveAria: 'Retirer mon vote pour « {{title}} »',
       voteDownRemoveAria: 'Retirer mon vote contre « {{title}} »',
+      voteCountOne: '1 vote',
+      voteCountMany: '{{count}} votes',
       votePendingAria: 'Vote en attente du réseau',
       voteError: 'Vote impossible',
       voteErrorRow: 'Votre vote n’a pas été enregistré. Vérifiez votre connexion.',

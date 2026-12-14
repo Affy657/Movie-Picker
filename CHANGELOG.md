@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Menus utilisables au clavier** : le menu d’actions d’un film, le tri de la liste des films et le choix d’emoji d’un thème placent le focus sur leur premier choix dès l’ouverture, y compris quand l’appareil demande moins d’animations, et Échap le rend au bouton qui les a ouverts, dans tous les menus de l’application. Au lecteur d’écran, chaque bouton de vote annonce aussi son nombre de votes, et les compteurs du journal des versions se lisent mieux.
+
 ## [1.69.2] - 2026-12-14
 
 ### Changed

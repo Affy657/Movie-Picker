@@ -52,6 +52,7 @@ export function MoviePreviewRail({ size = 'sm', itemCount, label, children }: Re
             tone="onPoster"
             shape="round"
             showTitle={false}
+            tabIndex={-1}
             className={clsx(styles.railArrow, styles.railArrowBack)}
             onClick={() => scrollByPage(-1)}
             disabled={!canScrollBack}
@@ -63,6 +64,7 @@ export function MoviePreviewRail({ size = 'sm', itemCount, label, children }: Re
             tone="onPoster"
             shape="round"
             showTitle={false}
+            tabIndex={-1}
             className={clsx(styles.railArrow, styles.railArrowForward)}
             onClick={() => scrollByPage(1)}
             disabled={!canScrollForward}

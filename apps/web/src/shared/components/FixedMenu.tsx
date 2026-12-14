@@ -35,9 +35,12 @@ export default function FixedMenu({
     setOpen(false);
     triggerRef.current?.focus();
   }, []);
-  useClickOutside([triggerRef, panelRef], dismiss, open, { closeOnFocusLeave: true });
-  useMenuFocus(open, panelRef, triggerRef);
+  useClickOutside([triggerRef, panelRef], dismiss, open, {
+    closeOnFocusLeave: true,
+    returnFocusTo: triggerRef,
+  });
   const position = useFixedPopover(open, triggerRef, panelRef);
+  useMenuFocus(open && position !== null, panelRef, triggerRef);
 
   return (
     <>
