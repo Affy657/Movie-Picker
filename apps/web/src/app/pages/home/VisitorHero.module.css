@@ -1,0 +1,79 @@
+.hero {
+  composes: hero from './HomeHero.module.css';
+}
+
+.inner {
+  composes: inner from './HomeHero.module.css';
+}
+
+.opener {
+  composes: opener from './HomeHero.module.css';
+}
+
+.title {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.accent {
+  color: var(--color-primary-text);
+}
+
+.lead {
+  max-width: var(--container-md);
+  margin: 0;
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.preview {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-media-letterbox);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.previewVideo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.previewToggle {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+}
+
+@media (max-width: 47.9375rem) {
+  .lead {
+    font-size: var(--font-size-md);
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+  }
+
+  .preview {
+    justify-self: center;
+    width: min(100%, 22rem);
+  }
+}

@@ -295,19 +295,35 @@
       (function () {
         if (document.documentElement.dataset.startRoute !== 'home') return;
         document.getElementById('splash-brand').hidden = true;
-        var english = document.documentElement.lang === 'en';
+        var signedIn = false;
+        try {
+          signedIn = localStorage.getItem('mp.session-hint') === '1';
+        } catch {}
+        var copy = signedIn
+          ? {
+              fr: [
+                'Qu’est-ce qu’on regarde ce soir ?',
+                'Cherchez un film ou parcourez les sélections.',
+              ],
+              en: ['What are we watching tonight?', 'Search for a film or browse the selections.'],
+            }
+          : {
+              fr: [
+                'Choisissez le film de la soirée, sans y passer la soirée.',
+                'Chacun propose ses films, tout le monde vote, la roue tranche. Vos amis rejoignent par un lien, sans compte.',
+              ],
+              en: [
+                'Pick tonight’s film without losing the night to it.',
+                'Everyone suggests films, everyone votes, the wheel decides. Friends join from a link, no account needed.',
+              ],
+            };
+        var text = copy[document.documentElement.lang === 'en' ? 'en' : 'fr'];
         var intro = document.createElement('span');
         intro.className = 'splash-intro';
-        intro.textContent = english
-          ? 'Search for a film or browse the selections.'
-          : 'Cherchez un film ou parcourez les sélections.';
+        intro.textContent = text[1];
         document
           .getElementById('splash-title')
-          .append(
-            english ? 'What are we watching tonight?' : 'Qu’est-ce qu’on regarde ce soir ?',
-            document.createElement('br'),
-            intro
-          );
+          .append(text[0], document.createElement('br'), intro);
       })();
     </script>
     <div id="root"></div>

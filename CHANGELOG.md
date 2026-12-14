@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Un accueil qui présente l’app** : sans compte, l’accueil explique en une phrase ce que fait Movie Picker, montre un extrait de la vidéo de présentation qui tourne en boucle (sans son, avec un bouton pause) et ouvre la vidéo entière de 2 minutes en un clic. La page « Comment ça marche » l’ouvre aussi, et sa FAQ dit enfin qu’aucun compte n’est nécessaire pour rejoindre une soirée.
+
 ## [1.69.4] - 2026-12-14
 
 ### Fixed

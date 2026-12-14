@@ -66,7 +66,7 @@ Ce qui casse en silence si on y touche sans savoir. Aucune n'est une tâche.
 
 ## C2 les trois conditions de la coquille de démarrage
 
-Le titre de l'accueil est peint dans `apps/web/index.html`, dans l'écran de démarrage, uniquement sur `/` (performance 80 vers 95, LCP 4,2 s vers 2,3 s). Casser une condition annule le gain sans erreur :
+Le titre de l'accueil est peint dans `apps/web/index.html`, dans l'écran de démarrage, uniquement sur `/` (performance 80 vers 95, LCP 4,2 s vers 2,3 s). La coquille peint l'une de deux versions selon l'indice de session (`mp.session-hint`) : le titre et l'accroche de l'accueil d'un compte (`home.title`, `home.intro`), ou ceux de l'accueil d'un visiteur (`home.visitor`), que `HomePage` affiche dès qu'aucune session n'est mémorisée. L'extrait vidéo de l'accueil visiteur reste plus petit que ce paragraphe sur téléphone (largeur plafonnée à 22rem, mesuré le 2026-12-14 sur un build : 104 000 px² pour la coquille contre 70 000 pour la vidéo) ; sur grand écran, la vidéo devient le LCP vers 1,5 s, ce que Lighthouse (téléphone seul) ne mesure pas. Casser une condition annule le gain sans erreur :
 
 1. **L'écran de démarrage couvre toute la page** (`position: fixed; inset: 0`, fond opaque) et n'est retiré qu'après `createRoot().render()` : rien de ce qui est peint dessous ne compte comme LCP tant qu'il est là.
 2. **La boîte du titre de la coquille reste au moins aussi grande que celle du `<h1>` réel** : Chrome ne remplace un candidat LCP que par un plus grand. Même police calculée des deux côtés (`700 32px / 51.2px Overpass`), 51 px de haut, 520 px de large contre 488. Toucher `font-size`, `line-height`, `max-width` ou le texte d'un seul côté fait repasser le LCP après le montage.
@@ -78,7 +78,7 @@ Les trois préchargements de police portent `fetchpriority="low"` : à priorité
 
 ## C3 deux duplications volontaires, gardées par un test
 
-La configuration de build ne peut pas importer `src/` : `activeLocalePreloadScript` (`apps/web/vite.config.ts`) et le script de `index.html` (pour `<html lang>`) réécrivent la clé `moviepicker-locale`, la liste des langues et la langue par défaut, et `index.html` duplique le titre de l'accueil et `home.seoTitle`. `apps/web/src/startShell.test.ts` compare ces chaînes aux locales. Si `preferredLocale()` change, changer les deux copies.
+La configuration de build ne peut pas importer `src/` : `activeLocalePreloadScript` (`apps/web/vite.config.ts`) et le script de `index.html` (pour `<html lang>`) réécrivent la clé `moviepicker-locale`, la liste des langues et la langue par défaut, et `index.html` duplique le titre et l'accroche de l'accueil, ceux de l'accueil visiteur et `home.seoTitle`. `apps/web/src/startShell.test.ts` compare ces chaînes aux locales. Si `preferredLocale()` change, changer les deux copies.
 
 Deux autres copies sont gardées de la même façon : `BOOT_FAILURE_COPY` duplique les locales pour le repli d'avant React (`bootFailure.test.ts`), et les poids de la roue sont comparés entre `WheelWinnerPicker` et `wheelSliceWeights` par la fixture `wheel-slice-weights.json`, lue par les deux suites.
 

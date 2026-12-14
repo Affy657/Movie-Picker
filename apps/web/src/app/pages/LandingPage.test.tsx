@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
@@ -70,6 +71,24 @@ describe('LandingPage', () => {
       .map((el) => el.textContent);
     expect(headings).toHaveLength(8);
     expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('opens the presentation video from the top of the page', async () => {
+    const user = userEvent.setup();
+    renderLanding();
+
+    await user.click(screen.getByRole('button', { name: 'Voir la vidéo (2 min)' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Movie Picker en 2 minutes' });
+    expect(dialog.querySelector('video')).toHaveAttribute('controls');
+  });
+
+  it('tells a friend they can join a night without an account', () => {
+    renderLanding();
+    const question = screen.getByText('Faut-il un compte pour rejoindre une soirée ?', {
+      selector: 'summary',
+    });
+    expect(question.closest('details')).toHaveTextContent(/^.*\?Non\. Vos amis ouvrent le lien/);
   });
 
   it('exposes the FAQ as accordions, the first one open', () => {
