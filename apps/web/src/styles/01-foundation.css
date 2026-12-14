@@ -493,6 +493,7 @@
   --color-streak-border: color-mix(in srgb, var(--color-streak-soft) 26%, transparent);
   --gradient-hero: linear-gradient(135deg, #0b1228 0%, #050817 55%, #0a0b1f 100%);
 
+  --duration-none: 0s;
   --duration-instant: 0.01ms;
   --duration-fast: 0.1s;
   --duration-base: 0.15s;
@@ -1199,7 +1200,7 @@ textarea {
   *::after {
     animation-duration: var(--duration-instant) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: var(--duration-instant) !important;
+    transition-duration: var(--duration-none) !important;
     scroll-behavior: auto !important;
   }
 }

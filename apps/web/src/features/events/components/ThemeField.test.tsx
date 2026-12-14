@@ -99,6 +99,27 @@ describe('ThemeField', () => {
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
   });
 
+  it('moves the focus into the emojis once their popover is placed and visible', async () => {
+    const hiddenAtFocus: boolean[] = [];
+    const focus = HTMLElement.prototype.focus;
+    const spy = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      if (this.getAttribute('role') === 'radio') {
+        hiddenAtFocus.push(this.closest<HTMLElement>('[style]')?.style.visibility === 'hidden');
+      }
+      focus.call(this);
+    });
+    const user = userEvent.setup();
+    renderField({ emoji: '🎃' });
+
+    await user.click(screen.getByRole('button', { name: 'Choisir un emoji' }));
+
+    expect(screen.getByRole('radio', { name: '🎃' })).toHaveFocus();
+    expect(hiddenAtFocus).not.toContain(true);
+    spy.mockRestore();
+  });
+
   it('walks the emojis with the arrows without closing, and closes on Escape', async () => {
     const user = userEvent.setup();
     const { onEmojiChange } = renderField({ emoji: '🎃' });

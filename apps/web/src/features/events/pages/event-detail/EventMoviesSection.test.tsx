@@ -518,7 +518,7 @@ describe('EventMoviesSection (MSW)', () => {
     const second: MovieData = { ...MOVIE, id: 'm2', title: 'Inception', score: 4 };
     renderSection({ movies: [MOVIE, second], viewMode: 'list' });
 
-    expect(screen.getByRole('button', { name: /votes/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^votes/i })).toBeInTheDocument();
   });
 
   it('between the phone and the wide screen, lays the list out in compact rows sorted by the menu', () => {
@@ -527,7 +527,7 @@ describe('EventMoviesSection (MSW)', () => {
     const second: MovieData = { ...MOVIE, id: 'm2', title: 'Inception', score: 4 };
     renderSection({ movies: [MOVIE, second], viewMode: 'list' });
 
-    expect(screen.getByRole('button', { name: /votes/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^votes/i })).toBeInTheDocument();
     expect(screen.queryByTestId('movie-rank')).not.toBeInTheDocument();
   });
 

@@ -117,6 +117,20 @@ describe('MoviePreviewRow', () => {
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 320 }));
   });
 
+  it('keeps the arrows out of the tab order, where tabbing through the cards already scrolls the row', () => {
+    mockRailMetrics(2000, 400);
+    renderRow(12);
+
+    expect(screen.getByRole('button', { name: /vers la droite/i })).toHaveAttribute(
+      'tabindex',
+      '-1'
+    );
+    expect(screen.getByRole('button', { name: /vers la gauche/i })).toHaveAttribute(
+      'tabindex',
+      '-1'
+    );
+  });
+
   it('hides the arrows when everything fits in the width', () => {
     mockRailMetrics(400, 400);
     renderRow(2);

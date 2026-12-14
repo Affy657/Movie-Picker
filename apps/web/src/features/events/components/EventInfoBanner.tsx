@@ -23,7 +23,7 @@ export default function EventInfoBanner({
 }: Readonly<Props>) {
   const kickerId = useId();
   return (
-    <aside
+    <div
       id={anchorId}
       tabIndex={anchorId ? -1 : undefined}
       className={clsx(styles.root, styles[tone])}
@@ -42,6 +42,6 @@ export default function EventInfoBanner({
         <p className={styles.meta}>{meta}</p>
         {actions ? <div className={styles.actions}>{actions}</div> : null}
       </div>
-    </aside>
+    </div>
   );
 }

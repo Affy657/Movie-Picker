@@ -17,6 +17,7 @@ import Tooltip from '@/shared/components/Tooltip';
 import StatusDot from '@/shared/components/StatusDot';
 import RollingCount from '@/shared/components/RollingCount';
 import { haptic } from '@/shared/utils/haptics';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { pulseElement } from '@/shared/utils/motion';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
@@ -302,19 +303,18 @@ export function VoteBar({
     const up = value === 1;
     const active = m.myVote === value;
     const Icon = up ? ThumbsUp : ThumbsDown;
-    let ariaLabel = `${t(up ? 'movies.list.voteUp' : 'movies.list.voteDown')} ${m.title}`;
-    if (active) {
-      ariaLabel = t(up ? 'movies.list.voteUpRemoveAria' : 'movies.list.voteDownRemoveAria', {
-        title: m.title,
-      });
-    }
+    const count = up ? m.up : m.down;
+    const removeKey = up ? 'movies.list.voteUpRemoveAria' : 'movies.list.voteDownRemoveAria';
+    const castKey = up ? 'movies.list.voteUp' : 'movies.list.voteDown';
+    const action = active ? t(removeKey, { title: m.title }) : `${t(castKey)} ${m.title}`;
+    const ariaLabel = `${action}, ${pluralizeCount(count, 'movies.list.voteCountOne', 'movies.list.voteCountMany', t)}`;
     const content = (
       <>
         <Icon aria-hidden size={ICON_SIZE.md} />
         {showLabels ? (
           <span>{t(up ? 'movies.card.voteUpLabel' : 'movies.card.voteDownLabel')}</span>
         ) : null}
-        <RollingCount className={styles.voteCount} value={up ? m.up : m.down} />
+        <RollingCount className={styles.voteCount} value={count} />
       </>
     );
     const shared = {

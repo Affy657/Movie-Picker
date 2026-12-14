@@ -31,7 +31,10 @@ export function useMenuState(options?: {
     triggerRef.current?.focus();
   }, []);
   const toggle = useCallback(() => setOpen((value) => !value), []);
-  useClickOutside(containerRef, dismiss, open, { closeOnFocusLeave: true });
+  useClickOutside(containerRef, dismiss, open, {
+    closeOnFocusLeave: true,
+    returnFocusTo: triggerRef,
+  });
   useMenuFocus(open, panelRef, triggerRef);
   const fitLeft = useMenuHorizontalFit(open, containerRef, panelRef, options?.align);
   const { placement, maxHeight } = useMenuVerticalFit(

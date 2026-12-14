@@ -113,11 +113,24 @@ describe('EventMovieCard, the film sheet', () => {
     const voteFor = within(card).getByRole('button', { name: /retirer mon vote pour/i });
     expect(voteFor).toHaveTextContent('Pour3');
     expect(voteFor).toHaveAttribute('aria-pressed', 'true');
-    const voteAgainst = within(card).getByRole('button', { name: 'Voter contre Inception' });
+    const voteAgainst = within(card).getByRole('button', { name: /^Voter contre Inception,/ });
     expect(voteAgainst).toHaveTextContent('Contre1');
 
     await userEvent.click(voteAgainst);
     expect(onVote).toHaveBeenCalledWith('m1', -1);
+  });
+
+  it('reads the vote count with the name of each vote button', () => {
+    const { card } = renderCard({ myVote: 1, up: 3, down: 1 });
+
+    expect(
+      within(card).getByRole('button', {
+        name: 'Retirer mon vote pour «\u00a0Inception\u00a0», 3 votes',
+      })
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByRole('button', { name: 'Voter contre Inception, 1 vote' })
+    ).toBeInTheDocument();
   });
 
   it('bounces the icon and taps the phone when I vote', async () => {
@@ -126,7 +139,7 @@ describe('EventMovieCard, the film sheet', () => {
     const vibrate = stubVibrate();
     const { card } = renderCard();
 
-    await userEvent.click(within(card).getByRole('button', { name: 'Voter pour Inception' }));
+    await userEvent.click(within(card).getByRole('button', { name: /^Voter pour Inception,/ }));
 
     expect(vibrate).toHaveBeenCalledWith(10);
     const bounced = animate.mock.contexts[0] as Element;
@@ -153,7 +166,7 @@ describe('EventMovieCard, the film sheet', () => {
     );
     const { card } = renderCard();
 
-    expect(within(card).getByRole('button', { name: 'Voter pour Inception' })).toHaveTextContent(
+    expect(within(card).getByRole('button', { name: /^Voter pour Inception,/ })).toHaveTextContent(
       /^3$/
     );
     vi.unstubAllGlobals();
