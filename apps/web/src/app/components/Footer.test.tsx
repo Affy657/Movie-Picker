@@ -247,6 +247,12 @@ describe('Footer PWA install', () => {
     expect(screen.getByRole('button', { name: /installer l['’]app/i })).toBeInTheDocument();
   });
 
+  it('shows a download icon in the install button', () => {
+    renderFooter();
+    const install = screen.getByRole('button', { name: /installer l['’]app/i });
+    expect(install.querySelector('svg.lucide-download')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('opens the generic guide on click without a native prompt', async () => {
     const user = userEvent.setup();
     renderFooter();

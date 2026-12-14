@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import clsx from 'clsx';
+import { Download } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { useTranslation, type TranslationKey } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
@@ -18,6 +19,7 @@ import ThemeToggle from './ThemeToggle';
 import PopcornRunnerButton from './PopcornRunnerButton';
 import { BRAND_NAME } from '@/shared/brand/brandArt';
 import { BrandWordmark } from '@/shared/brand/BrandWordmark';
+import { ICON_SIZE } from '@/shared/components/iconSize';
 import styles from './Footer.module.css';
 
 type FooterProps = {
@@ -127,10 +129,16 @@ export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>
           {showInstall ? (
             <button
               type="button"
-              className={clsx(styles.colLink, styles.colButtonReset, styles.brandAction)}
+              className={clsx(styles.socialLink, styles.colButtonReset, styles.brandAction)}
               aria-haspopup={installMode === 'native' ? undefined : 'dialog'}
               onClick={() => void onInstallClick()}
             >
+              <Download
+                className={styles.socialIcon}
+                size={ICON_SIZE.xl}
+                aria-hidden="true"
+                focusable="false"
+              />
               {t('pwaInstall.trigger')}
             </button>
           ) : null}

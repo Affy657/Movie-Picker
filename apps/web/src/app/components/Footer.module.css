@@ -53,6 +53,7 @@
 
 .brandAction {
   align-self: start;
+  margin-top: var(--space-2);
 }
 
 .col {
