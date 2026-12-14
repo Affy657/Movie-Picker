@@ -43,7 +43,7 @@ describe('the year review card of a group', () => {
     expect(link).toHaveAttribute('href', '/groupes/g1/bilan/2026');
     expect(screen.getByRole('heading', { name: 'Votre année 2026' })).toBeInTheDocument();
     expect(
-      screen.getByText('3 films vus ensemble, et qui a fait gagner le plus de films.')
+      screen.getByText('3 films vus ensemble, et le classement des propositions.')
     ).toBeInTheDocument();
     expect(fetched).toHaveBeenCalledWith('g1', 2026, expect.anything());
   });

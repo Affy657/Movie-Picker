@@ -296,7 +296,7 @@ describe('MoviePage', () => {
     const warnings = await within(hero).findByRole('list', { name: 'Trigger warnings' });
     expect(warnings).toHaveTextContent('Lumières clignotantes');
     expect(
-      within(hero).getByRole('link', { name: 'Powered by DoesTheDogDie.com' })
+      within(hero).getByRole('link', { name: 'Source\u00a0: DoesTheDogDie.com' })
     ).toBeInTheDocument();
   });
 

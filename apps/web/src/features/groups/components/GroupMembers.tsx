@@ -41,7 +41,7 @@ function useMembersPresence(group: FriendGroupDetail, viewerId: string | undefin
       if (day === null) return null;
       return coming.has(member.userId)
         ? t('groups.page.comes', { day })
-        : t('groups.page.notJoined');
+        : t('groups.page.notJoined', { day });
     },
   };
 }

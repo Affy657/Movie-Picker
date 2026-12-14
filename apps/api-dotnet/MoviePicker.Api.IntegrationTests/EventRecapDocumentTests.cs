@@ -53,7 +53,7 @@ public sealed class EventRecapDocumentTests : IClassFixture<MoviePickerApplicati
         Assert.Equal("public, max-age=60", string.Join(", ", res.Headers.GetValues("Cache-Control")));
         Assert.Equal("frame-ancestors 'none'", string.Join(", ", res.Headers.GetValues("Content-Security-Policy")));
         var html = await res.Content.ReadAsStringAsync();
-        Assert.Contains("<meta property=\"og:title\" content=\"Soirée du vendredi, le recap\" />", html);
+        Assert.Contains("<meta property=\"og:title\" content=\"Soirée du vendredi, le récap\" />", html);
         Assert.Contains($"<meta property=\"og:url\" content=\"https://web.integration.test/r/{recapSlug}\" />", html);
         Assert.DoesNotContain(slug, html, StringComparison.Ordinal);
         Assert.Contains("noté 4,5/5 par 1 participant", html);
@@ -102,7 +102,7 @@ public sealed class EventRecapDocumentTests : IClassFixture<MoviePickerApplicati
 
             Assert.Equal(HttpStatusCode.OK, res.StatusCode);
             var html = await res.Content.ReadAsStringAsync();
-            Assert.Contains("<meta property=\"og:title\" content=\"Nuit Nolan, le recap\" />", html);
+            Assert.Contains("<meta property=\"og:title\" content=\"Nuit Nolan, le récap\" />", html);
             Assert.Contains("url=https://web.integration.test/\"", html);
             Assert.DoesNotContain(slug, html, StringComparison.Ordinal);
             Assert.DoesNotContain("id=\"root\"", html);

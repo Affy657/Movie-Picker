@@ -33,14 +33,14 @@ public sealed class EventRecapControllerTests
     [Fact]
     public async Task Get_KnownNight_ServesTheDocumentAsHtmlWithTheSiteHeaders()
     {
-        Document(200, "<html><head><title>Soirée, le recap</title></head></html>");
+        Document(200, "<html><head><title>Soirée, le récap</title></head></html>");
 
         var result = await _sut.Get("abc", _handler.Object, PublicApi, CancellationToken.None);
 
         var content = Assert.IsType<ContentResult>(result);
         Assert.Equal(200, content.StatusCode);
         Assert.Equal("text/html; charset=utf-8", content.ContentType);
-        Assert.Contains("Soirée, le recap", content.Content);
+        Assert.Contains("Soirée, le récap", content.Content);
         Assert.Equal("public, max-age=60", _sut.Response.Headers.CacheControl.ToString());
         Assert.Equal("frame-ancestors 'none'", _sut.Response.Headers.ContentSecurityPolicy.ToString());
         Assert.Equal("strict-origin-when-cross-origin", _sut.Response.Headers["Referrer-Policy"].ToString());

@@ -206,11 +206,11 @@ describe('EventWinnerSummary', () => {
       <EventWinnerSummary
         winners={[movie({})]}
         isFinished
-        action={<a href="/r/soiree">Voir le recap</a>}
+        action={<a href="/r/soiree">Voir le récap</a>}
       />
     );
     const card = screen.getByRole('region', { name: 'Le film de la soirée' });
-    expect(within(card).getByRole('link', { name: 'Voir le recap' })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: 'Voir le récap' })).toHaveAttribute(
       'href',
       '/r/soiree'
     );

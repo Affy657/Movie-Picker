@@ -249,7 +249,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
     await user.click(syncButton);
 
     expect(
-      await screen.findByText('À voir : 3 film(s) ajouté(s), 1 retiré(s).')
+      await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')
     ).toBeInTheDocument();
     expect(syncUrl).toContain('force=true');
     expect(
@@ -511,7 +511,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
     await user.click(screen.getByRole('radio', { name: /Sermons de minuit/ }));
     await user.click(screen.getByRole('button', { name: 'Décider plus tard' }));
 
-    expect(await screen.findByText('1 film(s) ajouté(s).')).toBeInTheDocument();
+    expect(await screen.findByText('1 film ajouté.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Choisir pour 1 film/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Les confirmer' })).not.toBeInTheDocument();
   });
@@ -552,7 +552,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
     await user.click(syncButton);
 
     expect(
-      await screen.findByText('Voir les 1 film(s) introuvable(s) sur TMDB')
+      await screen.findByText('Voir le film introuvable sur TMDB')
     ).toBeInTheDocument();
     expect(screen.getByText('Film Obscur (1974)')).toBeInTheDocument();
   });
@@ -825,10 +825,10 @@ describe('LetterboxdSyncSection (MSW)', () => {
       await clickSync(user);
 
       expect(
-        await screen.findByText('À voir : 3 film(s) ajouté(s), 1 retiré(s).')
+        await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')
       ).toBeInTheDocument();
       expect(
-        screen.getByText('Films vus : 12 film(s) ajouté(s), 2 retiré(s).')
+        screen.getByText('Films vus : 12 films ajoutés, 2 retirés.')
       ).toBeInTheDocument();
     });
 
@@ -843,7 +843,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
       await clickSync(user);
 
       expect(
-        await screen.findByText('Films vus : 4 film(s) ajouté(s), 0 retiré(s).')
+        await screen.findByText('Films vus : 4 films ajoutés, 0 retirés.')
       ).toBeInTheDocument();
       expect(screen.queryByText(/^À voir :/)).not.toBeInTheDocument();
     });
@@ -864,9 +864,9 @@ describe('LetterboxdSyncSection (MSW)', () => {
       await clickSync(user);
 
       expect(
-        await screen.findByText('Films vus : 2 film(s) ajouté(s), 0 retiré(s).')
+        await screen.findByText('Films vus : 2 films ajoutés, 0 retirés.')
       ).toBeInTheDocument();
-      expect(screen.getByText('À voir : 0 film(s) ajouté(s), 2 retiré(s).')).toBeInTheDocument();
+      expect(screen.getByText('À voir : 0 films ajoutés, 2 retirés.')).toBeInTheDocument();
     });
 
     it('tells apart the watched films Letterboxd no longer serves from a too long watchlist', async () => {
@@ -886,11 +886,11 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
       expect(
         await screen.findByText(
-          'Films vus : Letterboxd a refusé une partie de vos pages cette fois, 693 film(s) n’ont pas pu être lus. Ils arriveront aux prochaines synchronisations, ou tous d’un coup en important le fichier d’export de Letterboxd.'
+          'Films vus : Letterboxd a refusé une partie de vos pages cette fois, 693 films n’ont pas pu être lus. Ils arriveront aux prochaines synchronisations, ou tous d’un coup en important le fichier d’export de Letterboxd.'
         )
       ).toBeInTheDocument();
       expect(
-        screen.getByText('3 film(s) non traité(s) : trop de films pour une seule fois.')
+        screen.getByText('3 films non traités : trop de films pour une seule fois.')
       ).toBeInTheDocument();
     });
 
@@ -915,7 +915,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('Films vus sur Letterboxd inaccessibles.');
-      expect(screen.getByText('À voir : 2 film(s) ajouté(s), 0 retiré(s).')).toBeInTheDocument();
+      expect(screen.getByText('À voir : 2 films ajoutés, 0 retirés.')).toBeInTheDocument();
       expect(screen.queryByText(/^Films vus :/)).not.toBeInTheDocument();
     });
 
@@ -935,7 +935,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
       await clickSync(user);
 
       expect(
-        await screen.findByText('Voir les 2 film(s) introuvable(s) sur TMDB')
+        await screen.findByText('Voir les 2 films introuvables sur TMDB')
       ).toBeInTheDocument();
       expect(screen.getByText('Film Obscur (1974)')).toBeInTheDocument();
       expect(screen.getByText('Court Oublié (1981)')).toBeInTheDocument();
@@ -1023,7 +1023,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
       await user.click(screen.getByRole('button', { name: 'Confirmer et terminer' }));
 
       expect(
-        await screen.findByText('0 film(s) ajouté(s) à « À voir », 1 à « Films vus ».')
+        await screen.findByText('0 films ajoutés à « À voir », 1 à « Films vus ».')
       ).toBeInTheDocument();
       expect(confirmed).toMatchObject({
         selections: [],

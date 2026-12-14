@@ -25,7 +25,7 @@ import type { MovieData } from '@/shared/types/movie';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import type { RatingScale } from '@/shared/types/theme';
 import { averageOfRatings, formatRating } from '@/shared/utils/formatRating';
-import { formatShortDate } from '@/shared/utils/formatMyEventsListDate';
+import { formatDayMonth } from '@/shared/utils/formatMyEventsListDate';
 import { daysUntilEventDate } from '@/shared/utils/formatRelativeEventDate';
 import { posterImageSrc, tmdbPosterSrcSetForList } from '@/shared/utils/posterUrl';
 import { keepPunctuationAttached } from '@/shared/utils/keepPunctuationAttached';
@@ -313,7 +313,7 @@ function upcomingHeading(date: string | undefined, t: Translate, locale: LocaleC
   const days = date ? daysUntilEventDate(date) : null;
   if (!date || days === null || days <= 0) return t('events.winners.upcoming');
   if (days === 1) return t('events.winners.upcomingTomorrow');
-  return t('events.winners.upcomingOn', { date: formatShortDate(date, locale) });
+  return t('events.winners.upcomingOn', { date: formatDayMonth(date, locale) });
 }
 
 function useRatingSheet(

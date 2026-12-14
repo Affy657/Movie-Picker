@@ -1318,14 +1318,14 @@ describe('EventDetail (MSW)', () => {
       renderEventDetail(`/e/${slug}`);
 
       const card = await screen.findByRole('region', { name: 'Le film de la soirée' });
-      expect(within(card).getByRole('link', { name: 'Voir le recap' })).toHaveAttribute(
+      expect(within(card).getByRole('link', { name: 'Voir le récap' })).toHaveAttribute(
         'href',
         `/r/${recapSlug}`
       );
 
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       expect(within(dialog).getByText(`${shownOrigin()}/r/${recapSlug}`)).toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Story' })).toBeInTheDocument();
     });
@@ -1336,7 +1336,7 @@ describe('EventDetail (MSW)', () => {
       renderEventDetail(`/e/${slug}`);
 
       const card = await screen.findByRole('region', { name: 'Ce soir, vous regardez' });
-      expect(within(card).queryByRole('link', { name: 'Voir le recap' })).toBeNull();
+      expect(within(card).queryByRole('link', { name: 'Voir le récap' })).toBeNull();
 
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
@@ -1355,7 +1355,7 @@ describe('EventDetail (MSW)', () => {
       await screen.findByRole('heading', { name: 'Soirée démo' });
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       expect(within(dialog).getByText(`${shownOrigin()}/r/${recapSlug}`)).toBeInTheDocument();
       expect(within(dialog).queryByRole('button', { name: 'Story' })).not.toBeInTheDocument();
     });
@@ -1368,7 +1368,7 @@ describe('EventDetail (MSW)', () => {
       await screen.findByRole('region', { name: 'Le film de la soirée' });
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       await userEvent.click(within(dialog).getByRole('button', { name: 'Story' }));
 
       const story = screen.getByRole('dialog', { name: 'Story' });
@@ -1385,7 +1385,7 @@ describe('EventDetail (MSW)', () => {
       await screen.findByRole('heading', { name: 'Soirée démo' });
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       expect(within(dialog).queryByRole('button', { name: 'Story' })).not.toBeInTheDocument();
     });
 
@@ -1395,7 +1395,7 @@ describe('EventDetail (MSW)', () => {
       renderEventDetail(`/e/${slug}`);
 
       expect(await screen.findByRole('heading', { name: 'Soirée démo' })).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: 'Voir le recap' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Voir le récap' })).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 

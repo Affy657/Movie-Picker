@@ -301,7 +301,7 @@ describe('ProfileEditPage (MSW)', () => {
 
     const visibility = screen.getByRole('region', { name: 'Visibilité' });
     expect(within(visibility).getByRole('switch', { name: 'Profil public' })).toBeInTheDocument();
-    expect(within(visibility).getByRole('switch', { name: 'Ma liste À voir' })).toHaveAttribute(
+    expect(within(visibility).getByRole('switch', { name: 'À voir' })).toHaveAttribute(
       'aria-checked',
       'true'
     );

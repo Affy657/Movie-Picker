@@ -31,14 +31,17 @@ import {
 import { useLetterboxdSyncTargets } from '@/features/letterboxd/hooks/useLetterboxdSyncTargets';
 import {
   listChanged,
+  filmsAddedText,
   listChangesText,
   listTruncatedText,
   pendingChoicesOf,
+  pendingChoicesText,
   reportedLists,
   syncErrorMessage,
   syncMeasureOf,
   truncatedLists,
   unmatchedTitlesOf,
+  unmatchedTitlesText,
 } from '@/features/letterboxd/utils/syncReport';
 import type { UserProfile } from '@/features/auth/types';
 import { letterboxdSyncEnabled } from '@/features/letterboxd/utils/letterboxdSync';
@@ -209,17 +212,13 @@ function SyncReportCard({
 
       {pendingCount > 0 && (
         <LinkButton size="sm" className={styles.reportAction} onClick={onOpenChoices}>
-          {t('auth.account.letterboxd.reportPending', { count: String(pendingCount) })}
+          {pendingChoicesText(pendingCount, t)}
         </LinkButton>
       )}
 
       {unmatchedTitles.length > 0 && (
         <details className={styles.unmatched}>
-          <summary>
-            {t('auth.account.letterboxd.reportUnmatched', {
-              count: String(unmatchedTitles.length),
-            })}
-          </summary>
+          <summary>{unmatchedTitlesText(unmatchedTitles.length, t)}</summary>
           <ul className={styles.unmatchedList}>
             {unmatchedTitles.map((title) => (
               <li key={title}>{title}</li>
@@ -239,10 +238,10 @@ function SyncReportCard({
 
 function confirmedMessage(result: LetterboxdConfirmResult, t: Translate): string {
   if (result.watchedAdded === 0) {
-    return t('auth.account.letterboxd.choicesApplied', { added: String(result.added) });
+    return t('auth.account.letterboxd.choicesApplied', { added: filmsAddedText(result.added, t) });
   }
   return t('auth.account.letterboxd.choicesAppliedWithWatched', {
-    added: String(result.added),
+    added: filmsAddedText(result.added, t),
     watched: String(result.watchedAdded),
   });
 }

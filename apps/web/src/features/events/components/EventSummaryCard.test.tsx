@@ -70,14 +70,14 @@ describe('EventSummaryCardBody', () => {
   it('names the host discreetly in the footer, with its explanation on hover', () => {
     renderCard(event());
 
-    const host = screen.getByText('Hôte');
+    const host = screen.getByText('hôte');
     expect(host.closest('[title]')).toHaveAttribute('title', 'Vous organisez cette soirée');
   });
 
   it('shows no role for a night the user only attends', () => {
     renderCard(event({ isCreator: false }));
 
-    expect(screen.queryByText('Hôte')).not.toBeInTheDocument();
+    expect(screen.queryByText('hôte')).not.toBeInTheDocument();
   });
 
   it('counts down in the footer and reads the participants and the films for a screen reader', () => {
@@ -101,8 +101,8 @@ describe('EventSummaryCardBody', () => {
 
     expect(screen.getByText('4 j')).toBeInTheDocument();
     expect(screen.queryByText('dans 4 jours')).not.toBeInTheDocument();
-    expect(screen.getByText('Hôte')).toHaveClass('visually-hidden');
-    expect(screen.getByText('Hôte').closest('[title]')).toHaveAttribute(
+    expect(screen.getByText('hôte')).toHaveClass('visually-hidden');
+    expect(screen.getByText('hôte').closest('[title]')).toHaveAttribute(
       'title',
       'Vous organisez cette soirée'
     );

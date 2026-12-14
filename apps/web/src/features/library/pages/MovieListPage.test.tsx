@@ -254,7 +254,7 @@ describe('MovieListPage', () => {
 
     expect(await screen.findByText('Cette liste est vide')).toBeInTheDocument();
     expect(
-      screen.getByText('Ajoutez un film avec « Ajouter un film » ou depuis la fiche d’un film.')
+      screen.getByText('Ou depuis la fiche d’un film.')
     ).toBeInTheDocument();
     expect(screen.getByText('Vide')).toBeInTheDocument();
   });

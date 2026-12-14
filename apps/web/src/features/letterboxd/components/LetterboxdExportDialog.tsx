@@ -8,7 +8,12 @@ import {
   type ListTally,
 } from '@/features/letterboxd/hooks/useLetterboxdExportImport';
 import type { LetterboxdExport } from '@/features/letterboxd/api/letterboxdApi';
-import { LETTERBOXD_MAX_CHOICES } from '@/features/letterboxd/utils/syncReport';
+import {
+  filmsAddedText,
+  LETTERBOXD_MAX_CHOICES,
+  pendingChoicesText,
+  unmatchedTitlesText,
+} from '@/features/letterboxd/utils/syncReport';
 import Button, { buttonClass } from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -133,8 +138,13 @@ function TallyLine({
       <span>
         {t('auth.account.letterboxd.export.tally', {
           list: label,
-          added: String(tally.added),
-          already: String(tally.alreadyPresent),
+          added: filmsAddedText(tally.added, t),
+          already: pluralizeCount(
+            tally.alreadyPresent,
+            'auth.account.letterboxd.export.alreadyPresentOne',
+            'auth.account.letterboxd.export.alreadyPresent',
+            t
+          ),
         })}
       </span>
     </p>
@@ -171,14 +181,12 @@ function DoneStep({
         )}
         {report.pending.length > 0 && (
           <LinkButton size="sm" className={styles.reportAction} onClick={onChoose}>
-            {t('auth.account.letterboxd.reportPending', { count: String(report.pending.length) })}
+            {pendingChoicesText(report.pending.length, t)}
           </LinkButton>
         )}
         {unmatched.length > 0 && (
           <details className={styles.unmatched}>
-            <summary>
-              {t('auth.account.letterboxd.reportUnmatched', { count: String(unmatched.length) })}
-            </summary>
+            <summary>{unmatchedTitlesText(unmatched.length, t)}</summary>
             <ul className={styles.unmatchedList}>
               {unmatched.map((title) => (
                 <li key={title}>{title}</li>

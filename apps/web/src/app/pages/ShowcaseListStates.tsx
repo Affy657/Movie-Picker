@@ -67,7 +67,7 @@ export default function ShowcaseListStates({
       <EmptyState
         icon={<Film aria-hidden size={ICON_SIZE['3xl']} />}
         title={searching ? t('showcase.searchEmptyQuery') : t('showcase.unknownSelection')}
-        message={searching ? t('home.intro') : t('showcase.unknownSelectionMessage')}
+        message={searching ? undefined : t('showcase.unknownSelectionMessage')}
         actions={
           searching ? undefined : (
             <Link to={ROUTES.home} className={buttonClass({ variant: 'primary', size: 'sm' })}>

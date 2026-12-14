@@ -616,7 +616,7 @@ describe('GroupPage', () => {
     expect(upcoming).toHaveTextContent('Aucune soirée prévue');
     expect(upcoming).toHaveTextContent('Soirée du jeudi 19 novembre en suspens');
     expect(within(upcoming).queryByRole('article')).toBeNull();
-    expect(screen.queryByText('Pas encore rejoint')).toBeNull();
+    expect(screen.queryByText(/Pas inscrit/)).toBeNull();
   });
 
   it('lists every finished night of the group in its history, with its winner and ratings', async () => {
@@ -714,7 +714,7 @@ describe('GroupPage', () => {
     expect(rows[0]).toHaveTextContent('Vient jeudi');
     expect(rows[1]).toHaveTextContent('Vous');
     expect(rows[3]).toHaveTextContent('Hugo');
-    expect(rows[3]).toHaveTextContent('Pas encore rejoint');
+    expect(rows[3]).toHaveTextContent('Pas inscrit à jeudi');
   });
 
   it('leads from a member to their profile', async () => {
@@ -743,7 +743,7 @@ describe('GroupPage', () => {
     await user.click(within(upcoming).getByRole('button', { name: 'Nouvelle soirée' }));
     expect(openCreateEvent).toHaveBeenCalledWith({ groupId: 'g1' });
     expect(screen.queryByRole('region', { name: 'Historique' })).toBeNull();
-    expect(screen.queryByText('Pas encore rejoint')).toBeNull();
+    expect(screen.queryByText(/Pas inscrit/)).toBeNull();
   });
 
   it('lets a member leave the group, then goes back to My groups', async () => {

@@ -71,19 +71,19 @@ const TITLE_KEYS: Record<ShowcaseListVariant, TranslationKey> = {
   search: 'showcase.sections.searchTitle',
 };
 
-const SUBTITLE_KEYS: Record<ShowcaseListVariant, TranslationKey> = {
+const SUBTITLE_KEYS: Partial<Record<ShowcaseListVariant, TranslationKey>> = {
   trending: 'showcase.sections.trendingSubtitle',
   'now-playing': 'showcase.sections.nowPlayingSubtitle',
   'most-proposed': 'showcase.sections.mostProposedSubtitle',
   provider: 'showcase.sections.providerSubtitle',
   recommendations: 'showcase.sections.similarSubtitle',
-  search: 'showcase.sections.searchSubtitle',
 };
 
 const SEO_DESCRIPTION_KEYS: Partial<Record<ShowcaseListVariant, TranslationKey>> = {
   trending: 'showcase.seo.trendingDescription',
   'now-playing': 'showcase.seo.nowPlayingDescription',
   'most-proposed': 'showcase.seo.mostProposedDescription',
+  search: 'showcase.sections.searchSubtitle',
 };
 
 const CANONICAL_PATHS: Partial<Record<ShowcaseListVariant, string>> = {
@@ -201,6 +201,11 @@ function resolveHeading({
   return t(TITLE_KEYS[variant]);
 }
 
+function subtitleOrDescription(variant: ShowcaseListVariant, t: Translate): string {
+  const key = SEO_DESCRIPTION_KEYS[variant] ?? SUBTITLE_KEYS[variant];
+  return key ? t(key) : '';
+}
+
 function resolveSubtitle({
   variant,
   genreId,
@@ -213,10 +218,11 @@ function resolveSubtitle({
   tmdbLanguage: string;
   seedTitle: string | undefined;
   t: Translate;
-}>): string {
+}>): string | null {
   if (genreId) return genreLabel(genreId, tmdbLanguage);
   if (variant === 'recommendations' && seedTitle) return seedTitle;
-  return t(SUBTITLE_KEYS[variant]);
+  const key = SUBTITLE_KEYS[variant];
+  return key ? t(key) : null;
 }
 
 function seedTitleForRoute(
@@ -368,7 +374,7 @@ export default function ShowcaseListPage({ variant }: Readonly<Props>) {
   const canonicalPath = CANONICAL_PATHS[variant];
   usePageSeo({
     title: pageTitle(headingText),
-    description: t(SEO_DESCRIPTION_KEYS[variant] ?? SUBTITLE_KEYS[variant]),
+    description: subtitleOrDescription(variant, t),
     canonical: canonicalPath ? absoluteUrl(canonicalPath) : undefined,
     noindex: canonicalPath == null,
   });
@@ -384,7 +390,7 @@ export default function ShowcaseListPage({ variant }: Readonly<Props>) {
 
       <div className={styles.headerText}>
         <h1 className={styles.pageTitle}>{headingText}</h1>
-        <p className={styles.pageSubtitle}>{subtitleText}</p>
+        {subtitleText ? <p className={styles.pageSubtitle}>{subtitleText}</p> : null}
       </div>
 
       {isSearch ? <ShowcaseSearchField query={searchQuery} onSearch={runSearch} /> : null}

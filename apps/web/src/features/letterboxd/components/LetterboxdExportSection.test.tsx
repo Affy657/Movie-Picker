@@ -118,10 +118,10 @@ describe('LetterboxdExportSection (MSW)', () => {
 
     expect(await within(dialog).findByText('Import terminé : 61 films lus.')).toBeInTheDocument();
     expect(
-      within(dialog).getByText('Films vus : 59 film(s) ajouté(s), 0 déjà présent(s).')
+      within(dialog).getByText('Films vus : 59 films ajoutés, 0 déjà présents.')
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText('À voir : 1 film(s) ajouté(s), 0 déjà présent(s).')
+      within(dialog).getByText('À voir : 1 film ajouté, 0 déjà présents.')
     ).toBeInTheDocument();
     expect(batches.map((batch) => [batch.target, batch.rows.length])).toEqual([
       ['watched', 50],
@@ -141,7 +141,7 @@ describe('LetterboxdExportSection (MSW)', () => {
     await user.click(within(choices).getByRole('button', { name: 'Confirmer et terminer' }));
 
     expect(
-      await screen.findByText('Films vus : 60 film(s) ajouté(s), 0 déjà présent(s).')
+      await screen.findByText('Films vus : 60 films ajoutés, 0 déjà présents.')
     ).toBeInTheDocument();
     expect(confirmations).toEqual([
       expect.objectContaining({ fromExport: true, remainingUnresolvedCount: 0 }),

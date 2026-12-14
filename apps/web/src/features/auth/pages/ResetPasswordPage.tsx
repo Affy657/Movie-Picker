@@ -146,10 +146,7 @@ export default function ResetPasswordPage() {
 
   return (
     <PageLayout className={authPageShellStyles.layout}>
-      <AuthPageShell
-        title={t('auth.resetPassword.title')}
-        description={t('auth.resetPassword.description')}
-      >
+      <AuthPageShell title={t('auth.resetPassword.title')}>
         <form
           onSubmit={handleSubmit}
           className="form"

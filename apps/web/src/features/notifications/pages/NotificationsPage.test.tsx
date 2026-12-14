@@ -412,7 +412,7 @@ describe('NotificationsPage (MSW)', () => {
       await screen.findByText(
         (_, element) =>
           element?.tagName === 'P' &&
-          element.textContent === 'Severance arrive sur Apple TV+, dans votre liste à voir'
+          element.textContent === 'Severance arrive sur Apple TV+, dans votre liste À voir'
       )
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Créer une soirée' })).toHaveAttribute(
