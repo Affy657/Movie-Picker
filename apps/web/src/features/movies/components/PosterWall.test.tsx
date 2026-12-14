@@ -1,6 +1,5 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { apiJson } from '@/mocks/apiJson';
@@ -8,11 +7,12 @@ import { withQueryClient } from '@/test-utils/queryWrapper';
 import { buildShowcaseItem } from '@/test-utils/titleItems';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import PosterWall from './PosterWall';
+import { setBaseHandlers } from '@/mocks/server';
 
 vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: vi.fn(() => false) }));
 vi.mock('@/shared/hooks/useAfterIdle', () => ({ useAfterIdle: () => true }));
 
-const server = setupServer(
+setBaseHandlers(
   http.get(`${TEST_API_V1}/movies/showcase`, () =>
     apiJson<'MovieShowcaseListResponse'>({
       section: 'trending',
@@ -29,10 +29,6 @@ const server = setupServer(
     })
   )
 );
-
-beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
 
 async function wallSources(): Promise<Set<string>> {
   const { container } = render(withQueryClient(<PosterWall />));
