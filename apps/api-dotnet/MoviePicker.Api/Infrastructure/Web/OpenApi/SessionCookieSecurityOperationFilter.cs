@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
+using MoviePicker.Api.Domain.Exceptions;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace MoviePicker.Api.Infrastructure.Web.OpenApi;
@@ -18,8 +19,7 @@ public sealed class SessionCookieSecurityOperationFilter : IOperationFilter
 
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
-        var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
-        if (!metadata.OfType<IAuthorizeData>().Any() || metadata.OfType<IAllowAnonymous>().Any())
+        if (!RequiresSession(context))
             return;
 
         operation.Security =
@@ -29,5 +29,13 @@ public sealed class SessionCookieSecurityOperationFilter : IOperationFilter
                 [new OpenApiSecuritySchemeReference(SchemeName, context.Document)] = []
             }
         ];
+    }
+
+    private static bool RequiresSession(OperationFilterContext context)
+    {
+        var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
+        if (metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any())
+            return true;
+        return ReachableErrors.Api.From(context.MethodInfo).Any(error => error.Reason == ErrorCodes.HostOnly);
     }
 }

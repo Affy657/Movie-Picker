@@ -4,7 +4,7 @@ import Chip from '@/shared/components/Chip';
 import Field from '@/shared/components/Field';
 import { apiBaseUrl } from '@/shared/api/client';
 import { useTranslation } from '@/shared/i18n';
-import { requestUrl, type ApiOperation } from './apiReference';
+import { exampleValues, requestUrl, type ApiOperation, type ApiParameter } from './apiReference';
 import styles from './apiDocs.module.css';
 
 type TrialResult =
@@ -37,10 +37,41 @@ async function sendTrial(url: string): Promise<TrialResult> {
   }
 }
 
+function isShownFirst(parameter: ApiParameter): boolean {
+  return parameter.location === 'path' || parameter.required || parameter.example !== undefined;
+}
+
+function ParameterInput({
+  parameter,
+  value,
+  onChange,
+}: Readonly<{ parameter: ApiParameter; value: string; onChange: (value: string) => void }>) {
+  return (
+    <Field label={<code>{parameter.name}</code>}>
+      {({ id, describedBy }) => (
+        <input
+          id={id}
+          className="input"
+          aria-describedby={describedBy}
+          value={value}
+          required={parameter.location === 'path'}
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          onChange={(event) => onChange(event.currentTarget.value)}
+        />
+      )}
+    </Field>
+  );
+}
+
 export default function TryIt({ operation }: Readonly<{ operation: ApiOperation }>) {
   const { t } = useTranslation();
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>(() => exampleValues(operation));
+  const [showingAll, setShowingAll] = useState(false);
   const [sending, setSending] = useState(false);
+  const firstParameters = operation.parameters.filter(isShownFirst);
+  const otherParameters = operation.parameters.filter((parameter) => !isShownFirst(parameter));
   const [result, setResult] = useState<TrialResult>();
   const missingPathValue = operation.parameters.some(
     (parameter) => parameter.location === 'path' && !values[parameter.name]?.trim()
@@ -56,26 +87,26 @@ export default function TryIt({ operation }: Readonly<{ operation: ApiOperation 
   return (
     <form className={styles.tryIt} onSubmit={send}>
       <h3 className={styles.blockTitle}>{t('apiDocs.tryIt')}</h3>
-      {operation.parameters.map((parameter) => (
-        <Field key={parameter.name} label={<code>{parameter.name}</code>}>
-          {({ id, describedBy }) => (
-            <input
-              id={id}
-              className="input"
-              aria-describedby={describedBy}
-              value={values[parameter.name] ?? ''}
-              required={parameter.location === 'path'}
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              onChange={(event) => {
-                const { value } = event.currentTarget;
-                setValues((current) => ({ ...current, [parameter.name]: value }));
-              }}
-            />
-          )}
-        </Field>
+      {[...firstParameters, ...(showingAll ? otherParameters : [])].map((parameter) => (
+        <ParameterInput
+          key={parameter.name}
+          parameter={parameter}
+          value={values[parameter.name] ?? ''}
+          onChange={(value) => setValues((current) => ({ ...current, [parameter.name]: value }))}
+        />
       ))}
+      {otherParameters.length > 0 ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={showingAll}
+          onClick={() => setShowingAll((current) => !current)}
+        >
+          {showingAll
+            ? t('apiDocs.fewerParameters')
+            : t('apiDocs.moreParameters', { count: otherParameters.length })}
+        </Button>
+      ) : null}
       <Button type="submit" variant="primary" loading={sending} disabled={missingPathValue}>
         {t('apiDocs.send')}
       </Button>

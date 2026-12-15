@@ -22,6 +22,7 @@ public sealed class MoviesShowcaseController : ControllerBase
 
     [HttpGet("showcase")]
     [EndpointSummary("Get an Explore section: trending, now playing, provider, theme")]
+    [ParameterExample("section", "trending")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [SharedRateLimit(RateLimitingExtensions.MovieShowcaseFreeKeyHourlyPolicy)]
@@ -59,6 +60,7 @@ public sealed class MoviesShowcaseController : ControllerBase
 
     [HttpGet("letterboxd-top")]
     [EndpointSummary("Get the Letterboxd top 500")]
+    [ParameterExample("limit", "10")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [ProducesResponseType(typeof(LetterboxdTopResponse), StatusCodes.Status200OK)]

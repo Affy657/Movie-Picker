@@ -10,7 +10,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ### Added
 
-- **Documentation de l’API en ligne** : une nouvelle page en anglais, ouverte depuis le dossier technique, décrit chacune des routes de l’API avec ses paramètres, ses réponses et un exemple curl, et permet d’essayer directement les lectures publiques. Le contrat OpenAPI complet se télécharge depuis la page.
+- **Documentation de l’API en ligne** : une nouvelle page en anglais, ouverte depuis le dossier technique, décrit chacune des routes de l’API avec ses paramètres, ses réponses, les codes d’erreur qu’elle peut renvoyer, un exemple de réponse et un exemple curl, et permet d’essayer directement les lectures publiques avec des valeurs déjà remplies. Chaque route a son propre lien à partager, et une section retrace ce qui a changé dans l’API d’une version à l’autre. Le contrat OpenAPI complet se télécharge depuis la page.
 
 ## [1.73.0] - 2026-12-14
 

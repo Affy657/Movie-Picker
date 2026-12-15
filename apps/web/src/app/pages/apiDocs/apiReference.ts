@@ -23,6 +23,13 @@ interface OpenApiParameter {
   in: string;
   required?: boolean;
   schema?: OpenApiSchema;
+  example?: unknown;
+}
+
+interface OpenApiResponse {
+  description?: string;
+  content?: Record<string, OpenApiMedia>;
+  'x-error-reasons'?: string[];
 }
 
 export interface OpenApiOperation {
@@ -30,7 +37,7 @@ export interface OpenApiOperation {
   summary?: string;
   parameters?: OpenApiParameter[];
   requestBody?: { content?: Record<string, OpenApiMedia> };
-  responses: Record<string, { description?: string; content?: Record<string, OpenApiMedia> }>;
+  responses: Record<string, OpenApiResponse>;
   security?: Record<string, string[]>[];
 }
 
@@ -77,6 +84,13 @@ const HEALTH_PREFIX = '/health';
 const METHODS: readonly HttpMethod[] = ['get', 'post', 'put', 'patch', 'delete'];
 const JSON_MEDIA = 'application/json';
 const REF_PREFIX = '#/components/schemas/';
+const EXAMPLE_DEPTH_LIMIT = 8;
+const EXAMPLE_STRINGS: Record<string, string> = {
+  'date-time': '2026-12-15T20:30:00Z',
+  date: '2026-12-15',
+  uri: 'https://www.movie-picker.fr',
+  uuid: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+};
 export const SESSION_COOKIE = 'moviepicker_auth';
 
 export interface ApiParameter {
@@ -84,16 +98,19 @@ export interface ApiParameter {
   location: string;
   type: string;
   required: boolean;
+  example: string | undefined;
 }
 
 export interface ApiResponse {
   status: string;
   schemaName: string | undefined;
   type: string | undefined;
+  reasons: string[];
 }
 
 export interface ApiOperation {
   key: string;
+  anchor: string;
   method: HttpMethod;
   path: string;
   displayPath: string;
@@ -188,6 +205,66 @@ export function schemaFields(name: string, schemas: Schemas): SchemaField[] {
   }));
 }
 
+interface ExampleWalk {
+  schemas: Schemas;
+  visiting: ReadonlySet<string>;
+  depth: number;
+}
+
+function objectExample(schema: OpenApiSchema, walk: ExampleWalk): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(schema.properties ?? {}).map(([field, property]) => [
+      field,
+      exampleValue(property, walk),
+    ])
+  );
+}
+
+function scalarExample(schema: OpenApiSchema): unknown {
+  if (schema.type === 'integer') return 1;
+  if (schema.type === 'number') return 1.5;
+  if (schema.type === 'boolean') return true;
+  return EXAMPLE_STRINGS[schema.format ?? ''] ?? 'string';
+}
+
+function referencedExample(name: string, walk: ExampleWalk): unknown {
+  const target = walk.schemas[name];
+  if (!target || walk.visiting.has(name) || walk.depth >= EXAMPLE_DEPTH_LIMIT) return null;
+  return exampleValue(target, {
+    schemas: walk.schemas,
+    visiting: new Set([...walk.visiting, name]),
+    depth: walk.depth + 1,
+  });
+}
+
+function exampleValue(schema: OpenApiSchema, walk: ExampleWalk): unknown {
+  const plain = unwrap(schema);
+  if (plain.$ref) return referencedExample(refName(plain.$ref), walk);
+  if (plain.enum?.length) return plain.enum[0];
+  if (plain.default !== undefined) return plain.default;
+  if (plain.type === 'array') return plain.items ? [exampleValue(plain.items, walk)] : [];
+  if (plain.type === 'object' || plain.properties) return objectExample(plain, walk);
+  return scalarExample(plain);
+}
+
+export function exampleJson(name: string, schemas: Schemas): string {
+  const example = referencedExample(name, { schemas, visiting: new Set(), depth: 0 });
+  return JSON.stringify(example, null, 2);
+}
+
+export function routeAnchor(route: string): string {
+  return route
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((part) => part.length > 0)
+    .join('-');
+}
+
+function exampleText(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
 function jsonSchemaOf(
   content: Record<string, OpenApiMedia> | undefined
 ): OpenApiSchema | undefined {
@@ -211,14 +288,19 @@ function toOperation(
         status,
         schemaName: referencedName(schema),
         type: schema ? typeLabel(schema, schemas) : undefined,
+        reasons: response['x-error-reasons'] ?? [],
       };
     });
   const answersJson = jsonSchemaOf(operation.responses['200']?.content) !== undefined;
+  const displayPath = path.startsWith(`${VERSION_PREFIX}/`)
+    ? path.slice(VERSION_PREFIX.length)
+    : path;
   return {
     key: `${method.toUpperCase()} ${path}`,
+    anchor: routeAnchor(`${method} ${displayPath}`),
     method,
     path,
-    displayPath: path.startsWith(`${VERSION_PREFIX}/`) ? path.slice(VERSION_PREFIX.length) : path,
+    displayPath,
     summary: operation.summary ?? '',
     requiresSession,
     parameters: (operation.parameters ?? [])
@@ -228,6 +310,7 @@ function toOperation(
         location: parameter.in,
         type: parameter.schema ? typeLabel(parameter.schema, schemas) : 'string',
         required: parameter.required === true,
+        example: exampleText(parameter.example),
       })),
     requestBodySchemaName: referencedName(jsonSchemaOf(operation.requestBody?.content)),
     responses,
@@ -258,7 +341,7 @@ export function matchesQuery(operation: ApiOperation, query: string): boolean {
     operation.path,
     operation.summary,
     operation.requestBodySchemaName ?? '',
-    ...operation.responses.map((response) => response.schemaName ?? ''),
+    ...operation.responses.flatMap((response) => [response.schemaName ?? '', ...response.reasons]),
   ]
     .join(' ')
     .toLowerCase();
@@ -288,8 +371,16 @@ export function requestUrl(
   return `${base.replace(/\/$/, '')}${path}${suffix}`;
 }
 
+export function exampleValues(operation: ApiOperation): Record<string, string> {
+  return Object.fromEntries(
+    operation.parameters.flatMap((parameter) =>
+      parameter.example === undefined ? [] : [[parameter.name, parameter.example]]
+    )
+  );
+}
+
 export function curlCommand(base: string, operation: ApiOperation): string {
-  const url = `"${requestUrl(base, operation, {})}"`;
+  const url = `"${requestUrl(base, operation, exampleValues(operation))}"`;
   const first =
     operation.method === 'get' ? `curl ${url}` : `curl -X ${operation.method.toUpperCase()} ${url}`;
   const options = [

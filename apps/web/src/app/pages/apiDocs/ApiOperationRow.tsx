@@ -1,15 +1,20 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link2 } from 'lucide-react';
 import Button from '@/shared/components/Button';
+import { ICON_SIZE } from '@/shared/components/iconSize';
 import Chip, { type ChipTone } from '@/shared/components/Chip';
 import { Tabs, TabPanel, type TabDef } from '@/shared/components/Tabs';
 import { apiBaseUrl } from '@/shared/api/client';
 import { useTranslation } from '@/shared/i18n';
 import { copyTextToClipboard } from '@/shared/utils/copyTextToClipboard';
+import { ROUTES } from '@/app/routes';
 import SchemaFields from './SchemaFields';
 import TryIt from './TryIt';
 import {
   curlCommand,
+  exampleJson,
   type ApiOperation,
+  type ApiResponse,
   type HttpMethod,
   type OpenApiDocument,
 } from './apiReference';
@@ -61,6 +66,71 @@ function ParameterTable({
   );
 }
 
+function SchemaExample({ name, schemas }: Readonly<{ name: string; schemas: Schemas }>) {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className={styles.example}>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-expanded={shown}
+        onClick={() => setShown((current) => !current)}
+      >
+        {t(shown ? 'apiDocs.hideExample' : 'apiDocs.showExample')}
+      </Button>
+      {shown ? (
+        <>
+          <pre className={styles.code} tabIndex={0}>
+            {exampleJson(name, schemas)}
+          </pre>
+          <p className={styles.note}>{t('apiDocs.exampleNote')}</p>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function ErrorReasons({ response, idBase }: Readonly<{ response: ApiResponse; idBase: string }>) {
+  const { t } = useTranslation();
+  if (response.reasons.length === 0) return null;
+  const labelId = `${idBase}-${response.status}-reasons`;
+  return (
+    <div className={styles.reasons}>
+      <span id={labelId} className={styles.reasonsLabel}>
+        {t('apiDocs.errorReasons')}
+      </span>
+      <ul className={styles.reasonList} aria-labelledby={labelId}>
+        {response.reasons.map((reason) => (
+          <li key={reason}>
+            <code className={styles.reason}>{reason}</code>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ResponseDetail({
+  response,
+  schemas,
+  idBase,
+}: Readonly<{ response: ApiResponse; schemas: Schemas; idBase: string }>) {
+  const { t } = useTranslation();
+  const succeeds = response.status.startsWith('2');
+  return (
+    <div className={styles.responseDetail}>
+      {response.type ? <code className={styles.schemaName}>{response.type}</code> : null}
+      {response.type ? null : <p className={styles.note}>{t('apiDocs.noBody')}</p>}
+      <ErrorReasons response={response} idBase={idBase} />
+      {response.schemaName ? <SchemaFields name={response.schemaName} schemas={schemas} /> : null}
+      {response.schemaName && succeeds ? (
+        <SchemaExample name={response.schemaName} schemas={schemas} />
+      ) : null}
+    </div>
+  );
+}
+
 function Responses({
   operation,
   schemas,
@@ -91,11 +161,9 @@ function Responses({
           tabKey={response.status}
           active={response.status === active}
         >
-          {response.type ? <code className={styles.schemaName}>{response.type}</code> : null}
-          {response.schemaName && response.status === active ? (
-            <SchemaFields name={response.schemaName} schemas={schemas} />
+          {response.status === active ? (
+            <ResponseDetail response={response} schemas={schemas} idBase={idBase} />
           ) : null}
-          {response.type ? null : <p className={styles.note}>{t('apiDocs.noBody')}</p>}
         </TabPanel>
       ))}
     </section>
@@ -127,23 +195,61 @@ function CurlExample({ operation }: Readonly<{ operation: ApiOperation }>) {
   );
 }
 
+function CopyLink({ anchor }: Readonly<{ anchor: string }>) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const link = `${globalThis.location.origin}${ROUTES.apiDocs}#${anchor}`;
+  return (
+    <div className={styles.detailBar}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          void copyTextToClipboard(link).then(setCopied);
+        }}
+      >
+        <Link2 size={ICON_SIZE.sm} aria-hidden="true" />
+        {t(copied ? 'apiDocs.linkCopied' : 'apiDocs.copyLink')}
+      </Button>
+    </div>
+  );
+}
+
+function useScrollIntoViewWhenOpened(open: boolean) {
+  const rowRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!open || !row) return;
+    const { top } = row.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight) row.scrollIntoView({ block: 'start' });
+  }, [open]);
+  return rowRef;
+}
+
 export default function ApiOperationRow({
   operation,
   schemas,
-}: Readonly<{ operation: ApiOperation; schemas: Schemas }>) {
+  open,
+  onToggle,
+}: Readonly<{
+  operation: ApiOperation;
+  schemas: Schemas;
+  open: boolean;
+  onToggle: (anchor: string) => void;
+}>) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const rowRef = useScrollIntoViewWhenOpened(open);
   const detailId = `operation-${useId()}`;
   const headingId = `${detailId}-heading`;
   return (
-    <li className={styles.operation}>
+    <li id={operation.anchor} ref={rowRef} className={styles.operation}>
       <button
         type="button"
         id={headingId}
         className={styles.operationHead}
         aria-expanded={open}
         aria-controls={detailId}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => onToggle(operation.anchor)}
       >
         <Chip tone={METHOD_TONE[operation.method]} className={styles.method}>
           {operation.method.toUpperCase()}
@@ -158,6 +264,7 @@ export default function ApiOperationRow({
       </button>
       {open ? (
         <section id={detailId} className={styles.operationDetail} aria-labelledby={headingId}>
+          <CopyLink anchor={operation.anchor} />
           <div className={styles.detailColumn}>
             <ParameterTable operation={operation} location="path" />
             <ParameterTable operation={operation} location="query" />
@@ -166,6 +273,7 @@ export default function ApiOperationRow({
                 <h3 className={styles.blockTitle}>{t('apiDocs.requestBody')}</h3>
                 <code className={styles.schemaName}>{operation.requestBodySchemaName}</code>
                 <SchemaFields name={operation.requestBodySchemaName} schemas={schemas} />
+                <SchemaExample name={operation.requestBodySchemaName} schemas={schemas} />
               </section>
             ) : null}
             <Responses operation={operation} schemas={schemas} />

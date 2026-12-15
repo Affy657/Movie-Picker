@@ -4,6 +4,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.People;
 using MoviePicker.Api.Infrastructure.Web;
+using MoviePicker.Api.Infrastructure.Web.OpenApi;
 
 namespace MoviePicker.Api.Controllers;
 
@@ -14,6 +15,7 @@ public sealed class PeopleController : ControllerBase
 {
     [HttpGet("search")]
     [EndpointSummary("Search people: actors, directors, crew")]
+    [ParameterExample("q", "villeneuve")]
     [EnableRateLimiting(RateLimitingExtensions.SearchMoviesPolicy)]
     [ProducesResponseType(typeof(PeopleSearchResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
@@ -27,6 +29,7 @@ public sealed class PeopleController : ControllerBase
 
     [HttpGet("{personId:int:min(1)}/credits")]
     [EndpointSummary("Get a person's filmography")]
+    [ParameterExample("personId", "137427")]
     [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
     [ProducesResponseType(typeof(PersonCreditsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

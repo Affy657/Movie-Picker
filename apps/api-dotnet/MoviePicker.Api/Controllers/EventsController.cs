@@ -84,7 +84,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpGet("{slug}/config")]
-    [EndpointSummary("Get the settings of a movie night (host)")]
+    [EndpointSummary("Get the settings of a movie night")]
     [ProducesResponseType(typeof(EventConfigResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetConfig(
@@ -338,7 +338,7 @@ public sealed class EventsController : ControllerBase
     }
 
     [HttpDelete("{slug}/participants/{participantId}")]
-    [EndpointSummary("Remove a participant from a movie night (host)")]
+    [EndpointSummary("Remove a participant from a movie night (host, or the participant themselves)")]
     [EnableRateLimiting(RateLimitingExtensions.RemoveParticipantPolicy)]
     [ProducesResponseType(typeof(RemoveParticipantResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

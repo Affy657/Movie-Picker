@@ -4,6 +4,7 @@ import {
   API_GROUP_IDS,
   buildApiReference,
   curlCommand,
+  exampleJson,
   matchesQuery,
   requestUrl,
   schemaFields,
@@ -23,7 +24,7 @@ const contract: OpenApiDocument = {
         tags: ['MoviesSearch'],
         summary: 'Search movies and series by title and filters',
         parameters: [
-          { name: 'q', in: 'query', schema: { type: 'string' } },
+          { name: 'q', in: 'query', schema: { type: 'string' }, example: 'dune' },
           { name: 'includeSeries', in: 'query', schema: { type: 'boolean', default: false } },
         ],
         responses: {
@@ -40,6 +41,7 @@ const contract: OpenApiDocument = {
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ApiErrorResponse' } },
             },
+            'x-error-reasons': ['rate_limited'],
           },
         },
       },
@@ -122,6 +124,17 @@ const contract: OpenApiDocument = {
         properties: { title: { type: 'string' } },
       },
       ApiErrorResponse: { type: 'object', properties: { error: { type: 'string' } } },
+      CommentResponse: {
+        type: 'object',
+        properties: {
+          postedAt: { type: 'string', format: 'date-time' },
+          link: { type: 'string', format: 'uri', nullable: true },
+          score: { type: 'number', format: 'double' },
+          pinned: { type: 'boolean', default: false },
+          tags: { type: 'object', additionalProperties: { type: 'string' } },
+          replies: { type: 'array', items: { $ref: '#/components/schemas/CommentResponse' } },
+        },
+      },
     },
   },
 };
@@ -176,12 +189,51 @@ describe('buildApiReference', () => {
     const search = operation('GET /api/v1/movies/search');
 
     expect(search.parameters).toEqual([
-      { name: 'q', location: 'query', type: 'string', required: false },
-      { name: 'includeSeries', location: 'query', type: 'boolean = false', required: false },
+      { name: 'q', location: 'query', type: 'string', required: false, example: 'dune' },
+      {
+        name: 'includeSeries',
+        location: 'query',
+        type: 'boolean = false',
+        required: false,
+        example: undefined,
+      },
     ]);
     expect(search.responses.map((response) => response.status)).toEqual(['200', '429']);
     expect(search.responses[0]?.schemaName).toBe('MovieSearchListResponse');
     expect(operation('POST /api/v1/events').requestBodySchemaName).toBe('CreateEventRequest');
+  });
+
+  it('lists under each error status the reasons the API can answer with', () => {
+    const search = operation('GET /api/v1/movies/search');
+
+    expect(search.responses.find((response) => response.status === '429')?.reasons).toEqual([
+      'rate_limited',
+    ]);
+    expect(search.responses.find((response) => response.status === '200')?.reasons).toEqual([]);
+  });
+
+  it('gives every operation an anchor made of its method and its path', () => {
+    expect(operation('GET /api/v1/movies/search').anchor).toBe('get-movies-search');
+    expect(operation('GET /api/v1/events/{slug}/stream').anchor).toBe('get-events-slug-stream');
+    expect(operation('GET /health').anchor).toBe('get-health');
+
+    const anchors = buildApiReference(publishedContract)
+      .flatMap((group) => group.operations)
+      .map((candidate) => candidate.anchor);
+    expect(new Set(anchors).size).toBe(anchors.length);
+  });
+
+  it('declares on the public catalog reads an example that the API answers', () => {
+    const published = buildApiReference(publishedContract).flatMap((group) => group.operations);
+    const search = published.find((candidate) => candidate.key === 'GET /api/v1/movies/search');
+    const details = published.find(
+      (candidate) => candidate.key === 'GET /api/v1/movies/tmdb/{tmdbId}/details'
+    );
+
+    expect(search?.parameters.find((parameter) => parameter.name === 'q')?.example).toBe('dune');
+    expect(details?.parameters.find((parameter) => parameter.name === 'tmdbId')?.example).toBe(
+      '438631'
+    );
   });
 });
 
@@ -193,6 +245,7 @@ describe('matchesQuery', () => {
     expect(matchesQuery(search, 'get')).toBe(true);
     expect(matchesQuery(search, 'TITLE and')).toBe(true);
     expect(matchesQuery(search, 'moviesearchlist')).toBe(true);
+    expect(matchesQuery(search, 'RATE_LIMITED')).toBe(true);
     expect(matchesQuery(search, 'passkey')).toBe(false);
     expect(matchesQuery(search, '  ')).toBe(true);
   });
@@ -242,6 +295,32 @@ describe('schemaFields', () => {
   });
 });
 
+describe('exampleJson', () => {
+  const schemas = contract.components.schemas;
+
+  it('builds a response from the schema, with the first allowed value of a closed field', () => {
+    expect(JSON.parse(exampleJson('MovieSearchListResponse', schemas))).toEqual({
+      items: [{ id: 1, mediaType: 'movie', posterPath: 'string', note: 'string' }],
+      watchProvidersRegion: 'string',
+    });
+  });
+
+  it('follows the formats and defaults, and stops where a schema contains itself', () => {
+    expect(JSON.parse(exampleJson('CommentResponse', schemas))).toEqual({
+      postedAt: '2026-12-15T20:30:00Z',
+      link: 'https://www.movie-picker.fr',
+      score: 1.5,
+      pinned: false,
+      tags: {},
+      replies: [null],
+    });
+  });
+
+  it('indents the JSON for reading', () => {
+    expect(exampleJson('CreateEventRequest', schemas)).toBe('{\n  "title": "string"\n}');
+  });
+});
+
 describe('requestUrl and curlCommand', () => {
   const base = 'https://api.movie-picker.fr';
 
@@ -262,7 +341,7 @@ describe('requestUrl and curlCommand', () => {
 
   it('writes a curl command with the method, the session cookie and the body when needed', () => {
     expect(curlCommand(base, operation('GET /api/v1/movies/search'))).toBe(
-      'curl "https://api.movie-picker.fr/api/v1/movies/search"'
+      'curl "https://api.movie-picker.fr/api/v1/movies/search?q=dune"'
     );
     expect(curlCommand(base, operation('POST /api/v1/events'))).toBe(
       [

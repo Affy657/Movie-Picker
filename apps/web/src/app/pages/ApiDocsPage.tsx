@@ -1,5 +1,6 @@
 import '@/app/pages/apiDocs/apiDocsStrings';
 import { useId, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { SearchX } from 'lucide-react';
 import BackLink from '@/shared/components/BackLink';
 import Dropdown from '@/shared/components/Dropdown';
@@ -19,6 +20,7 @@ import { SITE_URL } from '@/shared/seo/siteMeta';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ROUTES } from '@/app/routes';
 import { SOURCE_REPOSITORY_URL } from '@/app/pages/tech/externalProfiles';
+import ApiChangelog from './apiDocs/ApiChangelog';
 import ApiOperationRow from './apiDocs/ApiOperationRow';
 import {
   buildApiReference,
@@ -84,10 +86,14 @@ function GroupSection({
   title,
   operations,
   schemas,
+  openAnchor,
+  onToggle,
 }: Readonly<{
   title: string;
   operations: ApiGroup['operations'];
   schemas: OpenApiDocument['components']['schemas'];
+  openAnchor: string;
+  onToggle: (anchor: string) => void;
 }>) {
   const { t } = useTranslation();
   return (
@@ -100,11 +106,47 @@ function GroupSection({
       </div>
       <ul className={styles.operations}>
         {operations.map((operation) => (
-          <ApiOperationRow key={operation.key} operation={operation} schemas={schemas} />
+          <ApiOperationRow
+            key={operation.key}
+            operation={operation}
+            schemas={schemas}
+            open={operation.anchor === openAnchor}
+            onToggle={onToggle}
+          />
         ))}
       </ul>
     </section>
   );
+}
+
+function groupOfAnchor(groups: ApiGroup[], anchor: string): ApiGroupId | undefined {
+  return groups.find((group) => group.operations.some((operation) => operation.anchor === anchor))
+    ?.id;
+}
+
+function useOpenRoute(groups: ApiGroup[]) {
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const openAnchor = hash.slice(1);
+  const [selected, setSelected] = useState<ApiGroupId>(
+    () => groupOfAnchor(groups, openAnchor) ?? groups[0]?.id ?? 'nights'
+  );
+  const [followedAnchor, setFollowedAnchor] = useState(openAnchor);
+  if (followedAnchor !== openAnchor) {
+    setFollowedAnchor(openAnchor);
+    const group = groupOfAnchor(groups, openAnchor);
+    if (group) setSelected(group);
+  }
+  const toggle = (anchor: string) => {
+    void navigate({ hash: anchor === openAnchor ? '' : anchor });
+  };
+  const selectGroup = (group: ApiGroupId) => {
+    setSelected(group);
+    if (openAnchor && groupOfAnchor(groups, openAnchor) !== group) {
+      void navigate({ hash: '' }, { replace: true });
+    }
+  };
+  return { openAnchor, selected, selectGroup, toggle };
 }
 
 function Reference({ contract }: Readonly<{ contract: OpenApiDocument }>) {
@@ -112,7 +154,11 @@ function Reference({ contract }: Readonly<{ contract: OpenApiDocument }>) {
   const isMobile = useIsMobile();
   const pickerLabelId = useId();
   const groups = useMemo(() => buildApiReference(contract), [contract]);
-  const [selected, setSelected] = useState<ApiGroupId>(groups[0]?.id ?? 'nights');
+  const anchors = useMemo(
+    () => new Set(groups.flatMap((group) => group.operations.map((operation) => operation.anchor))),
+    [groups]
+  );
+  const { openAnchor, selected, selectGroup, toggle } = useOpenRoute(groups);
   const [query, setQuery] = useState('');
   const schemas = contract.components.schemas;
   const searching = query.trim().length > 0;
@@ -145,7 +191,7 @@ function Reference({ contract }: Readonly<{ contract: OpenApiDocument }>) {
             <Dropdown
               ariaLabelledBy={pickerLabelId}
               value={selected}
-              onChange={setSelected}
+              onChange={selectGroup}
               options={groups.map((group) => ({
                 value: group.id,
                 label: groupOptionLabel(t(`apiDocs.groups.${group.id}`), group.operations.length),
@@ -163,7 +209,7 @@ function Reference({ contract }: Readonly<{ contract: OpenApiDocument }>) {
                     aria-pressed={!searching && group.id === selected}
                     onClick={() => {
                       setQuery('');
-                      setSelected(group.id);
+                      selectGroup(group.id);
                     }}
                   >
                     <span>{t(`apiDocs.groups.${group.id}`)}</span>{' '}
@@ -192,6 +238,8 @@ function Reference({ contract }: Readonly<{ contract: OpenApiDocument }>) {
                   title={t(`apiDocs.groups.${group.id}`)}
                   operations={group.operations}
                   schemas={schemas}
+                  openAnchor={openAnchor}
+                  onToggle={toggle}
                 />
               ))
             )}
@@ -202,8 +250,11 @@ function Reference({ contract }: Readonly<{ contract: OpenApiDocument }>) {
             title={t(`apiDocs.groups.${current.id}`)}
             operations={current.operations}
             schemas={schemas}
+            openAnchor={openAnchor}
+            onToggle={toggle}
           />
         ) : null}
+        <ApiChangelog anchors={anchors} />
       </div>
     </div>
   );
