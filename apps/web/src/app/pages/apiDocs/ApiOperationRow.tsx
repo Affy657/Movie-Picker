@@ -81,9 +81,7 @@ function SchemaExample({ name, schemas }: Readonly<{ name: string; schemas: Sche
       </Button>
       {shown ? (
         <>
-          <pre className={styles.code} tabIndex={0}>
-            {exampleJson(name, schemas)}
-          </pre>
+          <pre className={styles.code}>{exampleJson(name, schemas)}</pre>
           <p className={styles.note}>{t('apiDocs.exampleNote')}</p>
         </>
       ) : null}
@@ -188,9 +186,7 @@ function CurlExample({ operation }: Readonly<{ operation: ApiOperation }>) {
           {t(copied ? 'apiDocs.copied' : 'apiDocs.copy')}
         </Button>
       </div>
-      <pre className={styles.code} tabIndex={0}>
-        {command}
-      </pre>
+      <pre className={styles.code}>{command}</pre>
     </section>
   );
 }

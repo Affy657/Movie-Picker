@@ -122,7 +122,7 @@ export default function TryIt({ operation }: Readonly<{ operation: ApiOperation 
             <Chip tone={result.status < 400 ? 'success' : 'danger'}>{String(result.status)}</Chip>
             <span className={styles.note}>{t('apiDocs.responseTime', { ms: result.ms })}</span>
           </span>
-          <pre className={styles.code} aria-label={t('apiDocs.responseBody')} tabIndex={0}>
+          <pre className={styles.code} aria-label={t('apiDocs.responseBody')}>
             {result.body}
           </pre>
         </div>

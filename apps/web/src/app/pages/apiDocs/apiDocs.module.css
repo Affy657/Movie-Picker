@@ -509,9 +509,7 @@
 }
 
 .code {
-  max-height: 24rem;
   padding: var(--space-3) var(--space-4);
-  overflow: auto;
   border-radius: var(--radius-sm);
   background: var(--color-surface-sunken);
   font-family: var(--font-mono);
@@ -519,12 +517,8 @@
   line-height: var(--leading-relaxed);
   font-variant-ligatures: none;
   color: var(--color-text);
-  white-space: pre;
-}
-
-.code:focus-visible {
-  outline: var(--outline-focus);
-  outline-offset: var(--outline-offset);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .tryIt {

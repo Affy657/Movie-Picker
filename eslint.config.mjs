@@ -213,6 +213,10 @@ const SONARCLOUD_PROFILE_RULES_FROM_OTHER_PLUGINS = {
     ].map((rule) => [rule, 'error'])
   ),
   'max-params': ['error', 7],
+  'jsx-a11y/no-noninteractive-tabindex': [
+    'error',
+    { tags: [], roles: ['tabpanel'], allowExpressionValues: true },
+  ],
   'unicorn/catch-error-name': [
     'error',
     {
