@@ -84,30 +84,29 @@ public sealed class ReachableErrorsMovieLookup : ReachableErrorsFixtureLookup
     public override void Find() => throw Errors.MovieNotFound();
 }
 
-public sealed class ReachableErrorsFixtureController
+public sealed class ReachableErrorsFixtureController(
+    IReachableErrorsFixtureGuard guard,
+    ReachableErrorsFixtureLookup lookup)
 {
-    private readonly IReachableErrorsFixtureGuard _guard = new ReachableErrorsHostGuard();
-    private readonly ReachableErrorsFixtureLookup _lookup = new ReachableErrorsMovieLookup();
+    public static void Direct() => throw Errors.MovieNotFound();
 
-    public void Direct() => throw Errors.MovieNotFound();
+    public void ThroughInterface() => guard.Check();
 
-    public void ThroughInterface() => _guard.Check();
+    public void ThroughOverride() => lookup.Find();
 
-    public void ThroughOverride() => _lookup.Find();
-
-    public async Task Awaited()
+    public static async Task Awaited()
     {
         await Task.Yield();
         throw Errors.EventFinished();
     }
 
-    public Action InLambda() => () => throw Errors.MovieNotFound();
+    public static Action InLambda() => () => throw Errors.MovieNotFound();
 
-    public IEnumerable<int> InIterator()
+    public static IEnumerable<int> InIterator()
     {
         yield return 1;
         throw Errors.HostOnly();
     }
 
-    public int Quiet() => 1;
+    public static int Quiet() => 1;
 }
