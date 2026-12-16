@@ -26,6 +26,9 @@ const SIZE_PX: Record<AvatarSize, number> = {
   xl: 96,
 };
 
+const INITIALS_FONT_SIZE = 36;
+const INITIALS_BASELINE = 62.7;
+
 export default function Avatar({
   avatarId,
   pseudo,
@@ -60,13 +63,23 @@ export default function Avatar({
     );
   } else if (pseudo) {
     face = (
-      <span
+      <svg
+        viewBox="0 0 100 100"
         aria-hidden="true"
+        focusable="false"
         className={clsx(styles.avatar, styles.initials, styles[size], ring, faceClassName)}
         data-palette={avatarPaletteIndex(pseudo)}
       >
-        <span className={styles.initialsText}>{initialsOf(pseudo)}</span>
-      </span>
+        <text
+          x="50"
+          y={INITIALS_BASELINE}
+          textAnchor="middle"
+          fontSize={INITIALS_FONT_SIZE}
+          className={styles.initialsText}
+        >
+          {initialsOf(pseudo)}
+        </text>
+      </svg>
     );
   } else {
     face = (

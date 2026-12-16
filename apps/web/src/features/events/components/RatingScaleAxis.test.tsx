@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { LocaleProvider } from '@/shared/i18n';
 import RatingScaleAxis from '@/features/events/components/RatingScaleAxis';
+import styles from '@/features/events/components/RatingScaleAxis.module.css';
 import type { ParticipantRating } from '@/features/events/components/RatingNotes';
 
 const row = (pseudo: string, value: number | null, isSelf = false): ParticipantRating => ({
@@ -40,6 +41,22 @@ describe('RatingScaleAxis', () => {
     const { container } = renderAxis([row('Adrien', 8, true), row('Théo', 8), row('Inès', 6)]);
 
     expect(container.querySelectorAll('[data-self]')).toHaveLength(1);
+  });
+
+  it('gives a framed face room for its frame so it does not cover its neighbours', () => {
+    const framed = { ...row('Léa', 8), avatarFrame: 'flame' as const };
+    const { container } = renderAxis([framed, row('Théo', 8)]);
+
+    const faces = container.querySelectorAll('[data-axis-face]');
+    expect(faces[0]).toHaveClass(styles.framed!);
+    expect(faces[1]).not.toHaveClass(styles.framed!);
+    expect(container.querySelector('[role="img"]')).toHaveAttribute('data-framed');
+  });
+
+  it('keeps its usual height while nobody wears a frame', () => {
+    const { container } = renderAxis([row('Léa', 8), row('Théo', 6)]);
+
+    expect(container.querySelector('[role="img"]')).not.toHaveAttribute('data-framed');
   });
 
   it('places each person on the scale of the user', () => {

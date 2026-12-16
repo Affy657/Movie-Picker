@@ -85,6 +85,21 @@
 .person + .person {
   margin-top: calc(var(--space-4) * -1);
 }
+.framed {
+  composes: framed from '@/shared/components/avatarFrameGap.module.css';
+  --avatar-gap-face: var(--avatar-sm);
+  --avatar-gap-ring: var(--color-bg);
+  margin-block: var(--avatar-frame-overhang);
+}
+.framed[data-self] {
+  box-shadow: none;
+}
+.framed[data-self]::before {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+.person + .framed {
+  margin-top: calc(var(--avatar-frame-overhang) - var(--space-4));
+}
 
 .more {
   margin-bottom: var(--space-0-5);
@@ -94,6 +109,10 @@
   color: var(--color-text-muted);
 }
 
+.axis[data-framed] {
+  --line-y: var(--space-20);
+  height: calc(var(--space-20) + var(--space-8));
+}
 .axis[data-dense] {
   --line-y: var(--space-24);
   height: calc(var(--space-24) + var(--space-8));

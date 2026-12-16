@@ -18,6 +18,24 @@ describe('AvatarStack', () => {
     expect(screen.getByText('+2').parentElement).toHaveClass(styles.more!);
   });
 
+  it('gives a framed avatar room for its frame and a separating edge, and only that one', () => {
+    const { container } = render(
+      <AvatarStack
+        people={[
+          { key: '1', avatarId: null, pseudo: 'Alice', frame: 'flame' },
+          { key: '2', avatarId: null, pseudo: 'Bob' },
+          { key: '3', avatarId: null, pseudo: 'Chloé', frame: 'unknownFrame' as never },
+        ]}
+      />
+    );
+
+    const items = container.querySelectorAll(`.${styles.item}`);
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveClass(styles.framed!);
+    expect(items[1]).not.toHaveClass(styles.framed!);
+    expect(items[2]).not.toHaveClass(styles.framed!);
+  });
+
   it('is decorative by default and announces its label when labelled', () => {
     const { container, rerender } = render(<AvatarStack people={PEOPLE.slice(0, 2)} />);
     expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');

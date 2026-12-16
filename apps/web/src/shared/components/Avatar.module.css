@@ -37,19 +37,15 @@
 }
 
 .initials {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: var(--font-weight-bold);
-  line-height: var(--leading-none);
-  color: var(--color-fixed-white);
+  overflow: visible;
   user-select: none;
   -webkit-user-select: none;
-  letter-spacing: var(--tracking-wide);
 }
 
 .initialsText {
-  transform: translateY(0.13em);
+  fill: var(--color-fixed-white);
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-bold);
 }
 
 :where(.xs) {
@@ -96,20 +92,4 @@
 }
 .initials[data-palette='7'] {
   background: var(--color-avatar-7);
-}
-
-.initials.xs {
-  font-size: var(--font-size-3xs);
-}
-.initials.sm {
-  font-size: var(--font-size-2xs);
-}
-.initials.md {
-  font-size: var(--font-size-md);
-}
-.initials.lg {
-  font-size: var(--font-size-2xl);
-}
-.initials.xl {
-  font-size: var(--font-size-4xl);
 }
