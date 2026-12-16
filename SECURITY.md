@@ -28,3 +28,14 @@ Je demande de ne pas divulguer publiquement avant qu'un correctif soit en produc
 ## Versions couvertes
 
 Seule la version en production sur `https://www.movie-picker.fr` est corrigée. Le dépôt n'a pas de branche de maintenance : un correctif part de `master`.
+
+## Vérifier ce qui est en ligne
+
+Depuis décembre 2026, chaque version publiée joint à sa [release GitHub](https://github.com/Affy657/Movie-Picker/releases) la provenance de build et le SBOM CycloneDX de l'API et du site, signés par GitHub Actions avec Sigstore, ainsi que l'empreinte de chaque fichier servi. Un fichier du site se vérifie avec la CLI GitHub :
+
+```sh
+curl -so index.html https://www.movie-picker.fr/index.html
+gh attestation verify index.html --repo Affy657/Movie-Picker
+```
+
+Les notes de chaque release donnent la même vérification à partir des fichiers joints. L'image de l'API n'est pas publique : c'est la production qui vérifie sa provenance avant de la déployer, et refuse une image que `deploy.yml` n'a pas signée sur `master`.

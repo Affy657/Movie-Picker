@@ -36,11 +36,12 @@
  * provenance of what is served stays readable in the Hosting console.
  */
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, dirname, posix, relative, sep } from 'node:path';
+import { readFileSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { servedWebFiles } from './served-web-files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://firebasehosting.googleapis.com/v1beta1';
@@ -102,40 +103,13 @@ function accessToken() {
   return result.stdout.trim();
 }
 
-function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    return entry.isDirectory() ? walk(path) : [path];
-  });
-}
-
-const EXCLUDED = new Set(['route-assets.json', 'prerendered/manifest.json']);
-
-function hostingPath(file) {
-  const rel = relative(dist, file).split(sep).join(posix.sep);
-  if (rel.endsWith('.map') || EXCLUDED.has(rel)) return null;
-  if (rel.startsWith('prerendered/')) return null;
-  return `/${rel}`;
-}
-
-function prerenderedFiles() {
-  const manifest = JSON.parse(readFileSync(join(dist, 'prerendered', 'manifest.json'), 'utf8'));
-  if (!Array.isArray(manifest) || manifest.length === 0) {
-    fail('The prerender manifest is missing or empty: the build produced no prerendered route.');
-  }
-  return manifest.map(({ route, file }) => ({
-    path: posix.join(route, 'index.html'),
-    file: join(dist, 'prerendered', file),
-  }));
-}
-
 function collect() {
-  const files = [];
-  for (const file of walk(dist)) {
-    const path = hostingPath(file);
-    if (path) files.push({ path, file });
+  let files;
+  try {
+    files = servedWebFiles(dist, { withPrerender });
+  } catch (error) {
+    fail(error instanceof Error ? error.message : String(error));
   }
-  if (withPrerender) files.push(...prerenderedFiles());
   if (files.length === 0) fail(`${dist} holds nothing to publish.`);
   return files.map(({ path, file }) => {
     const gzipped = gzipSync(readFileSync(file), { level: 9 });

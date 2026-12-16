@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Security
+
+- **Des versions vérifiables** : chaque nouvelle version publiée sur GitHub est accompagnée de la provenance signée de son build et de la liste des composants du site et de l’API. N’importe quel fichier du site peut ainsi être comparé à ce qui a été construit, et la production refuse une image de l’API qui ne porte pas cette signature.
+
 ## [1.75.0] - 2026-12-16
 
 ### Added

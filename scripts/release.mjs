@@ -22,6 +22,14 @@ const FRENCH_HEADINGS = {
   Fixed: 'Corrections',
   Security: 'Sécurité',
 };
+const PRODUCTION_ORIGIN = 'https://www.movie-picker.fr';
+export const SUPPLY_CHAIN_ASSETS = {
+  apiProvenance: 'movie-picker-api.intoto.jsonl',
+  apiSbom: 'movie-picker-api.cdx.json',
+  webProvenance: 'movie-picker-web.intoto.jsonl',
+  webSbom: 'movie-picker-web.cdx.json',
+  webChecksums: 'movie-picker-web.sha256',
+};
 const LANE_PATHS = {
   dotnet: ['apps/api-dotnet/'],
   web: [
@@ -132,6 +140,32 @@ function inFrench(line) {
 
 export function releaseNotes(changelog, version) {
   return sectionLines(changelog, version).map(inFrench).join('\n').trim();
+}
+
+function repositoryOf(changelog) {
+  const url = UNRELEASED_LINK_PATTERN.exec(changelog)?.[1];
+  const repository = url ? /^https:\/\/github\.com\/([^/]+\/[^/]+)$/.exec(url)?.[1] : undefined;
+  if (!repository) throw new Error('CHANGELOG.md does not link the GitHub repository it releases.');
+  return repository;
+}
+
+export function verificationNotes(changelog, version) {
+  const repository = repositoryOf(changelog);
+  const assets = SUPPLY_CHAIN_ASSETS;
+  return [
+    '### Vérifier cette version',
+    '',
+    `Les fichiers joints décrivent ce que la production sert pour cette version : \`${assets.webChecksums}\` donne l’empreinte de chaque fichier du site, \`${assets.webSbom}\` et \`${assets.apiSbom}\` listent les composants du site et de l’API (SBOM CycloneDX), \`${assets.webProvenance}\` et \`${assets.apiProvenance}\` portent leur provenance de build et leur SBOM, signés par GitHub Actions avec Sigstore. La production ne déploie une image de l’API qu’après avoir vérifié sa provenance.`,
+    '',
+    'Tant que cette version est en ligne, un fichier du site se vérifie avec la CLI GitHub :',
+    '',
+    '```sh',
+    `curl -so index.html ${PRODUCTION_ORIGIN}/index.html`,
+    `gh attestation verify index.html --repo ${repository}`,
+    '```',
+    '',
+    `Avec les fichiers joints plutôt que l’API de GitHub : \`gh release download v${version} --repo ${repository} --pattern '*.intoto.jsonl'\`, puis \`gh attestation verify index.html --repo ${repository} --bundle ${assets.webProvenance}\`.`,
+  ].join('\n');
 }
 
 export function releaseTitle(changelog, version) {
@@ -323,6 +357,8 @@ function main() {
     }
   } else if (command === 'notes') {
     console.log(releaseNotes(readFileSync(CHANGELOG, 'utf8'), argument ?? currentVersion()));
+  } else if (command === 'verification') {
+    console.log(verificationNotes(readFileSync(CHANGELOG, 'utf8'), argument ?? currentVersion()));
   } else if (command === 'title') {
     console.log(releaseTitle(readFileSync(CHANGELOG, 'utf8'), argument ?? currentVersion()));
   } else if (command === 'target' && argument) {
@@ -333,7 +369,7 @@ function main() {
     prepare(command === '--major');
   } else {
     console.error(
-      'Usage: node scripts/release.mjs [--major] | current | since <version> | notes [version] | title [version] | target <version> | preflight'
+      'Usage: node scripts/release.mjs [--major] | current | since <version> | notes [version] | verification [version] | title [version] | target <version> | preflight'
     );
     process.exitCode = 1;
   }

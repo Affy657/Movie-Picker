@@ -12,8 +12,10 @@ import {
   releaseNotes,
   releaseTitle,
   roslynFindings,
+  SUPPLY_CHAIN_ASSETS,
   tagTarget,
   unreleasedSection,
+  verificationNotes,
   versionsAfter,
   withAppVersion,
 } from './release.mjs';
@@ -356,5 +358,35 @@ describe('release preflight', () => {
   it('finds nothing in a clean build', () => {
     assert.deepEqual(roslynFindings({ runs: [{ results: [] }] }), []);
     assert.deepEqual(roslynFindings({ runs: [{}] }), []);
+  });
+});
+
+describe('release verification notes', () => {
+  const notes = verificationNotes(changelog(FIXES_ONLY), '1.7.0');
+
+  it('opens a French section of its own', () => {
+    assert.ok(notes.startsWith('### Vérifier cette version\n'));
+  });
+
+  it('names every supply chain file the release carries', () => {
+    for (const asset of Object.values(SUPPLY_CHAIN_ASSETS)) {
+      assert.ok(notes.includes(`\`${asset}\``), `the notes name ${asset}`);
+    }
+  });
+
+  it('verifies against the repository of the changelog and the bundles of this version', () => {
+    assert.match(notes, /gh attestation verify index\.html --repo owner\/repo\n/);
+    assert.match(
+      notes,
+      /gh release download v1\.7\.0 --repo owner\/repo --pattern '\*\.intoto\.jsonl'/
+    );
+    assert.match(
+      notes,
+      new RegExp(`--bundle ${SUPPLY_CHAIN_ASSETS.webProvenance.replaceAll('.', String.raw`\.`)}`)
+    );
+  });
+
+  it('refuses a changelog without the link that names the repository', () => {
+    assert.throws(() => verificationNotes('## [1.7.0] - 2026-11-06\n', '1.7.0'), /repository/);
   });
 });
