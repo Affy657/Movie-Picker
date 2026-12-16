@@ -404,6 +404,7 @@ describe('release verification notes', () => {
     }
     assert.doesNotMatch(apiOnly, /gh attestation verify index\.html/);
     assert.doesNotMatch(webOnly, /image de l’API/);
+    assert.match(apiOnly, /à partir du commit déployé/);
   });
 
   it('finds the lanes whose signed provenance a folder holds', () => {

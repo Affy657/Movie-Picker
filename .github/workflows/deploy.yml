@@ -342,7 +342,11 @@ jobs:
           GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
         run: |
           set -eo pipefail
-          if [ -z "$GCP_PROJECT_ID" ] || grep -qF -e "$GCP_PROJECT_ID" -e docker.pkg.dev sbom.cdx.json; then
+          if [ ! -s sbom.cdx.json ]; then
+            echo "::error::Trivy wrote no SBOM for the image."
+            exit 1
+          fi
+          if [ -z "$GCP_PROJECT_ID" ] || grep -qF -e "/${GCP_PROJECT_ID}/" -e docker.pkg.dev sbom.cdx.json; then
             echo "::error::The SBOM names the registry or the project: it must not be attested, attestations of this repository are public."
             exit 1
           fi
@@ -448,10 +452,11 @@ jobs:
           vuln-type: os,library
           cache: false
           skip-setup-trivy: true
-      # Both stages: production redeploys the image the staging serves only when this workflow signed
-      # its provenance on master, from this very commit, and the staging runs the very same check on the image it just
-      # attested, so that a broken check stops the staging rather than the first production after
-      # it. The registry is read with the Docker credentials configured above.
+      # Both stages: production redeploys the image the staging serves only when this workflow
+      # signed its provenance on master, from this very commit, and the staging runs the same
+      # check on the image it just attested, so that a broken check stops the staging rather than
+      # the first production after it. The registry is read with the Docker credentials configured
+      # above.
       - name: Verify the build provenance of the image
         env:
           GH_TOKEN: ${{ github.token }}
@@ -478,12 +483,12 @@ jobs:
           OUT="$RUNNER_TEMP/supply-chain-api"
           mkdir -p "$OUT"
           cd "$OUT"
-          gh attestation verify "oci://${IMAGE}" --repo "$GITHUB_REPOSITORY" \
+          if ! gh attestation verify "oci://${IMAGE}" --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy.yml" \
             --source-ref refs/heads/master --source-digest "$GITHUB_SHA" --deny-self-hosted-runners \
             --predicate-type https://cyclonedx.org/bom --format json \
-            --jq '.[0].verificationResult.statement.predicate' > movie-picker-api.cdx.json
-          if ! jq -e '.bomFormat == "CycloneDX"' movie-picker-api.cdx.json >/dev/null; then
+            --jq '.[0].verificationResult.statement.predicate' > movie-picker-api.cdx.json \
+            || ! jq -e '.bomFormat == "CycloneDX"' movie-picker-api.cdx.json >/dev/null; then
             echo "::error::No signed CycloneDX SBOM is attested for ${IMAGE_DIGEST}: the staging run that built it must attest one."
             exit 1
           fi
@@ -1004,9 +1009,9 @@ jobs:
         with:
           name: supply-chain-web
           path: ${{ runner.temp }}/supply-chain
-      # A release whose notes announce the verification but which lacks some of the files (an
-      # upload interrupted after the release was created) gets them on a rerun; a release published
-      # without that section is left as it is.
+      # A rerun of this run tops up the files an interrupted upload left out: the notes of the
+      # release it published carry the run id in an HTML comment, and a release that another run
+      # published, or that predates these files, is left as it is.
       - name: Publish the deployed version and every version merged since the last one
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -1014,29 +1019,34 @@ jobs:
         run: |
           set -eo pipefail
           supply_chain="$RUNNER_TEMP/supply-chain"
+          marker="<!-- supply-chain-run: $GITHUB_RUN_ID -->"
           assets=()
-          mapfile -t names < <(node scripts/release.mjs assets)
-          for name in "${names[@]}"; do
+          names="$(node scripts/release.mjs assets)"
+          while IFS= read -r name; do
             if [ -f "$supply_chain/$name" ]; then
               assets+=("$supply_chain/$name")
             fi
-          done
-          mapfile -t lanes < <(node scripts/release.mjs lanes "$supply_chain")
+          done <<<"$names"
+          lanes=()
+          present="$(node scripts/release.mjs lanes "$supply_chain")"
+          if [ -n "$present" ]; then
+            mapfile -t lanes <<<"$present"
+          fi
           current="$(node scripts/release.mjs current)"
           if gh release view "v$current" >/dev/null 2>&1; then
             existing="$(gh release view "v$current" --json body,assets)"
-            if ! jq -e '.body | contains("### Vérifier cette version")' <<<"$existing" >/dev/null; then
+            if ! jq -e --arg marker "$marker" '.body // "" | contains($marker)' <<<"$existing" >/dev/null; then
               echo "v$current is already published: this deployment carries no new version."
               exit 0
             fi
             missing=()
             for asset in "${assets[@]}"; do
-              if ! jq -e --arg name "$(basename "$asset")" 'any(.assets[]; .name == $name)' <<<"$existing" >/dev/null; then
+              if ! jq -e --arg name "$(basename "$asset")" 'any(.assets[]; .name == $name and .state == "uploaded")' <<<"$existing" >/dev/null; then
                 missing+=("$asset")
               fi
             done
             if [ "${#missing[@]}" -gt 0 ]; then
-              gh release upload "v$current" "${missing[@]}"
+              gh release upload "v$current" "${missing[@]}" --clobber
             fi
             echo "v$current is already published, ${#missing[@]} missing supply chain files attached."
             exit 0
@@ -1057,7 +1067,8 @@ jobs:
               latest=true
               if [ "${#lanes[@]}" -gt 0 ]; then
                 attached=("${assets[@]}")
-                { echo; node scripts/release.mjs verification "$version" "${lanes[@]}"; } >> "$RUNNER_TEMP/notes.md"
+                verification="$(node scripts/release.mjs verification "$version" "${lanes[@]}")"
+                { echo; echo "$verification"; echo; echo "$marker"; } >> "$RUNNER_TEMP/notes.md"
               fi
             fi
             title="$(node scripts/release.mjs title "$version")"

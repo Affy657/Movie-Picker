@@ -177,7 +177,7 @@ function webVerification(repository, version) {
 function apiVerification() {
   const api = SUPPLY_CHAIN_ASSETS.api;
   return [
-    `API : \`${api.sbom}\` liste les composants de l’image (SBOM CycloneDX), et \`${api.provenance}\` porte sa provenance de build et ce SBOM, signés par GitHub Actions avec Sigstore. L’image n’est pas publique : la production ne la déploie qu’après avoir vérifié qu’elle a été construite et signée par \`deploy.yml\` sur \`master\`, à partir de ce commit.`,
+    `API : \`${api.sbom}\` liste les composants de l’image (SBOM CycloneDX), et \`${api.provenance}\` porte sa provenance de build et ce SBOM, signés par GitHub Actions avec Sigstore. L’image n’est pas publique : la production ne la déploie qu’après avoir vérifié qu’elle a été construite et signée par \`deploy.yml\` sur \`master\`, à partir du commit déployé.`,
   ];
 }
 

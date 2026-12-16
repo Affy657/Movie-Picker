@@ -114,17 +114,31 @@ describe('deploy.yml supply chain', () => {
     assert.doesNotMatch(publish, /find "\$supply_chain"/);
   });
 
-  it('attaches on a rerun the files an interrupted run left out', () => {
+  it('tops up on a rerun only the release this very run published', () => {
     const publish = deployJobs['publish-release'];
-    assert.match(publish, /--json body,assets/);
-    assert.match(publish, /### Vérifier cette version/);
+    assert.match(publish, /marker="<!-- supply-chain-run: \$GITHUB_RUN_ID -->"/);
+    assert.match(publish, /echo "\$marker"/);
+    assert.match(publish, /contains\(\$marker\)/);
+    assert.match(publish, /\.state == "uploaded"/);
+  });
+
+  it('stops when the list of files or lanes cannot be read', () => {
+    const publish = deployJobs['publish-release'];
+    assert.doesNotMatch(publish, /< <\(node/);
   });
 
   it('takes the SBOM of the image before the image carries its registry path', () => {
     const image = deployJobs.image;
-    assert.ok(image.indexOf('Image SBOM') < image.indexOf('Tag & push image'));
+    const sbom = image.indexOf('name: Image SBOM');
+    const push = image.indexOf('name: Tag & push image');
+    assert.ok(sbom >= 0 && push >= 0, 'both steps exist');
+    assert.ok(sbom < push);
     const guard = stepOf(image, 'Keep the registry path out of the SBOM');
-    assert.match(guard, /grep -qF -e "\$GCP_PROJECT_ID" -e docker\.pkg\.dev sbom\.cdx\.json/);
+    assert.match(
+      guard,
+      /grep -qF -e "\/\$\{GCP_PROJECT_ID\}\/" -e docker\.pkg\.dev sbom\.cdx\.json/
+    );
+    assert.match(guard, /\[ ! -s sbom\.cdx\.json \]/);
   });
 
   it('binds the provenance and the published SBOM of the image to the deployed commit', () => {
