@@ -113,6 +113,7 @@ export const ROUTES = {
   privacyPolicy: '/politique-de-confidentialite',
   donate: '/soutenir',
   tech: '/tech',
+  apiDocs: '/tech/api',
   releaseNotes: '/nouveautes',
   serviceStatus: '/statut',
   notifications: '/notifications',

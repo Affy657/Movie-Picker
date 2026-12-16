@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GlobalSearch;
 using MoviePicker.Api.Infrastructure.Web;
+using MoviePicker.Api.Infrastructure.Web.OpenApi;
 
 namespace MoviePicker.Api.Controllers;
 
@@ -15,6 +16,8 @@ namespace MoviePicker.Api.Controllers;
 public sealed class SearchController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("Search movies, members and lists at once")]
+    [ParameterExample("q", "dune")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.GlobalSearchPolicy)]
     [ProducesResponseType(typeof(GlobalSearchResponse), StatusCodes.Status200OK)]

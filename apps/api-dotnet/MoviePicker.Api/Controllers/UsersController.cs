@@ -29,6 +29,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class UsersController : ControllerBase
 {
     [HttpGet("search")]
+    [EndpointSummary("Search members by name or handle")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.SearchUsersPolicy)]
     [ProducesResponseType(typeof(FollowListResponse), StatusCodes.Status200OK)]
@@ -45,6 +46,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("{handle}")]
+    [EndpointSummary("Get a member's public profile")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(PublicProfileResponse), StatusCodes.Status200OK)]
@@ -62,6 +64,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("{handle}/stats")]
+    [EndpointSummary("Get a member's statistics")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(UserStatsResponse), StatusCodes.Status200OK)]
@@ -79,6 +82,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("{handle}/watched-movies")]
+    [EndpointSummary("List the movies a member watched")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(UserWatchedMoviesResponse), StatusCodes.Status200OK)]
@@ -98,6 +102,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("{handle}/proposed-movies")]
+    [EndpointSummary("List the movies a member proposed")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(UserProposedMoviesResponse), StatusCodes.Status200OK)]
@@ -116,6 +121,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("{handle}/watchlist")]
+    [EndpointSummary("Get a member's watchlist")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(WatchlistResponse), StatusCodes.Status200OK)]
@@ -135,6 +141,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/handle-availability")]
+    [EndpointSummary("Check whether a handle is available")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.SearchUsersPolicy)]
     [ProducesResponseType(typeof(HandleAvailabilityResponse), StatusCodes.Status200OK)]
@@ -152,6 +159,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/watched-movies")]
+    [EndpointSummary("List the movies the account watched")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(UserWatchedMoviesResponse), StatusCodes.Status200OK)]
@@ -169,6 +177,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/proposed-movies")]
+    [EndpointSummary("List the movies the account proposed")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(UserProposedMoviesResponse), StatusCodes.Status200OK)]
@@ -185,6 +194,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/night-movies")]
+    [EndpointSummary("List the movies watched at the account's movie nights")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(MyNightMoviesResponse), StatusCodes.Status200OK)]
@@ -199,6 +209,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/following-watched-movies")]
+    [EndpointSummary("List the movies recently watched by followed members")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(UserWatchedMoviesResponse), StatusCodes.Status200OK)]
@@ -215,6 +226,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/year-reviews/{year:int}")]
+    [EndpointSummary("Get the account's year in review")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(PersonalYearReviewResponse), StatusCodes.Status200OK)]
@@ -231,6 +243,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/event-templates")]
+    [EndpointSummary("List the account's movie night templates")]
     [Authorize]
     [ProducesResponseType(typeof(EventTemplateListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -243,6 +256,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPost("me/event-templates")]
+    [EndpointSummary("Create a movie night template")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(EventTemplateResponse), StatusCodes.Status201Created)]
@@ -259,6 +273,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPut("me/event-templates/{templateId}")]
+    [EndpointSummary("Update a movie night template")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(EventTemplateResponse), StatusCodes.Status200OK)]
@@ -277,6 +292,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/event-templates/{templateId}")]
+    [EndpointSummary("Delete a movie night template")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -293,6 +309,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/sessions")]
+    [EndpointSummary("List the account's active sessions")]
     [Authorize]
     [ProducesResponseType(typeof(ActiveSessionListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -305,6 +322,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/sessions/others")]
+    [EndpointSummary("Sign out every other session")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -319,6 +337,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/sessions/{sessionId}")]
+    [EndpointSummary("Sign out a session")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -335,6 +354,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPost("me/favorites")]
+    [EndpointSummary("Add a favorite movie to the profile")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(FavoriteListResponse), StatusCodes.Status200OK)]
@@ -353,6 +373,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/favorites/{tmdbId:int}")]
+    [EndpointSummary("Remove a favorite movie from the profile")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(FavoriteListResponse), StatusCodes.Status200OK)]
@@ -371,6 +392,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/popcorn-scores")]
+    [EndpointSummary("Get the account's Popcorn game scores")]
     [EnableRateLimiting(RateLimitingExtensions.PopcornScorePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(PopcornScoresResponse), StatusCodes.Status200OK)]
@@ -386,6 +408,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPost("me/popcorn-scores")]
+    [EndpointSummary("Record a Popcorn game score")]
     [EnableRateLimiting(RateLimitingExtensions.PopcornScorePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(PopcornScoresResponse), StatusCodes.Status200OK)]
@@ -403,6 +426,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPut("me/avatar-photo")]
+    [EndpointSummary("Upload an avatar photo")]
     [EnableRateLimiting(RateLimitingExtensions.AvatarPhotoUploadPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AvatarPhotoUploadPolicy)]
     [Authorize]
@@ -421,6 +445,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/avatar-photo")]
+    [EndpointSummary("Delete the avatar photo")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -436,6 +461,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("me/avatar-frames")]
+    [EndpointSummary("List the avatar frames and how to unlock them")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(AvatarFramesResponse), StatusCodes.Status200OK)]
@@ -451,6 +477,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPut("me/avatar-frame")]
+    [EndpointSummary("Wear an unlocked avatar frame")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -468,6 +495,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/avatar-frame")]
+    [EndpointSummary("Remove the avatar frame")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -483,6 +511,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPut("me/banner")]
+    [EndpointSummary("Set the profile banner from a movie backdrop")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -501,6 +530,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/banner")]
+    [EndpointSummary("Remove the profile banner")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -516,6 +546,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPut("me/banner-photo")]
+    [EndpointSummary("Upload a profile banner photo")]
     [EnableRateLimiting(RateLimitingExtensions.BannerPhotoUploadPolicy)]
     [SharedRateLimit(RateLimitingExtensions.BannerPhotoUploadPolicy)]
     [Authorize]
@@ -535,6 +566,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("me/banner-photo")]
+    [EndpointSummary("Delete the profile banner photo")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -550,6 +582,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPost("{handle}/photo-reports")]
+    [EndpointSummary("Report a member's photo")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.ProfilePhotoReportPolicy)]
     [SharedRateLimit(RateLimitingExtensions.ProfilePhotoReportPolicy)]
@@ -571,6 +604,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPost("{handle}/follow")]
+    [EndpointSummary("Follow a member")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.FollowMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -589,6 +623,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpDelete("{handle}/follow")]
+    [EndpointSummary("Unfollow a member")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.FollowMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -606,6 +641,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("{handle}/following")]
+    [EndpointSummary("List the members someone follows")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(FollowListResponse), StatusCodes.Status200OK)]
@@ -623,6 +659,7 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpGet("{handle}/followers")]
+    [EndpointSummary("List a member's followers")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(FollowListResponse), StatusCodes.Status200OK)]

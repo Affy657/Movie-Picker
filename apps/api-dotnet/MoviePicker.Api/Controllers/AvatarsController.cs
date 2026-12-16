@@ -11,6 +11,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class AvatarsController : ControllerBase
 {
     [HttpGet("{key}")]
+    [EndpointSummary("Get an uploaded avatar photo")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.AvatarPhotosPolicy)]
     [Produces("image/jpeg", "image/png", "image/webp")]

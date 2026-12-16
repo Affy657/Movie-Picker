@@ -73,7 +73,7 @@ public sealed class MoviePickerExceptionFilter : IExceptionFilter
             ? ErrorCodes.RequestTooLarge
             : ErrorCodes.ValidationFailed;
 
-    private static int ToHttpStatus(ErrorKind kind) => kind switch
+    internal static int ToHttpStatus(ErrorKind kind) => kind switch
     {
         ErrorKind.InvalidInput => StatusCodes.Status400BadRequest,
         ErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,

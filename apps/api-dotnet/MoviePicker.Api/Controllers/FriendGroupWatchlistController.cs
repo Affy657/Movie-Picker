@@ -18,6 +18,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class FriendGroupWatchlistController : ControllerBase
 {
     [HttpGet("watchlists")]
+    [EndpointSummary("List the shared watchlists of the account's friend groups")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(FriendGroupWatchlistsResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> List(
@@ -32,6 +33,7 @@ public sealed class FriendGroupWatchlistController : ControllerBase
     }
 
     [HttpGet("{id}/watchlist")]
+    [EndpointSummary("Get the shared watchlist of a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(FriendGroupWatchlistResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -45,6 +47,7 @@ public sealed class FriendGroupWatchlistController : ControllerBase
     }
 
     [HttpGet("{id}/shared-wishes")]
+    [EndpointSummary("List the movies several members of a group want to see")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
     [ProducesResponseType(typeof(FriendGroupSharedWishesResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -58,6 +61,7 @@ public sealed class FriendGroupWatchlistController : ControllerBase
     }
 
     [HttpGet("{id}/watchlist/availability")]
+    [EndpointSummary("Get the streaming availability of a group watchlist")]
     [EnableRateLimiting(RateLimitingExtensions.WatchlistReadPolicy)]
     [ProducesResponseType(typeof(WatchlistAvailabilityResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -71,6 +75,7 @@ public sealed class FriendGroupWatchlistController : ControllerBase
     }
 
     [HttpPost("{id}/watchlist/items")]
+    [EndpointSummary("Add a movie to a group watchlist")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(MovieListItemResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(MovieListItemResponse), StatusCodes.Status200OK)]
@@ -89,6 +94,7 @@ public sealed class FriendGroupWatchlistController : ControllerBase
     }
 
     [HttpDelete("{id}/watchlist/items/{tmdbId:int}")]
+    [EndpointSummary("Remove a movie from a group watchlist")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

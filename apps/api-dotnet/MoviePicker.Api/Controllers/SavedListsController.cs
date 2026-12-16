@@ -17,6 +17,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class SavedListsController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("List the lists the account saved")]
     [EnableRateLimiting(RateLimitingExtensions.SavedListReadPolicy)]
     [ProducesResponseType(typeof(SavedListsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -31,6 +32,7 @@ public sealed class SavedListsController : ControllerBase
     }
 
     [HttpPost]
+    [EndpointSummary("Save a list to the account")]
     [EnableRateLimiting(RateLimitingExtensions.SavedListMutationPolicy)]
     [ProducesResponseType(typeof(SavedListSummaryResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(SavedListSummaryResponse), StatusCodes.Status200OK)]
@@ -49,6 +51,7 @@ public sealed class SavedListsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [EndpointSummary("Get a saved list")]
     [EnableRateLimiting(RateLimitingExtensions.SavedListReadPolicy)]
     [ProducesResponseType(typeof(SavedListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -62,6 +65,7 @@ public sealed class SavedListsController : ControllerBase
     }
 
     [HttpPatch("{id}")]
+    [EndpointSummary("Update a saved list")]
     [EnableRateLimiting(RateLimitingExtensions.SavedListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -78,6 +82,7 @@ public sealed class SavedListsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [EndpointSummary("Remove a saved list")]
     [EnableRateLimiting(RateLimitingExtensions.SavedListMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(
@@ -91,6 +96,7 @@ public sealed class SavedListsController : ControllerBase
     }
 
     [HttpPost("{id}/copy")]
+    [EndpointSummary("Copy a saved list into an editable list")]
     [EnableRateLimiting(RateLimitingExtensions.SavedListMutationPolicy)]
     [ProducesResponseType(typeof(MovieListResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

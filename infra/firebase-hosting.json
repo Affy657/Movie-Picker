@@ -14,6 +14,7 @@
       "glob": "/@(decouvrir|new|login|register|bienvenue|forgot-password|reset|verify-email|mentions-legales|politique-de-confidentialite|soutenir|tech|nouveautes|statut|my-events|watchlist|listes|groupes|notifications)",
       "path": "/index.html"
     },
+    { "glob": "/tech/api", "path": "/index.html" },
     { "glob": "/auth/callback", "path": "/index.html" },
     { "glob": "/settings", "path": "/index.html" },
     { "glob": "/settings/**", "path": "/index.html" },

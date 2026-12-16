@@ -283,6 +283,7 @@ function prepare(forceMajor) {
   const previous = currentVersion();
   const kind = forceMajor ? 'major' : bump;
   const version = freeVersion(previous, kind, tagPublished);
+  execFileSync('node', ['scripts/api-changelog.mjs', version], { cwd: ROOT, stdio: 'inherit' });
   writeFileSync(CHANGELOG, releaseChangelog(changelog, { previous, version, date: parisDate() }));
   writeFileSync(
     APP_VERSION_SOURCE,

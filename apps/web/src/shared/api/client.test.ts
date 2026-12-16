@@ -1,5 +1,6 @@
 import { afterEach, describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
 import {
+  apiBaseUrl,
   apiPath,
   apiUrl,
   DEFAULT_REQUEST_TIMEOUT_MS,
@@ -25,6 +26,13 @@ describe('apiUrl', () => {
 
   it('reaches the readiness probe outside the /api/v1 version', () => {
     expect(apiUrl('/health/ready')).toMatch(/^https?:\/\/[^/]+\/health\/ready$/);
+  });
+});
+
+describe('apiBaseUrl', () => {
+  it('is the base every API address starts with, without a trailing slash', () => {
+    expect(apiBaseUrl()).toMatch(/^https?:\/\/[^/]+$/);
+    expect(apiUrl('/health')).toBe(`${apiBaseUrl()}/health`);
   });
 });
 

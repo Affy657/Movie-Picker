@@ -111,6 +111,13 @@ describe('ScrollToTop', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
+  it('leaves the scroll alone when only the anchor of the page changes', async () => {
+    const user = userEvent.setup();
+    renderApp('/#faq');
+    await user.click(screen.getByRole('link', { name: 'Explorer' }));
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it('takes over the scroll restoration of the browser', () => {
     renderApp();
     expect(window.history.scrollRestoration).toBe('manual');

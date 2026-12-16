@@ -10,6 +10,7 @@ interface VisitedEntry {
   key: string;
   pathname: string;
   search: string;
+  hash: string;
 }
 
 function maxScrollY(): number {
@@ -69,7 +70,7 @@ export default function ScrollToTop() {
   useLayoutEffect(() => {
     const previous = currentEntry.current;
     if (previous?.key === key) return;
-    currentEntry.current = { key, pathname, search };
+    currentEntry.current = { key, pathname, search, hash };
     cancelRestore.current();
 
     if (previous) {
@@ -81,9 +82,10 @@ export default function ScrollToTop() {
       const targetY = scrollYByEntry.current.get(key) ?? storedScrollY(key);
       if (targetY !== null) cancelRestore.current = restoreScrollY(targetY);
     } else {
-      const isFilterChangeOnSamePage =
-        previous?.pathname === pathname && previous.search !== search;
-      if (!hash && !isFilterChangeOnSamePage) window.scrollTo(0, 0);
+      const isSamePage = previous?.pathname === pathname;
+      const isFilterChangeOnSamePage = isSamePage && previous.search !== search;
+      const isAnchorChangeOnSamePage = isSamePage && previous.hash !== hash;
+      if (!hash && !isFilterChangeOnSamePage && !isAnchorChangeOnSamePage) window.scrollTo(0, 0);
     }
     currentScrollY.current = window.scrollY;
   }, [key, pathname, search, hash, navigationType]);

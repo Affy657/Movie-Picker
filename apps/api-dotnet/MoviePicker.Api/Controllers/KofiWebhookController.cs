@@ -12,6 +12,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class KofiWebhookController : ControllerBase
 {
     [HttpPost]
+    [EndpointSummary("Receive a Ko-fi donation notification")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.KofiWebhookPolicy)]
     [SharedRateLimit(RateLimitingExtensions.KofiWebhookPolicy)]

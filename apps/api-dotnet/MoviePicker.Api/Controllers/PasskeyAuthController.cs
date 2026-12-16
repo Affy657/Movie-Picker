@@ -17,11 +17,13 @@ namespace MoviePicker.Api.Controllers;
 public sealed class PasskeyAuthController : ControllerBase
 {
     [HttpPost("sign-in/options")]
+    [EndpointSummary("Get the WebAuthn options to sign in with a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
     [ProducesResponseType(typeof(PasskeyOptionsResponse), StatusCodes.Status200OK)]
     public IActionResult StartSignIn([FromServices] IPasskeySignInHandler handler) => Ok(handler.Start());
 
     [HttpPost("sign-in")]
+    [EndpointSummary("Sign in with a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthLoginPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthLoginPolicy)]
     [ProducesResponseType(typeof(PasskeySignInResponse), StatusCodes.Status200OK)]
@@ -40,6 +42,7 @@ public sealed class PasskeyAuthController : ControllerBase
     }
 
     [HttpPost("sign-up/options")]
+    [EndpointSummary("Get the WebAuthn options to create an account with a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthRegisterPolicy)]
     [ProducesResponseType(typeof(PasskeyOptionsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -51,6 +54,7 @@ public sealed class PasskeyAuthController : ControllerBase
         Ok(await handler.StartAsync(request, ct));
 
     [HttpPost("sign-up")]
+    [EndpointSummary("Create an account with a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthRegisterPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthRegisterPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthRegisterHourlyPolicy)]

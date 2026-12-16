@@ -54,9 +54,13 @@ function reportUnauthorizedResponse(url: string): void {
   for (const listener of unauthorizedListeners) listener(url);
 }
 
+export function apiBaseUrl(): string {
+  return API_BASE.replace(/\/$/, '');
+}
+
 export function apiUrl(path: string): string {
   const p = path.startsWith('/') ? path : `/${path}`;
-  const base = API_BASE.replace(/\/$/, '');
+  const base = apiBaseUrl();
   if (p.startsWith('/api/') || p === '/health' || p.startsWith('/health/')) {
     return `${base}${p}`;
   }

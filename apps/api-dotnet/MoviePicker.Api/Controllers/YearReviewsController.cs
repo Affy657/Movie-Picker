@@ -12,6 +12,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class YearReviewsController : ControllerBase
 {
     [HttpGet("{slug}")]
+    [EndpointSummary("Get a shared year in review")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.YearReviewPolicy)]
     [ProducesResponseType(typeof(GroupYearReviewResponse), StatusCodes.Status200OK)]

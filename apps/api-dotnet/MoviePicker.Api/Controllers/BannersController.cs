@@ -11,6 +11,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class BannersController : ControllerBase
 {
     [HttpGet("{key}")]
+    [EndpointSummary("Get an uploaded profile banner photo")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.BannerPhotosPolicy)]
     [Produces("image/jpeg", "image/png", "image/webp")]

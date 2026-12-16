@@ -1,0 +1,1761 @@
+[
+  {
+    "version": "1.72.0",
+    "date": "2026-12-14",
+    "addedRoutes": [
+      "GET /api/v1/events/{slug}/calendar.ics"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.68.0",
+    "date": "2026-12-13",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "MovieDetailsResponse",
+        "fields": [
+          "frenchReleaseDate",
+          "networks",
+          "nextEpisode",
+          "productionCompanies",
+          "revenue",
+          "seriesStatus"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.67.0",
+    "date": "2026-12-13",
+    "addedRoutes": [
+      "POST /api/v1/auth/guest/resume",
+      "POST /api/v1/events/{slug}/guest-join"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventParticipantSummaryResponse",
+        "fields": [
+          "isGuest"
+        ]
+      },
+      {
+        "schema": "ParticipantResponse",
+        "fields": [
+          "isGuest"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "isGuest"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.63.0",
+    "date": "2026-12-12",
+    "addedRoutes": [
+      "GET /api/v1/groups/{id}/shared-wishes"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.62.4",
+    "date": "2026-12-12",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EligibleFollowItem",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "FriendGroupInvitableUserResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "FriendGroupPendingInvitationResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "FriendGroupPersonResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "FriendGroupPreviewPersonResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "ListCreatorResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "MovieListInvitableUserResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "MovieListInviterResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "MovieListMemberResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "MovieListPendingInvitationResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "MovieListPersonResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "MovieNightViewerResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "MyEventParticipantPreviewDto",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "NightMovieProposerResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "PopcornPlayerResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "RemovedPersonResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "UserNotificationItem",
+        "fields": [
+          "actorAvatarFrame"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.62.0",
+    "date": "2026-12-12",
+    "addedRoutes": [
+      "GET /api/v1/movies/letterboxd-top",
+      "GET /api/v1/movies/letterboxd-top/ranks",
+      "PATCH /api/v1/saved-lists/{id}"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ExportedSavedList",
+        "fields": [
+          "showsRanksOnCards"
+        ]
+      },
+      {
+        "schema": "SavedListResponse",
+        "fields": [
+          "showsRanksOnCards"
+        ]
+      },
+      {
+        "schema": "SavedListSummaryResponse",
+        "fields": [
+          "showsRanksOnCards"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.61.0",
+    "date": "2026-12-12",
+    "addedRoutes": [
+      "DELETE /api/v1/users/me/avatar-frame",
+      "GET /api/v1/users/me/avatar-frames",
+      "PUT /api/v1/users/me/avatar-frame"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventParticipantSummaryResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "FollowUserItem",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "FriendGroupMemberResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "PublicProfileResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "avatarFrame"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.60.0",
+    "date": "2026-12-11",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventReminderPassResult",
+        "fields": [
+          "streamingArrivalsNotified"
+        ]
+      },
+      {
+        "schema": "UserNotificationItem",
+        "fields": [
+          "movieMediaType",
+          "movieTmdbId",
+          "providers"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.59.0",
+    "date": "2026-12-11",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "GroupYearReviewResponse",
+        "fields": [
+          "agreed",
+          "regulars"
+        ]
+      },
+      {
+        "schema": "YearReviewFilmResponse",
+        "fields": [
+          "genreIds"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.57.0",
+    "date": "2026-12-11",
+    "addedRoutes": [
+      "GET /api/v1/groups/{id}/watchlist/availability"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.56.0",
+    "date": "2026-12-10",
+    "addedRoutes": [
+      "GET /api/v1/users/me/year-reviews/{year}"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventReminderPassResult",
+        "fields": [
+          "yearReviewsAnnounced"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.55.0",
+    "date": "2026-12-10",
+    "addedRoutes": [
+      "GET /api/v1/users/me/popcorn-scores",
+      "POST /api/v1/users/me/popcorn-scores"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "popcornBest",
+          "popcornWeek",
+          "popcornWeekBest"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.54.0",
+    "date": "2026-12-10",
+    "addedRoutes": [
+      "GET /api/v1/movies/tmdb/{tmdbId}/letterboxd-rating"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventConfigResponse",
+        "fields": [
+          "letterboxdRatings"
+        ]
+      },
+      {
+        "schema": "EventTemplateResponse",
+        "fields": [
+          "letterboxdRatings"
+        ]
+      },
+      {
+        "schema": "PatchEventConfigRequest",
+        "fields": [
+          "letterboxdRatings"
+        ]
+      },
+      {
+        "schema": "SaveEventTemplateRequest",
+        "fields": [
+          "letterboxdRatings"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.52.0",
+    "date": "2026-12-09",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventConfigResponse",
+        "fields": [
+          "maxAgeRating"
+        ]
+      },
+      {
+        "schema": "EventTemplateResponse",
+        "fields": [
+          "maxAgeRating"
+        ]
+      },
+      {
+        "schema": "MovieDetailsResponse",
+        "fields": [
+          "ageRating"
+        ]
+      },
+      {
+        "schema": "MovieWithScoreResponse",
+        "fields": [
+          "ageRating"
+        ]
+      },
+      {
+        "schema": "PatchEventConfigRequest",
+        "fields": [
+          "clearMaxAgeRating",
+          "maxAgeRating"
+        ]
+      },
+      {
+        "schema": "SaveEventTemplateRequest",
+        "fields": [
+          "maxAgeRating"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.49.0",
+    "date": "2026-12-01",
+    "addedRoutes": [
+      "GET /api/v1/people/{personId}/credits",
+      "GET /api/v1/people/search"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ImposedThemeRequest",
+        "fields": [
+          "personId"
+        ]
+      },
+      {
+        "schema": "ImposedThemeResponse",
+        "fields": [
+          "person"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.48.0",
+    "date": "2026-11-30",
+    "addedRoutes": [
+      "DELETE /api/v1/groups/{id}/year-reviews/{year}/share",
+      "GET /api/v1/groups/{id}/year-reviews/{year}",
+      "GET /api/v1/year-reviews/{slug}",
+      "POST /api/v1/groups/{id}/year-reviews/{year}/share"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.47.0",
+    "date": "2026-11-30",
+    "addedRoutes": [
+      "GET /api/v1/movies/tmdb/{tmdbId}/trigger-warnings"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "hiddenTriggerWarnings"
+        ]
+      },
+      {
+        "schema": "PatchUserProfileRequest",
+        "fields": [
+          "hiddenTriggerWarnings"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "hiddenTriggerWarnings"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.46.0",
+    "date": "2026-11-30",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventConfigResponse",
+        "fields": [
+          "imposedTheme"
+        ]
+      },
+      {
+        "schema": "EventTemplateResponse",
+        "fields": [
+          "imposedTheme"
+        ]
+      },
+      {
+        "schema": "PatchEventConfigRequest",
+        "fields": [
+          "imposedTheme"
+        ]
+      },
+      {
+        "schema": "SaveEventTemplateRequest",
+        "fields": [
+          "imposedTheme"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.45.0",
+    "date": "2026-11-29",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "MovieWithScoreResponse",
+        "fields": [
+          "mySeenAutomatic"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.44.0",
+    "date": "2026-11-29",
+    "addedRoutes": [
+      "DELETE /api/v1/events/{slug}/movies/{movieId}/reactions",
+      "PUT /api/v1/events/{slug}/movies/{movieId}/reactions"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ExportedParticipation",
+        "fields": [
+          "reactions"
+        ]
+      },
+      {
+        "schema": "MovieWithScoreResponse",
+        "fields": [
+          "reactions"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.43.0",
+    "date": "2026-11-29",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventConfigResponse",
+        "fields": [
+          "hideAdultTitles"
+        ]
+      },
+      {
+        "schema": "EventTemplateResponse",
+        "fields": [
+          "hideAdultTitles"
+        ]
+      },
+      {
+        "schema": "MovieDetailsResponse",
+        "fields": [
+          "contentWarnings"
+        ]
+      },
+      {
+        "schema": "MovieWithScoreResponse",
+        "fields": [
+          "contentWarnings"
+        ]
+      },
+      {
+        "schema": "PatchEventConfigRequest",
+        "fields": [
+          "hideAdultTitles"
+        ]
+      },
+      {
+        "schema": "SaveEventTemplateRequest",
+        "fields": [
+          "hideAdultTitles"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.42.0",
+    "date": "2026-11-29",
+    "addedRoutes": [
+      "DELETE /api/v1/groups/{id}/watchlist/items/{tmdbId}",
+      "GET /api/v1/groups/{id}/watchlist",
+      "GET /api/v1/groups/watchlists",
+      "POST /api/v1/groups/{id}/watchlist/items"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "titlesAddedToGroupLists"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.41.0",
+    "date": "2026-11-29",
+    "addedRoutes": [
+      "DELETE /api/v1/groups/{id}/availability-poll/{pollId}",
+      "DELETE /api/v1/groups/{id}/availability-poll/{pollId}/answers/{slotId}",
+      "PATCH /api/v1/groups/{id}/availability-poll/{pollId}",
+      "POST /api/v1/groups/{id}/availability-poll",
+      "PUT /api/v1/groups/{id}/availability-poll/{pollId}/answers/{slotId}"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "CreateEventRequest",
+        "fields": [
+          "availabilityPollId"
+        ]
+      },
+      {
+        "schema": "FriendGroupDetailResponse",
+        "fields": [
+          "availabilityPoll"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.39.0",
+    "date": "2026-11-29",
+    "addedRoutes": [
+      "DELETE /api/v1/auth/me/passkeys/{passkeyId}",
+      "GET /api/v1/auth/me/passkeys",
+      "PATCH /api/v1/auth/me/passkeys/{passkeyId}",
+      "POST /api/v1/auth/me/passkeys",
+      "POST /api/v1/auth/me/passkeys/options",
+      "POST /api/v1/auth/me/passkeys/prompt-snooze",
+      "POST /api/v1/auth/passkeys/sign-in",
+      "POST /api/v1/auth/passkeys/sign-in/options",
+      "POST /api/v1/auth/passkeys/sign-up",
+      "POST /api/v1/auth/passkeys/sign-up/options"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "passkeys"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "passkeyCount",
+          "passkeyPromptSnoozedUntil"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.37.0",
+    "date": "2026-11-27",
+    "addedRoutes": [
+      "DELETE /api/v1/users/me/sessions/{sessionId}",
+      "DELETE /api/v1/users/me/sessions/others",
+      "GET /api/v1/users/me/sessions"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "signedInDevices"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.36.0",
+    "date": "2026-11-27",
+    "addedRoutes": [
+      "DELETE /api/v1/auth/me/two-factor",
+      "POST /api/v1/auth/me/two-factor",
+      "POST /api/v1/auth/me/two-factor/backup-codes",
+      "POST /api/v1/auth/me/two-factor/setup",
+      "POST /api/v1/auth/two-factor/verify"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "twoFactorEnabledAt"
+        ]
+      },
+      {
+        "schema": "LoginResponse",
+        "fields": [
+          "twoFactorRequired"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "backupCodesRemaining",
+          "twoFactorEnabled"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.35.0",
+    "date": "2026-11-27",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "knownDevices"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.33.0",
+    "date": "2026-11-26",
+    "addedRoutes": [
+      "DELETE /api/v1/events/{slug}",
+      "DELETE /api/v1/events/{slug}/co-hosts/{participantId}",
+      "DELETE /api/v1/events/{slug}/movies/{movieId}",
+      "DELETE /api/v1/events/{slug}/movies/{movieId}/note",
+      "DELETE /api/v1/events/{slug}/movies/{movieId}/rating",
+      "DELETE /api/v1/events/{slug}/movies/{movieId}/seen",
+      "DELETE /api/v1/events/{slug}/movies/{movieId}/vote",
+      "DELETE /api/v1/events/{slug}/participants/{participantId}",
+      "DELETE /api/v1/events/{slug}/removed-people/{userId}",
+      "DELETE /api/v1/events/{slug}/wheel",
+      "DELETE /api/v1/events/{slug}/winners/{movieId}",
+      "GET /api/v1/events/{slug}/config",
+      "GET /api/v1/events/{slug}/invitations/eligible-follows",
+      "GET /api/v1/events/{slug}/movies",
+      "GET /api/v1/events/{slug}/stream",
+      "GET /api/v1/events/limits",
+      "GET /api/v1/events/slug/{slug}",
+      "PATCH /api/v1/events/{slug}/config",
+      "POST /api/v1/auth/email-verification/confirm",
+      "POST /api/v1/auth/me/email-verification",
+      "POST /api/v1/events/{slug}/close",
+      "POST /api/v1/events/{slug}/invitations",
+      "POST /api/v1/events/{slug}/join",
+      "POST /api/v1/events/{slug}/movies",
+      "POST /api/v1/events/{slug}/movies/{movieId}/seen",
+      "POST /api/v1/events/{slug}/movies/{movieId}/vote",
+      "POST /api/v1/events/{slug}/wheel",
+      "POST /api/v1/events/{slug}/wheel/announce",
+      "POST /api/v1/events/{slug}/winner",
+      "POST /api/v1/users/{handle}/photo-reports",
+      "PUT /api/v1/events/{slug}/co-hosts/{participantId}",
+      "PUT /api/v1/events/{slug}/movies/{movieId}/note",
+      "PUT /api/v1/events/{slug}/movies/{movieId}/rating",
+      "PUT /api/v1/events/{slug}/movies/{movieId}/wheel-exclusion",
+      "PUT /api/v1/events/{slug}/presence",
+      "PUT /api/v1/events/{slug}/rating-prompt"
+    ],
+    "removedRoutes": [
+      "DELETE /api/v1/events/{idOrSlug}",
+      "DELETE /api/v1/events/{idOrSlug}/co-hosts/{participantId}",
+      "DELETE /api/v1/events/{idOrSlug}/movies/{movieId}",
+      "DELETE /api/v1/events/{idOrSlug}/movies/{movieId}/note",
+      "DELETE /api/v1/events/{idOrSlug}/movies/{movieId}/rating",
+      "DELETE /api/v1/events/{idOrSlug}/movies/{movieId}/seen",
+      "DELETE /api/v1/events/{idOrSlug}/movies/{movieId}/vote",
+      "DELETE /api/v1/events/{idOrSlug}/participants/{participantId}",
+      "DELETE /api/v1/events/{idOrSlug}/wheel",
+      "DELETE /api/v1/events/{idOrSlug}/winners/{movieId}",
+      "GET /api/v1/events/{idOrSlug}/config",
+      "GET /api/v1/events/{idOrSlug}/invitations/eligible-follows",
+      "GET /api/v1/events/{idOrSlug}/movies",
+      "GET /api/v1/events/{idOrSlug}/stream",
+      "GET /api/v1/events/slug/{idOrSlug}",
+      "PATCH /api/v1/events/{idOrSlug}/config",
+      "POST /api/v1/events/{idOrSlug}/close",
+      "POST /api/v1/events/{idOrSlug}/invitations",
+      "POST /api/v1/events/{idOrSlug}/join",
+      "POST /api/v1/events/{idOrSlug}/movies",
+      "POST /api/v1/events/{idOrSlug}/movies/{movieId}/seen",
+      "POST /api/v1/events/{idOrSlug}/movies/{movieId}/vote",
+      "POST /api/v1/events/{idOrSlug}/wheel",
+      "POST /api/v1/events/{idOrSlug}/wheel/announce",
+      "POST /api/v1/events/{idOrSlug}/winner",
+      "PUT /api/v1/events/{idOrSlug}/co-hosts/{participantId}",
+      "PUT /api/v1/events/{idOrSlug}/movies/{movieId}/note",
+      "PUT /api/v1/events/{idOrSlug}/movies/{movieId}/rating",
+      "PUT /api/v1/events/{idOrSlug}/movies/{movieId}/wheel-exclusion",
+      "PUT /api/v1/events/{idOrSlug}/presence"
+    ],
+    "addedFields": [
+      {
+        "schema": "EventDetailResponse",
+        "fields": [
+          "ratingPromptDue",
+          "removedPeople"
+        ]
+      },
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "emailVerifiedAt"
+        ]
+      },
+      {
+        "schema": "RegisterRequest",
+        "fields": [
+          "locale"
+        ]
+      },
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "titlesAddedToOthersLists"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "emailVerifiedAt"
+        ]
+      },
+      {
+        "schema": "UserWatchedMoviesResponse",
+        "fields": [
+          "hasMore"
+        ]
+      },
+      {
+        "schema": "WatchlistAvailabilityResponse",
+        "fields": [
+          "hasMore"
+        ]
+      }
+    ],
+    "removedFields": [
+      {
+        "schema": "CreateIdeaSuggestionRequest",
+        "fields": [
+          "attachments"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "1.32.1",
+    "date": "2026-11-25",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "LetterboxdSyncResponse",
+        "fields": [
+          "lists"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.32.0",
+    "date": "2026-11-25",
+    "addedRoutes": [
+      "DELETE /api/v1/events/{idOrSlug}/co-hosts/{participantId}",
+      "PUT /api/v1/events/{idOrSlug}/co-hosts/{participantId}"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventConfigResponse",
+        "fields": [
+          "anonymousProposals"
+        ]
+      },
+      {
+        "schema": "EventParticipantSummaryResponse",
+        "fields": [
+          "isCoHost"
+        ]
+      },
+      {
+        "schema": "EventTemplateResponse",
+        "fields": [
+          "anonymousProposals"
+        ]
+      },
+      {
+        "schema": "PatchEventConfigRequest",
+        "fields": [
+          "anonymousProposals"
+        ]
+      },
+      {
+        "schema": "SaveEventTemplateRequest",
+        "fields": [
+          "anonymousProposals"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.30.0",
+    "date": "2026-11-23",
+    "addedRoutes": [
+      "POST /api/v1/auth/password-reset/verify"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventDetailResponse",
+        "fields": [
+          "viewerRemoved"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.29.0",
+    "date": "2026-11-23",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "GlobalSearchResponse",
+        "fields": [
+          "groups",
+          "lists",
+          "publicLists",
+          "sagas"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.28.0",
+    "date": "2026-11-23",
+    "addedRoutes": [
+      "GET /api/v1/search"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.27.2",
+    "date": "2026-11-22",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "FriendGroupDetailResponse",
+        "fields": [
+          "cover",
+          "stats"
+        ]
+      },
+      {
+        "schema": "MyGroupsResponse",
+        "fields": [
+          "showcases"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.26.0",
+    "date": "2026-11-20",
+    "addedRoutes": [
+      "GET /api/v1/groups/{id}/ranking"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.25.0",
+    "date": "2026-11-20",
+    "addedRoutes": [
+      "GET /api/v1/users/me/handle-availability"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.24.0",
+    "date": "2026-11-20",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "EventParticipantSummaryResponse",
+        "fields": [
+          "accentColor"
+        ]
+      },
+      {
+        "schema": "PublicProfileResponse",
+        "fields": [
+          "accentColor"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.23.0",
+    "date": "2026-11-20",
+    "addedRoutes": [
+      "POST /api/v1/letterboxd/export/import",
+      "POST /api/v1/letterboxd/export/read"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "LetterboxdImportConfirmRequest",
+        "fields": [
+          "fromExport"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.22.0",
+    "date": "2026-11-20",
+    "addedRoutes": [
+      "DELETE /api/v1/groups/{id}",
+      "DELETE /api/v1/groups/{id}/invitations/{userId}",
+      "DELETE /api/v1/groups/{id}/invite-link",
+      "DELETE /api/v1/groups/{id}/members/{userId}",
+      "GET /api/v1/groups",
+      "GET /api/v1/groups/{id}",
+      "GET /api/v1/groups/{id}/invitable",
+      "GET /api/v1/groups/{id}/members",
+      "GET /api/v1/groups/join/{token}",
+      "PATCH /api/v1/groups/{id}",
+      "POST /api/v1/groups",
+      "POST /api/v1/groups/{id}/invitation/accept",
+      "POST /api/v1/groups/{id}/invitation/decline",
+      "POST /api/v1/groups/{id}/invitations",
+      "POST /api/v1/groups/{id}/invite-link",
+      "POST /api/v1/groups/{id}/leave",
+      "POST /api/v1/groups/join/{token}"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "CreateEventRequest",
+        "fields": [
+          "groupId"
+        ]
+      },
+      {
+        "schema": "EventConfigResponse",
+        "fields": [
+          "groupId"
+        ]
+      },
+      {
+        "schema": "ExportedNotification",
+        "fields": [
+          "groupName"
+        ]
+      },
+      {
+        "schema": "MyEventSummaryDto",
+        "fields": [
+          "groupId",
+          "groupName"
+        ]
+      },
+      {
+        "schema": "PatchEventConfigRequest",
+        "fields": [
+          "clearGroup",
+          "groupId"
+        ]
+      },
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "friendGroups",
+          "joinedFriendGroups",
+          "pendingFriendGroupInvitations"
+        ]
+      },
+      {
+        "schema": "UserNotificationItem",
+        "fields": [
+          "groupId",
+          "groupInvitationPending",
+          "groupName"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.21.0",
+    "date": "2026-11-20",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "MovieCollectionResponse",
+        "fields": [
+          "movieIds"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.20.0",
+    "date": "2026-11-20",
+    "addedRoutes": [
+      "DELETE /api/v1/users/me/banner",
+      "DELETE /api/v1/users/me/banner-photo",
+      "GET /api/v1/banners/{key}",
+      "GET /api/v1/movies/tmdb/{tmdbId}/backdrops",
+      "PUT /api/v1/users/me/banner",
+      "PUT /api/v1/users/me/banner-photo"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "PublicProfileResponse",
+        "fields": [
+          "banner"
+        ]
+      },
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "banner",
+          "bannerPhoto"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "banner",
+          "bannerPhotoUrl"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.18.0",
+    "date": "2026-11-19",
+    "addedRoutes": [
+      "GET /api/v1/users/me/night-movies"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.17.0",
+    "date": "2026-11-19",
+    "addedRoutes": [
+      "GET /api/v1/users/me/proposed-movies"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.16.0",
+    "date": "2026-11-18",
+    "addedRoutes": [
+      "POST /api/v1/usage-counts"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "LoginRequest",
+        "fields": [
+          "returnTo"
+        ]
+      },
+      {
+        "schema": "RegisterRequest",
+        "fields": [
+          "returnTo"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.15.0",
+    "date": "2026-11-16",
+    "addedRoutes": [
+      "GET /api/v1/events/{idOrSlug}/stream",
+      "PUT /api/v1/events/{idOrSlug}/presence"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.14.0",
+    "date": "2026-11-16",
+    "addedRoutes": [
+      "DELETE /api/v1/lists/{id}",
+      "DELETE /api/v1/lists/{id}/invitations/{userId}",
+      "DELETE /api/v1/lists/{id}/invite-link",
+      "DELETE /api/v1/lists/{id}/items/{tmdbId}",
+      "DELETE /api/v1/lists/{id}/members/{userId}",
+      "DELETE /api/v1/saved-lists/{id}",
+      "DELETE /api/v1/watched/{tmdbId}",
+      "GET /api/v1/lists",
+      "GET /api/v1/lists/{id}",
+      "GET /api/v1/lists/{id}/invitable",
+      "GET /api/v1/lists/{id}/members",
+      "GET /api/v1/lists/join/{token}",
+      "GET /api/v1/saved-lists",
+      "GET /api/v1/saved-lists/{id}",
+      "GET /api/v1/users/{handle}/lists",
+      "GET /api/v1/users/{handle}/lists/{listId}",
+      "GET /api/v1/watched/{tmdbId}",
+      "PATCH /api/v1/lists/{id}",
+      "POST /api/v1/lists",
+      "POST /api/v1/lists/{id}/invitation/accept",
+      "POST /api/v1/lists/{id}/invitation/decline",
+      "POST /api/v1/lists/{id}/invitations",
+      "POST /api/v1/lists/{id}/invite-link",
+      "POST /api/v1/lists/{id}/items",
+      "POST /api/v1/lists/{id}/leave",
+      "POST /api/v1/lists/join/{token}",
+      "POST /api/v1/saved-lists",
+      "POST /api/v1/saved-lists/{id}/copy",
+      "POST /api/v1/users/{handle}/lists/{listId}/copy",
+      "POST /api/v1/watched",
+      "PUT /api/v1/watched/{tmdbId}/rating"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ExportedNotification",
+        "fields": [
+          "listName"
+        ]
+      },
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "dimWatched",
+          "isWatchedPublic",
+          "letterboxdSyncWatched",
+          "letterboxdSyncWatchlist"
+        ]
+      },
+      {
+        "schema": "ExportedWatchlistItem",
+        "fields": [
+          "letterboxdSlug"
+        ]
+      },
+      {
+        "schema": "LetterboxdImportConfirmRequest",
+        "fields": [
+          "watchedSelections"
+        ]
+      },
+      {
+        "schema": "LetterboxdImportConfirmResponse",
+        "fields": [
+          "watchedAdded",
+          "watchedAlreadyPresent"
+        ]
+      },
+      {
+        "schema": "LetterboxdImportRowResponse",
+        "fields": [
+          "rating",
+          "target",
+          "watchedOn"
+        ]
+      },
+      {
+        "schema": "LetterboxdSyncResponse",
+        "fields": [
+          "error",
+          "watchedAdded",
+          "watchedPendingChoices",
+          "watchedRemoved",
+          "watchedTotalOnLetterboxd",
+          "watchedTotalTruncated",
+          "watchedUnmatchedTitles"
+        ]
+      },
+      {
+        "schema": "PatchUserProfileRequest",
+        "fields": [
+          "dimWatched",
+          "isWatchedPublic",
+          "letterboxdSyncWatched",
+          "letterboxdSyncWatchlist"
+        ]
+      },
+      {
+        "schema": "PublicProfileResponse",
+        "fields": [
+          "isWatchedPublic"
+        ]
+      },
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "joinedMovieLists",
+          "movieLists",
+          "pendingListInvitations",
+          "savedLists",
+          "watchedTitles"
+        ]
+      },
+      {
+        "schema": "UserNotificationItem",
+        "fields": [
+          "listId",
+          "listInvitationPending",
+          "listName"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "dimWatched",
+          "isWatchedPublic",
+          "letterboxdSyncWatched",
+          "letterboxdSyncWatchlist",
+          "letterboxdWatchedCount",
+          "letterboxdWatchlistCount"
+        ]
+      },
+      {
+        "schema": "UserStatsResponse",
+        "fields": [
+          "publicListCount"
+        ]
+      },
+      {
+        "schema": "UserWatchedMovieItem",
+        "fields": [
+          "source"
+        ]
+      },
+      {
+        "schema": "WatchlistItemResponse",
+        "fields": [
+          "onLetterboxd"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.13.0",
+    "date": "2026-11-13",
+    "addedRoutes": [
+      "GET /api/v1/users/{handle}/proposed-movies"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserStatsResponse",
+        "fields": [
+          "proposalsAverageRating"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.12.1",
+    "date": "2026-11-12",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserWatchedMoviesResponse",
+        "fields": [
+          "total"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.11.0",
+    "date": "2026-11-12",
+    "addedRoutes": [
+      "GET /api/v1/movies/tmdb/{tmdbId}/nights"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "MovieDetailsResponse",
+        "fields": [
+          "budget",
+          "castMembers",
+          "certification",
+          "collection",
+          "crew",
+          "directorId",
+          "originalLanguage",
+          "originalTitle",
+          "productionCountries",
+          "videos",
+          "voteCount"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.10.0",
+    "date": "2026-11-12",
+    "addedRoutes": [
+      "GET /api/v1/movies/showcase/themes"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "MovieCollectionResponse",
+        "fields": [
+          "previewPosterPaths"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.9.0",
+    "date": "2026-11-11",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "MyEventSummaryDto",
+        "fields": [
+          "hasVoted",
+          "participantsPreview",
+          "topMovies"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.7.1",
+    "date": "2026-11-11",
+    "addedRoutes": [
+      "GET /api/v1/notifications/inbox/unread-count"
+    ],
+    "removedRoutes": [
+      "GET /api/v1/events/slug/{idOrSlug}/share-preview",
+      "GET /api/v1/users/handle-available"
+    ],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
+    "version": "1.7.0",
+    "date": "2026-11-05",
+    "addedRoutes": [
+      "DELETE /api/v1/events/{idOrSlug}/movies/{movieId}/rating",
+      "DELETE /api/v1/users/me/avatar-photo",
+      "DELETE /api/v1/users/me/favorites/{tmdbId}",
+      "GET /api/v1/avatars/{key}",
+      "GET /api/v1/posters/tmdb/{size}/{file}",
+      "GET /api/v1/recaps/{recapSlug}",
+      "GET /api/v1/watchlist/availability",
+      "POST /api/v1/users/me/favorites",
+      "PUT /api/v1/events/{idOrSlug}/movies/{movieId}/rating",
+      "PUT /api/v1/users/me/avatar-photo"
+    ],
+    "removedRoutes": [
+      "GET /api/v1/users/{handle}/movies"
+    ],
+    "addedFields": [
+      {
+        "schema": "AddMovieRequest",
+        "fields": [
+          "genreIds"
+        ]
+      },
+      {
+        "schema": "AddWatchlistItemRequest",
+        "fields": [
+          "genreIds"
+        ]
+      },
+      {
+        "schema": "CreateEventRequest",
+        "fields": [
+          "clientRequestId"
+        ]
+      },
+      {
+        "schema": "DeleteEventResponse",
+        "fields": [
+          "removedRatings"
+        ]
+      },
+      {
+        "schema": "EventDetailResponse",
+        "fields": [
+          "recapSlug"
+        ]
+      },
+      {
+        "schema": "EventReminderPassResult",
+        "fields": [
+          "deliveryFailures",
+          "wheelWinnersAnnounced"
+        ]
+      },
+      {
+        "schema": "ExportedParticipation",
+        "fields": [
+          "proposedMovies",
+          "ratings"
+        ]
+      },
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "eventTemplates",
+          "letterboxdUsername",
+          "ratingScale"
+        ]
+      },
+      {
+        "schema": "MovieDetailsResponse",
+        "fields": [
+          "backdropPath",
+          "episodeCount",
+          "posterPath",
+          "seasonCount",
+          "voteAverage"
+        ]
+      },
+      {
+        "schema": "MovieWithScoreResponse",
+        "fields": [
+          "ratings"
+        ]
+      },
+      {
+        "schema": "MyEventSummaryDto",
+        "fields": [
+          "averageRating",
+          "hasWinnerToRate",
+          "myRating"
+        ]
+      },
+      {
+        "schema": "PatchUserProfileRequest",
+        "fields": [
+          "useAvatarPhoto"
+        ]
+      },
+      {
+        "schema": "PublicProfileResponse",
+        "fields": [
+          "favorites"
+        ]
+      },
+      {
+        "schema": "RecurringEventPassResult",
+        "fields": [
+          "failed"
+        ]
+      },
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "avatarPhoto",
+          "favorites"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "avatarPhotoId",
+          "favorites",
+          "generatedAvatarId"
+        ]
+      },
+      {
+        "schema": "UserWatchedMovieItem",
+        "fields": [
+          "myRating",
+          "runtimeMinutes",
+          "voteAverage"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
+    "version": "1.6.0",
+    "date": "2026-09-13",
+    "addedRoutes": [
+      "DELETE /api/v1/events/{idOrSlug}/winners/{movieId}",
+      "DELETE /api/v1/users/me/event-templates/{templateId}",
+      "GET /api/v1/users/{handle}/watchlist",
+      "GET /api/v1/users/me/event-templates",
+      "GET /api/v1/users/search",
+      "POST /api/v1/events/{idOrSlug}/wheel/announce",
+      "POST /api/v1/users/me/event-templates",
+      "PUT /api/v1/users/me/event-templates/{templateId}"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "CloseEventResponse",
+        "fields": [
+          "winnerMovieIds"
+        ]
+      },
+      {
+        "schema": "EventConfigResponse",
+        "fields": [
+          "hasNextOccurrence",
+          "maxVotesPerParticipant",
+          "recurrence",
+          "winnerCount"
+        ]
+      },
+      {
+        "schema": "EventDetailResponse",
+        "fields": [
+          "winners"
+        ]
+      },
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "isWatchlistPublic"
+        ]
+      },
+      {
+        "schema": "MyEventSummaryDto",
+        "fields": [
+          "winnerMovies"
+        ]
+      },
+      {
+        "schema": "PatchEventConfigRequest",
+        "fields": [
+          "clearRecurrence",
+          "maxVotesPerParticipant",
+          "recurrence",
+          "winnerCount"
+        ]
+      },
+      {
+        "schema": "PatchUserProfileRequest",
+        "fields": [
+          "isWatchlistPublic"
+        ]
+      },
+      {
+        "schema": "PublicProfileResponse",
+        "fields": [
+          "isWatchlistPublic",
+          "watchlistCount"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "isWatchlistPublic"
+        ]
+      }
+    ],
+    "removedFields": [
+      {
+        "schema": "CloseEventResponse",
+        "fields": [
+          "winnerMovieId"
+        ]
+      },
+      {
+        "schema": "EventDetailResponse",
+        "fields": [
+          "winnerMovie",
+          "winnerMovieId",
+          "winnerPickedAt",
+          "winnerPickMethod"
+        ]
+      },
+      {
+        "schema": "MyEventSummaryDto",
+        "fields": [
+          "winnerMoviePosterPath",
+          "winnerMovieTitle"
+        ]
+      }
+    ]
+  }
+]

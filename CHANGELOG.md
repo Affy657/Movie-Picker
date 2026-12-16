@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Documentation de l’API en ligne** : une nouvelle page en anglais, ouverte depuis le dossier technique, décrit chacune des routes de l’API avec ses paramètres, ses réponses, les codes d’erreur qu’elle peut renvoyer, un exemple de réponse et un exemple curl, et permet d’essayer directement les lectures publiques avec des valeurs déjà remplies. Chaque route a son propre lien à partager, et une section retrace ce qui a changé dans l’API d’une version à l’autre. Le contrat OpenAPI complet se télécharge depuis la page.
+
 ### Fixed
 
 - **Les photos de profil ne se chevauchent plus** : dans les rangées de photos (soirées, groupes, films vus), sur l’axe des notes du bilan et dans la mosaïque d’un groupe, un cadre d’avatar ne déborde plus sur les photos voisines. Les initiales qui remplacent une photo gardent aussi la même taille par rapport au cercle, quelle que soit la taille de l’avatar.

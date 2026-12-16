@@ -58,6 +58,7 @@ const LegalNoticePage = routeLazy('legalNotice');
 const PrivacyPolicyPage = routeLazy('privacyPolicy');
 const DonatePage = routeLazy('donate');
 const TechPage = routeLazy('tech');
+const ApiDocsPage = routeLazy('apiDocs');
 const ReleaseNotesPage = routeLazy('releaseNotes');
 const ServiceStatusPage = routeLazy('serviceStatus');
 const MyEventsPage = routeLazy('myEvents');
@@ -172,6 +173,7 @@ export function AppRoutes() {
         <Route path={ROUTES.privacyPolicy} element={<PrivacyPolicyPage />} />
         <Route path={ROUTES.donate} element={<DonatePage />} />
         <Route path={ROUTES.tech} element={<TechPage />} />
+        <Route path={ROUTES.apiDocs} element={<ApiDocsPage />} />
         <Route path={ROUTES.releaseNotes} element={<ReleaseNotesPage />} />
         <Route path={ROUTES.serviceStatus} element={<ServiceStatusPage />} />
         <Route path={`${ROUTES.account}/*`} element={<AccountPage />} />

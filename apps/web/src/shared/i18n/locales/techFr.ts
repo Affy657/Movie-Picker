@@ -14,6 +14,7 @@ export const techFr = {
     source: 'Code source',
     sourceAria: 'Code source sur GitHub (nouvel onglet)',
     tryApp: 'Essayer l’application',
+    apiDocs: 'Documentation de l’API',
     metricsLabel: 'Chiffres du projet',
     metricTests: 'tests automatisés',
     metricEndpoints: 'routes HTTP',
@@ -116,6 +117,7 @@ export const techFr = {
     },
     contract: {
       title: 'Contrat OpenAPI typé de bout en bout',
+      page: 'Documentation de l’API',
       problem: 'Un DTO modifié côté serveur casse le front sans erreur de compilation.',
       solution:
         'Contrat OpenAPI exporté au build, fidèle au JSON réellement écrit : nullabilité, énumérations, enveloppe d’erreur. Types TypeScript générés depuis ce contrat, routes typées, réponses simulées des tests typées sur le même contrat.',

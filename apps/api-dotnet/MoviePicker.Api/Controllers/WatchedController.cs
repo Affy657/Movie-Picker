@@ -17,6 +17,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class WatchedController : ControllerBase
 {
     [HttpPost]
+    [EndpointSummary("Mark a movie as watched")]
     [EnableRateLimiting(RateLimitingExtensions.WatchedMutationPolicy)]
     [ProducesResponseType(typeof(WatchedStatusResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -30,6 +31,7 @@ public sealed class WatchedController : ControllerBase
     }
 
     [HttpGet("{tmdbId:int}")]
+    [EndpointSummary("Get whether the account watched a movie, and its rating")]
     [EnableRateLimiting(RateLimitingExtensions.WatchedReadPolicy)]
     [ProducesResponseType(typeof(WatchedStatusResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetStatus(
@@ -43,6 +45,7 @@ public sealed class WatchedController : ControllerBase
     }
 
     [HttpPut("{tmdbId:int}/rating")]
+    [EndpointSummary("Rate a watched movie")]
     [EnableRateLimiting(RateLimitingExtensions.WatchedMutationPolicy)]
     [ProducesResponseType(typeof(WatchedStatusResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -59,6 +62,7 @@ public sealed class WatchedController : ControllerBase
     }
 
     [HttpDelete("{tmdbId:int}")]
+    [EndpointSummary("Remove a movie from the watched movies")]
     [EnableRateLimiting(RateLimitingExtensions.WatchedMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Unmark(

@@ -6,8 +6,12 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.Extensions.DependencyInjection;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
 
 namespace MoviePicker.Api.IntegrationTests;
@@ -337,6 +341,140 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
             EnumOf(Schemas(contract), "NotificationTypePreference", "type"),
             served.GetProperty("preferences").EnumerateArray().Select(p => p.GetProperty("type").GetString()!));
     }
+
+    [Fact]
+    public async Task EveryOperation_CarriesASummary()
+    {
+        using var contract = await ContractAsync();
+
+        var withoutSummary = (
+            from operation in Operations(contract)
+            where !operation.Value.TryGetProperty("summary", out var summary) || string.IsNullOrWhiteSpace(summary.GetString())
+            select operation.Name).ToList();
+
+        Assert.Empty(withoutSummary);
+    }
+
+    [Fact]
+    public async Task OperationsBehindAnAuthorizationPolicy_DeclareTheSessionCookie()
+    {
+        using var contract = await ContractAsync();
+        var scheme = contract.RootElement.GetProperty("components").GetProperty("securitySchemes").GetProperty("session");
+        Assert.Equal("apiKey", scheme.GetProperty("type").GetString());
+        Assert.Equal("cookie", scheme.GetProperty("in").GetString());
+        Assert.Equal("moviepicker_auth", scheme.GetProperty("name").GetString());
+
+        var provider = _factory.Services.GetRequiredService<IApiDescriptionGroupCollectionProvider>();
+        var expected = (
+            from description in provider.ApiDescriptionGroups.Items.SelectMany(descriptionGroup => descriptionGroup.Items)
+            let metadata = description.ActionDescriptor.EndpointMetadata
+            where metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any()
+            select OperationKey(description.HttpMethod!, "/" + description.RelativePath!))
+            .Concat(HostOnlyOperations)
+            .Order(StringComparer.Ordinal).ToList();
+        var declared = (
+            from operation in Operations(contract)
+            where operation.Value.TryGetProperty("security", out var security)
+                  && security.EnumerateArray().Any(requirement => requirement.TryGetProperty("session", out _))
+            select operation.Name).Order(StringComparer.Ordinal).ToList();
+
+        Assert.Equal(expected, declared);
+        Assert.Contains(OperationKey("GET", "/api/v1/auth/me"), declared);
+        Assert.DoesNotContain(OperationKey("GET", "/api/v1/movies/search"), declared);
+        Assert.DoesNotContain(OperationKey("GET", "/api/v1/events/{slug}/config"), declared);
+    }
+
+    [Fact]
+    public async Task ErrorResponses_ListTheReasonsTheirCodePathsCanRaise()
+    {
+        using var contract = await ContractAsync();
+        var operations = Operations(contract).ToDictionary(operation => operation.Name, operation => operation.Value, StringComparer.Ordinal);
+
+        var propose = ErrorReasons(operations[OperationKey("POST", "/api/v1/events/{slug}/movies")]);
+        Assert.Contains("event_finished", propose["409"]);
+        Assert.Contains("movie_already_proposed", propose["409"]);
+        Assert.Contains("event_not_found", propose["404"]);
+        Assert.Contains("unauthorized", propose["401"]);
+        Assert.Contains("rate_limited", propose["429"]);
+        Assert.Contains("validation_failed", propose["400"]);
+
+        var configure = ErrorReasons(operations[OperationKey("PATCH", "/api/v1/events/{slug}/config")]);
+        Assert.Contains("host_only", configure["403"]);
+        Assert.Equal(["event_not_found"], ErrorReasons(operations[OperationKey("GET", "/api/v1/events/{slug}/config")])["404"]);
+        Assert.Equal(["search_unavailable"], ErrorReasons(operations[OperationKey("GET", "/api/v1/movies/search")])["503"]);
+
+        var knownCodes = typeof(ErrorCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.IsLiteral)
+            .Select(field => (string)field.GetRawConstantValue()!)
+            .ToHashSet(StringComparer.Ordinal);
+        var unknown = operations.Values
+            .SelectMany(operation => ErrorReasons(operation).Values.SelectMany(reasons => reasons))
+            .Where(reason => !knownCodes.Contains(reason))
+            .Distinct()
+            .ToList();
+        Assert.Empty(unknown);
+    }
+
+    [Fact]
+    public async Task ErrorReasons_SitUnderTheStatusTheirExceptionMapsTo()
+    {
+        using var contract = await ContractAsync();
+
+        var misplaced = (
+            from operation in Operations(contract)
+            from status in ErrorReasons(operation.Value)
+            from reason in status.Value
+            where (reason.EndsWith("_not_found", StringComparison.Ordinal) && status.Key != "404")
+                  || (reason.StartsWith("host_only", StringComparison.Ordinal) && status.Key != "403")
+                  || (reason == "rate_limited" && status.Key != "429")
+            select $"{operation.Name} {status.Key} {reason}").ToList();
+
+        Assert.Empty(misplaced);
+    }
+
+    [Fact]
+    public async Task PublicReads_GiveAParameterExampleThatAnswers()
+    {
+        using var contract = await ContractAsync();
+        var operations = Operations(contract).ToDictionary(operation => operation.Name, operation => operation.Value, StringComparer.Ordinal);
+
+        Assert.Equal("dune", ParameterExample(operations[OperationKey("GET", "/api/v1/movies/search")], "q"));
+        Assert.Equal("438631", ParameterExample(operations[OperationKey("GET", "/api/v1/movies/tmdb/{tmdbId}/details")], "tmdbId"));
+        Assert.Null(ParameterExample(operations[OperationKey("GET", "/api/v1/movies/search")], "yearFrom"));
+    }
+
+    private static string? ParameterExample(JsonElement operation, string name) =>
+        operation.GetProperty("parameters").EnumerateArray()
+            .Single(parameter => parameter.GetProperty("name").GetString() == name)
+            .TryGetProperty("example", out var example) ? example.GetString() : null;
+
+    private static readonly string[] HostOnlyOperations =
+    [
+        OperationKey("PATCH", "/api/v1/events/{slug}/config"),
+        OperationKey("POST", "/api/v1/events/{slug}/wheel"),
+        OperationKey("DELETE", "/api/v1/events/{slug}/wheel"),
+        OperationKey("POST", "/api/v1/events/{slug}/wheel/announce"),
+        OperationKey("POST", "/api/v1/events/{slug}/winner"),
+        OperationKey("DELETE", "/api/v1/events/{slug}/winners/{movieId}"),
+        OperationKey("POST", "/api/v1/events/{slug}/close"),
+        OperationKey("DELETE", "/api/v1/events/{slug}/removed-people/{userId}"),
+    ];
+
+    private static Dictionary<string, string[]> ErrorReasons(JsonElement operation) =>
+        operation.GetProperty("responses").EnumerateObject()
+            .Where(response => response.Value.TryGetProperty("x-error-reasons", out _))
+            .ToDictionary(
+                response => response.Name,
+                response => response.Value.GetProperty("x-error-reasons").EnumerateArray().Select(reason => reason.GetString()!).ToArray(),
+                StringComparer.Ordinal);
+
+    private static string OperationKey(string method, string path) => $"{method.ToUpperInvariant()} {path}";
+
+    private static IEnumerable<(string Name, JsonElement Value)> Operations(JsonDocument contract) =>
+        from path in contract.RootElement.GetProperty("paths").EnumerateObject()
+        from operation in path.Value.EnumerateObject()
+        where operation.Name != "parameters"
+        select (OperationKey(operation.Name, path.Name), operation.Value);
 
     [Fact]
     public async Task SwaggerJson_ExposesCriticalPaths()

@@ -19,6 +19,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class SchedulerController : ControllerBase
 {
     [HttpPost("event-reminders")]
+    [EndpointSummary("Send the movie night reminders (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -33,6 +34,7 @@ public sealed class SchedulerController : ControllerBase
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.DeliveryFailures > 0, ct);
 
     [HttpPost("recurring-events")]
+    [EndpointSummary("Create the next occurrence of recurring movie nights (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -47,6 +49,7 @@ public sealed class SchedulerController : ControllerBase
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.Failed > 0, ct);
 
     [HttpPost("finished-events")]
+    [EndpointSummary("Process the movie nights that just ended (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -61,6 +64,7 @@ public sealed class SchedulerController : ControllerBase
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.Failed > 0, ct);
 
     [HttpPost("warm-catalog")]
+    [EndpointSummary("Warm the movie catalog cache (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -92,6 +96,7 @@ public sealed class SchedulerController : ControllerBase
     }
 
     [HttpPost("rating-reminders")]
+    [EndpointSummary("Send the rating reminders (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]

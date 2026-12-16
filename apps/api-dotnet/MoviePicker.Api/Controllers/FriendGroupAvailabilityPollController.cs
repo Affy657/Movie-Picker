@@ -17,6 +17,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class FriendGroupAvailabilityPollController : ControllerBase
 {
     [HttpPost]
+    [EndpointSummary("Open a date poll in a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(GroupAvailabilityPollResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -32,6 +33,7 @@ public sealed class FriendGroupAvailabilityPollController : ControllerBase
     }
 
     [HttpPatch("{pollId}")]
+    [EndpointSummary("Update a date poll")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(GroupAvailabilityPollResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -48,6 +50,7 @@ public sealed class FriendGroupAvailabilityPollController : ControllerBase
     }
 
     [HttpDelete("{pollId}")]
+    [EndpointSummary("Close a date poll")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -63,6 +66,7 @@ public sealed class FriendGroupAvailabilityPollController : ControllerBase
     }
 
     [HttpPut("{pollId}/answers/{slotId}")]
+    [EndpointSummary("Answer a date poll for one slot")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(GroupAvailabilityPollResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -79,6 +83,7 @@ public sealed class FriendGroupAvailabilityPollController : ControllerBase
     }
 
     [HttpDelete("{pollId}/answers/{slotId}")]
+    [EndpointSummary("Clear an answer to a date poll")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupMutationPolicy)]
     [ProducesResponseType(typeof(GroupAvailabilityPollResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

@@ -9,6 +9,7 @@ using MoviePicker.Api.Application.UseCases.SearchMovies;
 using MoviePicker.Api.Application.UseCases.TriggerWarnings;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Web;
+using MoviePicker.Api.Infrastructure.Web.OpenApi;
 
 namespace MoviePicker.Api.Controllers;
 
@@ -18,6 +19,8 @@ namespace MoviePicker.Api.Controllers;
 public sealed class MoviesSearchController : ControllerBase
 {
     [HttpGet("search")]
+    [EndpointSummary("Search movies and series by title and filters")]
+    [ParameterExample("q", "dune")]
     [EnableRateLimiting(RateLimitingExtensions.SearchMoviesPolicy)]
     [ProducesResponseType(typeof(MovieSearchListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
@@ -61,6 +64,9 @@ public sealed class MoviesSearchController : ControllerBase
     }
 
     [HttpGet("tmdb/{tmdbId:int}/details")]
+    [EndpointSummary("Get the full details of a movie or series")]
+    [ParameterExample("tmdbId", "438631")]
+    [ParameterExample("mediaType", "movie")]
     [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
     [ProducesResponseType(typeof(MovieDetailsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -80,6 +86,8 @@ public sealed class MoviesSearchController : ControllerBase
     }
 
     [HttpGet("tmdb/{tmdbId:int}/backdrops")]
+    [EndpointSummary("List the backdrop images of a movie")]
+    [ParameterExample("tmdbId", "438631")]
     [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
     [ProducesResponseType(typeof(MovieBackdropsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -97,6 +105,9 @@ public sealed class MoviesSearchController : ControllerBase
     }
 
     [HttpGet("tmdb/{tmdbId:int:min(1)}/trigger-warnings")]
+    [EndpointSummary("Get the content warnings of a movie")]
+    [ParameterExample("tmdbId", "438631")]
+    [ParameterExample("mediaType", "movie")]
     [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
     [ProducesResponseType(typeof(TriggerWarningsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
@@ -108,6 +119,8 @@ public sealed class MoviesSearchController : ControllerBase
         Ok(await handler.HandleAsync(tmdbId, mediaType, ct));
 
     [HttpGet("tmdb/{tmdbId:int:min(1)}/letterboxd-rating")]
+    [EndpointSummary("Get the average Letterboxd rating of a movie")]
+    [ParameterExample("tmdbId", "438631")]
     [EnableRateLimiting(RateLimitingExtensions.MovieDetailsPolicy)]
     [ProducesResponseType(typeof(LetterboxdRatingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]

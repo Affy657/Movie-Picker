@@ -5,7 +5,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import TechPage from '@/app/pages/TechPage';
 import { TECH_METRICS, TECH_METRICS_BUILD_DATE } from '@/app/pages/tech/generated/techMetrics';
 import { TECH_PAGE_LAST_UPDATE } from '@/app/pages/tech/lastUpdate';
-import { LINKEDIN_PROFILE_URL, SOURCE_REPOSITORY_URL } from '@/app/pages/tech/TechHero';
+import { LINKEDIN_PROFILE_URL, SOURCE_REPOSITORY_URL } from '@/app/pages/tech/externalProfiles';
 import { ACCOUNT_DELETION_COLLECTIONS } from '@/app/pages/tech/TechDiagrams';
 import { TECH_POINTS } from '@/app/pages/tech/techPoints';
 import { techFormat } from '@/app/pages/tech/techFormat';
@@ -84,6 +84,29 @@ describe('TechPage', () => {
       'href',
       ROUTES.howItWorks
     );
+    const header = screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement;
+    expect(within(header).getByRole('link', { name: techFr.hero.apiDocs })).toHaveAttribute(
+      'href',
+      ROUTES.apiDocs
+    );
+  });
+
+  it('opens the API documentation from the number of HTTP routes', () => {
+    renderTechPage();
+    const figures = screen.getByRole('list', { name: techFr.hero.metricsLabel });
+
+    expect(
+      within(figures).getByRole('link', { name: new RegExp(techFr.hero.metricEndpoints) })
+    ).toHaveAttribute('href', ROUTES.apiDocs);
+  });
+
+  it('links the OpenAPI contract point to the API documentation', () => {
+    renderTechPage();
+    const article = screen.getByRole('article', { name: techFr.points.contract.title });
+
+    expect(
+      within(article).getByRole('link', { name: techFr.points.contract.page })
+    ).toHaveAttribute('href', ROUTES.apiDocs);
   });
 
   it('shows the project figures measured at build time', () => {
@@ -147,7 +170,9 @@ describe('TechPage', () => {
       const code = within(article).getByRole('list', {
         name: `Code\u00a0: ${strings.title}`,
       });
-      expect(within(code).getAllByRole('link')).toHaveLength(point.code.length);
+      expect(within(code).getAllByRole('link')).toHaveLength(
+        point.code.length + (point.page ? 1 : 0)
+      );
     }
   });
 
@@ -164,9 +189,11 @@ describe('TechPage', () => {
   it('points the code links to the master branch of the repository', () => {
     renderTechPage();
     const section = region(techFr.points.title);
+    const pageLinks = new Set(TECH_POINTS.flatMap((point) => (point.page ? [point.page] : [])));
     const hrefs = within(section)
       .getAllByRole('link')
-      .map((link) => link.getAttribute('href') ?? '');
+      .map((link) => link.getAttribute('href') ?? '')
+      .filter((href) => !pageLinks.has(href));
 
     for (const href of hrefs) {
       expect(href).toMatch(new RegExp(`^${SOURCE_REPOSITORY_URL}/(blob|tree)/master/[^\\s]+[^/]$`));
