@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.74.2] - 2026-12-16
+
 ### Changed
 
 - **Les plateformes de streaming par leur logo** : sur l’accueil, la rangée « Ce soir en streaming » montre Netflix, Prime Video, Disney+, Canal+ et Apple TV par leur logo en couleurs, en clair comme en sombre. Apple TV+ s’appelle désormais Apple TV, comme chez Apple, et les mentions légales précisent que ces marques appartiennent à leurs propriétaires.
@@ -1793,7 +1795,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.74.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.74.2...HEAD
+[1.74.2]: https://github.com/Affy657/Movie-Picker/compare/v1.74.1...v1.74.2
 [1.74.1]: https://github.com/Affy657/Movie-Picker/compare/v1.74.0...v1.74.1
 [1.74.0]: https://github.com/Affy657/Movie-Picker/compare/v1.73.0...v1.74.0
 [1.73.0]: https://github.com/Affy657/Movie-Picker/compare/v1.72.0...v1.73.0
