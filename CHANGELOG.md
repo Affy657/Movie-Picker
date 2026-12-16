@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.74.0] - 2026-12-16
+
 ### Added
 
 - **Documentation de l’API en ligne** : une nouvelle page en anglais, ouverte depuis le dossier technique, décrit chacune des routes de l’API avec ses paramètres, ses réponses, les codes d’erreur qu’elle peut renvoyer, un exemple de réponse et un exemple curl, et permet d’essayer directement les lectures publiques avec des valeurs déjà remplies. Chaque route a son propre lien à partager, et une section retrace ce qui a changé dans l’API d’une version à l’autre. Le contrat OpenAPI complet se télécharge depuis la page.
@@ -1781,7 +1783,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.73.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.74.0...HEAD
+[1.74.0]: https://github.com/Affy657/Movie-Picker/compare/v1.73.0...v1.74.0
 [1.73.0]: https://github.com/Affy657/Movie-Picker/compare/v1.72.0...v1.73.0
 [1.72.0]: https://github.com/Affy657/Movie-Picker/compare/v1.71.0...v1.72.0
 [1.71.0]: https://github.com/Affy657/Movie-Picker/compare/v1.70.0...v1.71.0
