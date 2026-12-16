@@ -33,7 +33,6 @@ export default function GroupMosaic({
             key={`${index}-${person.displayName}`}
             avatarId={person.avatarId}
             pseudo={person.displayName}
-            frame={person.avatarFrame}
             size="sm"
             className={styles.tile}
           />

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Les photos de profil ne se chevauchent plus** : dans les rangées de photos (soirées, groupes, films vus), sur l’axe des notes du bilan et dans la mosaïque d’un groupe, un cadre d’avatar ne déborde plus sur les photos voisines. Les initiales qui remplacent une photo gardent aussi la même taille par rapport au cercle, quelle que soit la taille de l’avatar.
+
 ## [1.73.0] - 2026-12-14
 
 ### Added

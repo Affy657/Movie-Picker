@@ -65,6 +65,27 @@ describe('Avatar', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
+  it('draws the initials as a picture that scales with its box, like a photo', () => {
+    const { container } = render(<Avatar avatarId={null} pseudo="léa martin" size="xs" />);
+
+    const picture = container.firstElementChild;
+    expect(picture?.tagName.toLowerCase()).toBe('svg');
+    expect(picture).toHaveAttribute('viewBox', '0 0 100 100');
+    expect(picture).toHaveAttribute('aria-hidden', 'true');
+    expect(picture).toHaveClass(styles.xs!);
+    expect(picture?.querySelector('text')).toHaveTextContent('LM');
+  });
+
+  it('keeps the same letter size relative to the circle whatever the avatar size', () => {
+    const letterSizeAt = (size: 'xs' | 'xl') =>
+      render(<Avatar avatarId={null} pseudo="léa martin" size={size} />)
+        .container.querySelector('text')
+        ?.getAttribute('font-size');
+
+    expect(letterSizeAt('xs')).toBeTruthy();
+    expect(letterSizeAt('xs')).toBe(letterSizeAt('xl'));
+  });
+
   it('a single-word pseudo gives its first two letters', () => {
     const { container } = render(<Avatar avatarId={undefined} pseudo="zoé" />);
 

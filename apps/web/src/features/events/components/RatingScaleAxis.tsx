@@ -10,7 +10,7 @@ import {
   ratingScaleMax,
 } from '@/shared/utils/formatRating';
 import styles from './RatingScaleAxis.module.css';
-import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
+import { isKnownAvatarFrame, type AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export type ParticipantRating = {
   participantId: string;
@@ -39,7 +39,11 @@ const at = (value: number) => ({ '--at': `${(value / RATING_MAX) * 100}%` }) as 
 
 function Face({ row }: Readonly<{ row: RatedRow }>) {
   return (
-    <span className={styles.person} data-self={row.isSelf || undefined} data-axis-face>
+    <span
+      className={clsx(styles.person, isKnownAvatarFrame(row.avatarFrame) && styles.framed)}
+      data-self={row.isSelf || undefined}
+      data-axis-face
+    >
       <Avatar avatarId={row.avatarId} pseudo={row.pseudo} size="sm" frame={row.avatarFrame} />
     </span>
   );
@@ -101,11 +105,13 @@ export default function RatingScaleAxis({
     .join(', ');
   const ticks = Array.from({ length: 6 }, (_, index) => (index * max) / 5);
   const dense = rated.length > MAX_FACES;
+  const framed = !dense && rated.some((row) => isKnownAvatarFrame(row.avatarFrame));
 
   return (
     <div
       className={styles.axis}
       data-dense={dense || undefined}
+      data-framed={framed || undefined}
       role="img"
       aria-label={t('events.ratings.scaleAria', { max, people, average: averageLabel })}
     >
