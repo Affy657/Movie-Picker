@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -24,11 +24,12 @@ const FRENCH_HEADINGS = {
 };
 const PRODUCTION_ORIGIN = 'https://www.movie-picker.fr';
 export const SUPPLY_CHAIN_ASSETS = {
-  apiProvenance: 'movie-picker-api.intoto.jsonl',
-  apiSbom: 'movie-picker-api.cdx.json',
-  webProvenance: 'movie-picker-web.intoto.jsonl',
-  webSbom: 'movie-picker-web.cdx.json',
-  webChecksums: 'movie-picker-web.sha256',
+  api: { provenance: 'movie-picker-api.intoto.jsonl', sbom: 'movie-picker-api.cdx.json' },
+  web: {
+    provenance: 'movie-picker-web.intoto.jsonl',
+    sbom: 'movie-picker-web.cdx.json',
+    checksums: 'movie-picker-web.sha256',
+  },
 };
 const LANE_PATHS = {
   dotnet: ['apps/api-dotnet/'],
@@ -94,8 +95,8 @@ export function versionsAfter(changelog, published) {
 }
 
 export function commandOf(args) {
-  const [command, argument] = args.filter((arg) => arg !== '--');
-  return [command, argument];
+  const [command, argument, ...rest] = args.filter((arg) => arg !== '--');
+  return [command, argument, ...rest];
 }
 
 export function unreleasedSection(changelog) {
@@ -149,23 +150,48 @@ function repositoryOf(changelog) {
   return repository;
 }
 
-export function verificationNotes(changelog, version) {
-  const repository = repositoryOf(changelog);
-  const assets = SUPPLY_CHAIN_ASSETS;
+export function supplyChainAssetNames() {
+  return Object.values(SUPPLY_CHAIN_ASSETS).flatMap((lane) => Object.values(lane));
+}
+
+export function supplyChainLanes(fileNames) {
+  return Object.entries(SUPPLY_CHAIN_ASSETS)
+    .filter(([, assets]) => fileNames.includes(assets.provenance))
+    .map(([lane]) => lane);
+}
+
+function webVerification(repository, version) {
+  const web = SUPPLY_CHAIN_ASSETS.web;
   return [
-    '### Vérifier cette version',
-    '',
-    `Les fichiers joints décrivent ce que la production sert pour cette version : \`${assets.webChecksums}\` donne l’empreinte de chaque fichier du site, \`${assets.webSbom}\` et \`${assets.apiSbom}\` listent les composants du site et de l’API (SBOM CycloneDX), \`${assets.webProvenance}\` et \`${assets.apiProvenance}\` portent leur provenance de build et leur SBOM, signés par GitHub Actions avec Sigstore. La production ne déploie une image de l’API qu’après avoir vérifié sa provenance.`,
-    '',
-    'Tant que cette version est en ligne, un fichier du site se vérifie avec la CLI GitHub :',
+    `Site : \`${web.checksums}\` donne l’empreinte de chaque fichier servi, \`${web.sbom}\` liste ses composants (SBOM CycloneDX), et \`${web.provenance}\` porte sa provenance de build et ce SBOM, signés par GitHub Actions avec Sigstore. Tant que cette version est en ligne, un fichier du site se vérifie avec la CLI GitHub :`,
     '',
     '```sh',
-    `curl -so index.html ${PRODUCTION_ORIGIN}/index.html`,
+    `curl -sfo index.html ${PRODUCTION_ORIGIN}/index.html`,
     `gh attestation verify index.html --repo ${repository}`,
     '```',
     '',
-    `Avec les fichiers joints plutôt que l’API de GitHub : \`gh release download v${version} --repo ${repository} --pattern '*.intoto.jsonl'\`, puis \`gh attestation verify index.html --repo ${repository} --bundle ${assets.webProvenance}\`.`,
-  ].join('\n');
+    `Avec le fichier joint plutôt que l’API de GitHub : \`gh release download v${version} --repo ${repository} --pattern '${web.provenance}'\`, puis \`gh attestation verify index.html --repo ${repository} --bundle ${web.provenance}\`.`,
+  ];
+}
+
+function apiVerification() {
+  const api = SUPPLY_CHAIN_ASSETS.api;
+  return [
+    `API : \`${api.sbom}\` liste les composants de l’image (SBOM CycloneDX), et \`${api.provenance}\` porte sa provenance de build et ce SBOM, signés par GitHub Actions avec Sigstore. L’image n’est pas publique : la production ne la déploie qu’après avoir vérifié qu’elle a été construite et signée par \`deploy.yml\` sur \`master\`, à partir de ce commit.`,
+  ];
+}
+
+const LANE_VERIFICATIONS = { web: webVerification, api: apiVerification };
+
+export function verificationNotes(changelog, version, lanes) {
+  if (lanes.length === 0 || lanes.some((lane) => !Object.hasOwn(LANE_VERIFICATIONS, lane))) {
+    throw new Error(`Unknown or missing supply chain lane: ${lanes.join(', ') || 'none'}.`);
+  }
+  const repository = repositoryOf(changelog);
+  const sections = Object.keys(LANE_VERIFICATIONS)
+    .filter((lane) => lanes.includes(lane))
+    .map((lane) => LANE_VERIFICATIONS[lane](repository, version).join('\n'));
+  return ['### Vérifier cette version', '', sections.join('\n\n')].join('\n');
 }
 
 export function releaseTitle(changelog, version) {
@@ -348,7 +374,7 @@ function printTagTarget(version) {
 }
 
 function main() {
-  const [command, argument] = commandOf(process.argv.slice(2));
+  const [command, argument, ...rest] = commandOf(process.argv.slice(2));
   if (command === 'current') {
     console.log(currentVersion());
   } else if (command === 'since' && argument) {
@@ -357,8 +383,13 @@ function main() {
     }
   } else if (command === 'notes') {
     console.log(releaseNotes(readFileSync(CHANGELOG, 'utf8'), argument ?? currentVersion()));
-  } else if (command === 'verification') {
-    console.log(verificationNotes(readFileSync(CHANGELOG, 'utf8'), argument ?? currentVersion()));
+  } else if (command === 'verification' && argument) {
+    console.log(verificationNotes(readFileSync(CHANGELOG, 'utf8'), argument, rest));
+  } else if (command === 'assets') {
+    for (const name of supplyChainAssetNames()) console.log(name);
+  } else if (command === 'lanes' && argument) {
+    const present = existsSync(argument) ? readdirSync(argument) : [];
+    for (const lane of supplyChainLanes(present)) console.log(lane);
   } else if (command === 'title') {
     console.log(releaseTitle(readFileSync(CHANGELOG, 'utf8'), argument ?? currentVersion()));
   } else if (command === 'target' && argument) {
@@ -369,7 +400,7 @@ function main() {
     prepare(command === '--major');
   } else {
     console.error(
-      'Usage: node scripts/release.mjs [--major] | current | since <version> | notes [version] | verification [version] | title [version] | target <version> | preflight'
+      'Usage: node scripts/release.mjs [--major] | current | since <version> | notes [version] | verification <version> <lane>... | assets | lanes <folder> | title [version] | target <version> | preflight'
     );
     process.exitCode = 1;
   }

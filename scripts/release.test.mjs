@@ -13,6 +13,8 @@ import {
   releaseTitle,
   roslynFindings,
   SUPPLY_CHAIN_ASSETS,
+  supplyChainAssetNames,
+  supplyChainLanes,
   tagTarget,
   unreleasedSection,
   verificationNotes,
@@ -97,6 +99,12 @@ describe('release command line', () => {
   it('ignores the separator pnpm forwards before the arguments', () => {
     assert.deepEqual(commandOf(['--', '--major']), ['--major', undefined]);
     assert.deepEqual(commandOf(['notes', '1.7.0']), ['notes', '1.7.0']);
+    assert.deepEqual(commandOf(['verification', '1.7.0', 'api', 'web']), [
+      'verification',
+      '1.7.0',
+      'api',
+      'web',
+    ]);
     assert.deepEqual(commandOf([]), [undefined, undefined]);
   });
 });
@@ -362,31 +370,60 @@ describe('release preflight', () => {
 });
 
 describe('release verification notes', () => {
-  const notes = verificationNotes(changelog(FIXES_ONLY), '1.7.0');
+  const text = changelog(FIXES_ONLY);
+  const both = verificationNotes(text, '1.7.0', ['api', 'web']);
+  const webOnly = verificationNotes(text, '1.7.0', ['web']);
+  const apiOnly = verificationNotes(text, '1.7.0', ['api']);
 
   it('opens a French section of its own', () => {
-    assert.ok(notes.startsWith('### Vérifier cette version\n'));
+    assert.ok(both.startsWith('### Vérifier cette version\n'));
   });
 
   it('names every supply chain file the release carries', () => {
-    for (const asset of Object.values(SUPPLY_CHAIN_ASSETS)) {
-      assert.ok(notes.includes(`\`${asset}\``), `the notes name ${asset}`);
+    for (const asset of supplyChainAssetNames()) {
+      assert.ok(both.includes(`\`${asset}\``), `the notes name ${asset}`);
     }
   });
 
-  it('verifies against the repository of the changelog and the bundles of this version', () => {
-    assert.match(notes, /gh attestation verify index\.html --repo owner\/repo\n/);
+  it('verifies a file of the site against the repository of the changelog and this version', () => {
+    assert.match(both, /curl -sfo index\.html https:\/\/www\.movie-picker\.fr\/index\.html\n/);
+    assert.match(both, /gh attestation verify index\.html --repo owner\/repo\n/);
     assert.match(
-      notes,
-      /gh release download v1\.7\.0 --repo owner\/repo --pattern '\*\.intoto\.jsonl'/
+      both,
+      /gh release download v1\.7\.0 --repo owner\/repo --pattern 'movie-picker-web\.intoto\.jsonl'/
     );
-    assert.match(
-      notes,
-      new RegExp(`--bundle ${SUPPLY_CHAIN_ASSETS.webProvenance.replaceAll('.', String.raw`\.`)}`)
+    assert.ok(both.includes(`--bundle ${SUPPLY_CHAIN_ASSETS.web.provenance}`));
+  });
+
+  it('only names the files of the lanes the release carries', () => {
+    for (const asset of Object.values(SUPPLY_CHAIN_ASSETS.api)) {
+      assert.ok(!webOnly.includes(asset), `a web release does not name ${asset}`);
+    }
+    for (const asset of Object.values(SUPPLY_CHAIN_ASSETS.web)) {
+      assert.ok(!apiOnly.includes(asset), `an API release does not name ${asset}`);
+    }
+    assert.doesNotMatch(apiOnly, /gh attestation verify index\.html/);
+    assert.doesNotMatch(webOnly, /image de l’API/);
+  });
+
+  it('finds the lanes whose signed provenance a folder holds', () => {
+    assert.deepEqual(
+      supplyChainLanes(['movie-picker-web.sha256', 'movie-picker-web.intoto.jsonl', 'other.txt']),
+      ['web']
     );
+    assert.deepEqual(supplyChainLanes(supplyChainAssetNames()), ['api', 'web']);
+    assert.deepEqual(supplyChainLanes(['movie-picker-api.cdx.json']), []);
+  });
+
+  it('refuses a release without any lane or with an unknown one', () => {
+    assert.throws(() => verificationNotes(text, '1.7.0', []), /lane/);
+    assert.throws(() => verificationNotes(text, '1.7.0', ['mobile']), /lane/);
   });
 
   it('refuses a changelog without the link that names the repository', () => {
-    assert.throws(() => verificationNotes('## [1.7.0] - 2026-11-06\n', '1.7.0'), /repository/);
+    assert.throws(
+      () => verificationNotes('## [1.7.0] - 2026-11-06\n', '1.7.0', ['web']),
+      /repository/
+    );
   });
 });

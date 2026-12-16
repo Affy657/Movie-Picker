@@ -257,8 +257,8 @@ seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
   la release GitHub ne sont créés qu’une fois la production à jour.
 - **Chaque version publiée est vérifiable** : l’image de l’API et chaque fichier du site portent
   une provenance de build et un SBOM CycloneDX signés par GitHub Actions avec Sigstore, joints à
-  la release avec la commande qui les vérifie. La production refuse une image dont la provenance
-  n’a pas été signée par `deploy.yml` sur `master`. `scorecard.yml` publie chaque semaine le score
+  la release avec la commande qui les vérifie. Le déploiement en production refuse une image dont
+  la provenance n’a pas été signée par `deploy.yml` sur `master`, à partir du commit déployé. `scorecard.yml` publie chaque semaine le score
   OpenSSF Scorecard du dépôt, affiché en tête de ce fichier.
 - **Workflows annexes** : `backup-mongo.yml` sauvegarde la base chaque jour et restaure l’archive
   pour la vérifier avant de la publier ; `rollback.yml` et `rollback-front.yml` reviennent en

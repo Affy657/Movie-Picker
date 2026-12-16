@@ -323,6 +323,29 @@ jobs:
           vuln-type: os,library
           cache: false
           skip-setup-trivy: true
+      # The SBOM is taken before the image gets its registry tag: Trivy writes the repository digest
+      # and tag of a pushed image into the root component (purl, `RepoDigest`, `RepoTag`), and that
+      # path carries the project id, which an attestation of this public repository would publish
+      # for good on the Sigstore transparency log. The check after it holds that line.
+      - name: Image SBOM (Trivy → CycloneDX)
+        if: inputs.stage == 'staging'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: movie-picker-api
+          format: cyclonedx
+          output: sbom.cdx.json
+          cache: false
+          skip-setup-trivy: true
+      - name: Keep the registry path out of the SBOM
+        if: inputs.stage == 'staging'
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+        run: |
+          set -eo pipefail
+          if [ -z "$GCP_PROJECT_ID" ] || grep -qF -e "$GCP_PROJECT_ID" -e docker.pkg.dev sbom.cdx.json; then
+            echo "::error::The SBOM names the registry or the project: it must not be attested, attestations of this repository are public."
+            exit 1
+          fi
       # The digest is read after the push and is the deployment target: a tag stays rewritable, a
       # digest names exactly the bytes Trivy just scanned.
       - name: Tag & push image
@@ -348,15 +371,6 @@ jobs:
           echo "Image pushed: $IMAGE"
           echo "Digest: $DIGEST"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
-      - name: Image SBOM (Trivy → CycloneDX)
-        if: inputs.stage == 'staging'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: movie-picker-api
-          format: cyclonedx
-          output: sbom.cdx.json
-          cache: false
-          skip-setup-trivy: true
       # The image gets its build provenance (SLSA) and its SBOM signed through Sigstore, both stored
       # by GitHub against the digest just pushed: what production later deploys is this digest. The
       # subject is named `movie-picker-api`, not by its registry path: the attestations of a public
@@ -435,7 +449,7 @@ jobs:
           cache: false
           skip-setup-trivy: true
       # Both stages: production redeploys the image the staging serves only when this workflow signed
-      # its provenance on master, and the staging runs the very same check on the image it just
+      # its provenance on master, from this very commit, and the staging runs the very same check on the image it just
       # attested, so that a broken check stops the staging rather than the first production after
       # it. The registry is read with the Docker credentials configured above.
       - name: Verify the build provenance of the image
@@ -448,10 +462,11 @@ jobs:
           IMAGE="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REPO}/api@${IMAGE_DIGEST}"
           gh attestation verify "oci://${IMAGE}" --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy.yml" \
-            --source-ref refs/heads/master --deny-self-hosted-runners
+            --source-ref refs/heads/master --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
       # The release of the version production serves carries these files (`publish-release`): the
       # signed bundles of the image as GitHub stores them, and the SBOM read back from its signed
-      # attestation rather than regenerated, so that the published SBOM is the one that was signed.
+      # attestation, verified under the same rules as the provenance, rather than regenerated, so
+      # that the published SBOM is the one that was signed.
       - name: Collect the signed provenance and SBOM of the image
         env:
           GH_TOKEN: ${{ github.token }}
@@ -463,14 +478,17 @@ jobs:
           OUT="$RUNNER_TEMP/supply-chain-api"
           mkdir -p "$OUT"
           cd "$OUT"
-          gh attestation download "oci://${IMAGE}" --repo "$GITHUB_REPOSITORY"
-          mv -- "${IMAGE_DIGEST}.jsonl" movie-picker-api.intoto.jsonl
-          jq -s 'map(.dsseEnvelope.payload | @base64d | fromjson | select(.predicateType == "https://cyclonedx.org/bom") | .predicate) | first // empty' \
-            movie-picker-api.intoto.jsonl > movie-picker-api.cdx.json
-          if [ ! -s movie-picker-api.cdx.json ]; then
+          gh attestation verify "oci://${IMAGE}" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy.yml" \
+            --source-ref refs/heads/master --source-digest "$GITHUB_SHA" --deny-self-hosted-runners \
+            --predicate-type https://cyclonedx.org/bom --format json \
+            --jq '.[0].verificationResult.statement.predicate' > movie-picker-api.cdx.json
+          if ! jq -e '.bomFormat == "CycloneDX"' movie-picker-api.cdx.json >/dev/null; then
             echo "::error::No signed CycloneDX SBOM is attested for ${IMAGE_DIGEST}: the staging run that built it must attest one."
             exit 1
           fi
+          gh attestation download "oci://${IMAGE}" --repo "$GITHUB_REPOSITORY"
+          mv -- "${IMAGE_DIGEST}.jsonl" movie-picker-api.intoto.jsonl
           echo "$(wc -l < movie-picker-api.intoto.jsonl) signed attestations collected for ${IMAGE_DIGEST}."
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -735,7 +753,8 @@ jobs:
   # nothing of the lockfile runs. The subjects are the files Hosting serves, at the path it serves
   # them (`scripts/served-web-files.mjs`, which the publication shares), so that any file fetched
   # from the site verifies with `gh attestation verify`. The SBOM lists the runtime packages of the
-  # lockfile, the only ones the bundle can carry. The staging signs its build too, which rehearses
+  # lockfile, which is why every package the bundle or the service worker imports is a dependency
+  # of `apps/web`, never a devDependency. The staging signs its build too, which rehearses
   # these steps, and `deploy-front` publishes nothing this job did not sign.
   attest-web:
     name: 🔏 Sign the web build (provenance + SBOM)
@@ -971,29 +990,60 @@ jobs:
           fetch-depth: 0
       # The signed provenance, the SBOM and the checksums of what this run deployed (`image`,
       # `attest-web`) go with the version production serves, and only with it: the versions merged
-      # before it never ran alone in production. A partial target attaches its own lane only.
+      # before it never ran alone in production. Both artifacts are downloaded by name, and only
+      # the names `release.mjs assets` lists are attached: the jobs that run the code of the
+      # lockfile share this run and could upload an artifact of their own. A partial target
+      # attaches its own lane only, and the notes describe that lane only.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: inputs.target == 'all' || inputs.target == 'api'
         with:
-          pattern: supply-chain-*
-          merge-multiple: true
+          name: supply-chain-api
           path: ${{ runner.temp }}/supply-chain
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: inputs.target == 'all' || inputs.target == 'front'
+        with:
+          name: supply-chain-web
+          path: ${{ runner.temp }}/supply-chain
+      # A release whose notes announce the verification but which lacks some of the files (an
+      # upload interrupted after the release was created) gets them on a rerun; a release published
+      # without that section is left as it is.
       - name: Publish the deployed version and every version merged since the last one
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -eo pipefail
-          current="$(node scripts/release.mjs current)"
-          if gh release view "v$current" >/dev/null 2>&1; then
-            echo "v$current is already published: this deployment carries no new version."
-            exit 0
-          fi
           supply_chain="$RUNNER_TEMP/supply-chain"
-          for lane in api web; do
-            if [ ! -e "$supply_chain/movie-picker-$lane.intoto.jsonl" ]; then
-              echo "::warning::v$current is published without the signed files of the $lane lane, which this run did not deploy."
+          assets=()
+          mapfile -t names < <(node scripts/release.mjs assets)
+          for name in "${names[@]}"; do
+            if [ -f "$supply_chain/$name" ]; then
+              assets+=("$supply_chain/$name")
             fi
           done
+          mapfile -t lanes < <(node scripts/release.mjs lanes "$supply_chain")
+          current="$(node scripts/release.mjs current)"
+          if gh release view "v$current" >/dev/null 2>&1; then
+            existing="$(gh release view "v$current" --json body,assets)"
+            if ! jq -e '.body | contains("### Vérifier cette version")' <<<"$existing" >/dev/null; then
+              echo "v$current is already published: this deployment carries no new version."
+              exit 0
+            fi
+            missing=()
+            for asset in "${assets[@]}"; do
+              if ! jq -e --arg name "$(basename "$asset")" 'any(.assets[]; .name == $name)' <<<"$existing" >/dev/null; then
+                missing+=("$asset")
+              fi
+            done
+            if [ "${#missing[@]}" -gt 0 ]; then
+              gh release upload "v$current" "${missing[@]}"
+            fi
+            echo "v$current is already published, ${#missing[@]} missing supply chain files attached."
+            exit 0
+          fi
+          if [ "${#lanes[@]}" -lt 2 ]; then
+            echo "::warning::v$current is published with the signed files of ${lanes[*]:-no lane}: this run did not deploy every lane."
+          fi
           last="$(gh release view --json tagName --jq .tagName)"
           for version in $(node scripts/release.mjs since "${last#v}"); do
             tag="v$version"
@@ -1001,13 +1051,13 @@ jobs:
               continue
             fi
             latest=false
-            assets=()
+            attached=()
             node scripts/release.mjs notes "$version" > "$RUNNER_TEMP/notes.md"
             if [ "$version" = "$current" ]; then
               latest=true
-              mapfile -t assets < <(find "$supply_chain" -type f 2>/dev/null | sort)
-              if [ "${#assets[@]}" -gt 0 ]; then
-                { echo; node scripts/release.mjs verification "$version"; } >> "$RUNNER_TEMP/notes.md"
+              if [ "${#lanes[@]}" -gt 0 ]; then
+                attached=("${assets[@]}")
+                { echo; node scripts/release.mjs verification "$version" "${lanes[@]}"; } >> "$RUNNER_TEMP/notes.md"
               fi
             fi
             title="$(node scripts/release.mjs title "$version")"
@@ -1020,8 +1070,8 @@ jobs:
               target="$GITHUB_SHA"
               gh release create "$tag" --target "$target" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"
             fi
-            if [ "${#assets[@]}" -gt 0 ]; then
-              gh release upload "$tag" "${assets[@]}"
+            if [ "${#attached[@]}" -gt 0 ]; then
+              gh release upload "$tag" "${attached[@]}"
             fi
-            echo "Published $tag on $target with ${#assets[@]} supply chain files."
+            echo "Published $tag on $target with ${#attached[@]} supply chain files."
           done

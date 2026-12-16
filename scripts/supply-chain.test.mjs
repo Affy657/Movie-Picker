@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SUPPLY_CHAIN_ASSETS } from './release.mjs';
+import { supplyChainAssetNames } from './release.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -94,25 +94,93 @@ describe('deploy.yml supply chain', () => {
   });
 
   it('produces every file the release attaches', () => {
-    for (const asset of Object.values(SUPPLY_CHAIN_ASSETS)) {
+    for (const asset of supplyChainAssetNames()) {
       assert.ok(deploy.includes(asset), `deploy.yml produces ${asset}`);
     }
   });
 
   it('attaches the supply chain files to the release of the version production serves', () => {
     const publish = deployJobs['publish-release'];
-    assert.match(publish, /pattern: supply-chain-\*/);
-    assert.match(publish, /gh release upload "\$tag" "\$\{assets\[@\]\}"/);
-    assert.match(publish, /node scripts\/release\.mjs verification/);
+    assert.match(publish, /gh release upload "\$tag" "\$\{attached\[@\]\}"/);
+    assert.match(publish, /node scripts\/release\.mjs verification "\$version" "\$\{lanes\[@\]\}"/);
+  });
+
+  it('downloads the files of its own jobs by name and attaches only the expected ones', () => {
+    const publish = deployJobs['publish-release'];
+    assert.doesNotMatch(publish, /pattern:/);
+    assert.match(publish, /name: supply-chain-api\n/);
+    assert.match(publish, /name: supply-chain-web\n/);
+    assert.match(publish, /node scripts\/release\.mjs assets/);
+    assert.doesNotMatch(publish, /find "\$supply_chain"/);
+  });
+
+  it('attaches on a rerun the files an interrupted run left out', () => {
+    const publish = deployJobs['publish-release'];
+    assert.match(publish, /--json body,assets/);
+    assert.match(publish, /### Vérifier cette version/);
+  });
+
+  it('takes the SBOM of the image before the image carries its registry path', () => {
+    const image = deployJobs.image;
+    assert.ok(image.indexOf('Image SBOM') < image.indexOf('Tag & push image'));
+    const guard = stepOf(image, 'Keep the registry path out of the SBOM');
+    assert.match(guard, /grep -qF -e "\$GCP_PROJECT_ID" -e docker\.pkg\.dev sbom\.cdx\.json/);
+  });
+
+  it('binds the provenance and the published SBOM of the image to the deployed commit', () => {
+    const verifications = [
+      ...deployJobs.image.matchAll(/gh attestation verify[\s\S]*?\n(?! {12})/g),
+    ];
+    assert.equal(verifications.length, 2, 'the provenance and the SBOM are both verified');
+    for (const [verification] of verifications) {
+      assert.match(verification, /--source-digest "\$GITHUB_SHA"/);
+      assert.match(verification, /--signer-workflow/);
+    }
+  });
+});
+
+describe('web SBOM', () => {
+  it('lists the packages the service worker bundles, which only dependencies reach', () => {
+    const manifest = JSON.parse(read('apps/web/package.json'));
+    const imported = [...read('apps/web/src/sw.ts').matchAll(/from '([^'.][^']*)'/g)]
+      .map(([, specifier]) => specifier)
+      .filter((specifier) => !specifier.startsWith('@/'))
+      .map((specifier) =>
+        specifier
+          .split('/')
+          .slice(0, specifier.startsWith('@') ? 2 : 1)
+          .join('/')
+      );
+    assert.ok(imported.length > 0, 'the service worker imports its packages');
+    for (const name of imported) {
+      assert.ok(name in manifest.dependencies, `${name} is a dependency of apps/web`);
+    }
   });
 });
 
 describe('OpenSSF Scorecard', () => {
+  const ALLOWED_ACTIONS = new Set([
+    'actions/checkout',
+    'actions/upload-artifact',
+    'github/codeql-action/upload-sarif',
+    'ossf/scorecard-action',
+    'step-security/harden-runner',
+  ]);
+
   it('publishes the score of master every week', () => {
     assert.match(scorecard, /uses: ossf\/scorecard-action@[0-9a-f]{40}/);
     assert.match(scorecard, /publish_results: true/);
     assert.match(scorecard, /push:\n {4}branches: \[master\]/);
     assert.match(scorecard, /schedule:/);
+  });
+
+  it('keeps to the restrictions under which the Scorecard API accepts the results', () => {
+    assert.doesNotMatch(scorecard, /^(env|defaults):/m);
+    assert.match(scorecard, /^permissions: \{\}$/m);
+    assert.doesNotMatch(scorecard, /^ {4}(env|defaults|container|services):/m);
+    for (const [, action] of scorecard.matchAll(/uses: ([^@\s]+)@/g)) {
+      assert.ok(ALLOWED_ACTIONS.has(action), `${action} is not allowed next to the Scorecard step`);
+    }
   });
 
   it('shows the score in the README', () => {
