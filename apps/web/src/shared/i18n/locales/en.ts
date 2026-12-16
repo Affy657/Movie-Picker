@@ -347,7 +347,7 @@ export const en: BaseLocale = {
       primeVideo: 'Prime Video',
       disneyPlus: 'Disney+',
       canalPlus: 'Canal+',
-      appleTvPlus: 'Apple TV+',
+      appleTvPlus: 'Apple TV',
     },
     seeWatchlist: 'See all',
     forYouLabel: 'Picks for you',
@@ -3901,7 +3901,7 @@ export const en: BaseLocale = {
       'Database: MongoDB Atlas, a service of MongoDB, Inc., 1633 Broadway, 38th Floor, New York, NY 10019, United States, on servers located in Ireland (Amazon Web Services, eu-west-1 region).',
     noticeIpTitle: 'Intellectual property',
     noticeIpBody:
-      'Movie and TV show data, posters and availability information come from The Movie Database (TMDB) and remain the property of their respective rights holders. Movie Picker is neither produced by nor affiliated with TMDB. Trigger warnings come from DoesTheDogDie.com, built on the votes of its community.',
+      'Movie and TV show data, posters and availability information come from The Movie Database (TMDB) and remain the property of their respective rights holders. Movie Picker is neither produced by nor affiliated with TMDB. Trigger warnings come from DoesTheDogDie.com, built on the votes of its community. Netflix, Prime Video, Disney+, Canal+ and Apple TV are trademarks of their respective owners, whose logos only identify their services: Movie Picker is not affiliated with any of these platforms.',
     noticeDonationsTitle: 'Donations',
     noticeDonationsBody:
       'Donations made through Ko-fi are voluntary and come with nothing in return: they grant no goods, services or functional benefit on Movie Picker. Movie Picker is not a registered non-profit, so donations do not qualify for any tax deduction and no tax receipt is issued. They are received by Adrien Morand personally and go towards the hosting and running costs of the service.',

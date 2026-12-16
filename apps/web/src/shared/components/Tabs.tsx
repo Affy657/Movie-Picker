@@ -97,12 +97,13 @@ interface TabsProps<T extends string> {
   onChange: (tab: T) => void;
   ariaLabel: string;
   className?: string;
-  variant?: 'underline' | 'pill' | 'chip';
+  variant?: 'underline' | 'pill' | 'chip' | 'logo';
 }
 
 function activeTabClass(variant: TabsProps<string>['variant']): string | undefined {
   if (variant === 'pill') return styles.pillTabActive;
   if (variant === 'chip') return styles.chipTabActive;
+  if (variant === 'logo') return styles.logoTabActive;
   return styles.tabActive;
 }
 
@@ -119,6 +120,7 @@ export function Tabs<T extends string>({
   const { onKeyDown, registerTab, tabIndexFor } = useTablistKeyboard(keys, active, onChange);
   const isPill = variant === 'pill';
   const isChip = variant === 'chip';
+  const isLogo = variant === 'logo';
   const listRef = useRef<HTMLDivElement>(null);
   const { canScrollBack, canScrollForward } = useRailScroll(listRef, tabs.length);
   useWheelToHorizontal(listRef);
@@ -139,13 +141,17 @@ export function Tabs<T extends string>({
   useSlidingIndicator(listRef, active);
 
   const fade = scrollFade(canScrollBack, canScrollForward);
-  const isUnderline = !isPill && !isChip;
+  const isUnderline = variant === 'underline';
 
   return (
     <div className={clsx(styles.listWrap, isPill && styles.pillWrap, className)}>
       <div
         ref={listRef}
-        className={clsx(styles.list, isPill && styles.pillList, isChip && styles.chipList)}
+        className={clsx(
+          styles.list,
+          isPill && styles.pillList,
+          (isChip || isLogo) && styles.chipList
+        )}
         role="tablist"
         tabIndex={-1}
         aria-label={ariaLabel}
@@ -170,6 +176,7 @@ export function Tabs<T extends string>({
                 styles.tab,
                 isPill && styles.pillTab,
                 isChip && styles.chipTab,
+                isLogo && styles.logoTab,
                 isActive && activeTabClass(variant)
               )}
               onClick={() => onChange(tab.key)}

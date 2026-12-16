@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import LegalNoticePage from '@/app/pages/LegalNoticePage';
@@ -23,5 +23,15 @@ describe('LegalContentPage', () => {
 
   it('describes the privacy policy with its own introduction', () => {
     expect(descriptionOf(<PrivacyPolicyPage />)).toBe(fr.legal.privacyIntro);
+  });
+
+  it('names the streaming platforms whose logos it shows as their owners’ trademarks', () => {
+    descriptionOf(<LegalNoticePage />);
+
+    expect(
+      screen.getByText(
+        /Netflix, Prime Video, Disney\+, Canal\+ et Apple TV sont des marques de leurs propriétaires/
+      )
+    ).toHaveTextContent('Movie Picker n’est affilié à aucune de ces plateformes');
   });
 });

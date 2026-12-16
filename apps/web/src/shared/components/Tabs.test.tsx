@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tabs, TabPanel } from '@/shared/components/Tabs';
 import countBadgeStyles from '@/shared/components/CountBadge.module.css';
+import tabsStyles from '@/shared/components/Tabs.module.css';
 
 type Key = 'a' | 'b' | 'c';
 
@@ -199,5 +200,31 @@ describe('Tabs', () => {
     expect(tab).toHaveAttribute('aria-label', 'Rechercher');
     expect(tab).not.toHaveTextContent('Rechercher');
     expect(screen.getByTestId('icon')).toBeInTheDocument();
+  });
+
+  it('the logo variant draws each tab as its logo, the active one outlined rather than filled', () => {
+    render(
+      <Tabs
+        idBase="logos"
+        ariaLabel="Plateforme"
+        variant="logo"
+        tabs={[
+          { key: 'a', label: 'Alpha', icon: <svg data-testid="logo-a" />, iconOnly: true },
+          { key: 'b', label: 'Beta', icon: <svg data-testid="logo-b" />, iconOnly: true },
+        ]}
+        active="a"
+        onChange={vi.fn()}
+      />
+    );
+
+    const active = screen.getByRole('tab', { name: 'Alpha' });
+    expect(active).toContainElement(screen.getByTestId('logo-a'));
+    expect(active).toHaveTextContent('');
+    expect(active.className).toContain(tabsStyles.logoTab);
+    expect(active.className).toContain(tabsStyles.logoTabActive);
+    expect(active.className).not.toContain(tabsStyles.chipTabActive);
+    expect(screen.getByRole('tab', { name: 'Beta' }).className).not.toContain(
+      tabsStyles.logoTabActive
+    );
   });
 });
