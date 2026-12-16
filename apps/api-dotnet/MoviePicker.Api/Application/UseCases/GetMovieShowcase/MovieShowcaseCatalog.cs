@@ -23,8 +23,39 @@ public static class MovieShowcaseCatalog
     public const int PreviewPosterCount = 3;
 
     private const int A24CompanyId = 41_077;
-    private const int FamilyGenreId = 10_751;
     private const int AcclaimedVoteCountMin = 3_000;
+    private const int KeywordThemeVoteCountMin = 300;
+    private const int RareKeywordThemeVoteCountMin = 100;
+    private const string VoteAverageDescending = "vote_average.desc";
+
+    private const int ActionGenreId = 28;
+    private const int AnimationGenreId = 16;
+    private const int ComedyGenreId = 35;
+    private const int CrimeGenreId = 80;
+    private const int FamilyGenreId = 10_751;
+    private const int FantasyGenreId = 14;
+    private const int HorrorGenreId = 27;
+    private const int RomanceGenreId = 10_749;
+    private const int ScienceFictionGenreId = 878;
+    private const int ThrillerGenreId = 53;
+    private const int WarGenreId = 10_752;
+    private const int WesternGenreId = 37;
+
+    private const int ChristmasKeywordId = 207_317;
+    private const int SummerVacationKeywordId = 14_714;
+    private const int SummerKeywordId = 13_088;
+    private const int ZombieKeywordId = 12_377;
+    private const int MusicalKeywordId = 4_344;
+    private const int SportsKeywordId = 6_075;
+    private const int TimeTravelKeywordId = 4_379;
+    private const int TrueStoryKeywordId = 9_672;
+    private const int SurvivalKeywordId = 10_349;
+    private const int SerialKillerKeywordId = 10_714;
+    private const int DystopiaKeywordId = 4_565;
+
+    private static readonly int[] TwistKeywordIds = [275_311, 326_438, 335_567, 372_207, 373_440];
+    private static readonly int[] RoadTripKeywordIds = [7_312, 167_043, 374_437, 240_484];
+    private static readonly int[] SingleLocationKeywordIds = [368_386, 348_145, 227_951, 2_147, 290_670, 222_334];
 
     private static readonly Dictionary<string, int> ProviderIds =
         new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
@@ -47,19 +78,77 @@ public static class MovieShowcaseCatalog
     private static readonly IReadOnlyDictionary<string, TmdbDiscoveryCriteria> ThemeCriteria =
         new Dictionary<string, TmdbDiscoveryCriteria>(StringComparer.OrdinalIgnoreCase)
         {
-            ["frissons"] = new(GenreIds: [27, 53], VoteMin: 6.0),
-            ["comedies-francaises"] = new(GenreIds: [35], OriginalLanguage: "fr", VoteMin: 6.0),
+            ["noel"] = new(VoteCountMin: KeywordThemeVoteCountMin, KeywordIds: [ChristmasKeywordId]),
+            ["frissons"] = new(GenreIds: [HorrorGenreId, ThrillerGenreId], VoteMin: 6.0),
+            ["saint-valentin"] = new(GenreIds: [RomanceGenreId], VoteMin: 7.0, VoteCountMin: 1_000),
+            ["vacances"] = new(
+                GenreIds: [ComedyGenreId],
+                VoteCountMin: RareKeywordThemeVoteCountMin,
+                KeywordIds: [SummerVacationKeywordId, SummerKeywordId],
+                WithoutGenreIds: [HorrorGenreId]),
+            ["comedies-francaises"] = new(GenreIds: [ComedyGenreId], OriginalLanguage: "fr", VoteMin: 6.0),
+            ["braquages"] = new(GenreIds: [CrimeGenreId], VoteMin: 6.5),
+            ["science-fiction"] = new(GenreIds: [ScienceFictionGenreId], VoteMin: 7.5, VoteCountMin: AcclaimedVoteCountMin),
+            ["westerns"] = new(GenreIds: [WesternGenreId], VoteMin: 6.5, VoteCountMin: KeywordThemeVoteCountMin),
+            ["guerre"] = new(GenreIds: [WarGenreId], VoteMin: 7.0, VoteCountMin: 500),
+            ["zombies"] = new(
+                VoteCountMin: KeywordThemeVoteCountMin,
+                KeywordIds: [ZombieKeywordId],
+                WithoutGenreIds: [AnimationGenreId, FamilyGenreId]),
+            ["comedies-musicales"] = new(
+                VoteCountMin: KeywordThemeVoteCountMin,
+                KeywordIds: [MusicalKeywordId],
+                WithoutGenreIds: [AnimationGenreId]),
+            ["sport"] = new(
+                VoteCountMin: KeywordThemeVoteCountMin,
+                KeywordIds: [SportsKeywordId],
+                WithoutGenreIds: [AnimationGenreId]),
+            ["classiques"] = new(YearTo: 1969, VoteMin: 7.8, VoteCountMin: 500),
+            ["annees-70"] = new(YearFrom: 1970, YearTo: 1979, VoteMin: 7.0, VoteCountMin: 500),
             ["annees-80"] = new(YearFrom: 1980, YearTo: 1989, VoteMin: 7.0),
-            ["braquages"] = new(GenreIds: [80], VoteMin: 6.5),
-            ["pepites-a24"] = new(VoteMin: 6.0, CompanyIds: [A24CompanyId]),
+            ["annees-90"] = new(YearFrom: 1990, YearTo: 1999, VoteMin: 7.0, VoteCountMin: 500),
+            ["annees-2000"] = new(YearFrom: 2000, YearTo: 2009, VoteMin: 7.0, VoteCountMin: 500),
+            ["annees-2010"] = new(YearFrom: 2010, YearTo: 2019, VoteMin: 7.0, VoteCountMin: 1_000),
+            ["twist"] = new(VoteCountMin: RareKeywordThemeVoteCountMin, KeywordIds: TwistKeywordIds),
+            ["voyages-dans-le-temps"] = new(VoteCountMin: KeywordThemeVoteCountMin, KeywordIds: [TimeTravelKeywordId]),
+            ["histoires-vraies"] = new(VoteMin: 7.0, VoteCountMin: 500, KeywordIds: [TrueStoryKeywordId]),
+            ["road-movies"] = new(
+                VoteCountMin: KeywordThemeVoteCountMin,
+                KeywordIds: RoadTripKeywordIds,
+                WithoutGenreIds: [AnimationGenreId, FantasyGenreId, FamilyGenreId]),
+            ["huis-clos"] = new(
+                VoteMin: 6.5,
+                SortBy: VoteAverageDescending,
+                VoteCountMin: RareKeywordThemeVoteCountMin,
+                KeywordIds: SingleLocationKeywordIds),
+            ["survie"] = new(VoteCountMin: KeywordThemeVoteCountMin, KeywordIds: [SurvivalKeywordId]),
+            ["tueurs-en-serie"] = new(VoteCountMin: KeywordThemeVoteCountMin, KeywordIds: [SerialKillerKeywordId]),
+            ["dystopies"] = new(VoteCountMin: KeywordThemeVoteCountMin, KeywordIds: [DystopiaKeywordId]),
             ["moins-de-90-min"] = new(RuntimeMax: 90, VoteMin: 6.5, VoteCountMin: 200),
+            ["en-famille"] = new(GenreIds: [FamilyGenreId], VoteMin: 6.5, VoteCountMin: KeywordThemeVoteCountMin),
+            ["feel-good"] = new(
+                GenreIds: [ComedyGenreId],
+                VoteMin: 7.5,
+                SortBy: VoteAverageDescending,
+                VoteCountMin: AcclaimedVoteCountMin,
+                WithoutGenreIds: [HorrorGenreId, ThrillerGenreId, CrimeGenreId, WarGenreId, ActionGenreId, AnimationGenreId]),
+            ["grandes-fresques"] = new(
+                RuntimeMin: 150,
+                VoteMin: 7.8,
+                SortBy: VoteAverageDescending,
+                VoteCountMin: AcclaimedVoteCountMin),
             ["indetronables"] = new(
                 VoteMin: 8.0,
                 VoteCountMin: AcclaimedVoteCountMin,
-                SortBy: "vote_average.desc"),
-            ["annees-90"] = new(YearFrom: 1990, YearTo: 1999, VoteMin: 7.0, VoteCountMin: 500),
-            ["annees-2000"] = new(YearFrom: 2000, YearTo: 2009, VoteMin: 7.0, VoteCountMin: 500),
-            ["en-famille"] = new(GenreIds: [FamilyGenreId], VoteMin: 6.5, VoteCountMin: 300),
+                SortBy: VoteAverageDescending),
+            ["pepites-a24"] = new(VoteMin: 6.0, CompanyIds: [A24CompanyId]),
+            ["cinema-coreen"] = new(OriginalLanguage: "ko", VoteMin: 7.0, VoteCountMin: 200),
+            ["animation-japonaise"] = new(
+                GenreIds: [AnimationGenreId],
+                VoteMin: 7.0,
+                OriginalLanguage: "ja",
+                VoteCountMin: KeywordThemeVoteCountMin),
+            ["cinema-italien"] = new(OriginalLanguage: "it", VoteMin: 7.0, VoteCountMin: 200),
         };
 
     public static readonly IReadOnlyList<string> ThemeKeys = ThemeCriteria.Keys.ToList();

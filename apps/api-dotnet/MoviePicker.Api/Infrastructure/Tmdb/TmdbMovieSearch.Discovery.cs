@@ -16,32 +16,51 @@ public sealed partial class TmdbMovieSearch
     private static string BuildDiscoverUrl(TmdbDiscoveryCriteria criteria, int page, CatalogLanguage language)
     {
         var sortBy = string.IsNullOrWhiteSpace(criteria.SortBy) ? "popularity.desc" : criteria.SortBy.Trim();
-        var url = $"{ApiBase}/discover/movie?language={language.TmdbCode()}"
-            + $"&sort_by={Uri.EscapeDataString(sortBy)}&page={page}";
+        var url = new StringBuilder($"{ApiBase}/discover/movie?language={language.TmdbCode()}")
+            .Append($"&sort_by={Uri.EscapeDataString(sortBy)}&page={page}");
+        AppendGenreFilters(url, criteria);
+        AppendReleaseFilters(url, criteria);
+        AppendCatalogFilters(url, criteria);
+        return url.ToString();
+    }
+
+    private static void AppendGenreFilters(StringBuilder url, TmdbDiscoveryCriteria criteria)
+    {
         if (criteria.GenreIds?.Count > 0)
-            url += $"&with_genres={string.Join(criteria.AnyOfTheGenres ? "|" : ",", criteria.GenreIds)}";
+            url.Append($"&with_genres={string.Join(criteria.AnyOfTheGenres ? "|" : ",", criteria.GenreIds)}");
+        if (criteria.WithoutGenreIds?.Count > 0)
+            url.Append($"&without_genres={string.Join(",", criteria.WithoutGenreIds)}");
+        if (criteria.KeywordIds?.Count > 0)
+            url.Append($"&with_keywords={string.Join("|", criteria.KeywordIds)}");
+    }
+
+    private static void AppendReleaseFilters(StringBuilder url, TmdbDiscoveryCriteria criteria)
+    {
         if (criteria.YearFrom.HasValue)
-            url += $"&primary_release_date.gte={criteria.YearFrom.Value}-01-01";
+            url.Append($"&primary_release_date.gte={criteria.YearFrom.Value}-01-01");
         if (criteria.YearTo.HasValue)
-            url += $"&primary_release_date.lte={criteria.YearTo.Value}-12-31";
+            url.Append($"&primary_release_date.lte={criteria.YearTo.Value}-12-31");
         if (criteria.VoteMin.HasValue)
-            url += $"&vote_average.gte={criteria.VoteMin.Value.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}";
+            url.Append($"&vote_average.gte={criteria.VoteMin.Value.ToString("F1", CultureInfo.InvariantCulture)}");
         if (!string.IsNullOrWhiteSpace(criteria.OriginalLanguage))
-            url += $"&with_original_language={Uri.EscapeDataString(criteria.OriginalLanguage.Trim())}";
+            url.Append($"&with_original_language={Uri.EscapeDataString(criteria.OriginalLanguage.Trim())}");
         if (criteria.RuntimeMin.HasValue)
-            url += $"&with_runtime.gte={criteria.RuntimeMin.Value}";
+            url.Append($"&with_runtime.gte={criteria.RuntimeMin.Value}");
         if (criteria.RuntimeMax.HasValue)
-            url += $"&with_runtime.lte={criteria.RuntimeMax.Value}";
+            url.Append($"&with_runtime.lte={criteria.RuntimeMax.Value}");
+    }
+
+    private static void AppendCatalogFilters(StringBuilder url, TmdbDiscoveryCriteria criteria)
+    {
         if (criteria.CompanyIds?.Count > 0)
-            url += $"&with_companies={string.Join("|", criteria.CompanyIds)}";
+            url.Append($"&with_companies={string.Join("|", criteria.CompanyIds)}");
         if (criteria.VoteCountMin.HasValue)
-            url += $"&vote_count.gte={criteria.VoteCountMin.Value}";
+            url.Append($"&vote_count.gte={criteria.VoteCountMin.Value}");
         if (criteria.WatchProviderIds?.Count > 0 && !string.IsNullOrWhiteSpace(criteria.WatchRegion))
         {
-            url += $"&with_watch_providers={string.Join("|", criteria.WatchProviderIds)}";
-            url += $"&watch_region={Uri.EscapeDataString(criteria.WatchRegion.Trim())}";
+            url.Append($"&with_watch_providers={string.Join("|", criteria.WatchProviderIds)}");
+            url.Append($"&watch_region={Uri.EscapeDataString(criteria.WatchRegion.Trim())}");
         }
-        return url;
     }
 
     public Task<IReadOnlyList<TmdbSearchItem>> DiscoverMoviesAsync(

@@ -413,6 +413,91 @@ public sealed class GetMovieShowcaseHandlerTests
         Assert.Equal(90, seen?.RuntimeMax);
     }
 
+    [Theory]
+    [InlineData("noel")]
+    [InlineData("saint-valentin")]
+    [InlineData("vacances")]
+    [InlineData("science-fiction")]
+    [InlineData("westerns")]
+    [InlineData("guerre")]
+    [InlineData("zombies")]
+    [InlineData("comedies-musicales")]
+    [InlineData("sport")]
+    [InlineData("classiques")]
+    [InlineData("annees-70")]
+    [InlineData("annees-2010")]
+    [InlineData("twist")]
+    [InlineData("voyages-dans-le-temps")]
+    [InlineData("histoires-vraies")]
+    [InlineData("road-movies")]
+    [InlineData("huis-clos")]
+    [InlineData("survie")]
+    [InlineData("tueurs-en-serie")]
+    [InlineData("dystopies")]
+    [InlineData("feel-good")]
+    [InlineData("grandes-fresques")]
+    [InlineData("cinema-coreen")]
+    [InlineData("animation-japonaise")]
+    [InlineData("cinema-italien")]
+    public async Task HandleAsync_ThemesOfTheThemesPage_AreKnown(string theme)
+    {
+        _tmdb.Setup(t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(),
+                MovieShowcaseCatalog.PagesPerSection,
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Items(20));
+
+        var result = await Build().HandleAsync(
+            new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: theme));
+
+        Assert.Equal(20, result.Items.Count);
+        Assert.Equal(theme, result.Theme);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ChristmasTheme_FiltersOnTheChristmasKeyword()
+    {
+        TmdbDiscoveryCriteria? seen = null;
+        _tmdb.Setup(t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(),
+                It.IsAny<int>(),
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<TmdbDiscoveryCriteria, int, CatalogLanguage, CancellationToken>((c, _, _, _) => seen = c)
+            .ReturnsAsync(Items(5));
+
+        await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "noel"));
+
+        Assert.Equal([207_317], seen?.KeywordIds);
+    }
+
+    [Fact]
+    public async Task HandleAsync_MusicalsTheme_LeavesAnimatedFilmsOut()
+    {
+        TmdbDiscoveryCriteria? seen = null;
+        _tmdb.Setup(t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(),
+                It.IsAny<int>(),
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<TmdbDiscoveryCriteria, int, CatalogLanguage, CancellationToken>((c, _, _, _) => seen = c)
+            .ReturnsAsync(Items(5));
+
+        await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "comedies-musicales"));
+
+        Assert.Contains(16, seen?.WithoutGenreIds ?? []);
+    }
+
+    [Fact]
+    public void ThemeKeys_ListTheThirtyFiveThemesOfTheThemesPage()
+    {
+        Assert.Equal(35, MovieShowcaseCatalog.ThemeKeys.Count);
+        Assert.Equal(
+            MovieShowcaseCatalog.ThemeKeys.Count,
+            MovieShowcaseCatalog.ThemeKeys.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
     [Fact]
     public async Task HandleAsync_ProviderAndTheme_DoNotShareACacheEntry()
     {

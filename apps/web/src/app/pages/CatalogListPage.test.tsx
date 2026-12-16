@@ -208,7 +208,10 @@ describe('CatalogListPage', () => {
       screen.getByRole('heading', { level: 1, name: 'Frissons d’automne' })
     ).toBeInTheDocument();
     expect(screen.getByText('Sélection d’Explorer')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Suggestions thématiques' })).toHaveAttribute(
+      'href',
+      '/films/themes'
+    );
   });
 
   it('offers no saving and no dimming to a visitor', async () => {

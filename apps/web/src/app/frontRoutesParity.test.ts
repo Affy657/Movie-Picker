@@ -44,6 +44,7 @@ const routesOfTheWebApp = {
   ShowcaseNowPlaying: ROUTES.showcaseNowPlaying,
   ShowcaseMostProposed: ROUTES.showcaseMostProposed,
   MovieCollections: ROUTES.movieCollections,
+  ShowcaseThemes: ROUTES.showcaseThemes,
   Tech: ROUTES.tech,
   Donate: ROUTES.donate,
   EventDetailPattern: ROUTES.eventDetailPattern,

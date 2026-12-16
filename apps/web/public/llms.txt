@@ -20,6 +20,7 @@ Ce qui ne l’est pas : une soirée ne s’ouvre que par son lien, et les invita
 - [Au cinéma](https://www.movie-picker.fr/films/au-cinema): les films encore en salles en France
 - [Les plus proposés](https://www.movie-picker.fr/films/les-plus-proposes): les films que les membres proposent le plus à leurs soirées
 - [Collections](https://www.movie-picker.fr/films/collections): les sagas et les collections de films
+- [Suggestions thématiques](https://www.movie-picker.fr/films/themes): des listes de films prêtes à lancer, par familles (fêtes, genres, époques, histoires)
 - [Journal des versions](https://www.movie-picker.fr/nouveautes): ce qui a changé, version par version
 
 ## Projet

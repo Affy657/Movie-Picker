@@ -17,6 +17,7 @@ public static class FrontRoutes
     public const string ShowcaseNowPlaying = "/films/au-cinema";
     public const string ShowcaseMostProposed = "/films/les-plus-proposes";
     public const string MovieCollections = "/films/collections";
+    public const string ShowcaseThemes = "/films/themes";
     public const string Tech = "/tech";
     public const string Donate = "/soutenir";
     public const string Groups = "/groupes";

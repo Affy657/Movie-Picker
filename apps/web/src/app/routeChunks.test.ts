@@ -60,6 +60,7 @@ describe('routeChunkForPath', () => {
       '/decouvrir': 'landing',
       '/films/recherche': 'showcaseList',
       '/films/collections': 'movieCollections',
+      '/films/themes': 'showcaseThemes',
       '/films/top-500-letterboxd': 'letterboxdTop',
       '/films/collection/10': 'catalogList',
       '/films/theme/horreur': 'catalogList',

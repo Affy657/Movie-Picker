@@ -8,13 +8,14 @@ import styles from './MoviePreviewRow.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import IconButton from '@/shared/components/IconButton';
 
-export type MoviePreviewRowSize = 'sm' | 'md' | 'wide' | 'ranked';
+export type MoviePreviewRowSize = 'sm' | 'md' | 'wide' | 'ranked' | 'fan';
 
 const RAIL_SIZE_CLASS: Record<MoviePreviewRowSize, string | undefined> = {
   sm: undefined,
   md: styles.railMd,
   wide: styles.railWide,
   ranked: styles.railRanked,
+  fan: styles.railFan,
 };
 
 interface RailProps {
@@ -35,7 +36,8 @@ export function MoviePreviewRail({ size = 'sm', itemCount, label, children }: Re
       className={clsx(
         styles.railViewport,
         (size === 'md' || size === 'ranked') && styles.railViewportMd,
-        size === 'wide' && styles.railViewportWide
+        size === 'wide' && styles.railViewportWide,
+        size === 'fan' && styles.railViewportFan
       )}
     >
       <ul

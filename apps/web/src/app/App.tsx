@@ -40,6 +40,7 @@ import { usePageTrail } from '@/shared/navigation/usePageTrail';
 const HomePage = routeLazy('home');
 const ShowcaseListPage = routeLazy('showcaseList');
 const MovieCollectionsPage = routeLazy('movieCollections');
+const ShowcaseThemesPage = routeLazy('showcaseThemes');
 const CatalogListPage = routeLazy('catalogList');
 const LetterboxdTopPage = routeLazy('letterboxdTop');
 const LandingPage = routeLazy('landing');
@@ -122,6 +123,7 @@ export function AppRoutes() {
         <Route path={ROUTES.howItWorks} element={<LandingPage />} />
         <Route path={ROUTES.movieSearch} element={<ShowcaseListPage variant="search" />} />
         <Route path={ROUTES.movieCollections} element={<MovieCollectionsPage />} />
+        <Route path={ROUTES.showcaseThemes} element={<ShowcaseThemesPage />} />
         <Route path={ROUTES.letterboxdTop} element={<LetterboxdTopPage />} />
         <Route path={ROUTES.showcaseTrending} element={<ShowcaseListPage variant="trending" />} />
         <Route

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Toutes les suggestions thématiques sur une page** : 25 nouveaux thèmes rejoignent les 11 existants, des films de Noël au cinéma coréen en passant par les westerns, les voyages dans le temps, les huis clos ou les grandes fresques. Sur l’accueil, ils défilent en une rangée qui commence par le thème de la saison (Noël en décembre, Saint-Valentin, vacances d’été, frissons d’octobre), et « Voir les 36 thèmes » ouvre une page qui les range par familles, avec une recherche par nom, comme celle des sagas.
+
 ## [1.74.0] - 2026-12-16
 
 ### Added

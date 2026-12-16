@@ -121,6 +121,7 @@ export const ROUTES = {
 
   movieSearch: '/films/recherche',
   movieCollections: '/films/collections',
+  showcaseThemes: '/films/themes',
   letterboxdTop: '/films/top-500-letterboxd',
   showcaseTrending: '/films/tendances',
 

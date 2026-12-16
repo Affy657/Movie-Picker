@@ -186,6 +186,46 @@ public sealed class TmdbMovieSearchAdvancedTests
     }
 
     [Fact]
+    public async Task DiscoverMoviesAsync_WithKeywordsAndExcludedGenres_AsksTmdbForAnyKeywordWithoutThoseGenres()
+    {
+        string? capturedUrl = null;
+        var handler = Handler(req =>
+        {
+            capturedUrl = req.RequestUri?.ToString();
+            return Json("""{"results":[]}""");
+        });
+        var sut = CreateSut(CreateHttpClient(handler.Object));
+
+        await sut.DiscoverMoviesAsync(
+            new TmdbDiscoveryCriteria(KeywordIds: [4344, 6075], WithoutGenreIds: [16, 27]),
+            1,
+            CatalogLanguage.French);
+
+        Assert.NotNull(capturedUrl);
+        Assert.Contains("discover/movie", capturedUrl);
+        Assert.Contains("with_keywords=4344|6075", capturedUrl);
+        Assert.Contains("without_genres=16,27", capturedUrl);
+    }
+
+    [Fact]
+    public async Task DiscoverMoviesAsync_WithoutKeywords_LeavesTheKeywordFiltersOut()
+    {
+        string? capturedUrl = null;
+        var handler = Handler(req =>
+        {
+            capturedUrl = req.RequestUri?.ToString();
+            return Json("""{"results":[]}""");
+        });
+        var sut = CreateSut(CreateHttpClient(handler.Object));
+
+        await sut.DiscoverMoviesAsync(new TmdbDiscoveryCriteria(GenreIds: [37]), 1, CatalogLanguage.French);
+
+        Assert.NotNull(capturedUrl);
+        Assert.DoesNotContain("with_keywords", capturedUrl);
+        Assert.DoesNotContain("without_genres", capturedUrl);
+    }
+
+    [Fact]
     public async Task GetDetailsAsync_NoApiKey_ThrowsHttpRequestException()
     {
         var sut = CreateSut(CreateHttpClient(new Mock<HttpMessageHandler>().Object), apiKey: null);
