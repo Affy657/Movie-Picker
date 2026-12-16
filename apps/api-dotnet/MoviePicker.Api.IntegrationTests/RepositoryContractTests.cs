@@ -1439,7 +1439,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         await UnsetRawFieldAsync("movies", legacy.Id, "mediaType");
         await movies.InsertAsync(NewMovie(currentEvent.Id, currentParticipant.Id, tmdbId, "Legacy film"));
 
-        var ranking = await movies.ListMostProposedAsync(2, 1000);
+        var ranking = await movies.ListMostProposedAsync(2, Now.AddYears(-1), 1000);
 
         var row = Assert.Single(ranking, r => r.TmdbId == tmdbId);
         Assert.Equal(MovieMediaType.Movie, row.MediaType);
@@ -1464,7 +1464,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             legacySeries.Add(series);
         }
 
-        var ranking = await movies.ListMostProposedAsync(1, 1000);
+        var ranking = await movies.ListMostProposedAsync(1, Now.AddYears(-1), 1000);
 
         var rows = ranking.Where(r => r.TmdbId == tmdbId).ToList();
         Assert.Equal(2, rows.Single(r => r.MediaType == MovieMediaType.Tv).EventCount);
@@ -1487,11 +1487,34 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
                 await movies.InsertAsync(NewMovie(evt.Id, participant.Id, tmdbId, $"Film {tmdbId}"));
         }
 
-        var ranking = await movies.ListMostProposedAsync(2, 1000);
+        var ranking = await movies.ListMostProposedAsync(2, Now.AddYears(-1), 1000);
 
         Assert.Equal(
             [lowerTmdbId, lowerTmdbId + 1, lowerTmdbId + 2],
             ranking.Where(r => insertionOrder.Contains(r.TmdbId)).Select(r => r.TmdbId));
+    }
+
+    [Fact]
+    public async Task MostProposed_CountsOnlyProposalsMadeSinceTheGivenDate()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var movies = scope.ServiceProvider.GetRequiredService<IMovieRepository>();
+        var recentTmdbId = Random.Shared.Next(40_000_000, 50_000_000);
+        var staleTmdbId = recentTmdbId + 1;
+        var since = Now.AddMonths(-6);
+        DateTimeOffset[] recentDates = [since.AddDays(-1), since, since.AddDays(3)];
+        DateTimeOffset[] staleDates = [since.AddDays(-40), since.AddSeconds(-1), since.AddDays(5)];
+        for (var round = 0; round < recentDates.Length; round++)
+        {
+            var (evt, participant) = await NewEventWithParticipantAsync(scope.ServiceProvider, $"Window {round}");
+            await movies.InsertAsync(NewMovie(evt.Id, participant.Id, recentTmdbId, "Recent") with { CreatedAt = recentDates[round] });
+            await movies.InsertAsync(NewMovie(evt.Id, participant.Id, staleTmdbId, "Stale") with { CreatedAt = staleDates[round] });
+        }
+
+        var ranking = await movies.ListMostProposedAsync(2, since, 1000);
+
+        Assert.Equal(2, Assert.Single(ranking, r => r.TmdbId == recentTmdbId).EventCount);
+        Assert.DoesNotContain(ranking, r => r.TmdbId == staleTmdbId);
     }
 
     [Fact]

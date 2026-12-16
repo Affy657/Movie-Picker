@@ -165,7 +165,8 @@ public sealed class GetMovieShowcaseThemesHandlerTests
             tmdb.Object,
             new Mock<IMovieRepository>().Object,
             new SharedCacheReadThrough(new MemoryCache(new MemoryCacheOptions()), new Mock<ISharedCache>().Object, new SingleFlight()),
-            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));
+            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }),
+            TimeProvider.System);
         foreach (var theme in MovieShowcaseCatalog.ThemeKeys)
             await showcase.HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: theme));
 

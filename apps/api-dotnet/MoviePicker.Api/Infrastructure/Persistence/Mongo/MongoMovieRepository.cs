@@ -407,6 +407,7 @@ public sealed class MongoMovieRepository : IMovieRepository
 
     public async Task<IReadOnlyList<ProposedMovieRanking>> ListMostProposedAsync(
         int minEventCount,
+        DateTimeOffset proposedSince,
         int limit,
         CancellationToken ct = default)
     {
@@ -414,7 +415,9 @@ public sealed class MongoMovieRepository : IMovieRepository
             return [];
 
         var threshold = Math.Max(minEventCount, 1);
+        var since = proposedSince.UtcDateTime;
         var rows = await _collection.Aggregate()
+            .Match(doc => doc.CreatedAt >= since)
             .AppendStage<MovieDocument>(NormalizeMediaTypeStage)
             .Group(
                 doc => new MovieInEventKey

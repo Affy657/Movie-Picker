@@ -251,8 +251,8 @@ public sealed class ServiceCollectionExtensionsBranchTests
 
     [Theory]
     [InlineData("1", 1, 1)]
-    [InlineData("0", 2, 30)]
-    [InlineData("x", 2, 30)]
+    [InlineData("0", 2, 20)]
+    [InlineData("x", 2, 20)]
     public void MostProposedFloors_KeepTheirDefaultsOnAnInvalidValue(
         string raw,
         int expectedEventCount,

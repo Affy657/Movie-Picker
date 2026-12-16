@@ -52,7 +52,8 @@ public sealed class ShowcaseTmdbStallTests
             tmdb,
             Mock.Of<IMovieRepository>(),
             new SharedCacheReadThrough(new MemoryCache(new MemoryCacheOptions()), new InMemorySharedCache(), new SingleFlight()),
-            options);
+            options,
+            TimeProvider.System);
         var trending = new MovieShowcaseQuery(MovieShowcaseSections.Trending);
         using var patience = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 

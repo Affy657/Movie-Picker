@@ -285,8 +285,6 @@ export const en: BaseLocale = {
     unknownSelectionMessage:
       'The link may be stale. Head back to the home page to find the current selections.',
     rank: 'Rank {{rank}}',
-    eventCount: 'In {{count}} nights',
-    eventCountOne: 'In 1 night',
     collectionMovies: '{{count}} films',
     collectionMoviesOne: '1 film',
     sectionsHeading: 'Films in this selection',

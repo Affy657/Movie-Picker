@@ -64,6 +64,7 @@ public interface IMovieRepository
 
     Task<IReadOnlyList<ProposedMovieRanking>> ListMostProposedAsync(
         int minEventCount,
+        DateTimeOffset proposedSince,
         int limit,
         CancellationToken ct = default);
 }

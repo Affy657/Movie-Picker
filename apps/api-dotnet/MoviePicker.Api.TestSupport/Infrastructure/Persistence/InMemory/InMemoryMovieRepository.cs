@@ -336,6 +336,7 @@ public sealed class InMemoryMovieRepository : IMovieRepository
 
     public Task<IReadOnlyList<ProposedMovieRanking>> ListMostProposedAsync(
         int minEventCount,
+        DateTimeOffset proposedSince,
         int limit,
         CancellationToken ct = default)
     {
@@ -344,6 +345,7 @@ public sealed class InMemoryMovieRepository : IMovieRepository
 
         var threshold = Math.Max(minEventCount, 1);
         var ranking = _byId.Values
+            .Where(m => m.CreatedAt >= proposedSince)
             .GroupBy(m => (m.TmdbId, m.MediaType))
             .Select(group => new
             {

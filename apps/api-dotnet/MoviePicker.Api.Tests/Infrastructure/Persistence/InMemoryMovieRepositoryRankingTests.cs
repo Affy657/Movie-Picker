@@ -6,6 +6,8 @@ namespace MoviePicker.Api.Tests.Infrastructure.Persistence;
 
 public sealed class InMemoryMovieRepositoryRankingTests
 {
+    private static readonly DateTimeOffset LongAgo = DateTimeOffset.UtcNow.AddYears(-1);
+
     private static Movie Proposal(string id, string eventId, int tmdbId, string title = "Film") => new()
     {
         Id = id,
@@ -36,7 +38,7 @@ public sealed class InMemoryMovieRepositoryRankingTests
             Proposal("m2", "e1", 200, "Partagé"),
             Proposal("m3", "e2", 200, "Partagé"));
 
-        var ranking = await repo.ListMostProposedAsync(2, 10);
+        var ranking = await repo.ListMostProposedAsync(2, LongAgo, 10);
 
         Assert.Single(ranking);
         Assert.Equal(200, ranking[0].TmdbId);
@@ -51,7 +53,7 @@ public sealed class InMemoryMovieRepositoryRankingTests
             Proposal("m2", "e1", 300) with { MediaType = MovieMediaType.Tv },
             Proposal("m3", "e2", 300));
 
-        var ranking = await repo.ListMostProposedAsync(2, 10);
+        var ranking = await repo.ListMostProposedAsync(2, LongAgo, 10);
 
         Assert.Equal(2, ranking[0].EventCount);
     }
@@ -66,7 +68,7 @@ public sealed class InMemoryMovieRepositoryRankingTests
             Proposal("m4", "e2", 500),
             Proposal("m5", "e3", 500));
 
-        var ranking = await repo.ListMostProposedAsync(2, 10);
+        var ranking = await repo.ListMostProposedAsync(2, LongAgo, 10);
 
         Assert.Equal(500, ranking[0].TmdbId);
         Assert.Equal(400, ranking[1].TmdbId);
@@ -81,7 +83,7 @@ public sealed class InMemoryMovieRepositoryRankingTests
             Proposal("m3", "e1", 700),
             Proposal("m4", "e2", 700));
 
-        var ranking = await repo.ListMostProposedAsync(2, 1);
+        var ranking = await repo.ListMostProposedAsync(2, LongAgo, 1);
 
         Assert.Single(ranking);
     }
@@ -91,6 +93,25 @@ public sealed class InMemoryMovieRepositoryRankingTests
     {
         var repo = await SeedAsync(Proposal("m1", "e1", 800), Proposal("m2", "e2", 800));
 
-        Assert.Empty(await repo.ListMostProposedAsync(2, 0));
+        Assert.Empty(await repo.ListMostProposedAsync(2, LongAgo, 0));
+    }
+
+    [Fact]
+    public async Task ListMostProposedAsync_CountsOnlyProposalsMadeSinceTheGivenDate()
+    {
+        var since = new DateTimeOffset(2026, 6, 16, 0, 0, 0, TimeSpan.Zero);
+        var repo = await SeedAsync(
+            Proposal("m1", "e1", 900) with { CreatedAt = since.AddDays(-1) },
+            Proposal("m2", "e2", 900) with { CreatedAt = since.AddDays(1) },
+            Proposal("m3", "e3", 900) with { CreatedAt = since.AddDays(2) },
+            Proposal("m4", "e1", 901) with { CreatedAt = since.AddDays(-30) },
+            Proposal("m5", "e2", 901) with { CreatedAt = since.AddDays(-20) },
+            Proposal("m6", "e3", 901) with { CreatedAt = since });
+
+        var ranking = await repo.ListMostProposedAsync(2, since, 10);
+
+        var row = Assert.Single(ranking);
+        Assert.Equal(900, row.TmdbId);
+        Assert.Equal(2, row.EventCount);
     }
 }

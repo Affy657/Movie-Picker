@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Un classement « Les plus proposés » plus récent** : il ne compte plus que les films proposés en soirée ces six derniers mois et s’arrête aux 10 premiers. L’accueil n’affiche plus le nombre de soirées à côté de chaque film.
+
 ## [1.73.0] - 2026-12-14
 
 ### Added

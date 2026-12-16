@@ -360,14 +360,15 @@ describe('HomePage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/film/1000-trending-1');
   });
 
-  it('most proposed: a ranked list with the year, the genre and the night count', async () => {
+  it('most proposed: six ranked rows with the year and the genre, no night count, a link to the ten', async () => {
     server.use(
       authMeGuestHandler,
       collectionsHandler,
       http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
         const section = requestedShowcaseSection(request);
-        const items = showcaseItems(section, 3).map((item, index) =>
-          section === 'most-proposed' ? { ...item, rank: index + 1, eventCount: 3 } : item
+        const items = showcaseItems(section, section === 'most-proposed' ? 10 : 3).map(
+          (item, index) =>
+            section === 'most-proposed' ? { ...item, rank: index + 1, eventCount: 3 } : item
         );
         return apiJson<'MovieShowcaseListResponse'>({
           section,
@@ -384,12 +385,16 @@ describe('HomePage', () => {
       await screen.findByRole('heading', { name: 'Les plus proposés', level: 2 })
     ).closest('section') as HTMLElement;
     const rows = await within(section).findAllByRole('listitem');
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(6);
+    expect(within(section).getByRole('link', { name: /voir les 10 films/i })).toHaveAttribute(
+      'href',
+      '/films/les-plus-proposes'
+    );
     const first = rows[0] as HTMLElement;
     expect(within(first).getByText('1')).toBeInTheDocument();
     expect(within(first).getByText('most-proposed 1')).toBeInTheDocument();
     expect(within(first).getByText('2024, Drame')).toBeInTheDocument();
-    expect(within(first).getByText('Dans 3 soirées')).toBeInTheDocument();
+    expect(within(section).queryByText(/soirée/i)).not.toBeInTheDocument();
 
     await userEvent.click(
       within(first).getByRole('button', {
