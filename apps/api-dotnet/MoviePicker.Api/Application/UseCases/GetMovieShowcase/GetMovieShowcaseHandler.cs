@@ -129,9 +129,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
                 return _tmdb.GetDirectedMoviesAsync(section.PersonId ?? 0, section.Language, ct);
 
             case MovieShowcaseSections.Theme:
-                var criteria = MovieShowcaseCatalog.CriteriaForTheme(section.Theme)
-                    ?? throw Errors.UnknownTheme();
-                return _tmdb.DiscoverMoviesAsync(criteria, MovieShowcaseCatalog.PagesPerSection, section.Language, ct);
+                return FetchThemeAsync(section, ct);
 
             default:
                 if (section.GenreIds.Count == 0)
@@ -143,6 +141,46 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
                     ct);
         }
     }
+
+    private Task<IReadOnlyList<TmdbSearchItem>> FetchThemeAsync(SectionRequest section, CancellationToken ct)
+    {
+        if (MovieShowcaseCatalog.HandPickedMoviesForTheme(section.Theme) is { } tmdbIds)
+            return FetchHandPickedAsync(tmdbIds, section.Language, ct);
+
+        var criteria = MovieShowcaseCatalog.CriteriaForTheme(section.Theme)
+            ?? throw Errors.UnknownTheme();
+        return _tmdb.DiscoverMoviesAsync(criteria, MovieShowcaseCatalog.PagesPerSection, section.Language, ct);
+    }
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> FetchHandPickedAsync(
+        IReadOnlyList<int> tmdbIds,
+        CatalogLanguage language,
+        CancellationToken ct)
+    {
+        var found = new TmdbSearchItem?[tmdbIds.Count];
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, tmdbIds.Count),
+            new ParallelOptions
+            {
+                MaxDegreeOfParallelism = Math.Clamp(_options.TmdbListEnrichmentMaxParallelism, 1, 16),
+                CancellationToken = ct,
+            },
+            async (index, token) =>
+            {
+                var details = await _tmdb.GetDetailsAsync(tmdbIds[index], MovieMediaType.Movie, language, token);
+                found[index] = details is null ? null : HandPickedItem(details);
+            });
+        return found.OfType<TmdbSearchItem>().ToList();
+    }
+
+    private static TmdbSearchItem HandPickedItem(TmdbMovieDetails details) => new(
+        details.Id,
+        MovieMediaType.Movie,
+        details.Title,
+        details.ReleaseDate is { Length: >= 4 } date ? date[..4] : "",
+        details.PosterUrl,
+        details.VoteAverage,
+        GenreIds: details.GenreIds);
 
     private async Task<IReadOnlyList<MovieShowcaseItemResponse>> LoadMostProposedAsync(CancellationToken ct)
     {

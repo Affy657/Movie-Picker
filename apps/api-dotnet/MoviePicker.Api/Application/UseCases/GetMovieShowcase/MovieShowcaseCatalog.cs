@@ -53,7 +53,6 @@ public static class MovieShowcaseCatalog
     private const int SerialKillerKeywordId = 10_714;
     private const int DystopiaKeywordId = 4_565;
 
-    private static readonly int[] TwistKeywordIds = [275_311, 326_438, 335_567, 372_207, 373_440];
     private static readonly int[] RoadTripKeywordIds = [7_312, 167_043, 374_437, 240_484];
     private static readonly int[] SingleLocationKeywordIds = [368_386, 348_145, 227_951, 2_147, 290_670, 222_334];
 
@@ -109,7 +108,6 @@ public static class MovieShowcaseCatalog
             ["annees-90"] = new(YearFrom: 1990, YearTo: 1999, VoteMin: 7.0, VoteCountMin: 500),
             ["annees-2000"] = new(YearFrom: 2000, YearTo: 2009, VoteMin: 7.0, VoteCountMin: 500),
             ["annees-2010"] = new(YearFrom: 2010, YearTo: 2019, VoteMin: 7.0, VoteCountMin: 1_000),
-            ["twist"] = new(VoteCountMin: RareKeywordThemeVoteCountMin, KeywordIds: TwistKeywordIds),
             ["voyages-dans-le-temps"] = new(VoteCountMin: KeywordThemeVoteCountMin, KeywordIds: [TimeTravelKeywordId]),
             ["histoires-vraies"] = new(VoteMin: 7.0, VoteCountMin: 500, KeywordIds: [TrueStoryKeywordId]),
             ["road-movies"] = new(
@@ -151,7 +149,19 @@ public static class MovieShowcaseCatalog
             ["cinema-italien"] = new(OriginalLanguage: "it", VoteMin: 7.0, VoteCountMin: 200),
         };
 
-    public static readonly IReadOnlyList<string> ThemeKeys = ThemeCriteria.Keys.ToList();
+    private static readonly IReadOnlyDictionary<string, IReadOnlyList<int>> HandPickedThemes =
+        new Dictionary<string, IReadOnlyList<int>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["twist"] =
+            [
+                550, 745, 629, 11_324, 1_124, 77, 807, 210_577, 670, 1_933,
+                1_592, 2_832, 176, 2_649, 419_430, 871, 539, 827, 6_947, 9_741,
+                4_553, 1_903, 206_487, 381_288, 1_018, 411_088, 46_738, 546_554, 829, 9_277,
+                37_257, 25_376, 146_233, 489_999, 18_079, 75_656, 453, 21_208,
+            ],
+        };
+
+    public static readonly IReadOnlyList<string> ThemeKeys = [.. ThemeCriteria.Keys, .. HandPickedThemes.Keys];
 
     public const int CollectionFetchParallelism = 12;
 
@@ -190,6 +200,11 @@ public static class MovieShowcaseCatalog
             WatchProviderIds: [id],
             WatchRegion: watchRegion);
     }
+
+    public static IReadOnlyList<int>? HandPickedMoviesForTheme(string? theme) =>
+        !string.IsNullOrWhiteSpace(theme) && HandPickedThemes.TryGetValue(theme.Trim(), out var tmdbIds)
+            ? tmdbIds
+            : null;
 
     public static TmdbDiscoveryCriteria? CriteriaForTheme(string? theme) =>
         !string.IsNullOrWhiteSpace(theme) && ThemeCriteria.TryGetValue(theme.Trim(), out var criteria)

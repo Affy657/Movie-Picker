@@ -426,7 +426,6 @@ public sealed class GetMovieShowcaseHandlerTests
     [InlineData("classiques")]
     [InlineData("annees-70")]
     [InlineData("annees-2010")]
-    [InlineData("twist")]
     [InlineData("voyages-dans-le-temps")]
     [InlineData("histoires-vraies")]
     [InlineData("road-movies")]
@@ -487,6 +486,58 @@ public sealed class GetMovieShowcaseHandlerTests
         await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "comedies-musicales"));
 
         Assert.Contains(16, seen?.WithoutGenreIds ?? []);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TwistTheme_ReadsItsHandPickedFilmsInOrder()
+    {
+        _tmdb.Setup(t => t.GetDetailsAsync(
+                It.IsAny<int>(), MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int id, MovieMediaType _, CatalogLanguage _, CancellationToken _) => new TmdbMovieDetails(
+                id,
+                $"Film {id}",
+                null,
+                null,
+                null,
+                [],
+                120,
+                [],
+                [53],
+                "1999-10-15",
+                VoteAverage: 8.4,
+                PosterUrl: $"https://image.tmdb.org/t/p/w154/{id}.jpg"));
+
+        var result = await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "twist"));
+
+        Assert.Equal("twist", result.Theme);
+        Assert.Equal(550, result.Items[0].Id);
+        Assert.Equal("Film 550", result.Items[0].Title);
+        Assert.Equal("1999", result.Items[0].Year);
+        Assert.Equal("https://image.tmdb.org/t/p/w154/550.jpg", result.Items[0].PosterPath);
+        Assert.Equal(8.4, result.Items[0].VoteAverage);
+        Assert.Equal([53], result.Items[0].GenreIds);
+        Assert.True(result.Items.Count >= 30);
+        Assert.Equal(result.Items.Count, result.Items.Select(item => item.Id).Distinct().Count());
+        _tmdb.Verify(
+            t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(), It.IsAny<int>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TwistTheme_LeavesOutAFilmTmdbNoLongerKnows()
+    {
+        _tmdb.Setup(t => t.GetDetailsAsync(
+                It.IsAny<int>(), MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int id, MovieMediaType _, CatalogLanguage _, CancellationToken _) => id == 550
+                ? null
+                : new TmdbMovieDetails(id, $"Film {id}", null, null, null, [], 120, [], [], null));
+
+        var result = await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "twist"));
+
+        Assert.DoesNotContain(result.Items, item => item.Id == 550);
+        Assert.NotEmpty(result.Items);
+        Assert.Equal("", result.Items[0].Year);
     }
 
     [Fact]
