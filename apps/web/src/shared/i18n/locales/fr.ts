@@ -288,8 +288,6 @@ export const fr = {
     unknownSelectionMessage:
       'Le lien est peut-être périmé. Repartez de l’accueil pour retrouver les sélections du moment.',
     rank: 'Rang {{rank}}',
-    eventCount: 'Dans {{count}} soirées',
-    eventCountOne: 'Dans 1 soirée',
     collectionMovies: '{{count}} films',
     collectionMoviesOne: '1 film',
     sectionsHeading: 'Films de la sélection',

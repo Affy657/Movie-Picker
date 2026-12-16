@@ -25,7 +25,7 @@ public sealed class MoviePickerOptions
 
     public int MostProposedMinEventCount { get; set; } = 2;
 
-    public int MostProposedMinDistinctMovies { get; set; } = 30;
+    public int MostProposedMinDistinctMovies { get; set; } = 20;
 
     public int MovieShowcaseEnrichedCount { get; set; } = 24;
 

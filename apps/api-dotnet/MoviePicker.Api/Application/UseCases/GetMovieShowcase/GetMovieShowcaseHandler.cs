@@ -16,17 +16,20 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
     private readonly IMovieRepository _movies;
     private readonly SharedCacheReadThrough _cache;
     private readonly MoviePickerOptions _options;
+    private readonly TimeProvider _clock;
 
     public GetMovieShowcaseHandler(
         ITmdbMovieSearch tmdb,
         IMovieRepository movies,
         SharedCacheReadThrough cache,
-        IOptions<MoviePickerOptions> options)
+        IOptions<MoviePickerOptions> options,
+        TimeProvider clock)
     {
         _tmdb = tmdb;
         _movies = movies;
         _cache = cache;
         _options = options.Value;
+        _clock = clock;
     }
 
     public async Task<MovieShowcaseListResponse> HandleAsync(
@@ -54,7 +57,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
 
     private string CacheKeyFor(SectionRequest section) =>
         section.Section == MovieShowcaseSections.MostProposed
-            ? $"{section.CacheKey}:{_options.MostProposedMinEventCount}-{_options.MostProposedMinDistinctMovies}"
+            ? $"{section.CacheKey}:{_options.MostProposedMinEventCount}-{_options.MostProposedMinDistinctMovies}-{MovieShowcaseCatalog.MostProposedWindowMonths}m-top{MovieShowcaseCatalog.MostProposedShownCount}"
             : section.CacheKey;
 
     public async Task<bool> RefreshAsync(MovieShowcaseQuery query, CancellationToken ct = default)
@@ -148,6 +151,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
     {
         var ranking = await _movies.ListMostProposedAsync(
             _options.MostProposedMinEventCount,
+            _clock.GetUtcNow().AddMonths(-MovieShowcaseCatalog.MostProposedWindowMonths),
             MovieShowcaseCatalog.MostProposedLimit,
             ct);
 
@@ -155,6 +159,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
             return [];
 
         return ranking
+            .Take(MovieShowcaseCatalog.MostProposedShownCount)
             .Select((row, index) => new MovieShowcaseItemResponse
             {
                 Id = row.TmdbId,

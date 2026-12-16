@@ -80,16 +80,6 @@ export default function HomeMostProposed({
                 <span className={styles.title}>{item.title}</span>
                 <span className={styles.facts}>{factsLine(item, tmdbLanguage)}</span>
               </span>
-              {item.eventCount != null ? (
-                <span className={styles.count}>
-                  {pluralizeCount(
-                    item.eventCount,
-                    'showcase.eventCountOne',
-                    'showcase.eventCount',
-                    t
-                  )}
-                </span>
-              ) : null}
             </li>
           );
         })}

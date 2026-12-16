@@ -82,13 +82,6 @@
   color: var(--color-text-muted);
 }
 
-.count {
-  flex: 0 0 auto;
-  font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
-}
-
 .skeleton {
   display: flex;
   flex-direction: column;
