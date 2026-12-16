@@ -25,6 +25,7 @@ import LandingPage from '@/app/pages/LandingPage';
 import HomePage from '@/app/pages/HomePage';
 import ShowcaseListPage from '@/app/pages/ShowcaseListPage';
 import MovieCollectionsPage from '@/app/pages/MovieCollectionsPage';
+import ShowcaseThemesPage from '@/app/pages/ShowcaseThemesPage';
 import CreateEvent from '@/features/events/pages/CreateEvent';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
@@ -183,6 +184,12 @@ describe('accessibility (axe)', () => {
   it("MovieCollectionsPage n'a pas de violations", async () => {
     server.use(...showcaseHandlers());
     const { container, queryClient } = renderPage(<MovieCollectionsPage />);
+    await assertNoViolations(container, queryClient);
+  });
+
+  it("ShowcaseThemesPage n'a pas de violations", async () => {
+    server.use(...showcaseHandlers());
+    const { container, queryClient } = renderPage(<ShowcaseThemesPage />);
     await assertNoViolations(container, queryClient);
   });
 

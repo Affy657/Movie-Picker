@@ -29,6 +29,7 @@ public sealed class GetSitemapXmlHandler : IGetSitemapXmlHandler
         new(FrontRoutes.ShowcaseNowPlaying, Weekly, "0.8"),
         new(FrontRoutes.ShowcaseMostProposed, Weekly, "0.7"),
         new(FrontRoutes.MovieCollections, Monthly, "0.6"),
+        new(FrontRoutes.ShowcaseThemes, Monthly, "0.6"),
         new(FrontRoutes.Tech, Monthly, "0.5"),
         new(FrontRoutes.Donate, Monthly, "0.3"),
     ];

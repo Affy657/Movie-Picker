@@ -120,6 +120,7 @@ public sealed class GetSitemapXmlHandlerTests
         Assert.Contains("https://web.example/films/au-cinema", locs);
         Assert.Contains("https://web.example/films/les-plus-proposes", locs);
         Assert.Contains("https://web.example/films/collections", locs);
+        Assert.Contains("https://web.example/films/themes", locs);
     }
 
     [Fact]
@@ -171,7 +172,7 @@ public sealed class GetSitemapXmlHandlerTests
         var root = XDocument.Parse(xml).Root;
         Assert.NotNull(root);
         Assert.Equal(Ns + "urlset", root!.Name);
-        Assert.Equal(9, root.Elements(Ns + "url").Count());
+        Assert.Equal(10, root.Elements(Ns + "url").Count());
     }
 
     [Fact]

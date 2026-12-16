@@ -120,6 +120,15 @@
   gap: var(--space-3-5);
 }
 
+.railFan {
+  grid-auto-columns: 11rem;
+  gap: var(--space-5);
+}
+
+.railViewportFan {
+  --rail-poster-height: 10.5rem;
+}
+
 .railRanked {
   grid-auto-columns: calc(var(--poster-column-md) * 1.5);
   gap: var(--space-2);
@@ -163,6 +172,15 @@
 @media (max-width: 47.9375rem) {
   .rail {
     scroll-snap-type: x mandatory;
+  }
+
+  .railFan {
+    grid-auto-columns: 9rem;
+    gap: var(--space-3);
+  }
+
+  .railViewportFan {
+    --rail-poster-height: 8.5rem;
   }
 
   .rail > * {

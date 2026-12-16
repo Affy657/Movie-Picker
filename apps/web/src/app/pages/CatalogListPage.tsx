@@ -67,7 +67,7 @@ function saveListSlot(
 function backOf(variant: CatalogListVariant, t: Translate) {
   return variant === 'collection'
     ? { to: ROUTES.movieCollections, label: t('showcase.sections.collectionsTitle') }
-    : { to: ROUTES.home, label: t('nav.home') };
+    : { to: ROUTES.showcaseThemes, label: t('showcase.sections.themeTitle') };
 }
 
 function catalogName(

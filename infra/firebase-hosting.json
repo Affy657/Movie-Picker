@@ -19,7 +19,7 @@
     { "glob": "/settings", "path": "/index.html" },
     { "glob": "/settings/**", "path": "/index.html" },
     {
-      "glob": "/films/@(recherche|collections|tendances|au-cinema|les-plus-proposes|top-500-letterboxd)",
+      "glob": "/films/@(recherche|collections|themes|tendances|au-cinema|les-plus-proposes|top-500-letterboxd)",
       "path": "/index.html"
     },
     { "glob": "/films/@(similaires|streaming|theme|collection)/*", "path": "/index.html" },

@@ -99,7 +99,9 @@ public sealed record TmdbDiscoveryCriteria(
     int? VoteCountMin = null,
     IReadOnlyList<int>? WatchProviderIds = null,
     string? WatchRegion = null,
-    bool AnyOfTheGenres = false);
+    bool AnyOfTheGenres = false,
+    IReadOnlyList<int>? KeywordIds = null,
+    IReadOnlyList<int>? WithoutGenreIds = null);
 
 public sealed record TmdbPerson(int Id, string Name, string? ProfileUrl, bool Directs, string? KnownFor = null);
 

@@ -74,6 +74,7 @@ describe('PRERENDERED_ROUTES', () => {
       expect(PRERENDERED_ROUTE_CHUNKS[route]).toBe('ShowcaseListPage');
     }
     expect(PRERENDERED_ROUTE_CHUNKS[ROUTES.movieCollections]).toBe('MovieCollectionsPage');
+    expect(PRERENDERED_ROUTE_CHUNKS[ROUTES.showcaseThemes]).toBe('ShowcaseThemesPage');
   });
 
   it('ne contient aucun doublon', () => {
