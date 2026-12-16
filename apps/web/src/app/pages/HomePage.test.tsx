@@ -829,6 +829,25 @@ describe('HomePage', () => {
     expect(within(tablist).getByRole('tab', { name: 'Disney+' })).toBeInTheDocument();
   });
 
+  it('shows each streaming platform by its logo, still named for screen readers', async () => {
+    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
+    renderPage();
+
+    const tablist = await screen.findByRole('tablist', { name: /plateforme/i });
+    const tabs = within(tablist).getAllByRole('tab');
+    expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
+      'Netflix',
+      'Prime Video',
+      'Disney+',
+      'Canal+',
+      'Apple TV',
+    ]);
+    for (const tab of tabs) {
+      expect(tab).toHaveTextContent('');
+      expect(tab.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
+  });
+
   it('shows no personal row to a visitor', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();

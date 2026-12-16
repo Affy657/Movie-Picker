@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Les plateformes de streaming par leur logo** : sur l’accueil, la rangée « Ce soir en streaming » montre Netflix, Prime Video, Disney+, Canal+ et Apple TV par leur logo en couleurs, en clair comme en sombre. Apple TV+ s’appelle désormais Apple TV, comme chez Apple, et les mentions légales précisent que ces marques appartiennent à leurs propriétaires.
+
 ## [1.74.0] - 2026-12-16
 
 ### Added
