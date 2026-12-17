@@ -1,0 +1,288 @@
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+}
+
+.bars {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-0-5);
+  height: var(--space-8);
+}
+
+.bar {
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-sunken);
+}
+
+.toneOk {
+  background: var(--color-success);
+}
+
+.toneShort {
+  background: var(--color-warning);
+}
+
+.toneLong {
+  background: var(--color-error);
+}
+
+.toneNone {
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+
+.barActive {
+  outline: 2px solid var(--color-text);
+  outline-offset: var(--outline-offset);
+}
+
+.scrubber {
+  position: absolute;
+  top: calc((var(--space-8) - var(--tap-target-min)) / 2);
+  left: 0;
+  width: 100%;
+  height: var(--tap-target-min);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.track:has(.scrubber:focus-visible) .bars {
+  border-radius: var(--radius-xs);
+  box-shadow: var(--ring-focus);
+}
+
+.dayDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.dayTitle {
+  color: var(--color-text);
+}
+
+.dayState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.daySwatch {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+.dayLine {
+  padding-left: var(--space-4);
+}
+
+@media (pointer: fine) {
+  .dayDetail {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: var(--day-position);
+    z-index: var(--z-tooltip);
+    width: max-content;
+    max-width: min(22rem, 100%);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(calc(var(--day-position) * -1));
+  }
+}
+
+@media (pointer: coarse) {
+  .dayDetail {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.uptime {
+  color: var(--color-text);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legendSwatch {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-xs);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.sectionTitle {
+  composes: sectionLabel from '@/shared/components/typography.module.css';
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.latencyToday {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.latencyValue {
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.latencyChart {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  gap: var(--space-0-5);
+  height: var(--space-24);
+  margin-top: var(--space-6);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.latencyGrid {
+  position: absolute;
+  right: 0;
+  bottom: var(--grid-position);
+  left: 0;
+  border-top: 1px dashed var(--color-border-subtle);
+}
+
+.latencyGridLabel {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}
+
+.latencyBar {
+  height: var(--bar-height);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--color-primary);
+}
+
+.noIncident {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.incidents {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.incident {
+  display: grid;
+  grid-template-columns: var(--space-24) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.incident + .incident {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.incidentDay {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.incidentText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.incidentTitle {
+  font-weight: var(--font-weight-bold);
+}
+
+.incidentDetail {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 29.9375rem) {
+  .bars,
+  .latencyChart {
+    gap: var(--space-0);
+  }
+
+  .bar,
+  .latencyBar {
+    border-right: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .incident {
+    grid-template-columns: var(--space-16) minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}

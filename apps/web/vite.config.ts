@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { browserTargets } from './tooling/browserTargets.ts';
+import { APP_VERSION } from './src/shared/appVersion.ts';
 import {
   apiPreconnectTags,
   contentSecurityPolicyMeta,
@@ -87,8 +88,14 @@ function releaseMetaPlugin(release: string): Plugin {
     name: 'moviepicker-release-meta',
     apply: 'build',
     transformIndexHtml() {
-      if (!release) return [];
+      const versionMeta: HtmlTagDescriptor = {
+        tag: 'meta',
+        attrs: { name: 'version', content: APP_VERSION },
+        injectTo: 'head',
+      };
+      if (!release) return [versionMeta];
       return [
+        versionMeta,
         {
           tag: 'meta',
           attrs: { name: 'release', content: release },

@@ -13590,6 +13590,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scheduler/service-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a sample of the service status history (scheduler) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ServiceStatusProbePassResult"];
+                        "application/json": components["schemas"]["ServiceStatusProbePassResult"];
+                        "text/json": components["schemas"]["ServiceStatusProbePassResult"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scheduler/rating-reminders": {
         parameters: {
             query?: never;
@@ -13715,6 +13789,62 @@ export interface paths {
                 };
                 /** @description Service Unavailable */
                 503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/status/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Availability, latency and incidents of the last 90 days */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ServiceStatusHistoryResponse"];
+                        "application/json": components["schemas"]["ServiceStatusHistoryResponse"];
+                        "text/json": components["schemas"]["ServiceStatusHistoryResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -19823,6 +19953,43 @@ export interface components {
         };
         /** @enum {string} */
         SeriesStatus: "returning" | "ended" | "canceled" | "inProduction" | "planned" | "pilot";
+        /** @enum {string} */
+        ServiceComponent: "site" | "api" | "database";
+        ServiceComponentDayResponse: {
+            /** Format: int32 */
+            measuredMinutes: number;
+            /** Format: int32 */
+            downMinutes: number;
+        };
+        ServiceIncidentResponse: {
+            component: components["schemas"]["ServiceComponent"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: int32 */
+            durationMinutes: number;
+            version: string | null;
+        };
+        ServiceStatusDayResponse: {
+            /** Format: date */
+            date: string;
+            site: components["schemas"]["ServiceComponentDayResponse"];
+            api: components["schemas"]["ServiceComponentDayResponse"];
+            database: components["schemas"]["ServiceComponentDayResponse"];
+            /** Format: int32 */
+            medianLatencyMs: number | null;
+            versions: string[];
+        };
+        ServiceStatusHistoryResponse: {
+            days: components["schemas"]["ServiceStatusDayResponse"][];
+            incidents: components["schemas"]["ServiceIncidentResponse"][];
+        };
+        ServiceStatusProbePassResult: {
+            siteUp: boolean;
+            apiUp: boolean;
+            databaseUp: boolean | null;
+        };
         SetAvatarFrameRequest: {
             /** Format: Enumeration */
             frame: components["schemas"]["AvatarFrame"];

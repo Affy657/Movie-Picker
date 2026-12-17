@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Notifications;
+using MoviePicker.Api.Application.UseCases.ServiceStatus;
 using MoviePicker.Api.Controllers;
 using Xunit;
 
@@ -163,5 +164,30 @@ public sealed class SchedulerControllerTests
         var result = await _sut.RunCatalogWarmUp(_authenticator.Object, pass.Object, CancellationToken.None);
 
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, Assert.IsType<ObjectResult>(result).StatusCode);
+    }
+
+    [Fact]
+    public async Task RunServiceStatusProbe_AComponentDown_StillAnswersOkSoTheSampleIsNotRecordedTwice()
+    {
+        Verdict(SchedulerCallerVerdict.Accepted);
+        var pass = new Mock<IServiceStatusProbePass>();
+        pass.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ServiceStatusProbePassResult(SiteUp: false, ApiUp: true, DatabaseUp: false));
+
+        var result = await _sut.RunServiceStatusProbe(_authenticator.Object, pass.Object, CancellationToken.None);
+
+        Assert.IsType<ServiceStatusProbePassResult>(Assert.IsType<OkObjectResult>(result).Value);
+    }
+
+    [Fact]
+    public async Task RunServiceStatusProbe_RefusedCaller_RecordsNothing()
+    {
+        Verdict(SchedulerCallerVerdict.Refused);
+        var pass = new Mock<IServiceStatusProbePass>();
+
+        var result = await _sut.RunServiceStatusProbe(_authenticator.Object, pass.Object, CancellationToken.None);
+
+        Assert.IsType<UnauthorizedResult>(result);
+        pass.Verify(p => p.RunAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 }

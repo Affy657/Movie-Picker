@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
+import InlineError from '@/shared/components/InlineError';
+import { Skeleton } from '@/shared/components/Skeleton';
 import PageLayout from '@/shared/components/PageLayout';
 import Spinner from '@/shared/components/Spinner';
 import StatusDot from '@/shared/components/StatusDot';
@@ -31,6 +33,14 @@ import {
   type ServiceComponentState,
   type ServiceOverall,
 } from './status/serviceStatus';
+import ServiceHistoryStrip from './status/ServiceHistoryStrip';
+import {
+  ServiceHistoryLegend,
+  ServiceIncidentList,
+  ServiceLatencyChart,
+} from './status/ServiceHistorySections';
+import { SERVICE_HISTORY_QUERY_KEY, fetchServiceHistory } from './status/serviceHistoryApi';
+import type { ServiceHistoryComponent } from './status/serviceHistory';
 import content from './ContentPage.module.css';
 import styles from './ServiceStatusPage.module.css';
 
@@ -41,6 +51,8 @@ const JUST_NOW_MS = 5_000;
 const CLOCK_TICK_MS = 1_000;
 
 const SERVICE_READINESS_QUERY_KEY = ['service-readiness'] as const;
+
+const SERVICE_HISTORY_REFRESH_MS = 5 * 60_000;
 
 const OVERALL_TONE: Record<ServiceOverall, string | undefined> = {
   operational: styles.operational,
@@ -77,6 +89,40 @@ function useNow(): number {
     return () => clearInterval(timer);
   }, []);
   return now;
+}
+
+function useServiceHistory() {
+  return useQuery({
+    queryKey: SERVICE_HISTORY_QUERY_KEY,
+    queryFn: ({ signal }) => fetchServiceHistory({ signal }),
+    refetchInterval: SERVICE_HISTORY_REFRESH_MS,
+  });
+}
+
+type ServiceHistoryQuery = ReturnType<typeof useServiceHistory>;
+
+function ComponentHistory({
+  component,
+  history,
+}: Readonly<{ component: ServiceHistoryComponent; history: ServiceHistoryQuery }>) {
+  if (history.data) {
+    return (
+      <div className={styles.componentHistory}>
+        <ServiceHistoryStrip
+          component={component}
+          days={history.data.days}
+          incidents={history.data.incidents}
+          now={new Date(history.dataUpdatedAt).toISOString()}
+        />
+      </div>
+    );
+  }
+  if (!history.isPending) return null;
+  return (
+    <div className={styles.componentHistory}>
+      <Skeleton variant="block" className={styles.historySkeleton} />
+    </div>
+  );
 }
 
 function OverallIcon({ overall }: Readonly<{ overall: ServiceOverall }>) {
@@ -116,6 +162,7 @@ export default function ServiceStatusPage() {
   const status = serviceStatusOf({ online, result: readiness.data });
   const checking = readiness.isFetching && online;
   const checkedLabel = useCheckedLabel(readiness.dataUpdatedAt, online, checking);
+  const history = useServiceHistory();
 
   return (
     <PageLayout className={content.layout}>
@@ -155,9 +202,11 @@ export default function ServiceStatusPage() {
               <StatusDot />
               {t(`serviceStatus.states.${key}.${status[key]}`)}
             </span>
+            <ComponentHistory component={key} history={history} />
           </li>
         ))}
       </Card>
+      {history.data ? <ServiceHistoryLegend /> : null}
       <div className={styles.meta}>
         <p className={styles.checkedAt}>{checkedLabel}</p>
         <p className={styles.versions}>
@@ -177,6 +226,20 @@ export default function ServiceStatusPage() {
           {t('serviceStatus.checkNow')}
         </Button>
       </div>
+      {history.data ? (
+        <>
+          <ServiceLatencyChart days={history.data.days} />
+          <ServiceIncidentList incidents={history.data.incidents} />
+        </>
+      ) : null}
+      {history.isError ? (
+        <InlineError
+          className={styles.historyError}
+          message={t('serviceStatus.history.loadError')}
+          retryLabel={t('serviceStatus.history.retry')}
+          onRetry={() => void history.refetch()}
+        />
+      ) : null}
     </PageLayout>
   );
 }

@@ -120,6 +120,19 @@
   color: var(--color-error);
 }
 
+.componentHistory {
+  grid-column: 1 / -1;
+  margin-top: var(--space-3);
+}
+
+.historySkeleton {
+  height: var(--space-12);
+}
+
+.historyError {
+  margin-top: var(--space-8);
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **L’historique de l’état du service** : la page « État du service » montre désormais les 90 derniers jours, une barre par jour pour le site, l’API et la base de données, avec la part du temps où chacun a répondu. Un survol ou un appui sur une barre détaille la journée : durée d’indisponibilité, heures de l’incident, version servie. Suivent le temps de réponse de l’API jour par jour et la liste des incidents. Les relevés partent toutes les cinq minutes à partir de cette version, l’historique se remplit donc au fil des jours.
+
 ## [1.75.1] - 2026-12-17
 
 ### Security
