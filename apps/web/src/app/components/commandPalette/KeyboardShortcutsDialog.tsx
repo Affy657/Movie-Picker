@@ -2,11 +2,8 @@ import type { ReactNode } from 'react';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import { useTranslation, type TranslationKey } from '@/shared/i18n';
 import Keycap from './Keycap';
+import { isApplePlatform } from './applePlatform';
 import styles from './KeyboardShortcutsDialog.module.css';
-
-function isApplePlatform(): boolean {
-  return /Mac|iPhone|iPad|iPod/.test(navigator.platform);
-}
 
 function Shortcut({ labelKey, keys }: Readonly<{ labelKey: TranslationKey; keys: ReactNode }>) {
   const { t } = useTranslation();

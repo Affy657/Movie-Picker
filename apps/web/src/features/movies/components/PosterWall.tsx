@@ -12,7 +12,13 @@ const WALL_TILES_MOBILE = 42;
 const WALL_POSTER_SIZE = 'w154';
 const WALL_POSTER_SIZE_MOBILE = 'w92';
 
-type PosterWallVeil = 'side' | 'even';
+type PosterWallVeil = 'side' | 'even' | 'spot';
+
+const VEIL_CLASS: Record<PosterWallVeil, string | undefined> = {
+  side: undefined,
+  even: styles.even,
+  spot: styles.spot,
+};
 
 export default function PosterWall({ veil = 'side' }: Readonly<{ veil?: PosterWallVeil }>) {
   const ready = useAfterIdle();
@@ -29,7 +35,7 @@ export default function PosterWall({ veil = 'side' }: Readonly<{ veil?: PosterWa
   }, [items, count, posterSize]);
 
   return (
-    <div className={clsx(styles.wall, veil === 'even' && styles.even)} aria-hidden="true">
+    <div className={clsx(styles.wall, VEIL_CLASS[veil])} aria-hidden="true">
       {ready && tiles.length > 0 ? (
         <div className={styles.track}>
           {tiles.map((tile) => (

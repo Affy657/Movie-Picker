@@ -729,6 +729,19 @@ describe('EventDetail (MSW)', () => {
     expect(await screen.findByRole('dialog', { name: 'Proposer un film' })).toBeInTheDocument();
   });
 
+  it('opens the invitation window straight away when arriving from Inviter on the home page', async () => {
+    setStoredParticipant(slug, 'p-msw-host', 'Hôte');
+    server.use(
+      ...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }),
+      http.get(`${TEST_API_V1}/events/${slug}/invitations/eligible-follows`, () =>
+        apiJson<'EligibleFollowsResponse'>({ follows: [] })
+      )
+    );
+    renderEventDetail(`/e/${slug}`, undefined, { openInvite: true });
+
+    expect(await screen.findByRole('dialog', { name: 'Partager la soirée' })).toBeInTheDocument();
+  });
+
   it('plays the arrival from the creation once: coming back to the night replays nothing', async () => {
     setStoredParticipant(slug, 'p-msw-host', 'Hôte');
     server.use(...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }));

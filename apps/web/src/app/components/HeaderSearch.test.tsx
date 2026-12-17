@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { http } from 'msw';
@@ -8,7 +8,6 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { apiJson } from '@/mocks/apiJson';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
-import { setHomeSearchHidden } from '@/app/pages/home/homeSearchVisibility';
 import HeaderSearch from './HeaderSearch';
 import CommandPaletteProvider from './commandPalette/CommandPaletteProvider';
 import { setBaseHandlers } from '@/mocks/server';
@@ -70,35 +69,30 @@ const field = () =>
 
 describe('HeaderSearch', () => {
   afterEach(() => {
-    act(() => setHomeSearchHidden(false));
     vi.unstubAllGlobals();
   });
 
   it.each([
     ['a phone', (query: string) => query.includes('max-width')],
-    ['a computer', () => false],
-  ])(
-    'on %s, shows the loupe on Explorer only once the page search has scrolled away',
-    (_, phone) => {
-      stubMatchMedia(phone);
-      renderHeaderSearch('/');
-
-      expect(loupe()).not.toBeInTheDocument();
-      act(() => setHomeSearchHidden(true));
-      expect(loupe()).toBeInTheDocument();
-      act(() => setHomeSearchHidden(false));
-      expect(loupe()).not.toBeInTheDocument();
-    }
-  );
-
-  it.each([
-    ['a phone', (query: string) => query.includes('max-width')],
-    ['a computer', () => false],
-  ])('on %s, always shows the loupe on the other pages', (_, phone) => {
-    stubMatchMedia(phone);
-    renderHeaderSearch('/watchlist');
+    ['a tablet', () => false],
+  ])('on %s, shows the loupe on every page, Explorer included', (_, screenSize) => {
+    stubMatchMedia(screenSize);
+    renderHeaderSearch('/');
 
     expect(loupe()).toBeInTheDocument();
+    expect(screen.queryByText('Film, soirée, liste, membre')).not.toBeInTheDocument();
+  });
+
+  it('on a large screen, shows a search field with its shortcut, on every page', async () => {
+    stubMatchMedia((query) => query.includes('min-width'));
+    renderHeaderSearch('/');
+
+    const trigger = screen.getByRole('button', { name: 'Rechercher' });
+    expect(trigger).toHaveTextContent('Film, soirée, liste, membre');
+    expect(trigger).toHaveTextContent(/Ctrl\s*K/);
+
+    await userEvent.click(trigger);
+    expect(await screen.findByRole('dialog', { name: 'Rechercher ou agir' })).toBeInTheDocument();
   });
 
   it('opens the search and actions window, field ready', async () => {

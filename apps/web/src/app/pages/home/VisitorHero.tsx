@@ -9,7 +9,6 @@ import { useTranslation } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
 import PosterWall from '@/features/movies/components/PosterWall';
 import PresentationVideoDialog from './PresentationVideoDialog';
-import { setHomeSearchHidden } from './homeSearchVisibility';
 import previewPhone from './media/presentation-preview-480.mp4';
 import previewWide from './media/presentation-preview-720.mp4';
 import previewPoster from './media/presentation-preview-poster.jpg';
@@ -75,11 +74,6 @@ function PresentationPreview({ suspended }: Readonly<{ suspended: boolean }>) {
 export default function VisitorHero() {
   const { t } = useTranslation();
   const [videoOpen, setVideoOpen] = useState(false);
-
-  useEffect(() => {
-    setHomeSearchHidden(true);
-    return () => setHomeSearchHidden(false);
-  }, []);
 
   return (
     <div className={styles.hero}>

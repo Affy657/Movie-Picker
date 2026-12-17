@@ -33,6 +33,17 @@ export function activeEventsQueryOptions(enabled: boolean) {
   });
 }
 
+export function finishedEventsQueryOptions(enabled: boolean) {
+  return infiniteQueryOptions({
+    queryKey: queryKeys.myEvents.finished(''),
+    queryFn: ({ pageParam }: { pageParam: number }) => fetchMyEventsList('finished', pageParam),
+    initialPageParam: 0,
+    getNextPageParam: nextPageOffset,
+    enabled,
+    retry: false,
+  });
+}
+
 interface MyEventsListsOptions {
   enabled: boolean;
 }
@@ -42,14 +53,7 @@ export function useMyEventsLists({ enabled }: MyEventsListsOptions) {
 
   const activeQuery = useInfiniteQuery(activeEventsQueryOptions(enabled));
 
-  const historyQuery = useInfiniteQuery({
-    queryKey: queryKeys.myEvents.finished(''),
-    queryFn: ({ pageParam }: { pageParam: number }) => fetchMyEventsList('finished', pageParam),
-    initialPageParam: 0,
-    getNextPageParam: nextPageOffset,
-    enabled,
-    retry: false,
-  });
+  const historyQuery = useInfiniteQuery(finishedEventsQueryOptions(enabled));
 
   const sessionExpired =
     enabled &&

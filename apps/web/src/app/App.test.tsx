@@ -516,13 +516,19 @@ describe('App (routes)', () => {
             totalActive: 0,
             totalFinished: 0,
           })
+        ),
+        http.get(`${TEST_API_V1}/users/me/watched-movies`, () =>
+          apiJson<'UserWatchedMoviesResponse'>({ items: [], total: 0, hasMore: false })
+        ),
+        http.get(`${TEST_API_V1}/users/me/following-watched-movies`, () =>
+          apiJson<'UserWatchedMoviesResponse'>({ items: [], total: null, hasMore: false })
         )
       );
       renderRoutes(['/']);
       expect(
         await screen.findByRole(
           'heading',
-          { name: /on regarde ce soir/i, level: 1 },
+          { name: /on regarde quoi ce soir/i, level: 1 },
           { timeout: 20000 }
         )
       ).toBeInTheDocument();
@@ -595,10 +601,10 @@ describe('App (routes)', () => {
       const labels = within(mobileNav)
         .getAllByRole('link')
         .map((link) => link.textContent?.trim());
-      expect(labels).toEqual(['Explorer', 'Soirées', 'Listes', 'Profil']);
-      expect(within(mobileNav).getByRole('link', { name: /^Profil$/i })).toHaveAttribute(
+      expect(labels).toEqual(['Explorer', 'Soirées', 'Listes', 'Groupes']);
+      expect(within(mobileNav).getByRole('link', { name: /^Groupes$/i })).toHaveAttribute(
         'href',
-        '/u/alice'
+        '/groupes'
       );
     });
 
@@ -622,42 +628,6 @@ describe('App (routes)', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Nouvelle soirée' });
       expect(within(dialog).getByRole('button', { name: 'Créer la soirée' })).toBeInTheDocument();
-    });
-
-    it('AppShell points the mobile Profil tab to the settings while my profile is private', async () => {
-      server.use(
-        http.get(`${TEST_API_V1}/auth/me`, () =>
-          apiJson<'UserProfileResponse'>(
-            buildUserProfile({
-              userId: 'u1',
-              displayName: 'Alice',
-              emailMasked: 'a***@test.local',
-              uiTheme: 'system',
-              accentColor: 'default',
-              handle: 'alice',
-              isProfilePublic: false,
-            })
-          )
-        ),
-        http.get(`${TEST_API_V1}/events/mine`, () =>
-          apiJson<'MyEventsListResponse'>({
-            events: [],
-            hasMore: false,
-            totalActive: 0,
-            totalFinished: 0,
-          })
-        )
-      );
-      renderRoutes(['/my-events']);
-      await screen.findByRole('button', { name: /menu du compte/i }, { timeout: 20000 });
-      const mobileNav = screen
-        .getAllByRole('navigation', { name: /navigation principale/i })
-        .at(-1);
-      if (!mobileNav) throw new Error('Mobile nav introuvable');
-      expect(within(mobileNav).getByRole('link', { name: /^Profil$/i })).toHaveAttribute(
-        'href',
-        '/settings'
-      );
     });
 
     it('AppShell never interrupts a signed-in user with a release dialog or badge', async () => {

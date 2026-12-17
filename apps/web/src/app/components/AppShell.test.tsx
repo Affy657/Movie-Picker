@@ -151,6 +151,58 @@ describe('AppShell', () => {
     }
   );
 
+  it('signed in: Mes groupes in the top bar, Groupes in place of Profil on the phone bar', async () => {
+    server.use(authedUserHandler);
+    renderShell('/groupes');
+
+    await screen.findByRole('button', { name: /menu du compte/i }, { timeout: 20000 });
+    const [desktopNav, mobileNav] = screen.getAllByRole('navigation', {
+      name: 'Navigation principale',
+    });
+    const desktopLink = within(desktopNav!).getByRole('link', { name: 'Mes groupes' });
+    const mobileLink = within(mobileNav!).getByRole('link', { name: 'Groupes' });
+    for (const link of [desktopLink, mobileLink]) {
+      expect(link).toHaveAttribute('href', '/groupes');
+      expect(link).toHaveAttribute('aria-current', 'page');
+    }
+    expect(within(mobileNav!).queryByRole('link', { name: 'Profil' })).not.toBeInTheDocument();
+  });
+
+  it('counts the pending group invitations on the groups tab', async () => {
+    server.use(
+      authedUserHandler,
+      http.get(`${TEST_API_V1}/groups`, () =>
+        apiJson<'MyGroupsResponse'>({
+          groups: [],
+          invitations: [
+            {
+              groupId: 'g1',
+              name: 'Ciné du jeudi',
+              invitedByDisplayName: 'Léa',
+              memberCount: 3,
+              memberPreview: [],
+              invitedAt: '2026-12-01T10:00:00Z',
+            },
+          ],
+          nextNights: [],
+          showcases: [],
+        })
+      )
+    );
+    renderShell('/');
+
+    await screen.findByRole('button', { name: /menu du compte/i }, { timeout: 20000 });
+    const [desktopNav, mobileNav] = screen.getAllByRole('navigation', {
+      name: 'Navigation principale',
+    });
+    expect(
+      await within(desktopNav!).findByRole('link', { name: 'Mes groupes, 1 invitation en attente' })
+    ).toBeInTheDocument();
+    expect(
+      within(mobileNav!).getByRole('link', { name: 'Groupes, 1 invitation en attente' })
+    ).toBeInTheDocument();
+  });
+
   it('speaks to a visitor without calling the pages his own', async () => {
     server.use(authMeGuestHandler);
     renderShell('/films/tendances');

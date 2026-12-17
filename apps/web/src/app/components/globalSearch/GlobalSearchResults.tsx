@@ -28,7 +28,7 @@ import { useGlobalSearch, type GlobalSearchResponse } from './globalSearchApi';
 import { SEARCH_RESULT_ATTRIBUTE } from './resultsKeyboard';
 import styles from './GlobalSearchResults.module.css';
 
-export type GlobalSearchSource = 'header' | 'home';
+export type GlobalSearchSource = 'header';
 
 type Pick = (kind: GlobalSearchKind) => void;
 

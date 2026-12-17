@@ -1,20 +1,19 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
 import { http } from 'msw';
 import type { MyEventSummary } from '@/features/events/types';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
-import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
+import { TEST_API_V1 } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildShowcaseItem } from '@/test-utils/titleItems';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
-import HomeHero from './HomeHero';
-import { useHomeSearchHidden } from './homeSearchVisibility';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 import { server } from '@/mocks/server';
+import HomeHero from './HomeHero';
 
 const authedUserHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(
@@ -46,93 +45,134 @@ const trendingHandler = http.get(`${TEST_API_V1}/movies/showcase`, () =>
   })
 );
 
+function isoDay(offsetDays: number): string {
+  const day = new Date();
+  day.setDate(day.getDate() + offsetDays);
+  const month = String(day.getMonth() + 1).padStart(2, '0');
+  return `${day.getFullYear()}-${month}-${String(day.getDate()).padStart(2, '0')}`;
+}
+
+const proposedFilms = Array.from({ length: 6 }, (_, index) => ({
+  title: `Film ${index + 1}`,
+  posterPath: `https://image.tmdb.org/t/p/w500/f${index}.jpg`,
+}));
+
 function night(overrides: Partial<MyEventSummary>): MyEventSummary {
   return buildMyEventSummary({
     id: overrides.slug ?? 'night',
     slug: 'night',
     title: 'Soirée',
     date: '2035-11-20',
-    time: '20:30',
+    time: '21:00',
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     isCreator: false,
     isParticipant: true,
     lifecycle: 'upcoming',
     participantCount: 4,
-    movieCount: 3,
-    hasVoted: true,
+    movieCount: 6,
+    hasVoted: false,
+    topMovies: proposedFilms,
+    participantsPreview: [
+      { pseudo: 'Léa', avatarId: 'a1', avatarFrame: null },
+      { pseudo: 'Bob', avatarId: 'a2', avatarFrame: null },
+    ],
     ...overrides,
   });
 }
 
-function eventsHandler(events: MyEventSummary[]) {
-  return http.get(`${TEST_API_V1}/events/mine`, () =>
-    apiJson<'MyEventsListResponse'>({
+function eventsHandler(active: MyEventSummary[], finished: MyEventSummary[] = []) {
+  return http.get(`${TEST_API_V1}/events/mine`, ({ request }) => {
+    const events =
+      new URL(request.url).searchParams.get('scope') === 'finished' ? finished : active;
+    return apiJson<'MyEventsListResponse'>({
       events,
       hasMore: false,
-      totalActive: events.length,
-      totalFinished: 0,
-    })
-  );
+      totalActive: active.length,
+      totalFinished: finished.length,
+    });
+  });
 }
 
-const openCreateEvent = vi.fn();
+const odyssey = buildMyEventWinner({
+  title: 'L’Odyssée',
+  posterPath: 'https://image.tmdb.org/t/p/w500/odyssey.jpg',
+  tmdbId: 1033462,
+  year: '2026',
+});
 
-const searchHandler = http.get(`${TEST_API_V1}/search`, () =>
-  apiJson<'GlobalSearchResponse'>({
-    titles: [{ tmdbId: 438631, mediaType: 'movie', title: 'Dune', year: '2021', posterPath: null }],
-    sagas: [],
-    groups: [],
-    lists: [],
-    publicLists: [],
-    members: [],
-    nights: [
-      {
-        slug: 'dune-night',
-        title: 'Nuit Dune',
-        date: '2035-11-20',
-        time: '20:30',
-        isFinished: false,
-      },
-    ],
+const odysseyDetailsHandler = http.get(`${TEST_API_V1}/movies/tmdb/1033462/details`, () =>
+  apiJson<'MovieDetailsResponse'>({
+    tmdbId: 1033462,
+    mediaType: 'movie',
+    title: 'L’Odyssée',
+    overview: null,
+    tagline: null,
+    director: null,
+    cast: [],
+    runtimeMinutes: 172,
+    genres: [],
+    releaseDate: null,
+    trailerUrl: null,
+    voteAverage: null,
+    posterPath: null,
+    backdropPath: 'https://image.tmdb.org/t/p/w1280/odyssey-still.jpg',
+    seasonCount: null,
+    episodeCount: null,
+    watchProviders: [],
+    tmdbWatchPageUrl: null,
+    originalTitle: null,
+    originalLanguage: null,
+    productionCountries: [],
+    budget: null,
+    voteCount: null,
+    certification: null,
+    collection: null,
+    directorId: null,
+    castMembers: [],
+    crew: [],
+    contentWarnings: [],
+    ageRating: null,
+    frenchReleaseDate: null,
+    revenue: null,
+    productionCompanies: [],
+    networks: [],
+    seriesStatus: null,
+    nextEpisode: null,
+    videos: [{ key: 'odyssey-trailer', name: 'Bande-annonce', type: 'Trailer', language: 'fr' }],
   })
 );
 
-const homeField = () =>
-  screen.getByRole('searchbox', { name: 'Rechercher un film, une soirée, une liste ou un membre' });
+const openCreateEvent = vi.fn();
+
+function LocationProbe() {
+  const location = useLocation();
+  return (
+    <output data-testid="location">
+      {location.pathname}
+      {location.search}
+      {location.state ? JSON.stringify(location.state) : ''}
+    </output>
+  );
+}
 
 function renderHero() {
   return render(
     <AppTestProviders>
       <MemoryRouter>
         <CreateEventDialogContext.Provider value={{ open: openCreateEvent, dismiss: vi.fn() }}>
-          <HomeHero />
+          <Routes>
+            <Route path="/" element={<HomeHero />} />
+            <Route path="*" element={null} />
+          </Routes>
+          <LocationProbe />
         </CreateEventDialogContext.Provider>
       </MemoryRouter>
     </AppTestProviders>
   );
 }
 
-async function expectCreateNightBlock() {
-  expect(await screen.findByText('Vous n’arrivez pas à choisir ?')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Comment ça marche' })).toHaveAttribute(
-    'href',
-    '/decouvrir'
-  );
-  expect(screen.queryByText('Votre prochaine soirée')).not.toBeInTheDocument();
-}
-
-async function expectVisitorCreateLink() {
-  await expectCreateNightBlock();
-  expect(screen.getByRole('link', { name: 'Créer une soirée' })).toHaveAttribute('href', '/new');
-}
-
-async function expectCreateWindowButton() {
-  await expectCreateNightBlock();
-  expect(screen.queryByRole('link', { name: 'Créer une soirée' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Créer une soirée' }));
-  expect(openCreateEvent).toHaveBeenCalledTimes(1);
-}
+const onPhone = () => stubMatchMedia((query) => query.includes('max-width'));
 
 describe('HomeHero', () => {
   afterEach(() => {
@@ -140,51 +180,26 @@ describe('HomeHero', () => {
     openCreateEvent.mockReset();
   });
 
-  it('keeps the title, the intro and the search on the left', () => {
-    server.use(authMeGuestHandler, trendingHandler);
-    renderHero();
-
-    expect(screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })).toBeVisible();
-    expect(screen.getByText(/parcourez les sélections/i)).toBeInTheDocument();
-    expect(screen.getByRole('search')).toBeInTheDocument();
-  });
-
-  it('keeps its h1 out of any sectioning element, so it keeps the size of the start shell title', () => {
-    server.use(authMeGuestHandler, trendingHandler);
-    renderHero();
-
-    const title = screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 });
-    expect(title.closest('article, aside, nav, section')).toBeNull();
-  });
-
-  it('visitor: offers to create a night with the wheel', async () => {
-    server.use(authMeGuestHandler, trendingHandler);
-    renderHero();
-
-    await expectVisitorCreateLink();
-    expect(screen.getByText(/chacun propose un film, tout le monde vote/i)).toBeInTheDocument();
-  });
-
-  it('signed in without a night ahead: the same create block', async () => {
+  it('without a night ahead: the big question and one button that opens the creation window', async () => {
     server.use(authedUserHandler, trendingHandler, eventsHandler([]));
     renderHero();
 
-    await expectCreateWindowButton();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^On regarde quoi ce soir.\?$/ })
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Créer une soirée' }));
+    expect(openCreateEvent).toHaveBeenCalledTimes(1);
   });
 
-  it('signed in with a pending night only: the create block', async () => {
-    server.use(
-      authedUserHandler,
-      trendingHandler,
-      eventsHandler([night({ slug: 'stuck', title: 'En suspens', lifecycle: 'pending' })])
-    );
+  it('keeps the question out of any sectioning element, like every page title', async () => {
+    server.use(authedUserHandler, trendingHandler, eventsHandler([]));
     renderHero();
 
-    await expectCreateWindowButton();
-    expect(screen.queryByText('En suspens')).not.toBeInTheDocument();
+    const title = await screen.findByRole('heading', { level: 1 });
+    expect(title.closest('article, aside, nav, section')).toBeNull();
   });
 
-  it('signed in when the nights fail to load: the create block, no error', async () => {
+  it('when the nights fail to load: the big question, no error', async () => {
     server.use(
       authedUserHandler,
       trendingHandler,
@@ -192,89 +207,241 @@ describe('HomeHero', () => {
     );
     renderHero();
 
-    await expectCreateWindowButton();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^On regarde quoi ce soir.\?$/ })
+    ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('signed in with nights ahead: the nearest one, its links and Créer une autre soirée', async () => {
+  it('shows the next night only, with its state, its date and who comes', async () => {
     server.use(
       authedUserHandler,
       trendingHandler,
       eventsHandler([
         night({ slug: 'plus-tard', title: 'Plus tard', date: '2035-12-01' }),
-        night({ slug: 'chez-lea', title: 'Soirée chez Léa', date: '2035-11-14', hasVoted: false }),
+        night({ slug: 'vendredi', title: 'Soirée du vendredi', date: isoDay(1) }),
       ])
     );
     renderHero();
 
-    const card = (await screen.findByText('Soirée chez Léa')).closest('a') as HTMLElement;
-    expect(screen.getByText('Votre prochaine soirée')).toBeInTheDocument();
-    expect(card).toHaveAttribute('href', '/e/chez-lea');
-    expect(within(card).getByText('À vous de voter')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Soirée du vendredi' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('À venir')).toBeInTheDocument();
+    expect(screen.getByText('Demain, 21h')).toBeInTheDocument();
+    expect(screen.getByText('4 participants')).toBeInTheDocument();
     expect(screen.queryByText('Plus tard')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Mes soirées' })).toHaveAttribute('href', '/my-events');
-    expect(screen.getByRole('button', { name: 'Créer une autre soirée' })).toBeInTheDocument();
-    expect(screen.queryByText('Vous n’arrivez pas à choisir ?')).not.toBeInTheDocument();
   });
 
-  it('on a phone: the same card as Mes soirées, its label above, no Créer une autre soirée', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
+  it('a night still without films: Proposer un film opens its proposal window, Inviter its invitation window', async () => {
     server.use(
       authedUserHandler,
       trendingHandler,
-      eventsHandler([night({ slug: 'chez-lea', title: 'Soirée chez Léa' })])
+      eventsHandler([night({ slug: 'vendredi', movieCount: 0, topMovies: [] })])
     );
     renderHero();
 
-    const card = (await screen.findByText('Soirée chez Léa')).closest('a') as HTMLElement;
-    expect(within(card).queryByText('Votre prochaine soirée')).not.toBeInTheDocument();
-    expect(screen.getByText('Votre prochaine soirée')).toBeInTheDocument();
-    expect(within(card).getByText('4 participants, 3 films')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Mes soirées' })).toHaveAttribute('href', '/my-events');
-    expect(
-      screen.queryByRole('button', { name: 'Créer une autre soirée' })
-    ).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('link', { name: 'Proposer un film' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/e/vendredi{"openPropose":true}');
   });
 
-  it('says En ce moment, not prochaine, above a night that has started', async () => {
+  it('opens the invitation window of the night from Inviter', async () => {
+    server.use(authedUserHandler, trendingHandler, eventsHandler([night({ slug: 'vendredi' })]));
+    renderHero();
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Inviter' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/e/vendredi{"openInvite":true}');
+  });
+
+  it('a night to vote on: Voter leads to the night', async () => {
+    server.use(authedUserHandler, trendingHandler, eventsHandler([night({ slug: 'vendredi' })]));
+    renderHero();
+
+    expect(await screen.findByRole('link', { name: 'Voter' })).toHaveAttribute(
+      'href',
+      '/e/vendredi'
+    );
+  });
+
+  it('once voted: Ouvrir la soirée instead of Voter', async () => {
     server.use(
       authedUserHandler,
       trendingHandler,
-      eventsHandler([night({ slug: 'en-cours', title: 'Soirée en cours', lifecycle: 'live' })])
+      eventsHandler([night({ slug: 'vendredi', hasVoted: true })])
     );
     renderHero();
 
-    await screen.findByText('Soirée en cours');
-    expect(screen.getByText('En ce moment')).toBeInTheDocument();
-    expect(screen.queryByText('Votre prochaine soirée')).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ouvrir la soirée' })).toHaveAttribute(
+      'href',
+      '/e/vendredi'
+    );
+    expect(screen.queryByRole('link', { name: 'Voter' })).not.toBeInTheDocument();
   });
 
-  it('visitor on a phone: one link to create a night, with the short line', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    server.use(authMeGuestHandler, trendingHandler);
+  it('on a computer: the proposed films in a row of six posters', async () => {
+    server.use(authedUserHandler, trendingHandler, eventsHandler([night({ slug: 'vendredi' })]));
     renderHero();
 
-    const link = await screen.findByRole('link', { name: /vous n’arrivez pas à choisir/i });
-    expect(link).toHaveAttribute('href', '/new');
-    expect(within(link).getByText('Créez une soirée, la roue tranche.')).toBeInTheDocument();
+    const row = await screen.findByRole('list', { name: 'Films proposés' });
+    expect(within(row).getAllByRole('img')).toHaveLength(6);
+    expect(within(row).getByRole('img', { name: 'Film 6' })).toBeInTheDocument();
   });
 
-  it('signed in on a phone: the compact card opens the creation window in place', async () => {
-    stubMatchMedia((query) => query.includes('max-width'));
-    server.use(authedUserHandler, trendingHandler, eventsHandler([]));
+  it('on a phone: three posters in a fan, no row, and Inviter as an icon', async () => {
+    onPhone();
+    server.use(authedUserHandler, trendingHandler, eventsHandler([night({ slug: 'vendredi' })]));
+    const { container } = renderHero();
+
+    await screen.findByRole('link', { name: 'Voter' });
+    expect(screen.queryByRole('list', { name: 'Films proposés' })).not.toBeInTheDocument();
+    expect(container.querySelectorAll('[aria-hidden] img[src*="/w185/"]')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'Inviter' })).not.toHaveTextContent('Inviter');
+  });
+
+  it('a night that has started, for its host: Lancer la roue, and no invitation', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      eventsHandler([
+        night({ slug: 'ce-soir', lifecycle: 'live', isCreator: true, date: isoDay(0) }),
+      ])
+    );
     renderHero();
 
-    const card = await screen.findByRole('button', { name: /vous n’arrivez pas à choisir/i });
-    expect(within(card).getByText('Créez une soirée, la roue tranche.')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Lancer la roue' })).toHaveAttribute(
+      'href',
+      '/e/ce-soir'
+    );
+    expect(screen.getByText('En cours')).toBeInTheDocument();
+    expect(screen.getByText('Ce soir, 21h')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Inviter' })).not.toBeInTheDocument();
+  });
+
+  it('a film chosen: the film of the night with its year and length, and Ouvrir la soirée', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      eventsHandler([night({ slug: 'vendredi', winnerMovies: [odyssey] })])
+    );
+    renderHero();
+
+    expect(await screen.findByText('Le film de la soirée')).toBeInTheDocument();
+    expect(screen.getByText('L’Odyssée')).toBeInTheDocument();
+    expect(await screen.findByText('2026, 2h52')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ouvrir la soirée' })).toHaveAttribute(
+      'href',
+      '/e/vendredi'
+    );
+    expect(screen.queryByRole('list', { name: 'Films proposés' })).not.toBeInTheDocument();
+  });
+
+  it('on a computer, plays the trailer of the chosen film from its large preview', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      eventsHandler([night({ slug: 'vendredi', winnerMovies: [odyssey] })])
+    );
+    renderHero();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Bande-annonce' }));
+    const dialog = await screen.findByRole('dialog', { name: 'L’Odyssée' });
+    expect(within(dialog).getByTitle(/bande-annonce/i)).toHaveAttribute(
+      'src',
+      expect.stringContaining('/embed/odyssey-trailer')
+    );
+  });
+
+  it('on a phone, plays the trailer from a button next to Ouvrir la soirée', async () => {
+    onPhone();
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      eventsHandler([night({ slug: 'vendredi', winnerMovies: [odyssey] })])
+    );
+    renderHero();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Bande-annonce' }));
+    expect(await screen.findByRole('dialog', { name: 'L’Odyssée' })).toBeInTheDocument();
+  });
+
+  it('a night on hold, for its host: Lancer la roue, and Clôturer asks first', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      eventsHandler([
+        night({
+          slug: 'hier',
+          title: 'Hier soir',
+          lifecycle: 'pending',
+          isCreator: true,
+          date: isoDay(-1),
+        }),
+      ])
+    );
+    renderHero();
+
+    expect(await screen.findByRole('link', { name: 'Lancer la roue' })).toHaveAttribute(
+      'href',
+      '/e/hier'
+    );
+    expect(screen.getByText('En suspens')).toBeInTheDocument();
+    expect(screen.getByText('Hier, 21h')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clôturer' }));
     expect(
-      screen.queryByRole('link', { name: /vous n’arrivez pas à choisir/i })
-    ).not.toBeInTheDocument();
-    await userEvent.click(card);
-    expect(openCreateEvent).toHaveBeenCalledTimes(1);
+      await screen.findByRole('dialog', { name: /^Clôturer sans choisir de film.\?$/ })
+    ).toBeInTheDocument();
+  });
+
+  it('a night on hold that the user does not host stays off the top', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      eventsHandler([night({ slug: 'hier', lifecycle: 'pending', isCreator: false })])
+    );
+    renderHero();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^On regarde quoi ce soir.\?$/ })
+    ).toBeInTheDocument();
+  });
+
+  it('with nothing ahead, a night of the past week still to rate: Noter le film opens its rating window', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      eventsHandler(
+        [],
+        [
+          night({
+            slug: 'samedi',
+            lifecycle: 'finished',
+            date: isoDay(-1),
+            hasWinnerToRate: true,
+            winnerMovies: [odyssey],
+          }),
+        ]
+      )
+    );
+    renderHero();
+
+    expect(await screen.findByRole('link', { name: 'Noter le film' })).toHaveAttribute(
+      'href',
+      '/e/samedi?rate'
+    );
+    expect(screen.getByText('Terminée')).toBeInTheDocument();
+    expect(screen.getByText('Hier')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ouvrir la soirée' })).toHaveAttribute(
+      'href',
+      '/e/samedi'
+    );
   });
 
   it('paints a decorative wall of small trending posters, hidden from screen readers', async () => {
-    server.use(authMeGuestHandler, trendingHandler);
+    server.use(authedUserHandler, trendingHandler, eventsHandler([]));
     const { container } = renderHero();
 
     await waitFor(() =>
@@ -284,162 +451,5 @@ describe('HomeHero', () => {
       expect(image).toHaveAttribute('alt', '');
       expect(image.closest('[aria-hidden="true"]')).not.toBeNull();
     }
-  });
-
-  it('tells the header when its search scrolls above the screen, and back', () => {
-    let notify: (entries: Partial<IntersectionObserverEntry>[]) => void = () => undefined;
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
-          notify = callback;
-        }
-        observe() {}
-        disconnect() {}
-      }
-    );
-    let hidden = false;
-    function Probe() {
-      hidden = useHomeSearchHidden();
-      return null;
-    }
-    server.use(authMeGuestHandler, trendingHandler);
-    const { unmount } = render(
-      <AppTestProviders>
-        <MemoryRouter>
-          <HomeHero />
-          <Probe />
-        </MemoryRouter>
-      </AppTestProviders>
-    );
-
-    act(() => notify([{ isIntersecting: false, boundingClientRect: { top: -40 } as DOMRect }]));
-    expect(hidden).toBe(true);
-    act(() => notify([{ isIntersecting: true, boundingClientRect: { top: 120 } as DOMRect }]));
-    expect(hidden).toBe(false);
-    act(() => notify([{ isIntersecting: false, boundingClientRect: { top: 900 } as DOMRect }]));
-    expect(hidden).toBe(false);
-    act(() =>
-      notify([
-        { isIntersecting: false, boundingClientRect: { top: -40 } as DOMRect },
-        { isIntersecting: true, boundingClientRect: { top: 80 } as DOMRect },
-      ])
-    );
-    expect(hidden).toBe(false);
-
-    act(() => notify([{ isIntersecting: false, boundingClientRect: { top: -40 } as DOMRect }]));
-    unmount();
-    let afterUnmount = true;
-    function After() {
-      afterUnmount = useHomeSearchHidden();
-      return null;
-    }
-    render(<After />);
-    expect(afterUnmount).toBe(false);
-  });
-
-  it('counts its search as hidden as soon as the sticky header covers it', () => {
-    let notify: (entries: Partial<IntersectionObserverEntry>[]) => void = () => undefined;
-    let observerOptions: IntersectionObserverInit | undefined;
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(
-          callback: (entries: Partial<IntersectionObserverEntry>[]) => void,
-          options?: IntersectionObserverInit
-        ) {
-          notify = callback;
-          observerOptions = options;
-        }
-        observe() {}
-        disconnect() {}
-      }
-    );
-    const computedStyle = globalThis.getComputedStyle.bind(globalThis);
-    vi.stubGlobal('getComputedStyle', (element: Element, pseudo?: string | null) =>
-      element instanceof HTMLFormElement
-        ? ({ scrollMarginTop: '57px' } as CSSStyleDeclaration)
-        : computedStyle(element, pseudo)
-    );
-    let hidden = false;
-    function Probe() {
-      hidden = useHomeSearchHidden();
-      return null;
-    }
-    server.use(authMeGuestHandler, trendingHandler);
-    render(
-      <AppTestProviders>
-        <MemoryRouter>
-          <HomeHero />
-          <Probe />
-        </MemoryRouter>
-      </AppTestProviders>
-    );
-
-    expect(observerOptions?.rootMargin).toBe('-57px 0px 0px 0px');
-    act(() => notify([{ isIntersecting: false, boundingClientRect: { top: 8 } as DOMRect }]));
-    expect(hidden).toBe(true);
-    act(() => notify([{ isIntersecting: true, boundingClientRect: { top: 30 } as DOMRect }]));
-    expect(hidden).toBe(false);
-  });
-  it('shows every kind of result under its field while typing', async () => {
-    server.use(authMeGuestHandler, trendingHandler, searchHandler);
-    renderHero();
-
-    await userEvent.type(homeField(), 'dune');
-
-    expect(await screen.findByRole('link', { name: /Nuit Dune/ })).toHaveAttribute(
-      'href',
-      '/e/dune-night'
-    );
-    expect(screen.getByRole('region', { name: 'Films et séries' })).toBeInTheDocument();
-  });
-
-  it('puts its results away with Escape and brings them back when typing again', async () => {
-    server.use(authMeGuestHandler, trendingHandler, searchHandler);
-    renderHero();
-    await userEvent.type(homeField(), 'dune');
-    await screen.findByRole('link', { name: /Nuit Dune/ });
-
-    await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('link', { name: /Nuit Dune/ })).not.toBeInTheDocument();
-
-    await userEvent.type(homeField(), 's');
-    expect(await screen.findByRole('link', { name: /Nuit Dune/ })).toBeInTheDocument();
-  });
-
-  it('gives the focus back to its field when Escape puts the results away from one of them', async () => {
-    server.use(authMeGuestHandler, trendingHandler, searchHandler);
-    renderHero();
-    await userEvent.type(homeField(), 'dune');
-    await screen.findByRole('link', { name: /Nuit Dune/ });
-
-    await userEvent.keyboard('{ArrowDown}');
-    expect(screen.getByRole('link', { name: /Dune 2021/ })).toHaveFocus();
-    await userEvent.keyboard('{Escape}');
-
-    expect(screen.queryByRole('link', { name: /Nuit Dune/ })).not.toBeInTheDocument();
-    expect(homeField()).toHaveFocus();
-  });
-
-  it('puts its results away when the focus leaves the search', async () => {
-    server.use(authMeGuestHandler, trendingHandler, searchHandler);
-    renderHero();
-    await userEvent.type(homeField(), 'dune');
-    await screen.findByRole('link', { name: /Nuit Dune/ });
-
-    act(() => screen.getByRole('button', { name: 'Dune' }).focus());
-
-    expect(screen.queryByRole('link', { name: /Nuit Dune/ })).not.toBeInTheDocument();
-  });
-
-  it('closes its results once one is opened', async () => {
-    server.use(authMeGuestHandler, trendingHandler, searchHandler);
-    renderHero();
-    await userEvent.type(homeField(), 'dune');
-
-    await userEvent.click(await screen.findByRole('link', { name: /Nuit Dune/ }));
-
-    expect(screen.queryByRole('region', { name: 'Films et séries' })).not.toBeInTheDocument();
   });
 });

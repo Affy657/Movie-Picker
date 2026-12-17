@@ -7,7 +7,7 @@ import { http, HttpResponse } from 'msw';
 import type { QueryClient } from '@tanstack/react-query';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import {
@@ -99,7 +99,7 @@ const PAST = buildMyEventSummary({
   title: 'Soirée phare',
   date: '2026-11-19',
   lifecycle: 'finished',
-  winnerMovies: [{ title: 'Les Enfants du phare', posterPath: '/phare.jpg' }],
+  winnerMovies: [buildMyEventWinner({ title: 'Les Enfants du phare', posterPath: '/phare.jpg' })],
   averageRating: 8.2,
   myRating: 8,
   groupId: 'g1',
@@ -111,7 +111,7 @@ const TO_RATE = buildMyEventSummary({
   title: 'Soirée Kyoto',
   date: '2026-11-12',
   lifecycle: 'finished',
-  winnerMovies: [{ title: 'Minuit à Kyoto', posterPath: null }],
+  winnerMovies: [buildMyEventWinner({ title: 'Minuit à Kyoto', posterPath: null })],
   averageRating: 9,
   hasWinnerToRate: true,
   groupId: 'g1',
@@ -676,7 +676,9 @@ describe('GroupPage', () => {
           pastNights: [
             {
               ...PAST,
-              winnerMovies: [{ title: 'Les Enfants du phare', posterPath: relayed('phare') }],
+              winnerMovies: [
+                buildMyEventWinner({ title: 'Les Enfants du phare', posterPath: relayed('phare') }),
+              ],
             },
           ],
         },

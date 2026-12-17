@@ -180,7 +180,14 @@ public sealed class MyEventSummaryEnricher
             MovieCount = counts.Movies.TryGetValue(id, out var mc) ? mc : 0,
             MaxParticipants = d.MaxParticipants,
             Theme = d.Theme,
-            WinnerMovies = winners.ConvertAll(m => new MyEventWinnerMovieDto { Title = m.Title, PosterPath = m.PosterPath }),
+            WinnerMovies = winners.ConvertAll(m => new MyEventWinnerMovieDto
+            {
+                Title = m.Title,
+                PosterPath = m.PosterPath,
+                TmdbId = m.TmdbId,
+                MediaType = m.MediaType,
+                Year = m.Year,
+            }),
             AverageRating = rating.Average,
             MyRating = rating.MyRating,
             HasWinnerToRate = rating.HasWinnerToRate,

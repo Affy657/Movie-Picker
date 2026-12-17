@@ -61,6 +61,7 @@ type EventDetailSessionProps = {
   refreshAll: () => void;
   connectionUnstable?: boolean;
   proposeOnArrival?: boolean;
+  inviteOnArrival?: boolean;
   livePresence?: LivePresence[] | null;
   offline?: boolean;
   offlineVoteOutcome?: OfflineVoteOutcome | null;
@@ -134,6 +135,7 @@ export default function EventDetailSession({
   refreshAll,
   connectionUnstable = false,
   proposeOnArrival = false,
+  inviteOnArrival = false,
   livePresence = null,
   offline = false,
   offlineVoteOutcome = null,
@@ -142,9 +144,11 @@ export default function EventDetailSession({
   const { t } = useTranslation();
   const { locale } = useLocale();
 
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(inviteOnArrival);
   useIdlePrefetch(OVERLAY_CHUNKS);
-  const [shareInitialTab, setShareInitialTab] = useState<ShareTab>('link');
+  const [shareInitialTab, setShareInitialTab] = useState<ShareTab>(
+    inviteOnArrival ? 'friends' : 'link'
+  );
   const openShare = useCallback((tab: ShareTab = 'link') => {
     setShareInitialTab(tab);
     setShareOpen(true);
