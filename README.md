@@ -24,6 +24,9 @@
   <a href="https://github.com/Affy657/Movie-Picker/releases"><img
     src="https://img.shields.io/github/v/release/Affy657/Movie-Picker?label=version"
     alt="Dernière version publiée"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Affy657/Movie-Picker"><img
+    src="https://api.scorecard.dev/projects/github.com/Affy657/Movie-Picker/badge"
+    alt="OpenSSF Scorecard"></a>
 </p>
 
 <p align="center">
@@ -252,10 +255,16 @@ seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
 - **Flux continu** : chaque fonctionnalité ou correctif rejoint `master` le jour où il est prêt et
   part en production dans la journée. Sa version se calcule depuis le `CHANGELOG.md` ; le tag et
   la release GitHub ne sont créés qu’une fois la production à jour.
+- **Chaque version publiée est vérifiable** : l’image de l’API et chaque fichier du site portent
+  une provenance de build et un SBOM CycloneDX signés par GitHub Actions avec Sigstore, joints à
+  la release avec la commande qui les vérifie. Le déploiement en production refuse une image dont
+  la provenance n’a pas été signée par `deploy.yml` sur `master`, à partir du commit déployé. `scorecard.yml` publie chaque semaine le score
+  OpenSSF Scorecard du dépôt, affiché en tête de ce fichier.
 - **Workflows annexes** : `backup-mongo.yml` sauvegarde la base chaque jour et restaure l’archive
   pour la vérifier avant de la publier ; `rollback.yml` et `rollback-front.yml` reviennent en
   arrière, API puis front ; `security-scan.yml` tient la veille de vulnérabilités ; `infra.yml`
-  planifie et applique l’infrastructure Terraform (`infra/terraform/`) ; `web-legacy.yml` publie
+  planifie et applique l’infrastructure Terraform (`infra/terraform/`) ; `scorecard.yml` publie le
+  score OpenSSF Scorecard ; `web-legacy.yml` publie
   l’ancienne adresse du site. « Copilot », visible dans l’onglet Actions, n’a pas de fichier dans
   le dépôt : c’est le workflow que GitHub crée lui-même pour une revue de code Copilot, essayée une
   fois le 2026-08-25.

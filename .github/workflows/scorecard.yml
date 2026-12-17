@@ -1,0 +1,43 @@
+# OpenSSF Scorecard of the repository: how far its supply chain practices go (pinned actions,
+# token permissions, signed releases, dependency updates and the rest of the checks), published to
+# the Scorecard API, which serves the badge of the README. The API accepts results only from a
+# workflow that keeps to its restrictions: no top-level `env` nor `defaults`, no write permission
+# at the top, `id-token: write` on this job alone, and no step but checkout, upload-artifact,
+# upload-sarif, scorecard-action and harden-runner. Nothing goes to code scanning: the score is
+# what this workflow is for, and its findings stay readable in the uploaded results file.
+name: 🛡️ OpenSSF Scorecard
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions: {}
+
+jobs:
+  analysis:
+    name: 🛡️ Scorecard analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the Scorecard checks and publish the results
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+          fail_on_publish_error: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: scorecard-results
+          path: results.sarif
+          if-no-files-found: warn
+          retention-days: 5
