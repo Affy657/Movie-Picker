@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.76.0",
+    "date": "2026-12-17",
+    "addedRoutes": [
+      "GET /api/v1/status/history"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
     "version": "1.72.0",
     "date": "2026-12-14",
     "addedRoutes": [
