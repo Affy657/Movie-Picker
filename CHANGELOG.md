@@ -17,6 +17,12 @@ version publiée est associée à un tag Git et à une release GitHub.
 - **Une seule recherche** : le champ de recherche de l’accueil laisse sa place à celle de la barre du haut, la même sur toutes les pages, en champ sur grand écran et en loupe sur téléphone.
 - **Mes groupes dans la barre** : l’onglet rejoint la barre du haut sur ordinateur et prend la place de Profil dans la barre du bas sur téléphone, avec le nombre d’invitations en attente. Le profil reste accessible depuis l’avatar.
 
+## [1.76.1] - 2026-12-17
+
+### Fixed
+
+- **Les barres du bas restent en bas sur iPhone** : sur Safari, en descendant une page, la barre de navigation et le bouton « Proposer un film » pouvaient remonter au milieu de l’écran et défiler avec la page tant que la barre du haut était cachée.
+
 ## [1.76.0] - 2026-12-17
 
 ### Added
@@ -1822,7 +1828,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.76.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.76.1...HEAD
+[1.76.1]: https://github.com/Affy657/Movie-Picker/compare/v1.76.0...v1.76.1
 [1.76.0]: https://github.com/Affy657/Movie-Picker/compare/v1.75.1...v1.76.0
 [1.75.1]: https://github.com/Affy657/Movie-Picker/compare/v1.75.0...v1.75.1
 [1.75.0]: https://github.com/Affy657/Movie-Picker/compare/v1.74.2...v1.75.0
