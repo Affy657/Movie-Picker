@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Les barres du bas restent en bas sur iPhone** : sur Safari, en descendant une page, la barre de navigation et le bouton « Proposer un film » pouvaient remonter au milieu de l’écran et défiler avec la page tant que la barre du haut était cachée.
+
 ## [1.76.0] - 2026-12-17
 
 ### Added
