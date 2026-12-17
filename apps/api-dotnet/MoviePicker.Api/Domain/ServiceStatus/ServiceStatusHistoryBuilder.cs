@@ -37,10 +37,9 @@ public static class ServiceStatusHistoryBuilder
     private static List<Slot> SlotsOf(IReadOnlyList<ServiceStatusSample> samples, DateTimeOffset now)
     {
         var windowStart = WindowStart(now);
-        var kept = samples
+        var kept = OnePerSlot(samples
             .Where(sample => sample.At >= windowStart && sample.At <= now)
-            .OrderBy(sample => sample.At)
-            .ToList();
+            .OrderBy(sample => sample.At));
 
         var slots = new List<Slot>();
         for (var index = 0; index < kept.Count; index++)
@@ -54,6 +53,20 @@ public static class ServiceStatusHistoryBuilder
         }
 
         return slots;
+    }
+
+    private static List<ServiceStatusSample> OnePerSlot(IEnumerable<ServiceStatusSample> ordered)
+    {
+        var kept = new List<ServiceStatusSample>();
+        foreach (var sample in ordered)
+        {
+            if (kept.Count == 0 || sample.At - kept[^1].At >= ProbeInterval / 2)
+            {
+                kept.Add(sample);
+            }
+        }
+
+        return kept;
     }
 
     private static int MissedSlotsBetween(DateTimeOffset previous, DateTimeOffset next) =>

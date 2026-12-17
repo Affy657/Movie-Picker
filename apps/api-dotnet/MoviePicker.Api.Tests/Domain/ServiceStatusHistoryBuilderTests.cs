@@ -45,6 +45,19 @@ public sealed class ServiceStatusHistoryBuilderTests
     }
 
     [Fact]
+    public void Build_SameProbeDeliveredTwice_CountsItOnceAndOpensNoIncident()
+    {
+        var samples = EveryFiveMinutes(Now.AddMinutes(-20), 5, at => Up(at)).ToList();
+        samples[2] = samples[2] with { ApiUp = false, DatabaseUp = null };
+        samples.Add(samples[2] with { At = samples[2].At.AddSeconds(20) });
+
+        var history = ServiceStatusHistoryBuilder.Build(samples, Now);
+
+        Assert.Equal(new ServiceComponentDay(25, 5), Today(history).Api);
+        Assert.Empty(history.Incidents);
+    }
+
+    [Fact]
     public void Build_SingleFailedSample_CountsFiveDownMinutesWithoutIncident()
     {
         var samples = EveryFiveMinutes(Now.AddMinutes(-20), 5, at => Up(at)).ToList();

@@ -46,9 +46,10 @@
 
 .scrubber {
   position: absolute;
-  inset: 0;
+  top: calc((var(--space-8) - var(--tap-target-min)) / 2);
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: var(--tap-target-min);
   margin: 0;
   opacity: 0;
   cursor: pointer;

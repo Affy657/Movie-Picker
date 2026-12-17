@@ -155,12 +155,18 @@ export default function ServiceHistoryStrip({ component, days, incidents, now }:
           }}
           onPointerCancel={() => {
             pressed.current = false;
+            setActiveIndex(null);
           }}
           onPointerLeave={(event) => {
-            if (event.pointerType === 'mouse') setActiveIndex(null);
+            if (event.pointerType !== 'mouse') return;
+            pressed.current = false;
+            setActiveIndex(null);
           }}
           onFocus={() => setActiveIndex((current) => current ?? Math.min(value, lastIndex))}
-          onBlur={() => setActiveIndex(null)}
+          onBlur={() => {
+            pressed.current = false;
+            setActiveIndex(null);
+          }}
         />
         {active ? (
           <div className={styles.dayDetail} style={dayPosition} aria-hidden>
