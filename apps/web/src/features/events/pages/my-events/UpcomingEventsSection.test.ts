@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 import { canLeaveNight } from './UpcomingEventsSection';
 
 describe('canLeaveNight', () => {
@@ -18,7 +18,11 @@ describe('canLeaveNight', () => {
   it('keeps the host and a night with its film out of it', () => {
     expect(canLeaveNight(buildMyEventSummary({ isCreator: true }))).toBe(false);
     expect(
-      canLeaveNight(buildMyEventSummary({ winnerMovies: [{ title: 'Brume', posterPath: null }] }))
+      canLeaveNight(
+        buildMyEventSummary({
+          winnerMovies: [buildMyEventWinner({ title: 'Brume', posterPath: null })],
+        })
+      )
     ).toBe(false);
   });
 });

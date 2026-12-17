@@ -19480,6 +19480,10 @@ export interface components {
         MyEventWinnerMovieDto: {
             title: string;
             posterPath: string | null;
+            /** Format: int32 */
+            tmdbId: number;
+            mediaType: components["schemas"]["MovieMediaType"];
+            year: string;
         };
         MyEventsListResponse: {
             events: components["schemas"]["MyEventSummaryDto"][];

@@ -612,6 +612,52 @@ public sealed class ListMyEventsHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_ActiveScope_ShowsSixPostersForTheHomeRowOfProposedFilms()
+    {
+        GivenCreatedNights(UpcomingNight("e1"));
+        _movieRepo
+            .Setup(r => r.ListTopVotedByEventIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Enumerable.Range(1, 8).Select(rank => MoviePreview("e1", $"film{rank}")).ToList());
+
+        var result = await _sut.HandleAsync("u1", MyEventListScope.Active, limit: 10, offset: 0, q: null);
+
+        var row = Assert.Single(result.Events);
+        Assert.Equal(["film1", "film2", "film3", "film4", "film5", "film6"], row.TopMovies.Select(m => m.Title));
+        _movieRepo.Verify(
+            r => r.ListTopVotedByEventIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), 6, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_NamesTheWinnerByItsTmdbTitleAndYear_SoTheHomeCanShowItsTrailer()
+    {
+        GivenCreatedNights(FinishedNight("e1", "m1"));
+        _movieRepo
+            .Setup(r => r.ListByIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new Movie
+                {
+                    Id = "m1",
+                    Title = "Severance",
+                    TmdbId = 95396,
+                    MediaType = MovieMediaType.Tv,
+                    Year = "2022",
+                    PosterPath = "/posters/severance.jpg",
+                },
+            ]);
+
+        var result = await _sut.HandleAsync("u1", MyEventListScope.Finished, limit: 10, offset: 0, q: null);
+
+        var winner = Assert.Single(Assert.Single(result.Events).WinnerMovies);
+        Assert.Equal("Severance", winner.Title);
+        Assert.Equal(95396, winner.TmdbId);
+        Assert.Equal(MovieMediaType.Tv, winner.MediaType);
+        Assert.Equal("2022", winner.Year);
+        Assert.Equal("/posters/severance.jpg", winner.PosterPath);
+    }
+
+    [Fact]
     public async Task HandleAsync_ActiveScope_PreviewsTheFirstFourParticipantsWithTheirAvatar()
     {
         GivenCreatedNights(UpcomingNight("e1"));

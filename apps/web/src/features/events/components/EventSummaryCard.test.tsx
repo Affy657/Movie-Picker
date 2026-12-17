@@ -9,7 +9,7 @@ import {
 } from '@/features/events/components/EventSummaryCard';
 import type { MyEventSummary } from '@/features/events/types';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 
 vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: vi.fn(() => false) }));
 
@@ -109,7 +109,9 @@ describe('EventSummaryCardBody', () => {
   });
 
   it('lists the winners already drawn', () => {
-    renderCard(event({ winnerMovies: [{ title: 'Matrix', posterPath: null }] }));
+    renderCard(
+      event({ winnerMovies: [buildMyEventWinner({ title: 'Matrix', posterPath: null })] })
+    );
 
     expect(screen.getByLabelText('Gagnants : Matrix')).toBeInTheDocument();
     expect(screen.getByText('Matrix')).toBeInTheDocument();
@@ -118,7 +120,12 @@ describe('EventSummaryCardBody', () => {
   it('asks the poster relay for a thumbnail, not the stored w500', () => {
     renderCard(
       event({
-        winnerMovies: [{ title: 'Matrix', posterPath: '/api/v1/posters/tmdb/w500/matrix.jpg' }],
+        winnerMovies: [
+          buildMyEventWinner({
+            title: 'Matrix',
+            posterPath: '/api/v1/posters/tmdb/w500/matrix.jpg',
+          }),
+        ],
       })
     );
 

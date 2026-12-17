@@ -1,4 +1,5 @@
 using MoviePicker.Api.Domain.AvatarFrames;
+using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
 
@@ -77,4 +78,10 @@ public sealed class MyEventWinnerMovieDto
     public string Title { get; init; } = string.Empty;
 
     public string? PosterPath { get; init; }
+
+    public int TmdbId { get; init; }
+
+    public MovieMediaType MediaType { get; init; } = MovieMediaType.Movie;
+
+    public string Year { get; init; } = string.Empty;
 }

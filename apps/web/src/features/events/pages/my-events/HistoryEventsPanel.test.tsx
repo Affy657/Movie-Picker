@@ -7,7 +7,7 @@ import { stubMatchMedia } from '@/test-utils/matchMedia';
 import type { MyEventSummary } from '@/features/events/types';
 import HistoryEventsPanel from './HistoryEventsPanel';
 import type { MyEventsActions } from './useMyEventsActions';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 
 function night(id: string, date: string): MyEventSummary {
   return buildMyEventSummary({
@@ -22,7 +22,7 @@ function night(id: string, date: string): MyEventSummary {
     isParticipant: true,
     movieCount: 2,
     participantCount: 2,
-    winnerMovies: [{ title: 'Matrix', posterPath: null }],
+    winnerMovies: [buildMyEventWinner({ title: 'Matrix', posterPath: null })],
   });
 }
 

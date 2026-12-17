@@ -6,7 +6,7 @@ import type { MyEventSummary } from '@/features/events/types';
 import { LocaleProvider } from '@/shared/i18n';
 import { eventScheduledStartUtcMs } from '@/shared/utils/eventScheduled';
 import UpcomingEventCard, { upcomingCardPosters } from './UpcomingEventCard';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 
 const base = buildMyEventSummary({
   id: 'e1',
@@ -102,7 +102,7 @@ describe('UpcomingEventCard', () => {
     expect(
       upcomingCardPosters({
         ...base,
-        winnerMovies: [{ title: 'Orbite basse', posterPath: '/b.jpg' }],
+        winnerMovies: [buildMyEventWinner({ title: 'Orbite basse', posterPath: '/b.jpg' })],
       }).map((movie) => movie.title)
     ).toEqual(['Orbite basse', 'Le Dernier Projectionniste', 'Minuit à Kyoto']);
   });
@@ -126,7 +126,7 @@ describe('UpcomingEventCard', () => {
     renderCard({
       ...base,
       hasVoted: false,
-      winnerMovies: [{ title: 'Orbite basse', posterPath: '/b.jpg' }],
+      winnerMovies: [buildMyEventWinner({ title: 'Orbite basse', posterPath: '/b.jpg' })],
     });
 
     expect(screen.queryByText('À vous de voter')).not.toBeInTheDocument();

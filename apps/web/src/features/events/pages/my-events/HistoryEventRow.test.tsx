@@ -5,7 +5,7 @@ import HistoryEventRow from '@/features/events/pages/my-events/HistoryEventRow';
 import type { MyEventSummary } from '@/features/events/types';
 import { LocaleProvider } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 
 const auth = vi.hoisted(() => ({
   user: { userId: 'u1', ratingScale: 'five' } as { userId: string; ratingScale: string } | null,
@@ -32,7 +32,7 @@ const base = buildMyEventSummary({
 });
 
 const won: Pick<MyEventSummary, 'winnerMovies'> = {
-  winnerMovies: [{ title: 'Parasite', posterPath: '/p.jpg' }],
+  winnerMovies: [buildMyEventWinner({ title: 'Parasite', posterPath: '/p.jpg' })],
 };
 
 function renderRow(event: MyEventSummary, handlers: { onDelete?: () => void } = {}) {
@@ -64,9 +64,9 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/p.jpg' },
-        { title: 'Whiplash', posterPath: '/w.jpg' },
-        { title: 'Perfect Days', posterPath: null },
+        buildMyEventWinner({ title: 'Parasite', posterPath: '/p.jpg' }),
+        buildMyEventWinner({ title: 'Whiplash', posterPath: '/w.jpg' }),
+        buildMyEventWinner({ title: 'Perfect Days', posterPath: null }),
       ],
     });
 
@@ -78,8 +78,8 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/p.jpg' },
-        { title: 'Whiplash', posterPath: '/w.jpg' },
+        buildMyEventWinner({ title: 'Parasite', posterPath: '/p.jpg' }),
+        buildMyEventWinner({ title: 'Whiplash', posterPath: '/w.jpg' }),
       ],
     });
 
@@ -90,9 +90,9 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/premier.jpg' },
-        { title: 'Whiplash', posterPath: '/second.jpg' },
-        { title: 'Perfect Days', posterPath: '/troisieme.jpg' },
+        buildMyEventWinner({ title: 'Parasite', posterPath: '/premier.jpg' }),
+        buildMyEventWinner({ title: 'Whiplash', posterPath: '/second.jpg' }),
+        buildMyEventWinner({ title: 'Perfect Days', posterPath: '/troisieme.jpg' }),
       ],
     });
 
@@ -107,8 +107,14 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/api/v1/posters/tmdb/w500/premier.jpg' },
-        { title: 'Whiplash', posterPath: '/api/v1/posters/tmdb/w500/second.jpg' },
+        buildMyEventWinner({
+          title: 'Parasite',
+          posterPath: '/api/v1/posters/tmdb/w500/premier.jpg',
+        }),
+        buildMyEventWinner({
+          title: 'Whiplash',
+          posterPath: '/api/v1/posters/tmdb/w500/second.jpg',
+        }),
       ],
     });
 

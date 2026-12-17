@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { type MyEventSummary } from '@/features/events/types';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import MyEventsPage from '@/features/events/pages/MyEventsPage';
 import CreateEventDialogProvider from '@/features/events/components/create-event/CreateEventDialogProvider';
@@ -249,7 +249,7 @@ describe('MyEventsPage (MSW)', () => {
             participantCount: 2,
             movieCount: 3,
             autoCloseAt: '2099-01-01T00:00:00Z',
-            winnerMovies: [{ title: 'Matrix', posterPath: null }],
+            winnerMovies: [buildMyEventWinner({ title: 'Matrix', posterPath: null })],
           },
         ],
         [],
@@ -303,7 +303,7 @@ describe('MyEventsPage (MSW)', () => {
             title: 'Chez Bob',
             date: '2035-09-01',
             time: '20:00',
-            winnerMovies: [{ title: 'Parasite', posterPath: null }],
+            winnerMovies: [buildMyEventWinner({ title: 'Parasite', posterPath: null })],
           },
           {
             ...joinedNight,
@@ -402,7 +402,7 @@ describe('MyEventsPage (MSW)', () => {
             lifecycle: 'finished',
             participantCount: 3,
             movieCount: 2,
-            winnerMovies: [{ title: 'Parasite', posterPath: null }],
+            winnerMovies: [buildMyEventWinner({ title: 'Parasite', posterPath: null })],
           },
         ],
         { active: 0, finished: 1 }
@@ -499,7 +499,7 @@ describe('MyEventsPage (MSW)', () => {
             lifecycle: 'finished',
             participantCount: 2,
             movieCount: 3,
-            winnerMovies: [{ title: 'Matrix', posterPath: null }],
+            winnerMovies: [buildMyEventWinner({ title: 'Matrix', posterPath: null })],
           },
         ],
         { active: 0, finished: 1 }

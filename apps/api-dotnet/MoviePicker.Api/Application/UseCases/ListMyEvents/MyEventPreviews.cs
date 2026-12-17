@@ -6,7 +6,7 @@ namespace MoviePicker.Api.Application.UseCases.ListMyEvents;
 
 public sealed class MyEventPreviews
 {
-    public const int PosterCount = 3;
+    public const int PosterCount = 6;
     public const int ParticipantCount = 4;
 
     public static readonly MyEventPreviews None = new([], [], [], []);

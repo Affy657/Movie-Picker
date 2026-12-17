@@ -1,4 +1,4 @@
-import type { MyEventSummary } from '@/features/events/types';
+import type { MyEventSummary, MyEventWinnerMovie } from '@/features/events/types';
 
 export function buildMyEventSummary(overrides: Partial<MyEventSummary> = {}): MyEventSummary {
   return {
@@ -26,6 +26,18 @@ export function buildMyEventSummary(overrides: Partial<MyEventSummary> = {}): My
     hasVoted: false,
     groupId: null,
     groupName: null,
+    ...overrides,
+  };
+}
+
+export function buildMyEventWinner(
+  overrides: Partial<MyEventWinnerMovie> & Pick<MyEventWinnerMovie, 'title'>
+): MyEventWinnerMovie {
+  return {
+    posterPath: null,
+    tmdbId: 1,
+    mediaType: 'movie',
+    year: '',
     ...overrides,
   };
 }
