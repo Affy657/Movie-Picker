@@ -6,6 +6,8 @@ namespace MoviePicker.Api.Application.UseCases.FriendGroups;
 
 public sealed class GetFriendGroupRankingHandler : IGetFriendGroupRankingHandler
 {
+    public const int RankedNightsCap = AccountNights.PerAccountCap;
+
     private readonly IFriendGroupRepository _groups;
     private readonly IEventRepository _events;
     private readonly IParticipantRepository _participants;
@@ -39,7 +41,7 @@ public sealed class GetFriendGroupRankingHandler : IGetFriendGroupRankingHandler
     {
         var group = await FriendGroupPolicy.RequireAsync(_groups, userId, groupId, ct);
         var members = new[] { new FriendGroupMember(group.OwnerId, group.CreatedAt) }.Concat(group.Members).ToList();
-        var nights = await FinishedNightsOfAsync(members, ct);
+        var nights = (await _events.ListLatestHeldByGroupIdAsync(group.Id, _clock.GetUtcNow(), RankedNightsCap, ct)).ToList();
 
         var history = nights.Count == 0 ? FriendGroupHistory.Empty : await LoadHistoryAsync(nights, ct);
         return new FriendGroupRankingResponse
@@ -47,17 +49,6 @@ public sealed class GetFriendGroupRankingHandler : IGetFriendGroupRankingHandler
             NightCount = nights.Count,
             Members = members.Select(history.StatsOf).ToList()
         };
-    }
-
-    private Task<List<Event>> FinishedNightsOfAsync(List<FriendGroupMember> members, CancellationToken ct)
-    {
-        var now = _clock.GetUtcNow();
-        return AccountNights.JoinedByAsync(
-            _participants,
-            _events,
-            members.Select(member => member.UserId),
-            night => night.HasWinner && night.IsOver(now),
-            ct);
     }
 
     private async Task<FriendGroupHistory> LoadHistoryAsync(List<Event> nights, CancellationToken ct)

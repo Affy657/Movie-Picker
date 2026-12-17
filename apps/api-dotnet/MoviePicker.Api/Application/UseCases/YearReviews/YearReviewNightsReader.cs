@@ -29,9 +29,17 @@ public sealed class YearReviewNightsReader
         _ratings = ratings;
     }
 
-    public async Task<YearReviewNights> ReadAsync(IReadOnlyList<string> accountIds, int year, DateTimeOffset now, CancellationToken ct)
+    public async Task<YearReviewNights> ReadAsync(IReadOnlyList<string> accountIds, int year, DateTimeOffset now, CancellationToken ct) =>
+        await WithRecordsAsync(await HeldNightsOfAsync(accountIds, year, now, ct), ct);
+
+    public async Task<YearReviewNights> ReadGroupAsync(string groupId, int year, DateTimeOffset now, CancellationToken ct)
     {
-        var nights = await HeldNightsOfAsync(accountIds, year, now, ct);
+        var nights = await _events.ListLatestHeldByGroupIdAsync(groupId, now, AccountNights.PerAccountCap, ct);
+        return await WithRecordsAsync([.. nights.Where(night => YearReviewCalendar.Holds(night, year, now))], ct);
+    }
+
+    private async Task<YearReviewNights> WithRecordsAsync(List<Event> nights, CancellationToken ct)
+    {
         if (nights.Count == 0)
             return new YearReviewNights([], [], [], []);
 

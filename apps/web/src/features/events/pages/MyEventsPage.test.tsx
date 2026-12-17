@@ -7,6 +7,7 @@ import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { type MyEventSummary } from '@/features/events/types';
 import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 import { buildUserProfile } from '@/test-utils/userProfile';
+import { buildEventConfig } from '@/test-utils/eventDetail';
 import MyEventsPage from '@/features/events/pages/MyEventsPage';
 import CreateEventDialogProvider from '@/features/events/components/create-event/CreateEventDialogProvider';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -429,6 +430,87 @@ describe('MyEventsPage (MSW)', () => {
       screen.queryByRole('menuitem', { name: /retirer de mon historique/i })
     ).not.toBeInTheDocument();
     expect(removeCalled).toBe(false);
+  });
+
+  function finishedHostedNight(overrides: Partial<MyEventSummary> = {}): Partial<MyEventSummary> {
+    return {
+      id: 'e5',
+      slug: 'avant-le-groupe',
+      title: 'Soirée sans groupe',
+      date: '2020-01-01',
+      time: '20:00',
+      createdAt: '2019-01-01T00:00:00Z',
+      updatedAt: '2020-01-02T00:00:00Z',
+      isCreator: true,
+      isParticipant: true,
+      lifecycle: 'finished',
+      participantCount: 3,
+      movieCount: 2,
+      ...overrides,
+    };
+  }
+
+  function myGroupsHandler(groups: { id: string; name: string }[]) {
+    return http.get(`${TEST_API_V1}/groups`, () =>
+      apiJson<'MyGroupsResponse'>({
+        groups: groups.map((group) => ({
+          ...group,
+          role: 'owner',
+          ownerId: 'u1',
+          ownerDisplayName: 'Alice',
+          memberCount: 3,
+          memberPreview: [],
+          createdAt: '2019-01-01T00:00:00Z',
+          updatedAt: '2019-01-01T00:00:00Z',
+        })),
+        invitations: [],
+        nextNights: [],
+        showcases: [],
+      })
+    );
+  }
+
+  it('history: the host files a finished night into one of their groups', async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+    server.use(
+      authMeHandler,
+      myGroupsHandler([{ id: 'g1', name: 'Les copains du jeudi' }]),
+      myEventsHandler([], [finishedHostedNight()], { active: 0, finished: 1 }),
+      http.patch(`${TEST_API_V1}/events/avant-le-groupe/config`, async ({ request }) => {
+        bodies.push(await request.json());
+        return apiJson<'EventConfigResponse'>(buildEventConfig({ groupId: 'g1' }));
+      })
+    );
+
+    renderMyEvents();
+
+    await screen.findByRole('link', { name: /Soirée sans groupe/i }, { timeout: 5000 });
+    await user.click(screen.getByRole('button', { name: /Options pour Soirée sans groupe/i }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Ajouter à un groupe' }));
+    await user.click(await screen.findByRole('radio', { name: /Les copains du jeudi/ }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    await waitFor(() => expect(bodies).toEqual([{ groupId: 'g1' }]));
+  });
+
+  it('history: offers no group choice to a host without group', async () => {
+    const user = userEvent.setup();
+    server.use(
+      authMeHandler,
+      myGroupsHandler([]),
+      myEventsHandler([], [finishedHostedNight()], { active: 0, finished: 1 })
+    );
+
+    renderMyEvents();
+
+    await screen.findByRole('link', { name: /Soirée sans groupe/i }, { timeout: 5000 });
+    await user.click(screen.getByRole('button', { name: /Options pour Soirée sans groupe/i }));
+
+    expect(
+      await screen.findByRole('menuitem', { name: 'Refaire cette soirée' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Ajouter à un groupe' })).not.toBeInTheDocument();
   });
 
   it('history: a failed load offers a retry instead of an empty search result', async () => {

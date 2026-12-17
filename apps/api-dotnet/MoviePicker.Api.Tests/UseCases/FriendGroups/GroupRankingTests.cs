@@ -96,7 +96,7 @@ public sealed class GroupRankingTests : FriendGroupTestBase
         await RateAsync(firstWinner, Member, 6);
         await CloseAsync(first, firstWinner);
 
-        var second = await NightAsync(null, "deuxieme", "2026-11-15", Member, Owner, Guest, Invitee);
+        var second = await NightAsync(group.Id, "deuxieme", "2026-11-15", Member, Owner, Guest, Invitee);
         var secondWinner = await ProposeAsync(second, Member, "Sable noir");
         var secondOther = await ProposeAsync(second, Owner, "Tempête de verre");
         await VoteAsync(secondWinner, Owner, 1);
@@ -119,6 +119,12 @@ public sealed class GroupRankingTests : FriendGroupTestBase
         await RateAsync(thirdWinner, Invitee, 7);
         await CloseAsync(third, thirdWinner);
 
+        var outside = await NightAsync(null, "hors-groupe", "2026-11-17", Member, Owner);
+        var outsideWinner = await ProposeAsync(outside, Member, "Le Grand Bleu");
+        await VoteAsync(outsideWinner, Owner, 1);
+        await RateAsync(outsideWinner, Owner, 4);
+        await CloseAsync(outside, outsideWinner);
+
         var strangers = await NightAsync(null, "sans-membre", "2026-11-16", Stranger, Guest);
         await CloseAsync(strangers, await ProposeAsync(strangers, Stranger, "Sable noir"));
 
@@ -126,46 +132,60 @@ public sealed class GroupRankingTests : FriendGroupTestBase
     }
 
     [Fact]
-    public async Task TheRanking_GivesEachMemberTheFiguresOfAllTheirFinishedNights_WhateverTheGroup()
+    public async Task TheRanking_GivesEachMemberTheFiguresOfTheGroupNightsOnly()
     {
         var group = await ThreeNightsAsync();
 
         var ranking = await Kit.RankingHandler().HandleAsync(Member, group.Id);
 
-        Assert.Equal(3, ranking.NightCount);
+        Assert.Equal(2, ranking.NightCount);
         Assert.Equal([Owner, Member, Invitee], ranking.Members.Select(member => member.UserId));
         Assert.Equal(
-            [(3, 2, 2, (double?)7.5), (2, 1, 1, 8), (1, 0, 0, null)],
+            [(2, 1, 1, (double?)7), (2, 1, 1, 8), (0, 0, 0, null)],
             ranking.Members.Select(m => (m.ProposedCount, m.WinningCount, m.RatedWinningCount, m.ProposalsAverageRating)));
         Assert.Equal(
-            [(2, 4, 2), (3, 2, 2), (1, 1, 1)],
+            [(1, 3, 2), (3, 2, 2), (0, 0, 0)],
             ranking.Members.Select(m => (m.UpVotesReceived, m.UpVotesCast, m.UpVotesOnWinner)));
-        Assert.Equal([2, 0, 1], ranking.Members.Select(m => m.FreshProposalCount));
+        Assert.Equal([1, 0, 0], ranking.Members.Select(m => m.FreshProposalCount));
         Assert.Equal(
-            [(3, 3, 2), (2, 2, 1), (2, 2, 0)],
+            [(2, 2, 1), (2, 2, 1), (1, 1, 0)],
             ranking.Members.Select(m => (m.NightsAttended, m.NightsSinceJoined, m.NightsHosted)));
         Assert.Equal(
-            [(3, (double?)9), (2, 7), (1, 7)],
+            [(2, (double?)9), (2, 7), (0, null)],
             ranking.Members.Select(m => (m.RatingsGiven, m.AverageRatingGiven)));
     }
 
     [Fact]
-    public async Task TheRanking_LeavesOutUpcomingNights_AndNightsWithoutFilm()
+    public async Task TheRanking_LeavesOutUpcomingNights_NightsWithoutFilm_AndNightsOutsideTheGroup()
     {
         var group = await SharedGroupAsync(Member);
         var upcoming = await NightAsync(group.Id, "a-venir", "2026-11-26", Owner, Member);
         await ProposeAsync(upcoming, Member, "Brume");
-        await CloseAsync(await NightAsync(null, "sans-film", "2026-11-12", Owner, Member));
+        await CloseAsync(await NightAsync(group.Id, "sans-film", "2026-11-12", Owner, Member));
         var elsewhere = await NightAsync("famille", "famille", "2026-11-12", Member);
         await CloseAsync(elsewhere, await ProposeAsync(elsewhere, Member, "Sable noir"));
+        var withoutGroup = await NightAsync(null, "sans-groupe", "2026-11-13", Owner, Member);
+        await CloseAsync(withoutGroup, await ProposeAsync(withoutGroup, Owner, "Orbite basse"));
+
+        var ranking = await Kit.RankingHandler().HandleAsync(Owner, group.Id);
+
+        Assert.Equal(0, ranking.NightCount);
+        Assert.All(ranking.Members, member =>
+            Assert.Equal((0, 0, 0, 0), (member.ProposedCount, member.WinningCount, member.NightsAttended, member.NightsHosted)));
+    }
+
+    [Fact]
+    public async Task ANightMovedIntoTheGroupAfterItEnded_CountsInTheRanking()
+    {
+        var group = await SharedGroupAsync(Member);
+        var night = await NightAsync(null, "avant-le-groupe", "2026-11-10", Member, Owner);
+        await CloseAsync(night, await ProposeAsync(night, Member, "Brume"));
+        await Kit.Events.UpdateAsync((await Kit.Events.GetBySlugAsync(night.Slug))! with { GroupId = group.Id });
 
         var ranking = await Kit.RankingHandler().HandleAsync(Owner, group.Id);
 
         Assert.Equal(1, ranking.NightCount);
-        Assert.Equal(
-            [(0, 0, 0), (1, 1, 1)],
-            ranking.Members.Select(m => (m.ProposedCount, m.WinningCount, m.NightsAttended)));
-        Assert.All(ranking.Members, member => Assert.Null(member.ProposalsAverageRating));
+        Assert.Equal([(0, 1), (1, 1)], ranking.Members.Select(m => (m.WinningCount, m.NightsAttended)));
     }
 
     [Fact]
@@ -177,7 +197,7 @@ public sealed class GroupRankingTests : FriendGroupTestBase
         var ranking = await Kit.RankingHandler().HandleAsync(Invitee, group.Id);
 
         Assert.Equal([Owner, Invitee], ranking.Members.Select(member => member.UserId));
-        Assert.Equal(3, ranking.NightCount);
+        Assert.Equal(2, ranking.NightCount);
     }
 
     [Theory]

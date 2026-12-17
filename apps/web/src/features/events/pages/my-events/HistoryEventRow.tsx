@@ -19,6 +19,7 @@ interface HistoryEventRowProps {
   event: MyEventSummary;
   onDelete?: () => void;
   onReuse?: () => void;
+  onChooseGroup?: () => void;
 }
 
 function winnerKicker(winners: readonly MyEventWinnerMovie[], t: Translate): string {
@@ -119,11 +120,12 @@ export default function HistoryEventRow({
   event,
   onDelete,
   onReuse,
+  onChooseGroup,
 }: Readonly<HistoryEventRowProps>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const winners = event.winnerMovies ?? [];
-  const hasMenu = !!onDelete || !!onReuse;
+  const hasMenu = !!onDelete || !!onReuse || !!onChooseGroup;
 
   return (
     <article className={styles.wrap}>
@@ -140,6 +142,7 @@ export default function HistoryEventRow({
         <EventDateBlock date={event.date} />
         <span className={styles.divider} aria-hidden="true" />
         <span className={styles.main}>
+          {event.groupName ? <span className={styles.eyebrow}>{event.groupName}</span> : null}
           <h4 className={styles.title}>{event.title}</h4>
           <span className="visually-hidden">
             {formatEventDateLong(event.date, event.time, locale, t('events.detail.dateTimeJoiner'))}
@@ -159,6 +162,10 @@ export default function HistoryEventRow({
         title={event.title}
         onDelete={onDelete}
         onReuse={onReuse}
+        onChooseGroup={onChooseGroup}
+        chooseGroupLabel={t(
+          event.groupId ? 'events.myEvents.nightGroup.change' : 'events.myEvents.nightGroup.add'
+        )}
       />
     </article>
   );

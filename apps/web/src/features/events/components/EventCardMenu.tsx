@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { LogOut, MoreVertical, RotateCcw, Trash2 } from 'lucide-react';
+import { LogOut, MoreVertical, RotateCcw, Trash2, Users } from 'lucide-react';
 import { useMenuState } from '@/shared/hooks/useMenuState';
 import { MenuPanel, MenuItem, MenuSeparator } from '@/shared/components/Menu';
 import { useTranslation } from '@/shared/i18n';
@@ -14,6 +14,8 @@ interface EventCardMenuProps {
   onRemove?: () => void;
   removeLabel?: string;
   onReuse?: () => void;
+  onChooseGroup?: () => void;
+  chooseGroupLabel?: string;
 }
 
 export default function EventCardMenu({
@@ -23,11 +25,13 @@ export default function EventCardMenu({
   onRemove,
   removeLabel,
   onReuse,
+  onChooseGroup,
+  chooseGroupLabel,
 }: Readonly<EventCardMenuProps>) {
   const { t } = useTranslation();
   const menu = useMenuState();
 
-  if (!onDelete && !onRemove && !onReuse) return null;
+  if (!onDelete && !onRemove && !onReuse && !onChooseGroup) return null;
 
   const label = t('events.myEvents.eventOptionsLabel', { title });
 
@@ -45,6 +49,18 @@ export default function EventCardMenu({
       </IconButton>
       {menu.open ? (
         <MenuPanel {...menu.panelProps} ariaLabel={label}>
+          {onChooseGroup && (
+            <MenuItem
+              icon={<Users size={ICON_SIZE.sm} aria-hidden />}
+              aria-haspopup="dialog"
+              onClick={() => {
+                menu.close();
+                onChooseGroup();
+              }}
+            >
+              {chooseGroupLabel}
+            </MenuItem>
+          )}
           {onReuse && (
             <MenuItem
               icon={<RotateCcw size={ICON_SIZE.sm} aria-hidden />}
@@ -56,7 +72,7 @@ export default function EventCardMenu({
               {t('events.settings.templates.reuseEventAction')}
             </MenuItem>
           )}
-          {onReuse && (onDelete || onRemove) ? <MenuSeparator /> : null}
+          {(onReuse || onChooseGroup) && (onDelete || onRemove) ? <MenuSeparator /> : null}
           {onDelete && (
             <MenuItem
               tone="danger"

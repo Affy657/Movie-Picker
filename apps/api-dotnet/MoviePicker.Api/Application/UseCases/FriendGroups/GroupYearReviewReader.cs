@@ -25,7 +25,7 @@ public sealed class GroupYearReviewReader
         _clock = clock;
     }
 
-    public async Task<GroupYearReviewResponse> ReadAsync(FriendGroup group, int year, CancellationToken ct, YearReviewAudience audience = YearReviewAudience.Members)
+    public async Task<GroupYearReviewResponse> ReadAsync(FriendGroup group, int year, CancellationToken ct)
     {
         var now = _clock.GetUtcNow();
         if (!GroupYearReview.IsOpen(year, now))
@@ -33,7 +33,7 @@ public sealed class GroupYearReviewReader
 
         var memberIds = GroupYearReview.MemberIdsOf(group);
         var peopleTask = _users.ListByIdsAsync(memberIds.ToList(), ct);
-        var nights = await _nights.ReadAsync(memberIds, year, now, ct);
+        var nights = await _nights.ReadGroupAsync(group.Id, year, now, ct);
         var people = await peopleTask;
 
         return GroupYearReview.Build(new GroupYearReviewData(
@@ -44,7 +44,6 @@ public sealed class GroupYearReviewReader
             nights.Participants,
             nights.Movies,
             nights.Ratings,
-            people.ToDictionary(user => user.Id, StringComparer.Ordinal),
-            audience));
+            people.ToDictionary(user => user.Id, StringComparer.Ordinal)));
     }
 }
