@@ -48,6 +48,7 @@ interface MovieHeroProps {
   letterboxd?: LetterboxdRating | null;
   scale: RatingScale;
   personalScore?: PersonalScore | null;
+  friendsWatched?: ReactNode;
   topLink: ReactNode;
   actions: ReactNode;
   posterAction?: ReactNode;
@@ -258,6 +259,7 @@ export default function MovieHero({
   letterboxd,
   scale,
   personalScore,
+  friendsWatched,
   topLink,
   actions,
   posterAction,
@@ -307,6 +309,7 @@ export default function MovieHero({
               locale={locale}
               t={t}
             />
+            {friendsWatched}
             <Streaming view={view} t={t} />
             <div className={styles.actions}>{actions}</div>
             <Badges>

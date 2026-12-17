@@ -58,6 +58,7 @@ import { useLocale, useTranslation, type Translate, type TranslationKey } from '
 import { absoluteUrl } from '@/shared/seo/siteMeta';
 import type { MovieMediaType } from '@/shared/types/movie';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
+import FriendsWatched from '@/app/pages/movie/FriendsWatched';
 import MovieHero, { type MovieHeroView } from '@/app/pages/movie/MovieHero';
 import { MovieInfosCard, MovieLinksCard, MovieNightsCard } from '@/app/pages/movie/MovieAside';
 import MovieRails from '@/app/pages/movie/MovieRails';
@@ -497,6 +498,14 @@ function MoviePageContent({
                   ),
                 }
               : null
+          }
+          friendsWatched={
+            <FriendsWatched
+              tmdbId={tmdbId}
+              mediaType={mediaType}
+              signedIn={signedIn}
+              scale={scale}
+            />
           }
           topLink={nightSlug ? null : <BackLink to={ROUTES.home}>{t('nav.home')}</BackLink>}
           triggerWarnings={

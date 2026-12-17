@@ -28,7 +28,8 @@ export async function fetchNightWatchers(
   titleKeys: readonly string[],
   signal?: AbortSignal
 ): Promise<NightTitleWatchers[]> {
-  const query: QueryString = `?${titleKeys.map((key) => `title=${encodeURIComponent(key)}`).join('&')}`;
+  const titles = titleKeys.map((key) => 'title=' + encodeURIComponent(key)).join('&');
+  const query: QueryString = `?${titles}`;
   const raw = await fetchApi<Partial<ApiSchemas['NightWatchersResponse']> | null>(
     `${apiPath('events', slug, 'watchers')}${query}`,
     signal ? { signal } : undefined
