@@ -1,5 +1,5 @@
 .skipLink {
-  position: fixed;
+  position: absolute;
   left: -9999px;
   top: var(--space-3);
   z-index: var(--z-skip-link);
@@ -14,6 +14,7 @@
 }
 
 .skipLink:focus {
+  position: fixed;
   left: var(--space-4);
   outline: var(--outline-focus);
   outline-offset: var(--outline-offset);
@@ -59,20 +60,7 @@
 }
 
 .root[data-header-hidden] .header {
-  transform: translateY(-100%);
-}
-
-.root[data-header-hidden]::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: var(--z-header);
-  height: env(safe-area-inset-top, 0px);
-  background: var(--color-nav-bg);
-  -webkit-backdrop-filter: var(--backdrop-blur-bar);
-  backdrop-filter: var(--backdrop-blur-bar);
+  transform: translateY(calc(-100% + env(safe-area-inset-top, 0px)));
 }
 
 @media (prefers-reduced-motion: reduce) {
