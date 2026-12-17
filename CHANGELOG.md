@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.75.1] - 2026-12-17
+
 ### Security
 
 - **Des versions vérifiables** : chaque nouvelle version publiée sur GitHub est accompagnée de la provenance signée de son build et de la liste des composants du site et de l’API. N’importe quel fichier du site peut ainsi être comparé à ce qui a été construit, et la production refuse une image de l’API qui ne porte pas cette signature.
@@ -1805,7 +1807,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.75.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.75.1...HEAD
+[1.75.1]: https://github.com/Affy657/Movie-Picker/compare/v1.75.0...v1.75.1
 [1.75.0]: https://github.com/Affy657/Movie-Picker/compare/v1.74.2...v1.75.0
 [1.74.2]: https://github.com/Affy657/Movie-Picker/compare/v1.74.1...v1.74.2
 [1.74.1]: https://github.com/Affy657/Movie-Picker/compare/v1.74.0...v1.74.1

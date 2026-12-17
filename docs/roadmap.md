@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-16T00:30:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-17T13:15:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -40,8 +40,9 @@ Aucune entrée : la suivante est la première de Prochainement.
 2. `XL` **Espace communautaire des listes** : un espace où l'on parcourt les listes publiées par les membres, à la manière de Letterboxd : aimer, suivre, cloner une liste, chercher par popularité, thème ou auteur. Davantage de listes éditoriales créées par défaut pour le remplir dès l'ouverture.
 3. `M` **Indicateurs DORA sur /tech** : fréquence de mise en production, délai entre un commit et la production, taux d'échec des déploiements et temps de retour arrière, calculés à chaque build depuis l'historique GitHub et affichés sur /tech comme les autres chiffres.
 4. `M` **Historique de la page de statut** : /statut montre la disponibilité des 90 derniers jours en barres par jour, la latence, les incidents et la version servie, à partir d'une sonde planifiée qui relève l'API et la base toutes les cinq minutes.
-5. `S` **Chaîne d'approvisionnement signée** : chaque version publiée porte une provenance de build vérifiable et son SBOM joint à la release GitHub, et le README affiche le score OpenSSF Scorecard du dépôt.
-6. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
+5. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
+6. `?` **Repenser les rangées de l'accueil** : revoir toutes les rangées de films de l'accueil (sélections, recommandations, listes) : un rendu plus soigné et un défilement bien plus long, avec beaucoup plus de catégories, un peu à la manière de Netflix. À croiser avec le haut de l'accueil, les listes thématiques et les plus proposés.
+7. `L` **Serveur MCP Movie Picker** : Claude ou un autre assistant lit et agit dans Movie Picker (« où en est le vote ? », « propose Dune à la soirée de vendredi », « qu'est-ce que le groupe n'a pas encore vu ? »). Nouvel adaptateur de l'API .NET branché sur les cas d'usage existants, avec une connexion OAuth par utilisateur pour que chacun n'agisse que sur ses propres groupes et soirées. D'abord en lecture seule (soirées, votes, listes), puis quelques actions (proposer un film, voter, noter). Avant de coder, AD veut que Claude lui explique en détail ce qu'est MCP et comment ça marche, pour pouvoir le ressortir en entretien et pour sa culture personnelle.
 
 ---
 
@@ -71,7 +72,6 @@ Aucune entrée : la suivante est la première de Prochainement.
 ### Profil et social
 
 - `M` **Compatibilité ciné** : score de compatibilité avec un ami, calculé sur les films « déjà vu » et les notes en commun.
-- `L` **Badges / achievements** : quatre badges (Organisateur, Cinéphile, Faiseur de rois, Juré assidu), dont le code de calcul a été supprimé ; à concevoir avec un design abouti et réimplémenter.
 - `L` **Fil d'actualité** : un fil qui rassemble l'activité des comptes suivis (soirées créées et terminées, films notés, listes publiées) et les soirées publiques à venir. Il prolonge la rangée « Vos amis ont vu » de l'accueil, limitée aux films vus.
 - `L` **Sondage de soirée dans un groupe** : sur la page d'un groupe, un membre propose plusieurs idées de soirée (thème, lieu, description, horaire) et les membres votent pour celles qui leur plaisent. L'idée retenue devient une soirée du groupe, déjà réglée. Prolonge le sondage de disponibilité.
 - `L` **Chat de groupe** : discussion en temps réel entre les membres d'un groupe, sur la page du groupe (panneau latéral sur ordinateur, onglet sur mobile), pour parler des films vus et organiser la prochaine soirée sans passer par une autre messagerie.
@@ -81,7 +81,6 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 - `XL` **Application mobile native** : une vraie application iOS et Android, pleinement intégrée à la plateforme, avec les notifications du système et tout le parcours hors navigateur. Le prototype de cours archivé dans `archive/mobile` n'est pas à reprendre.
 - `M` **Story Instagram en un geste** : depuis l'application mobile, un bouton pose l'image du recap directement dans une story Instagram, avec un lien cliquable qui ramène au recap. Dépend de l'application mobile native.
-- `L` **Serveur MCP Movie Picker** : Claude ou un autre assistant lit et agit dans Movie Picker (« où en est le vote ? », « propose Dune à la soirée de vendredi », « qu'est-ce que le groupe n'a pas encore vu ? »). Nouvel adaptateur de l'API .NET branché sur les cas d'usage existants, avec une connexion OAuth par utilisateur pour que chacun n'agisse que sur ses propres groupes et soirées. D'abord en lecture seule (soirées, votes, listes), puis quelques actions (proposer un film, voter, noter). Avant de coder, AD veut que Claude lui explique en détail ce qu'est MCP et comment ça marche, pour pouvoir le ressortir en entretien et pour sa culture personnelle.
 
 ---
 
@@ -99,3 +98,4 @@ Aucune entrée : la suivante est la première de Prochainement.
 - `S` **Serveur Discord Movie Picker** : un serveur communautaire pour les retours, les idées et l'annonce des versions, avec un lien d'invitation dans le pied de page et la page « Comment ça marche », sans remplacer les tickets GitHub. Écartée : « Envoyer un retour » et les tickets GitHub suffisent à recueillir les retours.
 - `M` **i18n étendue** : langues supplémentaires au-delà de FR / EN ; variantes régionales, RTL si besoin. Écartée : le français et l'anglais couvrent le public de l'application.
 - `M` **Connexion Discord, Meta et Twitch** : trois fournisseurs OAuth supplémentaires aux côtés de Google et GitHub, dans la section « Connexions » existante. Écartée : l'e-mail, Google et GitHub couvrent déjà l'inscription.
+- `L` **Badges / achievements** : quatre badges (Organisateur, Cinéphile, Faiseur de rois, Juré assidu), dont le code de calcul a été supprimé ; à concevoir avec un design abouti et réimplémenter.
