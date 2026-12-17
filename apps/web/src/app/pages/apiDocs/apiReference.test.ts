@@ -155,7 +155,7 @@ describe('buildApiReference', () => {
 
     expect(reference.map((group) => group.id)).toEqual([...API_GROUP_IDS]);
     expect(reference.every((group) => group.operations.length > 0)).toBe(true);
-    expect(all - shown).toBe(8);
+    expect(all - shown).toBe(9);
   });
 
   it('hides the routes only the scheduler, webhooks and crawlers call', () => {

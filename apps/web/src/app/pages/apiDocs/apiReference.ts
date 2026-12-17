@@ -75,7 +75,7 @@ const GROUP_TAGS: Record<ApiGroupId, readonly string[]> = {
   catalog: ['MoviesSearch', 'MoviesShowcase', 'People', 'Posters', 'Search'],
   notifications: ['Notifications'],
   yearReview: ['YearReviews'],
-  service: ['Health', 'UsageCounts'],
+  service: ['Health', 'ServiceStatus', 'UsageCounts'],
 };
 
 const INTERNAL_TAGS = new Set(['Scheduler', 'KofiWebhook']);

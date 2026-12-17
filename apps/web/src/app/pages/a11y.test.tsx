@@ -55,6 +55,31 @@ import { server, setBaseHandlers } from '@/mocks/server';
 
 vi.setConfig({ testTimeout: 60000, hookTimeout: 60000 });
 
+const MEASURED_DAY = { measuredMinutes: 1440, downMinutes: 0 };
+const SERVICE_HISTORY: ApiSchemas['ServiceStatusHistoryResponse'] = {
+  days: Array.from({ length: 90 }, (_, index) => {
+    const measured = index >= 88;
+    const day = measured ? MEASURED_DAY : { measuredMinutes: 0, downMinutes: 0 };
+    return {
+      date: new Date(Date.UTC(2026, 8, 19 + index)).toISOString().slice(0, 10),
+      site: day,
+      api: index === 89 ? { measuredMinutes: 1440, downMinutes: 25 } : day,
+      database: day,
+      medianLatencyMs: measured ? 150 : null,
+      versions: measured ? ['1.76.0'] : [],
+    };
+  }),
+  incidents: [
+    {
+      component: 'api',
+      startedAt: '2026-12-17T02:10:00Z',
+      endedAt: '2026-12-17T02:35:00Z',
+      durationMinutes: 25,
+      version: '1.76.0',
+    },
+  ],
+};
+
 const AUTH_USER = buildUserProfile({
   userId: 'u-a11y',
   displayName: 'TestUser',
@@ -246,10 +271,14 @@ describe('accessibility (axe)', () => {
           },
           { status: 503 }
         )
+      ),
+      http.get(`${TEST_API_V1}/status/history`, () =>
+        apiJson<'ServiceStatusHistoryResponse'>(SERVICE_HISTORY)
       )
     );
     const { container, queryClient } = renderPage(<ServiceStatusPage />);
     await screen.findByText('Service perturbé');
+    await screen.findByText('API indisponible');
     await assertNoViolations(container, queryClient);
   });
 
