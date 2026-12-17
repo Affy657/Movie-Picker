@@ -1,5 +1,22 @@
 [
   {
+    "version": "1.77.0",
+    "date": "2026-12-17",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "MyEventWinnerMovieDto",
+        "fields": [
+          "mediaType",
+          "tmdbId",
+          "year"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
     "version": "1.76.0",
     "date": "2026-12-17",
     "addedRoutes": [

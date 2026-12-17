@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.77.0] - 2026-12-17
+
 ### Added
 
 - **Un accueil qui suit votre prochaine soirée** : le haut de l’accueil montre votre prochaine soirée, avec son état, sa date, qui vient et le bouton utile à ce moment-là : proposer un film, voter, lancer la roue, ouvrir la soirée ou noter le film. Une fois le film choisi, il s’affiche avec sa bande-annonce. Sans soirée prévue, l’accueil demande « On regarde quoi ce soir ? » et propose d’en créer une.
@@ -1828,7 +1830,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.76.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.77.0...HEAD
+[1.77.0]: https://github.com/Affy657/Movie-Picker/compare/v1.76.1...v1.77.0
 [1.76.1]: https://github.com/Affy657/Movie-Picker/compare/v1.76.0...v1.76.1
 [1.76.0]: https://github.com/Affy657/Movie-Picker/compare/v1.75.1...v1.76.0
 [1.75.1]: https://github.com/Affy657/Movie-Picker/compare/v1.75.0...v1.75.1

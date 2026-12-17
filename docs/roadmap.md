@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-17T14:05:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-17T17:53:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -42,6 +42,7 @@ Aucune entrée : la suivante est la première de Prochainement.
 4. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
 5. `?` **Repenser les rangées de l'accueil** : revoir toutes les rangées de films de l'accueil (sélections, recommandations, listes) : un rendu plus soigné et un défilement bien plus long, avec beaucoup plus de catégories, un peu à la manière de Netflix. À croiser avec le haut de l'accueil, les listes thématiques et les plus proposés.
 6. `L` **Serveur MCP Movie Picker** : Claude ou un autre assistant lit et agit dans Movie Picker (« où en est le vote ? », « propose Dune à la soirée de vendredi », « qu'est-ce que le groupe n'a pas encore vu ? »). Nouvel adaptateur de l'API .NET branché sur les cas d'usage existants, avec une connexion OAuth par utilisateur pour que chacun n'agisse que sur ses propres groupes et soirées. D'abord en lecture seule (soirées, votes, listes), puis quelques actions (proposer un film, voter, noter). Avant de coder, AD veut que Claude lui explique en détail ce qu'est MCP et comment ça marche, pour pouvoir le ressortir en entretien et pour sa culture personnelle.
+7. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
 
 ---
 
