@@ -6,6 +6,7 @@ import {
   Disc3,
   Eye,
   MoreHorizontal,
+  Plus,
   RotateCcw,
   ThumbsDown,
   ThumbsUp,
@@ -211,7 +212,17 @@ function NightActions({
   t: Translate;
 }>) {
   const movie = night.movie;
-  if (!movie) return null;
+  if (!movie) {
+    if (!night.canPropose) return null;
+    return (
+      <div className={styles.actions}>
+        <Button size="sm" loading={night.proposePending} onClick={() => void night.propose()}>
+          <Plus aria-hidden size={ICON_SIZE.sm} />
+          {t('moviePage.night.propose')}
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className={styles.actions}>
       <NightScore movie={movie} t={t} />
@@ -254,7 +265,11 @@ function NightIdentity({ night, t }: Readonly<{ night: Night; t: Translate }>) {
         </span>
       ) : null}
       {night.loaded && !movie ? (
-        <span className={styles.proposer}>{t('moviePage.night.gone', { title: event.title })}</span>
+        <span className={styles.proposer}>
+          {night.canPropose
+            ? t('moviePage.night.notProposed')
+            : t('moviePage.night.gone', { title: event.title })}
+        </span>
       ) : null}
     </div>
   );
@@ -264,12 +279,13 @@ export default function MovieNightBar({
   slug,
   tmdbId,
   mediaType,
+  title: summary,
   onBack,
   onRemoved,
 }: Readonly<MovieNightBarProps>) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
-  const night = useMovieNight({ slug, tmdbId, mediaType });
+  const night = useMovieNight({ slug, tmdbId, mediaType, title: summary });
   const [confirmRemove, setConfirmRemove] = useState(false);
   const title = night.event?.title ?? '';
   const offlineVotes = offlineVoteReport(night.offlineVoteOutcome, t);
@@ -294,7 +310,9 @@ export default function MovieNightBar({
           {isMobile ? null : actions}
         </div>
       </section>
-      {isMobile && night.movie ? <div className={styles.dock}>{actions}</div> : null}
+      {isMobile && (night.movie || night.canPropose) ? (
+        <div className={styles.dock}>{actions}</div>
+      ) : null}
       {night.actionError ? (
         <div className={styles.error}>
           <EventActionErrorBanner message={night.actionError} onDismiss={night.clearActionError} />

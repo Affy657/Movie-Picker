@@ -57,6 +57,9 @@ function night(overrides: Partial<Night> = {}): Night {
     toggleSeen: vi.fn().mockResolvedValue(undefined),
     toggleWheel: vi.fn().mockResolvedValue(undefined),
     remove: vi.fn().mockResolvedValue(true),
+    canPropose: false,
+    proposePending: false,
+    propose: vi.fn().mockResolvedValue(undefined),
     voteLimitReached: false,
     dismissVoteLimit: vi.fn(),
     maxVotes: null,
@@ -258,6 +261,29 @@ describe('MovieNightBar', () => {
     renderBar();
 
     expect(screen.getByText('Ce film n’est plus dans Ciné-club du mercredi.')).toBeInTheDocument();
+  });
+
+  it('offers to propose the film when it is not in the night yet', async () => {
+    const state = night({ movie: null, canPropose: true });
+    vi.mocked(useMovieNight).mockReturnValue(state);
+    const user = userEvent.setup();
+    renderBar();
+
+    expect(screen.getByText('Pas encore proposé')).toBeInTheDocument();
+    expect(screen.queryByText(/n’est plus dans/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Proposer à la soirée' }));
+
+    expect(state.propose).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers the proposal from the bar at the bottom on a phone', () => {
+    vi.mocked(useIsMobile).mockReturnValue(true);
+    vi.mocked(useMovieNight).mockReturnValue(night({ movie: null, canPropose: true }));
+    renderBar();
+
+    const bar = screen.getByRole('region', { name: 'Ce film dans Ciné-club du mercredi' });
+    expect(within(bar).queryByRole('button', { name: 'Proposer à la soirée' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Proposer à la soirée' })).toBeInTheDocument();
   });
 
   it('shows an action error that can be dismissed', async () => {

@@ -1,24 +1,27 @@
 import { useCallback, useState } from 'react';
 import { removeMovieFromEvent } from '@/features/events/api/eventMoviesApi';
+import { addProposalToEvent } from '@/features/events/hooks/useProposeMovieToEvent';
 import { useEventDetailPage } from '@/features/events/hooks/useEventDetailPage';
 import { useNightMovieActions } from '@/features/events/hooks/useNightMovieActions';
 import { isWheelLocked, isNightHost } from '@/features/events/lib/nightRules';
 import { useEventMovieVoting } from '@/features/events/pages/event-detail/useEventMovieVoting';
 import { getErrorMessage } from '@/shared/api/apiError';
 import { useTranslation } from '@/shared/i18n';
-import type { MovieData, MovieMediaType } from '@/shared/types/movie';
+import type { MovieData, MovieMediaType, TitleSummary } from '@/shared/types/movie';
+import { haptic } from '@/shared/utils/haptics';
 
 export interface MovieNightTarget {
   slug: string;
   tmdbId: number;
   mediaType: MovieMediaType;
+  title?: TitleSummary;
 }
 
 function sameFilm(movie: MovieData, tmdbId: number, mediaType: MovieMediaType): boolean {
   return movie.tmdbId === tmdbId && (movie.mediaType ?? 'movie') === mediaType;
 }
 
-export function useMovieNight({ slug, tmdbId, mediaType }: MovieNightTarget) {
+export function useMovieNight({ slug, tmdbId, mediaType, title }: MovieNightTarget) {
   const { t } = useTranslation();
   const page = useEventDetailPage(slug);
   const { event, movies, participant, refreshAll, setActionError } = page;
@@ -31,6 +34,15 @@ export function useMovieNight({ slug, tmdbId, mediaType }: MovieNightTarget) {
     setActionError,
   });
   const [removePending, setRemovePending] = useState(false);
+  const [proposePending, setProposePending] = useState(false);
+  const loaded = page.eventQuery.isSuccess && page.moviesQuery.isSuccess;
+  const canPropose =
+    loaded &&
+    !movie &&
+    !!participant &&
+    !event?.isFinished &&
+    !!title?.title &&
+    title.tmdbId === tmdbId;
   const clearActionError = useCallback(() => setActionError(null), [setActionError]);
   const actions = useNightMovieActions({
     slug,
@@ -68,10 +80,26 @@ export function useMovieNight({ slug, tmdbId, mediaType }: MovieNightTarget) {
     }
   }, [movie, participant, slug, refreshAll, setActionError, t]);
 
+  const propose = useCallback(async () => {
+    if (!title || !participant) return;
+    setProposePending(true);
+    setActionError(null);
+    try {
+      await addProposalToEvent(slug, title, participant.participantId);
+      haptic('success');
+      refreshAll();
+    } catch (e) {
+      haptic('warning');
+      setActionError(getErrorMessage(e, t('events.propose.addError')));
+    } finally {
+      setProposePending(false);
+    }
+  }, [title, participant, slug, refreshAll, setActionError, t]);
+
   return {
     event,
     movie,
-    loaded: page.eventQuery.isSuccess && page.moviesQuery.isSuccess,
+    loaded,
     participant,
     actionError: page.actionError,
     clearActionError,
@@ -87,6 +115,9 @@ export function useMovieNight({ slug, tmdbId, mediaType }: MovieNightTarget) {
     seenAutomatically: actions.seenAutomatically,
     seenPending: actions.seenPending,
     removePending,
+    canPropose,
+    proposePending,
+    propose,
     vote,
     toggleSeen: actions.toggleSeen,
     toggleWheel: actions.toggleWheel,

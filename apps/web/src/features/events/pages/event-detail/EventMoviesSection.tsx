@@ -446,6 +446,7 @@ export default function EventMoviesSection({
             eventName={event.title}
             participant={participant}
             movies={movies}
+            participants={event.participants}
             onChanged={refreshAll}
             onVote={submitVote}
             allowSeries={!!event.config?.allowSeries}

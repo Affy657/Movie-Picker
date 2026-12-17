@@ -607,6 +607,40 @@ describe('AddMovieForm (MSW)', () => {
     expect(onOpenItem).toHaveBeenCalledWith(expect.objectContaining({ id: 100 }), titleButton);
   });
 
+  it('tells the caller which titles it shows, suggestions then results', async () => {
+    const onItemsShown = vi.fn();
+    const suggested: MovieSearchItem = {
+      id: 7,
+      title: 'Suggéré',
+      year: '2020',
+      posterPath: null,
+      voteAverage: null,
+      runtimeMinutes: null,
+      watchProviders: null,
+      mediaType: 'movie',
+      genreIds: [],
+      tmdbWatchPageUrl: null,
+    };
+    const user = userEvent.setup();
+    renderWithLocale(
+      <AddMovieForm
+        onAddItem={onAddItem}
+        onAdded={onAdded}
+        suggestions={[{ title: 'Dans ma liste', items: [suggested] }]}
+        onItemsShown={onItemsShown}
+      />
+    );
+    expect(onItemsShown).toHaveBeenLastCalledWith([expect.objectContaining({ id: 7 })]);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Chercher un film' }), 'Inception');
+
+    await waitFor(() =>
+      expect(onItemsShown).toHaveBeenLastCalledWith(
+        expect.arrayContaining([expect.objectContaining({ id: 100 })])
+      )
+    );
+  });
+
   it('keeps the focus on the row of a flat result after an addition, without scrolling back up to the field', async () => {
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     const user = userEvent.setup();

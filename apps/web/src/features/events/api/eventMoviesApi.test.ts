@@ -7,6 +7,7 @@ import {
   deleteMovieRating,
   deleteMoviePitchNote,
   fetchEventMovies,
+  fetchNightWatchers,
   markMovieAsSeen,
   reactToMovie,
   removeMovieFromEvent,
@@ -236,4 +237,25 @@ describe('movie API paths', () => {
       expect(requestedPath()).toBe(expected);
     }
   );
+});
+
+describe('fetchNightWatchers', () => {
+  it('asks for each title by its key and keeps the titles of the answer', async () => {
+    const titles = [{ tmdbId: 603, mediaType: 'movie', participantIds: ['p1'] }];
+    mockFetchApi.mockResolvedValue({ titles });
+
+    const res = await fetchNightWatchers('soiree', ['movie-603', 'tv-1399']);
+
+    expect(mockFetchApi).toHaveBeenCalledWith(
+      '/events/soiree/watchers?title=movie-603&title=tv-1399',
+      undefined
+    );
+    expect(res).toEqual(titles);
+  });
+
+  it('answers no title when the answer has none', async () => {
+    mockFetchApi.mockResolvedValue(null);
+
+    expect(await fetchNightWatchers('soiree', ['movie-603'])).toEqual([]);
+  });
 });

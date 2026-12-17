@@ -477,6 +477,7 @@ function MoviePageContent({
           slug={nightSlug}
           tmdbId={tmdbId}
           mediaType={mediaType}
+          title={item}
           onBack={goBack}
           onRemoved={leaveNight}
         />

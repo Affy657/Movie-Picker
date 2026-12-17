@@ -6,7 +6,6 @@ import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import Avatar from '@/shared/components/Avatar';
 import EmptyState from '@/shared/components/EmptyState';
 import Button from '@/shared/components/Button';
-import Chip from '@/shared/components/Chip';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import styles from './ProposeMovieDialog.module.css';
 import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
@@ -42,10 +41,9 @@ export function FiltersHideAll({ onClear }: Readonly<{ onClear: () => void }>) {
   );
 }
 
-export function AddedBy({ author, inPreview }: Readonly<{ author: Author; inPreview: boolean }>) {
+export function AddedBy({ author }: Readonly<{ author: Author }>) {
   const { t } = useTranslation();
   const label = t('events.propose.addedBy', { name: author.name });
-  if (inPreview) return <span className={styles.by}>{label}</span>;
   return (
     <span className={styles.addedBy} title={label}>
       <Avatar avatarId={author.avatarId} pseudo={author.name} size="xs" frame={author.frame} />
@@ -154,22 +152,5 @@ export function ProposeFooter({
         </Button>
       </div>
     </div>
-  );
-}
-
-export function DrawnChip({ among }: Readonly<{ among: number }>) {
-  const { t } = useTranslation();
-  return (
-    <Chip size="sm" tone="primary" icon={Dices} className={styles.drawnChip}>
-      {pluralizeCount(among, 'events.propose.drawnAmongOne', 'events.propose.drawnAmongMany', t)}
-    </Chip>
-  );
-}
-
-export function DrawnSelection({ selection }: Readonly<{ selection: string | null }>) {
-  const { t } = useTranslation();
-  if (!selection) return null;
-  return (
-    <p className={styles.selection}>{t('events.propose.drawnSelection', { filters: selection })}</p>
   );
 }

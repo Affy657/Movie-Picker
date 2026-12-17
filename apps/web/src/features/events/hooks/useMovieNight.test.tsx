@@ -9,6 +9,7 @@ import { useEventDetailPage } from '@/features/events/hooks/useEventDetailPage';
 import { useEventMovieVoting } from '@/features/events/pages/event-detail/useEventMovieVoting';
 import type { OfflineVoteOutcome } from '@/features/events/offline/useOfflineVoteReplay';
 import {
+  addMovieToEvent,
   markMovieAsSeen,
   removeMovieFromEvent,
   setMovieWheelExclusion,
@@ -20,6 +21,7 @@ vi.mock('@/features/events/pages/event-detail/useEventMovieVoting', () => ({
   useEventMovieVoting: vi.fn(),
 }));
 vi.mock('@/features/events/api/eventMoviesApi', () => ({
+  addMovieToEvent: vi.fn(),
   markMovieAsSeen: vi.fn(),
   unmarkMovieAsSeen: vi.fn(),
   removeMovieFromEvent: vi.fn(),
@@ -72,8 +74,17 @@ function wrapper({ children }: { children: ReactNode }) {
   return <LocaleProvider>{children}</LocaleProvider>;
 }
 
-function renderNight() {
-  return renderHook(() => useMovieNight({ slug: 'Ab3x', tmdbId: 14306, mediaType: 'movie' }), {
+const dune = {
+  tmdbId: 438631,
+  mediaType: 'movie' as const,
+  title: 'Dune',
+  year: '2021',
+  posterPath: '/dune.jpg',
+  genreIds: [878],
+};
+
+function renderNight(target: { tmdbId: number; title?: typeof dune } = { tmdbId: 14306 }) {
+  return renderHook(() => useMovieNight({ slug: 'Ab3x', mediaType: 'movie', ...target }), {
     wrapper,
   });
 }
@@ -227,5 +238,44 @@ describe('useMovieNight', () => {
     expect(result.current.canAct).toBe(false);
     expect(markMovieAsSeen).not.toHaveBeenCalled();
     expect(removed).toBe(false);
+  });
+
+  it('proposes the film of the page to the night it is not in yet', async () => {
+    page();
+    vi.mocked(addMovieToEvent).mockResolvedValue(film);
+    const { result } = renderNight({ tmdbId: dune.tmdbId, title: dune });
+    expect(result.current.movie).toBeNull();
+    expect(result.current.canPropose).toBe(true);
+
+    await act(() => result.current.propose());
+
+    expect(addMovieToEvent).toHaveBeenCalledWith(
+      'Ab3x',
+      expect.objectContaining({ tmdbId: 438631, title: 'Dune', participantId: 'p1' })
+    );
+    expect(refreshAll).toHaveBeenCalled();
+  });
+
+  it('reports a proposal the night refused', async () => {
+    page();
+    vi.mocked(addMovieToEvent).mockRejectedValueOnce(new Error('Limite atteinte'));
+    const { result } = renderNight({ tmdbId: dune.tmdbId, title: dune });
+
+    await act(() => result.current.propose());
+
+    expect(setActionError).toHaveBeenLastCalledWith('Limite atteinte');
+  });
+
+  it('offers no proposal to a visitor, in a finished night, or for a film already in', () => {
+    page({ mine: false });
+    expect(renderNight({ tmdbId: dune.tmdbId, title: dune }).result.current.canPropose).toBe(false);
+
+    page({ event: { isFinished: true } });
+    expect(renderNight({ tmdbId: dune.tmdbId, title: dune }).result.current.canPropose).toBe(false);
+
+    page();
+    expect(
+      renderNight({ tmdbId: 14306, title: { ...dune, tmdbId: 14306 } }).result.current.canPropose
+    ).toBe(false);
   });
 });

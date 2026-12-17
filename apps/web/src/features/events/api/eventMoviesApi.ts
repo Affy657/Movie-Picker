@@ -1,5 +1,6 @@
 import { fetchApi, apiPath } from '@/shared/api/client';
 import { mapMovieData, type RawMovieData } from '@/shared/api/apiMapping';
+import type { ApiSchemas } from '@/shared/api/contract';
 import type {
   MovieData,
   MovieMediaType,
@@ -18,6 +19,21 @@ export async function fetchEventMovies(
     : '';
   const list = await fetchApi<RawMovieData[]>(`${apiPath('events', slug, 'movies')}${suffix}`);
   return Array.isArray(list) ? list.map(mapMovieData) : [];
+}
+
+export type NightTitleWatchers = ApiSchemas['NightTitleWatchersResponse'];
+
+export async function fetchNightWatchers(
+  slug: string,
+  titleKeys: readonly string[],
+  signal?: AbortSignal
+): Promise<NightTitleWatchers[]> {
+  const query: QueryString = `?${titleKeys.map((key) => `title=${encodeURIComponent(key)}`).join('&')}`;
+  const raw = await fetchApi<Partial<ApiSchemas['NightWatchersResponse']> | null>(
+    `${apiPath('events', slug, 'watchers')}${query}`,
+    signal ? { signal } : undefined
+  );
+  return Array.isArray(raw?.titles) ? raw.titles : [];
 }
 
 export async function addMovieToEvent(

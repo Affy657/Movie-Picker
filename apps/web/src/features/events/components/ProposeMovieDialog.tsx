@@ -13,12 +13,16 @@ import {
   type ImposedTheme,
 } from '@/features/events/lib/imposedTheme';
 import AddMovieForm from '@/features/movies/components/AddMovieForm';
+import SeenByLine, { type SeenByPerson } from '@/features/movies/components/SeenByLine';
+import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
+import { useNightWatchers } from '@/features/events/hooks/useNightWatchers';
 import type { MovieSearchItemAside } from '@/features/movies/components/addMovieFormTypes';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { getErrorMessage } from '@/shared/api/apiError';
 import type { MovieData } from '@/shared/types/movie';
+import type { EventParticipantSummary } from '@/shared/types/event';
 import { ageLimitLabel } from '@/features/events/lib/ageLimits';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
@@ -27,7 +31,6 @@ import Button from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import styles from './ProposeMovieDialog.module.css';
 import { type Proposal, AddedBy, ProposeFooter } from './ProposeMovieFooter';
-import { MoviePreview } from './ProposeMoviePreview';
 import {
   type SourceKey,
   useFilmographySuggestions,
@@ -38,10 +41,8 @@ import {
   useSuggestionSources,
   suggestionGroupsOf,
   browsingOf,
-  selectionOf,
   drawFrom,
 } from './proposeSuggestionSources';
-import { usePreviewNavigation } from './useProposePreviewNavigation';
 
 type Props = {
   open: boolean;
@@ -50,6 +51,7 @@ type Props = {
   eventName: string;
   participant: { participantId: string; pseudo: string };
   movies: MovieData[];
+  participants?: readonly EventParticipantSummary[];
   onChanged: () => void;
   onVote: (movieId: string, value: 1) => Promise<void>;
   allowSeries?: boolean;
@@ -85,6 +87,7 @@ export default function ProposeMovieDialog({
   eventName,
   participant,
   movies,
+  participants = [],
   onChanged,
   onVote,
   allowSeries = false,
@@ -103,9 +106,8 @@ export default function ProposeMovieDialog({
   const [toast, setToast] = useState<Proposal | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [votingId, setVotingId] = useState<string | null>(null);
-  const { preview, openPreview, replacePreview, closePreview, bodyRef, headingRef } =
-    usePreviewNavigation();
-  const [drawnAmong, setDrawnAmong] = useState<number | null>(null);
+  const openMoviePage = useOpenMoviePage();
+  const watchers = useNightWatchers(slug, open);
   const [browsing, setBrowsing] = useState(true);
   const [activeSource, setActiveSource] = useState<SourceKey | null>(null);
   const filters = useMovieSearchFilters(tmdbLanguage, user?.ratingScale);
@@ -156,22 +158,26 @@ export default function ProposeMovieDialog({
     [current, moviesByKey, proposedKeys]
   );
 
-  const showPreview = (item: MovieSearchItem, trigger: HTMLElement, among: number | null) => {
-    setToast(null);
-    setError(null);
-    setDrawnAmong(among);
-    openPreview(item, trigger);
+  const showMoviePage = (item: MovieSearchItem) => openMoviePage(toTitleSummary(item), slug);
+  const draw = () => {
+    const item = drawFrom(drawPool);
+    if (item) showMoviePage(item);
   };
-  const draw = (trigger: HTMLElement) => {
-    const item = drawFrom(drawPool, null);
-    if (!item) return;
-    if (current) setActiveSource(current.key);
-    showPreview(item, trigger, drawPool.length);
-  };
-  const drawAnother = () => {
-    const item = drawFrom(drawPool, preview);
-    if (item) replacePreview(item);
-  };
+
+  const participantById = useMemo(
+    () => new Map(participants.map((p) => [p.id, p])),
+    [participants]
+  );
+  const seenBy = (item: MovieSearchItem): SeenByPerson[] =>
+    watchers
+      .watchersOf(item)
+      .filter((id) => id !== participant.participantId)
+      .flatMap((id) => {
+        const person = participantById.get(id);
+        return person
+          ? [{ key: id, name: person.pseudo, avatarId: person.avatarId, frame: person.avatarFrame }]
+          : [];
+      });
 
   const showError = useCallback((message: string | null) => {
     if (message) setToast(null);
@@ -179,13 +185,12 @@ export default function ProposeMovieDialog({
   }, []);
 
   const propose = useCallback(
-    async (item: MovieSearchItem, pitchNote?: string) => {
+    async (item: MovieSearchItem) => {
       setError(null);
       const created = await addProposalToEvent(
         slug,
         toTitleSummary(item),
-        participant.participantId,
-        pitchNote
+        participant.participantId
       ).catch((error_: unknown) => {
         haptic('warning');
         throw error_;
@@ -226,11 +231,7 @@ export default function ProposeMovieDialog({
     }
   };
 
-  const asideFor = (
-    item: MovieSearchItem,
-    inPreview: boolean
-  ): MovieSearchItemAside | undefined => {
-    const key = keyOf(item.id, item.mediaType);
+  const nightStatusOf = (item: MovieSearchItem, key: string): MovieSearchItemAside | undefined => {
     if (proposedKeys.has(key)) {
       return {
         action: (
@@ -244,7 +245,7 @@ export default function ProposeMovieDialog({
     const movie = moviesByKey.get(key);
     if (!movie) {
       const author = group?.authors.get(key);
-      return author ? { status: <AddedBy author={author} inPreview={inPreview} /> } : undefined;
+      return author ? { status: <AddedBy author={author} /> } : undefined;
     }
     if (getParticipantId(movie) === participant.participantId) {
       return {
@@ -285,10 +286,24 @@ export default function ProposeMovieDialog({
     };
   };
 
+  const asideFor = (item: MovieSearchItem): MovieSearchItemAside | undefined => {
+    const aside = nightStatusOf(item, keyOf(item.id, item.mediaType));
+    const people = seenBy(item);
+    if (people.length === 0) return aside;
+    return {
+      ...aside,
+      status: (
+        <>
+          {aside?.status}
+          <SeenByLine people={people} />
+        </>
+      ),
+    };
+  };
+
   const suggestionGroups = suggestionGroupsOf(current, tabbed && browsing);
-  const canDraw = browsing && !preview && !limitReached && (current?.kept.length ?? 0) > 0;
+  const canDraw = browsing && !limitReached && (current?.kept.length ?? 0) > 0;
   const footerDraw = canDraw ? { count: drawPool.length, onDraw: draw } : null;
-  const selection = selectionOf(filters);
 
   const title = t('events.propose.title');
   const detail = (
@@ -313,55 +328,35 @@ export default function ProposeMovieDialog({
   );
 
   const body = (
-    <>
-      {preview ? (
-        <MoviePreview
-          key={keyOf(preview.id, preview.mediaType)}
-          item={preview}
-          aside={asideFor(preview, true)}
-          canPropose={!limitReached}
-          maxAgeRating={maxAgeRating}
-          headingRef={headingRef}
-          drawn={drawnAmong === null ? null : { among: drawnAmong, selection }}
-          onDrawAnother={drawnAmong !== null && drawPool.length > 1 ? drawAnother : undefined}
-          onBack={closePreview}
-          onPropose={async (pitchNote) => {
-            await propose(preview, pitchNote);
-            closePreview();
-          }}
-        />
-      ) : null}
-      <div hidden={!!preview} className={styles.search}>
-        <AddMovieForm
-          slug={slug}
-          onAddItem={(item) => propose(item)}
-          onAdded={() => undefined}
-          onAddError={showError}
-          addDisabled={limitReached}
-          addLabel={t('events.propose.add')}
-          addAriaLabel={(movieTitle) => t('events.propose.addAria', { title: movieTitle })}
-          addErrorLabel={t('events.propose.addError')}
-          searchPlaceholder={t('events.propose.searchPlaceholder')}
-          quickFilters
-          historyChips
-          flatResults
-          hideAttribution
-          suggestions={suggestionGroups.length > 0 ? suggestionGroups : undefined}
-          filters={filters}
-          browsing={browsingOf({
-            sources: shownSources,
-            current,
-            tabsId,
-            filters,
-            onSelect: setActiveSource,
-            onChange: setBrowsing,
-          })}
-          renderItemAside={(item) => asideFor(item, false)}
-          onOpenItem={(item, trigger) => showPreview(item, trigger, null)}
-          lockedFilters={lockedFilters}
-        />
-      </div>
-    </>
+    <AddMovieForm
+      slug={slug}
+      onAddItem={propose}
+      onAdded={() => undefined}
+      onAddError={showError}
+      addDisabled={limitReached}
+      addLabel={t('events.propose.add')}
+      addAriaLabel={(movieTitle) => t('events.propose.addAria', { title: movieTitle })}
+      addErrorLabel={t('events.propose.addError')}
+      searchPlaceholder={t('events.propose.searchPlaceholder')}
+      quickFilters
+      historyChips
+      flatResults
+      hideAttribution
+      suggestions={suggestionGroups.length > 0 ? suggestionGroups : undefined}
+      filters={filters}
+      browsing={browsingOf({
+        sources: shownSources,
+        current,
+        tabsId,
+        filters,
+        onSelect: setActiveSource,
+        onChange: setBrowsing,
+      })}
+      renderItemAside={asideFor}
+      onOpenItem={showMoviePage}
+      onItemsShown={watchers.onItemsShown}
+      lockedFilters={lockedFilters}
+    />
   );
 
   const footer = (
@@ -387,9 +382,7 @@ export default function ProposeMovieDialog({
       footer={footer}
       className={styles.dialog}
     >
-      <div ref={bodyRef} className={styles.body}>
-        {body}
-      </div>
+      <div className={styles.body}>{body}</div>
     </ResponsiveDialog>
   );
 }
