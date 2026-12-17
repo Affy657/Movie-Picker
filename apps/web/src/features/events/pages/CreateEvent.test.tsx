@@ -82,6 +82,9 @@ describe('CreateEvent route', () => {
       if (typeof path === 'string' && path.startsWith('/users/me/event-templates')) {
         return Promise.resolve({ items: [] });
       }
+      if (path === '/groups') {
+        return Promise.resolve({ groups: [], invitations: [], nextNights: [], showcases: [] });
+      }
       if (typeof path === 'string' && path.startsWith('/events/mine')) {
         return Promise.resolve({ events: [], hasMore: false, totalActive: 0, totalFinished: 0 });
       }

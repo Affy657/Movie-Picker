@@ -143,7 +143,7 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
     }
 
     [Fact]
-    public async Task GetShared_LeavesOutTheNightsHeldOutsideTheGroup()
+    public async Task TheReview_LeavesOutTheNightsHeldOutsideTheGroup_ForMembersAndThePublic()
     {
         var groupId = await GroupWithANightAsync(heldByTheGroup: false);
         OpenDecember();
@@ -152,7 +152,7 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
         var forMembers = await Kit.YearReviewHandler().HandleAsync(Member, groupId, Year);
         var forThePublic = await Kit.SharedYearReviewHandler().HandleAsync(share.Slug);
 
-        Assert.Equal(1, forMembers.FilmCount);
+        Assert.Equal(0, forMembers.FilmCount);
         Assert.Equal(0, forThePublic.FilmCount);
         Assert.Empty(forThePublic.Films);
         Assert.Empty(forThePublic.TopProposers);

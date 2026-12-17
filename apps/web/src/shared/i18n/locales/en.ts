@@ -3138,22 +3138,22 @@ export const en: BaseLocale = {
         rating: {
           label: 'Rating of their films',
           question: 'Who proposes the best films?',
-          how: 'Average rating given to their winning films, across all their nights. Ranked from 2 rated films.',
+          how: 'Average rating given to their winning films, in the group’s nights. Ranked from 2 rated films.',
         },
         wins: {
           label: 'Wins',
           question: 'Who gets the most films picked?',
-          how: 'Number of their proposed films that won a night, whatever the group.',
+          how: 'Number of their proposed films that won a night, in the group’s nights.',
         },
         votes: {
           label: 'Votes received',
           question: 'Whose films get the most votes?',
-          how: 'Upvotes received on average per proposed film, winner or not, across all their nights.',
+          how: 'Upvotes received on average per proposed film, winner or not, in the group’s nights.',
         },
         flair: {
           label: 'Flair',
           question: 'Who votes for the film that ends up winning?',
-          how: 'Share of their upvotes that went to the night’s winning film, across all their nights. Ranked from 10 votes.',
+          how: 'Share of their upvotes that went to the night’s winning film, in the group’s nights. Ranked from 10 votes.',
         },
         fresh: {
           label: 'Fresh films',
@@ -3163,17 +3163,17 @@ export const en: BaseLocale = {
         presence: {
           label: 'Nights',
           question: 'Who has had the most nights?',
-          how: 'Finished nights with a winning film, whatever the group.',
+          how: 'Finished nights with a winning film, in the group’s nights.',
         },
         host: {
           label: 'Hosting',
           question: 'Who hosts the most nights?',
-          how: 'Finished nights each member created, whatever the group.',
+          how: 'Finished nights each member created, in the group’s nights.',
         },
         generous: {
           label: 'Generosity',
           question: 'Who rates the most generously?',
-          how: 'Average rating given to winning films, across all their nights. The toughest critics at the bottom. Ranked from 5 ratings.',
+          how: 'Average rating given to winning films, in the group’s nights. The toughest critics at the bottom. Ranked from 5 ratings.',
         },
       },
       details: {

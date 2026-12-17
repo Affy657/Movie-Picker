@@ -1,5 +1,6 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import HistoryEventRow from '@/features/events/pages/my-events/HistoryEventRow';
 import type { MyEventSummary } from '@/features/events/types';
@@ -35,7 +36,10 @@ const won: Pick<MyEventSummary, 'winnerMovies'> = {
   winnerMovies: [{ title: 'Parasite', posterPath: '/p.jpg' }],
 };
 
-function renderRow(event: MyEventSummary, handlers: { onDelete?: () => void } = {}) {
+function renderRow(
+  event: MyEventSummary,
+  handlers: { onDelete?: () => void; onChooseGroup?: () => void } = {}
+) {
   return render(
     <LocaleProvider>
       <MemoryRouter>
@@ -211,5 +215,32 @@ describe('HistoryEventRow', () => {
 
     expect(screen.queryByText('À noter')).not.toBeInTheDocument();
     expect(document.querySelector('.lucide-star')).toBeNull();
+  });
+
+  it('names the group of the night above its title', () => {
+    renderRow({ ...base, ...won, groupId: 'g1', groupName: 'Les copains du jeudi' });
+
+    expect(screen.getByText('Les copains du jeudi')).toBeInTheDocument();
+  });
+
+  it('offers to add a night without group to a group', async () => {
+    const onChooseGroup = vi.fn();
+    renderRow({ ...base, ...won }, { onChooseGroup });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Options pour Ciné-club du mardi' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Ajouter à un groupe' }));
+
+    expect(onChooseGroup).toHaveBeenCalledOnce();
+  });
+
+  it('offers to change the group of a night that already has one', async () => {
+    renderRow(
+      { ...base, ...won, groupId: 'g1', groupName: 'Les copains du jeudi' },
+      { onChooseGroup: () => undefined }
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Options pour Ciné-club du mardi' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Changer de groupe' })).toBeInTheDocument();
   });
 });

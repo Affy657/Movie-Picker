@@ -3174,22 +3174,22 @@ export const fr = {
         rating: {
           label: 'Note de ses films',
           question: 'Qui propose les meilleurs films ?',
-          how: 'Note moyenne donnée à ses films gagnants, dans toutes ses soirées. Classement à partir de 2 films notés.',
+          how: 'Note moyenne donnée à ses films gagnants, dans les soirées du groupe. Classement à partir de 2 films notés.',
         },
         wins: {
           label: 'Victoires',
           question: 'Qui fait gagner le plus de films ?',
-          how: 'Nombre de ses films proposés qui ont gagné une soirée, tous groupes confondus.',
+          how: 'Nombre de ses films proposés qui ont gagné une soirée, dans les soirées du groupe.',
         },
         votes: {
           label: 'Votes reçus',
           question: 'Qui propose les films les plus votés ?',
-          how: 'Votes pour reçus en moyenne par ses films proposés, gagnants ou non, dans toutes ses soirées.',
+          how: 'Votes pour reçus en moyenne par ses films proposés, gagnants ou non, dans les soirées du groupe.',
         },
         flair: {
           label: 'Flair',
           question: 'Qui vote pour le film qui finit par gagner ?',
-          how: 'Part de ses votes pour qui sont allés au film gagnant de la soirée, dans toutes ses soirées. Classement à partir de 10 votes.',
+          how: 'Part de ses votes pour qui sont allés au film gagnant de la soirée, dans les soirées du groupe. Classement à partir de 10 votes.',
         },
         fresh: {
           label: 'Films inédits',
@@ -3199,17 +3199,17 @@ export const fr = {
         presence: {
           label: 'Soirées',
           question: 'Qui a fait le plus de soirées ?',
-          how: 'Soirées terminées avec un film gagnant, tous groupes confondus.',
+          how: 'Soirées terminées avec un film gagnant, dans les soirées du groupe.',
         },
         host: {
           label: 'Organisation',
           question: 'Qui organise le plus de soirées ?',
-          how: 'Soirées terminées créées par chaque membre, tous groupes confondus.',
+          how: 'Soirées terminées créées par chaque membre, dans les soirées du groupe.',
         },
         generous: {
           label: 'Générosité',
           question: 'Qui note le plus large ?',
-          how: 'Moyenne des notes données aux films gagnants, dans toutes ses soirées. En bas, les plus exigeants. Classement à partir de 5 notes.',
+          how: 'Moyenne des notes données aux films gagnants, dans les soirées du groupe. En bas, les plus exigeants. Classement à partir de 5 notes.',
         },
       },
       details: {

@@ -30,6 +30,7 @@ const ACTIONS = {
   deleteError: null,
   handleDeleteEvent: vi.fn(),
   handleReuseEvent: vi.fn(),
+  chooseGroupFor: () => undefined,
 } as unknown as MyEventsActions;
 
 function renderPanel({

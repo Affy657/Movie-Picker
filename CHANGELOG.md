@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Ranger une soirée dans un groupe après coup** : dans Mes soirées, le menu d’une soirée terminée que vous avez créée propose « Ajouter à un groupe », ou « Changer de groupe ». Une soirée faite avant la création du groupe peut ainsi rejoindre son historique, sans prévenir les membres. Les cartes de l’historique affichent le nom de leur groupe.
+
+### Changed
+
+- **Le classement et le bilan d’un groupe ne comptent que ses soirées** : les soirées faites ailleurs par ses membres n’entrent plus dans leurs chiffres.
+
 ## [1.76.1] - 2026-12-17
 
 ### Fixed

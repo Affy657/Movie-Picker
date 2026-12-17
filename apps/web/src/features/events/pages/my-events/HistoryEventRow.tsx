@@ -142,6 +142,7 @@ export default function HistoryEventRow({
         <EventDateBlock date={event.date} />
         <span className={styles.divider} aria-hidden="true" />
         <span className={styles.main}>
+          {event.groupName ? <span className={styles.eyebrow}>{event.groupName}</span> : null}
           <h4 className={styles.title}>{event.title}</h4>
           <span className="visually-hidden">
             {formatEventDateLong(event.date, event.time, locale, t('events.detail.dateTimeJoiner'))}
