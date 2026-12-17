@@ -205,6 +205,32 @@ resource "google_cloud_scheduler_job" "warm_catalog" {
   depends_on = [google_project_service.platform]
 }
 
+resource "google_cloud_scheduler_job" "service_status" {
+  project          = var.project_id
+  region           = var.region
+  name             = "movie-picker-service-status"
+  description      = "Records one sample of the /statut history: site, API and database, every five minutes. No retry: a missed slot is itself the sign that the API did not answer."
+  schedule         = "*/5 * * * *"
+  time_zone        = "Europe/Paris"
+  attempt_deadline = "60s"
+
+  retry_config {
+    retry_count = 0
+  }
+
+  http_target {
+    http_method = "POST"
+    uri         = "${local.scheduled_pass_uri}/service-status"
+
+    oidc_token {
+      service_account_email = google_service_account.scheduler.email
+      audience              = local.scheduler_oidc_audience
+    }
+  }
+
+  depends_on = [google_project_service.platform]
+}
+
 data "google_project" "this" {
   project_id = var.project_id
 }

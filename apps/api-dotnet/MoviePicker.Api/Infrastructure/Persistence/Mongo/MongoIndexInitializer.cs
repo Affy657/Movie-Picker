@@ -85,6 +85,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureAvatarPhotoIndexes(plan);
         EnsureBannerPhotoIndexes(plan);
         EnsureEventPresenceIndexes(plan);
+        EnsureServiceStatusIndexes(plan);
         return plan;
     }
 
@@ -591,5 +592,13 @@ public sealed class MongoIndexInitializer : IHostedService
             Builders<KofiWebhookLogDocument>.IndexKeys.Ascending(x => x.ReceivedAt),
             new CreateIndexOptions { Name = "kofi_webhook_log_receivedAt_ttl", ExpireAfter = TimeSpan.FromDays(365) });
         plan.Create("kofi_webhook_log", ttl);
+    }
+
+    private static void EnsureServiceStatusIndexes(MongoIndexPlan plan)
+    {
+        var ttl = new CreateIndexModel<ServiceStatusSampleDocument>(
+            Builders<ServiceStatusSampleDocument>.IndexKeys.Ascending(x => x.At),
+            new CreateIndexOptions { Name = "service_status_samples_at_ttl", ExpireAfter = TimeSpan.FromDays(91) });
+        plan.Create(MongoServiceStatusRepository.CollectionName, ttl);
     }
 }

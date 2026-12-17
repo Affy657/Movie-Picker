@@ -50,7 +50,8 @@ public sealed class AnonymousMutatingEndpointsTests
         "SchedulerController.RunEventReminders",
         "SchedulerController.RunFinishedEvents",
         "SchedulerController.RunRatingReminders",
-        "SchedulerController.RunRecurringEvents"
+        "SchedulerController.RunRecurringEvents",
+        "SchedulerController.RunServiceStatusProbe"
     ];
 
     private static readonly string[] GuestEntries =

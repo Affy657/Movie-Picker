@@ -20,6 +20,7 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
     private const double NinetyDays = 90 * 24 * 60 * 60;
     private const double EightDays = 8 * 24 * 60 * 60;
     private const double OneYear = 365 * 24 * 60 * 60;
+    private const double NinetyOneDays = 91 * 24 * 60 * 60;
 
     private static readonly ExpectedIndex[] Expected =
     [
@@ -124,7 +125,9 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
         new("event_presence", "event_presence_eventId_participantId"),
         new("event_presence", "event_presence_expiresAt_ttl", ExpireAfterSeconds: 0),
 
-        new("kofi_webhook_log", "kofi_webhook_log_receivedAt_ttl", ExpireAfterSeconds: OneYear)
+        new("kofi_webhook_log", "kofi_webhook_log_receivedAt_ttl", ExpireAfterSeconds: OneYear),
+
+        new("service_status_samples", "service_status_samples_at_ttl", ExpireAfterSeconds: NinetyOneDays)
     ];
 
     private static readonly (string Collection, string Name, string Field)[] RetiredIndexes =

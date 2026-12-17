@@ -33,6 +33,7 @@ using MoviePicker.Api.Application.UseCases.PublicLists;
 using MoviePicker.Api.Application.UseCases.RecurringEvents;
 using MoviePicker.Api.Application.UseCases.SavedLists;
 using MoviePicker.Api.Application.UseCases.SeenMarks;
+using MoviePicker.Api.Application.UseCases.ServiceStatus;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Application.UseCases.UserMovies;
@@ -137,6 +138,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IGoogleProfilePhotoSource, GoogleProfilePhotoSource>();
         services.AddSingleton<IWebShellSource, HttpWebShellSource>();
         services.AddScoped<ICatalogWarmPass, CatalogWarmPass>();
+        services.AddHttpClient(HttpServiceEndpointProbe.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IServiceEndpointProbe, HttpServiceEndpointProbe>();
+        services.AddScoped<IServiceStatusProbePass, ServiceStatusProbePass>();
 
         var runsRemindersInProcess = environment.IsDevelopment()
             || IsInProcessRemindersEnabled(configuration);
