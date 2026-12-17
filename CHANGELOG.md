@@ -8,6 +8,15 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Un accueil qui suit votre prochaine soirée** : le haut de l’accueil montre votre prochaine soirée, avec son état, sa date, qui vient et le bouton utile à ce moment-là : proposer un film, voter, lancer la roue, ouvrir la soirée ou noter le film. Une fois le film choisi, il s’affiche avec sa bande-annonce. Sans soirée prévue, l’accueil demande « On regarde quoi ce soir ? » et propose d’en créer une.
+
+### Changed
+
+- **Une seule recherche** : le champ de recherche de l’accueil laisse sa place à celle de la barre du haut, la même sur toutes les pages, en champ sur grand écran et en loupe sur téléphone.
+- **Mes groupes dans la barre** : l’onglet rejoint la barre du haut sur ordinateur et prend la place de Profil dans la barre du bas sur téléphone, avec le nombre d’invitations en attente. Le profil reste accessible depuis l’avatar.
+
 ## [1.76.0] - 2026-12-17
 
 ### Added

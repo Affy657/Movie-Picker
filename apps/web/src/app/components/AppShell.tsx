@@ -8,11 +8,12 @@ import {
   type ReactNode,
   type SVGProps,
 } from 'react';
-import { Bookmark, CalendarDays, Compass, LogIn, Plus, UserRound } from 'lucide-react';
+import { Bookmark, CalendarDays, Compass, LogIn, Plus, Users } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation, type TranslationKey, type Translate } from '@/shared/i18n';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import { ownProfileDestination } from '@/features/auth/utils/ownProfileDestination';
+import { useMyGroups } from '@/features/events/hooks/useMyGroups';
 import { useLetterboxdAutoSync } from '@/features/letterboxd/hooks/useLetterboxdAutoSync';
 import { withReturnTo, ROUTES } from '@/app/routes';
 import { returnToOf, safeReturnTo } from '@/shared/utils/returnTo';
@@ -42,6 +43,7 @@ import styles from './AppShell.module.css';
 import Button, { buttonClass } from '@/shared/components/Button';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { ICON_SIZE } from '@/shared/components/iconSize';
+import CountBadge from '@/shared/components/CountBadge';
 import { useIdlePrefetch } from '@/shared/hooks/useIdlePrefetch';
 import CreateEventDialogProvider from '@/features/events/components/create-event/CreateEventDialogProvider';
 import {
@@ -68,9 +70,12 @@ type NavItemDef = {
   activeOn?: readonly string[];
   label: string;
   Icon: IconComponent;
+  pending?: NavPending;
 };
 
-type NavItemSpec = Omit<NavItemDef, 'label'> & {
+type NavPending = { count: number; label: string };
+
+type NavItemSpec = Omit<NavItemDef, 'label' | 'pending'> & {
   labelKey: TranslationKey;
   mobileLabelKey?: TranslationKey;
 };
@@ -90,6 +95,13 @@ const NAV_ITEMS: ReadonlyArray<NavItemSpec> = [
     Icon: Bookmark,
   },
 ];
+
+const GROUPS_NAV_ITEM: NavItemSpec = {
+  to: ROUTES.groups,
+  labelKey: 'nav.myGroups',
+  mobileLabelKey: 'nav.myGroupsShort',
+  Icon: Users,
+};
 
 const LANDING_NAV_ITEMS: ReadonlyArray<{ anchor: string; labelKey: TranslationKey }> = [
   { anchor: LANDING_ANCHORS.steps, labelKey: 'nav.landing.howItWorks' },
@@ -148,10 +160,27 @@ function greetTabChange(event: MouseEvent<HTMLAnchorElement>) {
   haptic('select');
 }
 
-function DesktopNavItem({ to, end, activeOn, label }: Readonly<Omit<NavItemDef, 'Icon'>>) {
+function PendingBadge({ pending }: Readonly<{ pending: NavPending | undefined }>) {
+  if (!pending || pending.count === 0) return null;
+  return <CountBadge value={pending.count} size="sm" aria-hidden className={styles.navBadge} />;
+}
+
+function PendingText({ pending }: Readonly<{ pending: NavPending | undefined }>) {
+  if (!pending || pending.count === 0) return null;
+  return (
+    <span className="visually-hidden">
+      {', '}
+      {pending.label}
+    </span>
+  );
+}
+
+function DesktopNavItem({ to, end, activeOn, label, pending }: Readonly<Omit<NavItemDef, 'Icon'>>) {
   return (
     <NavItemLink to={to} end={end} activeOn={activeOn} className={navLinkClass}>
       {label}
+      <PendingBadge pending={pending} />
+      <PendingText pending={pending} />
     </NavItemLink>
   );
 }
@@ -189,7 +218,7 @@ function HeaderBrand({ label }: Readonly<{ label: string }>) {
   );
 }
 
-function MobileNavItem({ to, end, activeOn, label, Icon }: Readonly<NavItemDef>) {
+function MobileNavItem({ to, end, activeOn, label, Icon, pending }: Readonly<NavItemDef>) {
   return (
     <NavItemLink
       to={to}
@@ -198,8 +227,12 @@ function MobileNavItem({ to, end, activeOn, label, Icon }: Readonly<NavItemDef>)
       className={navLinkClass}
       onClick={greetTabChange}
     >
-      <Icon className={styles.navIcon} aria-hidden="true" focusable="false" />
+      <span className={styles.navIconWrap}>
+        <Icon className={styles.navIcon} aria-hidden="true" focusable="false" />
+        <PendingBadge pending={pending} />
+      </span>
       <span className={styles.navMobileLabel}>{label}</span>
+      <PendingText pending={pending} />
     </NavItemLink>
   );
 }
@@ -334,7 +367,7 @@ export default function AppShell() {
   useLegacyMovieLinkRedirect();
 
   const isAuthenticated = !!user;
-  const ownProfilePath = user ? ownProfileDestination(user).path : null;
+  const pendingInvitations = useMyGroups(isAuthenticated).data?.invitations.length ?? 0;
   const isLandingRoute = location.pathname === ROUTES.howItWorks && !isAuthenticated;
   const isFocusRoute = location.pathname === ROUTES.welcome;
   const isOnAuthRoute = (
@@ -351,22 +384,37 @@ export default function AppShell() {
     Icon: Compass,
   };
 
-  const items: NavItemDef[] = NAV_ITEMS.map((spec) => toNavItem(spec, t(spec.labelKey)));
+  const groupsPending: NavPending = {
+    count: pendingInvitations,
+    label: pluralizeCount(
+      pendingInvitations,
+      'groups.pendingInvitationsOne',
+      'groups.pendingInvitations',
+      t
+    ),
+  };
+  const navSpecs = isAuthenticated ? [...NAV_ITEMS, GROUPS_NAV_ITEM] : NAV_ITEMS;
+  const withPending = (item: NavItemDef): NavItemDef =>
+    item.to === GROUPS_NAV_ITEM.to ? { ...item, pending: groupsPending } : item;
 
-  const compactItems: NavItemDef[] = NAV_ITEMS.map((spec) =>
-    toNavItem(spec, t(spec.mobileLabelKey ?? spec.labelKey))
+  const items: NavItemDef[] = navSpecs.map((spec) =>
+    withPending(toNavItem(spec, t(spec.labelKey)))
   );
 
-  const accountItem: NavItemDef = ownProfilePath
-    ? {
-        to: ownProfilePath,
-        label: t('nav.profile'),
-        Icon: UserRound,
-      }
-    : { to: withReturnTo(ROUTES.login, returnTo), label: t('nav.signInShort'), Icon: LogIn };
+  const compactItems: NavItemDef[] = navSpecs.map((spec) =>
+    withPending(toNavItem(spec, t(spec.mobileLabelKey ?? spec.labelKey)))
+  );
+
+  const signInItem: NavItemDef = {
+    to: withReturnTo(ROUTES.login, returnTo),
+    label: t('nav.signInShort'),
+    Icon: LogIn,
+  };
 
   const mobileItemsBeforeCreate = [exploreItem, ...compactItems.slice(0, 1)];
-  const mobileItemsAfterCreate = [...compactItems.slice(1), accountItem];
+  const mobileItemsAfterCreate = isAuthenticated
+    ? compactItems.slice(1)
+    : [...compactItems.slice(1), signInItem];
 
   const desktopItems: NavItemDef[] = [exploreItem, ...(isAuthenticated ? items : compactItems)];
 

@@ -1,22 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
-import { setHomeSearchHidden, useHomeSearchHidden } from './homeSearchVisibility';
 import VisitorHero from './VisitorHero';
-
-function SearchVisibilityProbe() {
-  return <output data-testid="search-hidden">{String(useHomeSearchHidden())}</output>;
-}
 
 function renderHero() {
   return render(
     <AppTestProviders>
       <MemoryRouter>
         <VisitorHero />
-        <SearchVisibilityProbe />
       </MemoryRouter>
     </AppTestProviders>
   );
@@ -37,10 +31,6 @@ function teaser(): HTMLVideoElement {
 }
 
 describe('VisitorHero', () => {
-  beforeEach(() => {
-    setHomeSearchHidden(false);
-  });
-
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -149,15 +139,5 @@ describe('VisitorHero', () => {
     await user.click(screen.getByRole('button', { name: 'Fermer' }));
 
     expect(play).toHaveBeenCalled();
-  });
-
-  it('lets the header carry the search, since the visitor top has none', () => {
-    const { unmount } = renderHero();
-
-    expect(screen.getByTestId('search-hidden')).toHaveTextContent('true');
-    unmount();
-
-    render(<SearchVisibilityProbe />);
-    expect(screen.getByTestId('search-hidden')).toHaveTextContent('false');
   });
 });

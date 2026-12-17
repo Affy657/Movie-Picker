@@ -198,6 +198,22 @@
   flex-shrink: 0;
 }
 
+.navIconWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.navBadge {
+  margin-inline-start: var(--space-1-5);
+}
+
+.navIconWrap .navBadge {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  right: calc(var(--space-2) * -1);
+  margin: 0;
+}
+
 .navMobile .navLink {
   flex-direction: column;
   gap: var(--space-0-5);

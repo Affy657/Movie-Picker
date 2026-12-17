@@ -1,226 +1,361 @@
-import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ChevronRight, Plus } from 'lucide-react';
+import clsx from 'clsx';
+import { Play, Plus, UserPlus } from 'lucide-react';
 import Button, { buttonClass } from '@/shared/components/Button';
-import Card from '@/shared/components/Card';
-import SearchField from '@/shared/components/SearchField';
+import AvatarStack from '@/shared/components/AvatarStack';
+import EventLifecyclePill from '@/shared/components/EventLifecyclePill';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import { useClickOutside } from '@/shared/hooks/useClickOutside';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { useTranslation } from '@/shared/i18n';
+import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
+import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
+import { normalizeMyEventLifecycle } from '@/shared/utils/myEventLifecycle';
+import { posterImageSrc, posterSrcAtSize, tmdbBackdropSrcSet } from '@/shared/utils/posterUrl';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import UpcomingEventCard from '@/features/events/pages/my-events/UpcomingEventCard';
 import { useOpenCreateEvent } from '@/features/events/components/create-event/createEventDialogContext';
-import GlobalSearchResults from '@/app/components/globalSearch/GlobalSearchResults';
-import { useResultsKeyboard } from '@/app/components/globalSearch/resultsKeyboard';
+import MyEventsConfirmDialogs from '@/features/events/pages/my-events/MyEventsConfirmDialogs';
+import { useMyEventsActions } from '@/features/events/pages/my-events/useMyEventsActions';
+import { participantsCountLabel } from '@/features/events/utils/eventLabels';
+import type { MyEventSummary, MyEventWinnerMovie } from '@/features/events/types';
+import PosterFan from '@/features/movies/components/PosterFan';
 import PosterWall from '@/features/movies/components/PosterWall';
-import WheelGlyph from './WheelGlyph';
-import { normalizeMyEventLifecycle } from '@/shared/utils/myEventLifecycle';
-import { useNextEvent } from './useNextEvent';
-import { useRunSearch } from './homeSearch';
-import SearchExamples from './SearchExamples';
-import { setHomeSearchHidden } from './homeSearchVisibility';
+import TrailerModal from '@/features/movies/components/TrailerModal';
+import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
+import type { MovieDetails } from '@/features/movies/api/moviesApi';
+import { videosOf, youtubeWatchUrl } from '@/app/pages/movie/movieView';
+import { homeNightStage, homeNightWhen, type HomeNightStage } from './homeNight';
+import { useHomeNight } from './useHomeNight';
 import styles from './HomeHero.module.css';
 
-function coveredTopPx(element: Element): number {
-  return Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
-}
+const ROW_POSTER_COUNT = 6;
+const STAGES_WITH_FILMS = new Set<HomeNightStage>(['vote', 'open', 'spin', 'pending']);
+const STAGES_WITH_INVITE = new Set<HomeNightStage>(['propose', 'vote', 'open']);
+const STAGES_WITH_WINNER = new Set<HomeNightStage>(['winner', 'rate']);
 
-function useReportSearchVisibility(form: RefObject<HTMLFormElement | null>) {
-  useEffect(() => {
-    const element = form.current;
-    if (!element || typeof IntersectionObserver === 'undefined') return;
-    const coveredTop = coveredTopPx(element);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries.at(-1);
-        if (!entry) return;
-        setHomeSearchHidden(!entry.isIntersecting && entry.boundingClientRect.top < coveredTop);
-      },
-      { rootMargin: `-${coveredTop}px 0px 0px 0px` }
-    );
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      setHomeSearchHidden(false);
-    };
-  }, [form]);
-}
-
-function HomeSearch() {
-  const { t } = useTranslation();
-  const runSearch = useRunSearch();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showResults, setShowResults] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-  const fieldRef = useRef<HTMLInputElement>(null);
-  useReportSearchVisibility(formRef);
-  useResultsKeyboard(formRef, showResults);
-  useClickOutside(formRef, () => setShowResults(false), showResults, {
-    closeOnFocusLeave: true,
-    returnFocusTo: fieldRef,
-  });
-
-  const typeSearch = (value: string) => {
-    setSearchTerm(value);
-    setShowResults(true);
-  };
-
-  const submitSearch = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    runSearch(searchTerm);
-  };
-
+function HeroFrame({
+  compact = false,
+  children,
+}: Readonly<{ compact?: boolean; children?: ReactNode }>) {
   return (
-    <div className={styles.opener}>
-      <h1 className={styles.title}>{t('home.title')}</h1>
-      <p className={styles.intro}>{t('home.intro')}</p>
-      <form ref={formRef} className={styles.searchForm} role="search" onSubmit={submitSearch}>
-        <label className="visually-hidden" htmlFor="home-search">
-          {t('globalSearch.label')}
-        </label>
-        <SearchField
-          ref={fieldRef}
-          id="home-search"
-          className={styles.searchField}
-          value={searchTerm}
-          onChange={typeSearch}
-          placeholder={t('globalSearch.placeholder')}
-          iconSize={ICON_SIZE.md}
-        />
-        {showResults ? (
-          <GlobalSearchResults
-            term={searchTerm}
-            source="home"
-            className={styles.searchResults}
-            onPick={() => setShowResults(false)}
-          />
-        ) : null}
-      </form>
-      <SearchExamples onPick={runSearch} />
+    <div className={clsx(styles.hero, compact && styles.compact)}>
+      <PosterWall />
+      {children}
     </div>
   );
 }
 
-function CreateNightCard({
-  isMobile,
-  onCreate,
-}: Readonly<{ isMobile: boolean; onCreate: (() => void) | null }>) {
-  const { t } = useTranslation();
-  const title = t('home.createNight.title');
-  const action = t('home.createNight.action');
-
-  if (isMobile) {
-    const content = (
-      <>
-        <WheelGlyph className={styles.wheelSmall} />
-        <span className={styles.createText}>
-          <span className={styles.createTitle}>{title}</span>
-          <span className={styles.createBody}>{t('home.createNight.bodyShort')}</span>
-        </span>
-        <ChevronRight size={ICON_SIZE.md} aria-hidden className={styles.createChevron} />
-      </>
-    );
-    return onCreate ? (
-      <Card
-        as="button"
-        type="button"
-        onClick={onCreate}
-        interactive
-        padding="none"
-        className={styles.createCompact}
-      >
-        {content}
-      </Card>
-    ) : (
-      <Card
-        as={Link}
-        to={ROUTES.createEvent}
-        interactive
-        padding="none"
-        className={styles.createCompact}
-      >
-        {content}
-      </Card>
-    );
-  }
-
-  return (
-    <Card padding="none" radius="lg" className={styles.createCard}>
-      <WheelGlyph className={styles.wheel} />
-      <div className={styles.createText}>
-        <p className={styles.createTitle}>{title}</p>
-        <p className={styles.createBody}>{t('home.createNight.body')}</p>
-        <div className={styles.createActions}>
-          {onCreate ? (
-            <Button variant="primary" onClick={onCreate}>
-              {action}
-            </Button>
-          ) : (
-            <Link to={ROUTES.createEvent} className={buttonClass({ variant: 'primary' })}>
-              {action}
-            </Link>
-          )}
-          <Link to={ROUTES.howItWorks} className={styles.textLink}>
-            {t('home.createNight.howItWorks')}
-            <ChevronRight size={ICON_SIZE.sm} aria-hidden />
-          </Link>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-function NightPanel() {
+function NoNightHero() {
   const { t } = useTranslation();
   const openCreateEvent = useOpenCreateEvent();
-  const { user, isLoading } = useAuth();
-  const isMobile = useIsMobile();
-  const next = useNextEvent(!!user);
+  return (
+    <HeroFrame>
+      <div className={styles.empty}>
+        <h1 className={styles.question}>{t('home.title')}</h1>
+        <Button variant="primary" size="lg" onClick={() => openCreateEvent()}>
+          <Plus size={ICON_SIZE.sm} aria-hidden />
+          {t('home.night.create')}
+        </Button>
+      </div>
+    </HeroFrame>
+  );
+}
 
-  if (isLoading || next.isPending) {
-    return <div className={styles.panelPlaceholder} aria-hidden="true" />;
-  }
+type Trailer = { open: () => void } | null;
 
-  if (!next.event) {
-    return <CreateNightCard isMobile={isMobile} onCreate={user ? () => openCreateEvent() : null} />;
-  }
+function winnerFacts(winner: MyEventWinnerMovie, details: MovieDetails | undefined, t: Translate) {
+  const length =
+    winner.mediaType === 'tv' && details?.seasonCount
+      ? pluralizeCount(
+          details.seasonCount,
+          'movies.details.seasonsOne',
+          'movies.details.seasonsMany',
+          t
+        )
+      : formatRuntimeMinutes(details?.runtimeMinutes);
+  return [winner.year, length].filter(Boolean).join(', ');
+}
 
-  const isLive = normalizeMyEventLifecycle(next.event.lifecycle) === 'live';
+function WinnerFilm({
+  winner,
+  details,
+  trailer,
+  wide,
+}: Readonly<{
+  winner: MyEventWinnerMovie;
+  details: MovieDetails | undefined;
+  trailer: Trailer;
+  wide: boolean;
+}>) {
+  const { t } = useTranslation();
+  const poster = posterSrcAtSize(posterImageSrc(winner.posterPath), 'w342');
+  const facts = winnerFacts(winner, details, t);
+  const still = details?.backdropPath ?? null;
 
   return (
-    <div className={styles.nextEvent}>
-      <div className={styles.nextEventHeader}>
-        <p className={styles.eyebrow}>
-          {t(isLive ? 'home.nextEvent.live' : 'home.nextEvent.title')}
-        </p>
-        <Link to={ROUTES.myEvents} className={styles.textLink}>
-          {t('nav.myEvents')}
-          <ChevronRight size={ICON_SIZE.sm} aria-hidden />
-        </Link>
+    <div className={styles.winner}>
+      <span className={styles.winnerPoster}>
+        {poster ? <img src={poster} alt="" className={styles.cover} decoding="async" /> : null}
+      </span>
+      <div className={styles.winnerText}>
+        <p className={styles.winnerLabel}>{t('home.night.winner')}</p>
+        <h2 className={styles.winnerTitle}>{winner.title}</h2>
+        {facts ? <p className={styles.facts}>{facts}</p> : null}
       </div>
-      <UpcomingEventCard event={next.event} />
-      {isMobile ? null : (
-        <Button variant="secondary" fullWidth onClick={() => openCreateEvent()}>
-          <Plus size={ICON_SIZE.sm} aria-hidden />
-          {t('home.nextEvent.createAnother')}
-        </Button>
-      )}
+      {wide && trailer ? (
+        <button type="button" className={styles.trailer} onClick={trailer.open}>
+          {still ? (
+            <img
+              src={still}
+              srcSet={tmdbBackdropSrcSet(still)}
+              sizes="40rem"
+              alt=""
+              className={styles.cover}
+              decoding="async"
+            />
+          ) : null}
+          <span className={styles.trailerPlay} aria-hidden="true">
+            <Play size={ICON_SIZE.lg} />
+          </span>
+          <span className={styles.trailerLabel}>{t('home.night.trailer')}</span>
+        </button>
+      ) : null}
     </div>
+  );
+}
+
+function ProposedRow({ event, muted }: Readonly<{ event: MyEventSummary; muted: boolean }>) {
+  const { t } = useTranslation();
+  const labelId = useId();
+  const films = (event.topMovies ?? []).slice(0, ROW_POSTER_COUNT);
+  if (films.length === 0) return null;
+  return (
+    <div className={styles.proposed}>
+      <h2 id={labelId} className={styles.overline}>
+        {t('home.night.proposed')}
+      </h2>
+      <ul className={clsx(styles.row, muted && styles.muted)} aria-labelledby={labelId}>
+        {films.map((film, index) => {
+          const src = posterSrcAtSize(posterImageSrc(film.posterPath), 'w342');
+          return (
+            <li key={`${index}-${film.title}`} className={styles.rowPoster}>
+              {src ? (
+                <img src={src} alt={film.title} className={styles.cover} decoding="async" />
+              ) : (
+                <span className="visually-hidden">{film.title}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function ProposedFan({ event, muted }: Readonly<{ event: MyEventSummary; muted: boolean }>) {
+  const srcs = (event.topMovies ?? []).map((film) => posterImageSrc(film.posterPath));
+  if (srcs.length === 0) return null;
+  return (
+    <div className={clsx(styles.fanStage, muted && styles.muted)}>
+      <PosterFan layout="spread" srcs={srcs} className={styles.fan} />
+    </div>
+  );
+}
+
+function InviteLink({ slug, iconOnly }: Readonly<{ slug: string; iconOnly: boolean }>) {
+  const { t } = useTranslation();
+  return (
+    <Link
+      to={ROUTES.eventDetail(slug)}
+      state={{ openInvite: true }}
+      className={buttonClass({ className: iconOnly ? styles.iconAction : undefined })}
+      aria-label={iconOnly ? t('home.night.invite') : undefined}
+    >
+      <UserPlus size={ICON_SIZE.sm} aria-hidden />
+      {iconOnly ? null : t('home.night.invite')}
+    </Link>
+  );
+}
+
+function PrimaryAction({
+  event,
+  stage,
+}: Readonly<{ event: MyEventSummary; stage: HomeNightStage }>) {
+  const { t } = useTranslation();
+  const className = buttonClass({ variant: 'primary', className: styles.primary });
+  if (stage === 'propose') {
+    return (
+      <Link to={ROUTES.eventDetail(event.slug)} state={{ openPropose: true }} className={className}>
+        <Plus size={ICON_SIZE.sm} aria-hidden />
+        {t('home.night.propose')}
+      </Link>
+    );
+  }
+  if (stage === 'rate') {
+    return (
+      <Link to={ROUTES.eventDetailRating(event.slug)} className={className}>
+        {t('home.night.rate')}
+      </Link>
+    );
+  }
+  const labels = {
+    vote: 'home.night.vote',
+    open: 'home.night.open',
+    spin: 'home.night.spin',
+    pending: 'home.night.spin',
+    winner: 'home.night.open',
+  } as const;
+  return (
+    <Link to={ROUTES.eventDetail(event.slug)} className={className}>
+      {t(labels[stage])}
+    </Link>
+  );
+}
+
+function NightActions({
+  event,
+  stage,
+  iconInvite,
+  trailer,
+  onClose,
+}: Readonly<{
+  event: MyEventSummary;
+  stage: HomeNightStage;
+  iconInvite: boolean;
+  trailer: Trailer;
+  onClose: () => void;
+}>) {
+  const { t } = useTranslation();
+  const secondary = buttonClass({ className: styles.secondary });
+  return (
+    <div className={styles.actions}>
+      <PrimaryAction event={event} stage={stage} />
+      {STAGES_WITH_INVITE.has(stage) ? (
+        <InviteLink slug={event.slug} iconOnly={iconInvite} />
+      ) : null}
+      {stage === 'winner' && trailer ? (
+        <Button className={styles.secondary} onClick={trailer.open}>
+          <Play size={ICON_SIZE.sm} aria-hidden />
+          {t('home.night.trailer')}
+        </Button>
+      ) : null}
+      {stage === 'pending' ? (
+        <Button className={styles.secondary} onClick={onClose}>
+          {t('home.night.close')}
+        </Button>
+      ) : null}
+      {stage === 'rate' ? (
+        <Link to={ROUTES.eventDetail(event.slug)} className={secondary}>
+          {t('home.night.open')}
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+function NightHeading({ event }: Readonly<{ event: MyEventSummary }>) {
+  const { t } = useTranslation();
+  const { locale } = useLocale();
+  const preview = event.participantsPreview ?? [];
+  const hidden = Math.max((event.participantCount ?? 0) - preview.length, 0);
+  return (
+    <div className={styles.heading}>
+      <EventLifecyclePill
+        variant="text"
+        lifecycle={normalizeMyEventLifecycle(event.lifecycle)}
+        className={styles.status}
+      />
+      <h1 className={styles.nightTitle}>{event.title}</h1>
+      <AvatarStack
+        className={styles.people}
+        people={preview.map((person, index) => ({
+          key: `${index}-${person.pseudo}`,
+          avatarId: person.avatarId,
+          frame: person.avatarFrame,
+          pseudo: person.pseudo,
+        }))}
+        max={preview.length}
+        hidden={hidden}
+        size="sm"
+        ariaLabel={participantsCountLabel(event.participantCount ?? 0, t)}
+      />
+      <p className={styles.when}>{homeNightWhen(event, locale, t)}</p>
+    </div>
+  );
+}
+
+function useWinnerTrailer(winner: MyEventWinnerMovie | null) {
+  const [playing, setPlaying] = useState(false);
+  const detailsQuery = useMovieDetails(winner?.tmdbId, winner !== null, winner?.mediaType);
+  const video = videosOf(detailsQuery.data)[0] ?? null;
+  return {
+    details: detailsQuery.data,
+    trailer: video ? { open: () => setPlaying(true) } : null,
+    modal: winner ? (
+      <TrailerModal
+        open={playing}
+        movieTitle={winner.title}
+        trailerUrl={video ? youtubeWatchUrl(video) : null}
+        onClose={() => setPlaying(false)}
+      />
+    ) : null,
+  };
+}
+
+function NightHero({ event }: Readonly<{ event: MyEventSummary }>) {
+  const isMobile = useIsMobile();
+  const actions = useMyEventsActions();
+  const stage = homeNightStage(event);
+  const winner = STAGES_WITH_WINNER.has(stage) ? (event.winnerMovies?.[0] ?? null) : null;
+  const { details, trailer, modal } = useWinnerTrailer(winner);
+  const muted = stage === 'pending';
+  const closeNight = () =>
+    (event.winnerMovies?.length ?? 0) > 0
+      ? actions.handleFinishNight(event.slug, event.title)
+      : actions.handleCloseWithoutMovie(event.slug, event.title);
+
+  let films: ReactNode = null;
+  if (winner) {
+    films = <WinnerFilm winner={winner} details={details} trailer={trailer} wide={!isMobile} />;
+  } else if (STAGES_WITH_FILMS.has(stage)) {
+    films = isMobile ? (
+      <ProposedFan event={event} muted={muted} />
+    ) : (
+      <ProposedRow event={event} muted={muted} />
+    );
+  }
+
+  return (
+    <HeroFrame compact>
+      <div className={styles.night}>
+        <NightHeading event={event} />
+        <NightActions
+          event={event}
+          stage={stage}
+          iconInvite={isMobile}
+          trailer={isMobile ? trailer : null}
+          onClose={closeNight}
+        />
+        {films ? <div className={styles.films}>{films}</div> : null}
+      </div>
+      {modal}
+      <MyEventsConfirmDialogs actions={actions} historyEvents={[]} />
+    </HeroFrame>
   );
 }
 
 export default function HomeHero() {
-  return (
-    <div className={styles.hero}>
-      <PosterWall />
-      <div className={styles.inner}>
-        <HomeSearch />
-        <div className={styles.panel}>
-          <NightPanel />
-        </div>
-      </div>
-    </div>
-  );
+  const { user, isLoading } = useAuth();
+  const night = useHomeNight(!!user);
+
+  if (isLoading || night.isPending) {
+    return (
+      <HeroFrame>
+        <div className={styles.placeholder} aria-hidden="true" />
+      </HeroFrame>
+    );
+  }
+  if (!night.event) return <NoNightHero />;
+  return <NightHero event={night.event} />;
 }

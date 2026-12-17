@@ -108,18 +108,13 @@ describe('coquille de demarrage', () => {
     delete document.documentElement.dataset.startRoute;
   });
 
-  it.each([
-    ['fr', fr],
-    ['en', en],
-  ] as const)(
-    'paints the home title and intro in one text block, so a phone first poster stays smaller, in %s',
-    (lang, locale) => {
+  it.each(['fr', 'en'] as const)(
+    'leaves the logo alone for a remembered session, whose top follows its next night, in %s',
+    (lang) => {
       const title = paintHomeShell(lang);
 
-      expect(title.firstChild?.textContent).toBe(locale.home.title);
-      expect(title.querySelector('br')).not.toBeNull();
-      expect(title.querySelector('.splash-intro')).toHaveTextContent(locale.home.intro);
-      expect(title.querySelector('.splash-intro')?.tagName).toBe('SPAN');
+      expect(title).toBeEmptyDOMElement();
+      expect(document.getElementById('splash-brand')?.hidden).toBe(false);
     }
   );
 
@@ -139,11 +134,6 @@ describe('coquille de demarrage', () => {
       expect(title.querySelector('.splash-intro')?.tagName).toBe('SPAN');
     }
   );
-
-  it('reprend mot pour mot le titre de la page d accueil dans les deux langues', () => {
-    expect(indexHtml).toContain(fr.home.title);
-    expect(indexHtml).toContain(en.home.title);
-  });
 
   it('keeps the title lines of the shell unbalanced, so a phone first poster stays smaller', () => {
     const rule = /#splash-title\s*\{([^}]*)\}/.exec(indexHtml)?.[1] ?? '';

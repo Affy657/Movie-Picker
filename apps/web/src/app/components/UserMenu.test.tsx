@@ -121,7 +121,6 @@ describe('UserMenu', () => {
       .slice(1)
       .map((item) => item.getAttribute('aria-label') ?? item.textContent);
     expect(labels).toEqual([
-      'Mes groupes',
       'Paramètres',
       'Nouveautés',
       'Envoyer un retour',
@@ -129,29 +128,6 @@ describe('UserMenu', () => {
       'Soutenir le projet',
       'Se déconnecter',
     ]);
-  });
-
-  it('leads to My groups right after the profile, with the group invitations waiting for an answer', async () => {
-    server.use(
-      ...createGroupsHandlers(
-        [],
-        [
-          { groupId: 'g1', name: 'Ciné-club', invitedByDisplayName: 'Inès' },
-          { groupId: 'g2', name: 'Famille', invitedByDisplayName: 'Sam' },
-        ]
-      )
-    );
-    const user = userEvent.setup();
-    renderMenu();
-
-    await user.click(screen.getByRole('button', { name: /menu du compte/i }));
-
-    const groups = screen.getAllByRole('menuitem')[1];
-    expect(groups).toHaveAttribute('href', '/groupes');
-    await waitFor(() =>
-      expect(groups).toHaveAccessibleName('Mes groupes, 2 invitations en attente')
-    );
-    expect(groups).toHaveTextContent('2');
   });
 
   it.each([
@@ -176,7 +152,7 @@ describe('UserMenu', () => {
     renderMenu();
 
     await user.click(screen.getByRole('button', { name: /menu du compte/i }));
-    await screen.findByRole('menuitem', { name: /mes groupes/i });
+    await screen.findByRole('menuitem', { name: /paramètres/i });
 
     const shown = films > 0 && !now.startsWith('2026-03');
     if (shown) {
@@ -234,15 +210,14 @@ describe('UserMenu', () => {
     expect(screen.getByRole('button', { name: 'Menu du compte' })).toBeInTheDocument();
   });
 
-  it('shows no count on My groups when no invitation is waiting', async () => {
+  it('leaves My groups to the navigation bar', async () => {
     const user = userEvent.setup();
     renderMenu();
 
     await user.click(screen.getByRole('button', { name: /menu du compte/i }));
 
-    const groups = screen.getByRole('menuitem', { name: /mes groupes/i });
-    await waitFor(() => expect(groups).toHaveAccessibleName('Mes groupes'));
-    expect(groups).toHaveTextContent(/^Mes groupes$/);
+    await screen.findByRole('menuitem', { name: /paramètres/i });
+    expect(screen.queryByRole('menuitem', { name: /mes groupes/i })).not.toBeInTheDocument();
   });
 
   it('names the profile entry by its visible name and handle first', async () => {

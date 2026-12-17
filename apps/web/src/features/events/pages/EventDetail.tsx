@@ -94,9 +94,13 @@ function EventUnavailableState({
   );
 }
 
-type ArrivalState = { configNotSaved?: boolean; openPropose?: boolean } | null;
+type ArrivalState = {
+  configNotSaved?: boolean;
+  openPropose?: boolean;
+  openInvite?: boolean;
+} | null;
 
-const ARRIVAL_FLAGS = new Set(['configNotSaved', 'openPropose']);
+const ARRIVAL_FLAGS = new Set(['configNotSaved', 'openPropose', 'openInvite']);
 
 function withoutArrivalFlags(state: object): object | null {
   const kept = Object.entries(state).filter(([key]) => !ARRIVAL_FLAGS.has(key));
@@ -216,6 +220,7 @@ export default function EventDetail() {
         refreshAll={refreshAll}
         connectionUnstable={isShowingStaleData}
         proposeOnArrival={arrival?.openPropose === true}
+        inviteOnArrival={arrival?.openInvite === true}
         livePresence={livePresence}
         offline={offline}
         offlineVoteOutcome={offlineVoteOutcome}

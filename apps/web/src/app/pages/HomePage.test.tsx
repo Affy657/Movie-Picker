@@ -294,15 +294,15 @@ describe('HomePage', () => {
     await waitFor(() => expect(requested).toEqual(expect.arrayContaining(LOWER_ROWS)));
   });
 
-  it('ouvre sur un titre de niveau un et son introduction', async () => {
+  it('opens on the big question for a member without a night ahead', async () => {
     server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
     renderPage();
 
     await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
     expect(
-      screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })
+      await screen.findByRole('heading', { name: /on regarde quoi ce soir/i, level: 1 })
     ).toBeInTheDocument();
-    expect(screen.getByText(/parcourez les sélections/i)).toBeInTheDocument();
+    expect(screen.queryByRole('search')).not.toBeInTheDocument();
   });
 
   it('presents the app to a visitor without a session, before any search', () => {
@@ -318,13 +318,11 @@ describe('HomePage', () => {
     expect(screen.queryByLabelText(/chercher un film/i)).not.toBeInTheDocument();
   });
 
-  it('keeps the member top while a remembered session loads, then presents the app if it is gone', async () => {
+  it('keeps the member top empty while a remembered session loads, then presents the app if it is gone', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
 
-    expect(
-      screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(
       await screen.findByRole('heading', { name: /sans y passer la soirée/i, level: 1 })
     ).toBeInTheDocument();
@@ -343,7 +341,7 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', { name: /sagas et collections/i, level: 2 })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
       await screen.findByRole('heading', { name: 'trending 1', level: 3 })
     ).toBeInTheDocument();
@@ -798,28 +796,6 @@ describe('HomePage', () => {
     const tabs = within(tablist).getAllByRole('tab');
     expect(tabs[0]).toHaveAccessibleName(/tous/i);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-  });
-
-  it('leads the search to the results page', async () => {
-    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
-    renderPage();
-
-    await userEvent.type(screen.getByLabelText(/chercher un film/i), 'dune{enter}');
-
-    await waitFor(() => {
-      expect(screen.getByTestId('location')).toHaveTextContent('/films/recherche?q=dune');
-    });
-  });
-
-  it('starts a search from a suggested example', async () => {
-    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
-    renderPage();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Dune' }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('location')).toHaveTextContent('/films/recherche?q=Dune');
-    });
   });
 
   it('exposes the streaming row with its platforms', async () => {
