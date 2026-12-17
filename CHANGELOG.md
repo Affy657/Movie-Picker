@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.76.1] - 2026-12-17
+
 ### Fixed
 
 - **Les barres du bas restent en bas sur iPhone** : sur Safari, en descendant une page, la barre de navigation et le bouton « Proposer un film » pouvaient remonter au milieu de l’écran et défiler avec la page tant que la barre du haut était cachée.
@@ -1817,7 +1819,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.76.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.76.1...HEAD
+[1.76.1]: https://github.com/Affy657/Movie-Picker/compare/v1.76.0...v1.76.1
 [1.76.0]: https://github.com/Affy657/Movie-Picker/compare/v1.75.1...v1.76.0
 [1.75.1]: https://github.com/Affy657/Movie-Picker/compare/v1.75.0...v1.75.1
 [1.75.0]: https://github.com/Affy657/Movie-Picker/compare/v1.74.2...v1.75.0
