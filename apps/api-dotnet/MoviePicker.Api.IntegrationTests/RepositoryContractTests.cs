@@ -2289,6 +2289,35 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task WatchedTitles_ListTheEntriesOfSeveralOwners_ForTheAskedTitlesOnly()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var watched = scope.ServiceProvider.GetRequiredService<IWatchedTitleRepository>();
+        var lea = ObjectId.GenerateNewId().ToString();
+        var tom = ObjectId.GenerateNewId().ToString();
+        var stranger = ObjectId.GenerateNewId().ToString();
+        await watched.AddIfAbsentAsync(NewWatchedTitle(lea, 603, Now) with { Rating = 8 });
+        await watched.AddIfAbsentAsync(NewWatchedTitle(lea, 1399, Now, MovieMediaType.Tv));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(lea, 680, Now));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(tom, 603, Now, MovieMediaType.Tv));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(tom, 1399, Now, MovieMediaType.Tv));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(stranger, 603, Now));
+
+        var entries = await watched.ListByOwnersAndTitlesAsync(
+            [lea, tom],
+            [new MovieListTitle(603, MovieMediaType.Movie), new MovieListTitle(1399, MovieMediaType.Tv)]);
+
+        Assert.Equal(
+            [(lea, 603, MovieMediaType.Movie, (int?)8), (lea, 1399, MovieMediaType.Tv, null), (tom, 1399, MovieMediaType.Tv, null)],
+            entries
+                .Select(entry => (entry.OwnerId, entry.TmdbId, entry.MediaType, entry.Rating))
+                .OrderBy(entry => entry.OwnerId == lea ? 0 : 1)
+                .ThenBy(entry => entry.TmdbId));
+        Assert.Empty(await watched.ListByOwnersAndTitlesAsync([], [new MovieListTitle(603, MovieMediaType.Movie)]));
+        Assert.Empty(await watched.ListByOwnersAndTitlesAsync([lea], []));
+    }
+
+    [Fact]
     public async Task WatchedTitles_RoundTripEveryFact_AndKeepTheFirstEntryOfATitle()
     {
         using var scope = _factory.Services.CreateScope();

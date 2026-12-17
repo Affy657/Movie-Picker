@@ -8,6 +8,11 @@ public interface IWatchedTitleRepository
 
     Task<IReadOnlyList<MovieListTitle>> ListTitlesByOwnerAsync(string ownerId, CancellationToken ct = default);
 
+    Task<IReadOnlyList<WatchedTitle>> ListByOwnersAndTitlesAsync(
+        IReadOnlyCollection<string> ownerIds,
+        IReadOnlyCollection<MovieListTitle> titles,
+        CancellationToken ct = default);
+
     Task<WatchedTitle?> GetAsync(string ownerId, int tmdbId, MovieMediaType mediaType, CancellationToken ct = default);
 
     Task<WatchedTitle> AddIfAbsentAsync(WatchedTitle title, CancellationToken ct = default);

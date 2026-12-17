@@ -37,6 +37,7 @@ using MoviePicker.Api.Application.UseCases.ServiceStatus;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Application.UseCases.UserMovies;
+using MoviePicker.Api.Application.UseCases.Watchers;
 using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
@@ -517,6 +518,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<LetterboxdLinkedCounter>();
         services.AddScoped<MovieListItemFactory>();
         services.AddScoped<WatchedHistoryReader>();
+        services.AddScoped<TitleWatchers>();
         services.AddScoped<IWatchedSeenMarks, WatchedSeenMarks>();
         services.AddScoped<MemberProfileListReader>();
         services.AddScoped<ListSourceReader>();
