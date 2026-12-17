@@ -36,11 +36,12 @@ const STAGES_WITH_WINNER = new Set<HomeNightStage>(['winner', 'rate']);
 
 function HeroFrame({
   compact = false,
+  centered = false,
   children,
-}: Readonly<{ compact?: boolean; children?: ReactNode }>) {
+}: Readonly<{ compact?: boolean; centered?: boolean; children?: ReactNode }>) {
   return (
     <div className={clsx(styles.hero, compact && styles.compact)}>
-      <PosterWall />
+      <PosterWall veil={centered ? 'spot' : 'side'} />
       {children}
     </div>
   );
@@ -50,7 +51,7 @@ function NoNightHero() {
   const { t } = useTranslation();
   const openCreateEvent = useOpenCreateEvent();
   return (
-    <HeroFrame>
+    <HeroFrame centered>
       <div className={styles.empty}>
         <h1 className={styles.question}>{t('home.title')}</h1>
         <Button variant="primary" size="lg" onClick={() => openCreateEvent()}>

@@ -57,6 +57,20 @@
   background: var(--color-bg-scrim);
 }
 
+.spot::after {
+  background:
+    radial-gradient(ellipse 46% 52% at 50% 48%, var(--color-bg-scrim) 30%, transparent 100%),
+    linear-gradient(
+      180deg,
+      var(--color-bg-veil) 0%,
+      transparent 18%,
+      transparent 70%,
+      var(--color-bg) 100%
+    ),
+    linear-gradient(var(--color-bg-veil), var(--color-bg-veil)),
+    linear-gradient(var(--color-bg-veil), var(--color-bg-veil));
+}
+
 @media (max-width: 47.9375rem) {
   .wall::after {
     background: linear-gradient(180deg, var(--color-bg-scrim) 0%, var(--color-bg) 100%);
