@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.78.0] - 2026-12-18
+
 ### Added
 
 - **Ranger une soirée dans un groupe après coup** : dans Mes soirées, le menu d’une soirée terminée que vous avez créée propose « Ajouter à un groupe », ou « Changer de groupe ». Une soirée faite avant la création du groupe peut ainsi rejoindre son historique, sans prévenir les membres. Les cartes de l’historique affichent le nom de leur groupe.
@@ -1838,7 +1840,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.77.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.78.0...HEAD
+[1.78.0]: https://github.com/Affy657/Movie-Picker/compare/v1.77.0...v1.78.0
 [1.77.0]: https://github.com/Affy657/Movie-Picker/compare/v1.76.1...v1.77.0
 [1.76.1]: https://github.com/Affy657/Movie-Picker/compare/v1.76.0...v1.76.1
 [1.76.0]: https://github.com/Affy657/Movie-Picker/compare/v1.75.1...v1.76.0
