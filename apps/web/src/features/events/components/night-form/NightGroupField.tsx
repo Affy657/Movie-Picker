@@ -15,6 +15,17 @@ type NightGroupFieldProps = {
   viewerId?: string;
 };
 
+type NightGroupChoicesProps = NightGroupFieldProps & {
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  notifiesMembers?: boolean;
+};
+
+function membersLabel(group: FriendGroupSummary, t: Translate): string {
+  if (group.memberCount === 1) return t('groups.membersCountOne');
+  return t('groups.membersCount', { count: group.memberCount });
+}
+
 function notifiedLabel(group: FriendGroupSummary, t: Translate): string {
   const others = group.memberCount - 1;
   if (others > 1) return t('events.form.groupNotifiedMany', { count: others });
@@ -33,6 +44,46 @@ function facesOf(group: FriendGroupSummary, viewerId: string | undefined) {
     }));
 }
 
+export function NightGroupChoices({
+  groups,
+  groupId,
+  onChange,
+  disabled = false,
+  viewerId,
+  ariaLabel,
+  ariaLabelledBy,
+  notifiesMembers = true,
+}: Readonly<NightGroupChoicesProps>) {
+  const { t } = useTranslation();
+  return (
+    <ChoiceGroup
+      value={groupId ?? NO_GROUP}
+      onChange={(value) => onChange(value === NO_GROUP ? null : value)}
+      ariaLabel={ariaLabel}
+      ariaLabelledBy={ariaLabelledBy}
+    >
+      <ChoiceCard
+        value={NO_GROUP}
+        indicator
+        disabled={disabled}
+        title={t('events.form.whoNone')}
+        description={notifiesMembers ? t('events.form.whoNoneHint') : undefined}
+      />
+      {groups.map((group) => (
+        <ChoiceCard
+          key={group.id}
+          value={group.id}
+          indicator
+          disabled={disabled}
+          title={group.name}
+          description={notifiesMembers ? notifiedLabel(group, t) : membersLabel(group, t)}
+          trailing={<AvatarStack people={facesOf(group, viewerId)} size="sm" />}
+        />
+      ))}
+    </ChoiceGroup>
+  );
+}
+
 export default function NightGroupField({
   groups,
   groupId,
@@ -49,30 +100,14 @@ export default function NightGroupField({
       <span id={labelId} className={styles.blockTitle}>
         {t('events.form.who')}
       </span>
-      <ChoiceGroup
-        value={groupId ?? NO_GROUP}
-        onChange={(value) => onChange(value === NO_GROUP ? null : value)}
+      <NightGroupChoices
+        groups={groups}
+        groupId={groupId}
+        onChange={onChange}
+        disabled={disabled}
+        viewerId={viewerId}
         ariaLabelledBy={labelId}
-      >
-        <ChoiceCard
-          value={NO_GROUP}
-          indicator
-          disabled={disabled}
-          title={t('events.form.whoNone')}
-          description={t('events.form.whoNoneHint')}
-        />
-        {groups.map((group) => (
-          <ChoiceCard
-            key={group.id}
-            value={group.id}
-            indicator
-            disabled={disabled}
-            title={group.name}
-            description={notifiedLabel(group, t)}
-            trailing={<AvatarStack people={facesOf(group, viewerId)} size="sm" />}
-          />
-        ))}
-      </ChoiceGroup>
+      />
     </div>
   );
 }
