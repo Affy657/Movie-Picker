@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-17T17:53:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-18T10:55:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -30,19 +30,17 @@ Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuit
 
 ## 🚧 En cours
 
-Aucune entrée : la suivante est la première de Prochainement.
+- `L` **Serveur MCP Movie Picker** : Claude ou un autre assistant lit et agit dans Movie Picker (« où en est le vote ? », « propose Dune à la soirée de vendredi », « qu'est-ce que le groupe n'a pas encore vu ? »). Nouvel adaptateur de l'API .NET branché sur les cas d'usage existants, avec une connexion OAuth par utilisateur pour que chacun n'agisse que sur ses propres groupes et soirées. D'abord en lecture seule (soirées, votes, listes), puis quelques actions (proposer un film, voter, noter). Avant de coder, AD veut que Claude lui explique en détail ce qu'est MCP et comment ça marche, pour pouvoir le ressortir en entretien et pour sa culture personnelle.
 
 ---
 
 ## ⏭️ Prochainement
 
-1. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
-2. `XL` **Espace communautaire des listes** : un espace où l'on parcourt les listes publiées par les membres, à la manière de Letterboxd : aimer, suivre, cloner une liste, chercher par popularité, thème ou auteur. Davantage de listes éditoriales créées par défaut pour le remplir dès l'ouverture.
-3. `M` **Indicateurs DORA sur /tech** : fréquence de mise en production, délai entre un commit et la production, taux d'échec des déploiements et temps de retour arrière, calculés à chaque build depuis l'historique GitHub et affichés sur /tech comme les autres chiffres.
-4. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
-5. `?` **Repenser les rangées de l'accueil** : revoir toutes les rangées de films de l'accueil (sélections, recommandations, listes) : un rendu plus soigné et un défilement bien plus long, avec beaucoup plus de catégories, un peu à la manière de Netflix. À croiser avec le haut de l'accueil, les listes thématiques et les plus proposés.
-6. `L` **Serveur MCP Movie Picker** : Claude ou un autre assistant lit et agit dans Movie Picker (« où en est le vote ? », « propose Dune à la soirée de vendredi », « qu'est-ce que le groupe n'a pas encore vu ? »). Nouvel adaptateur de l'API .NET branché sur les cas d'usage existants, avec une connexion OAuth par utilisateur pour que chacun n'agisse que sur ses propres groupes et soirées. D'abord en lecture seule (soirées, votes, listes), puis quelques actions (proposer un film, voter, noter). Avant de coder, AD veut que Claude lui explique en détail ce qu'est MCP et comment ça marche, pour pouvoir le ressortir en entretien et pour sa culture personnelle.
-7. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
+1. `XL` **Espace communautaire des listes** : un espace où l'on parcourt les listes publiées par les membres, à la manière de Letterboxd : aimer, suivre, cloner une liste, chercher par popularité, thème ou auteur. Davantage de listes éditoriales créées par défaut pour le remplir dès l'ouverture.
+2. `M` **Indicateurs DORA sur /tech** : fréquence de mise en production, délai entre un commit et la production, taux d'échec des déploiements et temps de retour arrière, calculés à chaque build depuis l'historique GitHub et affichés sur /tech comme les autres chiffres.
+3. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
+4. `?` **Repenser les rangées de l'accueil** : revoir toutes les rangées de films de l'accueil (sélections, recommandations, listes) : un rendu plus soigné et un défilement bien plus long, avec beaucoup plus de catégories, un peu à la manière de Netflix. À croiser avec le haut de l'accueil, les listes thématiques et les plus proposés.
+5. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
 
 ---
 
@@ -81,6 +79,7 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 - `XL` **Application mobile native** : une vraie application iOS et Android, pleinement intégrée à la plateforme, avec les notifications du système et tout le parcours hors navigateur. Le prototype de cours archivé dans `archive/mobile` n'est pas à reprendre.
 - `M` **Story Instagram en un geste** : depuis l'application mobile, un bouton pose l'image du recap directement dans une story Instagram, avec un lien cliquable qui ramène au recap. Dépend de l'application mobile native.
+- `?` **Serveur MCP : la suite** : ce qui est resté hors du premier serveur MCP : la publication dans l'annuaire des connecteurs de Claude, des mini-interfaces dans la conversation (MCP Apps, par exemple le vote avec ses affiches), d'autres assistants que Claude (ChatGPT…) et les actions d'hôte. Dépend du serveur MCP.
 
 ---
 

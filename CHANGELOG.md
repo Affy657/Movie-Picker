@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.80.0] - 2026-12-18
+
 ### Added
 
 - **Le film s’ouvre sur sa plateforme** : sur la fiche d’un film, chaque logo de plateforme ouvre directement le film chez elle, « Canal+ avec HBO Max » s’affiche quand un abonnement Canal+ le donne, et « Location et achat » liste chaque boutique avec son prix.
@@ -1854,7 +1856,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.79.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.80.0...HEAD
+[1.80.0]: https://github.com/Affy657/Movie-Picker/compare/v1.79.0...v1.80.0
 [1.79.0]: https://github.com/Affy657/Movie-Picker/compare/v1.78.0...v1.79.0
 [1.78.0]: https://github.com/Affy657/Movie-Picker/compare/v1.77.0...v1.78.0
 [1.77.0]: https://github.com/Affy657/Movie-Picker/compare/v1.76.1...v1.77.0

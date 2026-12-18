@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.80.0",
+    "date": "2026-12-18",
+    "addedRoutes": [
+      "GET /api/v1/movies/tmdb/{tmdbId}/streaming-links"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
     "version": "1.79.0",
     "date": "2026-12-18",
     "addedRoutes": [
