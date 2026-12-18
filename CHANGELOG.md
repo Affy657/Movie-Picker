@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.81.1] - 2026-12-18
+
 ### Changed
 
 - **L’accueil ne saute plus pendant son chargement** : le haut de la page garde la place de votre prochaine soirée, et la rangée « Pour vous » apparaît d’abord en gris, au lieu de pousser les films plus bas une fois chargés.
@@ -1870,7 +1872,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.1...HEAD
+[1.81.1]: https://github.com/Affy657/Movie-Picker/compare/v1.81.0...v1.81.1
 [1.81.0]: https://github.com/Affy657/Movie-Picker/compare/v1.80.0...v1.81.0
 [1.80.0]: https://github.com/Affy657/Movie-Picker/compare/v1.79.0...v1.80.0
 [1.79.0]: https://github.com/Affy657/Movie-Picker/compare/v1.78.0...v1.79.0
