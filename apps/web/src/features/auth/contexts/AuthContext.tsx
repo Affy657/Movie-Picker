@@ -42,6 +42,10 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { entryOriginOf } from '@/shared/analytics/entryOrigin';
 import { applyUpdatedProfile } from '@/features/auth/utils/profileCache';
+import {
+  forgetStoredAccountQueries,
+  keepAccountQueriesStored,
+} from '@/features/auth/utils/accountQueryStore';
 import { endOnboarding, startOnboarding } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
 import { forgetGuestReturnToken, rememberGuestReturnToken } from '@/shared/utils/guestReturnLink';
@@ -103,6 +107,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const ACCOUNT_TRACES_OWNER_KEY = 'mp.account-traces-owner';
 
 function forgetAccountTraces(): void {
+  forgetStoredAccountQueries();
   clearStoredEventIdentities();
   forgetRecentPages();
   endOnboarding();
@@ -171,6 +176,8 @@ export function AuthProvider({
     [guestId, guestName]
   );
   const memberId = user?.userId ?? null;
+
+  useEffect(() => keepAccountQueriesStored(queryClient), [queryClient]);
 
   useEffect(() => {
     if (memberId) forgetGuestReturnToken();
