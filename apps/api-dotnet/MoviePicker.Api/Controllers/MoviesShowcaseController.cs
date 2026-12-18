@@ -21,7 +21,7 @@ public sealed class MoviesShowcaseController : ControllerBase
     private const string IncompleteCacheControl = "public, max-age=60";
 
     [HttpGet("showcase")]
-    [EndpointSummary("Get an Explore section: trending, now playing, provider, theme")]
+    [EndpointSummary("Get an Explore section: trending, now playing, provider, theme, filtered discovery")]
     [ParameterExample("section", "trending")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
@@ -39,6 +39,9 @@ public sealed class MoviesShowcaseController : ControllerBase
         [FromQuery] int? seedTmdbId,
         [FromQuery] MovieMediaType? seedMediaType,
         [FromQuery] int? personId,
+        [FromQuery, ValuesOf(typeof(MovieShowcaseDecades))] string? decade,
+        [FromQuery] bool? recent,
+        [FromQuery, ValuesOf(typeof(MovieShowcaseSorts))] string? sort,
         [RequestLanguage] CatalogLanguage interfaceLanguage,
         [FromServices] IGetMovieShowcaseHandler handler,
         CancellationToken ct)
@@ -52,7 +55,12 @@ public sealed class MoviesShowcaseController : ControllerBase
             seedTmdbId,
             seedMediaType ?? MovieMediaType.Movie,
             personId,
-            interfaceLanguage);
+            interfaceLanguage)
+        {
+            Decade = decade,
+            Recent = recent == true,
+            Sort = sort,
+        };
         var result = await handler.HandleAsync(query, ct);
         Response.Headers.CacheControl = PublicCacheControl;
         return Ok(result);

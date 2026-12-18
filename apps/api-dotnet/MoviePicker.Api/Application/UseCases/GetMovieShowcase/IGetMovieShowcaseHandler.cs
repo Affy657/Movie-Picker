@@ -13,7 +13,14 @@ public sealed record MovieShowcaseQuery(
     int? SeedTmdbId = null,
     MovieMediaType SeedMediaType = MovieMediaType.Movie,
     int? PersonId = null,
-    CatalogLanguage Language = CatalogLanguage.French);
+    CatalogLanguage Language = CatalogLanguage.French)
+{
+    public string? Decade { get; init; }
+
+    public bool Recent { get; init; }
+
+    public string? Sort { get; init; }
+}
 
 public interface IGetMovieShowcaseHandler
 {

@@ -1,7 +1,6 @@
 import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 
 const HERO_HEIGHT_KEY = 'mp.home-hero-height';
-const FOR_YOU_KEY = 'mp.home-for-you';
 
 function isRememberedHeight(value: unknown): value is { width: number; height: number } {
   if (typeof value !== 'object' || value === null) return false;
@@ -23,12 +22,4 @@ export function rememberedHeroHeight(width: number): number | null {
 export function rememberHeroHeight(width: number, height: number): void {
   if (height <= 0) return;
   safeLocalStorageSet(HERO_HEIGHT_KEY, JSON.stringify({ width, height: Math.round(height) }));
-}
-
-export function expectsForYouRow(): boolean {
-  return safeLocalStorageGet(FOR_YOU_KEY) !== 'none';
-}
-
-export function rememberForYouRow(shown: boolean): void {
-  safeLocalStorageSet(FOR_YOU_KEY, shown ? 'shown' : 'none');
 }

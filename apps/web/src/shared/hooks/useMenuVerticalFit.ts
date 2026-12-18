@@ -1,9 +1,10 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { MENU_ANCHOR_GAP_PX, MENU_VIEWPORT_MARGIN_PX } from '@/shared/components/menuGeometry';
+import { motionAllowed } from '@/shared/utils/motion';
 
 export type MenuPlacement = 'bottom' | 'top';
 
-export type MenuPlacementPreference = 'auto' | 'top';
+export type MenuPlacementPreference = 'auto' | 'top' | 'bottom';
 
 export type MenuVerticalFit = {
   placement: MenuPlacement;
@@ -20,6 +21,7 @@ export function fitMenuVertically(
 ): MenuVerticalFit {
   const roomBelow = viewportHeight - anchor.bottom - MENU_ANCHOR_GAP_PX - MENU_VIEWPORT_MARGIN_PX;
   const roomAbove = anchor.top - MENU_ANCHOR_GAP_PX - MENU_VIEWPORT_MARGIN_PX;
+  if (preference === 'bottom') return FITS_BELOW;
   if (preference === 'top') {
     return { placement: 'top', maxHeight: panelHeight <= roomAbove ? null : roomAbove };
   }
@@ -62,6 +64,17 @@ export function useMenuVerticalFit(
     };
 
     compute();
+    if (preference === 'bottom') {
+      const overflow =
+        anchor.getBoundingClientRect().bottom +
+        MENU_ANCHOR_GAP_PX +
+        panel.offsetHeight +
+        MENU_VIEWPORT_MARGIN_PX -
+        globalThis.innerHeight;
+      if (overflow > 0) {
+        globalThis.scrollBy({ top: overflow, behavior: motionAllowed() ? 'smooth' : 'auto' });
+      }
+    }
     globalThis.addEventListener('resize', compute);
     const observer =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => compute());

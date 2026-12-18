@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import clsx from 'clsx';
 import { Check, ChevronDown } from 'lucide-react';
 import { useMenuState } from '@/shared/hooks/useMenuState';
+import type { MenuPlacementPreference } from '@/shared/hooks/useMenuVerticalFit';
 import styles from './Menu.module.css';
 import { buttonClass } from './Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -118,6 +119,7 @@ interface MenuProps {
   panelAriaLabel: string;
   panelClassName?: string;
   align?: 'left' | 'right';
+  placement?: MenuPlacementPreference;
   children: (close: () => void) => React.ReactNode;
 }
 
@@ -128,9 +130,10 @@ export default function Menu({
   panelAriaLabel,
   panelClassName,
   align,
+  placement,
   children,
 }: Readonly<MenuProps>) {
-  const menu = useMenuState({ align });
+  const menu = useMenuState({ align, placement });
 
   return (
     <div ref={menu.containerRef} className={styles.container}>

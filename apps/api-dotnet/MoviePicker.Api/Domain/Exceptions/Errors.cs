@@ -562,6 +562,12 @@ public static class Errors
     public static BadRequestException UnknownGenre() =>
         new("Unknown genre", ErrorCodes.UnknownGenre);
 
+    public static BadRequestException UnknownDecade() =>
+        new("Unknown decade", ErrorCodes.UnknownDecade);
+
+    public static BadRequestException UnknownSort() =>
+        new("Unknown sort", ErrorCodes.UnknownSort);
+
     public static BadRequestException UnknownCollection() =>
         new("Unknown collection", ErrorCodes.UnknownCollection);
 

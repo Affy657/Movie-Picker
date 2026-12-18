@@ -93,8 +93,11 @@ public static class RateLimitingExtensions
     private const string ProxiedPartition = "proxied";
     private const string EndpointPartition = "endpoint";
     private const string FreeKeyPartitionPrefix = "free-key:";
+    private const string CombinationPartitionPrefix = "combination:";
 
     public const int MovieShowcaseFreeKeyPermitLimit = 30;
+
+    public const int MovieShowcaseCombinationPermitLimit = 90;
 
     public const int GlobalPermitLimitPerMinute = 900;
 
@@ -287,8 +290,12 @@ public static class RateLimitingExtensions
     internal static RateLimitPartition<string> CreatePartition(HttpContext httpContext, PolicySpec spec)
     {
         var key = PartitionKeyFor(httpContext, spec);
-        return spec.Name == MovieShowcasePolicy && ShowcaseFreeKey.IsRequestedBy(httpContext.Request)
-            ? BuildFixedWindow(FreeKeyPartitionPrefix + key, MovieShowcaseFreeKeyPermitLimit, spec.WindowMinutes)
+        if (spec.Name != MovieShowcasePolicy)
+            return BuildFixedWindow(key, spec.PermitLimit, spec.WindowMinutes);
+        if (ShowcaseFreeKey.IsRequestedBy(httpContext.Request))
+            return BuildFixedWindow(FreeKeyPartitionPrefix + key, MovieShowcaseFreeKeyPermitLimit, spec.WindowMinutes);
+        return ShowcaseFreeKey.CombinesDiscoveryFilters(httpContext.Request)
+            ? BuildFixedWindow(CombinationPartitionPrefix + key, MovieShowcaseCombinationPermitLimit, spec.WindowMinutes)
             : BuildFixedWindow(key, spec.PermitLimit, spec.WindowMinutes);
     }
 
@@ -327,9 +334,28 @@ internal static class ShowcaseFreeKey
         if (section == MovieShowcaseSections.Collection)
             return IsOffCatalogCollection(request.Query["collectionId"].FirstOrDefault());
 
-        var isTrending = string.IsNullOrEmpty(section) || section == MovieShowcaseSections.Trending;
-        return isTrending && request.Query["genreIds"].FirstOrDefault()?.Contains(',') == true;
+        var takesGenres = string.IsNullOrEmpty(section)
+            || section is MovieShowcaseSections.Trending
+            || (section == MovieShowcaseSections.Discover && !HasValue(request, "theme"));
+        return takesGenres && request.Query["genreIds"].FirstOrDefault()?.Contains(',') == true;
     }
+
+    internal static bool CombinesDiscoveryFilters(HttpRequest request)
+    {
+        if (request.Query["section"].FirstOrDefault()?.Trim().ToLowerInvariant() != MovieShowcaseSections.Discover)
+            return false;
+        bool[] dimensions =
+        [
+            HasValue(request, "theme") || HasValue(request, "genreIds"),
+            HasValue(request, "provider"),
+            HasValue(request, "decade"),
+            string.Equals(request.Query["recent"].FirstOrDefault(), "true", StringComparison.OrdinalIgnoreCase),
+        ];
+        return dimensions.Count(present => present) >= 2;
+    }
+
+    private static bool HasValue(HttpRequest request, string name) =>
+        !string.IsNullOrWhiteSpace(request.Query[name].FirstOrDefault());
 
     private static bool IsOffCatalogCollection(string? collectionId) =>
         !(int.TryParse(collectionId, NumberStyles.None, CultureInfo.InvariantCulture, out var id)

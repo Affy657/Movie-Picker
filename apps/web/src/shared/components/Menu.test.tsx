@@ -88,6 +88,37 @@ describe('Menu', () => {
     vi.restoreAllMocks();
   });
 
+  it('opens below even without room there, and scrolls the page so the whole panel shows', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 700,
+      bottom: 740,
+      left: 100,
+      right: 200,
+    } as DOMRect);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+    vi.stubGlobal('innerHeight', 900);
+    const scrollBy = vi.fn();
+    vi.stubGlobal('scrollBy', scrollBy);
+    render(
+      <Menu triggerLabel="Options" panelAriaLabel="Options" placement="bottom">
+        {() => <MenuItem>Un choix</MenuItem>}
+      </Menu>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Options' }));
+
+    const panel = screen.getByRole('menu');
+    expect(panel).toHaveAttribute('data-placement', 'bottom');
+    expect(panel.style.maxHeight).toBe('');
+    expect(scrollBy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 740 + 6 + 300 + 8 - 900 })
+    );
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
   it('ferme le panneau au clic en dehors', async () => {
     const user = userEvent.setup();
     render(

@@ -130,6 +130,7 @@ public sealed class SharedRateLimitFilterTests
     [Theory]
     [InlineData("?section=recommendations&seedTmdbId=603")]
     [InlineData("?section=trending&genreIds=18,35")]
+    [InlineData("?section=discover&genreIds=18,35")]
     [InlineData("?section=director&personId=525")]
     [InlineData("?section=collection&collectionId=4242")]
     [InlineData("?section=collection&collectionId=%2B31")]
@@ -151,6 +152,7 @@ public sealed class SharedRateLimitFilterTests
 
     [Theory]
     [InlineData("?section=trending&genreIds=18")]
+    [InlineData("?section=discover&genreIds=27&provider=netflix&decade=1990&recent=true")]
     [InlineData("?section=collections")]
     [InlineData("?section=collection&collectionId=1241")]
     public async Task ShowcaseFreeKeyQuota_ClosedSection_IsNeitherCountedNorRefused(string query)

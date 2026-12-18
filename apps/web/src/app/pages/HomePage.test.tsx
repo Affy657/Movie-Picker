@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, onTestFinished, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -18,6 +18,7 @@ import HomePage from '@/app/pages/HomePage';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
 import { server } from '@/mocks/server';
 import { resetSessionHintMemoryForTests } from '@/features/auth/session-hint';
+import { buildMovieDetails } from '@/test-utils/movieDetails';
 
 function showcaseItems(prefix: string, count: number) {
   return Array.from({ length: count }, (_, index) =>
@@ -27,6 +28,7 @@ function showcaseItems(prefix: string, count: number) {
       year: '2024',
       voteAverage: 7.5,
       genreIds: [18],
+      posterPath: `/${prefix}-${index}.jpg`,
     })
   );
 }
@@ -36,11 +38,17 @@ const showcaseHandler = http.get(`${TEST_API_V1}/movies/showcase`, ({ request })
   return apiJson<'MovieShowcaseListResponse'>({
     section,
     theme: new URL(request.url).searchParams.get('theme'),
-    items: showcaseItems(section, 3),
+    items: showcaseItems(section, 8),
     disclaimer: 'TMDB',
     tmdbAttributionUrl: 'https://www.themoviedb.org/',
   });
 });
+
+const detailsHandler = http.get(`${TEST_API_V1}/movies/tmdb/:tmdbId/details`, ({ params }) =>
+  apiJson<'MovieDetailsResponse'>(
+    buildMovieDetails({ tmdbId: Number(params.tmdbId), title: `Film ${String(params.tmdbId)}` })
+  )
+);
 
 const collectionsHandler = http.get(`${TEST_API_V1}/movies/collections`, () =>
   apiJson<'MovieCollectionListResponse'>({
@@ -135,18 +143,6 @@ function LocationProbe() {
   return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
 }
 
-function renderHomeAt(entry: { pathname: string; key: string }) {
-  return render(
-    <AppTestProviders>
-      <MemoryRouter initialEntries={[entry]}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-        </Routes>
-      </MemoryRouter>
-    </AppTestProviders>
-  );
-}
-
 function renderPage(initialEntry = '/') {
   return render(
     <AppTestProviders>
@@ -160,37 +156,55 @@ function renderPage(initialEntry = '/') {
   );
 }
 
+function observeTheFeed() {
+  const observers: Array<{
+    callback: (entries: Partial<IntersectionObserverEntry>[]) => void;
+    targets: Element[];
+  }> = [];
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      targets: Element[] = [];
+      constructor(public callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+        observers.push(this);
+      }
+      observe(target: Element) {
+        this.targets.push(target);
+      }
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    }
+  );
+  return async function scrollDown() {
+    await act(async () => {
+      for (const observer of [...observers]) {
+        observer.callback(observer.targets.map((target) => ({ target, isIntersecting: true })));
+      }
+    });
+  };
+}
+
 describe('HomePage', () => {
+  beforeEach(() => {
+    server.use(detailsHandler);
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     sessionStorage.clear();
   });
 
-  it('comes back on the genre and the platform picked before leaving', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
-    const user = userEvent.setup();
-    const homeEntry = { pathname: '/', key: 'home-entry' };
-    const first = renderHomeAt(homeEntry);
-    const genres = await screen.findByRole('tablist', { name: /genre/i });
-    await user.click(within(genres).getByRole('tab', { name: 'Comédie' }));
-    const platforms = screen.getByRole('tablist', { name: /plateforme/i });
-    await user.click(within(platforms).getByRole('tab', { name: 'Disney+' }));
-    first.unmount();
+  const posterCard = async (title: string) =>
+    (await screen.findAllByRole('heading', { name: title, level: 3 }))[0]!.closest(
+      'li'
+    ) as HTMLElement;
 
-    renderHomeAt(homeEntry);
-
-    const genresAgain = await screen.findByRole('tablist', { name: /genre/i });
-    expect(within(genresAgain).getByRole('tab', { name: 'Comédie' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    expect(
-      within(screen.getByRole('tablist', { name: /plateforme/i })).getByRole('tab', {
-        name: 'Disney+',
-      })
-    ).toHaveAttribute('aria-selected', 'true');
-  });
+  const rowSection = async (name: string | RegExp) =>
+    (await screen.findByRole('heading', { name, level: 2 })).closest('section') as HTMLElement;
 
   it('loads the film page code while the browser is idle', async () => {
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
@@ -203,102 +217,14 @@ describe('HomePage', () => {
 
     renderPage();
 
-    await screen.findByRole('tablist', { name: /genre/i });
+    await screen.findByRole('heading', { name: 'Top 10 du moment', level: 2 });
     expect(loadMoviePage).toHaveBeenCalled();
-  });
-
-  const posterCard = async (title: string) =>
-    (await screen.findByRole('heading', { name: title, level: 3 })).closest('li') as HTMLElement;
-
-  function deferLowerRows() {
-    const observers: Array<{
-      callback: (entries: Partial<IntersectionObserverEntry>[]) => void;
-      targets: Element[];
-    }> = [];
-    const idleCallbacks: Array<() => void> = [];
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        targets: Element[] = [];
-        constructor(public callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
-          observers.push(this);
-        }
-        observe(target: Element) {
-          this.targets.push(target);
-        }
-        unobserve() {}
-        disconnect() {}
-        takeRecords() {
-          return [];
-        }
-      }
-    );
-    vi.stubGlobal('requestIdleCallback', (callback: () => void) => idleCallbacks.push(callback));
-    vi.stubGlobal('cancelIdleCallback', vi.fn());
-    const requested: string[] = [];
-    server.use(
-      authMeGuestHandler,
-      http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
-        const section = requestedShowcaseSection(request);
-        requested.push(section);
-        return apiJson<'MovieShowcaseListResponse'>({
-          section,
-          theme: null,
-          items: showcaseItems(section, 3),
-          disclaimer: 'TMDB',
-          tmdbAttributionUrl: 'https://www.themoviedb.org/',
-        });
-      }),
-      http.get(`${TEST_API_V1}/movies/collections`, () => {
-        requested.push('collections');
-        return apiJson<'MovieCollectionListResponse'>({
-          items: [],
-          disclaimer: 'TMDB',
-          tmdbAttributionUrl: '',
-        });
-      })
-    );
-    return { observers, idleCallbacks, requested };
-  }
-
-  async function expectOnlyTheFirstRows(requested: string[]) {
-    renderPage();
-
-    await screen.findByText('trending 1');
-    expect(requested).not.toContain('provider');
-    expect(requested).not.toContain('now-playing');
-    expect(requested).not.toContain('collections');
-  }
-
-  const LOWER_ROWS = ['provider', 'now-playing', 'collections'];
-
-  it('asks for the rows further down when they come close', async () => {
-    const { observers, requested } = deferLowerRows();
-    await expectOnlyTheFirstRows(requested);
-
-    await act(async () => {
-      for (const observer of observers) {
-        observer.callback(observer.targets.map((target) => ({ target, isIntersecting: true })));
-      }
-    });
-    await waitFor(() => expect(requested).toEqual(expect.arrayContaining(LOWER_ROWS)));
-  });
-
-  it('builds the rows further down once the page is idle, so a return lands where it left', async () => {
-    const { idleCallbacks, requested } = deferLowerRows();
-    await expectOnlyTheFirstRows(requested);
-
-    await act(async () => {
-      for (const callback of idleCallbacks.splice(0)) callback();
-    });
-    await waitFor(() => expect(requested).toEqual(expect.arrayContaining(LOWER_ROWS)));
   });
 
   it('opens on the big question for a member without a night ahead', async () => {
     server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
     expect(
       await screen.findByRole('heading', { name: /on regarde quoi ce soir/i, level: 1 })
     ).toBeInTheDocument();
@@ -328,89 +254,43 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
   });
 
-  it('aligns the rows on a single heading level under the h1', async () => {
+  it('opens on the top 10, then mixes platforms, cinema and themes on one heading level', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
 
-    expect(
-      await screen.findByRole('heading', { name: /tendances de la semaine/i, level: 2 })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: /actuellement au cinéma/i, level: 2 })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: /sagas et collections/i, level: 2 })
-    ).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Actuellement au cinéma', level: 2 });
+    await screen.findByRole('heading', { name: 'Ce soir en streaming', level: 2 });
+    const order = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent ?? '');
+    expect(order[0]).toBe('Top 10 du moment');
+    expect(order.indexOf('Ce soir en streaming')).toBeLessThan(
+      order.indexOf('Actuellement au cinéma')
+    );
+    expect(order).not.toContain('Pour vous');
     expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(
-      await screen.findByRole('heading', { name: 'trending 1', level: 3 })
-    ).toBeInTheDocument();
   });
 
   it('renders the unified card in the rails: the poster opens the film page', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
 
+    const top = await rowSection('Top 10 du moment');
     await userEvent.click(
-      await screen.findByRole('button', { name: /voir les détails de «\u00a0trending 1\u00a0»/i })
+      await within(top).findByRole('button', {
+        name: /voir les détails de «\u00a0trending 1\u00a0»/i,
+      })
     );
 
     expect(screen.getByTestId('location')).toHaveTextContent('/film/1000-trending-1');
   });
 
-  it('most proposed: six ranked rows with the year and the genre, no night count, a link to the ten', async () => {
+  it('top 10: a numbered top 10 at most', async () => {
     server.use(
       authMeGuestHandler,
       collectionsHandler,
       http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
         const section = requestedShowcaseSection(request);
-        const items = showcaseItems(section, section === 'most-proposed' ? 10 : 3).map(
-          (item, index) =>
-            section === 'most-proposed' ? { ...item, rank: index + 1, eventCount: 3 } : item
-        );
-        return apiJson<'MovieShowcaseListResponse'>({
-          section,
-          theme: null,
-          items,
-          disclaimer: '',
-          tmdbAttributionUrl: '',
-        });
-      })
-    );
-    renderPage();
-
-    const section = (
-      await screen.findByRole('heading', { name: 'Les plus proposés', level: 2 })
-    ).closest('section') as HTMLElement;
-    const rows = await within(section).findAllByRole('listitem');
-    expect(rows).toHaveLength(6);
-    expect(within(section).getByRole('link', { name: /voir les 10 films/i })).toHaveAttribute(
-      'href',
-      '/films/les-plus-proposes'
-    );
-    const first = rows[0] as HTMLElement;
-    expect(within(first).getByText('1')).toBeInTheDocument();
-    expect(within(first).getByText('most-proposed 1')).toBeInTheDocument();
-    expect(within(first).getByText('2024, Drame')).toBeInTheDocument();
-    expect(within(section).queryByText(/soirée/i)).not.toBeInTheDocument();
-
-    await userEvent.click(
-      within(first).getByRole('button', {
-        name: 'Voir les détails de «\u00a0most-proposed 1\u00a0»',
-      })
-    );
-    expect(screen.getByTestId('location')).toHaveTextContent('/film/1000-most-proposed-1');
-  });
-
-  it('trending: a numbered top 10 at most, following the genre chips', async () => {
-    const genres: (string | null)[] = [];
-    server.use(
-      authMeGuestHandler,
-      collectionsHandler,
-      http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
-        const params = new URL(request.url).searchParams;
-        const section = requestedShowcaseSection(request);
-        if (section === 'trending') genres.push(params.get('genreIds'));
         return apiJson<'MovieShowcaseListResponse'>({
           section,
           theme: null,
@@ -422,15 +302,10 @@ describe('HomePage', () => {
     );
     renderPage();
 
-    const section = (
-      await screen.findByRole('heading', { name: /tendances de la semaine/i, level: 2 })
-    ).closest('section') as HTMLElement;
-    await within(section).findByText('Rang 10');
-    expect(within(section).queryByText('Rang 11')).not.toBeInTheDocument();
-    expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(10);
-
-    await userEvent.click(within(section).getByRole('tab', { name: 'Comédie' }));
-    await waitFor(() => expect(genres).toContain('35'));
+    const top = await rowSection('Top 10 du moment');
+    await within(top).findByText('Rang 10');
+    expect(within(top).queryByText('Rang 11')).not.toBeInTheDocument();
+    expect(within(top).getAllByRole('heading', { level: 3 })).toHaveLength(10);
   });
 
   function watchlistAddRecorder() {
@@ -468,33 +343,6 @@ describe('HomePage', () => {
     );
   });
 
-  it('hover, signed-in: adding a friends row card to the watchlist sends its genres', async () => {
-    stubHoverCapability();
-    const added = watchlistAddRecorder();
-    server.use(
-      authedUserHandler,
-      showcaseHandler,
-      collectionsHandler,
-      ...personalHandlers,
-      added.handler
-    );
-    renderPage();
-    const user = userEvent.setup();
-
-    await user.click(await screen.findByRole('tab', { name: 'Vos amis ont vu' }));
-    await user.click(
-      within(await posterCard("Film d'un ami")).getByRole('button', {
-        name: "Ajouter «\u00a0Film d'un ami\u00a0» à ma liste",
-      })
-    );
-
-    await waitFor(() =>
-      expect(added.bodies).toEqual([
-        expect.objectContaining({ tmdbId: 502, title: "Film d'un ami", genreIds: [18] }),
-      ])
-    );
-  });
-
   it('hover, signed-in: the showcase card offers the watchlist toggle and Proposer', async () => {
     stubHoverCapability();
     server.use(
@@ -518,7 +366,6 @@ describe('HomePage', () => {
     expect(
       within(card).getByRole('button', { name: 'Ajouter «\u00a0trending 1\u00a0» à ma liste' })
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /plus d’actions/i })).not.toBeInTheDocument();
 
     await user.click(
       within(card).getByRole('button', {
@@ -531,7 +378,46 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
   });
 
-  it('hover, signed-in: the watchlist rail card offers to remove the movie from the list', async () => {
+  it('signed-in: recommends from the last film seen right after the top 10', async () => {
+    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'Parce que vous avez aimé Inception', level: 2 });
+    const order = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent ?? '');
+    const feed = order.slice(order.indexOf('Top 10 du moment'));
+    expect(feed.slice(0, 2)).toEqual(['Top 10 du moment', 'Parce que vous avez aimé Inception']);
+  });
+
+  it('signed-in: lays out the rows once the personal ones are known, so nothing moves', async () => {
+    let releaseWatchlist = () => {};
+    const watchlistArrived = new Promise<void>((resolve) => {
+      releaseWatchlist = resolve;
+    });
+    server.use(
+      authedUserHandler,
+      showcaseHandler,
+      collectionsHandler,
+      http.get(`${TEST_API_V1}/watchlist`, async () => {
+        await watchlistArrived;
+        return apiJson<'WatchlistResponse'>({ items: [], total: 0, hasMore: false });
+      }),
+      ...personalHandlers
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: /on regarde quoi ce soir/i, level: 1 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.queryByRole('heading', { name: 'Top 10 du moment', level: 2 })).toBeNull();
+
+    releaseWatchlist();
+    expect(
+      await screen.findByRole('heading', { name: 'Top 10 du moment', level: 2 })
+    ).toBeInTheDocument();
+  });
+
+  it('hover, signed-in: the watchlist row offers to remove the movie from the list', async () => {
     stubHoverCapability();
     let removedPath: string | null = null;
     server.use(
@@ -547,13 +433,13 @@ describe('HomePage', () => {
     renderPage();
     const user = userEvent.setup();
 
-    const card = await posterCard('Film de ma liste');
-    expect(
-      within(card).queryByRole('img', { name: 'Déjà dans votre liste' })
-    ).not.toBeInTheDocument();
-
+    const row = await rowSection('Votre liste à voir');
+    expect(within(row).getByRole('link', { name: /^tout voir/i })).toHaveAttribute(
+      'href',
+      '/watchlist'
+    );
     await user.click(
-      within(card).getByRole('button', {
+      within(row).getByRole('button', {
         name: 'Retirer «\u00a0Film de ma liste\u00a0» de ma liste',
       })
     );
@@ -561,37 +447,20 @@ describe('HomePage', () => {
     await waitFor(() => expect(removedPath).toContain('/watchlist/501'));
   });
 
-  it('signed-in: Pour vous switches between the list, the recommendations and the friends', async () => {
+  it('signed-in: shows what friends have seen in a row of its own, further down', async () => {
+    const scrollDown = observeTheFeed();
     server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
     renderPage();
 
-    const section = (await screen.findByRole('tab', { name: 'À voir' })).closest(
-      'section'
-    ) as HTMLElement;
-    const tabs = within(section).getAllByRole('tab');
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
-      'À voir',
-      'Recommandés',
-      'Vos amis ont vu',
-    ]);
-    expect(
-      within(section).queryByText('Parce que vous avez aimé Inception')
-    ).not.toBeInTheDocument();
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    const mineCard = within(section).getByText('Film de ma liste').closest('li');
-    expect(mineCard).toHaveTextContent('2021');
-    expect(within(section).getByRole('link', { name: /^tout voir/i })).toHaveAttribute(
-      'href',
-      '/watchlist'
-    );
+    await screen.findByRole('heading', { name: 'Top 10 du moment', level: 2 });
+    await scrollDown();
+    await screen.findByRole('heading', { name: 'Votre liste à voir', level: 2 });
+    expect(screen.queryByRole('heading', { name: 'Vus par vos amis' })).not.toBeInTheDocument();
+    await scrollDown();
+    await scrollDown();
 
-    await userEvent.click(tabs[2] as HTMLElement);
-    expect(await within(section).findByText("Film d'un ami")).toBeInTheDocument();
-    expect(within(section).queryByText('Film de ma liste')).not.toBeInTheDocument();
-
-    await userEvent.click(tabs[1] as HTMLElement);
-    expect(await within(section).findByText('recommendations 1')).toBeInTheDocument();
-    expect(within(section).getByText('Parce que vous avez aimé Inception')).toBeInTheDocument();
+    const row = await rowSection('Vus par vos amis');
+    expect(within(row).getByText("Film d'un ami")).toBeInTheDocument();
   });
 
   it('signed-in in December: leaves my year review to the account menu', async () => {
@@ -613,36 +482,11 @@ describe('HomePage', () => {
     );
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
+    await screen.findByRole('heading', { name: 'Votre liste à voir', level: 2 });
 
     expect(screen.queryByText('Mon bilan 2026')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /voir mon bilan/i })).not.toBeInTheDocument();
     expect(reviewRequests).toEqual([]);
-  });
-
-  it('signed-in with only a watchlist: Pour vous keeps that single tab', async () => {
-    server.use(
-      authedUserHandler,
-      showcaseHandler,
-      collectionsHandler,
-      ...personalHandlers.slice(0, 1),
-      http.get(`${TEST_API_V1}/users/me/following-watched-movies`, () =>
-        apiJson<'UserWatchedMoviesResponse'>({ items: [], total: null, hasMore: false })
-      ),
-      http.get(`${TEST_API_V1}/users/me/watched-movies`, () =>
-        apiJson<'UserWatchedMoviesResponse'>({ items: [], total: null, hasMore: false })
-      )
-    );
-    renderPage();
-
-    const section = (await screen.findByRole('tab', { name: 'À voir' })).closest(
-      'section'
-    ) as HTMLElement;
-    expect(
-      within(section)
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent)
-    ).toEqual(['À voir']);
   });
 
   it('hover, visitor: the poster offers no library action', async () => {
@@ -656,16 +500,19 @@ describe('HomePage', () => {
     ]);
   });
 
-  it('without hover capability: no kebab on the rails', async () => {
-    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
+  it('shows no personal row to a visitor', async () => {
+    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
-    await screen.findByRole('heading', { name: 'trending 1', level: 3 });
-    expect(screen.queryByRole('button', { name: /plus d’actions/i })).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Actuellement au cinéma', level: 2 });
+    expect(screen.queryByRole('heading', { name: 'Votre liste à voir' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Vus par vos amis' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /parce que vous avez aimé/i })
+    ).not.toBeInTheDocument();
   });
 
-  it('hides an empty row instead of leaving an orphan heading', async () => {
+  it('hides a row with too few films instead of leaving it half empty', async () => {
     server.use(
       authMeGuestHandler,
       collectionsHandler,
@@ -674,7 +521,7 @@ describe('HomePage', () => {
         return apiJson<'MovieShowcaseListResponse'>({
           section,
           theme: null,
-          items: section === 'most-proposed' ? [] : showcaseItems(section, 3),
+          items: showcaseItems(section, section === 'now-playing' ? 3 : 8),
           disclaimer: '',
           tmdbAttributionUrl: '',
         });
@@ -682,56 +529,63 @@ describe('HomePage', () => {
     );
     renderPage();
 
-    await screen.findByRole('heading', { name: /tendances de la semaine/i, level: 2 });
-    await waitFor(() => {
-      expect(screen.queryByRole('heading', { name: /les plus proposés/i })).not.toBeInTheDocument();
-    });
-    const cinema = screen
-      .getByRole('heading', { name: /actuellement au cinéma/i, level: 2 })
-      .closest('section') as HTMLElement;
-    expect(within(cinema).getByTestId('movie-preview-rail')).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Ce soir en streaming', level: 2 });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('heading', { name: 'Actuellement au cinéma' })
+      ).not.toBeInTheDocument()
+    );
   });
 
-  it('shows now playing as a poster grid beside the most proposed list', async () => {
+  it('eager-loads the first posters of the top 10 only', async () => {
     server.use(
       authMeGuestHandler,
       collectionsHandler,
       http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
         const section = requestedShowcaseSection(request);
-        const items = showcaseItems(section, 8).map((item, index) =>
-          section === 'most-proposed' ? { ...item, rank: index + 1, eventCount: 3 } : item
-        );
         return apiJson<'MovieShowcaseListResponse'>({
           section,
           theme: null,
-          items,
-          disclaimer: '',
-          tmdbAttributionUrl: '',
+          items: showcaseItems(section, 8).map((item) =>
+            buildShowcaseItem({ ...item, posterPath: '/p.jpg' })
+          ),
+          disclaimer: 'TMDB',
+          tmdbAttributionUrl: 'https://www.themoviedb.org/',
         });
       })
     );
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Les plus proposés', level: 2 });
-    const cinema = screen
-      .getByRole('heading', { name: /actuellement au cinéma/i, level: 2 })
-      .closest('section') as HTMLElement;
-    await within(cinema).findByRole('heading', { name: 'now-playing 1', level: 3 });
-    expect(within(cinema).queryByTestId('movie-preview-rail')).not.toBeInTheDocument();
-    expect(within(cinema).getAllByRole('heading', { level: 3 })).toHaveLength(8);
+    const loading = (section: HTMLElement) =>
+      Array.from(section.querySelectorAll('[data-testid="movie-preview-rail"] img')).map((img) =>
+        img.getAttribute('loading')
+      );
+    const top = await rowSection('Top 10 du moment');
+    await waitFor(() => expect(loading(top)).toHaveLength(8));
+    expect(loading(top)).toEqual([
+      'eager',
+      'eager',
+      'eager',
+      'lazy',
+      'lazy',
+      'lazy',
+      'lazy',
+      'lazy',
+    ]);
+    const cinema = await rowSection('Actuellement au cinéma');
+    await waitFor(() => expect(loading(cinema)).toHaveLength(8));
+    expect(loading(cinema)).not.toContain('eager');
   });
 
-  it('keeps the most proposed slot while it loads, with now playing already in its grid', async () => {
-    let releaseMostProposed: () => void = () => undefined;
-    const mostProposedGate = new Promise<void>((resolve) => {
-      releaseMostProposed = resolve;
-    });
+  it('filters the home in place from the genre chip', async () => {
+    const genres: (string | null)[] = [];
     server.use(
       authMeGuestHandler,
       collectionsHandler,
-      http.get(`${TEST_API_V1}/movies/showcase`, async ({ request }) => {
+      http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
         const section = requestedShowcaseSection(request);
-        if (section === 'most-proposed') await mostProposedGate;
+        if (section === 'discover') genres.push(params.get('genreIds'));
         return apiJson<'MovieShowcaseListResponse'>({
           section,
           theme: null,
@@ -742,183 +596,32 @@ describe('HomePage', () => {
       })
     );
     renderPage();
+    const user = userEvent.setup();
 
-    const cinema = (
-      await screen.findByRole('heading', { name: /actuellement au cinéma/i, level: 2 })
-    ).closest('section') as HTMLElement;
-    await within(cinema).findByRole('heading', { name: 'now-playing 1', level: 3 });
-    expect(within(cinema).queryByTestId('movie-preview-rail')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Genres' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Horreur' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/?genre=27');
+    expect(await screen.findByRole('heading', { name: 'Horreur', level: 1 })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Les plus proposés', level: 2 })
-    ).toBeInTheDocument();
-    releaseMostProposed();
+      screen.queryByRole('heading', { name: /sans y passer la soirée/i })
+    ).not.toBeInTheDocument();
+    await waitFor(() => expect(genres).toContain('27'));
   });
 
-  it('reports a failed most proposed ranking with a retry instead of dropping the row', async () => {
-    let mostProposedFails = true;
-    server.use(
-      authMeGuestHandler,
-      collectionsHandler,
-      http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
-        const section = requestedShowcaseSection(request);
-        if (section === 'most-proposed' && mostProposedFails) {
-          return apiErrorJson(500, 'internal_error');
-        }
-        return apiJson<'MovieShowcaseListResponse'>({
-          section,
-          theme: null,
-          items: showcaseItems(section, 3),
-          disclaimer: '',
-          tmdbAttributionUrl: '',
-        });
-      })
-    );
-    renderPage();
-
-    const mostProposed = (
-      await screen.findByRole('heading', { name: 'Les plus proposés', level: 2 })
-    ).closest('section') as HTMLElement;
-    expect(
-      await within(mostProposed).findByText('Cette sélection est momentanément indisponible.')
-    ).toBeInTheDocument();
-
-    mostProposedFails = false;
-    await userEvent.click(within(mostProposed).getByRole('button', { name: 'Réessayer' }));
-
-    expect(await within(mostProposed).findByText('most-proposed 1')).toBeInTheDocument();
-  });
-
-  it('affiche les pastilles de genre en onglets', async () => {
+  it('opens a filtered address on its filters, each one removable', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
-    renderPage();
-
-    const tablist = await screen.findByRole('tablist', { name: /genre/i });
-    const tabs = within(tablist).getAllByRole('tab');
-    expect(tabs[0]).toHaveAccessibleName(/tous/i);
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-  });
-
-  it('exposes the streaming row with its platforms', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
-    renderPage();
+    renderPage('/?genre=27&plateforme=netflix');
 
     expect(
-      await screen.findByRole('heading', { name: /ce soir en streaming/i, level: 2 })
+      await screen.findByRole('heading', { name: 'Horreur, Netflix', level: 1 })
     ).toBeInTheDocument();
-    const tablist = screen.getByRole('tablist', { name: /plateforme/i });
-    expect(within(tablist).getByRole('tab', { name: 'Netflix' })).toBeInTheDocument();
-    expect(within(tablist).getByRole('tab', { name: 'Disney+' })).toBeInTheDocument();
-  });
+    await screen.findByRole('heading', { name: 'Top 10 du moment', level: 2 });
 
-  it('shows each streaming platform by its logo, still named for screen readers', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
-    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre Netflix' }));
 
-    const tablist = await screen.findByRole('tablist', { name: /plateforme/i });
-    const tabs = within(tablist).getAllByRole('tab');
-    expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
-      'Netflix',
-      'Prime Video',
-      'Disney+',
-      'Canal+',
-      'Apple TV',
-    ]);
-    for (const tab of tabs) {
-      expect(tab).toHaveTextContent('');
-      expect(tab.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
-    }
-  });
-
-  it('shows no personal row to a visitor', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
-    renderPage();
-
-    await screen.findByRole('heading', { name: /sans y passer la soirée/i, level: 1 });
-    expect(screen.queryByRole('heading', { name: 'Pour vous' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /dans votre liste/i })).not.toBeInTheDocument();
-  });
-
-  it('orders the sections: Pour vous, trending, streaming, cinema beside the most proposed', async () => {
-    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
-    renderPage();
-
-    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
-    await screen.findByRole('heading', { name: 'Les plus proposés', level: 2 });
-    const order = screen
-      .getAllByRole('heading', { level: 2 })
-      .map((heading) => heading.textContent ?? '');
-    const index = (name: string) => order.findIndex((text) => text.startsWith(name));
-    expect(index('Pour vous')).toBeLessThan(index('Tendances de la semaine'));
-    expect(index('Tendances de la semaine')).toBeLessThan(index('Ce soir en streaming'));
-    expect(index('Ce soir en streaming')).toBeLessThan(index('Actuellement au cinéma'));
-    expect(index('Actuellement au cinéma')).toBeLessThan(index('Les plus proposés'));
-  });
-
-  it('eager-loads the first posters of the first rendered rail only', async () => {
-    const posterShowcaseHandler = http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
-      const section = requestedShowcaseSection(request);
-      return apiJson<'MovieShowcaseListResponse'>({
-        section,
-        theme: null,
-        items: showcaseItems(section, 4).map((item) =>
-          buildShowcaseItem({ ...item, posterPath: '/p.jpg' })
-        ),
-        disclaimer: 'TMDB',
-        tmdbAttributionUrl: 'https://www.themoviedb.org/',
-      });
-    });
-    let releaseWatchlist: () => void = () => undefined;
-    const watchlistGate = new Promise<void>((resolve) => {
-      releaseWatchlist = resolve;
-    });
-    const posterWatchlistHandler = http.get(`${TEST_API_V1}/watchlist`, async () => {
-      await watchlistGate;
-      return apiJson<'WatchlistResponse'>({
-        items: [
-          mockWatchlistItem({
-            tmdbId: 501,
-            mediaType: 'movie',
-            title: 'Film de ma liste',
-            year: '2021',
-            posterPath: '/w.jpg',
-            createdAt: '2026-01-01T00:00:00Z',
-          }),
-        ],
-        total: 1,
-        hasMore: false,
-      });
-    });
-    const railImages = (heading: RegExp) => {
-      const section = screen.getByRole('heading', { name: heading, level: 2 }).closest('section');
-      return Array.from(section?.querySelectorAll('img') ?? []);
-    };
-    const railLoading = (heading: RegExp) =>
-      railImages(heading).map((img) => img.getAttribute('loading'));
-
-    server.use(
-      authedUserHandler,
-      posterWatchlistHandler,
-      posterShowcaseHandler,
-      collectionsHandler,
-      ...personalHandlers
-    );
-    const { unmount } = renderPage();
-
-    await waitFor(() => expect(railImages(/tendances de la semaine/i)).toHaveLength(4));
-    expect(screen.queryByRole('tab', { name: 'À voir' })).not.toBeInTheDocument();
-    expect(railLoading(/tendances de la semaine/i)).toEqual(['lazy', 'lazy', 'lazy', 'lazy']);
-
-    releaseWatchlist();
-    await screen.findByRole('tab', { name: 'À voir' });
-    expect(railLoading(/pour vous/i)).toEqual(['eager']);
-    expect(railLoading(/tendances de la semaine/i)).toEqual(['lazy', 'lazy', 'lazy', 'lazy']);
-    unmount();
-
-    server.use(authMeGuestHandler, posterShowcaseHandler, collectionsHandler);
-    renderPage();
-
-    await waitFor(() => expect(railImages(/tendances de la semaine/i)).toHaveLength(4));
-    expect(railLoading(/tendances de la semaine/i)).toEqual(['eager', 'eager', 'eager', 'lazy']);
+    expect(screen.getByTestId('location')).toHaveTextContent('/?genre=27');
+    expect(await screen.findByRole('heading', { name: 'Horreur', level: 1 })).toBeInTheDocument();
   });
 
   it('leads to movie night creation from the top, without the old bottom band', async () => {
@@ -926,7 +629,7 @@ describe('HomePage', () => {
     renderPage();
 
     const create = await screen.findByRole('link', { name: 'Créer une soirée' });
-    const firstRow = await screen.findByRole('heading', { name: /tendances de la semaine/i });
+    const firstRow = await screen.findByRole('heading', { name: 'Top 10 du moment' });
     expect(create).toHaveAttribute('href', '/new');
     expect(create.compareDocumentPosition(firstRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
@@ -959,20 +662,37 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps a valid tab panel even when the section fails', async () => {
+  it('retries a failed row on demand', async () => {
+    let cinemaFails = true;
     server.use(
       authMeGuestHandler,
       collectionsHandler,
-      http.get(`${TEST_API_V1}/movies/showcase`, () => new HttpResponse(null, { status: 503 }))
+      http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
+        const section = requestedShowcaseSection(request);
+        if (section === 'now-playing' && cinemaFails) return apiErrorJson(500, 'internal_error');
+        return apiJson<'MovieShowcaseListResponse'>({
+          section,
+          theme: null,
+          items: showcaseItems(section, 8),
+          disclaimer: '',
+          tmdbAttributionUrl: '',
+        });
+      })
     );
     renderPage();
 
-    const tabs = await screen.findAllByRole('tab', { selected: true });
-    expect(tabs.length).toBeGreaterThan(0);
-    for (const tab of tabs) {
-      const panelId = tab.getAttribute('aria-controls');
-      expect(panelId).toBeTruthy();
-      expect(document.getElementById(panelId as string)).not.toBeNull();
-    }
+    const top = await rowSection('Actuellement au cinéma');
+    await waitFor(() =>
+      expect(
+        within(top).getByText('Cette sélection est momentanément indisponible.')
+      ).toBeInTheDocument()
+    );
+
+    cinemaFails = false;
+    await userEvent.click(within(top).getByRole('button', { name: 'Réessayer' }));
+
+    expect(
+      await within(await rowSection('Actuellement au cinéma')).findByText('now-playing 1')
+    ).toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
+import { buildMovieDetails } from '@/test-utils/movieDetails';
 import { http } from 'msw';
 import { apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import {
@@ -195,7 +196,14 @@ describe('accessibility (axe)', () => {
   }
 
   it("HomePage n'a pas de violations", async () => {
-    server.use(...showcaseHandlers());
+    server.use(
+      ...showcaseHandlers(),
+      http.get(`${TEST_API_V1}/movies/tmdb/:tmdbId/details`, () =>
+        apiJson<'MovieDetailsResponse'>(
+          buildMovieDetails({ tmdbId: 2001, title: 'Film vitrine', overview: 'Un film.' })
+        )
+      )
+    );
     const { container, queryClient } = renderPage(<HomePage />);
     await assertNoViolations(container, queryClient);
   });

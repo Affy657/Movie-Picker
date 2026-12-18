@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchFollowingWatchedMovies } from '@/features/profile/api/profileApi';
 import { fetchMyWatchedMovies } from '@/features/library/api/watchedApi';
@@ -5,7 +6,10 @@ import { useWatchlist } from '@/features/movies/hooks/useWatchlist';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import type { WatchlistItem } from '@/features/movies/api/watchlistApi';
-import type { PersonalRowItem } from './HomeForYou';
+import type { AddTitleBody } from '@/shared/types/movie';
+import type { RecommendationSeed } from './homeFeedPlan';
+
+export type PersonalRowItem = AddTitleBody;
 
 const FRIENDS_TAKE = 20;
 const WATCHLIST_TAKE = 20;
@@ -51,4 +55,28 @@ export function useRecommendationSeed(enabled: boolean) {
     seedTitle: seed?.title,
     isPending: enabled && query.isPending,
   };
+}
+
+const RECOMMENDATION_SEEDS_TAKE = 3;
+
+export function useRecommendationSeeds(enabled: boolean) {
+  const query = useQuery({
+    queryKey: queryKeys.watched.latest(RECOMMENDATION_SEEDS_TAKE),
+    queryFn: ({ signal }) => fetchMyWatchedMovies(RECOMMENDATION_SEEDS_TAKE, signal),
+    enabled,
+  });
+  const movies = enabled ? query.data?.items : undefined;
+  const seeds = useMemo<RecommendationSeed[]>(
+    () =>
+      (movies ?? [])
+        .filter(
+          (movie, index, all) =>
+            all.findIndex(
+              (other) => other.tmdbId === movie.tmdbId && other.mediaType === movie.mediaType
+            ) === index
+        )
+        .map((movie) => ({ tmdbId: movie.tmdbId, mediaType: movie.mediaType, title: movie.title })),
+    [movies]
+  );
+  return { seeds, isPending: enabled && query.isPending };
 }

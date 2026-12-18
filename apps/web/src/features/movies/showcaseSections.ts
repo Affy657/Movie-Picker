@@ -8,7 +8,7 @@ import {
 } from '@/features/movies/api/showcaseApi';
 
 export type ShowcaseListVariant =
-  Exclude<ShowcaseSection, 'director' | 'theme' | 'collection'> | 'search';
+  Exclude<ShowcaseSection, 'director' | 'theme' | 'collection' | 'discover'> | 'search';
 
 export const THEME_LABEL_KEYS: Record<ShowcaseTheme, TranslationKey> = {
   noel: 'showcase.themes.noel',

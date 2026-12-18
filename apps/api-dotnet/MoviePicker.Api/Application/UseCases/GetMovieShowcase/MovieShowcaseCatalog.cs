@@ -13,7 +13,33 @@ public static class MovieShowcaseSections
     public const string Provider = "provider";
     public const string Recommendations = "recommendations";
     public const string Director = "director";
+    public const string Discover = "discover";
 }
+
+public static class MovieShowcaseDecades
+{
+    public const string Before1970 = "before-1970";
+    public const string Seventies = "1970";
+    public const string Eighties = "1980";
+    public const string Nineties = "1990";
+    public const string TwoThousands = "2000";
+    public const string TwentyTens = "2010";
+    public const string TwentyTwenties = "2020";
+}
+
+public static class MovieShowcaseSorts
+{
+    public const string Popular = "popular";
+    public const string TopRated = "top-rated";
+}
+
+public sealed record ShowcaseDiscoveryFilters(
+    IReadOnlyList<int> GenreIds,
+    string? Theme,
+    string? Provider,
+    string? Decade,
+    bool Recent,
+    bool TopRated);
 
 public static class MovieShowcaseCatalog
 {
@@ -23,6 +49,11 @@ public static class MovieShowcaseCatalog
     public const int MostProposedWindowMonths = 6;
     public const int MaxSeedTmdbId = 10_000_000;
     public const int PreviewPosterCount = 3;
+    public const int DiscoverPages = 2;
+    public const int DiscoverVoteCountMin = 50;
+    public const int RecentVoteCountMin = 20;
+    public const int TopRatedVoteCountMin = 300;
+    public const string SubscriptionMonetization = "flatrate";
 
     private const int A24CompanyId = 41_077;
     private const int AcclaimedVoteCountMin = 3_000;
@@ -69,6 +100,22 @@ public static class MovieShowcaseCatalog
         };
 
     public static IReadOnlyList<string> ProviderKeys { get; } = [.. ProviderIds.Keys];
+
+    private static readonly Dictionary<string, (int? From, int? To)> DecadeYears =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [MovieShowcaseDecades.Before1970] = (null, 1969),
+            [MovieShowcaseDecades.Seventies] = (1970, 1979),
+            [MovieShowcaseDecades.Eighties] = (1980, 1989),
+            [MovieShowcaseDecades.Nineties] = (1990, 1999),
+            [MovieShowcaseDecades.TwoThousands] = (2000, 2009),
+            [MovieShowcaseDecades.TwentyTens] = (2010, 2019),
+            [MovieShowcaseDecades.TwentyTwenties] = (2020, 2029),
+        };
+
+    public static IReadOnlyList<string> DecadeKeys { get; } = [.. DecadeYears.Keys];
+
+    public static IReadOnlyList<string> SortKeys { get; } = [MovieShowcaseSorts.Popular, MovieShowcaseSorts.TopRated];
 
     private static readonly HashSet<int> TmdbMovieGenreIds =
     [
@@ -202,6 +249,75 @@ public static class MovieShowcaseCatalog
             WatchProviderIds: [id],
             WatchRegion: watchRegion);
     }
+
+    public static TmdbDiscoveryCriteria? CriteriaForDiscovery(
+        ShowcaseDiscoveryFilters filters,
+        string region,
+        DateOnly today)
+    {
+        var themed = BaseDiscoveryCriteria(filters);
+        var (decadeFrom, decadeTo) = DecadeBounds(filters.Decade);
+        var yearFrom = Later(themed.YearFrom, decadeFrom);
+        var yearTo = Earlier(themed.YearTo, decadeTo);
+        DateOnly? releasedFrom = filters.Recent ? today.AddYears(-1) : null;
+        if (yearFrom > yearTo || yearTo < releasedFrom?.Year)
+            return null;
+
+        return themed with
+        {
+            YearFrom = yearFrom,
+            YearTo = yearTo,
+            VoteCountMin = VoteFloor(filters, themed.VoteCountMin),
+            SortBy = filters.TopRated ? VoteAverageDescending : themed.SortBy,
+            ReleasedFrom = releasedFrom,
+            ReleasedTo = filters.Recent ? today : null,
+            WatchProviderIds = ProviderId(filters.Provider) is int providerId ? [providerId] : null,
+            WatchRegion = filters.Provider is null ? null : WatchRegion.Of(region),
+            SubscriptionOnly = filters.Provider is not null,
+        };
+    }
+
+    private static TmdbDiscoveryCriteria BaseDiscoveryCriteria(ShowcaseDiscoveryFilters filters)
+    {
+        if (filters.Theme is not null)
+            return CriteriaForTheme(filters.Theme) ?? throw new ArgumentException("Unknown theme", nameof(filters));
+        return new TmdbDiscoveryCriteria(GenreIds: filters.GenreIds.Count > 0 ? filters.GenreIds : null);
+    }
+
+    public static (int? From, int? To) DecadeBounds(string? decade) =>
+        decade is not null && DecadeYears.TryGetValue(decade, out var years) ? years : (null, null);
+
+    public static int? ProviderId(string? provider) =>
+        provider is not null && ProviderIds.TryGetValue(provider, out var id) ? id : null;
+
+    private static int VoteFloor(ShowcaseDiscoveryFilters filters, int? themeFloor)
+    {
+        var floor = filters switch
+        {
+            { TopRated: true } => TopRatedVoteCountMin,
+            { Recent: true } => RecentVoteCountMin,
+            _ => DiscoverVoteCountMin,
+        };
+        return Math.Max(floor, themeFloor ?? 0);
+    }
+
+    private static int? Later(int? a, int? b) => (a, b) switch
+    {
+        (null, _) => b,
+        (_, null) => a,
+        _ => Math.Max(a.Value, b.Value),
+    };
+
+    private static int? Earlier(int? a, int? b) => (a, b) switch
+    {
+        (null, _) => b,
+        (_, null) => a,
+        _ => Math.Min(a.Value, b.Value),
+    };
+
+    public static string? DecadeKey(string? decade) => CatalogKey(DecadeKeys, decade);
+
+    public static string? SortKey(string? sort) => CatalogKey(SortKeys, sort);
 
     public static IReadOnlyList<int>? HandPickedMoviesForTheme(string? theme) =>
         !string.IsNullOrWhiteSpace(theme) && HandPickedThemes.TryGetValue(theme.Trim(), out var tmdbIds)

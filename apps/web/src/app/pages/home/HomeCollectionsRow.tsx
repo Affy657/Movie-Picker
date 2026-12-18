@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import InlineError from '@/shared/components/InlineError';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { useTranslation } from '@/shared/i18n';
@@ -7,12 +6,12 @@ import { ROUTES } from '@/app/routes';
 import MoviePreviewRow, { MoviePreviewRail } from '@/features/movies/components/MoviePreviewRow';
 import MovieCollectionCard from '@/features/movies/components/MovieCollectionCard';
 import { useMovieCollections } from '@/features/movies/hooks/useMovieShowcase';
-import { RAIL_PREVIEW_COUNT } from './HomeShowcaseRow';
-import styles from './HomeShowcaseRow.module.css';
+import styles from './HomeCollectionsRow.module.css';
 import { collectionDisplayName } from '@/features/movies/utils/collectionName';
 import { collectionPosterSources } from '@/features/movies/utils/posterStack';
 
 const SKELETON_CARDS = 6;
+const RAIL_PREVIEW_COUNT = 20;
 
 const COLLECTION_CARD_HEIGHT = 102;
 
@@ -26,7 +25,7 @@ export default function HomeCollectionsRow() {
   if (collections.isPending) {
     body = (
       <SkeletonScreen label={t('showcase.loading')}>
-        <ul className={clsx(styles.skeletonGrid, styles.skeletonGridWide)}>
+        <ul className={styles.skeletonGrid}>
           {Array.from({ length: SKELETON_CARDS }, (_, index) => (
             <li key={index} className={styles.skeletonCard}>
               <Skeleton variant="block" height={COLLECTION_CARD_HEIGHT} />

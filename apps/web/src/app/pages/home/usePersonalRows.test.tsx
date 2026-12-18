@@ -10,8 +10,10 @@ import { TEST_API_V1, mockWatchlistItem } from '@/mocks/handlers';
 import {
   useFriendsWatchedRow,
   useRecommendationSeed,
+  useRecommendationSeeds,
   useWatchlistRow,
 } from '@/app/pages/home/usePersonalRows';
+import { server } from '@/mocks/server';
 import { setBaseHandlers } from '@/mocks/server';
 
 const matrixToWatch = mockWatchlistItem({
@@ -84,5 +86,35 @@ describe('home personal rows once the account is gone', () => {
 
     expect(result.current.seedTmdbId).toBeUndefined();
     expect(result.current.seedTitle).toBeUndefined();
+  });
+
+  it('takes up to three distinct recent films as recommendation seeds', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/watched-movies`, ({ request }) => {
+        expect(new URL(request.url).searchParams.get('take')).toBe('3');
+        return apiJson<'UserWatchedMoviesResponse'>({
+          items: [
+            matrixWatched,
+            buildWatchedMovie({ tmdbId: 603, title: 'Matrix', watchedAt: '2026-01-01T00:00:00Z' }),
+            buildWatchedMovie({ tmdbId: 27205, title: 'Inception' }),
+          ],
+          total: null,
+          hasMore: false,
+        });
+      })
+    );
+    const { result, rerender } = renderHook(({ enabled }) => useRecommendationSeeds(enabled), {
+      initialProps: { enabled: true },
+      wrapper: freshWrapper(),
+    });
+    await waitFor(() => expect(result.current.seeds).toHaveLength(2));
+    expect(result.current.seeds).toEqual([
+      { tmdbId: 603, mediaType: 'movie', title: 'Matrix' },
+      { tmdbId: 27205, mediaType: 'movie', title: 'Inception' },
+    ]);
+
+    rerender({ enabled: false });
+
+    expect(result.current.seeds).toEqual([]);
   });
 });

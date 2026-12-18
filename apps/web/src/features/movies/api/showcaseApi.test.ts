@@ -32,3 +32,35 @@ describe('director showcase', () => {
     );
   });
 });
+
+describe('discover showcase', () => {
+  it('asks for every filter of the home page at once', async () => {
+    mockFetchApi.mockResolvedValue({ section: 'discover', items: [] });
+
+    await fetchMovieShowcase({
+      section: 'discover',
+      genreIds: [27],
+      provider: 'netflix',
+      decade: '1990',
+      recent: true,
+      sort: 'top-rated',
+    });
+
+    expect(mockFetchApi).toHaveBeenCalledWith(
+      '/movies/showcase?section=discover&genreIds=27&provider=netflix&decade=1990&recent=true&sort=top-rated',
+      undefined
+    );
+  });
+
+  it('caches each decade, recency and order apart', () => {
+    const base = { section: 'discover' as const, genreIds: [27] };
+    const keys = [
+      showcaseQueryKey(base),
+      showcaseQueryKey({ ...base, decade: '1990' }),
+      showcaseQueryKey({ ...base, recent: true }),
+      showcaseQueryKey({ ...base, sort: 'top-rated' }),
+    ].map((key) => JSON.stringify(key));
+
+    expect(new Set(keys).size).toBe(4);
+  });
+});
