@@ -74,6 +74,13 @@ public sealed class StubTmdbMovieSearch : ITmdbMovieSearch
         => Task.FromResult<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>>(
             keys.Distinct().ToDictionary(key => key, key => (TmdbMovieEnrichment?)StubEnrichment(key.TmdbId)));
 
+    public Task<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>> RefreshEnrichmentsAsync(
+        IReadOnlyCollection<(int TmdbId, MovieMediaType MediaType)> keys,
+        string region,
+        CatalogLanguage language,
+        CancellationToken ct = default)
+        => GetEnrichmentsAsync(keys, region, language, ct);
+
     private static readonly string[] Cast = new[] { "Actrice Stub", "Acteur Stub" };
     private static readonly string[] Genres = new[] { "Science-fiction", "Drame" };
     private static readonly int[] GenreIds = new[] { 878, 18 };

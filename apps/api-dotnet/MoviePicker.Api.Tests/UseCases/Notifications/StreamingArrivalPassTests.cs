@@ -46,7 +46,7 @@ public sealed class StreamingArrivalPassTests
         _dedup = new InMemoryNotificationDedupRepository(_clock);
         _sender.Setup(s => s.SendAsync(It.IsAny<PushSubscription>(), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        _tmdb.Setup(t => t.GetEnrichmentsAsync(
+        _tmdb.Setup(t => t.RefreshEnrichmentsAsync(
                 It.IsAny<IReadOnlyCollection<(int, MovieMediaType)>>(),
                 It.IsAny<string>(),
                 It.IsAny<CatalogLanguage>(),
@@ -149,6 +149,33 @@ public sealed class StreamingArrivalPassTests
         var known = Assert.Single(await _titles.ListAsync([new MovieListTitle(Dune, MovieMediaType.Movie)]));
         Assert.Equal([Netflix], known.KnownProviderIds);
         Assert.Equal(HalfPastSixInParis, known.CheckedAt);
+    }
+
+    [Fact]
+    public async Task RunAsync_AsksTmdbAgainRatherThanReadingTheCache_SoTheWatchlistPagesFindTheOffersFresh()
+    {
+        await AccountAsync(Lea);
+        await GroupAsync("Cinéphiles", Lea, [], (Dune, "Dune : Deuxième partie"));
+        Offers(Dune, (Netflix, "Netflix", "flatrate"));
+
+        var dune = (Dune, MovieMediaType.Movie);
+
+        await Pass().RunAsync();
+
+        _tmdb.Verify(
+            t => t.RefreshEnrichmentsAsync(
+                It.Is<IReadOnlyCollection<(int, MovieMediaType)>>(keys => keys.Contains(dune)),
+                It.IsAny<string>(),
+                CatalogLanguage.French,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        _tmdb.Verify(
+            t => t.GetEnrichmentsAsync(
+                It.IsAny<IReadOnlyCollection<(int, MovieMediaType)>>(),
+                It.IsAny<string>(),
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]

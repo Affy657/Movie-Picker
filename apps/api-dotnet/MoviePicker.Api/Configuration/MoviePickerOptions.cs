@@ -15,7 +15,7 @@ public sealed class MoviePickerOptions
 
     public string TmdbWatchProvidersRegion { get; set; } = DefaultWatchProvidersRegion;
 
-    public int TmdbEnrichmentCacheHours { get; set; } = 24;
+    public int TmdbEnrichmentCacheHours { get; set; } = 48;
 
     public int TmdbHttpTimeoutSeconds { get; set; } = 3;
 

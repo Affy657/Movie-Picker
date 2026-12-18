@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
+using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.Ports;
 
 namespace MoviePicker.Api.Infrastructure.Tmdb;
@@ -27,13 +28,13 @@ public sealed partial class TmdbMovieSearch
         if (!_options.HasTmdbCredentials)
             throw new HttpRequestException("TMDB credentials are missing: set TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY");
 
-        if (_cache.TryGetValue(cacheKey, out object? boxed))
+        if (_cache.TryGetValue(cacheKey, out object? boxed) && boxed is T or TmdbNotFoundMarker)
         {
-            if (boxed is T cached)
-                return cached;
-            if (boxed is TmdbNotFoundMarker)
-                return null;
+            CacheTelemetry.RecordLookup(cacheKey, hit: true);
+            return boxed as T;
         }
+
+        CacheTelemetry.RecordLookup(cacheKey, hit: false);
 
         try
         {

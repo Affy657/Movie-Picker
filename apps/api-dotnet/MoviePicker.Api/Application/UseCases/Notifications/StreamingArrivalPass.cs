@@ -92,7 +92,7 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
             return Nothing;
 
         var region = WatchRegion.Of(_options.TmdbWatchProvidersRegion);
-        var offers = await _tmdb.GetEnrichmentsAsync(
+        var offers = await _tmdb.RefreshEnrichmentsAsync(
             [.. due.Select(title => (title.TmdbId, title.MediaType))], region, CatalogLanguage.French, ct);
 
         var arrivals = new List<StreamingArrival>();
