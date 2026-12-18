@@ -2,6 +2,9 @@ export const queryKeys = {
   auth: {
     me: ['auth', 'me'] as const,
     sessions: ['auth', 'sessions'] as const,
+    assistantConnections: ['auth', 'assistant-connections'] as const,
+    assistantAuthorization: (requestId: string) =>
+      ['auth', 'assistant-authorization', requestId] as const,
     passkeys: ['auth', 'passkeys'] as const,
     avatarFrames: ['auth', 'avatar-frames'] as const,
   },

@@ -68,6 +68,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureMovieRatingIndexes(plan);
         EnsurePasswordResetTokenIndexes(plan);
         EnsureEmailVerificationTokenIndexes(plan);
+        EnsureAssistantIndexes(plan);
         EnsureKnownDeviceIndexes(plan);
         EnsurePushSubscriptionIndexes(plan);
         EnsureFollowIndexes(plan);
@@ -264,6 +265,48 @@ public sealed class MongoIndexInitializer : IHostedService
             Builders<PasswordResetTokenDocument>.IndexKeys.Ascending(x => x.ExpiresAtUtc),
             new CreateIndexOptions { Name = "password_reset_tokens_expires_ttl", ExpireAfter = TimeSpan.Zero });
         plan.Create("password_reset_tokens", tokenHash, byUser, ttl);
+    }
+
+    private static void EnsureAssistantIndexes(MongoIndexPlan plan)
+    {
+        var requestKeys = Builders<AssistantAuthorizationRequestDocument>.IndexKeys;
+        plan.Create(
+            MongoAssistantAuthorizationRepository.CollectionName,
+            new CreateIndexModel<AssistantAuthorizationRequestDocument>(
+                requestKeys.Ascending(request => request.CodeHash),
+                new CreateIndexOptions { Name = "assistant_authorization_requests_codeHash", Sparse = true }),
+            new CreateIndexModel<AssistantAuthorizationRequestDocument>(
+                requestKeys.Ascending(request => request.UserId),
+                new CreateIndexOptions { Name = "assistant_authorization_requests_userId", Sparse = true }),
+            new CreateIndexModel<AssistantAuthorizationRequestDocument>(
+                requestKeys.Ascending(request => request.ExpiresAt),
+                new CreateIndexOptions { Name = "assistant_authorization_requests_expires_ttl", ExpireAfter = TimeSpan.Zero }));
+
+        var connectionKeys = Builders<AssistantConnectionDocument>.IndexKeys;
+        plan.Create(
+            MongoAssistantConnectionRepository.ConnectionsCollectionName,
+            new CreateIndexModel<AssistantConnectionDocument>(
+                connectionKeys.Ascending(connection => connection.UserId),
+                new CreateIndexOptions { Name = "assistant_connections_userId" }),
+            new CreateIndexModel<AssistantConnectionDocument>(
+                connectionKeys.Ascending(connection => connection.ExpiresAt),
+                new CreateIndexOptions { Name = "assistant_connections_expires_ttl", ExpireAfter = TimeSpan.Zero }));
+
+        var tokenKeys = Builders<AssistantTokenDocument>.IndexKeys;
+        plan.Create(
+            MongoAssistantConnectionRepository.TokensCollectionName,
+            new CreateIndexModel<AssistantTokenDocument>(
+                tokenKeys.Ascending(token => token.TokenHash),
+                new CreateIndexOptions { Name = "assistant_tokens_tokenHash_unique", Unique = true }),
+            new CreateIndexModel<AssistantTokenDocument>(
+                tokenKeys.Ascending(token => token.ConnectionId),
+                new CreateIndexOptions { Name = "assistant_tokens_connectionId" }),
+            new CreateIndexModel<AssistantTokenDocument>(
+                tokenKeys.Ascending(token => token.UserId),
+                new CreateIndexOptions { Name = "assistant_tokens_userId" }),
+            new CreateIndexModel<AssistantTokenDocument>(
+                tokenKeys.Ascending(token => token.ExpiresAt),
+                new CreateIndexOptions { Name = "assistant_tokens_expires_ttl", ExpireAfter = TimeSpan.Zero }));
     }
 
     private static void EnsureEmailVerificationTokenIndexes(MongoIndexPlan plan)

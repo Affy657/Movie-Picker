@@ -39,6 +39,8 @@ public sealed class DeleteAccountHandlerTests
         public InMemoryAvatarPhotoRepository AvatarPhotos { get; } = new();
         public InMemoryBannerPhotoRepository BannerPhotos { get; } = new();
         public InMemoryKnownDeviceRepository KnownDevices { get; } = new();
+        public InMemoryAssistantConnectionRepository AssistantConnections { get; } = new();
+        public InMemoryAssistantAuthorizationRepository AssistantAuthorizations { get; } = new();
         public Mock<IAuthSessionInvalidator> Sessions { get; } = new();
         public Mock<IPushNotificationSender> PushSender { get; } = new();
         public IdentityPasswordHasher Hasher { get; } = new IdentityPasswordHasher();
@@ -80,6 +82,8 @@ public sealed class DeleteAccountHandlerTests
                 AvatarPhotos,
                 BannerPhotos,
                 KnownDevices,
+                AssistantConnections,
+                AssistantAuthorizations,
                 Sessions.Object,
                 Handover(Events),
                 new InMemoryUnitOfWork(),
@@ -142,6 +146,21 @@ public sealed class DeleteAccountHandlerTests
         await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "abcd1234" }, recentlyAuthenticated: true);
 
         Assert.Null(await f.BannerPhotos.GetByKeyAsync(key));
+    }
+
+    [Fact]
+    public async Task HandleAsync_DisconnectsTheAssistants()
+    {
+        var f = new Fixture();
+        var user = await SeedUserAsync(f, "abcd1234");
+        var now = DateTimeOffset.UtcNow;
+        await f.AssistantConnections.AddConnectionAsync(new AssistantConnection { UserId = user.Id, ClientName = "Claude", ExpiresAt = now.AddDays(30) });
+        await f.AssistantConnections.AddConnectionAsync(new AssistantConnection { UserId = "someone-else", ClientName = "Claude", ExpiresAt = now.AddDays(30) });
+
+        await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "abcd1234" }, recentlyAuthenticated: true);
+
+        Assert.Empty(await f.AssistantConnections.ListConnectionsAsync(user.Id, now));
+        Assert.Single(await f.AssistantConnections.ListConnectionsAsync("someone-else", now));
     }
 
     [Fact]
@@ -763,6 +782,8 @@ public sealed class DeleteAccountHandlerTests
             f.AvatarPhotos,
             f.BannerPhotos,
             f.KnownDevices,
+            f.AssistantConnections,
+            f.AssistantAuthorizations,
             f.Sessions.Object,
             f.Handover(events.Object),
             new InMemoryUnitOfWork(),

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Connecter Claude à votre compte** : ajoutez Movie Picker comme connecteur dans Claude, et il peut consulter vos soirées, vos groupes et vos listes, chercher un film, puis proposer, voter, marquer un film vu ou le noter à votre place si vous l’y autorisez. Rien ne se supprime par ce biais. L’adresse à ajouter et la liste des assistants connectés, avec de quoi leur retirer l’accès, sont dans Paramètres, Connexion et sécurité.
+
 ## [1.80.0] - 2026-12-18
 
 ### Added

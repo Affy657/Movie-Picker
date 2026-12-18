@@ -3,7 +3,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Logging.Console;
+using MoviePicker.Api.Application.UseCases.Assistants;
 using MoviePicker.Api.Infrastructure;
+using MoviePicker.Api.Infrastructure.Assistants.Mcp;
 using MoviePicker.Api.Infrastructure.Web;
 using MoviePicker.Api.Infrastructure.Web.OpenApi;
 
@@ -58,6 +60,7 @@ builder.Services.AddMoviePickerRateLimiter(builder.Environment);
 builder.Services.AddMoviePickerRequestTimeouts();
 
 builder.Services.AddMoviePickerForwardedHeaders();
+builder.Services.AddAssistantMcpServer();
 builder.Services
     .AddControllers(o =>
     {
@@ -110,12 +113,19 @@ app.UseCors(MoviePicker.Api.Infrastructure.ServiceCollectionExtensions.CorsPolic
 app.UseExceptionHandler(errorApp => errorApp.Run(UnhandledExceptionResponse.WriteAsync));
 app.UseRequestTimeouts();
 app.UseAuthentication();
+app.UseWhen(
+    context => context.Request.Path.StartsWithSegments(AssistantEndpoints.McpPath),
+    branch => branch.UseMiddleware<AssistantMcpGate>());
 app.UseRateLimiter();
 app.UseAuthorization();
 
 app.UseStatusCodePages(ApiStatusCodePage.WriteAsync);
 
 app.MapControllers();
+
+app.MapMcp(AssistantEndpoints.McpPath)
+    .RequireAuthorization(AuthPolicies.Assistant)
+    .RequireRateLimiting(RateLimitingExtensions.AssistantMcpPolicy);
 
 app.MapGet("/", () => Results.Json(new
 {

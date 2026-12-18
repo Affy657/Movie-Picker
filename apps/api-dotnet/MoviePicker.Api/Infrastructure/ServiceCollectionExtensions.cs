@@ -10,6 +10,7 @@ using MoviePicker.Api.Application.Banners;
 using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
+using MoviePicker.Api.Application.UseCases.Assistants;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
@@ -41,6 +42,7 @@ using MoviePicker.Api.Application.UseCases.Watchers;
 using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Infrastructure.Assistants;
 using MoviePicker.Api.Infrastructure.BackgroundServices;
 using MoviePicker.Api.Infrastructure.Caching;
 using MoviePicker.Api.Infrastructure.DoesTheDogDie;
@@ -139,6 +141,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFinishedEventWatchlistPass, FinishedEventWatchlistPass>();
         services.AddHttpClient(HttpWebShellSource.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(3));
         services.AddHttpClient(GoogleProfilePhotoSource.HttpClientName);
+        services.AddHttpClient(AllowListedAssistantClientRegistry.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(5))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        services.AddSingleton<IAssistantClientRegistry, AllowListedAssistantClientRegistry>();
+        services.AddSingleton(sp => new AssistantEndpoints(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.ResolvedApiBaseUrl()));
         services.AddSingleton<IGoogleProfilePhotoSource, GoogleProfilePhotoSource>();
         services.AddSingleton<IWebShellSource, HttpWebShellSource>();
         services.AddScoped<ICatalogWarmPass, CatalogWarmPass>();

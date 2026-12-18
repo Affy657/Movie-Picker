@@ -44,6 +44,18 @@ public static class Errors
     public static NotFoundException SessionNotFound() =>
         new("Session not found", ErrorCodes.SessionNotFound);
 
+    public static BadRequestException AssistantClientNotAllowed() =>
+        new("This assistant is not allowed to connect", ErrorCodes.AssistantClientNotAllowed);
+
+    public static NotFoundException AssistantAuthorizationExpired() =>
+        new("This connection request has expired", ErrorCodes.AssistantAuthorizationExpired);
+
+    public static ForbiddenException AssistantAuthorizationOtherBrowser() =>
+        new("This connection request was started in another browser", ErrorCodes.AssistantAuthorizationOtherBrowser);
+
+    public static NotFoundException AssistantConnectionNotFound() =>
+        new("Assistant connection not found", ErrorCodes.AssistantConnectionNotFound);
+
     public static NotFoundException MovieListNotFound() =>
         new("List not found", ErrorCodes.ListNotFound);
 

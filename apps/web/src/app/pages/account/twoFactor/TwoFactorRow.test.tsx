@@ -6,13 +6,18 @@ import { http, HttpResponse } from 'msw';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
-import { activeSessionsHandler, passkeysHandler, TEST_API_V1 } from '@/mocks/handlers';
+import {
+  activeSessionsHandler,
+  passkeysHandler,
+  assistantConnectionsHandler,
+  TEST_API_V1,
+} from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { server, setBaseHandlers } from '@/mocks/server';
 
-setBaseHandlers(activeSessionsHandler(), passkeysHandler());
+setBaseHandlers(activeSessionsHandler(), passkeysHandler(), assistantConnectionsHandler());
 
 const CODES = [
   '4F7K-9QMB',

@@ -24,6 +24,10 @@ public static class ErrorCodes
     public const string SeenMarkNotFound = "seen_mark_not_found";
     public const string EventTemplateNotFound = "event_template_not_found";
     public const string SessionNotFound = "session_not_found";
+    public const string AssistantClientNotAllowed = "assistant_client_not_allowed";
+    public const string AssistantAuthorizationExpired = "assistant_authorization_expired";
+    public const string AssistantAuthorizationOtherBrowser = "assistant_authorization_other_browser";
+    public const string AssistantConnectionNotFound = "assistant_connection_not_found";
     public const string ListNotFound = "list_not_found";
     public const string ListInvitationNotFound = "list_invitation_not_found";
     public const string ListInviteLinkInvalid = "list_invite_link_invalid";

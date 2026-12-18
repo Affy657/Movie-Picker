@@ -16,6 +16,7 @@
     },
     { "glob": "/tech/api", "path": "/index.html" },
     { "glob": "/auth/callback", "path": "/index.html" },
+    { "glob": "/autoriser/*", "path": "/index.html" },
     { "glob": "/settings", "path": "/index.html" },
     { "glob": "/settings/**", "path": "/index.html" },
     {
@@ -61,7 +62,7 @@
       "headers": { "X-Robots-Tag": "noindex, nofollow" }
     },
     {
-      "glob": "/@(auth|settings|listes|groupes)/**",
+      "glob": "/@(auth|settings|listes|groupes|autoriser)/**",
       "headers": { "X-Robots-Tag": "noindex, nofollow" }
     },
     {

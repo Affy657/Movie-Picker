@@ -6,11 +6,16 @@ import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
-import { activeSessionsHandler, passkeysHandler, TEST_API_V1 } from '@/mocks/handlers';
+import {
+  activeSessionsHandler,
+  passkeysHandler,
+  assistantConnectionsHandler,
+  TEST_API_V1,
+} from '@/mocks/handlers';
 import { setSessionHint } from '@/features/auth/session-hint';
 import { server, setBaseHandlers } from '@/mocks/server';
 
-setBaseHandlers(activeSessionsHandler(), passkeysHandler());
+setBaseHandlers(activeSessionsHandler(), passkeysHandler(), assistantConnectionsHandler());
 
 const ME = buildUserProfile({
   userId: 'u-index',

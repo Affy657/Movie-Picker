@@ -13,6 +13,8 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IParticipantRepository, InMemoryParticipantRepository>(services);
         Replace<IUserRepository, InMemoryUserRepository>(services);
         Replace<IPasswordResetTokenRepository, InMemoryPasswordResetTokenRepository>(services);
+        Replace<IAssistantAuthorizationRepository, InMemoryAssistantAuthorizationRepository>(services);
+        Replace<IAssistantConnectionRepository, InMemoryAssistantConnectionRepository>(services);
         Replace<IKnownDeviceRepository, InMemoryKnownDeviceRepository>(services);
         Replace<IEmailVerificationTokenRepository, InMemoryEmailVerificationTokenRepository>(services);
         Replace<IAvatarPhotoRepository, InMemoryAvatarPhotoRepository>(services);

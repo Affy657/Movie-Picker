@@ -64,6 +64,15 @@ public sealed class PersistedReferenceInventoryTests
 
     private static readonly Dictionary<string, AccountHandling> AccountScoped = new(StringComparer.Ordinal)
     {
+        ["AssistantAuthorizationRequestDocument.UserId"] = new(
+            Handling.Through<IAssistantAuthorizationRepository>(),
+            Handling.Exempt("a consent screen answered once, gone by TTL ten minutes later (assistant_authorization_requests_expires_ttl)")),
+        ["AssistantConnectionDocument.UserId"] = new(
+            Handling.Through<IAssistantConnectionRepository>(),
+            Handling.Exempt("an access the user granted to an assistant, listed and revocable in the security settings; it holds nothing the user wrote")),
+        ["AssistantTokenDocument.UserId"] = new(
+            Handling.Through<IAssistantConnectionRepository>(),
+            Handling.Exempt("only the hash of a short-lived secret, meaningless outside the assistant connection")),
         ["AuthSessionDocument.UserId"] = new(
             Handling.Through<IAuthSessionInvalidator>(),
             Handling.Exempt("a session only repeats claims of the profile, which the export already carries")),

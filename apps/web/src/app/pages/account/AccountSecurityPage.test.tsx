@@ -7,7 +7,12 @@ import AccountPage from '@/app/pages/account/AccountPage';
 import settingsStyles from '@/shared/components/SettingsSection.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
-import { TEST_API_V1, activeSessionsHandler, passkeysHandler } from '@/mocks/handlers';
+import {
+  TEST_API_V1,
+  activeSessionsHandler,
+  passkeysHandler,
+  assistantConnectionsHandler,
+} from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
 import { server, setBaseHandlers } from '@/mocks/server';
@@ -50,7 +55,7 @@ function signedInAs(emailVerifiedAt: string | null) {
 }
 
 describe('AccountSecurityPage, address confirmation', () => {
-  setBaseHandlers(activeSessionsHandler(), passkeysHandler());
+  setBaseHandlers(activeSessionsHandler(), passkeysHandler(), assistantConnectionsHandler());
 
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');

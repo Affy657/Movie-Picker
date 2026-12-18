@@ -13,6 +13,7 @@ Disallow: /watchlist
 Disallow: /notifications
 Disallow: /reset
 Disallow: /auth/
+Disallow: /autoriser/
 # Résultats de recherche interne : jamais indexés, et sans fin par la requête.
 Disallow: /films/recherche
 

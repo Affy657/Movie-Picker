@@ -71,6 +71,7 @@ export const ROUTES = {
   resetPassword: '/reset',
   verifyEmail: '/verify-email',
   oauthCallback: '/auth/callback',
+  assistantAuthorizationPattern: '/autoriser/:requestId',
   account: '/settings',
   accountProfile: '/settings/profil',
   accountFavorites: `/settings/profil#${FAVORITES_ANCHOR}`,

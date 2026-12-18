@@ -7,6 +7,7 @@ import type { TranslationKey } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { ROUTES } from '@/app/routes';
 import ActiveSessionsCard from './ActiveSessionsCard';
+import AssistantConnectionsCard from './AssistantConnectionsCard';
 import PasskeysCard from './PasskeysCard';
 import OAuthConnectionsCard from './OAuthConnectionsCard';
 import { patchChangePassword, postEmailVerificationResend } from '@/features/auth/api/authApi';
@@ -330,6 +331,8 @@ export default function AccountSecurityPage({ user }: Readonly<{ user: UserProfi
       <OAuthConnectionsCard user={user} />
 
       <ActiveSessionsCard />
+
+      <AssistantConnectionsCard />
     </>
   );
 }

@@ -37,6 +37,7 @@ const routesOfTheWebApp = {
   Reset: ROUTES.resetPassword,
   VerifyEmail: ROUTES.verifyEmail,
   OAuthCallback: ROUTES.oauthCallback,
+  AssistantAuthorizationPattern: ROUTES.assistantAuthorizationPattern,
   AccountIntegrations: ROUTES.accountFormerIntegrations,
   Notifications: ROUTES.notifications,
   HowItWorks: ROUTES.howItWorks,
