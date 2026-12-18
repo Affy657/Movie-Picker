@@ -197,6 +197,7 @@ describe('AssistantAuthorizationPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Ce lien a expiré' })).toBeInTheDocument();
     expect(screen.getByText('Relancez la connexion depuis Claude.')).toBeVisible();
+    expect(screen.getAllByRole('link', { name: 'Accueil' }).at(-1)).toHaveAttribute('href', '/');
     expect(screen.queryByRole('button', { name: 'Autoriser' })).not.toBeInTheDocument();
   });
 

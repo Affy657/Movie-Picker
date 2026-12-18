@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Navigate, useLocation, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, PenLine, TriangleAlert } from 'lucide-react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
@@ -23,7 +23,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation } from '@/shared/i18n';
 import { returnToOf } from '@/shared/utils/returnTo';
 import Avatar from '@/shared/components/Avatar';
-import Button from '@/shared/components/Button';
+import Button, { buttonClass } from '@/shared/components/Button';
 import FormPageShell from '@/shared/components/FormPageShell';
 import PageLayout from '@/shared/components/PageLayout';
 import PersonRow from '@/shared/components/PersonRow';
@@ -176,7 +176,12 @@ function AuthorizationRequest({
         }
         back={back}
       >
-        {null}
+        <Link
+          className={buttonClass({ variant: 'primary', size: 'lg', fullWidth: true })}
+          to={ROUTES.home}
+        >
+          {t('nav.home')}
+        </Link>
       </FormPageShell>
     );
   }
