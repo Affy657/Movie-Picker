@@ -35,6 +35,7 @@ import AccountPage from '@/app/pages/account/AccountPage';
 import MyEventsPage from '@/features/events/pages/MyEventsPage';
 import NotFoundPage from '@/app/pages/NotFoundPage';
 import DonatePage from '@/app/pages/DonatePage';
+import AssistantsPage from '@/app/pages/AssistantsPage';
 import TechPage from '@/app/pages/TechPage';
 import ServiceStatusPage from '@/app/pages/ServiceStatusPage';
 import ProfilePage from '@/features/profile/pages/ProfilePage';
@@ -264,6 +265,11 @@ describe('accessibility (axe)', () => {
 
   it("DonatePage n'a pas de violations", async () => {
     const { container, queryClient } = renderPage(<DonatePage />);
+    await assertNoViolations(container, queryClient);
+  });
+
+  it('AssistantsPage has no violations', async () => {
+    const { container, queryClient } = renderPage(<AssistantsPage />);
     await assertNoViolations(container, queryClient);
   });
 

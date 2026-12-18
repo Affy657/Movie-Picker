@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { Bot } from 'lucide-react';
 import {
   assistantServerUrl,
@@ -8,6 +9,7 @@ import {
   type AssistantConnection,
 } from '@/features/auth/api/assistantApi';
 import { formatSignInDate } from '@/features/auth/utils/sessionDevice';
+import { ROUTES } from '@/app/routes';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation } from '@/shared/i18n';
 import { copyTextToClipboard } from '@/shared/utils/copyTextToClipboard';
@@ -72,6 +74,9 @@ function ServerAddress() {
       <div className={styles.addressText}>
         <p className={styles.addressLabel}>{t('auth.account.assistantsServerLabel')}</p>
         <code className={styles.addressValue}>{address}</code>
+        <Link to={ROUTES.assistants} className={styles.guideLink}>
+          {t('auth.account.assistantsGuideLink')}
+        </Link>
       </div>
       <Button
         type="button"

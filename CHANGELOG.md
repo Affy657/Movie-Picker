@@ -12,6 +12,12 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Connexion gardée sur iPhone** : l’application ne vous déconnecte plus quand vous ne l’avez pas ouverte depuis plus d’une semaine.
 
+## [1.84.0] - 2026-12-18
+
+### Added
+
+- **Movie Picker dans Claude** : une page explique comment connecter Claude à votre compte, ce qu’il peut lire et faire, avec des exemples de demandes. Claude vous demande désormais votre accord avant de proposer un film, voter, marquer un film vu ou le noter. La politique de confidentialité dit ce que Movie Picker garde d’un assistant connecté.
+
 ## [1.83.1] - 2026-12-18
 
 ### Changed
@@ -1927,7 +1933,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.83.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.84.0...HEAD
+[1.84.0]: https://github.com/Affy657/Movie-Picker/compare/v1.83.1...v1.84.0
 [1.83.1]: https://github.com/Affy657/Movie-Picker/compare/v1.83.0...v1.83.1
 [1.83.0]: https://github.com/Affy657/Movie-Picker/compare/v1.82.0...v1.83.0
 [1.82.0]: https://github.com/Affy657/Movie-Picker/compare/v1.81.5...v1.82.0

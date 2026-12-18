@@ -50,6 +50,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://www.movie-picker.fr/assistants</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://www.movie-picker.fr/soutenir</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>

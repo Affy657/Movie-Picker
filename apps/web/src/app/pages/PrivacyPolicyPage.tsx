@@ -11,6 +11,7 @@ type PrivacySectionName =
   | 'Purposes'
   | 'Errors'
   | 'OAuth'
+  | 'Assistants'
   | 'Donations'
   | 'Ideas'
   | 'Processors'
@@ -37,6 +38,9 @@ type PrivacyItemName =
   | 'ProcessorPostHog'
   | 'ProcessorGitHub'
   | 'ProcessorKofi'
+  | 'AssistantsKept'
+  | 'AssistantsShared'
+  | 'AssistantsRetention'
   | 'RetentionBackups'
   | 'RetentionLogs';
 
@@ -48,6 +52,7 @@ const PRIVACY_SECTIONS: ReadonlyArray<
   ['Purposes', ['PurposeService', 'PurposeSecurity', 'PurposeAnalytics', 'PurposeCounts']],
   ['Errors'],
   ['OAuth'],
+  ['Assistants', ['AssistantsKept', 'AssistantsShared', 'AssistantsRetention']],
   ['Donations'],
   ['Ideas'],
   [
