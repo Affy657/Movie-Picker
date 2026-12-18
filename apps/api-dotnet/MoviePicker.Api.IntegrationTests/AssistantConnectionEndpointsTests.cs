@@ -126,13 +126,13 @@ public sealed class AssistantConnectionEndpointsTests : IClassFixture<MoviePicke
         var json = body.TrimStart().StartsWith('{')
             ? body
             : body.Split('\n').Last(line => line.StartsWith("data:", StringComparison.Ordinal))["data:".Length..];
-        return JsonDocument.Parse(json).RootElement.GetProperty("result");
+        return JsonElement.Parse(json).GetProperty("result");
     }
 
     private static JsonElement ToolPayload(JsonElement result)
     {
         Assert.False(result.TryGetProperty("isError", out var isError) && isError.GetBoolean(), result.GetRawText());
-        return JsonDocument.Parse(result.GetProperty("content")[0].GetProperty("text").GetString()!).RootElement;
+        return JsonElement.Parse(result.GetProperty("content")[0].GetProperty("text").GetString()!);
     }
 
     [Fact]
