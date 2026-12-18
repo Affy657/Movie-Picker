@@ -19,10 +19,7 @@ import MovieBrowseCard from '@/features/movies/components/MovieBrowseCard';
 import PosterFan from '@/features/movies/components/PosterFan';
 import { posterStackSources } from '@/features/movies/utils/posterStack';
 import { useMovieShowcase } from '@/features/movies/hooks/useMovieShowcase';
-import {
-  useLetterboxdTop,
-  useLetterboxdTopPreview,
-} from '@/features/movies/hooks/useLetterboxdTop';
+import { useLetterboxdTop } from '@/features/movies/hooks/useLetterboxdTop';
 import type { ShowcaseItem } from '@/features/movies/api/showcaseApi';
 import { hasHomeFilters, matchesHomeFilters } from './homeFilters';
 import type {
@@ -269,18 +266,14 @@ export function PersonalFeedRow({ plan }: Readonly<{ plan: PersonalRowPlan }>) {
   );
 }
 
-type LetterboxdQuery = ReturnType<typeof useLetterboxdTop>;
-
-function LetterboxdRail({
-  plan,
-  top,
-}: Readonly<{ plan: LetterboxdRowPlan; top: LetterboxdQuery }>) {
+export function LetterboxdFeedRow({ plan }: Readonly<{ plan: LetterboxdRowPlan }>) {
   const words = useHeadingWords();
+  const top = useLetterboxdTop();
   const filtered = hasHomeFilters(plan.filters);
   const items = (top.data?.ready ? top.data.items : [])
     .filter((item) => matchesHomeFilters(item, plan.filters))
     .slice(0, filtered ? RAIL_LIMIT : TOP_COUNT);
-  if (items.length < (filtered ? MIN_ROW_ITEMS : 1)) return null;
+  if (items.length < MIN_ROW_ITEMS) return null;
   return (
     <FeedRail
       heading={plan.heading(words)}
@@ -291,22 +284,6 @@ function LetterboxdRail({
       }))}
       size="sm"
     />
-  );
-}
-
-function FullLetterboxdRow({ plan }: Readonly<{ plan: LetterboxdRowPlan }>) {
-  return <LetterboxdRail plan={plan} top={useLetterboxdTop()} />;
-}
-
-function PreviewLetterboxdRow({ plan }: Readonly<{ plan: LetterboxdRowPlan }>) {
-  return <LetterboxdRail plan={plan} top={useLetterboxdTopPreview()} />;
-}
-
-export function LetterboxdFeedRow({ plan }: Readonly<{ plan: LetterboxdRowPlan }>) {
-  return hasHomeFilters(plan.filters) ? (
-    <FullLetterboxdRow plan={plan} />
-  ) : (
-    <PreviewLetterboxdRow plan={plan} />
   );
 }
 

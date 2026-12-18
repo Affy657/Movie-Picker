@@ -194,7 +194,7 @@ function themeRow(theme: ShowcaseTheme, format: RailFormat, cover = false): Show
     query: { section: 'theme', theme },
     heading: ({ theme: label }) => label(theme),
     format,
-    cover,
+    cover: cover && format !== 'large',
     seeAllTo: ROUTES.showcaseTheme(theme),
   };
 }

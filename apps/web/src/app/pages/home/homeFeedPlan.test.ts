@@ -109,6 +109,15 @@ describe('planHomeFeed', () => {
     expect(new Set(picks).size).toBe(picks.length);
   });
 
+  it('opens a row on a fan cover only when its posters are not the large ones', () => {
+    const covered = planHomeFeed(DECEMBER_DAY, NOBODY).filter(
+      (row) => row.kind === 'showcase' && row.cover
+    );
+
+    expect(covered.length).toBeGreaterThan(3);
+    expect(covered.every((row) => row.kind === 'showcase' && row.format !== 'large')).toBe(true);
+  });
+
   it('names a platform row after its platform', () => {
     const row = planHomeFeed(DECEMBER_DAY, NOBODY).find((candidate) =>
       candidate.key.startsWith('provider-netflix')

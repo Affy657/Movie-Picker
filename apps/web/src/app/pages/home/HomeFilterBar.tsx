@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import Button from '@/shared/components/Button';
-import Chip from '@/shared/components/Chip';
+import { Link } from 'react-router';
+import clsx from 'clsx';
+import Button, { buttonClass } from '@/shared/components/Button';
+import { X } from 'lucide-react';
+import { ICON_SIZE } from '@/shared/components/iconSize';
 import Menu, { MenuItem, MenuPanel } from '@/shared/components/Menu';
 import Sheet from '@/shared/components/Sheet';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
@@ -177,22 +180,27 @@ export default function HomeFilterBar({
     <nav className={styles.bar} aria-label={t('home.feed.filtersLabel')}>
       {families.map(({ family, nameKey, activeLabel, choices }) =>
         activeLabel ? (
-          <Chip
+          <Button
             key={family}
-            tone="primary"
-            className={styles.active}
-            onRemove={() => onChange(setHomeFilter(filters, family, undefined))}
-            removeAriaLabel={t('home.feed.removeFilter', { label: activeLabel })}
+            variant="soft"
+            size="sm"
+            className={styles.trigger}
+            aria-label={t('home.feed.removeFilter', { label: activeLabel })}
+            onClick={() => onChange(setHomeFilter(filters, family, undefined))}
           >
             {activeLabel}
-          </Chip>
+            <X size={ICON_SIZE.sm} aria-hidden />
+          </Button>
         ) : (
           <Picker key={family} name={t(nameKey)} choices={choices} onPick={pick} />
         )
       )}
-      <Chip href={ROUTES.movieCollections} className={styles.link}>
+      <Link
+        to={ROUTES.movieCollections}
+        className={clsx(buttonClass({ variant: 'secondary', size: 'sm' }), styles.trigger)}
+      >
         {t('home.feed.sagas')}
-      </Chip>
+      </Link>
     </nav>
   );
 }

@@ -130,12 +130,14 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
           </IconButton>
         </div>
       </div>
-      <TrailerModal
-        open={playing}
-        movieTitle={title.title}
-        trailerUrl={video ? youtubeWatchUrl(video) : null}
-        onClose={() => setPlaying(false)}
-      />
+      {playing ? (
+        <TrailerModal
+          open
+          movieTitle={title.title}
+          trailerUrl={video ? youtubeWatchUrl(video) : null}
+          onClose={() => setPlaying(false)}
+        />
+      ) : null}
     </section>
   );
 }

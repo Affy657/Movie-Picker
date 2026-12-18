@@ -6,15 +6,8 @@
 }
 
 .trigger {
+  flex-shrink: 0;
   border-radius: var(--radius-pill);
-}
-
-.active {
-  flex-shrink: 0;
-}
-
-.link {
-  flex-shrink: 0;
 }
 
 .panel {
