@@ -117,6 +117,61 @@ public sealed class TmdbMovieSearchCacheTests
     }
 
     [Fact]
+    public async Task SearchAsync_PersonLookupFailed_IsAskedAgainNextTime()
+    {
+        var personLookups = 0;
+        var handler = new RecordingHandler(request =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (path.Contains("/search/person") && Interlocked.Increment(ref personLookups) == 1)
+                return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+            var body = path.Contains("/search/movie") ? InceptionResults : NoResults;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) };
+        });
+        var sut = CreateSut(handler);
+
+        await sut.SearchAsync("christopher nolan", false, CatalogLanguage.French);
+        await sut.SearchAsync("christopher nolan", false, CatalogLanguage.French);
+
+        Assert.Equal(2, personLookups);
+    }
+
+    [Fact]
+    public async Task SearchAsync_StoresInTheSharedCacheOnlyWhileItIsLessThanHalfFull()
+    {
+        var shared = new CapacityRecordingSharedCache();
+
+        await CreateSut(SearchAnswers(), shared).SearchAsync("inception", false, CatalogLanguage.French);
+        await CreateSut(SearchAnswers(), shared).SearchTitlesAsync("inception", true, CatalogLanguage.French, 2009, 2011);
+
+        Assert.Equal([5_000L, 5_000L], shared.Capacities);
+    }
+
+    private sealed class CapacityRecordingSharedCache : ISharedCache
+    {
+        private readonly InMemorySharedCache _inner = new();
+
+        public ConcurrentQueue<long> Capacities { get; } = new();
+
+        public Task<SharedCacheEntry<T>?> TryGetAsync<T>(string key, CancellationToken ct = default) =>
+            _inner.TryGetAsync<T>(key, ct);
+
+        public Task<IReadOnlyDictionary<string, SharedCacheEntry<T>>> TryGetManyAsync<T>(
+            IReadOnlyCollection<string> keys,
+            CancellationToken ct = default) =>
+            _inner.TryGetManyAsync<T>(keys, ct);
+
+        public Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken ct = default) =>
+            _inner.SetAsync(key, value, ttl, ct);
+
+        public Task SetWithinCapacityAsync<T>(string key, T value, TimeSpan ttl, long maxEntries, CancellationToken ct = default)
+        {
+            Capacities.Enqueue(maxEntries);
+            return _inner.SetWithinCapacityAsync(key, value, ttl, maxEntries, ct);
+        }
+    }
+
+    [Fact]
     public async Task SearchTitlesAsync_SameTitleAndYearsTwice_AsksTmdbOnce()
     {
         var shared = new InMemorySharedCache();

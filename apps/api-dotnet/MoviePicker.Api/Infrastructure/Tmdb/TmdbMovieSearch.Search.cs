@@ -61,7 +61,7 @@ public sealed partial class TmdbMovieSearch
             ct);
     }
 
-    private async Task<IReadOnlyList<TmdbSearchItem>> SearchUncachedAsync(
+    private async Task<SearchOutcome> SearchUncachedAsync(
         string trimmedQuery,
         bool allowSeries,
         CatalogLanguage language,
@@ -77,7 +77,10 @@ public sealed partial class TmdbMovieSearch
 
         await Task.WhenAll(titleMatchesTask, creditMatchesTask);
 
-        return MergeTitleAndCreditMatches(trimmedQuery, await titleMatchesTask, await creditMatchesTask);
+        var creditMatches = await creditMatchesTask;
+        return new SearchOutcome(
+            MergeTitleAndCreditMatches(trimmedQuery, await titleMatchesTask, creditMatches),
+            creditMatches.Complete);
     }
 
     public async Task<IReadOnlyList<TmdbSearchItem>> SearchTitlesAsync(
@@ -103,7 +106,7 @@ public sealed partial class TmdbMovieSearch
                     TitleSearchUrl(trimmedQuery, allowSeries, language),
                     item => TryMapSearchItem(item, allowSeries, null, yearFrom, yearTo, null, null),
                     token);
-                return RankByTitleResemblance(trimmedQuery, titleMatches);
+                return new SearchOutcome(RankByTitleResemblance(trimmedQuery, titleMatches), Complete: true);
             },
             ct);
     }
@@ -126,7 +129,7 @@ public sealed partial class TmdbMovieSearch
     private async Task<IReadOnlyList<TmdbSearchItem>> CachedSearchAsync(
         string cacheKey,
         TimeSpan ttl,
-        Func<CancellationToken, Task<IReadOnlyList<TmdbSearchItem>>> search,
+        Func<CancellationToken, Task<SearchOutcome>> search,
         CancellationToken ct)
     {
         if (_cache.TryGetValue(cacheKey, out object? boxed) && boxed is IReadOnlyList<TmdbSearchItem> cached)
@@ -143,7 +146,7 @@ public sealed partial class TmdbMovieSearch
     private async Task<IReadOnlyList<TmdbSearchItem>> SearchThroughSharedCacheAsync(
         string cacheKey,
         TimeSpan ttl,
-        Func<CancellationToken, Task<IReadOnlyList<TmdbSearchItem>>> search,
+        Func<CancellationToken, Task<SearchOutcome>> search,
         CancellationToken ct)
     {
         var shared = await _sharedCache.TryGetAsync<List<TmdbSearchItem>>(cacheKey, ct).ConfigureAwait(false);
@@ -155,11 +158,13 @@ public sealed partial class TmdbMovieSearch
         }
 
         var fresh = await search(ct).ConfigureAwait(false);
-        _cache.Set(cacheKey, fresh, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = ttl, Size = 1 });
+        if (!fresh.Complete)
+            return fresh.Items;
+        _cache.Set(cacheKey, fresh.Items, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = ttl, Size = 1 });
         await _sharedCache
-            .SetWithinCapacityAsync(cacheKey, fresh, ttl, _options.TmdbEnrichmentSharedCacheMaxEntries, CancellationToken.None)
+            .SetWithinCapacityAsync(cacheKey, fresh.Items, ttl, _options.TmdbEnrichmentSharedCacheMaxEntries / 2, CancellationToken.None)
             .ConfigureAwait(false);
-        return fresh;
+        return fresh.Items;
     }
 
     private static string TitleSearchUrl(string query, bool allowSeries, CatalogLanguage language) =>
@@ -218,7 +223,7 @@ public sealed partial class TmdbMovieSearch
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
         {
             _logger.LogWarning(ex, "TMDB person search unavailable");
-            return PersonCreditMatches.None;
+            return PersonCreditMatches.Unavailable;
         }
     }
 
