@@ -30,7 +30,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
     private static readonly string[] Lifecycles = ["upcoming", "live", "pending", "finished"];
 
     private static readonly string[] ShowcaseSections =
-        ["trending", "now-playing", "most-proposed", "theme", "collection", "provider", "recommendations", "director"];
+        ["trending", "now-playing", "most-proposed", "theme", "collection", "provider", "recommendations", "director", "discover"];
 
     private static readonly string[] ListSourceTypes =
         ["tmdbCollection", "explorerTheme", "memberList", "memberWatched", "memberProposals", "memberWinningProposals", "letterboxdTop"];
