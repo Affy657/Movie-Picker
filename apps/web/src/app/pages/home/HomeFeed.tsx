@@ -22,6 +22,7 @@ import styles from './HomeFeed.module.css';
 const FIRST_EAGER_COUNT = 3;
 const ROWS_BUILT_AT_ONCE = 2;
 const LOAD_AHEAD_MARGIN = '150% 0px';
+const MAX_RESTORED_ROWS = FIRST_LOT_SIZE + 6 * LOT_SIZE;
 
 interface HomeFeedProps {
   plan: readonly HomeRowPlan[];
@@ -32,15 +33,20 @@ interface HomeFeedProps {
 }
 
 function isRowCount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= FIRST_LOT_SIZE;
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= FIRST_LOT_SIZE &&
+    value <= MAX_RESTORED_ROWS
+  );
 }
 
-function FeedRow({ row, first }: Readonly<{ row: HomeRowPlan; first: boolean }>) {
+function FeedRow({ row, eager }: Readonly<{ row: HomeRowPlan; eager: boolean }>) {
   switch (row.kind) {
     case 'showcase':
       return <ShowcaseFeedRow plan={row} />;
     case 'top10':
-      return <TopTenFeedRow plan={row} eagerCount={first ? FIRST_EAGER_COUNT : 0} />;
+      return <TopTenFeedRow plan={row} eagerCount={eager ? FIRST_EAGER_COUNT : 0} />;
     case 'watchlist':
     case 'friends':
       return <PersonalFeedRow plan={row} />;
@@ -104,10 +110,10 @@ export default function HomeFeed({
       <div className={styles.feed}>
         {plan.slice(0, visible).map((row, index) =>
           index < ROWS_BUILT_AT_ONCE ? (
-            <FeedRow key={row.key} row={row} first={index === 0} />
+            <FeedRow key={row.key} row={row} eager />
           ) : (
             <HomeRowWhenNear key={row.key}>
-              <FeedRow row={row} first={false} />
+              <FeedRow row={row} eager={false} />
             </HomeRowWhenNear>
           )
         )}

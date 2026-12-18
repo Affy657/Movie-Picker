@@ -156,7 +156,7 @@ function renderPage(initialEntry = '/') {
   );
 }
 
-function observeTheFeedEnd() {
+function observeTheFeed() {
   const observers: Array<{
     callback: (entries: Partial<IntersectionObserverEntry>[]) => void;
     targets: Element[];
@@ -178,15 +178,10 @@ function observeTheFeedEnd() {
       }
     }
   );
-  return async function revealNextLot() {
+  return async function scrollDown() {
     await act(async () => {
-      for (const observer of observers) {
-        const ends = observer.targets.filter((target) =>
-          target.matches('[data-testid="home-feed-sentinel"]')
-        );
-        if (ends.length > 0) {
-          observer.callback(ends.map((target) => ({ target, isIntersecting: true })));
-        }
+      for (const observer of [...observers]) {
+        observer.callback(observer.targets.map((target) => ({ target, isIntersecting: true })));
       }
     });
   };
@@ -394,6 +389,33 @@ describe('HomePage', () => {
     expect(order.slice(0, 2)).toEqual(['Top 10 du moment', 'Parce que vous avez aimé Inception']);
   });
 
+  it('signed-in: lays out the rows once the personal ones are known, so nothing moves', async () => {
+    let releaseWatchlist = () => {};
+    const watchlistArrived = new Promise<void>((resolve) => {
+      releaseWatchlist = resolve;
+    });
+    server.use(
+      authedUserHandler,
+      showcaseHandler,
+      collectionsHandler,
+      http.get(`${TEST_API_V1}/watchlist`, async () => {
+        await watchlistArrived;
+        return apiJson<'WatchlistResponse'>({ items: [], total: 0, hasMore: false });
+      }),
+      ...personalHandlers
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: /on regarde quoi ce soir/i, level: 1 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.queryByRole('heading', { name: 'Top 10 du moment', level: 2 })).toBeNull();
+
+    releaseWatchlist();
+    expect(
+      await screen.findByRole('heading', { name: 'Top 10 du moment', level: 2 })
+    ).toBeInTheDocument();
+  });
+
   it('hover, signed-in: the watchlist row offers to remove the movie from the list', async () => {
     stubHoverCapability();
     let removedPath: string | null = null;
@@ -425,13 +447,16 @@ describe('HomePage', () => {
   });
 
   it('signed-in: shows what friends have seen in a row of its own, further down', async () => {
-    const revealNextLot = observeTheFeedEnd();
+    const scrollDown = observeTheFeed();
     server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
     renderPage();
 
+    await screen.findByRole('heading', { name: 'Top 10 du moment', level: 2 });
+    await scrollDown();
     await screen.findByRole('heading', { name: 'Votre liste à voir', level: 2 });
     expect(screen.queryByRole('heading', { name: 'Vus par vos amis' })).not.toBeInTheDocument();
-    await revealNextLot();
+    await scrollDown();
+    await scrollDown();
 
     const row = await rowSection('Vus par vos amis');
     expect(within(row).getByText("Film d'un ami")).toBeInTheDocument();

@@ -27,10 +27,11 @@ const plan: SpotlightRowPlan = {
   ],
 };
 
-function serveCatalogs(byProvider: Record<string, string[]>) {
+function serveCatalogs(byProvider: Record<string, string[]>, asked: string[] = []) {
   server.use(
     http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
       const provider = new URL(request.url).searchParams.get('provider') ?? '';
+      asked.push(provider);
       return apiJson<'MovieShowcaseListResponse'>({
         section: 'discover',
         theme: null,
@@ -88,17 +89,32 @@ describe('HomeSpotlight', () => {
     expect(screen.getByText('Récent sur Prime Video')).toBeInTheDocument();
     expect(await screen.findByText('2026, 2h04, Drame, Action, de Jane Doe')).toBeInTheDocument();
     expect(screen.getByText('Une course de vingt-quatre heures.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Bande-annonce' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Bande-annonce de «\u00a0Le Mans\u00a0»' })
+    ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Voir la fiche' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Voir la fiche de «\u00a0Le Mans\u00a0»' })
+    );
     expect(openDetails).toHaveBeenCalledWith(expect.objectContaining({ tmdbId: 700 }));
+  });
+
+  it('asks the next platform only once the previous one has no recent film', async () => {
+    const asked: string[] = [];
+    serveCatalogs({ netflix: ['Le Mans'], 'prime-video': ['Autre'] }, asked);
+    renderSpotlight();
+
+    expect(await screen.findByRole('heading', { name: 'Le Mans', level: 2 })).toBeInTheDocument();
+    expect(asked).toEqual(['netflix']);
   });
 
   it('adds the film to the list from the round button', async () => {
     serveCatalogs({ netflix: ['Le Mans'] });
     const { library } = renderSpotlight();
 
-    await userEvent.click(await screen.findByRole('button', { name: /ajouter.*à ma liste/i }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Ajouter «\u00a0Le Mans\u00a0» à ma liste' })
+    );
     expect(library.toggle).toHaveBeenCalledWith(expect.objectContaining({ tmdbId: 700 }));
   });
 

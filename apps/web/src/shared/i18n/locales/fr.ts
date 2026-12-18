@@ -86,6 +86,8 @@ export const fr = {
       trailer: 'Bande-annonce',
       by: 'de {{name}}',
       openMovie: 'Voir la fiche',
+      openMovieFor: 'Voir la fiche de « {{title}} »',
+      trailerFor: 'Bande-annonce de « {{title}} »',
       emptyTitle: 'Aucun film pour ces filtres',
       clearFilters: 'Effacer les filtres',
       filtersLabel: 'Filtrer les films',

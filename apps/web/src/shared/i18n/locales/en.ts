@@ -84,6 +84,8 @@ export const en: BaseLocale = {
       trailer: 'Trailer',
       by: 'by {{name}}',
       openMovie: 'Open the film',
+      openMovieFor: 'Open the film "{{title}}"',
+      trailerFor: 'Trailer of "{{title}}"',
       emptyTitle: 'No film for these filters',
       clearFilters: 'Clear filters',
       filtersLabel: 'Filter films',

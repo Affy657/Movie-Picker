@@ -1,6 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { useTranslation } from '@/shared/i18n';
+import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { ROUTES } from '@/app/routes';
 import MoviePreviewRow, { MoviePreviewRail } from '@/features/movies/components/MoviePreviewRow';
 import PosterFan from '@/features/movies/components/PosterFan';
@@ -21,6 +22,7 @@ import fanStyles from './HomeThemeFans.module.css';
 import styles from './HomeProviderFans.module.css';
 
 const FULL_FAN = 3;
+const SKELETON_FANS = PROVIDER_KEYS.length;
 
 function providerQuery(plan: ProviderFansRowPlan, provider: ShowcaseProvider): ShowcaseQuery {
   return hasHomeFilters(plan.filters)
@@ -41,7 +43,19 @@ export default function HomeProviderFans({ plan }: Readonly<{ plan: ProviderFans
       };
     }),
   });
-  if (results.some((result) => result.isPending)) return null;
+  if (results.some((result) => result.isPending)) {
+    return (
+      <MoviePreviewRow heading={plan.heading(words)}>
+        <SkeletonScreen label={t('showcase.loading')}>
+          <div className={fanStyles.skeletonRow}>
+            {Array.from({ length: SKELETON_FANS }, (_, index) => (
+              <Skeleton key={index} variant="block" height="var(--space-24)" />
+            ))}
+          </div>
+        </SkeletonScreen>
+      </MoviePreviewRow>
+    );
+  }
   const fans = PROVIDER_KEYS.flatMap((provider, index) => {
     const posters = posterStackSources(
       (results[index]?.data?.items ?? []).map((item) => item.posterPath)

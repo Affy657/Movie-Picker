@@ -23,3 +23,7 @@
     gap: var(--space-8);
   }
 }
+
+.feedPending {
+  min-height: 20rem;
+}

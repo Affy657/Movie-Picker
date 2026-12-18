@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
@@ -10,6 +10,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import type { MovieLibraryActions } from '@/features/movies/components/MovieBrowseCard';
 import type { ShowcaseItem } from '@/features/movies/api/showcaseApi';
 import { buildShowcaseItem } from '@/test-utils/titleItems';
+import { writeHistoryEntryValue } from '@/shared/hooks/useHistoryEntryState';
 import HomeFeed from './HomeFeed';
 import { FIRST_LOT_SIZE, LOT_SIZE, type HomeRowPlan } from './homeFeedPlan';
 import type { HomeFilters } from './homeFilters';
@@ -72,6 +73,19 @@ async function revealSentinel() {
   });
 }
 
+async function revealRows() {
+  await act(async () => {
+    for (const observer of sentinelObservers) {
+      const targets = observer.targets.filter(
+        (target) => !target.matches('[data-testid="home-feed-sentinel"]')
+      );
+      if (targets.length > 0) {
+        observer.callback(targets.map((target) => ({ target, isIntersecting: true })));
+      }
+    }
+  });
+}
+
 const library: MovieLibraryActions = {
   hasHover: false,
   isLoggedIn: false,
@@ -80,10 +94,15 @@ const library: MovieLibraryActions = {
   propose: vi.fn(),
 };
 
-function renderFeed(plan: HomeRowPlan[], filters: HomeFilters = {}, changeFilters = vi.fn()) {
+function renderFeed(
+  plan: HomeRowPlan[],
+  filters: HomeFilters = {},
+  changeFilters = vi.fn(),
+  entryKey = 'default'
+) {
   render(
     <AppTestProviders>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[{ pathname: '/', key: entryKey }]}>
         <HomeFeed
           plan={plan}
           library={library}
@@ -132,18 +151,70 @@ describe('HomeFeed', () => {
     renderFeed(themeRows(20));
 
     await screen.findByText('Film 1.1');
+    await revealRows();
     await waitFor(() => expect(requested).toHaveLength(FIRST_LOT_SIZE));
     expect(screen.queryByText(`Rangée ${FIRST_LOT_SIZE + 1}`)).not.toBeInTheDocument();
 
     await revealSentinel();
+    await revealRows();
     await waitFor(() => expect(requested).toHaveLength(FIRST_LOT_SIZE + LOT_SIZE));
     expect(await screen.findByText(`Rangée ${FIRST_LOT_SIZE + LOT_SIZE}`)).toBeInTheDocument();
+  });
+
+  it('builds a row only once it comes close to the screen, even when the page is idle', async () => {
+    const requested = serveDiscover(() => 8);
+    renderFeed(themeRows(FIRST_LOT_SIZE));
+
+    await screen.findByText('Film 2.1');
+    expect(requested).toEqual([1, 2]);
+
+    await revealRows();
+    await waitFor(() => expect(requested).toHaveLength(FIRST_LOT_SIZE));
+  });
+
+  it('brings back the rows that were shown when coming back to the page', async () => {
+    writeHistoryEntryValue('back', 'home.feedRows', FIRST_LOT_SIZE + LOT_SIZE);
+    const requested = serveDiscover(() => 8);
+    renderFeed(themeRows(40), {}, vi.fn(), 'back');
+
+    await screen.findByText('Film 1.1');
+    await revealRows();
+    await waitFor(() => expect(requested).toHaveLength(FIRST_LOT_SIZE + LOT_SIZE));
+  });
+
+  it('starts again from the first lot when the remembered page was very long', async () => {
+    writeHistoryEntryValue('far', 'home.feedRows', 200);
+    const requested = serveDiscover(() => 8);
+    renderFeed(themeRows(300), {}, vi.fn(), 'far');
+
+    await screen.findByText('Film 1.1');
+    await revealRows();
+    await waitFor(() => expect(requested).toHaveLength(FIRST_LOT_SIZE));
+  });
+
+  it('shows a retry when the list of every film does not load', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/movies/showcase`, () => new HttpResponse(null, { status: 503 }))
+    );
+    renderFeed([
+      {
+        kind: 'grid',
+        key: 'all',
+        query: { section: 'discover', genreIds: [27] },
+        heading: () => 'Tous les films',
+      },
+    ]);
+
+    expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tous les films' })).toBeInTheDocument();
   });
 
   it('stops asking for more once every planned row is built', async () => {
     serveDiscover(() => 8);
     renderFeed(themeRows(FIRST_LOT_SIZE));
 
+    await screen.findByText('Film 1.1');
+    await revealRows();
     await screen.findByText(`Rangée ${FIRST_LOT_SIZE}`);
     expect(screen.queryByTestId('home-feed-sentinel')).not.toBeInTheDocument();
   });
@@ -152,6 +223,8 @@ describe('HomeFeed', () => {
     serveDiscover((genre) => (genre === 2 ? 3 : 8));
     renderFeed(themeRows(3));
 
+    await screen.findByText('Film 1.1');
+    await revealRows();
     await screen.findByText('Film 3.1');
     expect(screen.queryByRole('heading', { name: 'Rangée 2' })).not.toBeInTheDocument();
     expect(screen.queryByText('Film 2.1')).not.toBeInTheDocument();

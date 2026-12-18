@@ -287,35 +287,44 @@ export function LetterboxdFeedRow({ plan }: Readonly<{ plan: LetterboxdRowPlan }
   );
 }
 
+function GridBody({ items }: Readonly<{ items: readonly ShowcaseItem[] }>) {
+  const { library, openDetails } = useHomeFeedActions();
+  return (
+    <ul className={styles.grid}>
+      {items.map((item) => {
+        const title = toTitleSummary(item);
+        return (
+          <MovieBrowseCard
+            key={`${title.tmdbId}|${title.mediaType}`}
+            item={title}
+            hasHover={library.hasHover}
+            isLoggedIn={library.isLoggedIn}
+            inWatchlist={library.has(title)}
+            onToggleWatchlist={() => library.toggle(title)}
+            onProposeToEvent={() => library.propose(title)}
+            onOpenDetails={() => openDetails(title)}
+          />
+        );
+      })}
+    </ul>
+  );
+}
+
 export function GridFeedRow({ plan }: Readonly<{ plan: GridRowPlan }>) {
   const words = useHeadingWords();
   const headingId = useId();
-  const { library, openDetails } = useHomeFeedActions();
   const showcase = useMovieShowcase(plan.query);
   const items = (showcase.data?.items ?? []).slice(0, GRID_LIMIT);
-  if (items.length === 0) return null;
+  if (showcase.isSuccess && items.length === 0) return null;
+  let body: React.ReactNode = <GridBody items={items} />;
+  if (showcase.isPending) body = <SkeletonBody />;
+  else if (showcase.isError) body = <ErrorBody onRetry={() => void showcase.refetch()} />;
   return (
     <section className={styles.gridSection} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles.gridHeading}>
         {plan.heading(words)}
       </h2>
-      <ul className={styles.grid}>
-        {items.map((item) => {
-          const title = toTitleSummary(item);
-          return (
-            <MovieBrowseCard
-              key={`${title.tmdbId}|${title.mediaType}`}
-              item={title}
-              hasHover={library.hasHover}
-              isLoggedIn={library.isLoggedIn}
-              inWatchlist={library.has(title)}
-              onToggleWatchlist={() => library.toggle(title)}
-              onProposeToEvent={() => library.propose(title)}
-              onOpenDetails={() => openDetails(title)}
-            />
-          );
-        })}
-      </ul>
+      {body}
     </section>
   );
 }

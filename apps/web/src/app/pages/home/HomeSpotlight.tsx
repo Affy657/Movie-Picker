@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Check, Play, Plus } from 'lucide-react';
 import Button from '@/shared/components/Button';
 import Chip from '@/shared/components/Chip';
@@ -33,28 +33,20 @@ interface SpotlightPick {
   provider: ShowcaseProvider;
 }
 
-function useSpotlightPick(plan: SpotlightRowPlan): {
-  pick: SpotlightPick | null;
-  pending: boolean;
-} {
-  const results = useQueries({
-    queries: plan.candidates.map((candidate) => ({
-      queryKey: showcaseQueryKey(candidate.query),
-      queryFn: ({ signal }: { signal: AbortSignal }) => fetchMovieShowcase(candidate.query, signal),
-      staleTime: SHOWCASE_STALE_TIME,
-    })),
+function SpotlightCandidate({ plan, index }: Readonly<{ plan: SpotlightRowPlan; index: number }>) {
+  const candidate = plan.candidates[index]!;
+  const result = useQuery({
+    queryKey: showcaseQueryKey(candidate.query),
+    queryFn: ({ signal }) => fetchMovieShowcase(candidate.query, signal),
+    staleTime: SHOWCASE_STALE_TIME,
   });
-  for (const [index, result] of results.entries()) {
-    if (result.isPending) return { pick: null, pending: true };
-    const item = result.data?.items[plan.skip];
-    if (item) {
-      return {
-        pick: { title: toTitleSummary(item), provider: plan.candidates[index]!.provider },
-        pending: false,
-      };
-    }
-  }
-  return { pick: null, pending: false };
+  if (result.isPending) return <Skeleton variant="block" className={styles.skeleton} />;
+  const item = result.data?.items[plan.skip];
+  if (item)
+    return <SpotlightCard pick={{ title: toTitleSummary(item), provider: candidate.provider }} />;
+  return index + 1 < plan.candidates.length ? (
+    <SpotlightCandidate plan={plan} index={index + 1} />
+  ) : null;
 }
 
 function spotlightFacts(title: TitleSummary, details: MovieDetails | undefined, t: Translate) {
@@ -103,7 +95,11 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
         {details?.overview ? <p className={styles.overview}>{details.overview}</p> : null}
         <div className={styles.actions}>
           {video ? (
-            <Button variant="primary" onClick={() => setPlaying(true)}>
+            <Button
+              variant="primary"
+              aria-label={t('home.feed.trailerFor', { title: title.title })}
+              onClick={() => setPlaying(true)}
+            >
               <Play size={ICON_SIZE.sm} aria-hidden />
               {t('home.feed.trailer')}
             </Button>
@@ -111,6 +107,7 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
           <Button
             variant={video ? 'secondary' : 'primary'}
             className={styles.open}
+            aria-label={t('home.feed.openMovieFor', { title: title.title })}
             onClick={() => openDetails(title)}
           >
             {t('home.feed.openMovie')}
@@ -118,7 +115,9 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
           <IconButton
             shape="round"
             ariaLabel={
-              inWatchlist ? t('watchlist.card.removeAction') : t('watchlist.card.addAction')
+              inWatchlist
+                ? t('watchlist.card.removeActionFor', { title: title.title })
+                : t('watchlist.card.addActionFor', { title: title.title })
             }
             onClick={() => library.toggle(title)}
           >
@@ -143,7 +142,5 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
 }
 
 export default function HomeSpotlight({ plan }: Readonly<{ plan: SpotlightRowPlan }>) {
-  const { pick, pending } = useSpotlightPick(plan);
-  if (pending) return <Skeleton variant="block" className={styles.skeleton} />;
-  return pick ? <SpotlightCard pick={pick} /> : null;
+  return plan.candidates.length > 0 ? <SpotlightCandidate plan={plan} index={0} /> : null;
 }

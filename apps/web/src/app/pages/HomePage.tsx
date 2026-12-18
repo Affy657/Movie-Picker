@@ -51,6 +51,22 @@ function useFilteredTitle(filters: HomeFilters): string {
     .join(', ');
 }
 
+function usePlannedFeed(filters: HomeFilters, personalEnabled: boolean, waitForAccount: boolean) {
+  const [day] = useState(() => new Date());
+  const filtered = hasHomeFilters(filters);
+  const personal = personalEnabled && !filtered;
+  const watchlist = useWatchlistRow(personal);
+  const friends = useFriendsWatchedRow(personal);
+  const { seeds, isPending: seedsPending } = useRecommendationSeeds(personal);
+  const hasWatchlist = watchlist.items.length > 0;
+  const hasFriends = friends.items.length > 0;
+  const settled = !waitForAccount && !watchlist.isPending && !friends.isPending && !seedsPending;
+  return useMemo(() => {
+    if (filtered) return planFilteredFeed(filters, day);
+    return settled ? planHomeFeed(day, { seeds, hasWatchlist, hasFriends }) : null;
+  }, [filtered, filters, day, settled, seeds, hasWatchlist, hasFriends]);
+}
+
 function useTopOnFilterChange(search: string): void {
   const navigationType = useNavigationType();
   const previous = useRef(search);
@@ -93,15 +109,10 @@ export default function HomePage() {
     [hasHover, isAuthenticated, watchlist.has, watchlist.toggle]
   );
 
-  const hasWatchlist = useWatchlistRow(isAuthenticated).items.length > 0;
-  const hasFriends = useFriendsWatchedRow(isAuthenticated).items.length > 0;
-  const { seeds } = useRecommendationSeeds(isAuthenticated);
   const filters = useMemo(() => readHomeFilters(new URLSearchParams(search)), [search]);
   const filtered = hasHomeFilters(filters);
   const filteredTitle = useFilteredTitle(filters);
-  const plan = filtered
-    ? planFilteredFeed(filters, new Date())
-    : planHomeFeed(new Date(), { seeds, hasWatchlist, hasFriends });
+  const plan = usePlannedFeed(filters, isAuthenticated, isLoading && hasSessionHint());
 
   const changeFilters = useCallback(
     (next: HomeFilters) => void navigate(`${ROUTES.home}${homeFiltersSearch(next)}`),
@@ -132,14 +143,18 @@ export default function HomePage() {
         </p>
       ) : null}
 
-      <HomeFeed
-        key={homeFiltersSearch(filters)}
-        plan={plan}
-        library={library}
-        openDetails={openDetails}
-        filters={filters}
-        changeFilters={changeFilters}
-      />
+      {plan ? (
+        <HomeFeed
+          key={homeFiltersSearch(filters)}
+          plan={plan}
+          library={library}
+          openDetails={openDetails}
+          filters={filters}
+          changeFilters={changeFilters}
+        />
+      ) : (
+        <div className={styles.feedPending} aria-hidden="true" />
+      )}
 
       {proposeTarget ? (
         <ProposeToEventModal open movie={proposeTarget} onClose={() => setProposeTarget(null)} />
