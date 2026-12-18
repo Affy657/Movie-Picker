@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.83.2] - 2026-12-18
+
 ### Fixed
 
 - **Connexion gardée sur iPhone** : l’application ne vous déconnecte plus quand vous ne l’avez pas ouverte depuis plus d’une semaine.
@@ -1927,7 +1929,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.83.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.83.2...HEAD
+[1.83.2]: https://github.com/Affy657/Movie-Picker/compare/v1.83.1...v1.83.2
 [1.83.1]: https://github.com/Affy657/Movie-Picker/compare/v1.83.0...v1.83.1
 [1.83.0]: https://github.com/Affy657/Movie-Picker/compare/v1.82.0...v1.83.0
 [1.82.0]: https://github.com/Affy657/Movie-Picker/compare/v1.81.5...v1.82.0
