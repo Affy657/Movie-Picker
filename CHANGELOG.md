@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.81.3] - 2026-12-18
+
 ### Changed
 
 - **Mettre son profil à jour** : la carte « Finir mon profil » de l’accueil s’affiche aussi aux membres qui ont encore une ancienne photo de profil (robot, emoji ou initiales) ou pas de bannière. « Reprendre » mène directement à l’étape qui manque.
@@ -1886,7 +1888,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.3...HEAD
+[1.81.3]: https://github.com/Affy657/Movie-Picker/compare/v1.81.2...v1.81.3
 [1.81.2]: https://github.com/Affy657/Movie-Picker/compare/v1.81.1...v1.81.2
 [1.81.1]: https://github.com/Affy657/Movie-Picker/compare/v1.81.0...v1.81.1
 [1.81.0]: https://github.com/Affy657/Movie-Picker/compare/v1.80.0...v1.81.0
