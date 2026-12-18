@@ -110,7 +110,7 @@ public sealed class SessionCookieManagerTests
         Assert.Equal("movie-picker.fr", session.Domain.ToString());
         Assert.Equal(OurTicket, session.Value.ToString());
         var legacy = Assert.Single(cookies, c => c.Name == AuthConstants.LegacyCookieName);
-        Assert.True(legacy.Domain.Length == 0);
+        Assert.Equal(0, legacy.Domain.Length);
         Assert.Equal(OurTicket, legacy.Value.ToString());
         Assert.True(legacy.HttpOnly);
         Assert.True(legacy.Secure);
