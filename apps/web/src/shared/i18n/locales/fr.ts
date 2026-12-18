@@ -3637,6 +3637,10 @@ export const fr = {
     seen_mark_not_found: 'Marque « déjà vu » introuvable',
     event_template_not_found: 'Modèle de soirée introuvable',
     session_not_found: 'Cet appareil est déjà déconnecté.',
+    assistant_client_not_allowed: 'Cet assistant ne peut pas se connecter à Movie Picker.',
+    assistant_authorization_expired: 'Ce lien a expiré. Relancez la connexion depuis Claude.',
+    assistant_authorization_other_browser: 'Ouvrez ce lien dans le navigateur où la connexion a commencé.',
+    assistant_connection_not_found: 'Cet assistant est déjà déconnecté.',
     oauth_provider_not_linked: 'Ce compte n’est pas lié à ce fournisseur.',
     event_finished: 'Soirée terminée. Lecture seule.',
     event_closed_participants_locked:

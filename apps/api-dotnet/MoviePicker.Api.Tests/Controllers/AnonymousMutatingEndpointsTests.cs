@@ -65,6 +65,12 @@ public sealed class AnonymousMutatingEndpointsTests
         "UsageCountsController.Report"
     ];
 
+    private static readonly string[] AssistantTokenEndpoints =
+    [
+        "AssistantOAuthController.Revoke",
+        "AssistantOAuthController.Token"
+    ];
+
     private static bool AcceptsAnonymousCallers(MethodInfo action)
     {
         var controller = action.DeclaringType!;
@@ -95,6 +101,7 @@ public sealed class AnonymousMutatingEndpointsTests
             .Concat(SignedMachineCallbacks)
             .Concat(GuestEntries)
             .Concat(AnonymousAudienceCounts)
+            .Concat(AssistantTokenEndpoints)
             .OrderBy(name => name, StringComparer.Ordinal);
         Assert.Equal(declared, anonymous);
     }

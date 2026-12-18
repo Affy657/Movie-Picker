@@ -33,7 +33,8 @@ public static class AuthenticationExtensions
                 options.Cookie.Path = "/";
                 options.ExpireTimeSpan = AuthConstants.ExternalCookieLifetime;
                 options.SlidingExpiration = false;
-            });
+            })
+            .AddScheme<AuthenticationSchemeOptions, AssistantBearerHandler>(AssistantBearerHandler.SchemeName, null);
 
         var googleClientId = OAuthProviderCatalog.ReadCredential(configuration, "OAUTH_GOOGLE_CLIENT_ID");
         var googleClientSecret = OAuthProviderCatalog.ReadCredential(configuration, "OAUTH_GOOGLE_CLIENT_SECRET");

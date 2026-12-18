@@ -3592,6 +3592,10 @@ export const en: BaseLocale = {
     seen_mark_not_found: 'Seen mark not found',
     event_template_not_found: 'Movie night template not found',
     session_not_found: 'This device is already signed out.',
+    assistant_client_not_allowed: 'This assistant cannot connect to Movie Picker.',
+    assistant_authorization_expired: 'This link has expired. Start the connection again from Claude.',
+    assistant_authorization_other_browser: 'Open this link in the browser where the connection started.',
+    assistant_connection_not_found: 'This assistant is already disconnected.',
     oauth_provider_not_linked: 'This account is not linked to this provider.',
     event_finished: 'Movie night is over. Read-only.',
     event_closed_participants_locked:

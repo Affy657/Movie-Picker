@@ -26,6 +26,8 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
     private readonly IAvatarPhotoRepository _avatarPhotos;
     private readonly IBannerPhotoRepository _bannerPhotos;
     private readonly IKnownDeviceRepository _knownDevices;
+    private readonly IAssistantConnectionRepository _assistantConnections;
+    private readonly IAssistantAuthorizationRepository _assistantAuthorizations;
     private readonly IAuthSessionInvalidator _sessionInvalidator;
     private readonly HostedNightsHandover _handover;
     private readonly IUnitOfWork _unitOfWork;
@@ -49,6 +51,8 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
         IAvatarPhotoRepository avatarPhotos,
         IBannerPhotoRepository bannerPhotos,
         IKnownDeviceRepository knownDevices,
+        IAssistantConnectionRepository assistantConnections,
+        IAssistantAuthorizationRepository assistantAuthorizations,
         IAuthSessionInvalidator sessionInvalidator,
         HostedNightsHandover handover,
         IUnitOfWork unitOfWork,
@@ -71,6 +75,8 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
         _avatarPhotos = avatarPhotos;
         _bannerPhotos = bannerPhotos;
         _knownDevices = knownDevices;
+        _assistantConnections = assistantConnections;
+        _assistantAuthorizations = assistantAuthorizations;
         _sessionInvalidator = sessionInvalidator;
         _handover = handover;
         _unitOfWork = unitOfWork;
@@ -143,6 +149,8 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
                 await _avatarPhotos.DeleteByUserIdAsync(userId, token);
                 await _bannerPhotos.DeleteByUserIdAsync(userId, token);
                 await _knownDevices.DeleteByUserIdAsync(userId, token);
+                await _assistantConnections.DeleteByUserIdAsync(userId, token);
+                await _assistantAuthorizations.DeleteByUserIdAsync(userId, token);
                 await _users.DeleteAsync(userId, token);
             },
             ct);

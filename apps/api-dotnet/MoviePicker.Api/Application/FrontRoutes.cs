@@ -32,6 +32,7 @@ public static class FrontRoutes
     public const string GroupPattern = "/groupes/:groupId";
     public const string GroupJoinPattern = "/g/:token/rejoindre";
     public const string ListJoinPattern = "/l/:token/rejoindre";
+    public const string AssistantAuthorizationPattern = "/autoriser/:requestId";
 
     public const string CreateEvent = "/new";
     public const string Register = "/register";
@@ -99,6 +100,8 @@ public static class FrontRoutes
     public static string YearReview(string slug) => Fill(YearReviewPattern, slug);
 
     public static string PersonalYearReview(int year) => Fill(PersonalYearReviewPattern, year.ToString(CultureInfo.InvariantCulture));
+
+    public static string AssistantAuthorization(string requestId) => Fill(AssistantAuthorizationPattern, Uri.EscapeDataString(requestId));
 
     public static string Group(string groupId) => Fill(GroupPattern, Uri.EscapeDataString(groupId));
 
