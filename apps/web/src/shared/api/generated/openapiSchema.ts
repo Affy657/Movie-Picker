@@ -10559,12 +10559,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get an Explore section: trending, now playing, provider, theme */
+        /** Get an Explore section: trending, now playing, provider, theme, filtered discovery */
         get: {
             parameters: {
                 query?: {
                     /** @example trending */
-                    section?: "trending" | "now-playing" | "most-proposed" | "theme" | "collection" | "provider" | "recommendations" | "director";
+                    section?: "trending" | "now-playing" | "most-proposed" | "theme" | "collection" | "provider" | "recommendations" | "director" | "discover";
                     theme?: string;
                     genreIds?: string;
                     collectionId?: number;
@@ -10572,6 +10572,9 @@ export interface paths {
                     seedTmdbId?: number;
                     seedMediaType?: components["schemas"]["MovieMediaType"];
                     personId?: number;
+                    decade?: "before-1970" | "1970" | "1980" | "1990" | "2000" | "2010" | "2020";
+                    recent?: boolean;
+                    sort?: "popular" | "top-rated";
                 };
                 header?: never;
                 path?: never;
@@ -19574,7 +19577,7 @@ export interface components {
         };
         MovieShowcaseListResponse: {
             /** @enum {string} */
-            section: "trending" | "now-playing" | "most-proposed" | "theme" | "collection" | "provider" | "recommendations" | "director";
+            section: "trending" | "now-playing" | "most-proposed" | "theme" | "collection" | "provider" | "recommendations" | "director" | "discover";
             theme: string | null;
             items: components["schemas"]["MovieShowcaseItemResponse"][];
             disclaimer: string;

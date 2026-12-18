@@ -186,6 +186,8 @@ public static class ErrorCodes
     public const string CollectionIdMissing = "collection_id_missing";
     public const string UnknownTheme = "unknown_theme";
     public const string UnknownGenre = "unknown_genre";
+    public const string UnknownDecade = "unknown_decade";
+    public const string UnknownSort = "unknown_sort";
     public const string UnknownCollection = "unknown_collection";
     public const string ListSourceNotSavable = "list_source_not_savable";
     public const string InviteOnlyFollowed = "invite_only_followed";

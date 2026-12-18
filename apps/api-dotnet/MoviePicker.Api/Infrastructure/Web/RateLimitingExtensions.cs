@@ -323,8 +323,9 @@ internal static class ShowcaseFreeKey
         if (section == MovieShowcaseSections.Collection)
             return IsOffCatalogCollection(request.Query["collectionId"].FirstOrDefault());
 
-        var isTrending = string.IsNullOrEmpty(section) || section == MovieShowcaseSections.Trending;
-        return isTrending && request.Query["genreIds"].FirstOrDefault()?.Contains(',') == true;
+        var takesGenres = string.IsNullOrEmpty(section)
+            || section is MovieShowcaseSections.Trending or MovieShowcaseSections.Discover;
+        return takesGenres && request.Query["genreIds"].FirstOrDefault()?.Contains(',') == true;
     }
 
     private static bool IsOffCatalogCollection(string? collectionId) =>

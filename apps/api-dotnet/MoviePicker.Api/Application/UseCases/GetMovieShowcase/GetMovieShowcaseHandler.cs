@@ -55,10 +55,16 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
         }
     }
 
-    private string CacheKeyFor(SectionRequest section) =>
-        section.Section == MovieShowcaseSections.MostProposed
-            ? $"{section.CacheKey}:{_options.MostProposedMinEventCount}-{_options.MostProposedMinDistinctMovies}-{MovieShowcaseCatalog.MostProposedWindowMonths}m-top{MovieShowcaseCatalog.MostProposedShownCount}"
-            : section.CacheKey;
+    private string CacheKeyFor(SectionRequest section) => section.Section switch
+    {
+        MovieShowcaseSections.MostProposed =>
+            $"{section.CacheKey}:{_options.MostProposedMinEventCount}-{_options.MostProposedMinDistinctMovies}-{MovieShowcaseCatalog.MostProposedWindowMonths}m-top{MovieShowcaseCatalog.MostProposedShownCount}",
+        MovieShowcaseSections.Discover when section.Recent =>
+            $"{section.CacheKey}:since-{Today().AddYears(-1):yyyyMMdd}",
+        _ => section.CacheKey,
+    };
+
+    private DateOnly Today() => DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
 
     public async Task<bool> RefreshAsync(MovieShowcaseQuery query, CancellationToken ct = default)
     {
@@ -134,6 +140,9 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
             case MovieShowcaseSections.Theme:
                 return FetchThemeAsync(section, ct);
 
+            case MovieShowcaseSections.Discover:
+                return FetchDiscoveryAsync(section, ct);
+
             default:
                 if (section.GenreIds.Count == 0)
                     return _tmdb.GetTrendingMoviesAsync(MovieShowcaseCatalog.PagesPerSection, section.Language, ct);
@@ -153,6 +162,68 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
         var criteria = MovieShowcaseCatalog.CriteriaForTheme(section.Theme)
             ?? throw Errors.UnknownTheme();
         return _tmdb.DiscoverMoviesAsync(criteria, MovieShowcaseCatalog.PagesPerSection, section.Language, ct);
+    }
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> FetchDiscoveryAsync(SectionRequest section, CancellationToken ct)
+    {
+        if (MovieShowcaseCatalog.HandPickedMoviesForTheme(section.Theme) is { } tmdbIds)
+            return await FetchHandPickedDiscoveryAsync(section, tmdbIds, ct);
+
+        var criteria = MovieShowcaseCatalog.CriteriaForDiscovery(
+            section.Filters,
+            _options.TmdbWatchProvidersRegion,
+            Today());
+        if (criteria is null)
+            return [];
+        return await _tmdb.DiscoverMoviesAsync(criteria, MovieShowcaseCatalog.DiscoverPages, section.Language, ct);
+    }
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> FetchHandPickedDiscoveryAsync(
+        SectionRequest section,
+        IReadOnlyList<int> tmdbIds,
+        CancellationToken ct)
+    {
+        var (from, to) = MovieShowcaseCatalog.DecadeBounds(section.Decade);
+        var inDecade = (await FetchHandPickedAsync(tmdbIds, section.Language, ct))
+            .Where(item => IsWithin(item.Year, from, to))
+            .ToList();
+        return MovieShowcaseCatalog.ProviderId(section.Provider) is int providerId
+            ? await KeepStreamingOnAsync(inDecade, providerId, section.Language, ct)
+            : inDecade;
+    }
+
+    private static bool IsWithin(string year, int? from, int? to)
+    {
+        if (from is null && to is null)
+            return true;
+        if (!int.TryParse(year, out var released))
+            return false;
+        return released >= (from ?? int.MinValue) && released <= (to ?? int.MaxValue);
+    }
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> KeepStreamingOnAsync(
+        List<TmdbSearchItem> items,
+        int providerId,
+        CatalogLanguage language,
+        CancellationToken ct)
+    {
+        var region = WatchRegion.Of(_options.TmdbWatchProvidersRegion);
+        var streaming = new ConcurrentDictionary<int, bool>();
+        await Parallel.ForEachAsync(
+            items,
+            new ParallelOptions
+            {
+                MaxDegreeOfParallelism = Math.Clamp(_options.TmdbListEnrichmentMaxParallelism, 1, 16),
+                CancellationToken = ct,
+            },
+            async (item, token) =>
+            {
+                var enrichment = await _tmdb.GetEnrichmentAsync(item.Id, item.MediaType, region, language, token);
+                streaming[item.Id] = enrichment?.WatchProviders.Any(offer =>
+                    offer.ProviderId == providerId
+                    && offer.MonetizationType == MovieShowcaseCatalog.SubscriptionMonetization) == true;
+            });
+        return items.Where(item => streaming.GetValueOrDefault(item.Id)).ToList();
     }
 
     private async Task<IReadOnlyList<TmdbSearchItem>> FetchHandPickedAsync(
@@ -302,20 +373,30 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
         int? SeedTmdbId = null,
         MovieMediaType SeedMediaType = MovieMediaType.Movie,
         int? PersonId = null,
-        CatalogLanguage Language = CatalogLanguage.French)
+        CatalogLanguage Language = CatalogLanguage.French,
+        string? Decade = null,
+        bool Recent = false,
+        string? Sort = null)
     {
         public IReadOnlyList<int> GenreIds => Genres ?? [];
+
+        public ShowcaseDiscoveryFilters Filters =>
+            new(GenreIds, Theme, Provider, Decade, Recent, Sort == MovieShowcaseSorts.TopRated);
 
         public bool IsSharedAcrossInstances => Section switch
         {
             MovieShowcaseSections.Recommendations or MovieShowcaseSections.Collection or MovieShowcaseSections.Director => false,
-            MovieShowcaseSections.Trending => GenreIds.Count <= 1,
+            MovieShowcaseSections.Trending or MovieShowcaseSections.Discover => GenreIds.Count <= 1,
             _ => true,
         };
 
         public string CacheKey =>
             $"showcase-v2:{Language.TmdbCode()}:{Section}:{Theme ?? "-"}:{(GenreIds.Count == 0 ? "-" : string.Join(",", GenreIds))}"
-            + $":{CollectionId?.ToString() ?? "-"}:{Provider ?? "-"}:{SeedKey}{PersonKey}";
+            + $":{CollectionId?.ToString() ?? "-"}:{Provider ?? "-"}:{SeedKey}{PersonKey}{DiscoveryKey}";
+
+        private string DiscoveryKey => Section == MovieShowcaseSections.Discover
+            ? $":{Decade ?? "-"}:{(Recent ? "recent" : "-")}:{Sort ?? MovieShowcaseSorts.Popular}"
+            : string.Empty;
 
         private string PersonKey => PersonId is int id ? $":person-{id}" : string.Empty;
 
@@ -351,6 +432,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
                         ? query.SeedTmdbId
                         : throw Errors.ReferenceMovieMissing(),
                     SeedMediaType: query.SeedMediaType == MovieMediaType.Tv ? MovieMediaType.Tv : MovieMediaType.Movie),
+                MovieShowcaseSections.Discover => ParseDiscovery(section, query),
                 MovieShowcaseSections.Director => new SectionRequest(
                     section,
                     PersonId: query.PersonId is > 0 and <= MovieShowcaseCatalog.MaxSeedTmdbId
@@ -358,6 +440,26 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
                         : throw Errors.ReferenceMovieMissing()),
                 _ => throw Errors.UnknownSection(),
             };
+        }
+
+        private static SectionRequest ParseDiscovery(string section, MovieShowcaseQuery query)
+        {
+            var theme = Known(query.Theme, MovieShowcaseCatalog.ThemeKey, Errors.UnknownTheme);
+            return new SectionRequest(
+                section,
+                Theme: theme,
+                Genres: theme is null ? KnownGenreIds(query.GenreIds) : [],
+                Provider: Known(query.Provider, MovieShowcaseCatalog.ProviderKey, Errors.UnknownPlatform),
+                Decade: Known(query.Decade, MovieShowcaseCatalog.DecadeKey, Errors.UnknownDecade),
+                Recent: query.Recent,
+                Sort: Known(query.Sort, MovieShowcaseCatalog.SortKey, Errors.UnknownSort));
+        }
+
+        private static string? Known(string? value, Func<string?, string?> keyOf, Func<BadRequestException> unknown)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return null;
+            return keyOf(value) ?? throw unknown();
         }
 
         private static int KnownCollectionId(int? collectionId)

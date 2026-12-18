@@ -33,9 +33,27 @@ public sealed class MoviesShowcaseControllerTests
         string? provider = null,
         int? seedTmdbId = null,
         MovieMediaType? seedMediaType = null,
-        int? personId = null) =>
+        int? personId = null,
+        string? decade = null,
+        bool? recent = null,
+        string? sort = null) =>
         _controller.GetShowcase(
-            section, theme, genreIds, collectionId, provider, seedTmdbId, seedMediaType, personId, CatalogLanguage.English, _showcase.Object, CancellationToken.None);
+            section, theme, genreIds, collectionId, provider, seedTmdbId, seedMediaType, personId, decade, recent, sort, CatalogLanguage.English, _showcase.Object, CancellationToken.None);
+
+    [Fact]
+    public async Task GetShowcase_Discover_PassesTheDecadeRecencyAndSortToTheHandler()
+    {
+        CaptureQuery();
+
+        await GetShowcaseAsync(section: "discover", genreIds: "27", provider: "netflix", decade: "1990", recent: true, sort: "top-rated");
+
+        Assert.Equal(MovieShowcaseSections.Discover, _captured!.Section);
+        Assert.Equal([27], _captured.GenreIds);
+        Assert.Equal("netflix", _captured.Provider);
+        Assert.Equal("1990", _captured.Decade);
+        Assert.True(_captured.Recent);
+        Assert.Equal("top-rated", _captured.Sort);
+    }
 
     [Fact]
     public async Task GetShowcase_WithoutSection_FallsBackToTrending()

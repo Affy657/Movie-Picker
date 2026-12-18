@@ -36,8 +36,8 @@ public sealed partial class TmdbMovieSearch
 
     private static void AppendReleaseFilters(StringBuilder url, TmdbDiscoveryCriteria criteria)
     {
-        if (criteria.YearFrom.HasValue)
-            url.Append($"&primary_release_date.gte={criteria.YearFrom.Value}-01-01");
+        if (EarliestReleaseDate(criteria) is { } releasedFrom)
+            url.Append($"&primary_release_date.gte={releasedFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
         if (criteria.YearTo.HasValue)
             url.Append($"&primary_release_date.lte={criteria.YearTo.Value}-12-31");
         if (criteria.VoteMin.HasValue)
@@ -60,7 +60,17 @@ public sealed partial class TmdbMovieSearch
         {
             url.Append($"&with_watch_providers={string.Join("|", criteria.WatchProviderIds)}");
             url.Append($"&watch_region={Uri.EscapeDataString(criteria.WatchRegion.Trim())}");
+            if (criteria.SubscriptionOnly)
+                url.Append("&with_watch_monetization_types=flatrate");
         }
+    }
+
+    private static DateOnly? EarliestReleaseDate(TmdbDiscoveryCriteria criteria)
+    {
+        DateOnly? yearStart = criteria.YearFrom is int year ? new DateOnly(year, 1, 1) : null;
+        if (criteria.ReleasedFrom is not { } releasedFrom)
+            return yearStart;
+        return yearStart is { } start && start > releasedFrom ? start : releasedFrom;
     }
 
     public Task<IReadOnlyList<TmdbSearchItem>> DiscoverMoviesAsync(

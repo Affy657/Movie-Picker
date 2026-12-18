@@ -3798,6 +3798,8 @@ export const fr = {
     collection_id_missing: 'Identifiant de collection manquant',
     unknown_theme: 'Thème inconnu',
     unknown_genre: 'Genre inconnu',
+    unknown_decade: 'Décennie inconnue',
+    unknown_sort: 'Tri inconnu',
     unknown_collection: 'Collection inconnue',
     invite_only_followed: 'Vous ne pouvez inviter que des utilisateurs que vous suivez.',
     no_movie_proposed: 'Aucun film proposé. Proposez au moins un film pour lancer la roue.',

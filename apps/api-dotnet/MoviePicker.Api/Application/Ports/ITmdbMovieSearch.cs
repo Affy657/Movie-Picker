@@ -101,7 +101,9 @@ public sealed record TmdbDiscoveryCriteria(
     string? WatchRegion = null,
     bool AnyOfTheGenres = false,
     IReadOnlyList<int>? KeywordIds = null,
-    IReadOnlyList<int>? WithoutGenreIds = null);
+    IReadOnlyList<int>? WithoutGenreIds = null,
+    DateOnly? ReleasedFrom = null,
+    bool SubscriptionOnly = false);
 
 public sealed record TmdbPerson(int Id, string Name, string? ProfileUrl, bool Directs, string? KnownFor = null);
 

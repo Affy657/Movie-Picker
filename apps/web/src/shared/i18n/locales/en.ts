@@ -3747,6 +3747,8 @@ export const en: BaseLocale = {
     collection_id_missing: 'Collection id missing',
     unknown_theme: 'Unknown theme',
     unknown_genre: 'Unknown genre',
+    unknown_decade: 'Unknown decade',
+    unknown_sort: 'Unknown sort order',
     unknown_collection: 'Unknown collection',
     invite_only_followed: 'You can only invite users you follow.',
     no_movie_proposed: 'No movie proposed. Propose at least one movie to spin the wheel.',
