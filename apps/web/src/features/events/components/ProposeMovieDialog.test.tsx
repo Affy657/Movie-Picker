@@ -439,10 +439,12 @@ describe('ProposeMovieDialog', () => {
 
     const dune = (await screen.findByText('Vu par Léa et Tom')).closest('li');
     expect(dune).toHaveTextContent('Dune');
-    expect(api.fetchNightWatchers).toHaveBeenLastCalledWith(
-      'cine-club',
-      expect.arrayContaining(['movie-438631', 'movie-14306']),
-      expect.anything()
+    await waitFor(() =>
+      expect(api.fetchNightWatchers).toHaveBeenLastCalledWith(
+        'cine-club',
+        expect.arrayContaining(['movie-438631', 'movie-14306']),
+        expect.anything()
+      )
     );
     expect(screen.queryByText(/Vu par Sofia/)).toBeNull();
   });

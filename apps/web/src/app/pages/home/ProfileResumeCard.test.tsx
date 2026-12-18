@@ -82,7 +82,7 @@ describe('ProfileResumeCard', () => {
     renderCard(buildUserProfile({ ...upToDate, avatarId }));
 
     expect(card()).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Reprendre' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Compléter' }));
     expect(readOnboarding()).toEqual({ step: 'photo' });
   });
 
@@ -90,7 +90,7 @@ describe('ProfileResumeCard', () => {
     renderCard(buildUserProfile({ ...upToDate, banner: null, bannerPhotoUrl: null }));
 
     expect(card()).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Reprendre' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Compléter' }));
     expect(readOnboarding()).toEqual({ step: 'banner' });
   });
 

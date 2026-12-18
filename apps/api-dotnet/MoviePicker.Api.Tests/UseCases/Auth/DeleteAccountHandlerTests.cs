@@ -41,6 +41,8 @@ public sealed class DeleteAccountHandlerTests
         public InMemoryKnownDeviceRepository KnownDevices { get; } = new();
         public InMemoryAssistantConnectionRepository AssistantConnections { get; } = new();
         public InMemoryAssistantAuthorizationRepository AssistantAuthorizations { get; } = new();
+
+        public InMemoryYearReviewSnapshotRepository YearReviewSnapshots { get; } = new();
         public Mock<IAuthSessionInvalidator> Sessions { get; } = new();
         public Mock<IPushNotificationSender> PushSender { get; } = new();
         public IdentityPasswordHasher Hasher { get; } = new IdentityPasswordHasher();
@@ -84,6 +86,7 @@ public sealed class DeleteAccountHandlerTests
                 KnownDevices,
                 AssistantConnections,
                 AssistantAuthorizations,
+                YearReviewSnapshots,
                 Sessions.Object,
                 Handover(Events),
                 new InMemoryUnitOfWork(),
@@ -161,6 +164,24 @@ public sealed class DeleteAccountHandlerTests
 
         Assert.Empty(await f.AssistantConnections.ListConnectionsAsync(user.Id, now));
         Assert.Single(await f.AssistantConnections.ListConnectionsAsync("someone-else", now));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ForgetsTheFrozenYearReviewsThatMentionTheAccount()
+    {
+        var f = new Fixture();
+        var user = await SeedUserAsync(f, "abcd1234");
+        var frozenAt = new DateTimeOffset(2027, 1, 2, 0, 0, 0, TimeSpan.Zero);
+        await f.YearReviewSnapshots.KeepFirstAsync(new YearReviewSnapshot<PersonalYearReviewResponse>(
+            new YearReviewSnapshotKey(YearReviewSubject.Personal, user.Id, 2026), new PersonalYearReviewResponse(), 1, [user.Id], frozenAt));
+        await f.YearReviewSnapshots.KeepFirstAsync(new YearReviewSnapshot<PersonalYearReviewResponse>(
+            new YearReviewSnapshotKey(YearReviewSubject.Personal, "a-friend", 2026), new PersonalYearReviewResponse(), 1, ["a-friend", user.Id], frozenAt));
+        await f.YearReviewSnapshots.KeepFirstAsync(new YearReviewSnapshot<PersonalYearReviewResponse>(
+            new YearReviewSnapshotKey(YearReviewSubject.Personal, "a-stranger", 2026), new PersonalYearReviewResponse(), 1, ["a-stranger"], frozenAt));
+
+        await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "abcd1234" }, recentlyAuthenticated: true);
+
+        Assert.Equal(["a-stranger"], await f.YearReviewSnapshots.ListFrozenSubjectIdsAsync(YearReviewSubject.Personal, 2026));
     }
 
     [Fact]
@@ -784,6 +805,7 @@ public sealed class DeleteAccountHandlerTests
             f.KnownDevices,
             f.AssistantConnections,
             f.AssistantAuthorizations,
+            f.YearReviewSnapshots,
             f.Sessions.Object,
             f.Handover(events.Object),
             new InMemoryUnitOfWork(),

@@ -34,9 +34,15 @@ public sealed class YearReviewNightsReader
 
     public async Task<YearReviewNights> ReadGroupAsync(string groupId, int year, DateTimeOffset now, CancellationToken ct)
     {
-        var nights = await _events.ListLatestHeldByGroupIdAsync(groupId, now, AccountNights.PerAccountCap, ct);
+        var nights = await HeldByGroupAsync(groupId, now, ct);
         return await WithRecordsAsync([.. nights.Where(night => YearReviewCalendar.Holds(night, year, now))], ct);
     }
+
+    public Task<List<Event>> JoinedByAsync(string accountId, CancellationToken ct) =>
+        AccountNights.JoinedByAsync(_participants, _events, [accountId], night => night.HasWinner, ct);
+
+    public Task<IReadOnlyList<Event>> HeldByGroupAsync(string groupId, DateTimeOffset now, CancellationToken ct) =>
+        _events.ListLatestHeldByGroupIdAsync(groupId, now, AccountNights.PerAccountCap, ct);
 
     private async Task<YearReviewNights> WithRecordsAsync(List<Event> nights, CancellationToken ct)
     {

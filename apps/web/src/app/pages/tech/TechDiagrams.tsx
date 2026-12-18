@@ -43,6 +43,7 @@ export const ACCOUNT_DELETION_COLLECTIONS = [
   'known_devices',
   'assistant_connections',
   'assistant_authorization_requests',
+  'year_review_snapshots',
 ] as const;
 
 function Node({ label, detail, tone }: Readonly<Omit<FlowStep, 'backward'>>) {

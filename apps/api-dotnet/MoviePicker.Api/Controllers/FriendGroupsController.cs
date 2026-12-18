@@ -72,6 +72,20 @@ public sealed class FriendGroupsController : ControllerBase
         return Ok(await handler.HandleAsync(userId, id, ct));
     }
 
+    [HttpGet("{id}/year-reviews")]
+    [EndpointSummary("List the years a friend group has a year in review for")]
+    [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]
+    [ProducesResponseType(typeof(YearReviewYearsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> YearReviewYears(
+        string id,
+        [FromServices] IListGroupYearReviewYearsHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        return Ok(await handler.HandleAsync(userId, id, ct));
+    }
+
     [HttpGet("{id}/year-reviews/{year:int}")]
     [EndpointSummary("Get the year in review of a friend group")]
     [EnableRateLimiting(RateLimitingExtensions.FriendGroupReadPolicy)]

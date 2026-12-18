@@ -9,7 +9,6 @@ import { buildPublicProfile } from '@/test-utils/publicProfile';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { AppRoutes } from '@/app/App';
-import brandStyles from '@/shared/brand/Brand.module.css';
 import {
   authMeGuestHandler,
   createEventDetailHandlers,
@@ -102,19 +101,20 @@ describe('App (routes)', () => {
         name: 'Movie Picker, accueil',
       });
       const mark = brand.querySelector('svg')!;
-      expect(mark).not.toHaveClass(brandStyles.animated!);
+      const clapTracks = () => mark.querySelectorAll('animateTransform');
+      expect(clapTracks()).toHaveLength(0);
 
       fireEvent.pointerEnter(brand, { pointerType: 'mouse' });
-      expect(mark).toHaveClass(brandStyles.animated!, brandStyles.once!);
+      expect(clapTracks().length).toBeGreaterThan(0);
 
       fireEvent.pointerEnter(brand, { pointerType: 'mouse' });
-      expect(mark).toHaveClass(brandStyles.once!);
+      expect(clapTracks().length).toBeGreaterThan(0);
 
-      fireEvent.animationEnd(mark.querySelector(`.${brandStyles.bar}`)!);
-      expect(mark).not.toHaveClass(brandStyles.animated!);
+      fireEvent(clapTracks()[0]!, new Event('endEvent'));
+      expect(clapTracks()).toHaveLength(0);
 
       fireEvent.pointerEnter(brand, { pointerType: 'mouse' });
-      expect(mark).toHaveClass(brandStyles.once!);
+      expect(clapTracks().length).toBeGreaterThan(0);
     });
 
     it('AppShell: a tap on the brand leaves the header clap still', async () => {
@@ -132,7 +132,7 @@ describe('App (routes)', () => {
 
       fireEvent.pointerEnter(brand, { pointerType: 'touch' });
 
-      expect(mark).not.toHaveClass(brandStyles.animated!);
+      expect(mark.querySelectorAll('animateTransform')).toHaveLength(0);
     });
 
     it("route / présente l'app au-dessus de la home d'exploration, plus la landing", async () => {

@@ -12,6 +12,28 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Un accueil qui ne s’arrête plus** : le Top 10 ouvre la page, puis des dizaines de rangées défilent au fil de la page (plateformes, cinéma, thèmes, genres, décennies, les mieux notés), avec vos rangées personnelles glissées entre elles et, de temps en temps, un film récent en grand. Des pastilles en haut (genre, thème, plateforme, décennie) filtrent tout l’accueil sur place et se combinent, par exemple « Horreur, Netflix, Années 90 ».
 
+## [1.82.0] - 2026-12-18
+
+### Added
+
+- **Bilans des années passées** : chaque bilan de l’année reste accessible depuis l’Historique, dans Mes soirées pour le vôtre et sur la page du groupe pour celui du groupe. Le bilan est figé le 1er janvier et ne bouge plus ensuite, même si une soirée de l’année est modifiée ou supprimée.
+
+### Changed
+
+- **Bilan de l’année rangé** : il n’apparaît plus dans le menu du compte ni en carte sur la page du groupe, seulement dans l’Historique.
+
+## [1.81.5] - 2026-12-18
+
+### Fixed
+
+- **Logo de la barre du haut** : l’animation du clap, jouée quand la souris passe sur le logo, ne finit plus par un petit saut.
+
+## [1.81.4] - 2026-12-18
+
+### Changed
+
+- **« Compléter » sur la carte du profil** : pour qui n’a jamais commencé le parcours d’accueil, le bouton de la carte « Finir mon profil » s’appelle « Compléter » au lieu de « Reprendre ».
+
 ## [1.81.3] - 2026-12-18
 
 ### Changed
@@ -1892,7 +1914,10 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.82.0...HEAD
+[1.82.0]: https://github.com/Affy657/Movie-Picker/compare/v1.81.5...v1.82.0
+[1.81.5]: https://github.com/Affy657/Movie-Picker/compare/v1.81.4...v1.81.5
+[1.81.4]: https://github.com/Affy657/Movie-Picker/compare/v1.81.3...v1.81.4
 [1.81.3]: https://github.com/Affy657/Movie-Picker/compare/v1.81.2...v1.81.3
 [1.81.2]: https://github.com/Affy657/Movie-Picker/compare/v1.81.1...v1.81.2
 [1.81.1]: https://github.com/Affy657/Movie-Picker/compare/v1.81.0...v1.81.1

@@ -142,4 +142,32 @@ public sealed class PersonalYearReviewEndpointsTests : IClassFixture<MoviePicker
         Assert.Empty(review.GetProperty(Films).EnumerateArray());
         Assert.Empty(review.GetProperty(Companions).EnumerateArray());
     }
+
+    [Fact]
+    public async Task TheYears_WithoutASession_AreUnauthorized()
+    {
+        var response = await _factory.CreateClient().GetAsync(Route.TrimEnd('/'));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task TheYears_ListTheYearsOfTheAccountNights_AndTheReviewStaysFrozen()
+    {
+        var lea = await NewUserAsync("LéaAnnées");
+        var sam = await NewUserAsync("SamAnnées");
+        var alone = await NewUserAsync("SeulAnnées");
+        await SharedNightAsync(lea, sam);
+
+        var years = await BodyOfAsync(await lea.Client.GetAsync(Route.TrimEnd('/')));
+        var none = await BodyOfAsync(await alone.Client.GetAsync(Route.TrimEnd('/')));
+        await lea.Client.GetAsync(Route + PastYear);
+        await SharedNightAsync(lea, sam);
+        var again = await BodyOfAsync(await lea.Client.GetAsync(Route + PastYear));
+
+        Assert.Equal(["years"], FieldsOf(years));
+        Assert.Equal([2025], years.GetProperty("years").EnumerateArray().Select(year => year.GetInt32()));
+        Assert.Empty(none.GetProperty("years").EnumerateArray());
+        Assert.Equal(1, again.GetProperty(NightCount).GetInt32());
+    }
 }

@@ -28,6 +28,77 @@ export const CLAP = {
   spark: 'M58.5 14.5L61.5 12M59.5 20.75H63.5M58.5 27L61.5 29.5',
 } as const;
 
+const EASE = '0.25 0.1 0.25 1';
+const EASE_OUT = '0 0 0.58 1';
+const EASE_IN = '0.42 0 1 1';
+const CLAP_LIFT = '0.3 0 0.3 1';
+const CLAP_DROP = '0.6 0 1 1';
+
+export type ClapTrack = {
+  readonly attribute: 'transform' | 'opacity';
+  readonly type?: 'rotate' | 'translate' | 'scale';
+  readonly additive?: 'sum';
+  readonly values: readonly string[];
+  readonly keyTimes: readonly number[];
+  readonly keySplines: readonly string[];
+};
+
+const BODY_TIMES = [0, 0.39, 0.43, 0.5, 1];
+const SPARK_TIMES = [0, 0.39, 0.42, 0.6, 1];
+
+export const CLAP_MOTION = {
+  duration: '1.8s',
+  bar: [
+    {
+      attribute: 'transform',
+      type: 'rotate',
+      values: ['-11 8 25', '-23 8 25', '0 8 25', '-4 8 25', '0 8 25', '0 8 25', '-11 8 25'],
+      keyTimes: [0, 0.28, 0.4, 0.46, 0.52, 0.76, 1],
+      keySplines: [CLAP_LIFT, CLAP_DROP, EASE_OUT, EASE_IN, CLAP_LIFT, CLAP_LIFT],
+    },
+  ],
+  body: [
+    {
+      attribute: 'transform',
+      type: 'translate',
+      values: ['0 0', '0 0', '0 2.65', '0 0', '0 0'],
+      keyTimes: BODY_TIMES,
+      keySplines: [EASE, EASE, EASE, EASE],
+    },
+    {
+      attribute: 'transform',
+      type: 'scale',
+      additive: 'sum',
+      values: ['1 1', '1 1', '1 0.95', '1 1', '1 1'],
+      keyTimes: BODY_TIMES,
+      keySplines: [EASE, EASE, EASE, EASE],
+    },
+  ],
+  spark: [
+    {
+      attribute: 'transform',
+      type: 'translate',
+      values: ['24 8.3', '24 8.3', '0 0', '-18 -6.225', '-18 -6.225'],
+      keyTimes: SPARK_TIMES,
+      keySplines: [EASE, EASE, EASE, EASE],
+    },
+    {
+      attribute: 'transform',
+      type: 'scale',
+      additive: 'sum',
+      values: ['0.6', '0.6', '1', '1.3', '1.3'],
+      keyTimes: SPARK_TIMES,
+      keySplines: [EASE, EASE, EASE, EASE],
+    },
+    {
+      attribute: 'opacity',
+      values: ['0', '0', '1', '0', '0'],
+      keyTimes: SPARK_TIMES,
+      keySplines: [EASE, EASE, EASE, EASE],
+    },
+  ],
+} as const satisfies { duration: string } & Record<'bar' | 'body' | 'spark', readonly ClapTrack[]>;
+
 export const WORDMARK = {
   viewBox: '0 0 5687 958',
   movie:

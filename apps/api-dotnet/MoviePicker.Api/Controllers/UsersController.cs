@@ -225,6 +225,21 @@ public sealed class UsersController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("me/year-reviews")]
+    [EndpointSummary("List the years the account has a year in review for")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
+    [ProducesResponseType(typeof(YearReviewYearsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ListMyYearReviews(
+        [FromServices] IGetPersonalYearReviewHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct)
+    {
+        return Ok(await handler.ListYearsAsync(userId, ct));
+    }
+
     [HttpGet("me/year-reviews/{year:int}")]
     [EndpointSummary("Get the account's year in review")]
     [Authorize]

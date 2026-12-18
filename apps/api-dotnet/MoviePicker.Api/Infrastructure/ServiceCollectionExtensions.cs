@@ -135,6 +135,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISchedulerCallerAuthenticator, SchedulerCallerAuthenticator>();
         services.AddScoped<IEventReminderPass, EventReminderPass>();
         services.AddScoped<IYearReviewAnnouncementPass, YearReviewAnnouncementPass>();
+        services.AddScoped<IYearReviewFreezePass, YearReviewFreezePass>();
         services.AddScoped<IStreamingArrivalPass, StreamingArrivalPass>();
         services.AddScoped<IRatingReminderPass, RatingReminderPass>();
         services.AddScoped<IRecurringEventPass, RecurringEventPass>();
@@ -569,6 +570,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<FriendGroupNightsReader>();
         services.AddScoped<GroupYearReviewReader>();
         services.AddScoped<YearReviewNightsReader>();
+        services.AddScoped<FrozenYearReviews>();
         services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();

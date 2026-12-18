@@ -16,6 +16,8 @@ import Button, { buttonClass } from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { ROUTES } from '@/app/routes';
+import YearReviewLinks from '@/features/events/components/YearReviewLinks';
+import { useMyYearReviewYears } from '@/features/events/hooks/useMyYearReviewYears';
 import styles from '@/features/events/pages/MyEventsPage.module.css';
 
 interface HistoryQueryState {
@@ -119,6 +121,7 @@ function HistoryResults({
 export default function HistoryEventsPanel(props: Readonly<HistoryEventsPanelProps>) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const yearReviewYears = useMyYearReviewYears();
   const { totalFinished, actions } = props;
   if (totalFinished === 0) return null;
 
@@ -128,18 +131,19 @@ export default function HistoryEventsPanel(props: Readonly<HistoryEventsPanelPro
         <h2 id="my-events-history-heading" className={styles.sectionTitle}>
           {t('events.myEvents.historySection')}
         </h2>
-        <Link
-          to={ROUTES.nightMovies}
-          aria-label={t('nightMovies.title')}
-          className={buttonClass({
-            variant: 'ghost',
-            size: 'sm',
-            className: styles.nightMoviesLink,
-          })}
-        >
-          <Clapperboard size={ICON_SIZE.sm} aria-hidden />
-          <span>{t(isMobile ? 'events.myEvents.nightMoviesLinkShort' : 'nightMovies.title')}</span>
-        </Link>
+        <div className={styles.historyLinks}>
+          <YearReviewLinks years={yearReviewYears} linkTo={ROUTES.personalYearReview} />
+          <Link
+            to={ROUTES.nightMovies}
+            aria-label={t('nightMovies.title')}
+            className={buttonClass({ variant: 'ghost', size: 'sm' })}
+          >
+            <Clapperboard size={ICON_SIZE.sm} aria-hidden />
+            <span>
+              {t(isMobile ? 'events.myEvents.nightMoviesLinkShort' : 'nightMovies.title')}
+            </span>
+          </Link>
+        </div>
       </div>
       {actions.deleteError ? (
         <p className="error" role="alert">

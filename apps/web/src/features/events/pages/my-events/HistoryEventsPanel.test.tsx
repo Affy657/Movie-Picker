@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
+import { http } from 'msw';
+import { apiJson } from '@/mocks/apiJson';
+import { TEST_API_V1 } from '@/mocks/handlers';
+import { server } from '@/mocks/server';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
 import type { MyEventSummary } from '@/features/events/types';
@@ -90,6 +94,28 @@ describe('HistoryEventsPanel', () => {
       'href',
       '/listes/films-des-soirees'
     );
+  });
+
+  it('links my review of each year next to its title', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/year-reviews`, () =>
+        apiJson<'YearReviewYearsResponse'>({ years: [2026] })
+      )
+    );
+    renderPanel();
+
+    const section = screen.getByRole('region', { name: 'Historique' });
+    expect(await within(section).findByRole('link', { name: 'Bilan 2026' })).toHaveAttribute(
+      'href',
+      '/bilan/2026'
+    );
+  });
+
+  it('shows no review link before my first year in review', async () => {
+    renderPanel();
+
+    await screen.findByRole('link', { name: 'Films de mes soirées' });
+    expect(screen.queryByRole('link', { name: /bilan/i })).not.toBeInTheDocument();
   });
 
   it('shortens the films link to fit beside the title on a phone', () => {

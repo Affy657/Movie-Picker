@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ROUTES } from '@/app/routes';
 import { StoryShareButton, useStoryFileShare } from '@/features/events/story/storySharePanel';
@@ -17,7 +17,6 @@ import {
 import type { YearReviewCards } from '@/features/groups/yearReview/useYearReviewCards';
 import { usePersonalYearReview } from '@/features/groups/yearReview/useYearReview';
 import { personalYearReviewDeck } from '@/features/groups/yearReview/personalYearReviewSpec';
-import { markYearReviewOpened } from '@/features/groups/yearReview/yearReviewOpened';
 
 const YEAR_PATTERN = /^\d{4}$/;
 const NOT_OPEN = 'year_review_not_found';
@@ -92,7 +91,6 @@ function PersonalYearReviewStory({
   ariaLabel: string;
   onClose: () => void;
 }>) {
-  useEffect(() => markYearReviewOpened(year), [year]);
   return (
     <YearReviewStory
       deck={deck}
