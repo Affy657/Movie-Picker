@@ -78,7 +78,9 @@ describe('AssistantsPage', () => {
     expect(within(reads).getAllByRole('listitem')).toHaveLength(4);
     const acts = screen.getByRole('list', { name: 'Agir en votre nom, si vous l’autorisez' });
     expect(within(acts).getAllByRole('listitem')).toHaveLength(4);
-    expect(within(acts).getByText('Noter un film, de 0,5 à 5 étoiles')).toBeVisible();
+    expect(
+      within(acts).getByText('Noter le film d’une soirée terminée, de 0,5 à 5 étoiles')
+    ).toBeVisible();
     expect(screen.getByText(/Rien n’est jamais supprimé/)).toBeVisible();
   });
 
