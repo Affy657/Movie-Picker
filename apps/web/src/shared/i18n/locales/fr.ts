@@ -1062,6 +1062,7 @@ export const fr = {
       assistantsServerLabel: 'Adresse à ajouter dans Claude',
       assistantsCopy: 'Copier',
       assistantsCopied: 'Copiée',
+      assistantsGuideLink: 'Comment connecter Claude',
       accentColorLabel: 'Couleur d\u2019accent',
       accentColorSaveError:
         'La couleur {{color}} n\u2019a pas pu \u00eatre enregistr\u00e9e, {{previous}} a \u00e9t\u00e9 r\u00e9tabli. R\u00e9essayez.',
@@ -4116,6 +4117,14 @@ export const fr = {
     privacyOAuthTitle: 'Connexion via Google ou GitHub',
     privacyOAuthBody:
       'Si vous choisissez de vous connecter via Google ou GitHub, Movie Picker reçoit votre identifiant, votre adresse e-mail (si vérifiée par le fournisseur) et votre nom affiché. Un compte créé avec Google reprend aussi votre photo Google comme photo de profil, que vous pouvez remplacer ou supprimer à tout moment. Aucune autre donnée du fournisseur n’est demandée ni stockée. Vous pouvez lier ou délier ces comptes à tout moment depuis la page Paramètres.',
+    privacyAssistantsTitle: 'Assistants connectés',
+    privacyAssistantsBody: 'Si vous connectez un assistant comme Claude à votre compte :',
+    privacyAssistantsKept:
+      'Movie Picker garde pour chaque connexion le nom de l’assistant, les droits accordés (lecture seule, ou lecture et actions), la date d’autorisation et celle de la dernière utilisation, et une empreinte des jetons d’accès, jamais les jetons eux-mêmes.',
+    privacyAssistantsShared:
+      'L’assistant ne reçoit que les réponses aux demandes que vous lui faites (soirées, groupes, listes, films). Ce qu’il en fait relève de la politique de son éditeur, Anthropic pour Claude.',
+    privacyAssistantsRetention:
+      'Une demande d’autorisation non terminée s’efface après 10 minutes, une connexion après 30 jours sans usage. Vous pouvez retirer un accès à tout moment dans Paramètres, et la suppression du compte efface toutes ses connexions.',
     privacyDonationsTitle: 'Dons via Ko-fi',
     privacyDonationsBody:
       'Les paiements sont traités intégralement par Ko-fi, qui agit comme responsable de traitement pour les données de paiement : Movie Picker n’y a jamais accès. À chaque don, Ko-fi notifie notre serveur et transmet l’adresse e-mail du donateur. Cette adresse est utilisée uniquement, en mémoire, pour retrouver le compte Movie Picker correspondant et y afficher le badge de soutien ; elle n’est jamais enregistrée. Aucun montant, nom de donateur ni message n’est conservé : seule la date du premier don est stockée sur le compte concerné, ainsi qu’un identifiant technique de notification qui évite de traiter deux fois le même don.',
@@ -4172,6 +4181,61 @@ export const fr = {
       'Si vous estimez, après avoir écrit à l’éditeur, que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l’informatique et des libertés, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, www.cnil.fr).',
     privacyContactTitle: 'Contact',
     privacyContactBody: 'Pour toute question sur cette politique, écrivez à {{email}}.',
+  },
+
+  assistantsPage: {
+    title: 'Movie Picker dans Claude',
+    seoDescription:
+      'Connectez Claude à votre compte Movie Picker : il lit vos soirées et vos listes, cherche des films et, si vous l’autorisez, propose, vote et note à votre place.',
+    intro:
+      'Claude lit vos soirées et vos listes, cherche des films et, si vous l’autorisez, propose, vote et note à votre place.',
+    exampleCaption: 'Exemple dans Claude',
+    exampleQuestion: 'Qu’est-ce qui est proposé pour la soirée chez Léa ?',
+    exampleAnswer:
+      'Trois films : Whiplash et Parasite à 4 votes, Interstellar à 3. Vous n’avez pas encore voté pour Parasite, je m’en occupe ?',
+    exampleReply: 'Oui, merci.',
+    exampleConfirmLabel: 'Claude demande :',
+    exampleConfirmAction: 'Voter pour Parasite',
+    exampleDeny: 'Refuser',
+    exampleAllow: 'Autoriser',
+    connectTitle: 'Connecter Claude',
+    connectStepSettings:
+      'Dans Claude, ouvrez Paramètres / Connecteurs et choisissez « Ajouter un connecteur personnalisé ».',
+    connectStepAddress: 'Collez cette adresse :',
+    connectStepAuthorize:
+      'Connectez-vous à Movie Picker, choisissez si Claude peut agir en votre nom, puis autorisez.',
+    copy: 'Copier',
+    copied: 'Copiée',
+    copyAddress: 'Copier l’adresse',
+    addressCopied: 'Adresse copiée',
+    copyCommand: 'Copier la commande',
+    commandCopied: 'Commande copiée',
+    claudeCodeTitle: 'Avec Claude Code',
+    claudeCodeHint: 'Puis tapez /mcp dans Claude Code pour vous connecter.',
+    capabilitiesTitle: 'Ce que Claude peut faire',
+    readTitle: 'Lire',
+    readEvents: 'Vos soirées : films proposés, votes, films vus, gagnant',
+    readGroups: 'Vos groupes et leurs soirées',
+    readWatchlist: 'Votre liste à voir',
+    readMovies: 'La recherche de films et de séries, et leur fiche',
+    actTitle: 'Agir en votre nom, si vous l’autorisez',
+    actPropose: 'Proposer un film dans une soirée',
+    actVote: 'Voter pour ou contre un film',
+    actSeen: 'Signaler un film proposé que vous avez déjà vu',
+    actRate: 'Noter le film d’une soirée terminée, de 0,5 à 5 étoiles',
+    actConfirm: 'Claude vous demande avant chaque action. Rien n’est jamais supprimé.',
+    examplesTitle: 'Exemples de demandes',
+    exampleVoters: '« Qui a déjà voté pour la soirée de samedi ? »',
+    examplePropose: '« Je voudrais proposer Heat dans la soirée chez Léa. »',
+    exampleWatchlist: '« Quels films de ma liste à voir durent moins de deux heures ? »',
+    exampleRate: '« Pour la soirée d’hier, je mets 4 étoiles au film. »',
+    dataTitle: 'Vos données',
+    dataBody:
+      'Claude ne reçoit que ce qu’il lit pour répondre à vos demandes. L’accès s’arrête après 30 jours sans usage, et vous pouvez le retirer à tout moment dans Paramètres / Connexion et sécurité.',
+    dataPrivacyLead: 'Le détail est dans la',
+    dataPrivacyLink: 'politique de confidentialité',
+    helpTitle: 'Besoin d’aide',
+    helpBody: 'Écrivez à',
   },
 
   donate: {

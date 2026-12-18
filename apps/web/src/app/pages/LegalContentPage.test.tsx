@@ -42,4 +42,21 @@ describe('LegalContentPage', () => {
       )
     ).toHaveTextContent('Movie Picker n’est affilié à aucune de ces plateformes');
   });
+
+  it('tells what Movie Picker keeps about a connected assistant and how long', () => {
+    render(
+      <AppTestProviders>
+        <MemoryRouter>
+          <PrivacyPolicyPage />
+        </MemoryRouter>
+      </AppTestProviders>
+    );
+
+    const title = screen.getByRole('heading', { name: 'Assistants connectés', level: 2 });
+    const section = title.closest('section');
+    if (!section) throw new Error('assistants section not found');
+    expect(section).toHaveTextContent(/jamais les jetons eux-mêmes/);
+    expect(section).toHaveTextContent(/30 jours sans usage/);
+    expect(section).toHaveTextContent(/Anthropic/);
+  });
 });

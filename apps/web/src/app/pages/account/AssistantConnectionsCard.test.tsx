@@ -98,6 +98,17 @@ describe('Connected assistants in Connexion et sécurité', () => {
     expect(within(card).getByText(`${apiBaseUrl()}/mcp`)).toBeVisible();
   });
 
+  it('links to the page that explains how to connect Claude', async () => {
+    server.use(signedIn, listing());
+
+    renderSecurity();
+    const card = await assistantsCard();
+
+    expect(
+      await within(card).findByRole('link', { name: 'Comment connecter Claude' })
+    ).toHaveAttribute('href', '/assistants');
+  });
+
   it('copies the address', async () => {
     server.use(signedIn, listing());
     const user = userEvent.setup();

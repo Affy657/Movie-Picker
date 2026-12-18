@@ -23,7 +23,7 @@ public sealed class AssistantActionTools(
     IHttpContextAccessor httpContext,
     IGetEventDetailHandler nights)
 {
-    [McpServerTool(Name = AssistantToolNames.ProposeMovie, Title = "Propose a movie", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.ProposeMovie, Title = "Propose a movie", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Proposes a movie or series in a movie night the user joined, in their name. Ask the user before proposing.")]
     public Task<ActionDone> ProposeMovieAsync(
         IGetMovieDetailsHandler movies,
@@ -53,7 +53,7 @@ public sealed class AssistantActionTools(
             return Done($"{added.Title} is proposed.", slug);
         });
 
-    [McpServerTool(Name = AssistantToolNames.VoteForMovie, Title = "Vote for a movie", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.VoteForMovie, Title = "Vote for a movie", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Votes for or against a movie proposed in a movie night, in the user's name. Ask the user before voting.")]
     public Task<ActionDone> VoteAsync(
         IVoteMovieHandler handler,
@@ -69,7 +69,7 @@ public sealed class AssistantActionTools(
             return Done(value > 0 ? "Vote for recorded." : "Vote against recorded.", slug);
         });
 
-    [McpServerTool(Name = AssistantToolNames.MarkMovieSeen, Title = "Mark a movie as seen", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.MarkMovieSeen, Title = "Mark a movie as seen", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Tells the movie night that the user has already seen one of its proposed movies.")]
     public Task<ActionDone> MarkSeenAsync(
         IMarkAsSeenHandler handler,
@@ -83,7 +83,7 @@ public sealed class AssistantActionTools(
             return Done("Marked as seen.", slug);
         });
 
-    [McpServerTool(Name = AssistantToolNames.RateMovie, Title = "Rate a movie", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.RateMovie, Title = "Rate a movie", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
     [Description("Rates the movie watched at a finished movie night, out of 5 stars with half stars, in the user's name. Ask the user for the rating.")]
     public Task<ActionDone> RateAsync(
         ISetMovieRatingHandler handler,
