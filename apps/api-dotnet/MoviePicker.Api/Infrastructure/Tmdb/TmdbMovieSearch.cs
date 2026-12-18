@@ -37,10 +37,14 @@ public sealed partial class TmdbMovieSearch : ITmdbMovieSearch
 
     private sealed record PersonMatch(int Id, bool LeadsResults, bool NamedByQuery, int CreditBudget);
 
-    private sealed record PersonCreditMatches(IReadOnlyList<TmdbSearchItem> Items, bool LeadsResults, bool NamedByQuery)
+    private sealed record PersonCreditMatches(IReadOnlyList<TmdbSearchItem> Items, bool LeadsResults, bool NamedByQuery, bool Complete = true)
     {
         public static readonly PersonCreditMatches None = new(Array.Empty<TmdbSearchItem>(), false, false);
+
+        public static readonly PersonCreditMatches Unavailable = new(Array.Empty<TmdbSearchItem>(), false, false, Complete: false);
     }
+
+    private sealed record SearchOutcome(IReadOnlyList<TmdbSearchItem> Items, bool Complete);
 
     private static readonly (string Property, Func<JsonElement, bool> KeepCredit)[] PersonCreditSources =
     [

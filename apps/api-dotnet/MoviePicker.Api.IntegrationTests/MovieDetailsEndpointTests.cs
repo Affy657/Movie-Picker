@@ -266,6 +266,10 @@ public sealed class MovieDetailsEndpointTests : IClassFixture<MoviePickerApplica
             => Task.FromResult<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>>(
                 new Dictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>());
 
+        public Task<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>> RefreshEnrichmentsAsync(
+            IReadOnlyCollection<(int TmdbId, MovieMediaType MediaType)> keys, string region, CatalogLanguage language, CancellationToken ct = default)
+            => GetEnrichmentsAsync(keys, region, language, ct);
+
         public async Task<TmdbMovieDetails?> GetDetailsAsync(int tmdbId, MovieMediaType mediaType, CatalogLanguage language, CancellationToken ct = default)
         {
             DetailsLanguages.Enqueue(language);

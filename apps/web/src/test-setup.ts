@@ -116,6 +116,7 @@ beforeEach(() => {
   localStorage.removeItem('mp.offline-last-event');
   localStorage.removeItem('mp.offline-votes');
   localStorage.removeItem('mp.account-traces-owner');
+  localStorage.removeItem('mp.account-queries');
   localStorage.removeItem('mp.home-hero-height');
   localStorage.removeItem('mp.home-for-you');
   sessionStorage.removeItem('mp.create-event-draft');

@@ -198,4 +198,30 @@ public sealed class SharedCacheReadThroughTests
         Assert.Equal("loaded", value);
         Assert.Equal("loaded", bounded.Get<string>("k"));
     }
+
+    [Fact]
+    public async Task GetOrLoadAsync_RecordsWhetherEachLookupWasServedFromACache()
+    {
+        using var recorder = new CacheLookupRecorder();
+        var key = "telemetry:" + Guid.NewGuid();
+        var sut = Build();
+
+        await sut.GetOrLoadAsync(key, Ttl, _ => Task.FromResult("loaded"));
+        await sut.GetOrLoadAsync(key, Ttl, _ => Task.FromResult("loaded"));
+
+        Assert.Equal([false, true], recorder.HitsFor(key));
+    }
+
+    [Fact]
+    public async Task GetOrLoadAsync_SharedHit_IsRecordedAsAHit()
+    {
+        using var recorder = new CacheLookupRecorder();
+        var key = "telemetry:" + Guid.NewGuid();
+        _shared.Setup(c => c.TryGetAsync<string>(key, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SharedCacheEntry<string>("shared", DateTimeOffset.UtcNow.AddMinutes(30)));
+
+        await Build().GetOrLoadAsync(key, Ttl, _ => Task.FromResult("loaded"));
+
+        Assert.Equal([true], recorder.HitsFor(key));
+    }
 }

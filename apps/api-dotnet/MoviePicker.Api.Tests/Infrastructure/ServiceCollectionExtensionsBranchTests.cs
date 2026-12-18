@@ -194,11 +194,11 @@ public sealed class ServiceCollectionExtensionsBranchTests
     }
 
     [Theory]
-    [InlineData("48", 48)]
-    [InlineData("0", 24)]
-    [InlineData("-3", 24)]
-    [InlineData("pas-un-nombre", 24)]
-    [InlineData(null, 24)]
+    [InlineData("72", 72)]
+    [InlineData("0", 48)]
+    [InlineData("-3", 48)]
+    [InlineData("pas-un-nombre", 48)]
+    [InlineData(null, 48)]
     public void TmdbEnrichmentCacheHours_KeepsItsDefaultOnAnyInvalidValue(string? raw, int expected)
     {
         var options = OptionsFrom(new Dictionary<string, string?> { ["TMDB_ENRICHMENT_CACHE_HOURS"] = raw });
