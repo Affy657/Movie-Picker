@@ -1024,13 +1024,7 @@ describe('MoviePage', () => {
   });
 
   it('opens the night bar instead of the propose button when coming from a night', async () => {
-    server.use(
-      signedInHandler,
-      watchlistHandler,
-      detailsHandler,
-      showcaseHandler,
-      nightsHandler({})
-    );
+    server.use(...signedInWith());
     renderPage('/film/438631-dune?soiree=Ab3x');
 
     expect(await screen.findByText('Barre de la soirée Ab3x')).toBeInTheDocument();
