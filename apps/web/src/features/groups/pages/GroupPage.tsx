@@ -43,7 +43,6 @@ import GroupSettingsMenu, {
 } from '@/features/groups/components/GroupSettingsMenu';
 import GroupSharedWishes from '@/features/groups/components/GroupSharedWishes';
 import GroupWatchlist from '@/features/groups/components/GroupWatchlist';
-import GroupYearReviewCard from '@/features/groups/yearReview/GroupYearReviewCard';
 import GroupUpcomingNights, {
   GroupOnHoldNights,
 } from '@/features/groups/components/GroupUpcomingNights';
@@ -315,7 +314,6 @@ function GroupBlocks({
   history,
   members,
   figures,
-  yearReview,
   ranking,
 }: Readonly<{
   twoColumns: boolean;
@@ -325,7 +323,6 @@ function GroupBlocks({
   history: ReactNode;
   members: ReactNode;
   figures: ReactNode;
-  yearReview: ReactNode;
   ranking: ReactNode;
 }>) {
   if (!twoColumns) {
@@ -333,7 +330,6 @@ function GroupBlocks({
       <>
         {figures}
         {upcoming}
-        {yearReview}
         {members}
         {watchlist}
         {wishes}
@@ -353,7 +349,6 @@ function GroupBlocks({
       <div className={styles.side}>
         {members}
         {figures}
-        {yearReview}
         {ranking}
       </div>
     </div>
@@ -448,10 +443,9 @@ export default function GroupPage() {
           }
           watchlist={<GroupWatchlist groupId={group.id} viewerId={user?.userId} />}
           wishes={<GroupSharedWishes group={group} />}
-          history={<GroupHistory nights={group.pastNights} />}
+          history={<GroupHistory groupId={group.id} nights={group.pastNights} />}
           members={<GroupMembersPanel group={group} viewerId={user?.userId} />}
           figures={<GroupFigures stats={group.stats} />}
-          yearReview={<GroupYearReviewCard groupId={group.id} />}
           ranking={<GroupRankingSummary group={group} viewerId={user?.userId} />}
         />
       </div>

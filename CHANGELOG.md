@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Bilans des années passées** : chaque bilan de l’année reste accessible depuis l’Historique, dans Mes soirées pour le vôtre et sur la page du groupe pour celui du groupe. Le bilan est figé le 1er janvier et ne bouge plus ensuite, même si une soirée de l’année est modifiée ou supprimée.
+
+### Changed
+
+- **Bilan de l’année rangé** : il n’apparaît plus dans le menu du compte ni en carte sur la page du groupe, seulement dans l’Historique.
+
 ## [1.81.3] - 2026-12-18
 
 ### Changed

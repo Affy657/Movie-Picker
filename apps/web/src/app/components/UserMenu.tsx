@@ -3,7 +3,6 @@ import {
   ChevronDown,
   ChevronRight,
   Download,
-  GalleryVerticalEnd,
   Globe,
   HeartHandshake,
   LogOut,
@@ -14,7 +13,6 @@ import {
 } from 'lucide-react';
 import Avatar from '@/shared/components/Avatar';
 import CountBadge from '@/shared/components/CountBadge';
-import StatusDot from '@/shared/components/StatusDot';
 import {
   MenuChoiceRow,
   MenuItem,
@@ -36,10 +34,6 @@ import {
 } from '@/shared/i18n';
 import type { UiThemePreference } from '@/shared/types/theme';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import {
-  usePersonalYearReviewEntry,
-  type PersonalYearReviewEntry,
-} from '@/features/groups/yearReview/usePersonalYearReviewEntry';
 import { useMenuState } from '@/shared/hooks/useMenuState';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
 import { usePwaInstallClick } from '@/shared/hooks/usePwaInstall';
@@ -93,34 +87,6 @@ function ProfileHeader({ user, onClose }: Readonly<{ user: UserProfile; onClose:
     >
       <ProfileSummary user={user} />
       <span className="visually-hidden">{t('profile.settings.viewMyProfile')}</span>
-    </MenuItem>
-  );
-}
-
-function MyYearReviewItem({
-  entry,
-  onClose,
-}: Readonly<{ entry: PersonalYearReviewEntry | null; onClose: () => void }>) {
-  const { t } = useTranslation();
-  if (!entry) return null;
-  return (
-    <MenuItem
-      to={ROUTES.personalYearReview(entry.year)}
-      icon={menuIcon(GalleryVerticalEnd)}
-      onClick={onClose}
-      trailing={
-        entry.unopened ? (
-          <StatusDot className={styles.unopenedDot} data-testid="year-review-unopened" />
-        ) : undefined
-      }
-    >
-      {t('groups.yearReview.mineTitle', { year: entry.year })}
-      {entry.unopened ? (
-        <span className="visually-hidden">
-          {', '}
-          {t('groups.yearReview.mineUnopened')}
-        </span>
-      ) : null}
     </MenuItem>
   );
 }
@@ -180,7 +146,6 @@ function PreferenceRows() {
 
 type UserMenuPanelProps = {
   user: UserProfile;
-  yearReview: PersonalYearReviewEntry | null;
   panelProps: Omit<ComponentProps<typeof MenuPanel>, 'ariaLabel' | 'children'>;
   onClose: () => void;
   onHandOverToDialog: () => void;
@@ -191,7 +156,6 @@ type UserMenuPanelProps = {
 
 function UserMenuPanel({
   user,
-  yearReview,
   panelProps,
   onClose,
   onHandOverToDialog,
@@ -206,7 +170,6 @@ function UserMenuPanel({
     <MenuPanel {...panelProps} ariaLabel={t('nav.accountMenu')} className={styles.panel}>
       <ProfileHeader user={user} onClose={onClose} />
       <MenuSeparator />
-      <MyYearReviewItem entry={yearReview} onClose={onClose} />
       <MenuItem to={ROUTES.account} icon={menuIcon(Settings)} onClick={onClose}>
         {t('nav.account')}
       </MenuItem>
@@ -264,7 +227,6 @@ export default function UserMenu({ user }: Readonly<UserMenuProps>) {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const menu = useMenuState();
-  const yearReview = usePersonalYearReviewEntry();
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
 
   const {
@@ -293,11 +255,7 @@ export default function UserMenu({ user }: Readonly<UserMenuProps>) {
         {...menu.triggerProps}
         type="button"
         className={styles.trigger}
-        aria-label={
-          yearReview?.unopened
-            ? t('nav.accountMenuWithYearReview', { year: yearReview.year })
-            : t('nav.accountMenu')
-        }
+        aria-label={t('nav.accountMenu')}
       >
         <span className={styles.avatar}>
           <Avatar
@@ -306,7 +264,6 @@ export default function UserMenu({ user }: Readonly<UserMenuProps>) {
             frame={user.avatarFrame}
             size="sm"
           />
-          {yearReview?.unopened ? <StatusDot className={styles.avatarDot} /> : null}
         </span>
         <ChevronDown
           className={styles.chevron}
@@ -319,7 +276,6 @@ export default function UserMenu({ user }: Readonly<UserMenuProps>) {
       {menu.open ? (
         <UserMenuPanel
           user={user}
-          yearReview={yearReview}
           panelProps={menu.panelProps}
           onClose={menu.close}
           onHandOverToDialog={menu.close}

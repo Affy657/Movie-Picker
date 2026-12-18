@@ -3,6 +3,7 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { fetchPersonalYearReview } from './personalYearReviewApi';
 import {
   fetchGroupYearReview,
+  fetchGroupYearReviewYears,
   fetchSharedYearReview,
   shareGroupYearReview,
   stopSharingGroupYearReview,
@@ -16,6 +17,16 @@ export function useGroupYearReview(groupId: string, year: number, { enabled = tr
     enabled: enabled && !!groupId,
     retry: false,
   });
+}
+
+export function useGroupYearReviewYears(groupId: string) {
+  const { data } = useQuery({
+    queryKey: queryKeys.groups.yearReviewYears(groupId),
+    queryFn: ({ signal }) => fetchGroupYearReviewYears(groupId, signal),
+    enabled: !!groupId,
+    retry: false,
+  });
+  return data?.years ?? [];
 }
 
 export function usePersonalYearReview(year: number, { enabled = true } = {}) {
