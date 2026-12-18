@@ -25,7 +25,7 @@ import styles from './HomeFilterBar.module.css';
 interface FilterChoice {
   key: string;
   label: string;
-  icon?: React.ReactNode;
+  logo?: React.ReactNode;
   pick: (filters: HomeFilters) => HomeFilters;
 }
 
@@ -66,7 +66,7 @@ function useFamilies(filters: HomeFilters): FamilyEntry[] {
       choices: PROVIDER_KEYS.map((provider) => ({
         key: provider,
         label: words.provider(provider),
-        icon: <StreamingPlatformLogo provider={provider} />,
+        logo: <StreamingPlatformLogo provider={provider} />,
         pick: (current) => setHomeFilter(current, 'provider', provider),
       })),
     },
@@ -90,8 +90,12 @@ function ChoiceItems({
   return (
     <>
       {choices.map((choice) => (
-        <MenuItem key={choice.key} icon={choice.icon} onClick={() => onPick(choice)}>
-          {choice.label}
+        <MenuItem
+          key={choice.key}
+          ariaLabel={choice.logo ? choice.label : undefined}
+          onClick={() => onPick(choice)}
+        >
+          {choice.logo ?? choice.label}
         </MenuItem>
       ))}
     </>
@@ -150,6 +154,7 @@ function FamilyMenu({
       panelAriaLabel={name}
       panelClassName={styles.panel}
       align="left"
+      placement="bottom"
     >
       {(close) => (
         <div className={styles.scroll}>

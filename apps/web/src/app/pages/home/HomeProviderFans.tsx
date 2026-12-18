@@ -76,7 +76,7 @@ export default function HomeProviderFans({ plan }: Readonly<{ plan: ProviderFans
               <PosterFan layout="spread" srcs={posters} className={fanStyles.fan} />
               <span className={styles.name}>
                 <StreamingPlatformLogo provider={provider} />
-                {t(PROVIDER_LABEL_KEYS[provider])}
+                <span className="visually-hidden">{t(PROVIDER_LABEL_KEYS[provider])}</span>
               </span>
             </Link>
           </li>

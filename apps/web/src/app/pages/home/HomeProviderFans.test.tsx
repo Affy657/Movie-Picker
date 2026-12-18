@@ -61,5 +61,6 @@ describe('HomeProviderFans', () => {
       'href',
       '/?plateforme=netflix'
     );
+    expect(screen.getByText('Netflix')).toHaveClass('visually-hidden');
   });
 });

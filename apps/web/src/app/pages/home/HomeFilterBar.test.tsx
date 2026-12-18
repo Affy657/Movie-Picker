@@ -56,6 +56,14 @@ describe('HomeFilterBar', () => {
     expect(onChange).toHaveBeenCalledWith({ genre: 27 });
   });
 
+  it('names each platform by its logo alone', async () => {
+    const onChange = renderBar({});
+    await userEvent.click(screen.getByRole('button', { name: 'Plateformes' }));
+    expect(screen.queryByText('Netflix')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Netflix' }));
+    expect(onChange).toHaveBeenCalledWith({ provider: 'netflix' });
+  });
+
   it('opens the choices in a sheet on a phone', async () => {
     stubMatchMedia((query) => query.includes('max-width'));
     const onChange = renderBar({});
