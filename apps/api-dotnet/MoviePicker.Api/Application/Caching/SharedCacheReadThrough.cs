@@ -52,7 +52,10 @@ public sealed class SharedCacheReadThrough
         where T : class
     {
         if (_memory.TryGetValue(key, out object? boxed) && boxed is T cached)
+        {
+            CacheTelemetry.RecordLookup(key, hit: true);
             return cached;
+        }
 
         return await _singleFlight
             .RunAsync(key, () => LoadThroughSharedAsync(key, ttl, load, shareAcrossInstances), ct)
@@ -105,6 +108,7 @@ public sealed class SharedCacheReadThrough
         var shared = shareAcrossInstances
             ? await _shared.TryGetAsync<T>(key, ct).ConfigureAwait(false)
             : null;
+        CacheTelemetry.RecordLookup(key, hit: shared is not null);
         if (shared is not null)
         {
             _memory.Set(key, shared.Value, new MemoryCacheEntryOptions { AbsoluteExpiration = shared.ExpiresAt, Size = 1 });

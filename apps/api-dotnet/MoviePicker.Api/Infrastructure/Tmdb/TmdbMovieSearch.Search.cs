@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
@@ -43,16 +44,36 @@ public sealed partial class TmdbMovieSearch
                 language,
                 ct);
 
-        var titleMatchesTask = FetchAndMapResultsAsync(
-            TitleSearchUrl(trimmedQuery, allowSeries, language),
-            item => TryMapSearchItem(item, allowSeries, genreIds, yearFrom, yearTo, voteMin, originalLanguage),
-            ct);
-        var creditMatchesTask = SearchByPersonCreditsAsync(
+        var cacheKey = SearchCacheKey(
+            "tmdb-search-v1",
             trimmedQuery,
             allowSeries,
             language,
-            new TmdbDiscoveryCriteria(genreIds, yearFrom, yearTo, voteMin, originalLanguage),
+            genreIds is null ? "" : string.Join('.', genreIds.Order()),
+            yearFrom,
+            yearTo,
+            voteMin?.ToString(CultureInfo.InvariantCulture),
+            originalLanguage?.Trim().ToLowerInvariant());
+        return await CachedSearchAsync(
+            cacheKey,
+            SearchCacheTtl,
+            token => SearchUncachedAsync(trimmedQuery, allowSeries, language, new TmdbDiscoveryCriteria(genreIds, yearFrom, yearTo, voteMin, originalLanguage), token),
             ct);
+    }
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> SearchUncachedAsync(
+        string trimmedQuery,
+        bool allowSeries,
+        CatalogLanguage language,
+        TmdbDiscoveryCriteria criteria,
+        CancellationToken ct)
+    {
+        var titleMatchesTask = FetchAndMapResultsAsync(
+            TitleSearchUrl(trimmedQuery, allowSeries, language),
+            item => TryMapSearchItem(
+                item, allowSeries, criteria.GenreIds, criteria.YearFrom, criteria.YearTo, criteria.VoteMin, criteria.OriginalLanguage),
+            ct);
+        var creditMatchesTask = SearchByPersonCreditsAsync(trimmedQuery, allowSeries, language, criteria, ct);
 
         await Task.WhenAll(titleMatchesTask, creditMatchesTask);
 
@@ -73,11 +94,72 @@ public sealed partial class TmdbMovieSearch
         if (trimmedQuery.Length == 0)
             return [];
 
-        var titleMatches = await FetchAndMapResultsAsync(
-            TitleSearchUrl(trimmedQuery, allowSeries, language),
-            item => TryMapSearchItem(item, allowSeries, null, yearFrom, yearTo, null, null),
+        return await CachedSearchAsync(
+            SearchCacheKey("tmdb-titles-v1", trimmedQuery, allowSeries, language, yearFrom, yearTo),
+            TitleSearchCacheTtl,
+            async token =>
+            {
+                var titleMatches = await FetchAndMapResultsAsync(
+                    TitleSearchUrl(trimmedQuery, allowSeries, language),
+                    item => TryMapSearchItem(item, allowSeries, null, yearFrom, yearTo, null, null),
+                    token);
+                return RankByTitleResemblance(trimmedQuery, titleMatches);
+            },
             ct);
-        return RankByTitleResemblance(trimmedQuery, titleMatches);
+    }
+
+    private static readonly TimeSpan SearchCacheTtl = TimeSpan.FromHours(6);
+
+    private static readonly TimeSpan TitleSearchCacheTtl = TimeSpan.FromDays(3);
+
+    private static string SearchCacheKey(string family, string query, bool allowSeries, CatalogLanguage language, params object?[] criteria) =>
+        string.Join(
+            '|',
+            [
+                family,
+                language.TmdbCode(),
+                allowSeries ? "series" : "movies",
+                .. criteria.Select(value => Convert.ToString(value, CultureInfo.InvariantCulture) ?? ""),
+                query.ToLowerInvariant()
+            ]);
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> CachedSearchAsync(
+        string cacheKey,
+        TimeSpan ttl,
+        Func<CancellationToken, Task<IReadOnlyList<TmdbSearchItem>>> search,
+        CancellationToken ct)
+    {
+        if (_cache.TryGetValue(cacheKey, out object? boxed) && boxed is IReadOnlyList<TmdbSearchItem> cached)
+        {
+            CacheTelemetry.RecordLookup(cacheKey, hit: true);
+            return cached;
+        }
+
+        return await _singleFlight
+            .RunAsync(cacheKey, () => SearchThroughSharedCacheAsync(cacheKey, ttl, search, CancellationToken.None), ct)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> SearchThroughSharedCacheAsync(
+        string cacheKey,
+        TimeSpan ttl,
+        Func<CancellationToken, Task<IReadOnlyList<TmdbSearchItem>>> search,
+        CancellationToken ct)
+    {
+        var shared = await _sharedCache.TryGetAsync<List<TmdbSearchItem>>(cacheKey, ct).ConfigureAwait(false);
+        CacheTelemetry.RecordLookup(cacheKey, hit: shared is not null);
+        if (shared is not null)
+        {
+            _cache.Set(cacheKey, (IReadOnlyList<TmdbSearchItem>)shared.Value, new MemoryCacheEntryOptions { AbsoluteExpiration = shared.ExpiresAt, Size = 1 });
+            return shared.Value;
+        }
+
+        var fresh = await search(ct).ConfigureAwait(false);
+        _cache.Set(cacheKey, fresh, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = ttl, Size = 1 });
+        await _sharedCache
+            .SetWithinCapacityAsync(cacheKey, fresh, ttl, _options.TmdbEnrichmentSharedCacheMaxEntries, CancellationToken.None)
+            .ConfigureAwait(false);
+        return fresh;
     }
 
     private static string TitleSearchUrl(string query, bool allowSeries, CatalogLanguage language) =>

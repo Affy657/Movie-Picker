@@ -42,6 +42,6 @@ public sealed class PeopleController : ControllerBase
         CancellationToken ct)
     {
         var credits = await handler.HandleAsync(personId, interfaceLanguage, ct);
-        return credits is null ? NotFound() : Ok(credits);
+        return this.KeptOrNotFound(credits, CatalogCacheControl.TmdbTitleData);
     }
 }

@@ -152,6 +152,12 @@ public interface ITmdbMovieSearch
         CatalogLanguage language,
         CancellationToken ct = default);
 
+    Task<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>> RefreshEnrichmentsAsync(
+        IReadOnlyCollection<(int TmdbId, MovieMediaType MediaType)> keys,
+        string region,
+        CatalogLanguage language,
+        CancellationToken ct = default);
+
     Task<TmdbMovieDetails?> GetDetailsAsync(
         int tmdbId,
         MovieMediaType mediaType,

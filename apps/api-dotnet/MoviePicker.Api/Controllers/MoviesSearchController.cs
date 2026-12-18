@@ -49,7 +49,7 @@ public sealed class MoviesSearchController : ControllerBase
                 parsedGenreIds, yearFrom, yearTo, voteMin, language?.Trim().ToLowerInvariant(), runtimeMin, runtimeMax);
 
         var results = await handler.HandleAsync(q ?? string.Empty, eventSlug, interfaceLanguage, filters, includeSeries, ct);
-        return Ok(results);
+        return this.Kept(results, CatalogCacheControl.Search);
     }
 
     private static List<int> ParseGenreIds(string? raw)
@@ -81,9 +81,7 @@ public sealed class MoviesSearchController : ControllerBase
         CancellationToken ct)
     {
         var details = await handler.HandleAsync(tmdbId, mediaType, interfaceLanguage, ct);
-        if (details is null)
-            return NotFound();
-        return Ok(details);
+        return this.KeptOrNotFound(details, CatalogCacheControl.TmdbTitleData);
     }
 
     [HttpGet("tmdb/{tmdbId:int}/backdrops")]
@@ -100,9 +98,7 @@ public sealed class MoviesSearchController : ControllerBase
         CancellationToken ct)
     {
         var backdrops = await handler.HandleAsync(tmdbId, ct);
-        if (backdrops is null)
-            return NotFound();
-        return Ok(backdrops);
+        return this.KeptOrNotFound(backdrops, CatalogCacheControl.TmdbTitleData);
     }
 
     [HttpGet("tmdb/{tmdbId:int:min(1)}/trigger-warnings")]
@@ -117,7 +113,7 @@ public sealed class MoviesSearchController : ControllerBase
         [FromQuery] MovieMediaType mediaType,
         [FromServices] IGetTriggerWarningsHandler handler,
         CancellationToken ct) =>
-        Ok(await handler.HandleAsync(tmdbId, mediaType, ct));
+        this.Kept(await handler.HandleAsync(tmdbId, mediaType, ct), CatalogCacheControl.OutsideLookup);
 
     [HttpGet("tmdb/{tmdbId:int:min(1)}/streaming-links")]
     [EndpointSummary("Get direct links to a movie on its streaming platforms")]
@@ -129,7 +125,7 @@ public sealed class MoviesSearchController : ControllerBase
         [FromQuery] MovieMediaType mediaType,
         [FromServices] IGetStreamingLinksHandler handler,
         CancellationToken ct) =>
-        Ok(await handler.HandleAsync(tmdbId, mediaType, ct));
+        this.Kept(await handler.HandleAsync(tmdbId, mediaType, ct), CatalogCacheControl.OutsideLookup);
 
     [HttpGet("tmdb/{tmdbId:int:min(1)}/letterboxd-rating")]
     [EndpointSummary("Get the average Letterboxd rating of a movie")]
@@ -141,5 +137,5 @@ public sealed class MoviesSearchController : ControllerBase
         int tmdbId,
         [FromServices] IGetLetterboxdRatingHandler handler,
         CancellationToken ct) =>
-        Ok(await handler.HandleAsync(tmdbId, ct));
+        this.Kept(await handler.HandleAsync(tmdbId, ct), CatalogCacheControl.OutsideLookup);
 }
