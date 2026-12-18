@@ -48,5 +48,6 @@ export interface AddMovieFormProps {
   browsing?: SuggestionsBrowsing;
   renderItemAside?: (item: MovieSearchItem) => MovieSearchItemAside | undefined;
   onOpenItem?: (item: MovieSearchItem, trigger: HTMLElement) => void;
+  onItemsShown?: (items: readonly MovieSearchItem[]) => void;
   lockedFilters?: LockedSearchFilters;
 }

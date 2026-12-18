@@ -291,19 +291,11 @@ function SourceTabs({
   );
 }
 
-export function selectionOf(filters: SearchFiltersState): string | null {
-  const chips = filters.activeFilterChips;
-  return chips.length > 0 ? chips.map((chip) => chip.label).join(', ') : null;
-}
-
 function filtersHideAll(source: ShownSource | undefined, filters: SearchFiltersState): boolean {
   if (!source || source.kept.length > 0 || source.items.length === 0) return false;
   return filters.activeFilterChips.length > 0;
 }
 
-export function drawFrom(pool: readonly MovieSearchItem[], current: MovieSearchItem | null) {
-  const others = current
-    ? pool.filter((item) => keyOf(item.id, item.mediaType) !== keyOf(current.id, current.mediaType))
-    : pool;
-  return others.length > 0 ? others[randomIndex(others.length)] : undefined;
+export function drawFrom(pool: readonly MovieSearchItem[]) {
+  return pool.length > 0 ? pool[randomIndex(pool.length)] : undefined;
 }

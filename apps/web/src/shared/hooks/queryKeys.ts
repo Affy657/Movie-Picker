@@ -61,6 +61,8 @@ export const queryKeys = {
 
     reusableConfig: (slug: string | undefined) =>
       ['event', 'reusable-config', slug ?? '$pending'] as const,
+
+    watchers: (slug: string, titleKeys: string) => ['event', 'watchers', slug, titleKeys] as const,
   },
   movies: {
     all: ['movies'] as const,
@@ -70,6 +72,8 @@ export const queryKeys = {
     details: (tmdbId: number | undefined, mediaType?: string) =>
       ['movies', 'details', tmdbId ?? '$pending', mediaType ?? 'movie'] as const,
     nights: (tmdbId: number, mediaType: string) => ['movies', 'nights', tmdbId, mediaType] as const,
+    friendsWatched: (tmdbId: number, mediaType: string) =>
+      ['movies', 'friends-watched', tmdbId, mediaType] as const,
     triggerWarnings: (tmdbId: number, mediaType: string) =>
       ['movies', 'trigger-warnings', tmdbId, mediaType] as const,
     letterboxdRating: (tmdbId: number) => ['movies', 'letterboxd-rating', tmdbId] as const,

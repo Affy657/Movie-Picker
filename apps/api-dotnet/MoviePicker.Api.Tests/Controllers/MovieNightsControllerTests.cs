@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.UseCases.MovieNights;
+using MoviePicker.Api.Application.UseCases.Watchers;
 using MoviePicker.Api.Controllers;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Web;
@@ -38,5 +39,27 @@ public sealed class MovieNightsControllerTests
         Assert.NotEmpty(typeof(MovieNightsController).GetCustomAttributes(typeof(AuthorizeAttribute), inherit: true));
         var rateLimit = Assert.Single(method.GetCustomAttributes(typeof(EnableRateLimitingAttribute), inherit: true));
         Assert.Equal(RateLimitingExtensions.MovieDetailsPolicy, ((EnableRateLimitingAttribute)rateLimit).PolicyName);
+    }
+
+    [Fact]
+    public async Task GetFriendsWatched_Authenticated_ServesTheFriendsWhoSawThatTitle()
+    {
+        var handler = new Mock<IGetFriendsWatchedHandler>();
+        var response = new FriendsWatchedResponse { Friends = [new FriendWatchedResponse { Handle = "lea" }] };
+        handler.Setup(h => h.HandleAsync("u1", 603, MovieMediaType.Tv, It.IsAny<CancellationToken>())).ReturnsAsync(response);
+
+        var result = await _sut.GetFriendsWatched(603, MovieMediaType.Tv, handler.Object, "u1", CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        Assert.Same(response, ok.Value);
+    }
+
+    [Fact]
+    public void GetFriendsWatched_IsRateLimitedLikeTheWatchedFilms()
+    {
+        var method = typeof(MovieNightsController).GetMethod(nameof(MovieNightsController.GetFriendsWatched))!;
+
+        var rateLimit = Assert.Single(method.GetCustomAttributes(typeof(EnableRateLimitingAttribute), inherit: true));
+        Assert.Equal(RateLimitingExtensions.WatchedReadPolicy, ((EnableRateLimitingAttribute)rateLimit).PolicyName);
     }
 }

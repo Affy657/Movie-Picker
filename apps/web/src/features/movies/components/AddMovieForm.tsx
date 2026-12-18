@@ -92,6 +92,7 @@ export default function AddMovieForm({
   browsing,
   renderItemAside,
   onOpenItem,
+  onItemsShown,
   lockedFilters,
 }: Readonly<AddMovieFormProps>) {
   const { t } = useTranslation();
@@ -214,6 +215,10 @@ export default function AddMovieForm({
         .filter((group) => group.items.length > 0),
     [suggestions, filters.activeFilters, filters.availabilityFilter, admits]
   );
+
+  useEffect(() => {
+    onItemsShown?.([...displayedResults, ...shownSuggestions.flatMap((group) => group.items)]);
+  }, [onItemsShown, displayedResults, shownSuggestions]);
 
   const leaveSearch = useCallback(() => {
     setInputFocused(false);

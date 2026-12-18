@@ -161,6 +161,19 @@ export async function fetchMovieDetails(
   };
 }
 
+export type FriendWatched = ApiSchemas['FriendWatchedResponse'];
+
+export async function fetchFriendsWatched(
+  tmdbId: number,
+  opts: { signal?: AbortSignal; mediaType: MovieMediaType }
+): Promise<FriendWatched[]> {
+  const raw = await fetchApi<Partial<ApiSchemas['FriendsWatchedResponse']> | null>(
+    `${apiPath('movies', 'tmdb', tmdbId, 'friends-watched')}?mediaType=${opts.mediaType}`,
+    opts.signal ? { signal: opts.signal } : undefined
+  );
+  return listOrEmpty(raw?.friends);
+}
+
 export type MovieNight = ApiSchemas['MovieNightResponse'];
 
 export type MovieNights = ApiSchemas['MovieNightsResponse'];

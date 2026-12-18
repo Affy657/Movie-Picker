@@ -10034,6 +10034,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movies/tmdb/{tmdbId}/friends-watched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the friends of the account who have already seen a movie */
+        get: {
+            parameters: {
+                query?: {
+                    mediaType?: components["schemas"]["MovieMediaType"];
+                };
+                header?: never;
+                path: {
+                    tmdbId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FriendsWatchedResponse"];
+                        "application/json": components["schemas"]["FriendsWatchedResponse"];
+                        "text/json": components["schemas"]["FriendsWatchedResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/": {
         parameters: {
             query?: never;
@@ -10753,6 +10822,75 @@ export interface paths {
                 };
                 /** @description Service Unavailable */
                 503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{slug}/watchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the participants of a movie night who have already seen some titles */
+        get: {
+            parameters: {
+                query?: {
+                    title?: string[];
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NightWatchersResponse"];
+                        "application/json": components["schemas"]["NightWatchersResponse"];
+                        "text/json": components["schemas"]["NightWatchersResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -18638,6 +18776,17 @@ export interface components {
         FriendGroupWatchlistsResponse: {
             items: components["schemas"]["FriendGroupWatchlistSummaryResponse"][];
         };
+        FriendWatchedResponse: {
+            handle: string;
+            displayName: string;
+            avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
+            /** Format: int32 */
+            rating: number | null;
+        };
+        FriendsWatchedResponse: {
+            friends: components["schemas"]["FriendWatchedResponse"][];
+        };
         GenreCount: {
             /** Format: int32 */
             genreId: number;
@@ -19547,6 +19696,15 @@ export interface components {
             movieCount: number;
             participants: components["schemas"]["EventParticipantSummaryResponse"][];
             winnerMovies: components["schemas"]["MovieWithScoreResponse"][];
+        };
+        NightTitleWatchersResponse: {
+            /** Format: int32 */
+            tmdbId: number;
+            mediaType: components["schemas"]["MovieMediaType"];
+            participantIds: string[];
+        };
+        NightWatchersResponse: {
+            titles: components["schemas"]["NightTitleWatchersResponse"][];
         };
         NotificationInboxResponse: {
             items: components["schemas"]["UserNotificationItem"][];

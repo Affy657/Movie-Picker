@@ -589,6 +589,51 @@ describe('MoviePage', () => {
     expect(screen.queryByRole('region', { name: 'Dans vos soirées' })).toBeNull();
   });
 
+  it('names the friends who saw the film and lists their ratings', async () => {
+    server.use(
+      signedInHandler,
+      watchlistHandler,
+      detailsHandler,
+      showcaseHandler,
+      ...createWatchedHandlers(),
+      nightsHandler({}),
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/friends-watched`, ({ request }) =>
+        new URL(request.url).searchParams.get('mediaType') === 'movie'
+          ? apiJson<'FriendsWatchedResponse'>({
+              friends: [
+                { handle: 'lea', displayName: 'Léa', avatarId: 'a1', avatarFrame: null, rating: 8 },
+                {
+                  handle: 'tom',
+                  displayName: 'Tom',
+                  avatarId: 'a2',
+                  avatarFrame: null,
+                  rating: null,
+                },
+              ],
+            })
+          : apiJson<'FriendsWatchedResponse'>({ friends: [] })
+      )
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Vu par Léa et Tom, de vos amis' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Vu par vos amis' });
+    const lea = within(dialog).getByRole('link', { name: /Léa/ });
+    expect(lea).toHaveAttribute('href', '/u/lea');
+    expect(within(dialog).getByText('8/10')).toBeInTheDocument();
+    expect(within(dialog).getByText('Pas noté')).toBeInTheDocument();
+  });
+
+  it('says nothing about friends to a visitor', async () => {
+    server.use(authMeGuestHandler, detailsHandler, showcaseHandler);
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Dune' })).toBeInTheDocument();
+    expect(screen.queryByText(/de vos amis/)).toBeNull();
+  });
+
   it('tells a signed in member how the film did in their nights', async () => {
     server.use(
       signedInHandler,
