@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.82.0",
+    "date": "2026-12-18",
+    "addedRoutes": [
+      "GET /api/v1/groups/{id}/year-reviews",
+      "GET /api/v1/users/me/year-reviews"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
     "version": "1.81.0",
     "date": "2026-12-18",
     "addedRoutes": [

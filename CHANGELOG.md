@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.82.0] - 2026-12-18
+
 ### Added
 
 - **Bilans des années passées** : chaque bilan de l’année reste accessible depuis l’Historique, dans Mes soirées pour le vôtre et sur la page du groupe pour celui du groupe. Le bilan est figé le 1er janvier et ne bouge plus ensuite, même si une soirée de l’année est modifiée ou supprimée.
@@ -1908,7 +1910,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.5...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.82.0...HEAD
+[1.82.0]: https://github.com/Affy657/Movie-Picker/compare/v1.81.5...v1.82.0
 [1.81.5]: https://github.com/Affy657/Movie-Picker/compare/v1.81.4...v1.81.5
 [1.81.4]: https://github.com/Affy657/Movie-Picker/compare/v1.81.3...v1.81.4
 [1.81.3]: https://github.com/Affy657/Movie-Picker/compare/v1.81.2...v1.81.3
