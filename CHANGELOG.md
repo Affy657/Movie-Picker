@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.83.0] - 2026-12-18
+
 ### Added
 
 - **Un accueil qui ne s’arrête plus** : le Top 10 ouvre la page, puis des dizaines de rangées défilent au fil de la page (plateformes, cinéma, thèmes, genres, décennies, les mieux notés), avec vos rangées personnelles glissées entre elles et, de temps en temps, un film récent en grand. Des pastilles en haut (genre, thème, plateforme, décennie) filtrent tout l’accueil sur place et se combinent, par exemple « Horreur, Netflix, Années 90 ».
@@ -1914,7 +1916,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.82.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.83.0...HEAD
+[1.83.0]: https://github.com/Affy657/Movie-Picker/compare/v1.82.0...v1.83.0
 [1.82.0]: https://github.com/Affy657/Movie-Picker/compare/v1.81.5...v1.82.0
 [1.81.5]: https://github.com/Affy657/Movie-Picker/compare/v1.81.4...v1.81.5
 [1.81.4]: https://github.com/Affy657/Movie-Picker/compare/v1.81.3...v1.81.4

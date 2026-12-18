@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-18T11:58:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-18T16:15:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -36,12 +36,11 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 ## ⏭️ Prochainement
 
-1. `XL` **Espace communautaire des listes** : un espace où l'on parcourt les listes publiées par les membres, à la manière de Letterboxd : aimer, suivre, cloner une liste, chercher par popularité, thème ou auteur. Davantage de listes éditoriales créées par défaut pour le remplir dès l'ouverture.
-2. `M` **Indicateurs DORA sur /tech** : fréquence de mise en production, délai entre un commit et la production, taux d'échec des déploiements et temps de retour arrière, calculés à chaque build depuis l'historique GitHub et affichés sur /tech comme les autres chiffres.
-3. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
-4. `?` **Repenser les rangées de l'accueil** : revoir toutes les rangées de films de l'accueil (sélections, recommandations, listes) : un rendu plus soigné et un défilement bien plus long, avec beaucoup plus de catégories, un peu à la manière de Netflix. À croiser avec le haut de l'accueil, les listes thématiques et les plus proposés.
-5. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
-6. `?` **Serveur MCP : la suite** : ce qui est resté hors du premier serveur MCP : la publication dans l'annuaire des connecteurs de Claude, des mini-interfaces dans la conversation (MCP Apps, par exemple le vote avec ses affiches), d'autres assistants que Claude (ChatGPT…) et les actions d'hôte. Dépend du serveur MCP.
+1. `M` **Indicateurs DORA sur /tech** : fréquence de mise en production, délai entre un commit et la production, taux d'échec des déploiements et temps de retour arrière, calculés à chaque build depuis l'historique GitHub et affichés sur /tech comme les autres chiffres.
+2. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
+3. `L` **Servir l'API par le CDN du site** : l'API répond sous www.movie-picker.fr, derrière le CDN de Firebase : un iPhone reste connecté même après plus de 7 jours sans ouvrir l'app, les requêtes partent plus vite et les affiches sont servies depuis le CDN. Tranche 3 du ticket du cache.
+4. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
+5. `?` **Serveur MCP : la suite** : ce qui est resté hors du premier serveur MCP : la publication dans l'annuaire des connecteurs de Claude, des mini-interfaces dans la conversation (MCP Apps, par exemple le vote avec ses affiches), d'autres assistants que Claude (ChatGPT…) et les actions d'hôte. Dépend du serveur MCP.
 
 ---
 
@@ -62,6 +61,7 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 ### Bibliothèque de films
 
+- `XL` **Espace communautaire des listes** : un espace où l'on parcourt les listes publiées par les membres, à la manière de Letterboxd : aimer, suivre, cloner une liste, chercher par popularité, thème ou auteur. Davantage de listes éditoriales créées par défaut pour le remplir dès l'ouverture.
 - `L` **Listes intelligentes** : une liste qui se remplit toute seule dans tout le catalogue TMDB à partir de règles combinées (genres, décennie, note, durée, acteurs, réalisateur, plateformes) et se met à jour d'elle-même, à enregistrer dans Mes listes comme une saga.
 
 ### Fiches films
