@@ -330,15 +330,14 @@ describe('ApiDocsPage', () => {
       within(section).queryByRole('heading', { level: 3, name: new RegExp(oldest?.version ?? '') })
     ).not.toBeInTheDocument();
 
-    const added = within(section).getByRole('link', { name: 'GET /events/{slug}/calendar.ics' });
-    expect(added).toHaveAttribute('href', '#get-events-slug-calendar-ics');
-
     await user.click(
       within(section).getByRole('button', { name: `Show all ${apiChangelog.length} versions` })
     );
     expect(
       within(section).getByRole('heading', { level: 3, name: new RegExp(oldest?.version ?? '') })
     ).toBeInTheDocument();
+    const added = within(section).getByRole('link', { name: 'GET /events/{slug}/calendar.ics' });
+    expect(added).toHaveAttribute('href', '#get-events-slug-calendar-ics');
   });
 
   it('offers no trial on a route that needs a session', async () => {
