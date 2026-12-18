@@ -1,5 +1,8 @@
 import { ROUTES, withReturnTo } from '@/app/routes';
 import { returnsToEvent } from '@/features/auth/utils/eventReturn';
+import type { UserProfile } from '@/features/auth/types';
+import { isAvatarPhotoId } from '@/shared/utils/avatar';
+import { isCharacterAvatarId } from '@/shared/utils/avatarCharacters';
 import {
   safeLocalStorageGet,
   safeLocalStorageRemove,
@@ -7,6 +10,7 @@ import {
 } from '@/shared/utils/safeStorage';
 
 const ONBOARDING_KEY = 'mp.onboarding';
+const PROFILE_PROMPT_CLOSED_KEY = 'mp.profile-prompt-closed';
 
 export type OnboardingProgress = { step: string | null };
 
@@ -38,6 +42,38 @@ export function saveOnboardingStep(step: string): void {
 
 export function endOnboarding(): void {
   safeLocalStorageRemove(ONBOARDING_KEY);
+}
+
+type ProfileUpdateStep = 'photo' | 'banner';
+
+export function profileStepToUpdate(user: UserProfile): ProfileUpdateStep | null {
+  if (!isAvatarPhotoId(user.avatarId) && !isCharacterAvatarId(user.avatarId)) return 'photo';
+  if (user.banner === null && user.bannerPhotoUrl === null) return 'banner';
+  return null;
+}
+
+export function resumeProfileUpdate(user: UserProfile): void {
+  if (readOnboarding() !== null) return;
+  startOnboarding();
+  saveOnboardingStep(profileStepToUpdate(user) ?? 'photo');
+}
+
+export function closeProfilePromptFor(userId: string): void {
+  safeLocalStorageSet(PROFILE_PROMPT_CLOSED_KEY, userId);
+}
+
+export function isProfilePromptClosedFor(userId: string): boolean {
+  return safeLocalStorageGet(PROFILE_PROMPT_CLOSED_KEY) === userId;
+}
+
+export function reopenProfilePrompt(): void {
+  safeLocalStorageRemove(PROFILE_PROMPT_CLOSED_KEY);
+}
+
+export function offersProfileUpdate(user: UserProfile): boolean {
+  if (readOnboarding() !== null) return true;
+  if (user.isGuest) return false;
+  return profileStepToUpdate(user) !== null && !isProfilePromptClosedFor(user.userId);
 }
 
 export function afterSignUpDestination(returnTo: string, nameKnown = false): string {

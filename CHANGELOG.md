@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Mettre son profil à jour** : la carte « Finir mon profil » de l’accueil s’affiche aussi aux membres qui ont encore une ancienne photo de profil (robot, emoji ou initiales) ou pas de bannière. « Reprendre » mène directement à l’étape qui manque.
+
 ## [1.81.2] - 2026-12-18
 
 ### Changed

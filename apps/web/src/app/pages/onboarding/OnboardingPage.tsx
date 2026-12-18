@@ -5,7 +5,12 @@ import PageFallback from '@/app/components/PageFallback';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { UserProfile } from '@/features/auth/types';
-import { endOnboarding, readOnboarding, saveOnboardingStep } from '@/features/auth/welcome';
+import {
+  closeProfilePromptFor,
+  endOnboarding,
+  readOnboarding,
+  saveOnboardingStep,
+} from '@/features/auth/welcome';
 import { isPushSupported } from '@/features/notifications/hooks/usePushNotifications';
 import Button, { buttonClass } from '@/shared/components/Button';
 import PageLayout from '@/shared/components/PageLayout';
@@ -125,6 +130,7 @@ export default function OnboardingPage() {
     const nextStep = steps[index + 1];
     if (nextStep === undefined) {
       endOnboarding();
+      if (user) closeProfilePromptFor(user.userId);
       setFinished(true);
       return;
     }

@@ -8,7 +8,12 @@ import { TEST_API_V1 } from '@/mocks/handlers';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
-import { readOnboarding, saveOnboardingStep, startOnboarding } from '@/features/auth/welcome';
+import {
+  isProfilePromptClosedFor,
+  readOnboarding,
+  saveOnboardingStep,
+  startOnboarding,
+} from '@/features/auth/welcome';
 import {
   isPushSupported,
   usePushNotifications,
@@ -588,6 +593,7 @@ describe('OnboardingPage (MSW)', () => {
 
       expect(await heading(/^Bienvenue, Léa Moreau\s!$/)).toBeInTheDocument();
       expect(readOnboarding()).toBeNull();
+      expect(isProfilePromptClosedFor(me.userId)).toBe(true);
       expect(screen.getByRole('link', { name: 'Explorer les films' })).toHaveAttribute('href', '/');
     });
 
