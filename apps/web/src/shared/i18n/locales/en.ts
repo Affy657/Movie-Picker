@@ -2309,6 +2309,7 @@ export const en: BaseLocale = {
       typeRent: 'Rent',
       typeBuy: 'Buy',
       chipAria: '{{provider}} ({{type}})',
+      chipDirectAria: 'Open on {{provider}} (new tab)',
       chipLinkAria:
         '{{provider}}, {{type}}. Open TMDB’s “where to watch” page for this movie (new tab).',
       showMoreAria: 'Show {{count}} more platforms',
@@ -2358,6 +2359,12 @@ export const en: BaseLocale = {
     streamingOn: 'Streaming on',
     notStreaming: 'Not streaming yet',
     otherOffers: 'Rent and buy',
+    bundle: '{{host}} with {{included}}',
+    bundleAria: 'Open {{host}} with {{included}} (new tab)',
+    storeAllOffers: 'All offers on TMDB',
+    storeTmdbPage: 'TMDB page',
+    storeItemAria: '{{provider}}, {{access}} (new tab)',
+    storeItemDetailAria: '{{provider}}, {{access}}, {{detail}} (new tab)',
     propose: 'Suggest for a night',
     proposeSignedOut: 'Suggest this movie for a night',
     trailer: 'Trailer',
@@ -3955,7 +3962,8 @@ export const en: BaseLocale = {
       'Database: MongoDB Atlas, a service of MongoDB, Inc., 1633 Broadway, 38th Floor, New York, NY 10019, United States, on servers located in Ireland (Amazon Web Services, eu-west-1 region).',
     noticeIpTitle: 'Intellectual property',
     noticeIpBody:
-      'Movie and TV show data, posters and availability information come from The Movie Database (TMDB) and remain the property of their respective rights holders. Movie Picker is neither produced by nor affiliated with TMDB. Trigger warnings come from DoesTheDogDie.com, built on the votes of its community. Netflix, Prime Video, Disney+, Canal+ and Apple TV are trademarks of their respective owners, whose logos only identify their services: Movie Picker is not affiliated with any of these platforms.',
+      'Movie and TV show data, posters and availability information come from The Movie Database (TMDB) and remain the property of their respective rights holders. Movie Picker is neither produced by nor affiliated with TMDB. Trigger warnings come from DoesTheDogDie.com, built on the votes of its community. Direct links to streaming platforms and their prices are provided by Streaming Availability API by Movie of the Night. Netflix, Prime Video, Disney+, Canal+ and Apple TV are trademarks of their respective owners, whose logos only identify their services: Movie Picker is not affiliated with any of these platforms.',
+    noticeStreamingSource: 'Streaming Availability API by Movie of the Night',
     noticeDonationsTitle: 'Donations',
     noticeDonationsBody:
       'Donations made through Ko-fi are voluntary and come with nothing in return: they grant no goods, services or functional benefit on Movie Picker. Movie Picker is not a registered non-profit, so donations do not qualify for any tax deduction and no tax receipt is issued. They are received by Adrien Morand personally and go towards the hosting and running costs of the service.',

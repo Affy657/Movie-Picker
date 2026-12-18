@@ -76,6 +76,8 @@ Deux règles, vérifiées par `check:architecture` :
 
 Les surfaces flottantes (menus, feuilles, modales, infobulles, cartes `elevation="md"|"lg"`) posent `--color-surface-raised` : en sombre l'élévation se lit par un ton plus clair, pas par une ombre.
 
+**Une interface à plat.** Jamais de cadre dans un cadre : une liste, un menu ou un formulaire posé dans une feuille, une fenêtre ou une carte se pose directement sur sa surface, sans carte, bordure, fond ni rayon de plus (`MenuPanel embedded` dans une `Sheet`, par exemple). Un regroupement se dit par un intitulé (`sectionLabel`) ou un séparateur, pas par une boîte. La capture mobile de chaque feuille se regarde avant d'être montrée.
+
 Points de rupture, échelle fermée : `24.9375rem`, `29.9375rem`, `39.9375rem`, `47.9375rem`, `63.9375rem` en `max-width` ; `30rem`, `40rem`, `48rem`, `64rem`, `80rem` en `min-width`. Toute autre valeur est refusée. `(hover: hover)`, `(hover: none)`, `(pointer: fine)`, `(pointer: coarse)` et `(prefers-reduced-motion: reduce)` sont les seules autres requêtes média admises.
 
 Les props d'accessibilité portent le préfixe `aria` en camelCase sur toutes les primitives : `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy`, et le nom d'un sous-élément garde le suffixe (`closeAriaLabel`, `removeAriaLabel`, `panelAriaLabel`). `label` désigne toujours un texte visible (`Field`, `Tabs`, `Dropdown`, `InfoBubble`, `Tooltip`). Un composant qui étale les attributs natifs prend `data-testid` ; `Chip` et `Modal` l'acceptent aussi ; `ConfirmDialog` garde `testId` parce qu'il en dérive trois identifiants. Un `onChange` remonte toujours la valeur, `Toggle` et `ToggleRow` compris (`onChange(checked)`).

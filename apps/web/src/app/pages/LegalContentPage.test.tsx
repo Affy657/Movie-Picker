@@ -25,6 +25,14 @@ describe('LegalContentPage', () => {
     expect(descriptionOf(<PrivacyPolicyPage />)).toBe(fr.legal.privacyIntro);
   });
 
+  it('credits Movie of the Night for the streaming links, with a link to its page', () => {
+    descriptionOf(<LegalNoticePage />);
+
+    expect(
+      screen.getByRole('link', { name: 'Streaming Availability API by Movie of the Night' })
+    ).toHaveAttribute('href', 'https://www.movieofthenight.com/about/api');
+  });
+
   it('names the streaming platforms whose logos it shows as their owners’ trademarks', () => {
     descriptionOf(<LegalNoticePage />);
 

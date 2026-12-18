@@ -584,6 +584,9 @@ jobs:
             if gcloud secrets versions describe latest --secret=DOES_THE_DOG_DIE_API_KEY >/dev/null 2>&1; then
               SECRETS="$SECRETS,DOES_THE_DOG_DIE_API_KEY=DOES_THE_DOG_DIE_API_KEY:latest"
             fi
+            if gcloud secrets versions describe latest --secret=MOVIE_OF_THE_NIGHT_API_KEY >/dev/null 2>&1; then
+              SECRETS="$SECRETS,MOVIE_OF_THE_NIGHT_API_KEY=MOVIE_OF_THE_NIGHT_API_KEY:latest"
+            fi
             # Seals the Data Protection key ring once the secret has a version. From then on the API
             # refuses to start without it (DataProtectionKeyRingGuard), so a failed lookup stops the
             # deployment before promotion instead of signing everyone out.

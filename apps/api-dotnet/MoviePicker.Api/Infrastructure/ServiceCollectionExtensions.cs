@@ -49,6 +49,7 @@ using MoviePicker.Api.Infrastructure.GitHub;
 using MoviePicker.Api.Infrastructure.Google;
 using MoviePicker.Api.Infrastructure.Letterboxd;
 using MoviePicker.Api.Infrastructure.Migrations;
+using MoviePicker.Api.Infrastructure.MovieOfTheNight;
 using MoviePicker.Api.Infrastructure.Persistence;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
 using MoviePicker.Api.Infrastructure.Posters;
@@ -93,6 +94,7 @@ public static class ServiceCollectionExtensions
         RegisterRepositories(services, mongoUri, environment, isTestContext);
         RegisterTmdbSearch(services, configuration);
         RegisterTriggerWarningSource(services, configuration);
+        RegisterStreamingLinkSource(services, configuration);
 
         services.AddHttpClient(
                 PosterFetchHttp.ClientName,
@@ -229,6 +231,9 @@ public static class ServiceCollectionExtensions
 
         var doesTheDogDieApiKey = cfg["DOES_THE_DOG_DIE_API_KEY"];
         opts.DoesTheDogDieApiKey = string.IsNullOrWhiteSpace(doesTheDogDieApiKey) ? null : doesTheDogDieApiKey.Trim();
+
+        var movieOfTheNightApiKey = cfg["MOVIE_OF_THE_NIGHT_API_KEY"];
+        opts.MovieOfTheNightApiKey = string.IsNullOrWhiteSpace(movieOfTheNightApiKey) ? null : movieOfTheNightApiKey.Trim();
     }
 
     private static void ConfigurePublicBaseUrls(MoviePickerOptions opts, IConfiguration cfg)
@@ -458,6 +463,22 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<ITriggerWarningSource, DoesTheDogDieClient>(static (sp, client) =>
         {
             client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.DoesTheDogDieApiBaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(5);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+        });
+    }
+
+    private static void RegisterStreamingLinkSource(IServiceCollection services, IConfiguration configuration)
+    {
+        if (string.Equals(configuration["E2E_STUB_TMDB"], "1", StringComparison.Ordinal))
+        {
+            services.AddSingleton<IStreamingLinkSource, StubStreamingLinkSource>();
+            return;
+        }
+
+        services.AddHttpClient<IStreamingLinkSource, MovieOfTheNightClient>(static (sp, client) =>
+        {
+            client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.MovieOfTheNightApiBaseUrl);
             client.Timeout = TimeSpan.FromSeconds(5);
             client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
         });

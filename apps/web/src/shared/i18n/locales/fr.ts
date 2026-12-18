@@ -2336,6 +2336,7 @@ export const fr = {
       typeRent: 'Location',
       typeBuy: 'Achat',
       chipAria: '{{provider}} ({{type}})',
+      chipDirectAria: 'Ouvrir sur {{provider}} (nouvel onglet)',
       chipLinkAria:
         '{{provider}}, {{type}}. Ouvrir sur TMDB la page « où regarder ce film » (nouvel onglet).',
       showMoreAria: 'Afficher {{count}} plateformes supplémentaires',
@@ -2385,6 +2386,12 @@ export const fr = {
     streamingOn: 'En streaming sur',
     notStreaming: 'Pas en streaming pour l’instant',
     otherOffers: 'Location et achat',
+    bundle: '{{host}} avec {{included}}',
+    bundleAria: 'Ouvrir {{host}} avec {{included}} (nouvel onglet)',
+    storeAllOffers: 'Toutes les offres sur TMDB',
+    storeTmdbPage: 'page TMDB',
+    storeItemAria: '{{provider}}, {{access}} (nouvel onglet)',
+    storeItemDetailAria: '{{provider}}, {{access}}, {{detail}} (nouvel onglet)',
     propose: 'Proposer dans une soirée',
     proposeSignedOut: 'Proposer ce film à une soirée',
     trailer: 'Bande-annonce',
@@ -4010,7 +4017,8 @@ export const fr = {
       'Base de données : MongoDB Atlas, service de MongoDB, Inc., 1633 Broadway, 38th Floor, New York, NY 10019, États-Unis, sur des serveurs situés en Irlande (Amazon Web Services, région eu-west-1).',
     noticeIpTitle: 'Propriété intellectuelle',
     noticeIpBody:
-      'Les données de films, séries, affiches et disponibilités proviennent de The Movie Database (TMDB) et restent la propriété de leurs ayants droit respectifs. Movie Picker n’est ni produit ni affilié à TMDB. Les trigger warnings proviennent de DoesTheDogDie.com, alimenté par les votes de sa communauté. Netflix, Prime Video, Disney+, Canal+ et Apple TV sont des marques de leurs propriétaires respectifs, dont les logos servent seulement à désigner leurs services : Movie Picker n’est affilié à aucune de ces plateformes.',
+      'Les données de films, séries, affiches et disponibilités proviennent de The Movie Database (TMDB) et restent la propriété de leurs ayants droit respectifs. Movie Picker n’est ni produit ni affilié à TMDB. Les trigger warnings proviennent de DoesTheDogDie.com, alimenté par les votes de sa communauté. Les liens directs vers les plateformes de streaming et leurs prix sont fournis par Streaming Availability API by Movie of the Night. Netflix, Prime Video, Disney+, Canal+ et Apple TV sont des marques de leurs propriétaires respectifs, dont les logos servent seulement à désigner leurs services : Movie Picker n’est affilié à aucune de ces plateformes.',
+    noticeStreamingSource: 'Streaming Availability API by Movie of the Night',
     noticeDonationsTitle: 'Dons',
     noticeDonationsBody:
       'Les dons versés via Ko-fi sont libres et sans contrepartie : ils ne donnent droit à aucun bien, service ou avantage fonctionnel sur Movie Picker. Movie Picker n’étant pas un organisme d’intérêt général, ces dons n’ouvrent droit à aucune réduction d’impôt et aucun reçu fiscal n’est délivré. Ils sont perçus par Adrien Morand à titre personnel et servent à couvrir les frais d’hébergement et de fonctionnement du service.',

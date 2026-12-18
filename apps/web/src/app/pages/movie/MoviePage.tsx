@@ -20,6 +20,7 @@ import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
 import { useMovieNights } from '@/features/movies/hooks/useMovieNights';
 import { useLetterboxdRating } from '@/features/movies/hooks/useLetterboxdRating';
 import { FilmTopMention } from '@/features/movies/components/LetterboxdRank';
+import { useStreamingLinks } from '@/features/movies/hooks/useStreamingLinks';
 import {
   readMoviePageState,
   useOpenMoviePage,
@@ -420,6 +421,7 @@ function MoviePageContent({
 
   const viewInput = { mediaType, details, seed, t, locale, tmdbLanguage };
   const view = buildHeroView(viewInput, detailsQuery.isPending);
+  const streamingLinks = useStreamingLinks(tmdbId, mediaType, view.providers.length > 0);
   const title = titleOf(details, seed);
   const year = yearOf(details, seed);
   const canonicalPath = ROUTES.moviePage({ tmdbId, mediaType, title: title || undefined });
@@ -488,6 +490,7 @@ function MoviePageContent({
           view={view}
           nights={nightsQuery.data}
           letterboxd={letterboxdRating}
+          streamingLinks={streamingLinks}
           scale={scale}
           personalScore={
             hasWatchedRating(watched.status)

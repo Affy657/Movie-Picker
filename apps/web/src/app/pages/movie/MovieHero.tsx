@@ -11,6 +11,16 @@ import type { WatchProviderOffer } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
+import {
+  flatrateHref,
+  hasStoreOffers,
+  visibleBundles,
+  type StreamingBundle,
+  type StreamingLinks,
+} from '@/features/movies/utils/streamingLinks';
+import Chip from '@/shared/components/Chip';
+import { isSafeTmdbLogoUrl, tmdbLogoSrcForUi } from '@/shared/utils/tmdbLogo';
+import StoreOffersMenu from '@/app/pages/movie/StoreOffersMenu';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
 import type { ContentWarning } from '@/features/movies/utils/contentWarnings';
 import { LETTERBOXD_TO_RATING } from '@/features/movies/hooks/useLetterboxdRating';
@@ -46,6 +56,7 @@ interface MovieHeroProps {
   view: MovieHeroView;
   nights: MovieNights | undefined;
   letterboxd?: LetterboxdRating | null;
+  streamingLinks?: StreamingLinks;
   scale: RatingScale;
   personalScore?: PersonalScore | null;
   friendsWatched?: ReactNode;
@@ -166,23 +177,50 @@ function Scores({
   );
 }
 
-function Streaming({ view, t }: Readonly<{ view: MovieHeroView; t: Translate }>) {
+function BundleChip({ bundle, t }: Readonly<{ bundle: StreamingBundle; t: Translate }>) {
+  const names = { host: bundle.hostName, included: bundle.includedName };
+  return (
+    <Chip
+      href={bundle.url}
+      external
+      ariaLabel={t('moviePage.bundleAria', names)}
+      leading={
+        isSafeTmdbLogoUrl(bundle.hostLogoPath) ? (
+          <img src={tmdbLogoSrcForUi(bundle.hostLogoPath)} alt="" className={styles.bundleLogo} />
+        ) : null
+      }
+    >
+      {t('moviePage.bundle', names)}
+    </Chip>
+  );
+}
+
+function Streaming({
+  view,
+  links,
+  t,
+}: Readonly<{ view: MovieHeroView; links: StreamingLinks | undefined; t: Translate }>) {
   if (view.detailsPending && view.providers.length === 0) {
     return <Skeleton className={styles.streamingPending} />;
   }
   const href = safeTmdbWatchUrl(view.watchPageUrl);
   const flatrate = view.providers.filter((p) => p.type === 'flatrate');
-  const hasOtherOffers = view.providers.some((p) => p.type === 'rent' || p.type === 'buy');
+  const bundles = visibleBundles(links, flatrate);
+  const hasOtherOffers = hasStoreOffers(view.providers, links, href);
   return (
     <div className={styles.streaming}>
-      {flatrate.length > 0 ? (
+      {flatrate.length > 0 || bundles.length > 0 ? (
         <>
           <span className={styles.streamingLabel}>{t('moviePage.streamingOn')}</span>
           <WatchProviderChips
             providers={flatrate}
             watchPageUrl={view.watchPageUrl}
             showTypeIcon={false}
+            directHref={(provider) => flatrateHref(links, provider)}
           />
+          {bundles.map((bundle) => (
+            <BundleChip key={bundle.includedProviderId} bundle={bundle} t={t} />
+          ))}
         </>
       ) : (
         <span className={styles.notStreaming}>
@@ -190,10 +228,8 @@ function Streaming({ view, t }: Readonly<{ view: MovieHeroView; t: Translate }>)
           {t('moviePage.notStreaming')}
         </span>
       )}
-      {hasOtherOffers && href ? (
-        <a href={href} target="_blank" rel="noreferrer noopener" className={styles.otherOffers}>
-          {t('moviePage.otherOffers')}
-        </a>
+      {hasOtherOffers ? (
+        <StoreOffersMenu providers={view.providers} links={links} watchPageHref={href} />
       ) : null}
     </div>
   );
@@ -264,6 +300,7 @@ export default function MovieHero({
   actions,
   posterAction,
   triggerWarnings,
+  streamingLinks,
   rankMention,
 }: Readonly<MovieHeroProps>) {
   const { t, locale } = useTranslation();
@@ -310,7 +347,7 @@ export default function MovieHero({
               t={t}
             />
             {friendsWatched}
-            <Streaming view={view} t={t} />
+            <Streaming view={view} links={streamingLinks} t={t} />
             <div className={styles.actions}>{actions}</div>
             <Badges>
               {rankMention}

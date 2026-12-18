@@ -74,6 +74,9 @@ export const ambientHandlers = [
   http.get(`${V1}/movies/tmdb/:tmdbId/friends-watched`, () =>
     apiJson<'FriendsWatchedResponse'>({ friends: [] })
   ),
+  http.get(`${V1}/movies/tmdb/:tmdbId/streaming-links`, () =>
+    apiJson<'StreamingLinksResponse'>({ links: [], bundles: [] })
+  ),
   http.get(`${V1}/events/:slug/watchers`, () => apiJson<'NightWatchersResponse'>({ titles: [] })),
   http.get('http://localhost:3000/logo.svg', missingStaticAsset),
   http.get('https://api.dicebear.com/*', missingStaticAsset),

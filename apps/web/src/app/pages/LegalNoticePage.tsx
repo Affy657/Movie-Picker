@@ -5,6 +5,8 @@ import { ROUTES } from '@/app/routes';
 import { SUPPORT_EMAIL } from '@/shared/support/supportMailto';
 import { LEGAL_LAST_UPDATED } from '@/app/pages/legalMeta';
 
+const STREAMING_AVAILABILITY_URL = 'https://www.movieofthenight.com/about/api';
+
 export default function LegalNoticePage() {
   const { t } = useTranslation();
   return (
@@ -24,7 +26,11 @@ export default function LegalNoticePage() {
           body: t('legal.noticeHostingBody'),
           items: [t('legal.noticeHostingWeb'), t('legal.noticeHostingDatabase')],
         },
-        { title: t('legal.noticeIpTitle'), body: t('legal.noticeIpBody') },
+        {
+          title: t('legal.noticeIpTitle'),
+          body: t('legal.noticeIpBody'),
+          source: { label: t('legal.noticeStreamingSource'), href: STREAMING_AVAILABILITY_URL },
+        },
         { title: t('legal.noticeDonationsTitle'), body: t('legal.noticeDonationsBody') },
         {
           title: t('legal.noticeContactTitle'),

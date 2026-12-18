@@ -64,6 +64,17 @@ conditions imposent la mention « Powered by DoesTheDogDie.com » avec un lien v
 vue qui montre ces données. Sans clé, aucun trigger warning ne s'affiche ; avec `E2E_STUB_TMDB=1`,
 une source factice répond à la place (le titre 999002 a deux avertissements).
 
+### La clé Movie of the Night
+
+Facultative. Les liens directs vers les plateformes de streaming de la fiche d'un film viennent de la
+[Streaming Availability API](https://developers.movieofthenight.com/) de Movie of the Night, à poser
+dans `MOVIE_OF_THE_NIGHT_API_KEY`. L'offre gratuite donne 1 000 requêtes par mois, puis refuse
+jusqu'au mois suivant : l'API garde la réponse un jour par titre, ne demande rien pour un titre que
+TMDB ne dit disponible nulle part et s'arrête à 30 appels par jour. Ce plafond est neutralisé en
+Development et compté par base : la clé ne vit qu'en production, et un essai local prend une autre
+clé, sans quoi il puise sans limite dans le quota mensuel de la production. Sans clé, chaque logo ouvre la page TMDB du film
+comme avant ; avec `E2E_STUB_TMDB=1`, une source factice met tous les titres sur Netflix.
+
 ### La note Letterboxd
 
 Sans clé ni compte : la note moyenne Letterboxd d'un film se lit sur sa page publique
