@@ -15,6 +15,15 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Fixed
 
 - **Textes bien centrés** : le texte des champs de recherche, des boutons, des liens du menu et des pastilles n’était pas centré en hauteur et remontait d’un à deux pixels. Il est maintenant centré partout.
+
+## [1.81.1] - 2026-12-18
+
+### Changed
+
+- **L’accueil ne saute plus pendant son chargement** : le haut de la page garde la place de votre prochaine soirée, et la rangée « Pour vous » apparaît d’abord en gris, au lieu de pousser les films plus bas une fois chargés.
+
+### Fixed
+
 - **Le mur d’affiches couvre tout le fond** : en haut de l’accueil et sur les pages de connexion et d’inscription, un coin du fond pouvait rester vide pendant que les affiches glissaient, surtout sur grand écran. Le mur remplit désormais tout l’espace, quelle que soit la taille de l’écran.
 
 ## [1.81.0] - 2026-12-18
@@ -1871,7 +1880,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.1...HEAD
+[1.81.1]: https://github.com/Affy657/Movie-Picker/compare/v1.81.0...v1.81.1
 [1.81.0]: https://github.com/Affy657/Movie-Picker/compare/v1.80.0...v1.81.0
 [1.80.0]: https://github.com/Affy657/Movie-Picker/compare/v1.79.0...v1.80.0
 [1.79.0]: https://github.com/Affy657/Movie-Picker/compare/v1.78.0...v1.79.0

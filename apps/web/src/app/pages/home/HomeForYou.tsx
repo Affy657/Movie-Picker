@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { Skeleton } from '@/shared/components/Skeleton';
 import { Tabs, TabPanel } from '@/shared/components/Tabs';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
@@ -11,7 +12,8 @@ import MovieBrowseCard, {
 } from '@/features/movies/components/MovieBrowseCard';
 import { useMovieShowcase } from '@/features/movies/hooks/useMovieShowcase';
 import type { ShowcaseItem, ShowcaseQuery } from '@/features/movies/api/showcaseApi';
-import { ShowcaseRowBody } from './HomeShowcaseRow';
+import { ShowcaseRowBody, SkeletonRow } from './HomeShowcaseRow';
+import { expectsForYouRow, rememberForYouRow } from './homeLayoutMemory';
 import styles from './HomeShowcaseRow.module.css';
 
 export type PersonalRowItem = AddTitleBody;
@@ -29,6 +31,7 @@ interface Props {
   friends: PersonalRowItem[];
   seed: RecommendationSeed | null;
   isPending: boolean;
+  signedIn: boolean;
   eagerCount: number;
   library: MovieLibraryActions;
   onSelectPersonal: (item: PersonalRowItem) => void;
@@ -68,6 +71,18 @@ function PersonalRail({
         );
       })}
     </MoviePreviewRail>
+  );
+}
+
+function ForYouSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <MoviePreviewRow
+      heading={t('showcase.sections.forYouTitle')}
+      toolbar={<Skeleton className={styles.tabsSkeleton} />}
+    >
+      <SkeletonRow label={t('showcase.loading')} />
+    </MoviePreviewRow>
   );
 }
 
@@ -112,6 +127,7 @@ export default function HomeForYou({
   friends,
   seed,
   isPending,
+  signedIn,
   eagerCount,
   library,
   onSelectPersonal,
@@ -120,6 +136,7 @@ export default function HomeForYou({
   const { t } = useTranslation();
   const idBase = useId();
   const [chosen, setChosen] = useState<ForYouTab | null>(null);
+  const [expected] = useState(expectsForYouRow);
   const recommendationsQuery: ShowcaseQuery = {
     section: 'recommendations',
     seedTmdbId: seed?.tmdbId,
@@ -136,7 +153,14 @@ export default function HomeForYou({
   if (friends.length > 0) available.push('friends');
 
   const [first] = available;
-  if (isPending || !first) return null;
+  const shown = first !== undefined;
+
+  useEffect(() => {
+    if (signedIn && !isPending) rememberForYouRow(shown);
+  }, [signedIn, isPending, shown]);
+
+  if (isPending) return expected ? <ForYouSkeleton /> : null;
+  if (!first) return null;
 
   const active = chosen && available.includes(chosen) ? chosen : first;
 
