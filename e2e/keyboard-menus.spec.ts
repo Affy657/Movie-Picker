@@ -12,7 +12,7 @@ async function openNightWithTwoFilms(page: Page, host: string) {
   await createEvent(page, 'Soirée clavier E2E');
   await addStubMovie(page, STUB_MOVIE);
   await addStubMovie(page, OTHER_STUB_MOVIE);
-  await expect(page.getByText('2 films')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('2 films', { exact: true })).toBeVisible({ timeout: 15_000 });
 }
 
 async function openWithKeyboard(page: Page, trigger: ReturnType<Page['getByRole']>) {
