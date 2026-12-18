@@ -39,3 +39,36 @@ export function posterWallTiles(posters: readonly string[], count: number): Post
   }
   return tiles;
 }
+
+const DRIFT_SPARE_CELLS = 1;
+
+export type PosterWallMeasure = Readonly<{
+  width: number;
+  height: number;
+  tileWidth: number;
+  tileHeight: number;
+  columnGap: number;
+  rowGap: number;
+  tiltDegrees: number;
+}>;
+
+export type PosterWallGrid = Readonly<{ columns: number; rows: number }>;
+
+export const SINGLE_POSTER_GRID: PosterWallGrid = { columns: 1, rows: 1 };
+
+function cellsAcross(span: number, tile: number, gap: number): number {
+  return Math.ceil((span + gap) / (tile + gap)) + 2 * DRIFT_SPARE_CELLS;
+}
+
+export function posterWallGrid(measure: PosterWallMeasure): PosterWallGrid {
+  if (measure.tileWidth <= 0 || measure.tileHeight <= 0) return SINGLE_POSTER_GRID;
+  const radians = (Math.abs(measure.tiltDegrees) * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const spanAcross = measure.width * cos + measure.height * sin;
+  const spanDown = measure.width * sin + measure.height * cos;
+  return {
+    columns: cellsAcross(spanAcross, measure.tileWidth, measure.columnGap),
+    rows: cellsAcross(spanDown, measure.tileHeight, measure.rowGap),
+  };
+}

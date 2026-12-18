@@ -2,6 +2,9 @@
   position: absolute;
   inset: 0;
   z-index: var(--z-below);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   pointer-events: none;
 }
@@ -23,14 +26,11 @@
 .track {
   --wall-drift-duration: 90s;
 
-  position: absolute;
-  top: -40%;
-  right: -15%;
-  left: -15%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, 6.5rem);
+  flex: none;
+  grid-template-columns: repeat(var(--wall-columns), 6.5rem);
   gap: var(--space-3);
-  transform: rotate(-8deg);
+  rotate: -8deg;
   animation: wall-drift var(--wall-drift-duration) var(--ease-linear) infinite alternate;
 }
 
@@ -45,11 +45,11 @@
 
 @keyframes wall-drift {
   from {
-    translate: 0 0;
+    translate: var(--space-16) var(--space-8);
   }
 
   to {
-    translate: -8rem -4rem;
+    translate: calc(var(--space-16) * -1) calc(var(--space-8) * -1);
   }
 }
 
@@ -77,10 +77,7 @@
   }
 
   .track {
-    top: -15%;
-    right: -20%;
-    left: -20%;
-    grid-template-columns: repeat(auto-fill, var(--space-16));
+    grid-template-columns: repeat(var(--wall-columns), var(--space-16));
     gap: var(--space-2);
     animation: none;
   }
