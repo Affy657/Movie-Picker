@@ -74,6 +74,14 @@ public sealed class MoviePickerCookieAuthenticationConfigurerTests
     }
 
     [Fact]
+    public void Configure_StagingHosts_ScopeTheSessionCookieToTheApiSoItIsSentBeforeTheProductionOne()
+    {
+        var options = Configure(Environments.Production, "https://staging.movie-picker.fr", "https://api.staging.movie-picker.fr");
+
+        Assert.Equal("/api/v1", options.Cookie.Path);
+    }
+
+    [Fact]
     public void Configure_RemembersTheDeviceAndWhereTheCookieIsWrittenOnEverySignIn()
     {
         var options = Configure(Environments.Production);

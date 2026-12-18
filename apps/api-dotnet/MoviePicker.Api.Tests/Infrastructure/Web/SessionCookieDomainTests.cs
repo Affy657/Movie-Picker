@@ -28,4 +28,13 @@ public sealed class SessionCookieDomainTests
     {
         Assert.Null(SessionCookieDomain.Of(web, api));
     }
+
+    [Theory]
+    [InlineData("movie-picker.fr", "/")]
+    [InlineData(null, "/")]
+    [InlineData("staging.movie-picker.fr", "/api/v1")]
+    public void ADomainNestedUnderAnotherSessionDomain_KeepsItsCookieOnTheApiPath(string? domain, string expected)
+    {
+        Assert.Equal(expected, SessionCookieDomain.PathFor(domain));
+    }
 }

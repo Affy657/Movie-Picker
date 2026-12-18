@@ -3,6 +3,8 @@ namespace MoviePicker.Api.Infrastructure.Web;
 public static class SessionCookieDomain
 {
     private const int LabelsOfARegistrableDomain = 2;
+    private const string WholeSitePath = "/";
+    private const string ApiPath = "/" + ApiRoutePrefix.V1;
 
     public static string? Of(string? webBaseUrl, string? apiBaseUrl)
     {
@@ -18,6 +20,9 @@ public static class SessionCookieDomain
 
         return shared >= LabelsOfARegistrableDomain ? string.Join('.', webLabels[^shared..]) : null;
     }
+
+    public static string PathFor(string? cookieDomain) =>
+        cookieDomain is not null && cookieDomain.Split('.').Length > LabelsOfARegistrableDomain ? ApiPath : WholeSitePath;
 
     private static string? HostOf(string? baseUrl) =>
         Uri.TryCreate(baseUrl?.Trim(), UriKind.Absolute, out var uri)
