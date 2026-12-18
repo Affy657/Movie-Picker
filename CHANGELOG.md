@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.81.5] - 2026-12-18
+
 ### Fixed
 
 - **Logo de la barre du haut** : l’animation du clap, jouée quand la souris passe sur le logo, ne finit plus par un petit saut.
@@ -1898,7 +1900,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.4...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.5...HEAD
+[1.81.5]: https://github.com/Affy657/Movie-Picker/compare/v1.81.4...v1.81.5
 [1.81.4]: https://github.com/Affy657/Movie-Picker/compare/v1.81.3...v1.81.4
 [1.81.3]: https://github.com/Affy657/Movie-Picker/compare/v1.81.2...v1.81.3
 [1.81.2]: https://github.com/Affy657/Movie-Picker/compare/v1.81.1...v1.81.2
