@@ -23,10 +23,12 @@ public sealed class HealthController : ControllerBase
     }
 
     [HttpGet]
+    [EndpointSummary("Liveness probe")]
     [ProducesResponseType(typeof(HealthOkResponse), StatusCodes.Status200OK)]
     public IActionResult Get() => Ok(new HealthOkResponse("ok", ServiceName));
 
     [HttpGet("ready")]
+    [EndpointSummary("Readiness probe, database included")]
     [EnableRateLimiting(RateLimitingExtensions.HealthReadyPolicy)]
     [ProducesResponseType(typeof(HealthReadyResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]

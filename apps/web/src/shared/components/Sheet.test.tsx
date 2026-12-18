@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
 import { LocaleProvider } from '@/shared/i18n';
 import Sheet from './Sheet';
 
@@ -26,6 +28,31 @@ describe('Sheet', () => {
       </Sheet>
     );
     expect(screen.queryByText('Contenu')).not.toBeInTheDocument();
+  });
+
+  it('keeps its content on screen while it slides away', () => {
+    vi.useFakeTimers();
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const tree = (open: boolean) => (
+      <LocaleProvider>
+        <Sheet open={open} title="Ajouter un film" onClose={vi.fn()}>
+          <p>Contenu</p>
+        </Sheet>
+      </LocaleProvider>
+    );
+    const { rerender } = render(tree(true));
+
+    rerender(tree(false));
+    expect(screen.getByText('Contenu')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(screen.queryByText('Contenu')).not.toBeInTheDocument();
+    restoreElementAnimate();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it('appelle onClose au clic sur le bouton de fermeture', () => {

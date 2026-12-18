@@ -89,6 +89,7 @@ describe('firebase-hosting.json indexing headers', () => {
     '/films/au-cinema',
     '/films/les-plus-proposes',
     '/films/collections',
+    '/films/themes',
     '/u/probe-handle',
     '/u/probe-handle/watchlist',
     '/u/probe-handle/listes/probe-list',

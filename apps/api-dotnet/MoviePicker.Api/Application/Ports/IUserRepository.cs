@@ -1,3 +1,4 @@
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.Ports;
@@ -25,7 +26,8 @@ public sealed record UserCard(
     string? Handle,
     bool IsProfilePublic,
     string DisplayName = "",
-    AccentColor AccentColor = AccentColor.Default);
+    AccentColor AccentColor = AccentColor.Default,
+    AvatarFrame? AvatarFrame = null);
 
 public interface IUserRepository
 {
@@ -96,4 +98,8 @@ public interface IUserRepository
     Task<User> AddAsync(User user, CancellationToken ct = default);
     Task<User> UpdateAsync(User user, CancellationToken ct = default);
     Task<bool> DeleteAsync(string id, CancellationToken ct = default);
+
+    Task<User?> GetGuestByReturnTokenHashAsync(string tokenHash, CancellationToken ct = default);
+
+    Task ExtendGuestAsync(string userId, DateTimeOffset expiresAt, CancellationToken ct = default);
 }

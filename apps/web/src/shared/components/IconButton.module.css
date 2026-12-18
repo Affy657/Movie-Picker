@@ -12,7 +12,23 @@
   cursor: pointer;
   transition:
     background var(--duration-base) var(--ease-default),
-    color var(--duration-base) var(--ease-default);
+    color var(--duration-base) var(--ease-default),
+    transform var(--duration-base) var(--ease-default);
+}
+
+.root:not(:disabled, [aria-busy='true']):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+
+  .root:not(:disabled, [aria-busy='true']):active {
+    transform: none;
+  }
 }
 
 .round {
@@ -21,6 +37,11 @@
 
 .expandedHitArea {
   composes: expanded from './tapTarget.module.css';
+}
+
+.xs {
+  width: var(--space-6);
+  height: var(--space-6);
 }
 
 .sm {

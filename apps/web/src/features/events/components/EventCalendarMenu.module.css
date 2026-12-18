@@ -3,3 +3,12 @@
   display: inline-flex;
   align-items: center;
 }
+
+.inline {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.inline .inlinePanel {
+  padding: 0 0 var(--space-2) var(--space-7);
+}

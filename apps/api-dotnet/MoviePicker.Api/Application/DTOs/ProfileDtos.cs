@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -20,6 +21,7 @@ public sealed class PublicProfileResponse
     public IReadOnlyList<FavoriteTitleResponse> Favorites { get; init; } = [];
     public ProfileBannerResponse? Banner { get; init; }
     public AccentColor AccentColor { get; init; }
+    public AvatarFrame? AvatarFrame { get; init; }
 }
 
 public sealed class FollowUserItem
@@ -27,6 +29,7 @@ public sealed class FollowUserItem
     public string Handle { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public bool? IsFollowedByMe { get; init; }
 
     public static FollowUserItem From(DisplayedPerson person, bool? isFollowedByMe) => new()
@@ -34,6 +37,7 @@ public sealed class FollowUserItem
         Handle = person.Handle,
         DisplayName = person.DisplayName,
         AvatarId = person.AvatarId,
+        AvatarFrame = person.AvatarFrame,
         IsFollowedByMe = isFollowedByMe
     };
 }

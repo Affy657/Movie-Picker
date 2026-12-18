@@ -186,6 +186,46 @@ public sealed class TmdbMovieSearchAdvancedTests
     }
 
     [Fact]
+    public async Task DiscoverMoviesAsync_WithKeywordsAndExcludedGenres_AsksTmdbForAnyKeywordWithoutThoseGenres()
+    {
+        string? capturedUrl = null;
+        var handler = Handler(req =>
+        {
+            capturedUrl = req.RequestUri?.ToString();
+            return Json("""{"results":[]}""");
+        });
+        var sut = CreateSut(CreateHttpClient(handler.Object));
+
+        await sut.DiscoverMoviesAsync(
+            new TmdbDiscoveryCriteria(KeywordIds: [4344, 6075], WithoutGenreIds: [16, 27]),
+            1,
+            CatalogLanguage.French);
+
+        Assert.NotNull(capturedUrl);
+        Assert.Contains("discover/movie", capturedUrl);
+        Assert.Contains("with_keywords=4344|6075", capturedUrl);
+        Assert.Contains("without_genres=16,27", capturedUrl);
+    }
+
+    [Fact]
+    public async Task DiscoverMoviesAsync_WithoutKeywords_LeavesTheKeywordFiltersOut()
+    {
+        string? capturedUrl = null;
+        var handler = Handler(req =>
+        {
+            capturedUrl = req.RequestUri?.ToString();
+            return Json("""{"results":[]}""");
+        });
+        var sut = CreateSut(CreateHttpClient(handler.Object));
+
+        await sut.DiscoverMoviesAsync(new TmdbDiscoveryCriteria(GenreIds: [37]), 1, CatalogLanguage.French);
+
+        Assert.NotNull(capturedUrl);
+        Assert.DoesNotContain("with_keywords", capturedUrl);
+        Assert.DoesNotContain("without_genres", capturedUrl);
+    }
+
+    [Fact]
     public async Task GetDetailsAsync_NoApiKey_ThrowsHttpRequestException()
     {
         var sut = CreateSut(CreateHttpClient(new Mock<HttpMessageHandler>().Object), apiKey: null);
@@ -432,12 +472,7 @@ public sealed class TmdbMovieSearchAdvancedTests
     public async Task GetEnrichmentAsync_Tv_UsesEpisodeRunTime()
     {
         var detailJson = """{"vote_average":8.0,"episode_run_time":[42]}""";
-        var watchJson = """{"id":1,"results":{}}""";
-        var handler = Handler(req =>
-        {
-            var path = req.RequestUri?.AbsolutePath ?? "";
-            return Json(path.Contains("/watch/providers", StringComparison.Ordinal) ? watchJson : detailJson);
-        });
+        var handler = Handler(_ => Json(detailJson));
         var sut = CreateSut(CreateHttpClient(handler.Object));
 
         var enrichment = await sut.GetEnrichmentAsync(1, MovieMediaType.Tv, "FR", CatalogLanguage.French);

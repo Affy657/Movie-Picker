@@ -1,0 +1,49 @@
+.dots {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+
+.dot {
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  border-radius: var(--radius-pill);
+}
+
+.dot:nth-child(1) {
+  background: var(--color-letterboxd-orange);
+}
+
+.dot:nth-child(2) {
+  background: var(--color-letterboxd-green);
+}
+
+.dot:nth-child(3) {
+  background: var(--color-letterboxd-blue);
+}
+
+.posterRank {
+  composes: posterBadge from './movieCardParts.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.raisedDots {
+  transform: translateY(calc(var(--text-optical-nudge-caps) * -1));
+}
+
+.mention {
+  align-self: flex-start;
+}
+
+.posterCorner {
+  position: absolute;
+  top: var(--space-1-5);
+  left: var(--space-1-5);
+  z-index: var(--z-raised);
+  pointer-events: none;
+}

@@ -39,6 +39,7 @@ if (!string.IsNullOrWhiteSpace(sentryDsn))
 {
     builder.WebHost.UseSentry(options =>
         SentrySetup.Configure(options, sentryDsn, builder.Configuration, builder.Environment.EnvironmentName));
+    builder.Services.AddHostedService<MongoSentrySpans>();
 }
 
 builder.Services.AddResponseCompression(options =>
@@ -123,7 +124,7 @@ app.MapGet("/", () => Results.Json(new
     ready = "/health/ready",
     api = $"/{ApiRoutePrefix.V1}",
     docs = app.Environment.IsDevelopment() ? "/swagger" : (object?)null
-}));
+})).WithSummary("List the API entry points");
 
 await app.RunAsync();
 

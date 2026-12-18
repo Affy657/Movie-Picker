@@ -10,6 +10,11 @@ import {
 import type { AccentColor, UiThemePreference } from '@/shared/types/theme';
 import { getNextUiPreference, isUiThemePreference } from '@/shared/utils/uiThemePreference';
 import { isAccentColor } from '@/shared/utils/accentColor';
+import {
+  safeLocalStorageGet,
+  safeLocalStorageRemove,
+  safeLocalStorageSet,
+} from '@/shared/utils/safeStorage';
 
 const MIGRATE_FROM_STORAGE_KEY = 'moviepicker-theme';
 const PREFERENCE_STORAGE_KEY = 'moviepicker-ui-preference';
@@ -37,39 +42,30 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function readStoredPreference(): UiThemePreference {
   if (globalThis.window === undefined) return 'system';
-  try {
-    const stored = localStorage.getItem(PREFERENCE_STORAGE_KEY);
-    if (isUiThemePreference(stored)) return stored;
+  const stored = safeLocalStorageGet(PREFERENCE_STORAGE_KEY);
+  if (isUiThemePreference(stored)) return stored;
 
-    const migrated = localStorage.getItem(MIGRATE_FROM_STORAGE_KEY);
-    if (migrated === 'light' || migrated === 'dark') {
-      persistPreference(migrated);
-      localStorage.removeItem(MIGRATE_FROM_STORAGE_KEY);
-      return migrated;
-    }
-  } catch {}
+  const migrated = safeLocalStorageGet(MIGRATE_FROM_STORAGE_KEY);
+  if (migrated === 'light' || migrated === 'dark') {
+    persistPreference(migrated);
+    safeLocalStorageRemove(MIGRATE_FROM_STORAGE_KEY);
+    return migrated;
+  }
   return 'system';
 }
 
 function persistPreference(p: UiThemePreference): void {
-  try {
-    localStorage.setItem(PREFERENCE_STORAGE_KEY, p);
-  } catch {}
+  safeLocalStorageSet(PREFERENCE_STORAGE_KEY, p);
 }
 
 function readStoredAccent(): AccentColor {
   if (globalThis.window === undefined) return 'default';
-  try {
-    const stored = localStorage.getItem(ACCENT_STORAGE_KEY);
-    if (isAccentColor(stored)) return stored;
-  } catch {}
-  return 'default';
+  const stored = safeLocalStorageGet(ACCENT_STORAGE_KEY);
+  return isAccentColor(stored) ? stored : 'default';
 }
 
 function persistAccent(c: AccentColor): void {
-  try {
-    localStorage.setItem(ACCENT_STORAGE_KEY, c);
-  } catch {}
+  safeLocalStorageSet(ACCENT_STORAGE_KEY, c);
 }
 
 function resolveTheme(preference: UiThemePreference, systemDark: boolean): ResolvedTheme {

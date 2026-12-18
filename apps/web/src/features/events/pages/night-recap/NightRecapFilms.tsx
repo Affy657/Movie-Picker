@@ -14,6 +14,7 @@ import type { EventData } from '@/features/events/types';
 import type { MovieData } from '@/shared/types/movie';
 import type { RatingScale } from '@/shared/types/theme';
 import styles from './NightRecap.module.css';
+import { participantFacesById } from '@/features/events/lib/participantFaces';
 
 function recapRows(movie: MovieData, event: EventData, myParticipantId: string | null) {
   const byParticipant = new Map((movie.ratings ?? []).map((r) => [r.participantId, r.value]));
@@ -21,6 +22,7 @@ function recapRows(movie: MovieData, event: EventData, myParticipantId: string |
     participantId: p.id,
     pseudo: p.pseudo,
     avatarId: p.avatarId ?? null,
+    avatarFrame: p.avatarFrame ?? null,
     value: byParticipant.get(p.id) ?? null,
     isSelf: p.id === myParticipantId,
     handle: p.handle,
@@ -76,12 +78,7 @@ export default function NightRecapFilms({
   const isFinished = !!event.isFinished;
   const ratingOpen = isRatingOpen(event);
   const participantAvatars = useMemo(
-    () =>
-      Object.fromEntries(
-        (event.participants ?? [])
-          .filter((p) => p.avatarId)
-          .map((p) => [p.id, p.avatarId as string])
-      ),
+    () => participantFacesById(event.participants),
     [event.participants]
   );
 

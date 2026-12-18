@@ -9,6 +9,33 @@
   --popover-enter-shift: var(--space-1);
 }
 
+@media (pointer: fine) {
+  .surface {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+
+  .surface::-webkit-scrollbar {
+    width: var(--space-2);
+    height: var(--space-2);
+  }
+
+  .surface::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .surface::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: var(--radius-pill);
+  }
+}
+
+@media (hover: hover) {
+  .surface::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .surface {
     animation: none;

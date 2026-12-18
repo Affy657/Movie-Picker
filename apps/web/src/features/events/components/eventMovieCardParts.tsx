@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import clsx from 'clsx';
 import {
@@ -15,6 +15,10 @@ import { ROUTES } from '@/app/routes';
 import Avatar from '@/shared/components/Avatar';
 import Tooltip from '@/shared/components/Tooltip';
 import StatusDot from '@/shared/components/StatusDot';
+import RollingCount from '@/shared/components/RollingCount';
+import { haptic } from '@/shared/utils/haptics';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
+import { pulseElement } from '@/shared/utils/motion';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
 import type { MovieData } from '@/shared/types/movie';
@@ -35,6 +39,8 @@ import type { RatingScale } from '@/shared/types/theme';
 import { useLocale, type Translate } from '@/shared/i18n';
 import { withElision } from '@/shared/i18n/withElision';
 import styles from './eventMovieCardParts.module.css';
+import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export interface MovieCardSelection {
   active: boolean;
@@ -95,8 +101,8 @@ export interface MovieCardCommonProps {
   refresh: () => void;
   onActionError: (message: string) => void;
   t: Translate;
-  participantAvatars?: Record<string, string>;
-  participantAvatarsByPseudo?: Record<string, string>;
+  participantAvatars?: ParticipantFaces;
+  participantAvatarsByPseudo?: ParticipantFaces;
   ratingScale?: RatingScale;
   shownRating?: number | null;
   letterboxdRatings?: boolean;
@@ -194,7 +200,7 @@ export function useMovieCardState({
   isFinished: boolean;
   wheelLocked?: boolean;
   isHost: boolean;
-  participantAvatars?: Record<string, string>;
+  participantAvatars?: ParticipantFaces;
   ratingScale?: RatingScale;
   shownRating?: number | null;
   refresh: () => void;
@@ -222,7 +228,9 @@ export function useMovieCardState({
     participantPseudo,
     refresh,
   });
-  const proposerAvatarId = participantAvatars?.[getParticipantId(m)] ?? '';
+  const proposerFace = participantAvatars?.[getParticipantId(m)];
+  const proposerAvatarId = proposerFace?.avatarId ?? '';
+  const proposerFrame = proposerFace?.frame ?? null;
   const votingAvailable = canVote ?? actions.canAct;
   const others = (m.seenByPseudos ?? []).filter((p) => p !== participantPseudo);
   const othersHint = othersAlreadySeenHint(m.seenByPseudos, participantPseudo, t);
@@ -244,6 +252,7 @@ export function useMovieCardState({
   return {
     isMine: actions.isMine,
     proposerAvatarId,
+    proposerFrame,
     canRemove: actions.canRemove,
     canAct: actions.canAct,
     canEditNote: actions.canEditNote,
@@ -294,23 +303,26 @@ export function VoteBar({
     const up = value === 1;
     const active = m.myVote === value;
     const Icon = up ? ThumbsUp : ThumbsDown;
-    let ariaLabel = `${t(up ? 'movies.list.voteUp' : 'movies.list.voteDown')} ${m.title}`;
-    if (active) {
-      ariaLabel = t(up ? 'movies.list.voteUpRemoveAria' : 'movies.list.voteDownRemoveAria', {
-        title: m.title,
-      });
-    }
+    const count = up ? m.up : m.down;
+    const removeKey = up ? 'movies.list.voteUpRemoveAria' : 'movies.list.voteDownRemoveAria';
+    const castKey = up ? 'movies.list.voteUp' : 'movies.list.voteDown';
+    const action = active ? t(removeKey, { title: m.title }) : `${t(castKey)} ${m.title}`;
+    const ariaLabel = `${action}, ${pluralizeCount(count, 'movies.list.voteCountOne', 'movies.list.voteCountMany', t)}`;
     const content = (
       <>
         <Icon aria-hidden size={ICON_SIZE.md} />
         {showLabels ? (
           <span>{t(up ? 'movies.card.voteUpLabel' : 'movies.card.voteDownLabel')}</span>
         ) : null}
-        <span className={styles.voteCount}>{up ? m.up : m.down}</span>
+        <RollingCount className={styles.voteCount} value={count} />
       </>
     );
     const shared = {
-      onClick: () => void onVote(m.id, value),
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        pulseElement(event.currentTarget.querySelector('svg'));
+        haptic('tap');
+        void onVote(m.id, value);
+      },
       disabled: locked,
       'aria-pressed': active,
       'aria-label': ariaLabel,
@@ -368,9 +380,9 @@ export function VoteCounts({ m, t }: Readonly<{ m: MovieData; t: Translate }>) {
       aria-label={t('movies.list.voteBreakdownAria', { up: m.up, down: m.down })}
     >
       <ThumbsUp aria-hidden size={ICON_SIZE.sm} />
-      <span className={styles.voteCount}>{m.up}</span>
+      <RollingCount className={styles.voteCount} value={m.up} />
       <ThumbsDown aria-hidden size={ICON_SIZE.sm} />
-      <span className={styles.voteCount}>{m.down}</span>
+      <RollingCount className={styles.voteCount} value={m.down} />
     </span>
   );
 }
@@ -410,11 +422,13 @@ export function VoteErrorNotice({
 
 export function ProposerBadge({
   avatarId,
+  frame = null,
   pseudo,
   handle,
   t,
 }: Readonly<{
   avatarId: string;
+  frame?: AvatarFrameId | null;
   pseudo: string;
   handle?: string | null;
   t: Translate;
@@ -429,7 +443,7 @@ export function ProposerBadge({
   }
   const content = (
     <>
-      <Avatar avatarId={avatarId} pseudo={pseudo} size="xs" />
+      <Avatar avatarId={avatarId} pseudo={pseudo} size="xs" frame={frame} />
       <span className={styles.proposerName}>{pseudo}</span>
     </>
   );
@@ -467,6 +481,7 @@ export function CardProposerFooter({
     <span className={styles.proposerGroup}>
       <ProposerBadge
         avatarId={s.proposerAvatarId}
+        frame={s.proposerFrame}
         pseudo={m.proposerPseudo}
         handle={m.proposerHandle}
         t={t}
@@ -561,7 +576,11 @@ export function WinnerRibbon({
   return (
     <span className={styles.winnerRibbon}>
       <Trophy aria-hidden size={ICON_SIZE.xs} />
-      <span className={styles.winnerRibbonLabel}>{winnerBadgeLabel(t, winnerRank)}</span>
+      <span className={styles.winnerRibbonLabel}>
+        {winnerRank
+          ? t('events.wheel.winnerRankLabel', { rank: winnerRank })
+          : t('events.wheel.winnerRibbon')}
+      </span>
     </span>
   );
 }

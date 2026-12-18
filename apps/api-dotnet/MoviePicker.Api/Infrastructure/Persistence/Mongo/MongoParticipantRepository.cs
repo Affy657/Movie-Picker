@@ -190,6 +190,18 @@ public sealed class MongoParticipantRepository : IParticipantRepository
         return res.MatchedCount > 0;
     }
 
+    public async Task<bool> HandOverToAccountAsync(string participantId, string eventId, string userId, CancellationToken ct = default)
+    {
+        var res = await _collection.UpdateOneAsync(
+            x => x.Id == participantId && x.EventId == eventId,
+            Builders<ParticipantDocument>.Update
+                .Set(x => x.UserId, userId)
+                .Unset(x => x.IsGuest)
+                .Set(x => x.UpdatedAt, DateTime.UtcNow),
+            cancellationToken: ct);
+        return res.MatchedCount > 0;
+    }
+
     public async Task<bool> DeleteAsync(string participantId, string eventId, CancellationToken ct = default)
     {
         var res = await _collection.DeleteOneAsync(

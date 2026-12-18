@@ -8,12 +8,13 @@ import type { EventData } from '@/features/events/types';
 import { fetchEventBySlug } from '@/features/events/api/eventsApi';
 import { addMovieToEvent } from '@/features/events/api/eventMoviesApi';
 import { useProposeMovieToEvent } from '@/features/events/hooks/useProposeMovieToEvent';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 vi.mock('@/features/events/api/eventsApi', () => ({ fetchEventBySlug: vi.fn() }));
 vi.mock('@/features/events/api/eventMoviesApi', () => ({ addMovieToEvent: vi.fn() }));
 
 describe('useProposeMovieToEvent', () => {
-  it('marks the nights of the proposed film stale, and only those', async () => {
+  it('marks the nights of the proposed film stale, and only those, with a buzz of success', async () => {
     vi.mocked(fetchEventBySlug).mockResolvedValue({
       myParticipant: { id: 'p1', pseudo: 'Alice' },
     } as unknown as EventData);
@@ -21,6 +22,7 @@ describe('useProposeMovieToEvent', () => {
     const client = createTestQueryClient();
     client.setQueryData(queryKeys.movies.nights(438631, 'movie'), { nights: [] });
     client.setQueryData(queryKeys.movies.nights(1399, 'tv'), { nights: [] });
+    const vibrate = stubVibrate();
     const { result } = renderHook(() => useProposeMovieToEvent(), {
       wrapper: ({ children }: Readonly<{ children: ReactNode }>) => (
         <QueryClientWrapper client={client}>
@@ -41,5 +43,7 @@ describe('useProposeMovieToEvent', () => {
       true
     );
     expect(client.getQueryState(queryKeys.movies.nights(1399, 'tv'))?.isInvalidated).toBe(false);
+    expect(vibrate).toHaveBeenCalledWith([12, 60, 18]);
+    removeVibrate();
   });
 });

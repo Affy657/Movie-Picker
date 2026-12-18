@@ -15,13 +15,16 @@ using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
+using MoviePicker.Api.Application.UseCases.AvatarFrames;
 using MoviePicker.Api.Application.UseCases.EventLive;
 using MoviePicker.Api.Application.UseCases.FinishedEvents;
 using MoviePicker.Api.Application.UseCases.FriendGroups;
 using MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.GlobalSearch;
+using MoviePicker.Api.Application.UseCases.GuestAccess;
 using MoviePicker.Api.Application.UseCases.LetterboxdImport;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
 using MoviePicker.Api.Application.UseCases.MovieLists;
 using MoviePicker.Api.Application.UseCases.Notifications;
@@ -30,9 +33,11 @@ using MoviePicker.Api.Application.UseCases.PublicLists;
 using MoviePicker.Api.Application.UseCases.RecurringEvents;
 using MoviePicker.Api.Application.UseCases.SavedLists;
 using MoviePicker.Api.Application.UseCases.SeenMarks;
+using MoviePicker.Api.Application.UseCases.ServiceStatus;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Application.UseCases.UserMovies;
+using MoviePicker.Api.Application.UseCases.Watchers;
 using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
@@ -127,6 +132,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISchedulerCallerAuthenticator, SchedulerCallerAuthenticator>();
         services.AddScoped<IEventReminderPass, EventReminderPass>();
         services.AddScoped<IYearReviewAnnouncementPass, YearReviewAnnouncementPass>();
+        services.AddScoped<IStreamingArrivalPass, StreamingArrivalPass>();
         services.AddScoped<IRatingReminderPass, RatingReminderPass>();
         services.AddScoped<IRecurringEventPass, RecurringEventPass>();
         services.AddScoped<IFinishedEventWatchlistPass, FinishedEventWatchlistPass>();
@@ -135,6 +141,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IGoogleProfilePhotoSource, GoogleProfilePhotoSource>();
         services.AddSingleton<IWebShellSource, HttpWebShellSource>();
         services.AddScoped<ICatalogWarmPass, CatalogWarmPass>();
+        services.AddHttpClient(HttpServiceEndpointProbe.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IServiceEndpointProbe, HttpServiceEndpointProbe>();
+        services.AddScoped<IServiceStatusProbePass, ServiceStatusProbePass>();
 
         var runsRemindersInProcess = environment.IsDevelopment()
             || IsInProcessRemindersEnabled(configuration);
@@ -143,6 +152,9 @@ public static class ServiceCollectionExtensions
 
         RegisterLetterboxdClient(services, configuration);
         RegisterLetterboxdRatingSource(services, configuration);
+        RegisterLetterboxdTopSource(services, configuration);
+        services.AddSingleton<LetterboxdTopRefreshGate>();
+        services.AddScoped<ILetterboxdTopRefresher, LetterboxdTopRefresher>();
 
         services.AddHttpClient<IGitHubIssueClient, GitHubIssueClient>((sp, client) =>
         {
@@ -365,39 +377,14 @@ public static class ServiceCollectionExtensions
             var client = sp.GetRequiredService<IMongoClient>();
             return client.GetDatabase(databaseName);
         });
-        services.AddScoped<IEventRepository, MongoEventRepository>();
-        services.AddScoped<IParticipantRepository, MongoParticipantRepository>();
-        services.AddScoped<IUserRepository, MongoUserRepository>();
-        services.AddScoped<IPasswordResetTokenRepository, MongoPasswordResetTokenRepository>();
-        services.AddScoped<IKnownDeviceRepository, MongoKnownDeviceRepository>();
-        services.AddScoped<IEmailVerificationTokenRepository, MongoEmailVerificationTokenRepository>();
-        services.AddScoped<IAvatarPhotoRepository, MongoAvatarPhotoRepository>();
-        services.AddScoped<IBannerPhotoRepository, MongoBannerPhotoRepository>();
-        services.AddScoped<IMovieRepository, MongoMovieRepository>();
-        services.AddScoped<IVoteRepository, MongoVoteRepository>();
-        services.AddScoped<ISeenMarkRepository, MongoSeenMarkRepository>();
-        services.AddScoped<IMovieReactionRepository, MongoMovieReactionRepository>();
-        services.AddScoped<IMovieRatingRepository, MongoMovieRatingRepository>();
+        services.AddMongoRepositories();
         services.AddScoped<IAuthSessionInvalidator, MongoAuthSessionInvalidator>();
         services.AddScoped<IAuthSessionDirectory, MongoAuthSessionDirectory>();
-        services.AddScoped<IPushSubscriptionRepository, MongoPushSubscriptionRepository>();
-        services.AddScoped<IFollowRepository, MongoFollowRepository>();
-        services.AddScoped<IWatchlistRepository, MongoWatchlistRepository>();
-        services.AddScoped<IMovieListRepository, MongoMovieListRepository>();
-        services.AddScoped<IFriendGroupRepository, MongoFriendGroupRepository>();
-        services.AddScoped<IWatchedTitleRepository, MongoWatchedTitleRepository>();
-        services.AddScoped<ISavedListRepository, MongoSavedListRepository>();
-        services.AddScoped<IUserNotificationRepository, MongoUserNotificationRepository>();
-        services.AddScoped<IKofiWebhookLogRepository, MongoKofiWebhookLogRepository>();
-        services.AddScoped<IUsageCountRepository, MongoUsageCountRepository>();
-        services.AddScoped<INotificationDedupRepository, MongoNotificationDedupRepository>();
         services.AddScoped<IRateLimitCounterStore, MongoRateLimitCounterStore>();
-        services.AddScoped<IEventPresenceRepository, MongoEventPresenceRepository>();
         services.AddSingleton<MongoDatabaseHealthProbe>();
         services.AddSingleton<IDatabaseHealthProbe>(sp => new CachedDatabaseHealthProbe(
             sp.GetRequiredService<MongoDatabaseHealthProbe>(),
             sp.GetRequiredService<TimeProvider>()));
-        services.AddScoped<IMigrationHistoryRepository, MongoMigrationHistoryRepository>();
         services.AddSingleton<ISharedCache, MongoSharedCache>();
         services.AddHostedService<MongoIndexInitializer>();
         services.AddDataMigrations();
@@ -424,6 +411,22 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddHttpClient<ILetterboxdRatingSource, LetterboxdRatingClient>(LetterboxdRatingClient.ConfigureHttpClient)
+            .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = System.Net.DecompressionMethods.All,
+            });
+    }
+
+    private static void RegisterLetterboxdTopSource(IServiceCollection services, IConfiguration configuration)
+    {
+        if (string.Equals(configuration["E2E_STUB_LETTERBOXD"], "1", StringComparison.Ordinal))
+        {
+            services.AddSingleton<ILetterboxdTopSource, StubLetterboxdTopSource>();
+            return;
+        }
+
+        services.AddHttpClient<ILetterboxdTopSource, LetterboxdTopClient>(LetterboxdTopClient.ConfigureHttpClient)
             .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,
@@ -536,6 +539,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<LetterboxdLinkedCounter>();
         services.AddScoped<MovieListItemFactory>();
         services.AddScoped<WatchedHistoryReader>();
+        services.AddScoped<TitleWatchers>();
         services.AddScoped<IWatchedSeenMarks, WatchedSeenMarks>();
         services.AddScoped<MemberProfileListReader>();
         services.AddScoped<ListSourceReader>();
@@ -543,11 +547,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PublicProfileContent>();
         services.AddScoped<AvatarPhotoWriter>();
         services.AddScoped<ProfileBannerWriter>();
+        services.AddScoped<AvatarFrameMilestonesReader>();
         services.AddScoped<IOAuthProfilePhotoImporter, OAuthProfilePhotoImporter>();
         services.AddScoped<IEmailVerificationMailer, EmailVerificationMailer>();
         services.AddScoped<ISignInDeviceHandler, SignInDeviceHandler>();
         services.AddScoped<EventAudienceNotifier>();
         services.AddScoped<HostedNightsHandover>();
+        services.AddScoped<IGuestHandover, GuestHandover>();
         services.AddScoped<IGroupNightAnnouncer, GroupNightAnnouncer>();
         services.AddScoped<MyEventSummaryEnricher>();
         services.AddScoped<FriendGroupShowcaseReader>();

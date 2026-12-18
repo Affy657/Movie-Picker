@@ -1,13 +1,13 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1, authMeGuestHandler } from '@/mocks/handlers';
+import { server } from '@/mocks/server';
 
 function LocationSearch() {
   return <output data-testid="location-search">{useLocation().search}</output>;
@@ -35,8 +35,6 @@ async function submitNewPassword(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('ResetPasswordPage', () => {
-  const server = setupServer();
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     server.use(
@@ -48,10 +46,8 @@ describe('ResetPasswordPage', () => {
     );
   });
   afterEach(() => {
-    server.resetHandlers();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('without token: shows the invalid link screen and a CTA to request a new link', () => {
     renderReset('/reset');

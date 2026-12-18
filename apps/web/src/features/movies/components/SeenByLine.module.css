@@ -1,0 +1,40 @@
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.button {
+  composes: line;
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .button:hover .text {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+}
+
+.icon {
+  flex: none;
+}
+
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

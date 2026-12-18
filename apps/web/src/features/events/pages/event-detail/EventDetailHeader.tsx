@@ -1,10 +1,11 @@
+import { ROUTES } from '@/app/routes';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, Settings } from 'lucide-react';
 import clsx from 'clsx';
 import EventShareButton from '@/features/events/components/EventShareButton';
 import EventCalendarMenu from '@/features/events/components/EventCalendarMenu';
 import EventLifecyclePill from '@/shared/components/EventLifecyclePill';
-import { useEventBack } from './useEventBack';
+import { useBackDestination } from '@/shared/navigation/useBackDestination';
 import ViewModeToggle from '@/shared/components/ViewModeToggle';
 import AvatarStack from '@/shared/components/AvatarStack';
 import StatusDot from '@/shared/components/StatusDot';
@@ -132,6 +133,7 @@ function ParticipantsButton({
         people={participants.map((p) => ({
           key: p.id,
           avatarId: p.avatarId,
+          frame: p.avatarFrame,
           pseudo: p.pseudo,
         }))}
         max={MAX_STACKED_AVATARS}
@@ -144,6 +146,7 @@ function ParticipantsButton({
 
 export type EventDetailHeaderProps = {
   title: string;
+  slug?: string;
   dateFormatted: string;
   rawDate: string;
   rawTime: string;
@@ -180,6 +183,7 @@ type UtilityActionsProps = {
   isFinished: boolean;
   shareUrl: string | undefined;
   title: string;
+  slug: string | undefined;
   rawDate: string;
   rawTime: string;
   onOpenShare: (() => void) | undefined;
@@ -192,6 +196,7 @@ function UtilityActions({
   isFinished,
   shareUrl,
   title,
+  slug,
   rawDate,
   rawTime,
   onOpenShare,
@@ -202,7 +207,7 @@ function UtilityActions({
     <div className={styles.utilityActions}>
       {shareUrl && onOpenShare ? <EventShareButton onClick={onOpenShare} /> : null}
       {!condensed && !isFinished && shareUrl ? (
-        <EventCalendarMenu title={title} date={rawDate} time={rawTime} url={shareUrl} />
+        <EventCalendarMenu title={title} date={rawDate} time={rawTime} url={shareUrl} slug={slug} />
       ) : null}
       {onOpenSettings ? (
         <IconButton
@@ -245,6 +250,7 @@ function LifecycleStatus({
 
 export default function EventDetailHeader({
   title,
+  slug,
   dateFormatted,
   rawDate,
   rawTime,
@@ -265,7 +271,7 @@ export default function EventDetailHeader({
   onViewModeChange,
 }: Readonly<EventDetailHeaderProps>) {
   const { t } = useTranslation();
-  const goBack = useEventBack();
+  const back = useBackDestination({ to: ROUTES.home, label: t('nav.home') });
   const sentinelRef = useRef<HTMLDivElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
@@ -307,7 +313,11 @@ export default function EventDetailHeader({
       >
         {condensed ? (
           <>
-            <IconButton size="lg" ariaLabel={t('events.detail.backNav')} onClick={goBack}>
+            <IconButton
+              size="lg"
+              ariaLabel={t('events.detail.backTo', { page: back.label })}
+              onClick={back.onClick}
+            >
               <ArrowLeft size={ICON_SIZE.lg} aria-hidden />
             </IconButton>
             <span className={styles.condensedTitle}>{title}</span>
@@ -324,8 +334,8 @@ export default function EventDetailHeader({
             ) : null}
           </>
         ) : (
-          <BackLink onClick={goBack} className={styles.backLink}>
-            {t('events.detail.backNav')}
+          <BackLink to={ROUTES.home} className={styles.backLink}>
+            {t('nav.home')}
           </BackLink>
         )}
         <span className={styles.grow} aria-hidden />
@@ -334,6 +344,7 @@ export default function EventDetailHeader({
           isFinished={isFinished}
           shareUrl={shareUrl}
           title={title}
+          slug={slug}
           rawDate={rawDate}
           rawTime={rawTime}
           onOpenShare={onOpenShare}

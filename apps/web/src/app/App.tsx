@@ -21,6 +21,7 @@ import UserThemeSync from '@/app/components/UserThemeSync';
 import LocaleQuerySync from '@/app/components/LocaleQuerySync';
 import AnalyticsSync from '@/app/components/AnalyticsSync';
 import PushSubscriptionSync from '@/app/components/PushSubscriptionSync';
+import LetterboxdCardRanksProvider from '@/features/movies/components/LetterboxdCardRanksProvider';
 import PopcornHost from '@/app/components/PopcornHost';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import AppShell from '@/app/components/AppShell';
@@ -34,17 +35,21 @@ import { usePublicProfilePrefetch } from '@/features/profile/publicProfilePrefet
 import { useEventPagePrefetch } from '@/features/events/eventPagePrefetch';
 import { useMoviePagePrefetch } from '@/app/pages/movie/moviePagePrefetch';
 import { ICON_SIZE } from '@/shared/components/iconSize';
+import { usePageTrail } from '@/shared/navigation/usePageTrail';
 
 const HomePage = routeLazy('home');
 const ShowcaseListPage = routeLazy('showcaseList');
 const MovieCollectionsPage = routeLazy('movieCollections');
+const ShowcaseThemesPage = routeLazy('showcaseThemes');
 const CatalogListPage = routeLazy('catalogList');
+const LetterboxdTopPage = routeLazy('letterboxdTop');
 const LandingPage = routeLazy('landing');
 const CreateEvent = routeLazy('createEvent');
 const EventDetail = routeLazy('eventDetail');
 const NightRecapPage = routeLazy('nightRecap');
 const LoginPage = routeLazy('login');
 const RegisterPage = routeLazy('register');
+const OnboardingPage = routeLazy('onboarding');
 const ForgotPasswordPage = routeLazy('forgotPassword');
 const ResetPasswordPage = routeLazy('resetPassword');
 const VerifyEmailPage = routeLazy('verifyEmail');
@@ -54,6 +59,7 @@ const LegalNoticePage = routeLazy('legalNotice');
 const PrivacyPolicyPage = routeLazy('privacyPolicy');
 const DonatePage = routeLazy('donate');
 const TechPage = routeLazy('tech');
+const ApiDocsPage = routeLazy('apiDocs');
 const ReleaseNotesPage = routeLazy('releaseNotes');
 const ServiceStatusPage = routeLazy('serviceStatus');
 const MyEventsPage = routeLazy('myEvents');
@@ -65,6 +71,7 @@ const JoinListPage = routeLazy('joinList');
 const MyGroupsPage = routeLazy('groups');
 const GroupPage = routeLazy('group');
 const GroupWatchlistPage = routeLazy('groupWatchlist');
+const GroupSharedWishesPage = routeLazy('groupSharedWishes');
 const GroupYearReviewPage = routeLazy('groupYearReview');
 const PersonalYearReviewPage = routeLazy('personalYearReview');
 const SharedYearReviewPage = routeLazy('sharedYearReview');
@@ -116,6 +123,8 @@ export function AppRoutes() {
         <Route path={ROUTES.howItWorks} element={<LandingPage />} />
         <Route path={ROUTES.movieSearch} element={<ShowcaseListPage variant="search" />} />
         <Route path={ROUTES.movieCollections} element={<MovieCollectionsPage />} />
+        <Route path={ROUTES.showcaseThemes} element={<ShowcaseThemesPage />} />
+        <Route path={ROUTES.letterboxdTop} element={<LetterboxdTopPage />} />
         <Route path={ROUTES.showcaseTrending} element={<ShowcaseListPage variant="trending" />} />
         <Route
           path={ROUTES.showcaseNowPlaying}
@@ -157,6 +166,7 @@ export function AppRoutes() {
         />
         <Route path={ROUTES.login} element={<LoginPage />} />
         <Route path={ROUTES.register} element={<RegisterPage />} />
+        <Route path={ROUTES.welcome} element={<OnboardingPage />} />
         <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
         <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
@@ -165,6 +175,7 @@ export function AppRoutes() {
         <Route path={ROUTES.privacyPolicy} element={<PrivacyPolicyPage />} />
         <Route path={ROUTES.donate} element={<DonatePage />} />
         <Route path={ROUTES.tech} element={<TechPage />} />
+        <Route path={ROUTES.apiDocs} element={<ApiDocsPage />} />
         <Route path={ROUTES.releaseNotes} element={<ReleaseNotesPage />} />
         <Route path={ROUTES.serviceStatus} element={<ServiceStatusPage />} />
         <Route path={`${ROUTES.account}/*`} element={<AccountPage />} />
@@ -296,6 +307,14 @@ export function AppRoutes() {
           }
         />
         <Route
+          path={ROUTES.groupSharedWishesPattern}
+          element={
+            <GroupRoute>
+              <GroupSharedWishesPage />
+            </GroupRoute>
+          }
+        />
+        <Route
           path={ROUTES.groupYearReviewPattern}
           element={
             <GroupRoute>
@@ -350,6 +369,7 @@ export function AppRoutes() {
 }
 
 export function AppRoutesWithErrorBoundary() {
+  usePageTrail();
   useHomeShowcasePrefetch();
   usePublicProfilePrefetch();
   useMoviePagePrefetch();
@@ -379,7 +399,7 @@ export function AppProviders({ children }: Readonly<{ children: ReactNode }>) {
               <LocaleQuerySync />
               <AnalyticsSync />
               <PushSubscriptionSync />
-              {children}
+              <LetterboxdCardRanksProvider>{children}</LetterboxdCardRanksProvider>
             </AuthProvider>
           </ConsentProvider>
         </ThemeProvider>

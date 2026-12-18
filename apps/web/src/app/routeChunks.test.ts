@@ -32,9 +32,8 @@ describe('preloadRouteChunk', () => {
 
   it('ignores a path that matches no page', () => {
     resetPreloadedRoutesForTests();
-    const loads = (Object.keys(ROUTE_CHUNKS) as Array<keyof typeof ROUTE_CHUNKS>).map((name) =>
-      vi.spyOn(ROUTE_CHUNKS, name).mockResolvedValue({} as never)
-    );
+    const chunks: Record<string, () => Promise<unknown>> = ROUTE_CHUNKS;
+    const loads = Object.keys(chunks).map((name) => vi.spyOn(chunks, name).mockResolvedValue({}));
 
     preloadRouteChunk('/nulle-part');
 
@@ -61,6 +60,8 @@ describe('routeChunkForPath', () => {
       '/decouvrir': 'landing',
       '/films/recherche': 'showcaseList',
       '/films/collections': 'movieCollections',
+      '/films/themes': 'showcaseThemes',
+      '/films/top-500-letterboxd': 'letterboxdTop',
       '/films/collection/10': 'catalogList',
       '/films/theme/horreur': 'catalogList',
       '/film/603-matrix': 'moviePage',
@@ -68,6 +69,7 @@ describe('routeChunkForPath', () => {
       '/new': 'createEvent',
       '/login': 'login',
       '/register': 'register',
+      '/bienvenue': 'onboarding',
       '/forgot-password': 'forgotPassword',
       '/reset': 'resetPassword',
       '/verify-email': 'verifyEmail',
@@ -76,6 +78,7 @@ describe('routeChunkForPath', () => {
       '/politique-de-confidentialite': 'privacyPolicy',
       '/soutenir': 'donate',
       '/tech': 'tech',
+      '/tech/api': 'apiDocs',
       '/nouveautes': 'releaseNotes',
       '/statut': 'serviceStatus',
       '/settings/profil': 'account',
@@ -92,6 +95,7 @@ describe('routeChunkForPath', () => {
       '/groupes': 'groups',
       '/groupes/abc': 'group',
       '/groupes/abc/a-voir-ensemble': 'groupWatchlist',
+      '/groupes/abc/envies-communes': 'groupSharedWishes',
       '/groupes/abc/bilan/2026': 'groupYearReview',
       '/g/token/rejoindre': 'joinGroup',
       '/bilan/2026': 'personalYearReview',

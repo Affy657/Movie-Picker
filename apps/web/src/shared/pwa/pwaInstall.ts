@@ -1,6 +1,7 @@
 export type PwaInstallMode = 'native' | 'ios' | 'in_app' | 'generic';
 export type PwaInstallGuideMode = 'ios' | 'in_app' | 'generic';
-export type PwaInstallSurface = 'footer' | 'user_menu' | 'notifications' | 'moved_origin';
+export type PwaInstallSurface =
+  'footer' | 'user_menu' | 'notifications' | 'moved_origin' | 'onboarding';
 
 export type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -42,4 +43,15 @@ export function resolvePwaInstallMode(input: {
 export function toPwaInstallGuideMode(mode: PwaInstallMode | null): PwaInstallGuideMode {
   if (mode === 'ios' || mode === 'in_app') return mode;
   return 'generic';
+}
+
+export type IosHomeScreenFlow = 'menu' | 'share';
+
+const SAFARI_WITH_SHARE_BEHIND_MENU = 26;
+
+export function iosHomeScreenFlow(userAgent: string): IosHomeScreenFlow {
+  if (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(userAgent)) return 'share';
+  const version = /Version\/(\d+)/.exec(userAgent);
+  if (!version) return 'share';
+  return Number(version[1]) >= SAFARI_WITH_SHARE_BEHIND_MENU ? 'menu' : 'share';
 }

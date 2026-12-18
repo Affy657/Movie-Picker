@@ -13,6 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Create an account with an email and a password */
         post: {
             parameters: {
                 query?: never;
@@ -41,6 +42,15 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -92,6 +102,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Sign in with an email and a password */
         post: {
             parameters: {
                 query?: never;
@@ -136,6 +147,24 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -171,6 +200,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Finish a sign-in with a two-factor or backup code */
         post: {
             parameters: {
                 query?: never;
@@ -199,6 +229,104 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/guest/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume a guest session from its return token */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["GuestResumeRequest"];
+                    "text/json": components["schemas"]["GuestResumeRequest"];
+                    "application/*+json": components["schemas"]["GuestResumeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GuestResumeResponse"];
+                        "application/json": components["schemas"]["GuestResumeResponse"];
+                        "text/json": components["schemas"]["GuestResumeResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -241,6 +369,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Sign out and end the current session */
         post: {
             parameters: {
                 query?: never;
@@ -263,8 +392,26 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -296,6 +443,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the OAuth providers enabled on this server */
         get: {
             parameters: {
                 query?: never;
@@ -342,6 +490,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Start a Google or GitHub sign-in */
         get: {
             parameters: {
                 query?: {
@@ -364,6 +513,15 @@ export interface paths {
                 };
                 /** @description Not Found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -397,6 +555,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Complete a Google or GitHub sign-in */
         get: {
             parameters: {
                 query?: never;
@@ -415,8 +574,53 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -444,6 +648,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Unlink a Google or GitHub identity from the account */
         delete: {
             parameters: {
                 query?: never;
@@ -498,6 +703,24 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -521,6 +744,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the signed-in account */
         get: {
             parameters: {
                 query?: never;
@@ -572,6 +796,7 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        /** Delete the account and everything it owns */
         delete: {
             parameters: {
                 query?: never;
@@ -630,6 +855,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -652,6 +886,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
+        /** Update the signed-in account */
         patch: {
             parameters: {
                 query?: never;
@@ -705,6 +940,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -740,6 +984,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Change the account password */
         patch: {
             parameters: {
                 query?: never;
@@ -798,6 +1043,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -827,6 +1081,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Export every piece of data the account owns */
         get: {
             parameters: {
                 query?: never;
@@ -902,6 +1157,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Send the email confirmation link again */
         post: {
             parameters: {
                 query?: never;
@@ -986,6 +1242,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Confirm an email address from its link */
         post: {
             parameters: {
                 query?: never;
@@ -1052,6 +1309,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Email a password reset link */
         post: {
             parameters: {
                 query?: never;
@@ -1073,6 +1331,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
                 };
                 /** @description Too Many Requests */
                 429: {
@@ -1109,6 +1376,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Check that a password reset token is still valid */
         post: {
             parameters: {
                 query?: never;
@@ -1175,6 +1443,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Set a new password from a reset token */
         post: {
             parameters: {
                 query?: never;
@@ -1203,6 +1472,24 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1243,6 +1530,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get an uploaded avatar photo */
         get: {
             parameters: {
                 query?: never;
@@ -1270,6 +1558,15 @@ export interface paths {
                 };
                 /** @description Not Found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1294,6 +1591,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get an uploaded profile banner photo */
         get: {
             parameters: {
                 query?: never;
@@ -1328,6 +1626,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
             };
         };
         put?: never;
@@ -1345,6 +1652,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Follow a movie night in real time (server-sent events) */
         get: {
             parameters: {
                 query?: {
@@ -1412,6 +1720,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Report which tab of a movie night the participant is on */
         put: {
             parameters: {
                 query?: never;
@@ -1497,6 +1806,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movies proposed to a movie night, with votes and scores */
         get: {
             parameters: {
                 query?: {
@@ -1567,6 +1877,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Propose a movie to a movie night */
         post: {
             parameters: {
                 query?: never;
@@ -1613,6 +1924,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Not Found */
                 404: {
                     headers: {
@@ -1631,8 +1951,26 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1658,6 +1996,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Withdraw a proposed movie */
         delete: {
             parameters: {
                 query?: never;
@@ -1728,6 +2067,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -1753,6 +2101,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Vote for a proposed movie */
         post: {
             parameters: {
                 query?: never;
@@ -1800,6 +2149,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Not Found */
                 404: {
                     headers: {
@@ -1838,6 +2196,7 @@ export interface paths {
                 };
             };
         };
+        /** Withdraw a vote */
         delete: {
             parameters: {
                 query?: {
@@ -1870,6 +2229,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1929,6 +2297,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Mark a proposed movie as already seen */
         post: {
             parameters: {
                 query?: never;
@@ -1976,6 +2345,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Not Found */
                 404: {
                     headers: {
@@ -2014,6 +2392,7 @@ export interface paths {
                 };
             };
         };
+        /** Remove an already seen mark */
         delete: {
             parameters: {
                 query?: never;
@@ -2050,6 +2429,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2108,6 +2496,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** React to a proposed movie with an emoji */
         put: {
             parameters: {
                 query?: never;
@@ -2199,6 +2588,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Remove a reaction */
         delete: {
             parameters: {
                 query?: never;
@@ -2302,6 +2692,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Write a short pitch for a proposed movie */
         put: {
             parameters: {
                 query?: never;
@@ -2393,6 +2784,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Remove the pitch of a proposed movie */
         delete: {
             parameters: {
                 query?: never;
@@ -2496,6 +2888,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Keep a movie out of the wheel draw, or put it back */
         put: {
             parameters: {
                 query?: never;
@@ -2520,6 +2913,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
                 };
                 /** @description Unauthorized */
                 401: {
@@ -2557,6 +2959,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -2583,6 +2994,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Rate the movie watched at a movie night */
         put: {
             parameters: {
                 query?: never;
@@ -2678,6 +3090,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Remove a rating */
         delete: {
             parameters: {
                 query?: never;
@@ -2773,6 +3186,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Create a movie night */
         post: {
             parameters: {
                 query?: never;
@@ -2817,6 +3231,33 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -2850,6 +3291,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movie nights the account hosts or joined */
         get: {
             parameters: {
                 query?: {
@@ -2911,6 +3353,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the limits that apply when creating a movie night */
         get: {
             parameters: {
                 query?: never;
@@ -2957,6 +3400,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the settings of a movie night */
         get: {
             parameters: {
                 query?: never;
@@ -3004,6 +3448,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Update the settings of a movie night (host) */
         patch: {
             parameters: {
                 query?: never;
@@ -3086,6 +3531,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
             };
         };
         trace?: never;
@@ -3097,6 +3551,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a movie night by its slug */
         get: {
             parameters: {
                 query?: never;
@@ -3163,6 +3618,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{slug}/calendar.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a movie night as an iCalendar file */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/calendar; charset=utf-8": string;
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{slug}/guest-join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join a movie night without an account */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["JoinEventRequest"];
+                    "text/json": components["schemas"]["JoinEventRequest"];
+                    "application/*+json": components["schemas"]["JoinEventRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GuestJoinResponse"];
+                        "application/json": components["schemas"]["GuestJoinResponse"];
+                        "text/json": components["schemas"]["GuestJoinResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{slug}/join": {
         parameters: {
             query?: never;
@@ -3172,6 +3801,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Join a movie night */
         post: {
             parameters: {
                 query?: never;
@@ -3222,6 +3852,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3282,6 +3921,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Spin the wheel among the proposed movies (host) */
         post: {
             parameters: {
                 query?: never;
@@ -3355,6 +3995,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -3366,6 +4015,7 @@ export interface paths {
                 };
             };
         };
+        /** Reset the wheel (host) */
         delete: {
             parameters: {
                 query?: never;
@@ -3415,6 +4065,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -3440,6 +4099,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Announce the wheel result to the participants (host) */
         post: {
             parameters: {
                 query?: never;
@@ -3464,6 +4124,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Forbidden */
                 403: {
                     headers: {
@@ -3482,8 +4151,26 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Unsupported Media Type */
                 415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3517,6 +4204,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Pick the winning movie by hand (host) */
         post: {
             parameters: {
                 query?: never;
@@ -3590,6 +4278,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -3617,6 +4314,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a winning movie (host) */
         delete: {
             parameters: {
                 query?: never;
@@ -3667,6 +4365,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -3692,6 +4399,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Close a movie night (host) */
         post: {
             parameters: {
                 query?: never;
@@ -3720,6 +4428,15 @@ export interface paths {
                         "text/json": components["schemas"]["CloseEventResponse"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Forbidden */
                 403: {
                     headers: {
@@ -3738,8 +4455,26 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Unsupported Media Type */
                 415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3772,6 +4507,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Record that the rating prompt was shown */
         put: {
             parameters: {
                 query?: never;
@@ -3845,6 +4581,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a participant from a movie night (host, or the participant themselves) */
         delete: {
             parameters: {
                 query?: never;
@@ -3939,6 +4676,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Let a removed person join again (host) */
         delete: {
             parameters: {
                 query?: never;
@@ -4018,6 +4756,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Make a participant co-host (host) */
         put: {
             parameters: {
                 query?: never;
@@ -4103,6 +4842,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Withdraw a co-host role (host) */
         delete: {
             parameters: {
                 query?: never;
@@ -4199,6 +4939,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the followed members who can be invited */
         get: {
             parameters: {
                 query?: never;
@@ -4276,6 +5017,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Invite followed members to a movie night */
         post: {
             parameters: {
                 query?: never;
@@ -4385,6 +5127,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Delete a movie night (host) */
         delete: {
             parameters: {
                 query?: never;
@@ -4434,6 +5177,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -4468,6 +5220,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Open a date poll in a friend group */
         post: {
             parameters: {
                 query?: never;
@@ -4568,6 +5321,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Close a date poll */
         delete: {
             parameters: {
                 query?: never;
@@ -4636,6 +5390,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
+        /** Update a date poll */
         patch: {
             parameters: {
                 query?: never;
@@ -4731,6 +5486,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Answer a date poll for one slot */
         put: {
             parameters: {
                 query?: never;
@@ -4809,6 +5565,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Clear an answer to a date poll */
         delete: {
             parameters: {
                 query?: never;
@@ -4892,6 +5649,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the account's friend groups and pending invitations */
         get: {
             parameters: {
                 query?: never;
@@ -4942,6 +5700,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Create a friend group */
         post: {
             parameters: {
                 query?: never;
@@ -4979,6 +5738,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -5028,6 +5796,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a friend group */
         get: {
             parameters: {
                 query?: never;
@@ -5090,6 +5859,7 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        /** Delete a friend group */
         delete: {
             parameters: {
                 query?: never;
@@ -5157,6 +5927,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
+        /** Rename or restyle a friend group */
         patch: {
             parameters: {
                 query?: never;
@@ -5250,6 +6021,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the member ranking of a friend group */
         get: {
             parameters: {
                 query?: never;
@@ -5325,6 +6097,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the year in review of a friend group */
         get: {
             parameters: {
                 query?: never;
@@ -5403,6 +6176,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Share the year in review of a group with a public link */
         post: {
             parameters: {
                 query?: never;
@@ -5464,6 +6238,7 @@ export interface paths {
                 };
             };
         };
+        /** Stop sharing the year in review of a group */
         delete: {
             parameters: {
                 query?: never;
@@ -5533,6 +6308,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the members of a friend group */
         get: {
             parameters: {
                 query?: never;
@@ -5608,6 +6384,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the followed members who can be invited to a group */
         get: {
             parameters: {
                 query?: {
@@ -5696,6 +6473,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Invite members to a friend group */
         post: {
             parameters: {
                 query?: never;
@@ -5805,6 +6583,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Cancel a group invitation */
         delete: {
             parameters: {
                 query?: never;
@@ -5885,6 +6664,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Accept a group invitation */
         post: {
             parameters: {
                 query?: never;
@@ -5960,6 +6740,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Decline a group invitation */
         post: {
             parameters: {
                 query?: never;
@@ -6023,6 +6804,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a member from a friend group */
         delete: {
             parameters: {
                 query?: never;
@@ -6112,6 +6894,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Leave a friend group */
         post: {
             parameters: {
                 query?: never;
@@ -6192,6 +6975,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Create an invite link for a friend group */
         post: {
             parameters: {
                 query?: never;
@@ -6261,6 +7045,7 @@ export interface paths {
                 };
             };
         };
+        /** Disable the invite link of a friend group */
         delete: {
             parameters: {
                 query?: never;
@@ -6338,6 +7123,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Preview the friend group behind an invite link */
         get: {
             parameters: {
                 query?: never;
@@ -6399,6 +7185,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Join a friend group from an invite link */
         post: {
             parameters: {
                 query?: never;
@@ -6492,6 +7279,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the shared watchlists of the account's friend groups */
         get: {
             parameters: {
                 query?: {
@@ -6559,6 +7347,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the shared watchlist of a friend group */
         get: {
             parameters: {
                 query?: never;
@@ -6627,6 +7416,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{id}/shared-wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the movies several members of a group want to see */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FriendGroupSharedWishesResponse"];
+                        "application/json": components["schemas"]["FriendGroupSharedWishesResponse"];
+                        "text/json": components["schemas"]["FriendGroupSharedWishesResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups/{id}/watchlist/availability": {
         parameters: {
             query?: never;
@@ -6634,6 +7499,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the streaming availability of a group watchlist */
         get: {
             parameters: {
                 query?: never;
@@ -6711,6 +7577,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Add a movie to a group watchlist */
         post: {
             parameters: {
                 query?: never;
@@ -6822,6 +7689,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a movie from a group watchlist */
         delete: {
             parameters: {
                 query?: {
@@ -6902,6 +7770,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Liveness probe */
         get: {
             parameters: {
                 query?: never;
@@ -6948,6 +7817,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Readiness probe, database included */
         get: {
             parameters: {
                 query?: never;
@@ -7014,6 +7884,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Draw movie ideas that match a movie night's filters */
         post: {
             parameters: {
                 query?: never;
@@ -7098,6 +7969,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Receive a Ko-fi donation notification */
         post: {
             parameters: {
                 query?: never;
@@ -7182,6 +8054,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Sync the watchlist and watched movies of a public Letterboxd profile */
         post: {
             parameters: {
                 query?: {
@@ -7222,6 +8095,24 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -7233,6 +8124,15 @@ export interface paths {
                 };
                 /** @description Internal Server Error */
                 500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -7257,6 +8157,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Confirm the matches of a Letterboxd sync */
         post: {
             parameters: {
                 query?: never;
@@ -7301,6 +8202,24 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -7336,6 +8255,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Read a Letterboxd export archive before importing it */
         post: {
             parameters: {
                 query?: never;
@@ -7415,6 +8335,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Import a Letterboxd export archive */
         post: {
             parameters: {
                 query?: never;
@@ -7459,6 +8380,24 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -7492,6 +8431,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the account's movie lists */
         get: {
             parameters: {
                 query?: {
@@ -7545,6 +8485,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Create a movie list */
         post: {
             parameters: {
                 query?: never;
@@ -7582,6 +8523,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -7631,6 +8581,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a movie list */
         get: {
             parameters: {
                 query?: never;
@@ -7693,6 +8644,7 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        /** Delete a movie list */
         delete: {
             parameters: {
                 query?: never;
@@ -7760,6 +8712,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
+        /** Update a movie list */
         patch: {
             parameters: {
                 query?: never;
@@ -7864,6 +8817,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Add a movie to a list */
         post: {
             parameters: {
                 query?: never;
@@ -7975,6 +8929,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a movie from a list */
         delete: {
             parameters: {
                 query?: {
@@ -8046,6 +9001,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the members of a shared list */
         get: {
             parameters: {
                 query?: never;
@@ -8121,6 +9077,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the followed members who can be invited to a list */
         get: {
             parameters: {
                 query?: {
@@ -8209,6 +9166,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Invite members to a list */
         post: {
             parameters: {
                 query?: never;
@@ -8318,6 +9276,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Cancel a list invitation */
         delete: {
             parameters: {
                 query?: never;
@@ -8398,6 +9357,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Accept a list invitation */
         post: {
             parameters: {
                 query?: never;
@@ -8473,6 +9433,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Decline a list invitation */
         post: {
             parameters: {
                 query?: never;
@@ -8536,6 +9497,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a member from a list */
         delete: {
             parameters: {
                 query?: never;
@@ -8625,6 +9587,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Leave a shared list */
         post: {
             parameters: {
                 query?: never;
@@ -8705,6 +9668,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Create an invite link for a list */
         post: {
             parameters: {
                 query?: never;
@@ -8774,6 +9738,7 @@ export interface paths {
                 };
             };
         };
+        /** Disable the invite link of a list */
         delete: {
             parameters: {
                 query?: never;
@@ -8851,6 +9816,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Preview the list behind an invite link */
         get: {
             parameters: {
                 query?: never;
@@ -8912,6 +9878,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Join a list from an invite link */
         post: {
             parameters: {
                 query?: never;
@@ -9005,6 +9972,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the account's movie nights where a movie was proposed */
         get: {
             parameters: {
                 query?: {
@@ -9066,6 +10034,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movies/tmdb/{tmdbId}/friends-watched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the friends of the account who have already seen a movie */
+        get: {
+            parameters: {
+                query?: {
+                    mediaType?: components["schemas"]["MovieMediaType"];
+                };
+                header?: never;
+                path: {
+                    tmdbId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FriendsWatchedResponse"];
+                        "application/json": components["schemas"]["FriendsWatchedResponse"];
+                        "text/json": components["schemas"]["FriendsWatchedResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/": {
         parameters: {
             query?: never;
@@ -9073,6 +10110,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the API entry points */
         get: {
             parameters: {
                 query?: never;
@@ -9106,9 +10144,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Search movies and series by title and filters */
         get: {
             parameters: {
                 query?: {
+                    /** @example dune */
                     q?: string;
                     eventSlug?: string;
                     genreIds?: string;
@@ -9181,13 +10221,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the full details of a movie or series */
         get: {
             parameters: {
                 query?: {
+                    /** @example movie */
                     mediaType?: components["schemas"]["MovieMediaType"];
                 };
                 header?: never;
                 path: {
+                    /** @example 438631 */
                     tmdbId: number;
                 };
                 cookie?: never;
@@ -9258,11 +10301,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the backdrop images of a movie */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
+                    /** @example 438631 */
                     tmdbId: number;
                 };
                 cookie?: never;
@@ -9333,13 +10378,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the content warnings of a movie */
         get: {
             parameters: {
                 query?: {
+                    /** @example movie */
                     mediaType?: components["schemas"]["MovieMediaType"];
                 };
                 header?: never;
                 path: {
+                    /** @example 438631 */
                     tmdbId: number;
                 };
                 cookie?: never;
@@ -9392,6 +10440,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get direct links to a movie on its streaming platforms */
         get: {
             parameters: {
                 query?: {
@@ -9451,11 +10500,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the average Letterboxd rating of a movie */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
+                    /** @example 438631 */
                     tmdbId: number;
                 };
                 cookie?: never;
@@ -9508,9 +10559,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get an Explore section: trending, now playing, provider, theme */
         get: {
             parameters: {
                 query?: {
+                    /** @example trending */
                     section?: "trending" | "now-playing" | "most-proposed" | "theme" | "collection" | "provider" | "recommendations" | "director";
                     theme?: string;
                     genreIds?: string;
@@ -9583,6 +10636,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/movies/letterboxd-top": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the Letterboxd top 500 */
+        get: {
+            parameters: {
+                query?: {
+                    /** @example 10 */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdTopResponse"];
+                        "application/json": components["schemas"]["LetterboxdTopResponse"];
+                        "text/json": components["schemas"]["LetterboxdTopResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/movies/letterboxd-top/ranks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the Letterboxd top 500 rank of given movies */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdTopRanksResponse"];
+                        "application/json": components["schemas"]["LetterboxdTopRanksResponse"];
+                        "text/json": components["schemas"]["LetterboxdTopRanksResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/movies/showcase/themes": {
         parameters: {
             query?: never;
@@ -9590,6 +10767,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the Explore themes */
         get: {
             parameters: {
                 query?: never;
@@ -9608,6 +10786,15 @@ export interface paths {
                         "text/plain": components["schemas"]["MovieShowcaseThemeListResponse"];
                         "application/json": components["schemas"]["MovieShowcaseThemeListResponse"];
                         "text/json": components["schemas"]["MovieShowcaseThemeListResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
                 /** @description Too Many Requests */
@@ -9654,6 +10841,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List movie collections and sagas */
         get: {
             parameters: {
                 query?: never;
@@ -9711,6 +10899,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{slug}/watchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the participants of a movie night who have already seen some titles */
+        get: {
+            parameters: {
+                query?: {
+                    title?: string[];
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NightWatchersResponse"];
+                        "application/json": components["schemas"]["NightWatchersResponse"];
+                        "text/json": components["schemas"]["NightWatchersResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/vapid-public-key": {
         parameters: {
             query?: never;
@@ -9718,6 +10975,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the public key for web push subscriptions */
         get: {
             parameters: {
                 query?: never;
@@ -9766,6 +11024,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Subscribe a device to push notifications */
         post: {
             parameters: {
                 query?: never;
@@ -9788,8 +11047,26 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -9808,6 +11085,7 @@ export interface paths {
                 };
             };
         };
+        /** Unsubscribe a device from push notifications */
         delete: {
             parameters: {
                 query?: never;
@@ -9830,8 +11108,26 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -9862,6 +11158,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the notification preferences */
         get: {
             parameters: {
                 query?: never;
@@ -9891,6 +11188,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -9907,6 +11213,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Update the notification preferences */
         patch: {
             parameters: {
                 query?: never;
@@ -9933,8 +11240,44 @@ export interface paths {
                         "text/json": components["schemas"]["NotificationPreferencesResponse"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -9962,6 +11305,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the notifications in the inbox */
         get: {
             parameters: {
                 query?: {
@@ -10020,6 +11364,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Count the unread notifications */
         get: {
             parameters: {
                 query?: never;
@@ -10077,6 +11422,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Mark every notification as read */
         post: {
             parameters: {
                 query?: never;
@@ -10095,6 +11441,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -10128,6 +11483,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Mark a notification as read */
         post: {
             parameters: {
                 query?: never;
@@ -10148,6 +11504,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -10181,6 +11546,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Get the WebAuthn options to sign in with a passkey */
         post: {
             parameters: {
                 query?: never;
@@ -10236,6 +11602,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Sign in with a passkey */
         post: {
             parameters: {
                 query?: never;
@@ -10264,6 +11631,24 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -10306,6 +11691,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Get the WebAuthn options to create an account with a passkey */
         post: {
             parameters: {
                 query?: never;
@@ -10385,6 +11771,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Create an account with a passkey */
         post: {
             parameters: {
                 query?: never;
@@ -10413,6 +11800,15 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -10462,6 +11858,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the account's passkeys */
         get: {
             parameters: {
                 query?: never;
@@ -10521,6 +11918,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Add a passkey to the account */
         post: {
             parameters: {
                 query?: never;
@@ -10618,6 +12016,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Get the WebAuthn options to add a passkey */
         post: {
             parameters: {
                 query?: never;
@@ -10642,6 +12041,15 @@ export interface paths {
                         "text/plain": components["schemas"]["PasskeyOptionsResponse"];
                         "application/json": components["schemas"]["PasskeyOptionsResponse"];
                         "text/json": components["schemas"]["PasskeyOptionsResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -10716,6 +12124,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Delete a passkey */
         delete: {
             parameters: {
                 query?: never;
@@ -10770,6 +12179,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -10792,6 +12210,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
+        /** Rename a passkey */
         patch: {
             parameters: {
                 query?: never;
@@ -10847,6 +12266,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -10878,6 +12306,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Postpone the suggestion to add a passkey */
         post: {
             parameters: {
                 query?: never;
@@ -10905,6 +12334,15 @@ export interface paths {
                 };
                 /** @description Not Found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -10945,9 +12383,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Search people: actors, directors, crew */
         get: {
             parameters: {
                 query?: {
+                    /** @example villeneuve */
                     q?: string;
                 };
                 header?: never;
@@ -11011,11 +12451,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a person's filmography */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
+                    /** @example 137427 */
                     personId: number;
                 };
                 cookie?: never;
@@ -11086,6 +12528,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a stored poster */
         get: {
             parameters: {
                 query?: never;
@@ -11120,6 +12563,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
             };
         };
         put?: never;
@@ -11137,6 +12589,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a TMDB poster through the API cache */
         get: {
             parameters: {
                 query?: never;
@@ -11172,6 +12625,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
             };
         };
         put?: never;
@@ -11189,6 +12651,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List public editorial lists */
         get: {
             parameters: {
                 query?: never;
@@ -11255,6 +12718,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a public list */
         get: {
             parameters: {
                 query?: never;
@@ -11324,6 +12788,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Copy a public list into the account */
         post: {
             parameters: {
                 query?: never;
@@ -11422,6 +12887,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the recap of a finished movie night */
         get: {
             parameters: {
                 query?: never;
@@ -11479,10 +12945,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the lists the account saved */
         get: {
             parameters: {
                 query?: {
-                    sourceType?: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals";
+                    sourceType?: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
                     sourceId?: string;
                 };
                 header?: never;
@@ -11538,9 +13005,19 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
             };
         };
         put?: never;
+        /** Save a list to the account */
         post: {
             parameters: {
                 query?: never;
@@ -11656,6 +13133,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a saved list */
         get: {
             parameters: {
                 query?: never;
@@ -11676,6 +13154,15 @@ export interface paths {
                         "text/plain": components["schemas"]["SavedListResponse"];
                         "application/json": components["schemas"]["SavedListResponse"];
                         "text/json": components["schemas"]["SavedListResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -11714,10 +13201,20 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
             };
         };
         put?: never;
         post?: never;
+        /** Remove a saved list */
         delete: {
             parameters: {
                 query?: never;
@@ -11767,7 +13264,78 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update a saved list */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PatchSavedListRequest"];
+                    "text/json": components["schemas"]["PatchSavedListRequest"];
+                    "application/*+json": components["schemas"]["PatchSavedListRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/saved-lists/{id}/copy": {
@@ -11779,6 +13347,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Copy a saved list into an editable list */
         post: {
             parameters: {
                 query?: never;
@@ -11887,6 +13456,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Send the movie night reminders (scheduler) */
         post: {
             parameters: {
                 query?: never;
@@ -11909,6 +13479,24 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -11960,6 +13548,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Create the next occurrence of recurring movie nights (scheduler) */
         post: {
             parameters: {
                 query?: never;
@@ -11982,6 +13571,24 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -12033,6 +13640,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Process the movie nights that just ended (scheduler) */
         post: {
             parameters: {
                 query?: never;
@@ -12106,6 +13714,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Warm the movie catalog cache (scheduler) */
         post: {
             parameters: {
                 query?: never;
@@ -12124,6 +13733,89 @@ export interface paths {
                         "text/plain": components["schemas"]["CatalogWarmPassResult"];
                         "application/json": components["schemas"]["CatalogWarmPassResult"];
                         "text/json": components["schemas"]["CatalogWarmPassResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduler/service-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a sample of the service status history (scheduler) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ServiceStatusProbePassResult"];
+                        "application/json": components["schemas"]["ServiceStatusProbePassResult"];
+                        "text/json": components["schemas"]["ServiceStatusProbePassResult"];
                     };
                 };
                 /** @description Unauthorized */
@@ -12179,6 +13871,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Send the rating reminders (scheduler) */
         post: {
             parameters: {
                 query?: never;
@@ -12250,9 +13943,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Search movies, members and lists at once */
         get: {
             parameters: {
                 query?: {
+                    /** @example dune */
                     q?: string;
                 };
                 header?: never;
@@ -12290,6 +13985,71 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/status/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Availability, latency and incidents of the last 90 days */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ServiceStatusHistoryResponse"];
+                        "application/json": components["schemas"]["ServiceStatusHistoryResponse"];
+                        "text/json": components["schemas"]["ServiceStatusHistoryResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
             };
         };
         put?: never;
@@ -12307,6 +14067,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the sitemap of public pages */
         get: {
             parameters: {
                 query?: never;
@@ -12360,6 +14121,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Start two-factor setup and get the authenticator secret */
         post: {
             parameters: {
                 query?: never;
@@ -12442,6 +14204,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Turn on two-factor authentication */
         post: {
             parameters: {
                 query?: never;
@@ -12533,6 +14296,7 @@ export interface paths {
                 };
             };
         };
+        /** Turn off two-factor authentication */
         delete: {
             parameters: {
                 query?: never;
@@ -12625,6 +14389,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Generate new two-factor backup codes */
         post: {
             parameters: {
                 query?: never;
@@ -12722,6 +14487,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Count an anonymous product usage event */
         post: {
             parameters: {
                 query?: never;
@@ -12786,6 +14552,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Search members by name or handle */
         get: {
             parameters: {
                 query?: {
@@ -12852,6 +14619,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a member's public profile */
         get: {
             parameters: {
                 query?: never;
@@ -12918,6 +14686,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a member's statistics */
         get: {
             parameters: {
                 query?: never;
@@ -12984,6 +14753,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movies a member watched */
         get: {
             parameters: {
                 query?: {
@@ -13053,6 +14823,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movies a member proposed */
         get: {
             parameters: {
                 query?: {
@@ -13121,6 +14892,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a member's watchlist */
         get: {
             parameters: {
                 query?: {
@@ -13190,6 +14962,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Check whether a handle is available */
         get: {
             parameters: {
                 query?: {
@@ -13265,6 +15038,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movies the account watched */
         get: {
             parameters: {
                 query?: {
@@ -13332,6 +15106,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movies the account proposed */
         get: {
             parameters: {
                 query?: {
@@ -13398,6 +15173,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movies watched at the account's movie nights */
         get: {
             parameters: {
                 query?: never;
@@ -13462,6 +15238,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the movies recently watched by followed members */
         get: {
             parameters: {
                 query?: {
@@ -13528,6 +15305,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the account's year in review */
         get: {
             parameters: {
                 query?: never;
@@ -13603,6 +15381,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the account's movie night templates */
         get: {
             parameters: {
                 query?: never;
@@ -13632,6 +15411,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -13644,6 +15432,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Create a movie night template */
         post: {
             parameters: {
                 query?: never;
@@ -13688,6 +15477,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Conflict */
                 409: {
                     headers: {
@@ -13697,8 +15495,26 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -13722,6 +15538,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Update a movie night template */
         put: {
             parameters: {
                 query?: never;
@@ -13786,8 +15603,26 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -13798,6 +15633,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Delete a movie night template */
         delete: {
             parameters: {
                 query?: never;
@@ -13834,6 +15670,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -13857,6 +15702,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the account's active sessions */
         get: {
             parameters: {
                 query?: never;
@@ -13915,6 +15761,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Sign out every other session */
         delete: {
             parameters: {
                 query?: never;
@@ -13933,6 +15780,15 @@ export interface paths {
                 };
                 /** @description Unauthorized */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -13966,6 +15822,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Sign out a session */
         delete: {
             parameters: {
                 query?: never;
@@ -14002,6 +15859,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Internal Server Error */
                 500: {
                     headers: {
@@ -14027,6 +15893,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Add a favorite movie to the profile */
         post: {
             parameters: {
                 query?: never;
@@ -14125,6 +15992,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a favorite movie from the profile */
         delete: {
             parameters: {
                 query?: {
@@ -14208,6 +16076,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the account's Popcorn game scores */
         get: {
             parameters: {
                 query?: never;
@@ -14267,6 +16136,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Record a Popcorn game score */
         post: {
             parameters: {
                 query?: never;
@@ -14354,6 +16224,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Upload an avatar photo */
         put: {
             parameters: {
                 query?: never;
@@ -14407,6 +16278,93 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete the avatar photo */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserProfileResponse"];
+                        "application/json": components["schemas"]["UserProfileResponse"];
+                        "text/json": components["schemas"]["UserProfileResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -14427,8 +16385,20 @@ export interface paths {
                 };
             };
         };
-        post?: never;
-        delete: {
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/avatar-frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the avatar frames and how to unlock them */
+        get: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -14443,9 +16413,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["UserProfileResponse"];
-                        "application/json": components["schemas"]["UserProfileResponse"];
-                        "text/json": components["schemas"]["UserProfileResponse"];
+                        "text/plain": components["schemas"]["AvatarFramesResponse"];
+                        "application/json": components["schemas"]["AvatarFramesResponse"];
+                        "text/json": components["schemas"]["AvatarFramesResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -14486,6 +16456,174 @@ export interface paths {
                 };
             };
         };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/avatar-frame": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Wear an unlocked avatar frame */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SetAvatarFrameRequest"];
+                    "text/json": components["schemas"]["SetAvatarFrameRequest"];
+                    "application/*+json": components["schemas"]["SetAvatarFrameRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserProfileResponse"];
+                        "application/json": components["schemas"]["UserProfileResponse"];
+                        "text/json": components["schemas"]["UserProfileResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Remove the avatar frame */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UserProfileResponse"];
+                        "application/json": components["schemas"]["UserProfileResponse"];
+                        "text/json": components["schemas"]["UserProfileResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -14499,6 +16637,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Set the profile banner from a movie backdrop */
         put: {
             parameters: {
                 query?: never;
@@ -14552,6 +16691,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -14582,6 +16730,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Remove the profile banner */
         delete: {
             parameters: {
                 query?: never;
@@ -14613,6 +16762,15 @@ export interface paths {
                 };
                 /** @description Not Found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -14653,6 +16811,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Upload a profile banner photo */
         put: {
             parameters: {
                 query?: never;
@@ -14706,6 +16865,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -14736,6 +16904,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Delete the profile banner photo */
         delete: {
             parameters: {
                 query?: never;
@@ -14767,6 +16936,15 @@ export interface paths {
                 };
                 /** @description Not Found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -14808,6 +16986,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Report a member's photo */
         post: {
             parameters: {
                 query?: never;
@@ -14894,6 +17073,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Follow a member */
         post: {
             parameters: {
                 query?: never;
@@ -14959,6 +17139,7 @@ export interface paths {
                 };
             };
         };
+        /** Unfollow a member */
         delete: {
             parameters: {
                 query?: never;
@@ -15027,6 +17208,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List the members someone follows */
         get: {
             parameters: {
                 query?: never;
@@ -15093,6 +17275,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List a member's followers */
         get: {
             parameters: {
                 query?: never;
@@ -15161,6 +17344,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Mark a movie as watched */
         post: {
             parameters: {
                 query?: never;
@@ -15205,6 +17389,24 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -15238,6 +17440,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get whether the account watched a movie, and its rating */
         get: {
             parameters: {
                 query?: {
@@ -15293,6 +17496,7 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        /** Remove a movie from the watched movies */
         delete: {
             parameters: {
                 query?: {
@@ -15355,6 +17559,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Rate a watched movie */
         put: {
             parameters: {
                 query?: {
@@ -15446,6 +17651,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the account's watchlist */
         get: {
             parameters: {
                 query?: {
@@ -15499,6 +17705,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Add a movie to the watchlist */
         post: {
             parameters: {
                 query?: never;
@@ -15543,6 +17750,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -15576,6 +17792,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get the streaming availability of the watchlist */
         get: {
             parameters: {
                 query?: {
@@ -15646,6 +17863,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove a movie from the watchlist */
         delete: {
             parameters: {
                 query?: {
@@ -15707,6 +17925,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get a shared year in review */
         get: {
             parameters: {
                 query?: never;
@@ -15826,6 +18045,20 @@ export interface components {
         };
         /** @enum {string} */
         AvailabilityChoice: "available" | "maybe" | "unavailable";
+        /** @enum {string} */
+        AvatarFrame: "flame" | "patron" | "filmBronze" | "filmSilver" | "filmGold" | "clap" | "wheel" | "critic" | "popcorn";
+        AvatarFrameItem: {
+            id: components["schemas"]["AvatarFrame"];
+            unlocked: boolean;
+            /** Format: int32 */
+            current: number;
+            /** Format: int32 */
+            target: number;
+        };
+        AvatarFramesResponse: {
+            selected: components["schemas"]["AvatarFrame"] | null;
+            frames: components["schemas"]["AvatarFrameItem"][];
+        };
         CatalogWarmPassResult: {
             /** Format: int32 */
             refreshed: number;
@@ -15937,6 +18170,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isAlreadyParticipant: boolean;
             isAlreadyInvited: boolean;
         };
@@ -16021,9 +18255,11 @@ export interface components {
             pseudo: string;
             isCreator: boolean;
             isCoHost: boolean;
+            isGuest: boolean;
             avatarId: string;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"] | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         EventReminderPassResult: {
             /** Format: int32 */
@@ -16040,6 +18276,8 @@ export interface components {
             wheelWinnersAnnounced: number;
             /** Format: int32 */
             yearReviewsAnnounced: number;
+            /** Format: int32 */
+            streamingArrivalsNotified: number;
         };
         EventTemplateListResponse: {
             items: components["schemas"]["EventTemplateResponse"][];
@@ -16197,7 +18435,7 @@ export interface components {
         };
         ExportedNotification: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             actorHandle?: string | null;
             actorDisplayName?: string | null;
             eventTitle?: string | null;
@@ -16244,6 +18482,7 @@ export interface components {
             uiTheme: components["schemas"]["UiThemePreference"];
             accentColor: components["schemas"]["AccentColor"];
             avatarId: string;
+            avatarFrame?: components["schemas"]["AvatarFrame"] | null;
             hasPassword: boolean;
             /** Format: date-time */
             twoFactorEnabledAt?: string | null;
@@ -16308,6 +18547,7 @@ export interface components {
             name: string;
             /** Format: date-time */
             createdAt: string;
+            showsRanksOnCards: boolean;
         };
         ExportedSeenMark: {
             movieId: string;
@@ -16387,6 +18627,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isFollowedByMe: boolean | null;
         };
         FriendGroupCoverResponse: {
@@ -16422,6 +18663,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupInvitableUsersResponse: {
             users: components["schemas"]["FriendGroupInvitableUserResponse"][];
@@ -16461,6 +18703,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             role: components["schemas"]["FriendGroupRole"];
             /** Format: date-time */
             joinedAt: string;
@@ -16506,6 +18749,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             /** Format: date-time */
             invitedAt: string;
         };
@@ -16513,10 +18757,12 @@ export interface components {
             userId: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupPreviewPersonResponse: {
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         FriendGroupRankingResponse: {
             /** Format: int32 */
@@ -16525,6 +18771,24 @@ export interface components {
         };
         /** @enum {string} */
         FriendGroupRole: "owner" | "member";
+        FriendGroupSharedWishResponse: {
+            /** Format: int32 */
+            tmdbId: number;
+            mediaType: components["schemas"]["MovieMediaType"];
+            title: string;
+            year: string;
+            posterPath: string | null;
+            /** Format: double */
+            voteAverage: number | null;
+            /** Format: int32 */
+            runtimeMinutes: number | null;
+            genreIds: number[];
+            memberIds: string[];
+            inGroupWatchlist: boolean;
+        };
+        FriendGroupSharedWishesResponse: {
+            items: components["schemas"]["FriendGroupSharedWishResponse"][];
+        };
         FriendGroupShowcaseResponse: {
             groupId: string;
             /** Format: int32 */
@@ -16571,6 +18835,17 @@ export interface components {
         };
         FriendGroupWatchlistsResponse: {
             items: components["schemas"]["FriendGroupWatchlistSummaryResponse"][];
+        };
+        FriendWatchedResponse: {
+            handle: string;
+            displayName: string;
+            avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
+            /** Format: int32 */
+            rating: number | null;
+        };
+        FriendsWatchedResponse: {
+            friends: components["schemas"]["FriendWatchedResponse"][];
         };
         GenreCount: {
             /** Format: int32 */
@@ -16679,6 +18954,17 @@ export interface components {
             agreed: components["schemas"]["YearReviewFilmResponse"][];
             regulars: components["schemas"]["YearReviewCompanionResponse"][];
             shareSlug: string | null;
+        };
+        GuestJoinResponse: {
+            participant: components["schemas"]["ParticipantResponse"];
+            isNew: boolean;
+            returnToken: string;
+        };
+        GuestResumeRequest: {
+            token: string;
+        };
+        GuestResumeResponse: {
+            displayName: string;
         };
         HandleAvailabilityResponse: {
             handle: string;
@@ -16893,6 +19179,23 @@ export interface components {
             /** Format: int32 */
             watchedTotalTruncated: number;
         };
+        LetterboxdTopRankResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            rank: number;
+        };
+        LetterboxdTopRanksResponse: {
+            ready: boolean;
+            ranks: components["schemas"]["LetterboxdTopRankResponse"][];
+        };
+        LetterboxdTopResponse: {
+            ready: boolean;
+            /** Format: date-time */
+            updatedAt: string | null;
+            url: string;
+            items: components["schemas"]["MovieShowcaseItemResponse"][];
+        };
         LetterboxdWatchedSelectionRequest: {
             /** Format: int32 */
             tmdbId: number;
@@ -16915,9 +19218,10 @@ export interface components {
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         /** @enum {string} */
-        ListSourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals";
+        ListSourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
         /** @enum {string} */
         ListSourceUnavailableReason: "private" | "deleted";
         LoginRequest: {
@@ -17037,12 +19341,20 @@ export interface components {
             contentWarnings: components["schemas"]["ContentWarning"][];
             /** Format: int32 */
             ageRating: number | null;
+            frenchReleaseDate: string | null;
+            /** Format: int64 */
+            revenue: number | null;
+            productionCompanies: string[];
+            networks: string[];
+            seriesStatus: components["schemas"]["SeriesStatus"] | null;
+            nextEpisode: components["schemas"]["MovieNextEpisodeResponse"] | null;
         };
         MovieListInvitableUserResponse: {
             userId: string;
             handle: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListInvitableUsersResponse: {
             users: components["schemas"]["MovieListInvitableUserResponse"][];
@@ -17067,6 +19379,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListItemResponse: {
             /** Format: int32 */
@@ -17090,6 +19403,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isOwner: boolean;
             /** Format: date-time */
             joinedAt: string;
@@ -17106,6 +19420,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             /** Format: date-time */
             invitedAt: string;
         };
@@ -17114,6 +19429,7 @@ export interface components {
             handle: string | null;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieListResponse: {
             id: string;
@@ -17159,6 +19475,13 @@ export interface components {
         };
         /** @enum {string} */
         MovieMediaType: "movie" | "tv";
+        MovieNextEpisodeResponse: {
+            airDate: string;
+            /** Format: int32 */
+            seasonNumber: number;
+            /** Format: int32 */
+            episodeNumber: number;
+        };
         MovieNightResponse: {
             slug: string;
             title: string;
@@ -17171,6 +19494,7 @@ export interface components {
         MovieNightViewerResponse: {
             pseudo: string;
             avatarId: string | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MovieNightsRatingResponse: {
             /** Format: double */
@@ -17325,6 +19649,7 @@ export interface components {
         MyEventParticipantPreviewDto: {
             pseudo: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         MyEventSummaryDto: {
             id: string;
@@ -17364,6 +19689,10 @@ export interface components {
         MyEventWinnerMovieDto: {
             title: string;
             posterPath: string | null;
+            /** Format: int32 */
+            tmdbId: number;
+            mediaType: components["schemas"]["MovieMediaType"];
+            year: string;
         };
         MyEventsListResponse: {
             events: components["schemas"]["MyEventSummaryDto"][];
@@ -17404,6 +19733,7 @@ export interface components {
         NightMovieProposerResponse: {
             pseudo: string;
             avatarId: string | null;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             isMe: boolean;
         };
         NightRecapResponse: {
@@ -17427,6 +19757,15 @@ export interface components {
             participants: components["schemas"]["EventParticipantSummaryResponse"][];
             winnerMovies: components["schemas"]["MovieWithScoreResponse"][];
         };
+        NightTitleWatchersResponse: {
+            /** Format: int32 */
+            tmdbId: number;
+            mediaType: components["schemas"]["MovieMediaType"];
+            participantIds: string[];
+        };
+        NightWatchersResponse: {
+            titles: components["schemas"]["NightTitleWatchersResponse"][];
+        };
         NotificationInboxResponse: {
             items: components["schemas"]["UserNotificationItem"][];
             /** Format: int32 */
@@ -17438,12 +19777,12 @@ export interface components {
         };
         NotificationTypePreference: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             enabled: boolean;
         };
         NotificationTypePreferencePatch: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             enabled: boolean;
         };
         NotificationUnreadCountResponse: {
@@ -17461,6 +19800,7 @@ export interface components {
             _id: string;
             eventId: string;
             pseudo: string;
+            isGuest: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -17540,6 +19880,9 @@ export interface components {
         PatchNotificationPreferencesRequest: {
             preferences?: components["schemas"]["NotificationTypePreferencePatch"][];
         };
+        PatchSavedListRequest: {
+            showsRanksOnCards?: boolean | null;
+        };
         PatchUserProfileRequest: {
             displayName?: string | null;
             /** @enum {string|null} */
@@ -17597,6 +19940,7 @@ export interface components {
             id: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"];
             /** Format: int32 */
@@ -17679,6 +20023,7 @@ export interface components {
             favorites: components["schemas"]["FavoriteTitleResponse"][];
             banner: components["schemas"]["ProfileBannerResponse"] | null;
             accentColor: components["schemas"]["AccentColor"];
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
         };
         RatingReminderPassResult: {
             /** Format: int32 */
@@ -17732,6 +20077,7 @@ export interface components {
             id: string;
             displayName: string;
             avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string | null;
             accentColor: components["schemas"]["AccentColor"];
         };
@@ -17772,7 +20118,7 @@ export interface components {
         };
         SaveListRequest: {
             /** @enum {string} */
-            sourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals";
+            sourceType: "tmdbCollection" | "explorerTheme" | "memberList" | "memberWatched" | "memberProposals" | "memberWinningProposals" | "letterboxdTop";
             sourceId: string;
         };
         SavedListResponse: {
@@ -17792,6 +20138,7 @@ export interface components {
             unavailable: boolean;
             unavailableReason: components["schemas"]["ListSourceUnavailableReason"] | null;
             copyAvailable: boolean;
+            showsRanksOnCards: boolean;
             items: components["schemas"]["MovieListItemResponse"][];
         };
         SavedListSummaryResponse: {
@@ -17811,6 +20158,7 @@ export interface components {
             unavailable: boolean;
             unavailableReason: components["schemas"]["ListSourceUnavailableReason"] | null;
             copyAvailable: boolean;
+            showsRanksOnCards: boolean;
         };
         SavedListsResponse: {
             items: components["schemas"]["SavedListSummaryResponse"][];
@@ -17824,6 +20172,49 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        /** @enum {string} */
+        SeriesStatus: "returning" | "ended" | "canceled" | "inProduction" | "planned" | "pilot";
+        /** @enum {string} */
+        ServiceComponent: "site" | "api" | "database";
+        ServiceComponentDayResponse: {
+            /** Format: int32 */
+            measuredMinutes: number;
+            /** Format: int32 */
+            downMinutes: number;
+        };
+        ServiceIncidentResponse: {
+            component: components["schemas"]["ServiceComponent"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: int32 */
+            durationMinutes: number;
+            version: string | null;
+        };
+        ServiceStatusDayResponse: {
+            /** Format: date */
+            date: string;
+            site: components["schemas"]["ServiceComponentDayResponse"];
+            api: components["schemas"]["ServiceComponentDayResponse"];
+            database: components["schemas"]["ServiceComponentDayResponse"];
+            /** Format: int32 */
+            medianLatencyMs: number | null;
+            versions: string[];
+        };
+        ServiceStatusHistoryResponse: {
+            days: components["schemas"]["ServiceStatusDayResponse"][];
+            incidents: components["schemas"]["ServiceIncidentResponse"][];
+        };
+        ServiceStatusProbePassResult: {
+            siteUp: boolean;
+            apiUp: boolean;
+            databaseUp: boolean | null;
+        };
+        SetAvatarFrameRequest: {
+            /** Format: Enumeration */
+            frame: components["schemas"]["AvatarFrame"];
         };
         SetManualWinnerRequest: {
             movieId: string;
@@ -17883,6 +20274,10 @@ export interface components {
         StreamingLinksResponse: {
             links: components["schemas"]["StreamingLinkResponse"][];
             bundles: components["schemas"]["StreamingBundleResponse"][];
+        };
+        StreamingProviderResponse: {
+            name: string;
+            logoPath: string | null;
         };
         SubscribePushRequest: {
             /** Format: uri */
@@ -17976,10 +20371,11 @@ export interface components {
         UserNotificationItem: {
             id: string;
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival";
             actorHandle: string | null;
             actorDisplayName: string | null;
             actorAvatarId: string | null;
+            actorAvatarFrame: components["schemas"]["AvatarFrame"] | null;
             eventSlug: string | null;
             eventTitle: string | null;
             movieTitle: string | null;
@@ -17989,6 +20385,10 @@ export interface components {
             groupId: string | null;
             groupName: string | null;
             groupInvitationPending: boolean;
+            /** Format: int32 */
+            movieTmdbId: number | null;
+            movieMediaType: components["schemas"]["MovieMediaType"] | null;
+            providers: components["schemas"]["StreamingProviderResponse"][];
             isRead: boolean;
             /** Format: date-time */
             createdAt: string;
@@ -17996,6 +20396,7 @@ export interface components {
         UserProfileResponse: {
             userId: string;
             displayName: string;
+            isGuest: boolean;
             emailMasked: string;
             email: string;
             /** Format: date-time */
@@ -18008,6 +20409,7 @@ export interface components {
             avatarId: string;
             avatarPhotoId: string | null;
             generatedAvatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
             handle: string;
             bio: string | null;
             isProfilePublic: boolean;

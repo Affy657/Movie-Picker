@@ -118,7 +118,7 @@ export default function MovieCollectionsPage() {
 
   return (
     <PageLayout className={styles.layout}>
-      <BackLink to={ROUTES.home}>{t('showcase.backToHome')}</BackLink>
+      <BackLink to={ROUTES.home}>{t('nav.home')}</BackLink>
 
       <div className={styles.headerText}>
         <h1 className={styles.pageTitle}>{t('showcase.sections.collectionsTitle')}</h1>

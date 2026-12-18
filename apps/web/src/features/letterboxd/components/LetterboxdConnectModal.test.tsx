@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import {
@@ -17,6 +16,7 @@ import LetterboxdConnectModal from './LetterboxdConnectModal';
 import buttonStyles from '@/shared/components/Button.module.css';
 import modalStyles from '@/shared/components/Modal.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -58,27 +58,9 @@ function patchMeHandler() {
 }
 
 describe('LetterboxdConnectModal (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => {
-    server.listen({ onUnhandledFrame: 'error' });
-    if (!HTMLDialogElement.prototype.showModal) {
-      HTMLDialogElement.prototype.showModal = function showModal() {
-        this.setAttribute('open', '');
-      };
-    }
-    if (!HTMLDialogElement.prototype.close) {
-      HTMLDialogElement.prototype.close = function close() {
-        this.removeAttribute('open');
-        this.dispatchEvent(new Event('close'));
-      };
-    }
-  });
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('names the dialog by its title alone, the help staying one tap away', () => {
     server.use(authedUserHandler);
@@ -142,7 +124,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     await user.type(screen.getByLabelText('Pseudo Letterboxd'), 'affy657');
     await user.click(screen.getByRole('button', { name: 'Connecter et importer' }));
 
-    const summary = await screen.findByText('À voir : 3 film(s) ajouté(s), 0 retiré(s).');
+    const summary = await screen.findByText('À voir : 3 films ajoutés, 0 retirés.');
     expect(track).toHaveBeenCalledWith('letterboxd_connected');
     expect(screen.queryByText(/introuvable/)).not.toBeInTheDocument();
     expect(screen.queryByText(/laissé/)).not.toBeInTheDocument();
@@ -257,9 +239,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     expect(undecidedList).not.toBeNull();
     expect(undecidedList).not.toHaveTextContent('Unfindable Movie');
 
-    expect(
-      await screen.findByText('À voir : 2 film(s) ajouté(s), 0 retiré(s).')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('À voir : 2 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre confirmé à la main')).toBeInTheDocument();
   });
 
@@ -287,10 +267,8 @@ describe('LetterboxdConnectModal (MSW)', () => {
     renderModal();
     await connect(user);
 
-    expect(
-      await screen.findByText('Films vus : 42 film(s) ajouté(s), 0 retiré(s).')
-    ).toBeInTheDocument();
-    expect(screen.getByText('À voir : 0 film(s) ajouté(s), 0 retiré(s).')).toBeInTheDocument();
+    expect(await screen.findByText('Films vus : 42 films ajoutés, 0 retirés.')).toBeInTheDocument();
+    expect(screen.getByText('À voir : 0 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre introuvable sur TMDB')).toBeInTheDocument();
     expect(screen.getByText('Court Oublié (1981)')).toBeInTheDocument();
   });
@@ -320,7 +298,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
         /Watchlist Letterboxd inaccessible\. Vérifiez l’orthographe du pseudo/
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Films vus : 5 film(s) ajouté(s), 0 retiré(s).')).toBeInTheDocument();
+    expect(screen.getByText('Films vus : 5 films ajoutés, 0 retirés.')).toBeInTheDocument();
     expect(screen.queryByText(/^À voir :/)).not.toBeInTheDocument();
   });
 

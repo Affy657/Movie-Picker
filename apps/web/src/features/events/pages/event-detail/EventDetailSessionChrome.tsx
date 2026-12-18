@@ -200,6 +200,7 @@ export default function EventDetailSessionChrome({
     <>
       <EventDetailHeader
         title={event.title}
+        slug={slug}
         dateFormatted={dates.dateFormatted}
         rawDate={event.date}
         rawTime={event.time}

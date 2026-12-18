@@ -94,8 +94,11 @@
           stored = localStorage.getItem('moviepicker-locale');
         } catch {}
         document.documentElement.lang = stored === 'en' ? 'en' : 'fr';
-        if (location.pathname === '/') document.documentElement.dataset.startRoute = 'home';
-        if (location.hash !== '') document.documentElement.dataset.startAnchor = '';
+        var installed =
+          navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+        if (location.pathname === '/' && !installed) {
+          document.documentElement.dataset.startRoute = 'home';
+        }
       })();
     </script>
     <style>
@@ -295,20 +298,29 @@
     <script>
       (function () {
         if (document.documentElement.dataset.startRoute !== 'home') return;
+        var signedIn = false;
+        try {
+          signedIn = localStorage.getItem('mp.session-hint') === '1';
+        } catch {}
+        if (signedIn) return;
         document.getElementById('splash-brand').hidden = true;
-        var english = document.documentElement.lang === 'en';
+        var copy = {
+          fr: [
+            'Choisissez le film de la soirée, sans y passer la soirée.',
+            'Chacun propose ses films, tout le monde vote, la roue tranche. Vos amis rejoignent par un lien, sans compte.',
+          ],
+          en: [
+            'Pick tonight’s film without losing the night to it.',
+            'Everyone suggests films, everyone votes, the wheel decides. Friends join from a link, no account needed.',
+          ],
+        };
+        var text = copy[document.documentElement.lang === 'en' ? 'en' : 'fr'];
         var intro = document.createElement('span');
         intro.className = 'splash-intro';
-        intro.textContent = english
-          ? 'Search for a film or browse the selections.'
-          : 'Cherchez un film ou parcourez les sélections.';
+        intro.textContent = text[1];
         document
           .getElementById('splash-title')
-          .append(
-            english ? 'What are we watching tonight?' : 'Qu’est-ce qu’on regarde ce soir ?',
-            document.createElement('br'),
-            intro
-          );
+          .append(text[0], document.createElement('br'), intro);
       })();
     </script>
     <div id="root"></div>

@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { LocaleProvider } from '@/shared/i18n';
 import PendingEventCard from '@/features/events/components/PendingEventCard';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 
 vi.mock('@/shared/hooks/useIsMobile', () => ({ useIsMobile: vi.fn(() => false) }));
 
@@ -56,7 +56,7 @@ describe('PendingEventCard', () => {
     expect(screen.getByText('20h30').parentElement).toHaveTextContent('juin10');
     expect(screen.getByText('mercredi 10 juin à 20h30')).toHaveClass('visually-hidden');
     expect(screen.getByText('il y a 5 jours')).toBeInTheDocument();
-    expect(screen.getByText('Hôte')).toBeInTheDocument();
+    expect(screen.getByText('hôte')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Choisir le film' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Clôturer sans film' })).toBeInTheDocument();
   });
@@ -70,8 +70,8 @@ describe('PendingEventCard', () => {
             event={{
               ...pending,
               winnerMovies: [
-                { title: 'Matrix', posterPath: null },
-                { title: 'Alien', posterPath: null },
+                buildMyEventWinner({ title: 'Matrix', posterPath: null }),
+                buildMyEventWinner({ title: 'Alien', posterPath: null }),
               ],
             }}
             onCloseWithoutMovie={() => {}}
@@ -101,6 +101,6 @@ describe('PendingEventCard', () => {
 
     expect(screen.getByText('Clôture dans 4 jours')).toBeInTheDocument();
     expect(screen.getByText('il y a 5 j')).toBeInTheDocument();
-    expect(screen.getByText('Hôte')).toHaveClass('visually-hidden');
+    expect(screen.getByText('hôte')).toHaveClass('visually-hidden');
   });
 });

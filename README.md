@@ -24,13 +24,16 @@
   <a href="https://github.com/Affy657/Movie-Picker/releases"><img
     src="https://img.shields.io/github/v/release/Affy657/Movie-Picker?label=version"
     alt="Dernière version publiée"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Affy657/Movie-Picker"><img
+    src="https://api.scorecard.dev/projects/github.com/Affy657/Movie-Picker/badge"
+    alt="OpenSSF Scorecard"></a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif"
-    alt="Une soirée dans Movie Picker : la liste des films proposés, les votes, puis la roue qui tire le film au sort"
+  <img src="docs/screenshots/demo.webp"
+    alt="Movie Picker en vidéo : une soirée créée et son lien copié, la pioche filtrée qui propose le premier film, les amis qui arrivent un à un, une invitée qui la rejoint sans compte sur son iPhone, les propositions, les votes et les réactions, la roue qui tire le film, le logo de la plateforme qui ouvre le film, la note après la séance, puis le tour de l'application : l'accueil, la fiche d'un film, les listes, le sondage de dates et l'historique d'un groupe d'amis, les réglages d'une soirée, l'alerte d'arrivée en streaming, le profil, les thèmes et couleurs, le mini-jeu Pop-corn, le dossier technique et l'application sur téléphone"
     width="880"><br>
-  <sub>Une soirée en 40 secondes : les films proposés, les votes, puis la roue qui tranche.</sub>
+  <sub>Une soirée de la création à la note du film, puis le tour de l’application.</sub>
 </p>
 
 ## L’auteur
@@ -97,9 +100,9 @@ On crée une soirée, on partage le lien, chacun propose des films et vote, la r
 
 *Une soirée : chacun propose ses films, tout le monde vote.*
 
-<img src="docs/screenshots/03-roue.png" alt="La roue, avec les chances de chaque film selon les votes">
+<img src="docs/screenshots/03-roue.png" alt="La roue du tirage en train de tourner, une part par film">
 
-*La roue, pondérée par les votes : chaque film affiche ses chances.*
+*La roue, pondérée par les votes : la taille de chaque part suit les votes.*
 
 <img src="docs/screenshots/04-tirage.png" alt="Résultat du tirage de la roue">
 
@@ -151,20 +154,23 @@ flowchart LR
 ```
 
 L’API expose `/api/v1`. Son contrat OpenAPI décrit le JSON qu’elle écrit vraiment (propriétés
-requises, enveloppe d’erreur, énumérations). Il n’est pas versionné en JSON :
+requises, enveloppe d’erreur, énumérations, résumé de chaque route, routes qui demandent le cookie de
+session). La documentation tirée de ce contrat est en ligne :
+[www.movie-picker.fr/tech/api](https://www.movie-picker.fr/tech/api).
 `pnpm run openapi:export` l’écrit dans `artifacts/openapi-v1.json`, ignoré par git, et chaque run
-de CI le joint en artefact `openapi-v1`. Ce qui est versionné, ce sont les types TypeScript que le
-front en tire (`apps/web/src/shared/api/generated/openapiSchema.ts`) : la liste des routes qu’il
+de CI le joint en artefact `openapi-v1`. Sont versionnés la copie compacte que sert cette
+documentation (`apps/web/public/openapi-v1.json`) et les types TypeScript que le front en tire (`apps/web/src/shared/api/generated/openapiSchema.ts`) : la liste des routes qu’il
 peut appeler, le type de ses réponses et celui des réponses simulées de ses tests. Une route retirée
 côté API casse donc la compilation du front, et `check:contract-compat` refuse qu’une route ou un
 champ de réponse disparaisse d’une version à la suivante. L’authentification passe par cookie de
 session, et les actions d’hôte sont réservées au compte qui a créé la soirée et à ses co-hôtes.
 
 > **Le dossier technique du projet est publié en ligne, sur
-> [www.movie-picker.fr/tech](https://www.movie-picker.fr/tech).** Quatorze sections : architecture,
-> choix techniques, interface, serveur, contrat d’API, modèle de données, une fonctionnalité suivie
-> de bout en bout, tests, intégration continue, infrastructure, mesures, sécurité, méthode de
-> travail et trajectoire. Ce README en est la version courte.
+> [www.movie-picker.fr/tech](https://www.movie-picker.fr/tech).** Technologies, architecture, six
+> points techniques avec leur schéma et leurs liens vers le code (écritures concurrentes, architecture
+> hexagonale vérifiée, contrat OpenAPI typé, suppression de compte transactionnelle, chaîne de
+> livraison, développement assisté par agents IA), sécurité, exploitation, seuils bloquants et choix
+> techniques. Ce README en est la version courte.
 
 ## Travailler avec un agent IA
 
@@ -177,8 +183,8 @@ chacune qui peut l’être est vérifiée par une porte automatique plutôt que 
 couverture, les tests contre une vraie MongoDB. Les procédures répétées (livrer une fonctionnalité,
 vérifier un changement, la maintenance) sont des skills de [`.claude/skills/`](.claude/skills/).
 Une seule passe agit sans me demander : la maintenance quotidienne, dans les garde-fous écrits de
-son skill. La section [Méthode de travail](https://www.movie-picker.fr/tech#method) du dossier
-technique détaille ce fonctionnement.
+son skill. Le point [Développement assisté par agents IA](https://www.movie-picker.fr/tech#point-agents) du
+dossier technique détaille ce fonctionnement.
 
 ## Démarrer
 
@@ -249,10 +255,16 @@ seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
 - **Flux continu** : chaque fonctionnalité ou correctif rejoint `master` le jour où il est prêt et
   part en production dans la journée. Sa version se calcule depuis le `CHANGELOG.md` ; le tag et
   la release GitHub ne sont créés qu’une fois la production à jour.
+- **Chaque version publiée est vérifiable** : l’image de l’API et chaque fichier du site portent
+  une provenance de build et un SBOM CycloneDX signés par GitHub Actions avec Sigstore, joints à
+  la release avec la commande qui les vérifie. Le déploiement en production refuse une image dont
+  la provenance n’a pas été signée par `deploy.yml` sur `master`, à partir du commit déployé. `scorecard.yml` publie chaque semaine le score
+  OpenSSF Scorecard du dépôt, affiché en tête de ce fichier.
 - **Workflows annexes** : `backup-mongo.yml` sauvegarde la base chaque jour et restaure l’archive
   pour la vérifier avant de la publier ; `rollback.yml` et `rollback-front.yml` reviennent en
   arrière, API puis front ; `security-scan.yml` tient la veille de vulnérabilités ; `infra.yml`
-  planifie et applique l’infrastructure Terraform (`infra/terraform/`) ; `web-legacy.yml` publie
+  planifie et applique l’infrastructure Terraform (`infra/terraform/`) ; `scorecard.yml` publie le
+  score OpenSSF Scorecard ; `web-legacy.yml` publie
   l’ancienne adresse du site. « Copilot », visible dans l’onglet Actions, n’a pas de fichier dans
   le dépôt : c’est le workflow que GitHub crée lui-même pour une revue de code Copilot, essayée une
   fois le 2026-08-25.

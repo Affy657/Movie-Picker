@@ -89,7 +89,7 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--font-size-2xs);
-  line-height: var(--leading-none);
+  line-height: var(--leading-snug);
   color: var(--color-brand-secondary-text);
   white-space: nowrap;
   text-overflow: ellipsis;

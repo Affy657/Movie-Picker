@@ -11,6 +11,7 @@ type TriggerWarningsProps = {
   tmdbId: number;
   mediaType: MovieMediaType;
   size?: ChipSize;
+  layout?: 'stacked' | 'inline';
   className?: string;
 };
 
@@ -18,13 +19,21 @@ export default function TriggerWarnings({
   tmdbId,
   mediaType,
   size = 'md',
+  layout = 'stacked',
   className,
 }: Readonly<TriggerWarningsProps>) {
   const { t } = useTranslation();
   const warnings = useTriggerWarnings(tmdbId, mediaType);
   if (warnings.length === 0) return null;
   return (
-    <div className={clsx(styles.block, size === 'sm' && styles.compact, className)}>
+    <div
+      className={clsx(
+        styles.block,
+        size === 'sm' && styles.compact,
+        layout === 'inline' && styles.inline,
+        className
+      )}
+    >
       <ul className={styles.list} aria-label={t('movies.triggerWarnings.label')}>
         {warnings.map((warning) => (
           <li key={warning}>

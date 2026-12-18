@@ -381,8 +381,8 @@ public sealed class TmdbMovieSearchTests
     }
 
     [Theory]
-    [InlineData(MovieMediaType.Movie, "release_dates,keywords", """{"genres":[{"id":27}],"keywords":{"keywords":[{"id":1,"name":"gore"}]},"release_dates":{"results":[{"iso_3166_1":"FR","release_dates":[{"certification":"18","type":3}]}]}}""")]
-    [InlineData(MovieMediaType.Tv, "content_ratings,keywords", """{"genres":[{"id":27}],"keywords":{"results":[{"id":1,"name":"gore"}]},"content_ratings":{"results":[{"iso_3166_1":"FR","rating":"18"}]}}""")]
+    [InlineData(MovieMediaType.Movie, "release_dates,keywords,watch/providers", """{"genres":[{"id":27}],"keywords":{"keywords":[{"id":1,"name":"gore"}]},"release_dates":{"results":[{"iso_3166_1":"FR","release_dates":[{"certification":"18","type":3}]}]}}""")]
+    [InlineData(MovieMediaType.Tv, "content_ratings,keywords,watch/providers", """{"genres":[{"id":27}],"keywords":{"results":[{"id":1,"name":"gore"}]},"content_ratings":{"results":[{"iso_3166_1":"FR","rating":"18"}]}}""")]
     public async Task GetEnrichmentAsync_ReadsTheContentWarningsOfTheTitle(MovieMediaType mediaType, string appended, string detailJson)
     {
         var detailUrls = new System.Collections.Concurrent.ConcurrentBag<Uri>();
@@ -392,10 +392,8 @@ public sealed class TmdbMovieSearchTests
             .Returns<HttpRequestMessage, CancellationToken>(
                 (req, _) =>
                 {
-                    var isWatch = req.RequestUri!.AbsolutePath.Contains("/watch/providers", StringComparison.Ordinal);
-                    if (!isWatch)
-                        detailUrls.Add(req.RequestUri);
-                    var body = isWatch ? "{\"results\":{}}" : detailJson;
+                    detailUrls.Add(req.RequestUri!);
+                    var body = detailJson;
                     return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
                 });
         var sut = CreateSut(CreateHttpClient(mockHandler.Object), Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));
@@ -436,9 +434,7 @@ public sealed class TmdbMovieSearchTests
             .Returns<HttpRequestMessage, CancellationToken>(
                 (req, _) =>
                 {
-                    var body = req.RequestUri!.AbsolutePath.Contains("/watch/providers", StringComparison.Ordinal)
-                        ? watchJson
-                        : """{"vote_average": 8.4, "runtime": 139}""";
+                    var body = WithWatchProviders("""{"vote_average": 8.4, "runtime": 139}""", watchJson);
                     return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
                 });
         var sut = CreateSut(CreateHttpClient(mockHandler.Object), options);
@@ -449,7 +445,7 @@ public sealed class TmdbMovieSearchTests
     }
 
     [Fact]
-    public async Task GetEnrichmentAsync_CachesSecondCall_SingleHttpPair()
+    public async Task GetEnrichmentAsync_CachesSecondCall_SingleHttpRequest()
     {
         var movieJson = """{"vote_average": 8.4, "runtime": 139}""";
         var watchJson = """
@@ -477,8 +473,7 @@ public sealed class TmdbMovieSearchTests
             .Returns<HttpRequestMessage, CancellationToken>(
                 (req, _) =>
                 {
-                    var u = req.RequestUri?.AbsolutePath ?? "";
-                    var body = u.Contains("/watch/providers", StringComparison.Ordinal) ? watchJson : movieJson;
+                    var body = WithWatchProviders(movieJson, watchJson);
                     return Task.FromResult(
                         new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
                 });
@@ -498,9 +493,33 @@ public sealed class TmdbMovieSearchTests
         Assert.Contains("themoviedb.org", a.TmdbWatchPageUrl ?? "", StringComparison.OrdinalIgnoreCase);
         mockHandler.Protected().Verify(
             "SendAsync",
-            Times.Exactly(2),
+            Times.Once(),
             ItExpr.IsAny<HttpRequestMessage>(),
             ItExpr.IsAny<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetEnrichmentAsync_AsksTmdbForTheWatchProvidersInTheDetailsRequest()
+    {
+        var requests = new System.Collections.Concurrent.ConcurrentBag<Uri>();
+        var mockHandler = EnrichmentHandler(req =>
+        {
+            requests.Add(req.RequestUri!);
+            return WithWatchProviders(
+                """{"vote_average": 8.4}""",
+                """{"results": {"FR": {"link": "https://www.themoviedb.org/movie/550/watch", "flatrate": [{"logo_path": "/n.png", "provider_id": 8, "provider_name": "Netflix"}]}}}""");
+        });
+        var sut = CreateSut(CreateHttpClient(mockHandler.Object), Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));
+
+        var enrichment = await sut.GetEnrichmentAsync(550, MovieMediaType.Movie, "FR", CatalogLanguage.French);
+
+        var request = Assert.Single(requests);
+        Assert.Equal("/3/movie/550", request.AbsolutePath);
+        Assert.Contains(
+            WatchProvidersAppendix,
+            System.Web.HttpUtility.ParseQueryString(request.Query)["append_to_response"]!.Split(','));
+        Assert.Equal("Netflix", Assert.Single(enrichment!.WatchProviders).ProviderName);
+        Assert.Equal("https://www.themoviedb.org/movie/550/watch", enrichment.TmdbWatchPageUrl);
     }
 
     [Fact]
@@ -610,7 +629,7 @@ public sealed class TmdbMovieSearchTests
 
         Assert.Equal(7, (await first)?.RuntimeMinutes);
         Assert.Equal(7, (await second)?.RuntimeMinutes);
-        Assert.Equal(2, tmdb.Calls);
+        Assert.Equal(1, tmdb.Calls);
     }
 
     [Fact]
@@ -651,7 +670,7 @@ public sealed class TmdbMovieSearchTests
         Assert.Null(await shared.TryGetAsync<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:7"));
         mockHandler.Protected().Verify(
             "SendAsync",
-            Times.Exactly(2),
+            Times.Once(),
             ItExpr.IsAny<HttpRequestMessage>(),
             ItExpr.IsAny<CancellationToken>());
     }
@@ -778,8 +797,7 @@ public sealed class TmdbMovieSearchTests
             .Returns<HttpRequestMessage, CancellationToken>(
                 (req, _) =>
                 {
-                    var u = req.RequestUri?.AbsolutePath ?? "";
-                    var body = u.Contains("/watch/providers", StringComparison.Ordinal) ? watchJson : movieJson;
+                    var body = WithWatchProviders(movieJson, watchJson);
                     return Task.FromResult(
                         new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
                 });
@@ -838,8 +856,7 @@ public sealed class TmdbMovieSearchTests
             .Returns<HttpRequestMessage, CancellationToken>(
                 (req, _) =>
                 {
-                    var u = req.RequestUri?.AbsolutePath ?? "";
-                    var body = u.Contains("/watch/providers", StringComparison.Ordinal) ? watchJson : movieJson;
+                    var body = WithWatchProviders(movieJson, watchJson);
                     return Task.FromResult(
                         new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
                 });
@@ -869,8 +886,7 @@ public sealed class TmdbMovieSearchTests
             .Returns<HttpRequestMessage, CancellationToken>(
                 (req, _) =>
                 {
-                    var u = req.RequestUri?.AbsolutePath ?? "";
-                    var body = u.Contains("/watch/providers", StringComparison.Ordinal) ? watchJson : movieJson;
+                    var body = WithWatchProviders(movieJson, watchJson);
                     return Task.FromResult(
                         new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
                 });
@@ -900,6 +916,15 @@ public sealed class TmdbMovieSearchTests
         Assert.Null(a);
     }
 
+    private const string WatchProvidersAppendix = "watch/providers";
+
+    private static string WithWatchProviders(string detailJson, string watchJson)
+    {
+        var detail = System.Text.Json.Nodes.JsonNode.Parse(detailJson)!.AsObject();
+        detail[WatchProvidersAppendix] = System.Text.Json.Nodes.JsonNode.Parse(watchJson);
+        return detail.ToJsonString();
+    }
+
     private static Mock<HttpMessageHandler> EnrichmentHandler(Func<HttpRequestMessage, string> body)
     {
         var mockHandler = new Mock<HttpMessageHandler>();
@@ -913,8 +938,6 @@ public sealed class TmdbMovieSearchTests
     private static string RuntimeBodyFromPath(HttpRequestMessage req)
     {
         var path = req.RequestUri?.AbsolutePath ?? "";
-        if (path.Contains("/watch/providers", StringComparison.Ordinal))
-            return """{"results": {}}""";
         var id = path.Split('/', StringSplitOptions.RemoveEmptyEntries)[^1];
         return path.Contains("/tv/", StringComparison.Ordinal)
             ? $$"""{"vote_average": 7.0, "episode_run_time": [{{id}}] }"""
@@ -960,7 +983,7 @@ public sealed class TmdbMovieSearchTests
         Assert.Equal(4, result[(4, MovieMediaType.Tv)]?.RuntimeMinutes);
         mockHandler.Protected().Verify(
             "SendAsync",
-            Times.Exactly(4),
+            Times.Exactly(2),
             ItExpr.IsAny<HttpRequestMessage>(),
             ItExpr.IsAny<CancellationToken>());
         Assert.Equal(92, memory.Get<TmdbMovieEnrichment>("tmdb-enrich-v5:movie:FR:fr-FR:2")?.RuntimeMinutes);
@@ -985,7 +1008,7 @@ public sealed class TmdbMovieSearchTests
         Assert.Equal(2, second[(2, MovieMediaType.Movie)]?.RuntimeMinutes);
         mockHandler.Protected().Verify(
             "SendAsync",
-            Times.Exactly(4),
+            Times.Exactly(2),
             ItExpr.IsAny<HttpRequestMessage>(),
             ItExpr.IsAny<CancellationToken>());
     }
@@ -1042,7 +1065,7 @@ public sealed class TmdbMovieSearchTests
         Assert.Null(again[(2, MovieMediaType.Movie)]);
         mockHandler.Protected().Verify(
             "SendAsync",
-            Times.Exactly(4),
+            Times.Exactly(2),
             ItExpr.IsAny<HttpRequestMessage>(),
             ItExpr.IsAny<CancellationToken>());
     }

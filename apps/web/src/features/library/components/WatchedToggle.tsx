@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
 import clsx from 'clsx';
 import { Check, Eye } from 'lucide-react';
-import Button from '@/shared/components/Button';
+import Button, { buttonClass, buttonLabelClass } from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
+import { useToggleFeedback } from '@/shared/hooks/useToggleFeedback';
 import { useTranslation } from '@/shared/i18n';
 import { formatShortDate } from '@/shared/utils/formatMyEventsListDate';
 import { ROUTES } from '@/app/routes';
@@ -12,52 +13,57 @@ import styles from './WatchedToggle.module.css';
 interface WatchedToggleProps {
   status: WatchedStatus | undefined;
   disabled: boolean;
-  fullWidth?: boolean;
-  className?: string;
   onToggle: () => void;
 }
 
-function SeenAtNight({
-  status,
-  className,
-}: Readonly<{ status: WatchedStatus; className?: string }>) {
+const SEEN_AT_NIGHT_CLASS = buttonClass({ variant: 'soft', layout: 'stacked' });
+
+function SeenAtNight({ status }: Readonly<{ status: WatchedStatus }>) {
   const { t, locale } = useTranslation();
+  const short = t('watched.button.nightUndated');
   const label = status.watchedAt
     ? t('watched.button.night', { date: formatShortDate(status.watchedAt.slice(0, 10), locale) })
-    : t('watched.button.nightUndated');
+    : short;
+  const content = (
+    <>
+      <Check aria-hidden size={ICON_SIZE.xl} />
+      <span className={buttonLabelClass(short)} aria-hidden>
+        {short}
+      </span>
+      <span className="visually-hidden">{label}</span>
+    </>
+  );
+  if (!status.nightSlug) {
+    return <p className={clsx(SEEN_AT_NIGHT_CLASS, styles.night)}>{content}</p>;
+  }
   return (
-    <p className={clsx(styles.night, className)}>
-      <Check aria-hidden size={ICON_SIZE.md} className={styles.nightIcon} />
-      {status.nightSlug ? (
-        <Link to={ROUTES.eventDetail(status.nightSlug)} className={styles.nightLink}>
-          {label}
-        </Link>
-      ) : (
-        <span>{label}</span>
-      )}
-    </p>
+    <Link to={ROUTES.eventDetail(status.nightSlug)} className={SEEN_AT_NIGHT_CLASS}>
+      {content}
+    </Link>
   );
 }
 
 export default function WatchedToggle({
   status,
   disabled,
-  fullWidth,
-  className,
   onToggle,
 }: Readonly<WatchedToggleProps>) {
   const { t } = useTranslation();
-  if (status?.status === 'night') return <SeenAtNight status={status} className={className} />;
   const seen = status?.status === 'elsewhere';
+  const feedback = useToggleFeedback<HTMLButtonElement>(seen);
+  if (status?.status === 'night') return <SeenAtNight status={status} />;
   return (
     <Button
-      variant={seen ? 'soft' : 'secondary'}
-      fullWidth={fullWidth}
-      className={className}
+      ref={feedback.ref}
+      variant={seen ? 'soft' : 'ghost'}
+      layout="stacked"
       disabled={disabled}
-      onClick={onToggle}
+      onClick={() => {
+        feedback.press();
+        onToggle();
+      }}
     >
-      {seen ? <Check aria-hidden size={ICON_SIZE.md} /> : <Eye aria-hidden size={ICON_SIZE.md} />}
+      {seen ? <Check aria-hidden size={ICON_SIZE.xl} /> : <Eye aria-hidden size={ICON_SIZE.xl} />}
       {t(seen ? 'watched.button.marked' : 'watched.button.mark')}
     </Button>
   );

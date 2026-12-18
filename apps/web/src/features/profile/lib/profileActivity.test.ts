@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { STREAK_MIN_WEEKS, monthlyActivity, shownStreak, weekdayActivity } from './profileActivity';
+import {
+  GENRES_MIN_PROPOSED,
+  STREAK_MIN_WEEKS,
+  monthlyActivity,
+  showsStreak,
+  shownGenres,
+} from './profileActivity';
 
 function days(counts: number[], startDate: string): { date: string; count: number }[] {
   const start = new Date(`${startDate}T00:00:00Z`);
@@ -50,31 +56,35 @@ describe('monthlyActivity', () => {
   });
 });
 
-describe('weekdayActivity', () => {
-  it('counts the movie nights of each weekday, from Monday to Sunday', () => {
-    const points = [
-      { date: '2026-11-16', count: 1 },
-      { date: '2026-11-17', count: 2 },
-      { date: '2026-11-19', count: 1 },
-      { date: '2026-11-22', count: 3 },
-      { date: '2026-11-24', count: 1 },
-    ];
-    expect(weekdayActivity(points)).toEqual([1, 3, 0, 1, 0, 0, 3]);
+describe('showsStreak', () => {
+  it('shows a streak from two weeks in a row', () => {
+    expect(STREAK_MIN_WEEKS).toBe(2);
+    expect(showsStreak(2)).toBe(true);
   });
 
-  it('returns seven zeros without any movie night', () => {
-    expect(weekdayActivity([])).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  it('hides a streak of a single week or a broken one', () => {
+    expect(showsStreak(1)).toBe(false);
+    expect(showsStreak(0)).toBe(false);
   });
 });
 
-describe('shownStreak', () => {
-  it('shows a streak from two weeks in a row, with its record', () => {
-    expect(STREAK_MIN_WEEKS).toBe(2);
-    expect(shownStreak(2, 5)).toEqual({ weeks: 2, bestWeeks: 5 });
+describe('shownGenres', () => {
+  const genres = [
+    { genreId: 18, count: 9 },
+    { genreId: 878, count: 0 },
+    { genreId: 35, count: 7 },
+    { genreId: 53, count: 6 },
+    { genreId: 12, count: 5 },
+    { genreId: 27, count: 4 },
+    { genreId: 9648, count: 3 },
+  ];
+
+  it('keeps the five first genres that count at least one movie, in the order received', () => {
+    expect(shownGenres(genres, 12).map((genre) => genre.genreId)).toEqual([18, 35, 53, 12, 27]);
   });
 
-  it('hides a streak of a single week or a broken one, whatever the record', () => {
-    expect(shownStreak(1, 1)).toBeNull();
-    expect(shownStreak(0, 9)).toBeNull();
+  it('shows no genre before five proposed movies', () => {
+    expect(GENRES_MIN_PROPOSED).toBe(5);
+    expect(shownGenres(genres, 4)).toEqual([]);
   });
 });

@@ -25,8 +25,11 @@ import {
 } from '@/features/library/hooks/useWatchlistToggle';
 import ProposeToEventModal from '@/features/events/components/ProposeToEventModal';
 import { useOpenMoviePage } from '@/features/movies/hooks/useOpenMoviePage';
-import PersonalYearReviewCard from '@/features/groups/yearReview/PersonalYearReviewCard';
+import StreamingPlatformLogo from '@/features/movies/components/StreamingPlatformLogo';
+import { hasSessionHint } from '@/features/auth/session-hint';
 import HomeHero from './home/HomeHero';
+import VisitorHero from './home/VisitorHero';
+import ProfileResumeCard from './home/ProfileResumeCard';
 import HomeShowcaseRow from './home/HomeShowcaseRow';
 import HomeCollectionsRow from './home/HomeCollectionsRow';
 import HomeThemeFans from './home/HomeThemeFans';
@@ -67,7 +70,7 @@ function eagerCountFor(rail: HomeRail, firstRail: HomeRail | null): number {
 export default function HomePage() {
   const { t } = useTranslation();
   const { locale } = useLocale();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [genreTab, setGenreTab] = useHistoryEntryState('home.genreTab', 'all', isGenreTabKey);
   const [providerTab, setProviderTab] = useHistoryEntryState(
     'home.providerTab',
@@ -93,9 +96,15 @@ export default function HomePage() {
     })),
   ];
 
-  const providerTabs = PROVIDER_KEYS.map((key) => ({ key, label: t(PROVIDER_LABEL_KEYS[key]) }));
+  const providerTabs = PROVIDER_KEYS.map((key) => ({
+    key,
+    label: t(PROVIDER_LABEL_KEYS[key]),
+    icon: <StreamingPlatformLogo provider={key} />,
+    iconOnly: true,
+  }));
 
   const isAuthenticated = !!user;
+  const showVisitorHero = !isAuthenticated && (!isLoading || !hasSessionHint());
   const hasHover = useHasHoverCapability();
   const watchlist = useWatchlistToggle(isAuthenticated);
   const library: MovieLibraryActions = {
@@ -129,8 +138,8 @@ export default function HomePage() {
 
   return (
     <PageLayout className={styles.home}>
-      <HomeHero />
-      {user ? <PersonalYearReviewCard /> : null}
+      {showVisitorHero ? <VisitorHero /> : <HomeHero />}
+      {user ? <ProfileResumeCard user={user} /> : null}
 
       {watchlist.error ? (
         <p className="error" role="alert">
@@ -177,6 +186,7 @@ export default function HomePage() {
             tabs: providerTabs,
             active: providerTab,
             onChange: setProviderTab,
+            variant: 'logo',
           }}
         />
       </HomeRowWhenNear>

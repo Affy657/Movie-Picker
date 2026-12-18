@@ -43,6 +43,22 @@ public sealed class MongoWatchedTitleRepository : IWatchedTitleRepository
         return rows.ConvertAll(row => new MovieListTitle(row.TmdbId, MovieMapper.ParseMediaType(row.MediaType)));
     }
 
+    public async Task<IReadOnlyList<WatchedTitle>> ListByOwnersAndTitlesAsync(
+        IReadOnlyCollection<string> ownerIds,
+        IReadOnlyCollection<MovieListTitle> titles,
+        CancellationToken ct = default)
+    {
+        var owners = ownerIds.Where(id => ObjectId.TryParse(id, out _)).Distinct(StringComparer.Ordinal).ToList();
+        var asked = titles.ToHashSet();
+        if (owners.Count == 0 || asked.Count == 0)
+            return [];
+
+        var docs = await _collection
+            .Find(Filter.In(x => x.OwnerId, owners) & Filter.In(x => x.TmdbId, asked.Select(title => title.TmdbId).Distinct()))
+            .ToListAsync(ct);
+        return docs.ConvertAll(ToDomain).FindAll(title => asked.Contains(new MovieListTitle(title.TmdbId, title.MediaType)));
+    }
+
     public async Task<WatchedTitle?> GetAsync(string ownerId, int tmdbId, MovieMediaType mediaType, CancellationToken ct = default)
     {
         var doc = await _collection.Find(SameTitle(ownerId, tmdbId, mediaType)).FirstOrDefaultAsync(ct);

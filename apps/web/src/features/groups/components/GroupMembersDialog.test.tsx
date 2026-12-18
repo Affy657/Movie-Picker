@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -14,6 +13,7 @@ import {
 } from '@/mocks/handlers';
 import { copyTextToClipboard } from '@/shared/utils/copyTextToClipboard';
 import GroupMembersDialog from './GroupMembersDialog';
+import { server } from '@/mocks/server';
 
 vi.mock('@/shared/utils/copyTextToClipboard', () => ({ copyTextToClipboard: vi.fn() }));
 
@@ -22,11 +22,30 @@ const LEA: MockGroupMember = {
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
   role: 'owner',
 };
-const SAM: MockGroupMember = { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null };
-const INES: MockListPerson = { userId: 'u4', handle: 'ines', displayName: 'Inès', avatarId: null };
-const NOE: MockListPerson = { userId: 'u5', handle: 'noe', displayName: 'Noé', avatarId: null };
+const SAM: MockGroupMember = {
+  userId: 'u3',
+  handle: 'sam',
+  displayName: 'Sam',
+  avatarId: null,
+  avatarFrame: null,
+};
+const INES: MockListPerson = {
+  userId: 'u4',
+  handle: 'ines',
+  displayName: 'Inès',
+  avatarId: null,
+  avatarFrame: null,
+};
+const NOE: MockListPerson = {
+  userId: 'u5',
+  handle: 'noe',
+  displayName: 'Noé',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 function signedInAs(userId: string, displayName: string) {
   return http.get(`${TEST_API_V1}/auth/me`, () =>
@@ -51,14 +70,9 @@ function renderDialog(role: 'owner' | 'member' = 'owner') {
 }
 
 describe('GroupMembersDialog', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.mocked(copyTextToClipboard).mockReset();
   });
-  afterAll(() => server.close());
 
   it('shows the creator who is in the group, who is invited, and what members may do', async () => {
     server.use(

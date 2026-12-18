@@ -49,6 +49,8 @@ internal sealed class SavedListTestKit
 
     public InMemorySavedListRepository Saved { get; } = new();
 
+    public InMemoryLetterboxdTopRepository LetterboxdTop { get; } = new();
+
     public Mock<IGetMovieShowcaseHandler> Showcase { get; } = new();
 
     public Mock<ITmdbMovieSearch> Tmdb => MovieLists.Tmdb;
@@ -81,6 +83,7 @@ internal sealed class SavedListTestKit
         publicLists ?? PublicLists(),
         Profiles(),
         Saved,
+        LetterboxdTop,
         logger ?? NullLogger<ListSourceReader>.Instance);
 
     public PublicListReader PublicLists() => new(MovieLists.Lists, MovieLists.Users);
@@ -100,6 +103,8 @@ internal sealed class SavedListTestKit
     public GetSavedListHandler GetHandler() => new(Saved, Reader(), History);
 
     public UnsaveListHandler UnsaveHandler() => new(Saved);
+
+    public PatchSavedListHandler PatchHandler() => new(Saved);
 
     public CopySavedListHandler CopyHandler() => new(Saved, MovieLists.Lists, Reader(), History, MovieLists.Users, Clock);
 

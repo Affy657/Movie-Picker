@@ -17,7 +17,7 @@
     "dev:api-dotnet:b": "dotnet run --project apps/api-dotnet/MoviePicker.Api/MoviePicker.Api.csproj -- --urls http://localhost:4100",
     "dev:full:b": "concurrently -n web-b,api-b -c magenta,yellow \"pnpm run dev:web:b\" \"pnpm run dev:api-dotnet:b\"",
     "lint": "turbo run lint && pnpm run lint:eslint",
-    "lint:eslint": "eslint \"apps/web/src/**/*.{ts,tsx}\"",
+    "lint:eslint": "eslint \"apps/web/src/**/*.{ts,tsx}\" \"apps/web/tooling/**/*.ts\"",
     "check:static": "pnpm run check:architecture && pnpm run test:scripts && pnpm run check:secret-mounts && pnpm run check:contract-compat && pnpm run check:removal-schedule && pnpm run lint && pnpm run format:check && pnpm run check:unused",
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:workflows": "node scripts/check-workflows.mjs",
@@ -43,7 +43,8 @@
     "openapi:export": "node scripts/export-openapi.cjs",
     "openapi:types": "openapi-typescript artifacts/openapi-v1.json -o apps/web/src/shared/api/generated/openapiSchema.ts",
     "openapi:types:check": "node scripts/check-openapi-types.mjs",
-    "openapi:sync": "pnpm run openapi:export && pnpm run openapi:types",
+    "openapi:publish": "node scripts/publish-openapi.mjs",
+    "openapi:sync": "pnpm run openapi:export && pnpm run openapi:types && pnpm run openapi:publish",
     "check:contract-compat": "node scripts/check-contract-compat.mjs",
     "check:removal-schedule": "node scripts/check-removal-schedule.mjs",
     "test": "turbo run test",
@@ -57,7 +58,8 @@
     "verify:local": "node scripts/verify-local.cjs",
     "lighthouse": "node scripts/lighthouse-run.mjs",
     "capture:screenshots": "node scripts/capture-screenshots.mjs",
-    "record:demo": "node scripts/record-demo.mjs"
+    "record:demo": "node scripts/demo-video/record.mjs",
+    "edit:demo": "node scripts/demo-video/edit.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -69,8 +71,10 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-compat": "^7.0.2",
     "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-sonarjs": "^4.2.2",
+    "eslint-plugin-unicorn": "^81.0.2",
     "globals": "^17.14.0",
     "knip": "^6.46.1",
     "lighthouse": "^13.6.0",
@@ -101,7 +105,7 @@
       "brace-expansion@>=5.0.0 <5.0.12": ">=5.0.12",
       "brace-expansion@<1.1.16": ">=5.0.12",
       "brace-expansion@>=2.0.0 <2.1.2": ">=5.0.12",
-      "ws": ">=8.21.0",
+      "ws": ">=8.23.0",
       "esbuild@>=0.17.0 <0.28.1": ">=0.28.1",
       "shell-quote@<1.11.0": ">=1.11.0",
       "compression@<1.8.2": ">=1.8.2",
@@ -117,8 +121,12 @@
       "nanoid@<3.3.18": ">=3.3.18 <4.0.0",
       "js-yaml@>=4.0.0 <4.3.2": ">=4.3.2 <5.0.0",
       "typescript": "^6.0.3",
-      "glob@>=9.0.0 <14.0.2": "^14.0.2",
-      "minimatch@>=10.0.0 <11.0.1": "^11.0.1"
+      "glob@>=9.0.0 <14.0.2": "^14.0.6",
+      "minimatch@>=10.0.0 <11.0.1": "^11.0.10",
+      "minimatch@>=11.0.1 <11.0.10": "^11.0.10",
+      "cross-spawn@<7.1.1": "^7.1.1",
+      "terser@<5.51.3": "^5.51.3",
+      "glob@>=14.0.0 <14.0.6": "^14.0.6"
     }
   }
 }

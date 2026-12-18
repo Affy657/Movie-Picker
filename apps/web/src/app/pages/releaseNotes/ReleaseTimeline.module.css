@@ -113,7 +113,6 @@
 .filterCount {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  opacity: var(--opacity-muted);
 }
 
 .empty {

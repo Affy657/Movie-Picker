@@ -6,6 +6,7 @@ import { useTranslation, type Translate } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { isSafeTmdbLogoUrl, tmdbLogoSrcForUi } from '@/shared/utils/tmdbLogo';
 import { safeTmdbWatchHref } from '@/shared/utils/tmdbWatchPage';
+import { distinctProviderOffers } from '@/features/movies/utils/distinctProviderOffers';
 import styles from './WatchProviderChips.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 
@@ -118,7 +119,7 @@ function GroupLabel({ type, label, labelStyle, showTypeIcon, compact }: Readonly
 }
 
 export default function WatchProviderChips({
-  providers,
+  providers: offers,
   className,
   variant = 'default',
   watchPageUrl,
@@ -133,6 +134,7 @@ export default function WatchProviderChips({
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const rootId = useId();
+  const providers = distinctProviderOffers(offers);
   if (!providers.length) return null;
   const compact = variant === 'compact';
   const rootClass = clsx(styles.root, compact && styles.compact, className);

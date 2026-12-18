@@ -161,11 +161,14 @@ public sealed class GetMovieShowcaseThemesHandlerTests
             .ReturnsAsync([new TmdbSearchItem(1, MovieMediaType.Movie, "Alien", "1979", "/alien.jpg")]);
         tmdb.Setup(t => t.GetEnrichmentAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<string>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TmdbMovieEnrichment(7.5, [], null, 117));
+        tmdb.Setup(t => t.GetDetailsAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TmdbMovieDetails(550, "Fight Club", null, null, null, [], 139, [], [], "1999-10-15", PosterUrl: "/fight-club.jpg"));
         var showcase = new GetMovieShowcaseHandler(
             tmdb.Object,
             new Mock<IMovieRepository>().Object,
             new SharedCacheReadThrough(new MemoryCache(new MemoryCacheOptions()), new Mock<ISharedCache>().Object, new SingleFlight()),
-            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));
+            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }),
+            TimeProvider.System);
         foreach (var theme in MovieShowcaseCatalog.ThemeKeys)
             await showcase.HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: theme));
 

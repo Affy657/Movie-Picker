@@ -37,4 +37,13 @@ describe('ProgressBar', () => {
     expect(container.querySelector(`.${styles.track}`)).toHaveAttribute('aria-hidden', 'true');
     expect(container.firstElementChild?.className).toContain('placed');
   });
+
+  it('puts the label above a full-width track when stacked', () => {
+    const { container } = render(
+      <ProgressBar value={80} label="12 / 15 soirées" layout="stacked" />
+    );
+
+    expect(container.firstElementChild).toHaveClass(styles.stacked!);
+    expect(container.firstElementChild?.firstElementChild).toHaveTextContent('12 / 15 soirées');
+  });
 });

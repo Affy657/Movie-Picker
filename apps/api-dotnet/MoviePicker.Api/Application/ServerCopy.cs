@@ -13,64 +13,70 @@ public static class ServerCopy
 {
     public static class Push
     {
-        public const string WinnerPickedByHostTitle = "🎬 Film choisi par l'hôte !";
-        public const string WinnerDrawnTitle = "🎡 Film tiré au sort !";
+        public const string WinnerPickedByHostTitle = "Film choisi par l’hôte";
+        public const string WinnerDrawnTitle = "Film tiré au sort";
         public const string Tonight = "Ce soir";
 
         public static PushText MovieAdded(string movieTitle, string eventTitle) =>
-            new("Un film de plus au menu 🍿", $"{movieTitle} a été ajouté à la soirée {eventTitle}");
+            new(eventTitle, $"{movieTitle} a été ajouté à la soirée.");
 
         public static PushText EventCancelled(string eventTitle) =>
-            new("Soirée annulée 😢", $"{eventTitle} a été annulée.");
+            new("Soirée annulée", $"{eventTitle} a été annulée.");
 
         public static PushText HostRoleReceived(string eventTitle) =>
-            new("Vous êtes l’hôte 🎬", $"L’hôte de « {eventTitle} » a supprimé son compte : vous organisez désormais la soirée.");
+            new("Vous êtes l’hôte", $"L’hôte de « {eventTitle} » a supprimé son compte : vous organisez désormais la soirée.");
 
         public static PushText EventRescheduled(string eventTitle) =>
-            new("Nouvelle date pour la soirée 📅", $"{eventTitle} a été reprogrammée.");
+            new(eventTitle, "La soirée a une nouvelle date.");
 
         public static PushText NewFollower(string followerName) =>
-            new("Nouveau follower 👀", $"{followerName} a commencé à vous suivre.");
+            new("Nouvel abonné", $"{followerName} vous suit.");
 
         public static PushText EventInvitation(string? inviterName, string eventTitle) =>
-            new("Invitation reçue ! 💌", $"{inviterName} vous invite à rejoindre {eventTitle}");
+            new("Invitation", $"{inviterName} vous invite à rejoindre {eventTitle}.");
 
         public static PushText ListInvitation(string? ownerName, string listName) =>
-            new("Invitation reçue ! 💌", $"{ownerName} vous invite à rejoindre la liste {listName}");
+            new("Invitation", $"{ownerName} vous invite à rejoindre la liste « {listName} ».");
 
         public static PushText GroupInvitation(string? ownerName, string groupName) =>
-            new("Invitation reçue ! 💌", $"{ownerName} vous invite à rejoindre le groupe « {groupName} »");
+            new("Invitation", $"{ownerName} vous invite à rejoindre le groupe « {groupName} ».");
 
         public static PushText GroupNight(string? hostName, string nightTitle, string groupName) =>
-            new($"{groupName} 🍿", $"{hostName} vous attend à « {nightTitle} » : proposez vos films !");
+            new(groupName, $"{hostName} vous attend à « {nightTitle} ». Proposez vos films.");
 
         public static PushText GroupPoll(string? authorName, string groupName, int slotCount) =>
-            new($"{groupName} 🗓️", $"{authorName} propose {slotCount} créneaux : indiquez ceux qui vous vont.");
+            new(groupName, $"{authorName} propose {slotCount} créneaux : indiquez ceux qui vous vont.");
 
         public static PushText ParticipantJoined(string pseudo, string eventTitle) =>
-            new("Ça s'anime !", $"{pseudo} vient de rejoindre {eventTitle} ! 🎉");
+            new(eventTitle, $"{pseudo} a rejoint la soirée.");
 
         public static PushText ReminderOneDayBefore(string eventTitle) =>
-            new("J-1 !", $"Demain, c'est {eventTitle} ! Préparez le canapé et le popcorn 🍿");
+            new(eventTitle, "La soirée a lieu demain.");
 
         public static PushText ReminderOneHourBefore(string eventTitle) =>
-            new("Dans 1 heure !", $"⏰ {eventTitle} arrive à grands pas !");
+            new(eventTitle, "La soirée commence dans une heure.");
 
         public static PushText ReminderWithoutMovie(string eventTitle) =>
-            new(
-                "Toujours rien au programme ?",
-                $"Plus qu'une heure avant {eventTitle} et toujours aucun film choisi… on en ajoute un ? 👀");
+            new(eventTitle, "Plus qu’une heure, et aucun film n’est encore choisi.");
 
         public static PushText EventPending(string eventTitle) =>
-            new(
-                "Soirée en suspens 😅",
-                $"{eventTitle} s'est terminée sans qu'aucun film n'ait été choisi… on se rattrape la prochaine fois ?");
+            new(eventTitle, "La soirée s’est terminée sans film choisi.");
 
         public static PushText RemovedFromEvent(string eventTitle) =>
             new("Participation retirée", $"L'hôte a retiré votre participation à {eventTitle}.");
 
         public static PushText RatingReminder(string movieTitle, string eventTitle) =>
-            new("Alors, ce film ? ⭐", $"{movieTitle}, vu pendant {eventTitle} : donnez-lui votre note !");
+            new($"Votre note pour {movieTitle}", $"Vu pendant {eventTitle}.");
+
+        public static PushText StreamingArrival(string movieTitle, string platforms, string? groupName) =>
+            new(
+                $"{movieTitle} arrive sur {platforms}",
+                groupName is null ? "Dans votre liste À voir." : $"Dans la liste « {groupName} ».");
+
+        internal static string Platforms(IReadOnlyList<string> names) =>
+            names.Count <= 1
+                ? string.Concat(names)
+                : $"{string.Join(", ", names.Take(names.Count - 1))} et {names[^1]}";
 
         public static PushText YearReviewReady(int year) =>
             new($"Votre bilan {year} est prêt", "Vos films, vos notes et vos partenaires de ciné de l'année.");
@@ -79,6 +85,12 @@ public static class ServerCopy
             $"« {winnerTitle} » pour « {eventTitle} »";
 
         public static string WinnerProgrammeOn(string day, string programme) => $"{day} : {programme}";
+    }
+
+    public static class Calendar
+    {
+        public static string Description(string url) =>
+            $"Soirée ciné sur Movie Picker. Rejoignez-la ici\u00A0: {url}";
     }
 
     public static class SharePreviews
@@ -129,7 +141,7 @@ public static class ServerCopy
 
         public static string ImageOf(string title) => $"Image de {title}";
 
-        public static string RecapTitle(string eventTitle) => $"{eventTitle}, le recap";
+        public static string RecapTitle(string eventTitle) => $"{eventTitle}, le récap";
 
         public static string RecapUpcoming(string film, string day, string participants) =>
             $"Au programme : {film} le {day}, avec {participants}.";

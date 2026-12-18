@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -22,8 +21,14 @@ import {
 } from '@/mocks/handlers';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import PublicListPage from './PublicListPage';
+import { server } from '@/mocks/server';
 
-const LEA: MockListCreator = { handle: 'lea', displayName: 'Léa Moreau', avatarId: null };
+const LEA: MockListCreator = {
+  handle: 'lea',
+  displayName: 'Léa Moreau',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const signedIn = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(
@@ -106,15 +111,10 @@ function gridTitles() {
 }
 
 describe('PublicListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the list of a member under her name, with a way back to her lists', async () => {
     server.use(...memberServer());

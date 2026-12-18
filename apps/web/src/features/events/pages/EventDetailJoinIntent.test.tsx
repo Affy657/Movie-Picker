@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import EventDetail from '@/features/events/pages/EventDetail';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -14,6 +13,7 @@ import {
   createEventDetailHandlers,
   createJoinHandler,
 } from '@/mocks/handlers';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const SLUG = 'soiree-invitation';
 
@@ -40,16 +40,13 @@ function renderNight(path: string) {
 
 describe('EventDetail: joining on the way back from the invitation card', () => {
   const joinCalls: string[] = [];
-  const server = setupServer(...createEventDetailHandlers({ slug: SLUG, title: 'Soirée horreur' }));
+  setBaseHandlers(...createEventDetailHandlers({ slug: SLUG, title: 'Soirée horreur' }));
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     joinCalls.length = 0;
     localStorage.clear();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   server.events.on('request:start', ({ request }) => {
     if (request.method === 'POST' && request.url.endsWith(`/events/${SLUG}/join`)) {
@@ -88,7 +85,7 @@ describe('EventDetail: joining on the way back from the invitation card', () => 
 
     renderNight(`/e/${SLUG}?rejoindre=1`);
 
-    expect(await screen.findByRole('link', { name: 'Créer un compte' })).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: 'Votre prénom' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId('location-search')).toHaveTextContent(''));
     expect(joinCalls).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Vous avez rejoint la soirée' })).toBeNull();
@@ -164,9 +161,11 @@ function nightWithBob(): ApiSchemas['EventDetailResponse'] {
     pseudo,
     isCreator,
     isCoHost: false,
+    isGuest: false,
     avatarId: '',
     handle: null,
     accentColor: null,
+    avatarFrame: null,
   });
   return {
     _id: 'evt-msw',
@@ -181,6 +180,7 @@ function nightWithBob(): ApiSchemas['EventDetailResponse'] {
       _id: 'p-bob',
       eventId: 'evt-msw',
       pseudo: 'Bob',
+      isGuest: false,
       createdAt: at,
       updatedAt: at,
     },

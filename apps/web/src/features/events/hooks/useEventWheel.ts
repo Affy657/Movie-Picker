@@ -17,6 +17,7 @@ import {
   WHEEL_SPIN_DURATION_MS,
 } from '@/shared/utils/wheelSpin';
 import { wheelSliceWeights } from '@/features/events/lib/wheelSliceWeights';
+import { wheelSound } from '@/features/events/lib/wheelSound';
 import { isWheelLocked, isNightHost } from '@/features/events/lib/nightRules';
 import { useWheelSelection } from '@/features/events/hooks/useWheelSelection';
 import { useWinnerAnnouncement } from '@/features/events/hooks/useWinnerAnnouncement';
@@ -29,7 +30,6 @@ export type EventWheelState = {
   spinWinner: MovieData | null;
   spinPool: MovieData[];
   spinWeights: number[];
-  weightedDraw: boolean;
   winnerIndex: number;
   wheelKey: number;
   spinDurationMs: number;
@@ -54,6 +54,7 @@ export type EventWheelState = {
   revealWinner: () => void;
 
   manualReveal: boolean;
+  spunHere: boolean;
   manualMode: boolean;
   removalMode: boolean;
   drawableMovies: MovieData[];
@@ -303,6 +304,7 @@ export function useEventWheel({
   const launch = useCallback(() => {
     if (launchInFlightRef.current) return;
     launchInFlightRef.current = true;
+    wheelSound.unlock();
     setError(null);
     setLoading(true);
     drawRetryingAConcurrentWrite(slug, drawnIds.length)
@@ -433,7 +435,6 @@ export function useEventWheel({
     spinWinner,
     spinPool: spin.pool,
     spinWeights,
-    weightedDraw: wheelMode === 'weightedByVotes',
     winnerIndex: spin.winnerIndex,
     wheelKey: spin.key,
     spinDurationMs: spin.durationMs,
@@ -462,6 +463,7 @@ export function useEventWheel({
     revealWinner,
 
     manualReveal,
+    spunHere: spin.kind === 'draw',
     manualMode,
     removalMode,
     drawableMovies,

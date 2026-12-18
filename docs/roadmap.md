@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-11T23:33:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-17T17:53:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -36,13 +36,13 @@ Aucune entrée : la suivante est la première de Prochainement.
 
 ## ⏭️ Prochainement
 
-1. `?` **Améliorer la page d'un groupe** : la page d'un groupe gagne en clarté et en utilité pour ses membres. Périmètre à cadrer.
-2. `M` **Alerte d'arrivée en streaming** : quand un film de la liste « À voir ensemble » d'un groupe arrive sur une plateforme en France, ses membres sont prévenus, avec un bouton qui crée une soirée du groupe où le film est déjà proposé.
-3. `M` **Top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd, mis à jour chaque semaine, s'enregistre dans Mes listes. Un réglage de cette liste affiche sur les cartes de films un badge « #N » avec la place du film dans le top.
-4. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
-5. `M` **Cadres d'avatar à débloquer** : un contour autour de l'avatar, gagné avec la flamme de soirées, le soutien Ko-fi ou un nombre de soirées, que le membre choisit d'afficher et que tous voient, sur son profil comme en soirée.
-6. `?` **Élargir l'usage sans compte** : un visiteur fait davantage sur la plateforme avant qu'on lui demande de s'inscrire, à commencer par rejoindre une soirée, proposer un film et voter avec un simple prénom (reprend « Rejoindre une soirée sans compte » du backlog). Périmètre à cadrer.
-7. `?` **Retravailler la création de compte** : l'inscription est revue pour faire bonne impression dès le départ, puis un parcours d'accueil propose de choisir son pseudo, sa photo et sa bannière, de régler ses préférences, d'activer les notifications et d'installer l'application, chaque étape pouvant être passée. Périmètre à cadrer.
+1. `M` **Ouvrir le film sur sa plateforme** : depuis la fiche d'un film, chaque plateforme qui le propose en France, en abonnement, location ou achat, ouvre directement la page du film chez elle, au lieu de la page de disponibilités de TMDB. Dépend de l'API Movie of the Night.
+2. `XL` **Espace communautaire des listes** : un espace où l'on parcourt les listes publiées par les membres, à la manière de Letterboxd : aimer, suivre, cloner une liste, chercher par popularité, thème ou auteur. Davantage de listes éditoriales créées par défaut pour le remplir dès l'ouverture.
+3. `M` **Indicateurs DORA sur /tech** : fréquence de mise en production, délai entre un commit et la production, taux d'échec des déploiements et temps de retour arrière, calculés à chaque build depuis l'historique GitHub et affichés sur /tech comme les autres chiffres.
+4. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
+5. `?` **Repenser les rangées de l'accueil** : revoir toutes les rangées de films de l'accueil (sélections, recommandations, listes) : un rendu plus soigné et un défilement bien plus long, avec beaucoup plus de catégories, un peu à la manière de Netflix. À croiser avec le haut de l'accueil, les listes thématiques et les plus proposés.
+6. `L` **Serveur MCP Movie Picker** : Claude ou un autre assistant lit et agit dans Movie Picker (« où en est le vote ? », « propose Dune à la soirée de vendredi », « qu'est-ce que le groupe n'a pas encore vu ? »). Nouvel adaptateur de l'API .NET branché sur les cas d'usage existants, avec une connexion OAuth par utilisateur pour que chacun n'agisse que sur ses propres groupes et soirées. D'abord en lecture seule (soirées, votes, listes), puis quelques actions (proposer un film, voter, noter). Avant de coder, AD veut que Claude lui explique en détail ce qu'est MCP et comment ça marche, pour pouvoir le ressortir en entretien et pour sa culture personnelle.
+7. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
 
 ---
 
@@ -72,7 +72,6 @@ Aucune entrée : la suivante est la première de Prochainement.
 ### Profil et social
 
 - `M` **Compatibilité ciné** : score de compatibilité avec un ami, calculé sur les films « déjà vu » et les notes en commun.
-- `L` **Badges / achievements** : quatre badges (Organisateur, Cinéphile, Faiseur de rois, Juré assidu), dont le code de calcul a été supprimé ; à concevoir avec un design abouti et réimplémenter.
 - `L` **Fil d'actualité** : un fil qui rassemble l'activité des comptes suivis (soirées créées et terminées, films notés, listes publiées) et les soirées publiques à venir. Il prolonge la rangée « Vos amis ont vu » de l'accueil, limitée aux films vus.
 - `L` **Sondage de soirée dans un groupe** : sur la page d'un groupe, un membre propose plusieurs idées de soirée (thème, lieu, description, horaire) et les membres votent pour celles qui leur plaisent. L'idée retenue devient une soirée du groupe, déjà réglée. Prolonge le sondage de disponibilité.
 - `L` **Chat de groupe** : discussion en temps réel entre les membres d'un groupe, sur la page du groupe (panneau latéral sur ordinateur, onglet sur mobile), pour parler des films vus et organiser la prochaine soirée sans passer par une autre messagerie.
@@ -99,3 +98,4 @@ Aucune entrée : la suivante est la première de Prochainement.
 - `S` **Serveur Discord Movie Picker** : un serveur communautaire pour les retours, les idées et l'annonce des versions, avec un lien d'invitation dans le pied de page et la page « Comment ça marche », sans remplacer les tickets GitHub. Écartée : « Envoyer un retour » et les tickets GitHub suffisent à recueillir les retours.
 - `M` **i18n étendue** : langues supplémentaires au-delà de FR / EN ; variantes régionales, RTL si besoin. Écartée : le français et l'anglais couvrent le public de l'application.
 - `M` **Connexion Discord, Meta et Twitch** : trois fournisseurs OAuth supplémentaires aux côtés de Google et GitHub, dans la section « Connexions » existante. Écartée : l'e-mail, Google et GitHub couvrent déjà l'inscription.
+- `L` **Badges / achievements** : quatre badges (Organisateur, Cinéphile, Faiseur de rois, Juré assidu), dont le code de calcul a été supprimé ; à concevoir avec un design abouti et réimplémenter.

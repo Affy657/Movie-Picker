@@ -251,8 +251,8 @@ public sealed class ServiceCollectionExtensionsBranchTests
 
     [Theory]
     [InlineData("1", 1, 1)]
-    [InlineData("0", 2, 30)]
-    [InlineData("x", 2, 30)]
+    [InlineData("0", 2, 20)]
+    [InlineData("x", 2, 20)]
     public void MostProposedFloors_KeepTheirDefaultsOnAnInvalidValue(
         string raw,
         int expectedEventCount,
@@ -481,6 +481,25 @@ public sealed class ServiceCollectionExtensionsBranchTests
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<IGoogleOidcSchedulerTokenValidator>());
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<IPushNotificationSender>());
         Assert.NotNull(scope.ServiceProvider.GetRequiredService<IPosterImageStore>());
+    }
+
+    [Fact]
+    public void EveryRepositoryPortIsServedByItsMongoAdapterForTheRequest()
+    {
+        var services = Wire([]);
+        var ports = typeof(IEventRepository).Assembly.GetTypes()
+            .Where(type => type.IsInterface && type.Name.EndsWith("Repository", StringComparison.Ordinal))
+            .Where(type => type.Namespace?.StartsWith(typeof(IEventRepository).Namespace!, StringComparison.Ordinal) == true)
+            .ToList();
+        var leafPorts = ports.Where(port => !ports.Any(other => other != port && port.IsAssignableFrom(other))).ToList();
+
+        Assert.NotEmpty(leafPorts);
+        Assert.All(leafPorts, port =>
+        {
+            var registration = Assert.Single(services, descriptor => descriptor.ServiceType == port);
+            Assert.Equal(ServiceLifetime.Scoped, registration.Lifetime);
+            Assert.Equal("Mongo" + port.Name[1..], registration.ImplementationType?.Name);
+        });
     }
 
     [Fact]

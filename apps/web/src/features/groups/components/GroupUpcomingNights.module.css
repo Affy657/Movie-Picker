@@ -53,12 +53,6 @@
   content: '';
 }
 
-@media (hover: hover) {
-  .row:hover .titleLink {
-    text-decoration: underline;
-  }
-}
-
 .joinButton {
   position: relative;
   z-index: var(--z-base);

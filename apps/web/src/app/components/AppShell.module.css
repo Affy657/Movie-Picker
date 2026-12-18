@@ -14,6 +14,7 @@
 }
 
 .skipLink:focus {
+  position: fixed;
   left: var(--space-4);
   outline: var(--outline-focus);
   outline-offset: var(--outline-offset);
@@ -59,20 +60,7 @@
 }
 
 .root[data-header-hidden] .header {
-  transform: translateY(-100%);
-}
-
-.root[data-header-hidden]::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: var(--z-header);
-  height: env(safe-area-inset-top, 0px);
-  background: var(--color-nav-bg);
-  -webkit-backdrop-filter: var(--backdrop-blur-bar);
-  backdrop-filter: var(--backdrop-blur-bar);
+  transform: translateY(calc(-100% + env(safe-area-inset-top, 0px)));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -100,6 +88,7 @@
 }
 
 .brand {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
   display: flex;
   align-items: center;
   gap: var(--space-2-5);
@@ -197,6 +186,22 @@
   flex-shrink: 0;
 }
 
+.navIconWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.navBadge {
+  margin-inline-start: var(--space-1-5);
+}
+
+.navIconWrap .navBadge {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  right: calc(var(--space-2) * -1);
+  margin: 0;
+}
+
 .navMobile .navLink {
   flex-direction: column;
   gap: var(--space-0-5);
@@ -207,6 +212,22 @@
 .navMobile .navIcon {
   width: var(--space-6);
   height: var(--space-6);
+  transition: transform var(--duration-base) var(--ease-default);
+}
+
+.navMobile .navLink:active .navIcon {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navMobile .navIcon {
+    transition: none;
+  }
+
+  .navMobile .navLink:active .navIcon {
+    transform: none;
+  }
 }
 
 .navMobileLabel {
@@ -287,7 +308,7 @@
 }
 
 @media (max-width: 47.9375rem) {
-  .root :global(.page) {
+  .root:not([data-focus]) :global(.page) {
     padding-bottom: calc(
       var(--mobile-nav-height) + var(--space-5) + var(--event-wheel-bar-height, 0px)
     );

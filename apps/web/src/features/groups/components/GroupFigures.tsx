@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Star } from 'lucide-react';
+import CountUp from '@/shared/components/CountUp';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useLocale, useTranslation } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
@@ -26,7 +27,7 @@ export default function GroupFigures({ stats }: Readonly<{ stats: FriendGroupSta
   const figures: Figure[] = [
     {
       key: 'nights',
-      value: count.format(stats.nightCount),
+      value: <CountUp value={stats.nightCount} format={count.format} />,
       label: month
         ? pluralizeCount(
             stats.nightCount,
@@ -46,7 +47,7 @@ export default function GroupFigures({ stats }: Readonly<{ stats: FriendGroupSta
     },
     {
       key: 'films',
-      value: count.format(stats.filmCount),
+      value: <CountUp value={stats.filmCount} format={count.format} />,
       label: stats.filmCount === 1 ? t('groups.page.filmsWonOne') : t('groups.page.filmsWon'),
     },
   ];

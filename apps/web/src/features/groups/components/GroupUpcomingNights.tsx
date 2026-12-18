@@ -81,7 +81,7 @@ function JoinableNight({ night }: Readonly<{ night: MyEventSummary }>) {
   };
 
   return (
-    <Card padding="none" radius="lg" className={styles.row}>
+    <Card padding="none" radius="lg" interactive className={styles.row}>
       <NightText night={night} linked />
       <Button
         size="sm"

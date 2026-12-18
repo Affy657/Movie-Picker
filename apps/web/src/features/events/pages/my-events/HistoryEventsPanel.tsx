@@ -67,6 +67,7 @@ function HistoryMonthGroups({
             event={ev}
             onDelete={ev.isCreator ? () => actions.handleDeleteEvent(ev.slug) : undefined}
             onReuse={ev.isCreator ? () => actions.handleReuseEvent(ev.slug, ev.title) : undefined}
+            onChooseGroup={actions.chooseGroupFor(ev)}
           />
         ))}
       </div>

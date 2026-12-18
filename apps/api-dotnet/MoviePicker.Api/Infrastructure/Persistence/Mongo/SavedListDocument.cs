@@ -34,6 +34,10 @@ public sealed class SavedListDocument
     [BsonElement("snapshot")]
     [BsonIgnoreIfNull]
     public List<SavedListTitleDocument>? Snapshot { get; set; }
+
+    [BsonElement("showsRanksOnCards")]
+    [BsonIgnoreIfDefault]
+    public bool ShowsRanksOnCards { get; set; }
 }
 
 [BsonIgnoreExtraElements]

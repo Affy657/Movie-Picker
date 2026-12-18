@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, beforeEach, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -22,6 +21,7 @@ import { TEST_API_V1, mockWatchlistItem, type MockWatchlistItem } from '@/mocks/
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
 import type { EventData } from '@/features/events/types';
 import type { MovieData } from '@/shared/types/movie';
+import { server } from '@/mocks/server';
 
 const authedUserHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(
@@ -137,16 +137,11 @@ function renderSection(
 }
 
 describe('EventMoviesSection (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => track.mockReset());
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   describe('empty state', () => {
     it('invites a participant to propose the first movie, with the button inside', async () => {
@@ -518,7 +513,7 @@ describe('EventMoviesSection (MSW)', () => {
     const second: MovieData = { ...MOVIE, id: 'm2', title: 'Inception', score: 4 };
     renderSection({ movies: [MOVIE, second], viewMode: 'list' });
 
-    expect(screen.getByRole('button', { name: /votes/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^votes/i })).toBeInTheDocument();
   });
 
   it('between the phone and the wide screen, lays the list out in compact rows sorted by the menu', () => {
@@ -527,7 +522,7 @@ describe('EventMoviesSection (MSW)', () => {
     const second: MovieData = { ...MOVIE, id: 'm2', title: 'Inception', score: 4 };
     renderSection({ movies: [MOVIE, second], viewMode: 'list' });
 
-    expect(screen.getByRole('button', { name: /votes/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^votes/i })).toBeInTheDocument();
     expect(screen.queryByTestId('movie-rank')).not.toBeInTheDocument();
   });
 

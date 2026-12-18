@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -56,10 +57,12 @@ public sealed class EventParticipantSummaryResponse
     public string Pseudo { get; init; } = string.Empty;
     public bool IsCreator { get; init; }
     public bool IsCoHost { get; init; }
+    public bool IsGuest { get; init; }
     public string AvatarId { get; init; } = string.Empty;
 
     public string? Handle { get; init; }
     public AccentColor? AccentColor { get; init; }
+    public AvatarFrame? AvatarFrame { get; init; }
 }
 
 public sealed class RemovedPersonResponse
@@ -67,6 +70,7 @@ public sealed class RemovedPersonResponse
     public string Id { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public string? Handle { get; init; }
     public AccentColor AccentColor { get; init; }
 
@@ -78,6 +82,7 @@ public sealed class RemovedPersonResponse
             Id = person.UserId,
             DisplayName = person.DisplayName,
             AvatarId = person.AvatarId,
+            AvatarFrame = person.AvatarFrame,
             Handle = person.PublicHandle,
             AccentColor = person.AccentColor
         };

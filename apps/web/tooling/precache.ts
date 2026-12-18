@@ -22,4 +22,5 @@ export const PRECACHE_IGNORES = [
   'assets/ReleaseNotesPage-*',
   'og-image.png',
   'avatars/**',
+  'launch/**',
 ];

@@ -1,19 +1,13 @@
+import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
+
 export type MoviesViewMode = 'grid' | 'list';
 
 const STORAGE_KEY = 'movies-view';
 
 export function readMoviesViewMode(): MoviesViewMode {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === 'grid' ? 'grid' : 'list';
-  } catch {
-    return 'list';
-  }
+  return safeLocalStorageGet(STORAGE_KEY) === 'grid' ? 'grid' : 'list';
 }
 
 export function persistMoviesViewMode(mode: MoviesViewMode): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, mode);
-  } catch {
-    return;
-  }
+  safeLocalStorageSet(STORAGE_KEY, mode);
 }

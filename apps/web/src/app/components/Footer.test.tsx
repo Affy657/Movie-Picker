@@ -10,6 +10,7 @@ import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapp
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { UserProfile } from '@/features/auth/types';
 import type { BeforeInstallPromptEvent } from '@/shared/pwa/pwaInstall';
+import { PopcornOpenContext } from '@/shared/contexts/PopcornTapContext';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 
@@ -143,6 +144,51 @@ describe('Footer navigation', () => {
   });
 });
 
+describe('Footer mini-game', () => {
+  const member = {
+    userId: 'u1',
+    displayName: 'Alice',
+    emailMasked: 'a***@test.local',
+    handle: 'alice',
+  } as UserProfile;
+
+  function renderFooterWithGame(user: UserProfile | null) {
+    const openGame = vi.fn();
+    const client = createTestQueryClient();
+    if (user) client.setQueryData(queryKeys.auth.me, user);
+    render(
+      <AppTestProviders client={client}>
+        <MemoryRouter>
+          <PopcornOpenContext.Provider value={openGame}>
+            <Footer />
+          </PopcornOpenContext.Provider>
+        </MemoryRouter>
+      </AppTestProviders>
+    );
+    return openGame;
+  }
+
+  it.each([
+    ['a visitor', null],
+    ['a member', member],
+  ])('opens the Pop-corn game from the running bucket for %s', async (_reader, user) => {
+    const openGame = renderFooterWithGame(user);
+
+    const entry = screen.getByRole('button', { name: 'Mini-jeu Pop-corn' });
+    expect(entry).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.setup().click(entry);
+
+    expect(openGame).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the game out of the navigation column', () => {
+    renderFooterWithGame(member);
+
+    const nav = screen.getByText('Navigation').parentElement!;
+    expect(within(nav).queryByRole('button', { name: 'Mini-jeu Pop-corn' })).toBeNull();
+  });
+});
+
 describe('Footer source code', () => {
   it('links the GitHub repository of the project, not the author profile', () => {
     renderFooter();
@@ -181,7 +227,7 @@ describe('Footer cookie consent', () => {
 
     await user.click(screen.getByRole('button', { name: 'Gérer les cookies' }));
     const dialog = screen.getByRole('dialog', { name: 'Gestion des cookies' });
-    const analytics = within(dialog).getByRole('checkbox', { name: 'Analyse' });
+    const analytics = within(dialog).getByRole('switch', { name: 'Analyse' });
     expect(analytics).toBeChecked();
 
     await user.click(analytics);
@@ -199,6 +245,12 @@ describe('Footer PWA install', () => {
   it('affiche le bouton d’installation sous le slogan', () => {
     renderFooter();
     expect(screen.getByRole('button', { name: /installer l['’]app/i })).toBeInTheDocument();
+  });
+
+  it('shows a download icon in the install button', () => {
+    renderFooter();
+    const install = screen.getByRole('button', { name: /installer l['’]app/i });
+    expect(install.querySelector('svg.lucide-download')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('opens the generic guide on click without a native prompt', async () => {

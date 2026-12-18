@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Tooltip from '@/shared/components/Tooltip';
+import styles from '@/shared/components/Tooltip.module.css';
 
 function renderTooltip(props?: Partial<Parameters<typeof Tooltip>[0]>) {
   return render(
@@ -59,5 +60,17 @@ describe('Tooltip', () => {
   it('applies the requested placement through data-placement', () => {
     renderTooltip({ placement: 'bottom' });
     expect(screen.getByText('Notifications')).toHaveAttribute('data-placement', 'bottom');
+  });
+
+  it('underlines a focusable trigger to hint at its help bubble', () => {
+    const { container } = renderTooltip({ focusable: true });
+    expect(container.firstElementChild?.className).toContain(styles.underline);
+  });
+
+  it('keeps a focusable trigger in the tab order without the underline when asked', () => {
+    const { container } = renderTooltip({ focusable: true, underline: false });
+    const wrapper = container.firstElementChild;
+    expect(wrapper).toHaveAttribute('tabindex', '0');
+    expect(wrapper?.className).not.toContain(styles.underline);
   });
 });

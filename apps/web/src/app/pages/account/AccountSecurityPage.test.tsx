@@ -1,15 +1,16 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import AccountPage from '@/app/pages/account/AccountPage';
+import settingsStyles from '@/shared/components/SettingsSection.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { TEST_API_V1, activeSessionsHandler, passkeysHandler } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const RESEND_URL = `${TEST_API_V1}/auth/me/email-verification`;
 
@@ -49,20 +50,17 @@ function signedInAs(emailVerifiedAt: string | null) {
 }
 
 describe('AccountSecurityPage, address confirmation', () => {
-  const server = setupServer(activeSessionsHandler(), passkeysHandler());
+  setBaseHandlers(activeSessionsHandler(), passkeysHandler());
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     setSessionHint();
     stubDesktop();
   });
   afterEach(() => {
-    server.resetHandlers();
     clearSessionHint();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('reminds me that my address is not confirmed, and flags the section in the menu', async () => {
     server.use(signedInAs(null));
@@ -72,6 +70,21 @@ describe('AccountSecurityPage, address confirmation', () => {
     expect(await screen.findByText(/adresse non confirmée/i)).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /connexion et sécurité.*action requise/i })
+    ).toBeInTheDocument();
+  });
+
+  it('says the address is not confirmed on the email line itself, the resend button beside it', async () => {
+    server.use(signedInAs(null));
+
+    renderSecurity();
+
+    const notice = await screen.findByText(/adresse non confirmée/i);
+    expect(notice.closest(`.${settingsStyles.attention}`)).toBeNull();
+    const emailLine = notice.closest(`.${settingsStyles.row}`);
+    expect(emailLine).not.toBeNull();
+    expect(emailLine).toHaveTextContent('lea@test.local');
+    expect(
+      within(emailLine as HTMLElement).getByRole('button', { name: /renvoyer/i })
     ).toBeInTheDocument();
   });
 

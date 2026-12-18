@@ -14,6 +14,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class PostersController : ControllerBase
 {
     [HttpGet("{posterKey}")]
+    [EndpointSummary("Get a stored poster")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PostersPolicy)]
     [Produces("image/jpeg", "image/png", "image/webp")]
@@ -30,6 +31,7 @@ public sealed class PostersController : ControllerBase
     }
 
     [HttpGet("tmdb/{size}/{file}")]
+    [EndpointSummary("Get a TMDB poster through the API cache")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PostersPolicy)]
     [Produces("image/jpeg", "image/png", "image/webp")]

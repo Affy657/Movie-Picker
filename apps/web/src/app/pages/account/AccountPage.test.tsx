@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import type { UserProfile } from '@/features/auth/types';
@@ -10,6 +9,9 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1, authMeGuestHandler } from '@/mocks/handlers';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
+import { server } from '@/mocks/server';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
 
 function renderAccount(initialPath = '/settings') {
   return render(
@@ -24,15 +26,13 @@ function renderAccount(initialPath = '/settings') {
 }
 
 describe('AccountPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     localStorage.setItem('moviepicker-ui-preference', 'light');
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it('shows the preferences (language and theme) and sends uiTheme to the profile PATCH', async () => {
     const user = userEvent.setup();
@@ -71,6 +71,76 @@ describe('AccountPage (MSW)', () => {
     const darkRadio = await screen.findByRole('radio', { name: /sombre/i });
     await user.click(darkRadio);
     await waitFor(() => expect(patchedTheme).toBe('dark'));
+  });
+
+  it('shows the Paramètres title above the rubrics on a computer', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    renderAccount('/settings/apparence');
+
+    const title = await screen.findByRole('heading', { name: 'Paramètres', level: 1 });
+    expect(title).not.toHaveClass('visually-hidden');
+  });
+
+  it('on a phone: the title shows on the rubric list, the back link names it on a rubric', async () => {
+    stubMatchMedia((query) => query.includes('max-width'));
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    const { unmount } = renderAccount('/settings');
+    expect(await screen.findByRole('heading', { name: 'Paramètres', level: 1 })).not.toHaveClass(
+      'visually-hidden'
+    );
+    unmount();
+
+    renderAccount('/settings/apparence');
+    expect(await screen.findByRole('heading', { name: 'Paramètres', level: 1 })).toHaveClass(
+      'visually-hidden'
+    );
+  });
+
+  it('turns vibrations off on a phone that vibrates, and keeps the choice', async () => {
+    const user = userEvent.setup();
+    const vibrate = stubVibrate();
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    renderAccount('/settings/apparence');
+
+    const vibrations = await screen.findByRole('switch', { name: /vibrations/i });
+    expect(vibrations).toBeChecked();
+    await user.click(vibrations);
+    expect(vibrations).not.toBeChecked();
+    expect(localStorage.getItem('mp.haptics')).toBe('off');
+
+    await user.click(vibrations);
+    expect(vibrations).toBeChecked();
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    removeVibrate();
+    localStorage.removeItem('mp.haptics');
+  });
+
+  it('offers no vibration setting on a device that cannot vibrate', async () => {
+    server.use(
+      http.get(`${TEST_API_V1}/auth/me`, () =>
+        apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u-acc', displayName: 'Pat' }))
+      )
+    );
+
+    renderAccount('/settings/apparence');
+
+    expect(await screen.findByRole('heading', { name: 'Apparence' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /vibrations/i })).not.toBeInTheDocument();
   });
 
   it('lets me pick my colour in the appearance', async () => {

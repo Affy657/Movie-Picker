@@ -86,6 +86,9 @@ public sealed class MovieShowcaseEndpointTests : IClassFixture<MoviePickerApplic
 
     private static HttpResponseMessage ThemeDiscoveries(string pathAndQuery)
     {
+        if (pathAndQuery.StartsWith("/3/movie/", StringComparison.Ordinal))
+            return TmdbJson("""{ "id": 550, "title": "Fight Club", "release_date": "1999-10-15", "poster_path": "/fight-club.jpg" }""");
+
         if (!pathAndQuery.StartsWith("/3/discover/movie", StringComparison.Ordinal))
             return new HttpResponseMessage(HttpStatusCode.NotFound);
 

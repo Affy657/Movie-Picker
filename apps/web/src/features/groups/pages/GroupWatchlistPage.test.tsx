@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -16,18 +15,21 @@ import {
   type MockListPerson,
 } from '@/mocks/handlers';
 import GroupWatchlistPage from './GroupWatchlistPage';
+import { server } from '@/mocks/server';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
 
 const signedIn = http.get(`${TEST_API_V1}/auth/me`, () =>
@@ -58,15 +60,10 @@ function renderPage(state?: unknown) {
 }
 
 describe('GroupWatchlistPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the list under a link back to its group, with who added each film', async () => {
     server.use(signedIn, ...createWatchlistHandlers([]), ...createGroupWatchlistHandlers([JEUDIS]));
@@ -152,9 +149,7 @@ describe('GroupWatchlistPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText(
-        'Notez ici les films que vous voulez voir ensemble. Tout le groupe peut la remplir.'
-      )
+      await screen.findByText('Les films à voir ensemble. Tout le groupe peut en ajouter.')
     ).toBeInTheDocument();
   });
 

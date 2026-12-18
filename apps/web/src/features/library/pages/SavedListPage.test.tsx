@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -17,6 +16,7 @@ import {
   type MockSavedList,
 } from '@/mocks/handlers';
 import SavedListPage from './SavedListPage';
+import { server } from '@/mocks/server';
 
 const PROFILE = buildUserProfile({
   userId: 'u1',
@@ -122,15 +122,10 @@ function gridTitles(name: string) {
 }
 
 describe('SavedListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the saved saga under Mes listes like its row there, with its summary and its films in the order of the saga', async () => {
     server.use(...useServer());
@@ -201,6 +196,50 @@ describe('SavedListPage', () => {
     expect(
       screen.getByRole('menuitem', { name: 'Voir la sélection dans Explorer' })
     ).toHaveAttribute('href', '/films/theme/frissons');
+  });
+
+  it('turns the places of the Letterboxd top 500 off on the cards from the ⋯ menu', async () => {
+    let patched: unknown = null;
+    const top: MockSavedList = {
+      id: 's3',
+      sourceType: 'letterboxdTop',
+      sourceId: 'top-500',
+      name: 'Top 500 Letterboxd',
+      items: [film(12493, 'Entre le ciel et l’enfer', '1963')],
+    };
+    server.use(
+      http.patch(`${TEST_API_V1}/saved-lists/s3`, async ({ request }) => {
+        patched = await request.clone().json();
+      }),
+      ...useServer([top])
+    );
+    const user = userEvent.setup();
+    renderPage('/listes/enregistrees/s3');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Top 500 Letterboxd' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Classement Letterboxd')).toBeInTheDocument();
+    expect(sortChoices(await openSortMenu(user, 'Classement'))).toEqual([
+      'Classement',
+      'Titre',
+      'Année',
+    ]);
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Actions de la liste' }));
+    const setting = screen.getByRole('menuitemcheckbox', {
+      name: /Afficher le rang sur les cartes/,
+    });
+    expect(setting).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitem', { name: 'Voir le classement' })).toHaveAttribute(
+      'href',
+      '/films/top-500-letterboxd'
+    );
+
+    await user.click(setting);
+
+    await waitFor(() => expect(patched).toEqual({ showsRanksOnCards: false }));
+    expect(setting).toHaveAttribute('aria-checked', 'false');
   });
 
   it('lists the copy, the saga in Explorer and the unsaving in the ⋯ menu', async () => {
@@ -288,6 +327,7 @@ describe('SavedListPage', () => {
           unavailable: true,
           unavailableReason: null,
           copyAvailable: false,
+          showsRanksOnCards: false,
           items: [],
         });
       }),
@@ -315,7 +355,7 @@ describe('SavedListPage', () => {
       sourceType: 'memberList',
       sourceId: 'l9',
       name: 'Ciné coréen',
-      creator: { handle: 'alice2', displayName: 'Alice Martin', avatarId: null },
+      creator: { handle: 'alice2', displayName: 'Alice Martin', avatarId: null, avatarFrame: null },
       items: [film(670, 'Old Boy', '2003', true), film(4553, 'Memories of Murder', '2003')],
     };
 

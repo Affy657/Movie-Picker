@@ -6,7 +6,7 @@ import type { MyEventSummary } from '@/features/events/types';
 import { LocaleProvider } from '@/shared/i18n';
 import { eventScheduledStartUtcMs } from '@/shared/utils/eventScheduled';
 import UpcomingEventCard, { upcomingCardPosters } from './UpcomingEventCard';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 
 const base = buildMyEventSummary({
   id: 'e1',
@@ -29,10 +29,10 @@ const base = buildMyEventSummary({
     { title: 'Minuit à Kyoto', posterPath: null },
   ],
   participantsPreview: [
-    { pseudo: 'Léa', avatarId: '' },
-    { pseudo: 'Nico', avatarId: '' },
-    { pseudo: 'Inès', avatarId: '' },
-    { pseudo: 'Sam', avatarId: '' },
+    { pseudo: 'Léa', avatarId: '', avatarFrame: null },
+    { pseudo: 'Nico', avatarId: '', avatarFrame: null },
+    { pseudo: 'Inès', avatarId: '', avatarFrame: null },
+    { pseudo: 'Sam', avatarId: '', avatarFrame: null },
   ],
 });
 
@@ -56,7 +56,7 @@ describe('UpcomingEventCard', () => {
     expect(within(link).getByText('6 participants, 6 films')).toBeInTheDocument();
     expect(within(link).getByText('16')).toBeInTheDocument();
     expect(within(link).getByText(/vendredi 16 nov/i)).toBeInTheDocument();
-    expect(within(link).getByText('Commence dans')).toHaveTextContent(/Commence dans \d+ j/);
+    expect(within(link).getByText('Dans')).toHaveTextContent(/^Dans \d+ j$/);
     expect(within(link).getByText('+2')).toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe('UpcomingEventCard', () => {
     try {
       renderCard({ ...base, date: '2026-11-14', time: '20:00' });
 
-      expect(screen.getByText('Commence dans')).toHaveTextContent('Commence dans 2 j');
+      expect(screen.getByText('Dans')).toHaveTextContent('Dans 2 j');
     } finally {
       vi.useRealTimers();
     }
@@ -102,7 +102,7 @@ describe('UpcomingEventCard', () => {
     expect(
       upcomingCardPosters({
         ...base,
-        winnerMovies: [{ title: 'Orbite basse', posterPath: '/b.jpg' }],
+        winnerMovies: [buildMyEventWinner({ title: 'Orbite basse', posterPath: '/b.jpg' })],
       }).map((movie) => movie.title)
     ).toEqual(['Orbite basse', 'Le Dernier Projectionniste', 'Minuit à Kyoto']);
   });
@@ -111,7 +111,7 @@ describe('UpcomingEventCard', () => {
     renderCard({ ...base, hasVoted: false });
 
     expect(screen.getByText('À vous de voter')).toBeInTheDocument();
-    expect(screen.queryByText('Commence dans')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dans')).not.toBeInTheDocument();
   });
 
   it('asks for the first movie and shows an empty slot when nothing is proposed', () => {
@@ -126,7 +126,7 @@ describe('UpcomingEventCard', () => {
     renderCard({
       ...base,
       hasVoted: false,
-      winnerMovies: [{ title: 'Orbite basse', posterPath: '/b.jpg' }],
+      winnerMovies: [buildMyEventWinner({ title: 'Orbite basse', posterPath: '/b.jpg' })],
     });
 
     expect(screen.queryByText('À vous de voter')).not.toBeInTheDocument();

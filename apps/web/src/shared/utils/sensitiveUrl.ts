@@ -1,4 +1,6 @@
-export const SENSITIVE_QUERY_PARAMETERS = ['host', 'token', 'api_key'] as const;
+import { GUEST_RETURN_PARAM } from '@/shared/utils/guestReturnLink';
+
+export const SENSITIVE_QUERY_PARAMETERS = ['host', 'token', 'api_key', GUEST_RETURN_PARAM] as const;
 
 const SENSITIVE_QUERY_KEYS = new Set<string>(SENSITIVE_QUERY_PARAMETERS);
 
@@ -9,6 +11,8 @@ export const REDACTED_QUERY_VALUE = '***';
 const URL_SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
 
 const WHITESPACE_RUN = /(\s+)/;
+
+const GUEST_RETURN_FRAGMENT = new RegExp(String.raw`#${GUEST_RETURN_PARAM}=[^\s#]*`, 'gi');
 
 const INVITE_PAGE_SEGMENTS = new Set(['l', 'g']);
 
@@ -102,5 +106,8 @@ function redactQuery(url: string): string {
 }
 
 export function redactSensitiveUrl(url: string): string {
-  return redactQuery(redactPaths(url));
+  return redactQuery(redactPaths(url)).replace(
+    GUEST_RETURN_FRAGMENT,
+    `#${GUEST_RETURN_PARAM}=${REDACTED_QUERY_VALUE}`
+  );
 }

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson } from '@/mocks/apiJson';
 import { LocaleProvider } from '@/shared/i18n';
@@ -11,6 +10,7 @@ import ProposeIdeaButton from '@/app/components/ProposeIdeaButton';
 import modalStyles from '@/shared/components/Modal.module.css';
 import sheetStyles from '@/shared/components/Sheet.module.css';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
+import { server } from '@/mocks/server';
 
 function renderButton(path = '/e/soiree-cine') {
   return render(
@@ -34,14 +34,9 @@ async function fillForm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('ProposeIdeaButton', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   beforeAll(() => {
     localStorage.setItem('moviepicker-locale', 'fr');

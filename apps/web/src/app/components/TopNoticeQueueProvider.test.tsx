@@ -7,7 +7,7 @@ import {
   TOP_NOTICE_ORDER,
   useTopNoticeTurn,
   type TopNoticeId,
-} from '@/app/components/topNoticeQueue';
+} from '@/shared/hooks/topNoticeQueue';
 
 function NoticeProbe({ id }: Readonly<{ id: TopNoticeId }>) {
   const [wanted, setWanted] = useState(true);

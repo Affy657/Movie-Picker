@@ -25,6 +25,7 @@ public static class NotificationPreferenceDefaults
             [UserNotificationType.HostRoleReceived] = true,
             [UserNotificationType.GroupPoll] = true,
             [UserNotificationType.YearReview] = true,
+            [UserNotificationType.StreamingArrival] = true,
         };
 
     public static bool For(UserNotificationType type)

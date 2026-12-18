@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson } from '@/mocks/apiJson';
 import { LocaleProvider } from '@/shared/i18n';
@@ -18,6 +17,7 @@ import {
   useRemoveListItem,
   useUpdateList,
 } from './useLists';
+import { server } from '@/mocks/server';
 
 type ListsApi = typeof import('@/features/library/api/listsApi');
 
@@ -62,12 +62,6 @@ function useListsProbe() {
 }
 
 describe('lists hooks', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('reads the created lists of the account', async () => {
     server.use(...createListsHandlers([{ id: 'l1', name: 'Halloween', items: [scream] }]));
 

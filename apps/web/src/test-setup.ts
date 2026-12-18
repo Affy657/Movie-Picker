@@ -1,6 +1,24 @@
 import '@testing-library/jest-dom/vitest';
-import { beforeEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { listenFailingUnhandledRequests, server, takeUnhandledRequests } from '@/mocks/server';
 import { loadLocale } from '@/shared/i18n';
+
+function failOnUnhandledRequests(): void {
+  const unhandled = takeUnhandledRequests();
+  if (unhandled.length > 0) {
+    throw new Error(`Requests that no mock handler answered:\n${unhandled.join('\n')}`);
+  }
+}
+
+beforeAll(() => listenFailingUnhandledRequests());
+afterEach(() => {
+  server.resetHandlers();
+  failOnUnhandledRequests();
+});
+afterAll(() => {
+  server.close();
+  failOnUnhandledRequests();
+});
 
 if (!('AnimationEvent' in window)) {
   class AnimationEventStub extends Event {
@@ -47,6 +65,7 @@ const canvas2dStub = {
   closePath: noop,
   moveTo: noop,
   lineTo: noop,
+  bezierCurveTo: noop,
   arc: noop,
   fill: noop,
   stroke: noop,
@@ -71,6 +90,11 @@ HTMLCanvasElement.prototype.getContext = function mockCanvasGetContext(
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = function scrollIntoView() {};
 }
+
+HTMLMediaElement.prototype.play = function play() {
+  return Promise.resolve();
+};
+HTMLMediaElement.prototype.pause = function pause() {};
 
 if (!HTMLDialogElement.prototype.showModal) {
   HTMLDialogElement.prototype.showModal = function showModal() {

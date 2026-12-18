@@ -14,6 +14,7 @@ import {
   postEventWheelAnnounce,
   postEventWinner,
 } from '@/features/events/api/eventsApi';
+import { wheelSound } from '@/features/events/lib/wheelSound';
 
 vi.mock('@/features/events/api/eventsApi', () => ({
   postEventWheel: vi.fn(),
@@ -22,6 +23,10 @@ vi.mock('@/features/events/api/eventsApi', () => ({
   postEventClose: vi.fn(),
   deleteEventWheel: vi.fn(),
   deleteEventWinner: vi.fn(),
+}));
+
+vi.mock('@/features/events/lib/wheelSound', () => ({
+  wheelSound: { unlock: vi.fn(), tick: vi.fn(), fanfare: vi.fn() },
 }));
 
 const winner = { id: 'mov1', title: 'Dune', tmdbId: 1 } as MovieData;
@@ -59,6 +64,15 @@ describe('useEventWheel : annonce du gagnant', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.clearAllMocks();
+  });
+
+  it('opens the sound within the launch press, before the server answers', () => {
+    vi.mocked(postEventWheel).mockReturnValue(new Promise(() => {}));
+    const { result } = renderWheel();
+
+    act(() => result.current.launch());
+
+    expect(wheelSound.unlock).toHaveBeenCalledOnce();
   });
 
   it("n'annonce rien tant que la roue tourne", async () => {
@@ -572,7 +586,7 @@ describe('useEventWheel: a draw made elsewhere', () => {
     expect(result.current.canRelaunchFromModal).toBe(false);
   });
 
-  it('shows the guest the slices the draw weighed, with their chances', () => {
+  it('shows the guest the slices the draw weighed', () => {
     const weighted = {
       ...guestNight,
       config: { winnerCount: 1, wheelMode: 'weightedByVotes' },
@@ -582,7 +596,6 @@ describe('useEventWheel: a draw made elsewhere', () => {
     rerender({ event: drawnJustNow(weighted) });
 
     expect(result.current.spinWeights).toEqual([2, 1]);
-    expect(result.current.weightedDraw).toBe(true);
   });
 
   it('lets the guest see the winner after the spin, without announcing it on the host behalf', () => {

@@ -67,7 +67,7 @@ function saveListSlot(
 function backOf(variant: CatalogListVariant, t: Translate) {
   return variant === 'collection'
     ? { to: ROUTES.movieCollections, label: t('showcase.sections.collectionsTitle') }
-    : { to: ROUTES.home, label: t('showcase.backToHome') };
+    : { to: ROUTES.showcaseThemes, label: t('showcase.sections.themeTitle') };
 }
 
 function catalogName(
@@ -134,7 +134,7 @@ export default function CatalogListPage({ variant }: Readonly<{ variant: Catalog
       <ListNotFound
         title={t('showcase.unknownSelection')}
         message={t('showcase.unknownSelectionMessage')}
-        back={{ to: ROUTES.home, label: t('showcase.backToHome') }}
+        back={{ to: ROUTES.home, label: t('nav.home') }}
       />
     );
   }

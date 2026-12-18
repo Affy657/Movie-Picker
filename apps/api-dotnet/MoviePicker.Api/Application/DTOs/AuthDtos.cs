@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using MoviePicker.Api.Application.Avatars;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.TriggerWarnings;
 
@@ -60,6 +61,7 @@ public sealed class UserProfileResponse
 {
     public string UserId { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
+    public bool IsGuest { get; init; }
 
     public string EmailMasked { get; init; } = string.Empty;
     public string Email { get; init; } = string.Empty;
@@ -72,6 +74,7 @@ public sealed class UserProfileResponse
     public string AvatarId { get; init; } = string.Empty;
     public string? AvatarPhotoId { get; init; }
     public string GeneratedAvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
     public string Handle { get; init; } = string.Empty;
     public string? Bio { get; init; }
     public bool IsProfilePublic { get; init; } = true;

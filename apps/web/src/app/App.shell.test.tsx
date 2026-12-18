@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { letterboxdSyncReport, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -12,6 +11,7 @@ import { AppRoutesWithErrorBoundary } from '@/app/App';
 import { ROUTE_CHUNKS } from '@/app/routeChunks';
 import { ROUTES } from '@/app/routes';
 import { MOVED_ORIGIN_NOTICE_KEY } from '@/shared/pwa/movedOrigin';
+import { server } from '@/mocks/server';
 
 type StubbedChunk = 'donate' | 'tech' | 'legalNotice' | 'privacyPolicy';
 
@@ -144,14 +144,9 @@ const SHELL_DIALOGS: ReadonlyArray<
 ];
 
 describe('App shell across navigations', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.restoreAllMocks();
   });
-  afterAll(() => server.close());
   beforeEach(() => {
     localStorage.removeItem('moviepicker-consent');
     localStorage.removeItem(MOVED_ORIGIN_NOTICE_KEY);

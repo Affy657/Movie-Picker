@@ -1,4 +1,5 @@
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
@@ -9,7 +10,8 @@ public sealed record DisplayedPerson(
     string? PublicHandle,
     string DisplayName,
     string AvatarId,
-    AccentColor AccentColor = AccentColor.Default)
+    AccentColor AccentColor = AccentColor.Default,
+    AvatarFrame? AvatarFrame = null)
 {
     public static DisplayedPerson From(User user) =>
         new(
@@ -18,7 +20,8 @@ public sealed record DisplayedPerson(
             PublicOrNull(user.IsProfilePublic, user.Handle),
             user.DisplayName,
             user.DisplayedAvatarId,
-            user.AccentColor);
+            user.AccentColor,
+            user.AvatarFrame);
 
     public static DisplayedPerson From(UserCard card) =>
         new(
@@ -27,7 +30,8 @@ public sealed record DisplayedPerson(
             PublicOrNull(card.IsProfilePublic, card.Handle),
             card.DisplayName,
             card.DisplayedAvatarId,
-            card.AccentColor);
+            card.AccentColor,
+            card.AvatarFrame);
 
     public static DisplayedPerson Unknown(string userId) =>
         new(userId, string.Empty, null, string.Empty, string.Empty);

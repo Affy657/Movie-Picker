@@ -75,7 +75,7 @@ public static class AuthenticationExtensions
             });
         }
 
-        services.AddAuthorization();
+        services.AddAuthorization(AuthPolicies.Configure);
         return services;
     }
 

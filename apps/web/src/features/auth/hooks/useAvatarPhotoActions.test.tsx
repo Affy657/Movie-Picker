@@ -1,6 +1,5 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import type { ReactNode } from 'react';
@@ -10,21 +9,18 @@ import { TEST_API_V1 } from '@/mocks/handlers';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import type { UserProfile } from '@/features/auth/types';
+import { server } from '@/mocks/server';
 
 const PHOTO_ID = 'photo:0123456789abcdef0123456789abcdef';
 
 const profile = buildUserProfile();
 
 describe('useAvatarPhotoActions', () => {
-  const server = setupServer();
   const received: unknown[] = [];
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     received.length = 0;
   });
-  afterAll(() => server.close());
 
   function renderActions() {
     const client = createTestQueryClient();

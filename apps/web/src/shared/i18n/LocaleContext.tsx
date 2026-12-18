@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { isLocaleCode, loadLocale, loadedLocale, type Locale, type LocaleCode } from './locales';
+import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 
 const STORAGE_KEY = 'moviepicker-locale';
 
@@ -36,11 +37,8 @@ let activeLocale: LocaleCode | null = null;
 
 function storedLocale(): LocaleCode {
   if (globalThis.window === undefined) return DEFAULT_LOCALE;
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored != null && isLocaleCode(stored)) return stored;
-  } catch {}
-  return DEFAULT_LOCALE;
+  const stored = safeLocalStorageGet(STORAGE_KEY);
+  return stored != null && isLocaleCode(stored) ? stored : DEFAULT_LOCALE;
 }
 
 export function preferredLocale(): LocaleCode {
@@ -57,9 +55,7 @@ function forgetActiveLocale(): void {
 }
 
 function persistLocale(code: LocaleCode): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, code);
-  } catch {}
+  safeLocalStorageSet(STORAGE_KEY, code);
 }
 
 export function LocaleProvider({ children }: Readonly<{ children: ReactNode }>) {

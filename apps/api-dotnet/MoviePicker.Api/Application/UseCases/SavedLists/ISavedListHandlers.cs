@@ -26,6 +26,11 @@ public interface IUnsaveListHandler
     Task HandleAsync(string userId, string savedListId, CancellationToken ct = default);
 }
 
+public interface IPatchSavedListHandler
+{
+    Task HandleAsync(string userId, string savedListId, PatchSavedListRequest request, CancellationToken ct = default);
+}
+
 public interface ICopySavedListHandler
 {
     Task<MovieListResponse> HandleAsync(

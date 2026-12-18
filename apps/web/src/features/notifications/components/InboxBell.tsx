@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Bell } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -11,8 +12,28 @@ import styles from './InboxBell.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import CountBadge from '@/shared/components/CountBadge';
 import { iconButtonClass } from '@/shared/components/IconButton';
+import { popElementIn, pulseElement, swingElement } from '@/shared/utils/motion';
+import { syncAppBadge } from '@/shared/pwa/appBadge';
 
 const INBOX_POLL_INTERVAL_MS = 60_000;
+
+function useNewNotificationMotion(unreadCount: number | undefined) {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const previous = useRef(unreadCount);
+
+  useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = unreadCount;
+    if (before === undefined || unreadCount === undefined || unreadCount <= before) return;
+    const link = linkRef.current;
+    swingElement(link?.querySelector('svg'));
+    const badge = link?.querySelector(`.${styles.badge}`);
+    if (before === 0) popElementIn(badge);
+    else pulseElement(badge);
+  }, [unreadCount]);
+
+  return linkRef;
+}
 
 export default function InboxBell() {
   const { t } = useTranslation();
@@ -24,11 +45,18 @@ export default function InboxBell() {
   });
 
   const unreadCount = unreadCountQuery.data?.unreadCount ?? 0;
+  const knownUnreadCount = unreadCountQuery.data?.unreadCount;
+
+  useEffect(() => {
+    if (knownUnreadCount !== undefined) void syncAppBadge(knownUnreadCount);
+  }, [knownUnreadCount]);
   const displayCount = unreadCount > 9 ? '9+' : String(unreadCount);
+  const linkRef = useNewNotificationMotion(unreadCountQuery.data?.unreadCount);
 
   return (
     <Tooltip label={t('notifications.inboxAriaLabel')} placement="bottom">
       <Link
+        ref={linkRef}
         to={ROUTES.notifications}
         className={iconButtonClass()}
         aria-label={

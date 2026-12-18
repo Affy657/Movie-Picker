@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { mockWatchlistItem, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -13,9 +12,12 @@ import {
 } from '@/test-utils/titleItems';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
+import { personalYearReview } from '@/test-utils/yearReview';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
 import HomePage from '@/app/pages/HomePage';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
+import { server } from '@/mocks/server';
+import { resetSessionHintMemoryForTests } from '@/features/auth/session-hint';
 
 function showcaseItems(prefix: string, count: number) {
   return Array.from({ length: count }, (_, index) =>
@@ -159,16 +161,11 @@ function renderPage(initialEntry = '/') {
 }
 
 describe('HomePage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('comes back on the genre and the platform picked before leaving', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
@@ -297,14 +294,38 @@ describe('HomePage', () => {
     await waitFor(() => expect(requested).toEqual(expect.arrayContaining(LOWER_ROWS)));
   });
 
-  it('ouvre sur un titre de niveau un et son introduction', () => {
+  it('opens on the big question for a member without a night ahead', async () => {
+    server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
+    expect(
+      await screen.findByRole('heading', { name: /on regarde quoi ce soir/i, level: 1 })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('search')).not.toBeInTheDocument();
+  });
+
+  it('presents the app to a visitor without a session, before any search', () => {
+    localStorage.removeItem('mp.session-hint');
+    resetSessionHintMemoryForTests();
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
 
     expect(
-      screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })
+      screen.getByRole('heading', { name: /sans y passer la soirée/i, level: 1 })
     ).toBeInTheDocument();
-    expect(screen.getByText(/parcourez les sélections/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voir la vidéo (2 min)' })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/chercher un film/i)).not.toBeInTheDocument();
+  });
+
+  it('keeps the member top empty while a remembered session loads, then presents the app if it is gone', async () => {
+    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
+    renderPage();
+
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /sans y passer la soirée/i, level: 1 })
+    ).toBeInTheDocument();
   });
 
   it('aligns the rows on a single heading level under the h1', async () => {
@@ -320,7 +341,7 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', { name: /sagas et collections/i, level: 2 })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
       await screen.findByRole('heading', { name: 'trending 1', level: 3 })
     ).toBeInTheDocument();
@@ -337,14 +358,15 @@ describe('HomePage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/film/1000-trending-1');
   });
 
-  it('most proposed: a ranked list with the year, the genre and the night count', async () => {
+  it('most proposed: six ranked rows with the year and the genre, no night count, a link to the ten', async () => {
     server.use(
       authMeGuestHandler,
       collectionsHandler,
       http.get(`${TEST_API_V1}/movies/showcase`, ({ request }) => {
         const section = requestedShowcaseSection(request);
-        const items = showcaseItems(section, 3).map((item, index) =>
-          section === 'most-proposed' ? { ...item, rank: index + 1, eventCount: 3 } : item
+        const items = showcaseItems(section, section === 'most-proposed' ? 10 : 3).map(
+          (item, index) =>
+            section === 'most-proposed' ? { ...item, rank: index + 1, eventCount: 3 } : item
         );
         return apiJson<'MovieShowcaseListResponse'>({
           section,
@@ -361,12 +383,16 @@ describe('HomePage', () => {
       await screen.findByRole('heading', { name: 'Les plus proposés', level: 2 })
     ).closest('section') as HTMLElement;
     const rows = await within(section).findAllByRole('listitem');
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(6);
+    expect(within(section).getByRole('link', { name: /voir les 10 films/i })).toHaveAttribute(
+      'href',
+      '/films/les-plus-proposes'
+    );
     const first = rows[0] as HTMLElement;
     expect(within(first).getByText('1')).toBeInTheDocument();
     expect(within(first).getByText('most-proposed 1')).toBeInTheDocument();
     expect(within(first).getByText('2024, Drame')).toBeInTheDocument();
-    expect(within(first).getByText('Dans 3 soirées')).toBeInTheDocument();
+    expect(within(section).queryByText(/soirée/i)).not.toBeInTheDocument();
 
     await userEvent.click(
       within(first).getByRole('button', {
@@ -544,7 +570,7 @@ describe('HomePage', () => {
     ) as HTMLElement;
     const tabs = within(section).getAllByRole('tab');
     expect(tabs.map((tab) => tab.textContent)).toEqual([
-      'Dans votre liste',
+      'À voir',
       'Recommandés',
       'Vos amis ont vu',
     ]);
@@ -554,7 +580,7 @@ describe('HomePage', () => {
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     const mineCard = within(section).getByText('Film de ma liste').closest('li');
     expect(mineCard).toHaveTextContent('2021');
-    expect(within(section).getByRole('link', { name: /voir ma liste/i })).toHaveAttribute(
+    expect(within(section).getByRole('link', { name: /^tout voir/i })).toHaveAttribute(
       'href',
       '/watchlist'
     );
@@ -566,6 +592,32 @@ describe('HomePage', () => {
     await userEvent.click(tabs[1] as HTMLElement);
     expect(await within(section).findByText('recommendations 1')).toBeInTheDocument();
     expect(within(section).getByText('Parce que vous avez aimé Inception')).toBeInTheDocument();
+  });
+
+  it('signed-in in December: leaves my year review to the account menu', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const reviewRequests: string[] = [];
+    server.use(
+      authedUserHandler,
+      showcaseHandler,
+      collectionsHandler,
+      ...personalHandlers,
+      http.get(`${TEST_API_V1}/users/me/year-reviews/:year`, ({ request }) => {
+        reviewRequests.push(request.url);
+        return apiJson<'PersonalYearReviewResponse'>(personalYearReview({ year: 2026 }));
+      })
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
+
+    expect(screen.queryByText('Mon bilan 2026')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /voir mon bilan/i })).not.toBeInTheDocument();
+    expect(reviewRequests).toEqual([]);
   });
 
   it('signed-in with only a watchlist: Pour vous keeps that single tab', async () => {
@@ -590,7 +642,7 @@ describe('HomePage', () => {
       within(section)
         .getAllByRole('tab')
         .map((tab) => tab.textContent)
-    ).toEqual(['Dans votre liste']);
+    ).toEqual(['À voir']);
   });
 
   it('hover, visitor: the poster offers no library action', async () => {
@@ -746,28 +798,6 @@ describe('HomePage', () => {
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('leads the search to the results page', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
-    renderPage();
-
-    await userEvent.type(screen.getByLabelText(/chercher un film/i), 'dune{enter}');
-
-    await waitFor(() => {
-      expect(screen.getByTestId('location')).toHaveTextContent('/films/recherche?q=dune');
-    });
-  });
-
-  it('starts a search from a suggested example', async () => {
-    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
-    renderPage();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Dune' }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('location')).toHaveTextContent('/films/recherche?q=Dune');
-    });
-  });
-
   it('exposes the streaming row with its platforms', async () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
@@ -778,6 +808,25 @@ describe('HomePage', () => {
     const tablist = screen.getByRole('tablist', { name: /plateforme/i });
     expect(within(tablist).getByRole('tab', { name: 'Netflix' })).toBeInTheDocument();
     expect(within(tablist).getByRole('tab', { name: 'Disney+' })).toBeInTheDocument();
+  });
+
+  it('shows each streaming platform by its logo, still named for screen readers', async () => {
+    server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
+    renderPage();
+
+    const tablist = await screen.findByRole('tablist', { name: /plateforme/i });
+    const tabs = within(tablist).getAllByRole('tab');
+    expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
+      'Netflix',
+      'Prime Video',
+      'Disney+',
+      'Canal+',
+      'Apple TV',
+    ]);
+    for (const tab of tabs) {
+      expect(tab).toHaveTextContent('');
+      expect(tab.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
   });
 
   it('shows no personal row to a visitor', async () => {
@@ -906,7 +955,7 @@ describe('HomePage', () => {
 
     expect((await screen.findAllByText(/momentanément indisponible/i)).length).toBeGreaterThan(0);
     expect(
-      screen.getByRole('heading', { name: /on regarde ce soir/i, level: 1 })
+      screen.getByRole('heading', { name: /sans y passer la soirée/i, level: 1 })
     ).toBeInTheDocument();
   });
 

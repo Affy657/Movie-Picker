@@ -111,7 +111,7 @@ describe('EventDetailHeader', () => {
     expect(screen.getByRole('heading', { name: 'Soirée ciné' })).toBeInTheDocument();
     expect(screen.getByText('lundi 15 juin à 19h00')).toBeInTheDocument();
     expect(screen.getByText('2 films')).toBeInTheDocument();
-    expect(screen.getByText('Commence dans')).toHaveTextContent('Commence dans 2 j 06 h');
+    expect(screen.getByText('Dans')).toHaveTextContent('Dans 2 j 06 h');
     expect(screen.queryByText(/votants/)).not.toBeInTheDocument();
   });
 
@@ -119,7 +119,7 @@ describe('EventDetailHeader', () => {
     renderHeader(<EventDetailHeader {...baseProps} countdownLabel="2 j 06 h" />);
     const when = screen.getByText('lundi 15 juin à 19h00').closest(`.${styles.when}`);
     const who = screen.getByTestId('participants-toggle').closest(`.${styles.who}`);
-    expect(when).toContainElement(screen.getByText('Commence dans'));
+    expect(when).toContainElement(screen.getByText('Dans'));
     expect(who).toContainElement(screen.getByText('2 films'));
   });
 
@@ -134,7 +134,7 @@ describe('EventDetailHeader', () => {
     expect(screen.queryByText('En suspens')).not.toBeInTheDocument();
   });
 
-  it('puts Back, share, calendar, settings and the actions above the title', () => {
+  it('puts the way home, share, calendar, settings and the actions above the title', () => {
     stubDesktopViewport(true);
     renderHeader(
       <EventDetailHeader
@@ -146,8 +146,8 @@ describe('EventDetailHeader', () => {
     );
     const bar = screen.getByRole('banner');
     const heading = screen.getByRole('heading', { name: 'Soirée ciné' });
+    expect(bar).toContainElement(screen.getByRole('link', { name: 'Accueil' }));
     for (const name of [
-      'Retour',
       /^partager$/i,
       /ajouter au calendrier/i,
       /paramètres de la soirée/i,

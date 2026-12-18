@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import clsx from 'clsx';
 import { useTablistKeyboard } from '@/shared/hooks/useTablistKeyboard';
 import { useRailScroll } from '@/shared/hooks/useRailScroll';
+import { animateElement, MOTION_EASE, MOTION_MS } from '@/shared/utils/motion';
 import CountBadge from './CountBadge';
 import styles from './Tabs.module.css';
 
@@ -52,6 +53,35 @@ function useWheelToHorizontal(listRef: RefObject<HTMLDivElement | null>) {
   }, [listRef]);
 }
 
+interface IndicatorPlace {
+  left: number;
+  width: number;
+}
+
+function useSlidingIndicator(listRef: RefObject<HTMLDivElement | null>, active: string) {
+  const placeRef = useRef<IndicatorPlace | null>(null);
+
+  useLayoutEffect(() => {
+    const indicator = listRef.current?.querySelector('[data-tab-indicator]');
+    const previous = placeRef.current;
+    if (!indicator) {
+      placeRef.current = null;
+      return;
+    }
+    const rect = indicator.getBoundingClientRect();
+    placeRef.current = { left: rect.left, width: rect.width };
+    if (!previous || rect.width <= 0) return;
+    const dx = Math.round(previous.left - rect.left);
+    if (dx === 0 && previous.width === rect.width) return;
+    const scale = Math.round((previous.width / rect.width) * 1000) / 1000;
+    animateElement(
+      indicator,
+      [{ transform: `translateX(${dx}px) scaleX(${scale})` }, { transform: 'none' }],
+      { duration: MOTION_MS.slide, easing: MOTION_EASE.reveal }
+    );
+  }, [active, listRef]);
+}
+
 function tabButtonId(idBase: string, key: string): string {
   return `${idBase}-tab-${key}`;
 }
@@ -67,12 +97,13 @@ interface TabsProps<T extends string> {
   onChange: (tab: T) => void;
   ariaLabel: string;
   className?: string;
-  variant?: 'underline' | 'pill' | 'chip';
+  variant?: 'underline' | 'pill' | 'chip' | 'logo';
 }
 
 function activeTabClass(variant: TabsProps<string>['variant']): string | undefined {
   if (variant === 'pill') return styles.pillTabActive;
   if (variant === 'chip') return styles.chipTabActive;
+  if (variant === 'logo') return styles.logoTabActive;
   return styles.tabActive;
 }
 
@@ -89,6 +120,7 @@ export function Tabs<T extends string>({
   const { onKeyDown, registerTab, tabIndexFor } = useTablistKeyboard(keys, active, onChange);
   const isPill = variant === 'pill';
   const isChip = variant === 'chip';
+  const isLogo = variant === 'logo';
   const listRef = useRef<HTMLDivElement>(null);
   const { canScrollBack, canScrollForward } = useRailScroll(listRef, tabs.length);
   useWheelToHorizontal(listRef);
@@ -106,13 +138,20 @@ export function Tabs<T extends string>({
     list.scrollTo({ left: list.scrollLeft + delta, behavior: 'instant' });
   }, [active]);
 
+  useSlidingIndicator(listRef, active);
+
   const fade = scrollFade(canScrollBack, canScrollForward);
+  const isUnderline = variant === 'underline';
 
   return (
     <div className={clsx(styles.listWrap, isPill && styles.pillWrap, className)}>
       <div
         ref={listRef}
-        className={clsx(styles.list, isPill && styles.pillList, isChip && styles.chipList)}
+        className={clsx(
+          styles.list,
+          isPill && styles.pillList,
+          (isChip || isLogo) && styles.chipList
+        )}
         role="tablist"
         tabIndex={-1}
         aria-label={ariaLabel}
@@ -137,6 +176,7 @@ export function Tabs<T extends string>({
                 styles.tab,
                 isPill && styles.pillTab,
                 isChip && styles.chipTab,
+                isLogo && styles.logoTab,
                 isActive && activeTabClass(variant)
               )}
               onClick={() => onChange(tab.key)}
@@ -146,6 +186,9 @@ export function Tabs<T extends string>({
               {tab.badge != null && (
                 <CountBadge value={tab.badge} tone="neutral" className={styles.tabBadge} />
               )}
+              {isActive && isUnderline ? (
+                <span className={styles.indicator} aria-hidden data-tab-indicator />
+              ) : null}
             </button>
           );
         })}

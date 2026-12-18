@@ -1,0 +1,15 @@
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rating {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.notRated {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

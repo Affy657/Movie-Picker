@@ -225,7 +225,7 @@ public sealed class RatingReminderPassTests
                 It.Is<PushSubscription>(p => p.UserId == "u1"),
                 It.Is<PushMessage>(m =>
                     m.Url == "/e/soiree-e1?rate"
-                    && m.Body.Contains("Inception", StringComparison.Ordinal)
+                    && m.Title.Contains("Inception", StringComparison.Ordinal)
                     && m.Body.Contains("Soirée e1", StringComparison.Ordinal)
                     && m.Tag == "rating-reminder-e1"),
                 It.IsAny<CancellationToken>()),

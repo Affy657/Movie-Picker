@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import frontRoutesSource from '../../../api-dotnet/MoviePicker.Api/Application/FrontRoutes.cs?raw';
 import { SENSITIVE_QUERY_PARAMETERS } from '@/shared/utils/sensitiveUrl';
 import { ENTRY_ORIGIN_QUERY_PARAM } from '@/shared/analytics/entryOrigin';
+import { GUEST_RETURN_PARAM } from '@/shared/utils/guestReturnLink';
 import {
   OAUTH_ERROR_QUERY_PARAM,
   OAUTH_LINKED_QUERY_PARAM,
@@ -10,7 +11,14 @@ import {
   TWO_FACTOR_QUERY_PARAM,
   TWO_FACTOR_REQUIRED_VALUE,
 } from '@/features/auth/oauthQueryParams';
-import { RATE_QUERY_PARAM, ROUTES, withReturnTo } from './routes';
+import {
+  GROUP_QUERY_PARAM,
+  PROPOSED_MEDIA_TYPE_QUERY_PARAM,
+  PROPOSED_MOVIE_QUERY_PARAM,
+  RATE_QUERY_PARAM,
+  ROUTES,
+  withReturnTo,
+} from './routes';
 
 const declaredByTheApi = Object.fromEntries(
   Array.from(
@@ -36,6 +44,7 @@ const routesOfTheWebApp = {
   ShowcaseNowPlaying: ROUTES.showcaseNowPlaying,
   ShowcaseMostProposed: ROUTES.showcaseMostProposed,
   MovieCollections: ROUTES.movieCollections,
+  ShowcaseThemes: ROUTES.showcaseThemes,
   Tech: ROUTES.tech,
   Donate: ROUTES.donate,
   EventDetailPattern: ROUTES.eventDetailPattern,
@@ -83,6 +92,7 @@ const routesOfTheWebApp = {
   RateQueryParam: RATE_QUERY_PARAM,
   ReturnToQueryParam: firstQueryKeyOf(withReturnTo(ROUTES.login, ROUTES.eventDetail('soiree'))),
   TokenQueryParam: 'token',
+  GuestReturnQueryParam: GUEST_RETURN_PARAM,
   EntryOriginQueryParam: ENTRY_ORIGIN_QUERY_PARAM,
   OAuthErrorQueryParam: OAUTH_ERROR_QUERY_PARAM,
   OAuthLinkedQueryParam: OAUTH_LINKED_QUERY_PARAM,
@@ -90,6 +100,9 @@ const routesOfTheWebApp = {
   OAuthOutcomeQueryParam: OAUTH_OUTCOME_QUERY_PARAM,
   TwoFactorQueryParam: TWO_FACTOR_QUERY_PARAM,
   TwoFactorRequiredValue: TWO_FACTOR_REQUIRED_VALUE,
+  ProposedMovieQueryParam: PROPOSED_MOVIE_QUERY_PARAM,
+  ProposedMediaTypeQueryParam: PROPOSED_MEDIA_TYPE_QUERY_PARAM,
+  GroupQueryParam: GROUP_QUERY_PARAM,
 };
 
 describe('front routes built by the API', () => {
@@ -112,6 +125,9 @@ describe('front routes built by the API', () => {
     expect(fill(ROUTES.showPagePattern, '1399')).toBe(
       ROUTES.moviePage({ tmdbId: 1399, mediaType: 'tv' })
     );
+    expect(ROUTES.createEventProposing({ tmdbId: 693134, mediaType: 'movie' }, 'g 1')).toBe(
+      '/new?movie=693134&mediaType=movie&group=g%201'
+    );
     expect(`${ROUTES.eventDetail('soiree')}?${RATE_QUERY_PARAM}`).toBe(
       ROUTES.eventDetailRating('soiree')
     );
@@ -119,5 +135,9 @@ describe('front routes built by the API', () => {
 
   it('carries the reset and confirmation tokens in a query parameter redacted from logs', () => {
     expect(SENSITIVE_QUERY_PARAMETERS).toContain(declaredByTheApi.TokenQueryParam);
+  });
+
+  it('carries the guest return token in a query parameter redacted from logs', () => {
+    expect(SENSITIVE_QUERY_PARAMETERS).toContain(declaredByTheApi.GuestReturnQueryParam);
   });
 });

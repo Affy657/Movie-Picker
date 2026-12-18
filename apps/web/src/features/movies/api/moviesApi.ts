@@ -95,6 +95,12 @@ function mapPageFields(raw: RawMovieDetailsResponse) {
     videos: listOrEmpty(raw.videos),
     contentWarnings: listOrEmpty(raw.contentWarnings),
     ageRating: raw.ageRating ?? null,
+    frenchReleaseDate: raw.frenchReleaseDate ?? null,
+    revenue: raw.revenue ?? null,
+    productionCompanies: listOrEmpty(raw.productionCompanies),
+    networks: listOrEmpty(raw.networks),
+    seriesStatus: raw.seriesStatus ?? null,
+    nextEpisode: raw.nextEpisode ?? null,
   };
 }
 
@@ -165,6 +171,19 @@ export async function fetchMovieDetails(
     tmdbWatchPageUrl: raw.tmdbWatchPageUrl ?? null,
     ...mapPageFields(raw),
   };
+}
+
+export type FriendWatched = ApiSchemas['FriendWatchedResponse'];
+
+export async function fetchFriendsWatched(
+  tmdbId: number,
+  opts: { signal?: AbortSignal; mediaType: MovieMediaType }
+): Promise<FriendWatched[]> {
+  const raw = await fetchApi<Partial<ApiSchemas['FriendsWatchedResponse']> | null>(
+    `${apiPath('movies', 'tmdb', tmdbId, 'friends-watched')}?mediaType=${opts.mediaType}`,
+    opts.signal ? { signal: opts.signal } : undefined
+  );
+  return listOrEmpty(raw?.friends);
 }
 
 export type MovieNight = ApiSchemas['MovieNightResponse'];

@@ -42,7 +42,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     }
 
     private static UserCard ToCard(User user) =>
-        new(user.Id, user.DisplayedAvatarId, user.Handle, user.IsProfilePublic, user.DisplayName, user.AccentColor);
+        new(user.Id, user.DisplayedAvatarId, user.Handle, user.IsProfilePublic, user.DisplayName, user.AccentColor, user.AvatarFrame);
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
@@ -82,7 +82,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     public Task<IReadOnlyList<User>> ListUnconfirmedPasswordlessAsync(CancellationToken ct = default)
     {
         IReadOnlyList<User> result = _byId.Values
-            .Where(u => u.EmailVerifiedAt is null && string.IsNullOrEmpty(u.PasswordHash))
+            .Where(u => !u.IsGuest && u.EmailVerifiedAt is null && string.IsNullOrEmpty(u.PasswordHash))
             .ToList();
         return Task.FromResult(result);
     }
@@ -90,7 +90,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     public Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default)
     {
         IReadOnlyList<User> result = _byId.Values
-            .Where(u => string.IsNullOrEmpty(u.Handle))
+            .Where(u => !u.IsGuest && string.IsNullOrEmpty(u.Handle))
             .ToList();
         return Task.FromResult(result);
     }
@@ -318,7 +318,8 @@ public sealed class InMemoryUserRepository : IUserRepository
         {
             EnsureUniqueKeysAreFree(id, email, handle, created.Identities);
             _byId[id] = created;
-            _emailToId[email] = id;
+            if (email.Length > 0)
+                _emailToId[email] = id;
             if (handle is not null)
                 _handleToId[handle] = id;
         }
@@ -343,11 +344,22 @@ public sealed class InMemoryUserRepository : IUserRepository
                 throw Errors.ConcurrentUpdate();
 
             ReleaseUniqueKeys(previous);
-            _emailToId[email] = user.Id;
+            if (email.Length > 0)
+                _emailToId[email] = user.Id;
             if (handle is not null)
                 _handleToId[handle] = user.Id;
             return Task.FromResult(updated);
         }
+    }
+
+    public Task<User?> GetGuestByReturnTokenHashAsync(string tokenHash, CancellationToken ct = default) =>
+        Task.FromResult(_byId.Values.FirstOrDefault(u => u.IsGuest && u.GuestReturnTokenHash == tokenHash));
+
+    public Task ExtendGuestAsync(string userId, DateTimeOffset expiresAt, CancellationToken ct = default)
+    {
+        if (_byId.TryGetValue(userId, out var user) && user.IsGuest)
+            _byId[userId] = user with { GuestExpiresAt = expiresAt };
+        return Task.CompletedTask;
     }
 
     public Task<bool> DeleteAsync(string id, CancellationToken ct = default)
@@ -364,7 +376,7 @@ public sealed class InMemoryUserRepository : IUserRepository
 
     private void EnsureUniqueKeysAreFree(string userId, string email, string? handle, IReadOnlyList<LinkedIdentity> identities)
     {
-        if (_emailToId.TryGetValue(email, out var emailOwner) && emailOwner != userId)
+        if (email.Length > 0 && _emailToId.TryGetValue(email, out var emailOwner) && emailOwner != userId)
             throw Errors.EmailTaken();
         if (handle is not null && _handleToId.TryGetValue(handle, out var handleOwner) && handleOwner != userId)
             throw Errors.HandleTaken();
@@ -412,6 +424,7 @@ public sealed class InMemoryUserRepository : IUserRepository
             HiddenTriggerWarnings = user.HiddenTriggerWarnings,
             AvatarId = user.AvatarId,
             AvatarPhoto = user.AvatarPhoto,
+            AvatarFrame = user.AvatarFrame,
             Banner = user.Banner,
             BannerPhoto = user.BannerPhoto,
             NotificationPreferences = user.NotificationPreferences,

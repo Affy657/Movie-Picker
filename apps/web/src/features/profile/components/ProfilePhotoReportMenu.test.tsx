@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { HttpResponse, http } from 'msw';
 import { LocaleProvider } from '@/shared/i18n';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
@@ -9,6 +8,7 @@ import { TEST_API_V1 } from '@/mocks/handlers';
 import { apiErrorJson } from '@/mocks/apiJson';
 import type { PublicProfile } from '@/features/profile/api/profileApi';
 import ProfilePhotoReportMenu from './ProfilePhotoReportMenu';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const PHOTO_KEY = 'a'.repeat(32);
 const PHOTO_BANNER: PublicProfile['banner'] = {
@@ -39,7 +39,7 @@ function renderMenu(profile: PublicProfile) {
 }
 
 const reports: unknown[] = [];
-const server = setupServer(
+setBaseHandlers(
   http.post(`${TEST_API_V1}/users/:handle/photo-reports`, async ({ request, params }) => {
     reports.push({ handle: params.handle, body: await request.json() });
     return new HttpResponse(null, { status: 204 });
@@ -47,13 +47,10 @@ const server = setupServer(
 );
 
 describe('ProfilePhotoReportMenu', () => {
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     reports.length = 0;
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('offers to report the profile photo and the banner photo the profile shows', async () => {
     const user = userEvent.setup();

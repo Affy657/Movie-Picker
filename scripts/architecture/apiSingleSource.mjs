@@ -68,3 +68,20 @@ export function genericErrorMessageViolations(apiFiles, genericErrorsText) {
   }
   return found;
 }
+
+const CONTROLLERS_DIR = `${API_SOURCE_DIR}Controllers/`;
+const RAW_USER_ID_RE = /\bUser\.FindFirst(?:Value)?\(\s*ClaimTypes\.NameIdentifier\b/;
+
+export function rawUserIdViolations(apiFiles) {
+  const found = [];
+  for (const [path, text] of apiFiles) {
+    if (!path.startsWith(CONTROLLERS_DIR)) continue;
+    text.split('\n').forEach((line, index) => {
+      if (RAW_USER_ID_RE.test(line))
+        found.push(
+          `${path}:${index + 1}: reads the user id from the claims by hand, take [CurrentUserId] behind [Authorize] or ICurrentUserAccessor on a route open to visitors (AGENTS.md, Identité du compte connecté)`
+        );
+    });
+  }
+  return found;
+}

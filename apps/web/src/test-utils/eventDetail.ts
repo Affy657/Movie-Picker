@@ -36,15 +36,17 @@ function buildEventParticipant(person: Named<EventParticipant>): EventParticipan
   return {
     isCreator: false,
     isCoHost: false,
+    isGuest: false,
     avatarId: '',
     handle: null,
     accentColor: null,
+    avatarFrame: null,
     ...person,
   };
 }
 
 function buildParticipant(eventId: string, person: Named<Participant>): Participant {
-  return { eventId, createdAt: EVENT_STAMP, updatedAt: EVENT_STAMP, ...person };
+  return { eventId, isGuest: false, createdAt: EVENT_STAMP, updatedAt: EVENT_STAMP, ...person };
 }
 
 interface EventDetailOverrides extends Partial<

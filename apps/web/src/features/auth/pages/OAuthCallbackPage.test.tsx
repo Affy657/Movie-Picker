@@ -1,13 +1,14 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import OAuthCallbackPage from '@/features/auth/pages/OAuthCallbackPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
+import { readOnboarding } from '@/features/auth/welcome';
+import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
@@ -21,6 +22,7 @@ function renderCallback(initialPath: string) {
           <Route path="/my-events" element={<div data-testid="my-events-marker" />} />
           <Route path="/e/:slug" element={<div data-testid="night-marker" />} />
           <Route path="/" element={<div data-testid="home-marker" />} />
+          <Route path="/bienvenue" element={<div data-testid="onboarding-marker" />} />
         </Routes>
       </MemoryRouter>
     </AppTestProviders>
@@ -28,15 +30,10 @@ function renderCallback(initialPath: string) {
 }
 
 describe('OAuthCallbackPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => localStorage.setItem('moviepicker-locale', 'fr'));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('pose le session hint puis redirige vers returnTo', async () => {
     server.use(
@@ -53,12 +50,31 @@ describe('OAuthCallbackPage (MSW)', () => {
       )
     );
 
-    renderCallback('/auth/callback?returnTo=%2Fmy-events&provider=google&event=signup');
+    renderCallback('/auth/callback?returnTo=%2Fmy-events&provider=google&event=login');
 
     await waitFor(() => {
       expect(screen.getByTestId('my-events-marker')).toBeInTheDocument();
     });
     expect(localStorage.getItem('mp.session-hint')).toBe('1');
+    expect(readOnboarding()).toBeNull();
+  });
+
+  it('takes an account just created with a provider to the onboarding', async () => {
+    server.use(authMeGuestHandler);
+
+    renderCallback('/auth/callback?returnTo=%2Fmy-events&provider=google&event=signup');
+
+    await waitFor(() => expect(screen.getByTestId('onboarding-marker')).toBeInTheDocument());
+    expect(readOnboarding()).toEqual({ step: null });
+  });
+
+  it('takes an account just created from an invitation to its night first', async () => {
+    server.use(authMeGuestHandler);
+
+    renderCallback('/auth/callback?returnTo=%2Fe%2Fsoiree&provider=github&event=signup');
+
+    await waitFor(() => expect(screen.getByTestId('night-marker')).toBeInTheDocument());
+    expect(readOnboarding()).toEqual({ step: null });
   });
 
   it('sans returnTo, redirige vers la home', async () => {

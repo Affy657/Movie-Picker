@@ -29,7 +29,12 @@ export default function ProfileShareDialog({ profile, open, onClose }: Readonly<
       card={{ name: profile.displayName, detail: handleLine }}
       qrImage={qrImage}
       imageFileName={qrCardFileName(profile.handle)}
-      identity={{ avatarId: profile.avatarId, name: profile.displayName, detail: handleLine }}
+      identity={{
+        avatarId: profile.avatarId,
+        frame: profile.avatarFrame,
+        name: profile.displayName,
+        detail: handleLine,
+      }}
       analyticsSurface="profile"
     />
   );

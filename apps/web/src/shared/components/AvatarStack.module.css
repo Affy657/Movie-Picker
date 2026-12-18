@@ -1,7 +1,12 @@
 .stack {
   --avatar-stack-ring: var(--color-bg);
+  --avatar-gap-face: var(--avatar-xs);
   display: inline-flex;
   align-items: center;
+}
+
+.sm {
+  --avatar-gap-face: var(--avatar-sm);
 }
 
 .faces {
@@ -10,6 +15,7 @@
 }
 
 .item {
+  position: relative;
   box-shadow: 0 0 0 2px var(--avatar-stack-ring);
 }
 
@@ -18,7 +24,18 @@
   margin-left: calc(var(--space-1) * -1);
 }
 
+.framed {
+  composes: framed from './avatarFrameGap.module.css';
+  --avatar-gap-ring: var(--avatar-stack-ring);
+  margin-inline: var(--avatar-frame-overhang);
+}
+
+.item + .framed {
+  margin-left: calc(var(--avatar-frame-overhang) - var(--space-1));
+}
+
 .more {
+  position: relative;
   display: inline-grid;
   place-items: center;
   min-width: var(--avatar-xs);

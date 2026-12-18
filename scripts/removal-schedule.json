@@ -71,6 +71,18 @@
         "path": "apps/api-dotnet/MoviePicker.Api/Domain/AvatarCatalog.cs",
         "pattern": "Selectable\\s*=\\s*\\[\\.\\. Characters, \\.\\. LegacyGenerated\\]"
       }
+    },
+    {
+      "what": "The flat title, body, tag and url fields of the push payload, written next to the declarative push message by WebPushPayload.Serialize. readPushedNotification in apps/web/src/shared/pwa/pushPayload.ts then reads only notification, and its preferred relative url falls back to the navigate address",
+      "why": "The service worker of 1.71.0 and older reads only the flat fields, and an installed app keeps its service worker for days: the API N serves the front N-1 (AGENTS.md, Compatible avec la version d'avant)",
+      "after": {
+        "firstReleaseAfter": "v1.71.0",
+        "days": 30
+      },
+      "exists": {
+        "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Push/WebPushPayload.cs",
+        "pattern": "JsonPropertyName\\(\"url\"\\)"
+      }
     }
   ],
   "migrationAppliedAt": {}

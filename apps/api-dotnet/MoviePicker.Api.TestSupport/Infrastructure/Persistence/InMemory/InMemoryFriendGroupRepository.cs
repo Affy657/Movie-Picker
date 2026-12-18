@@ -23,6 +23,9 @@ public sealed class InMemoryFriendGroupRepository : IFriendGroupRepository
     public Task<IReadOnlyList<FriendGroup>> ListWithWatchlistItemsAddedByAsync(string userId, CancellationToken ct = default) =>
         Where(group => group.Watchlist.Any(item => item.AddedByUserId == userId));
 
+    public Task<IReadOnlyList<FriendGroup>> ListWithWatchlistAsync(CancellationToken ct = default) =>
+        Where(group => group.Watchlist.Count > 0);
+
     public Task<IReadOnlySet<string>> ListPendingInvitationIdsAsync(
         string userId,
         IReadOnlyCollection<string> groupIds,

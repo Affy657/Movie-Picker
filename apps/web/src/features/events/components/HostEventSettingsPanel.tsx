@@ -8,6 +8,7 @@ import ToggleRow from '@/shared/components/ToggleRow';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation, type Translate } from '@/shared/i18n';
+import { useSignedInUserId } from '@/features/auth/contexts/AuthContext';
 import { splitDateTimeLocal } from '@/shared/utils/eventDateTimeLocal';
 import { eventDateBounds } from '@/features/events/lib/eventStartShortcuts';
 import {
@@ -17,14 +18,13 @@ import {
   type TemplateConfigDraft,
 } from '@/features/events/lib/eventTemplateDraft';
 import type { EventData } from '@/features/events/types';
-import { firstRuleError } from '@/features/events/lib/eventLimits';
 import EventTemplateSaveBar from './EventTemplateSaveBar';
 import HostEventDangerZone from './HostEventDangerZone';
 import NightDateField from './night-form/NightDateField';
-import NightFormLayout, { useNightFormBodyClass } from './night-form/NightFormLayout';
+import NightFormLayout from './night-form/NightFormLayout';
 import NightGroupField from './night-form/NightGroupField';
 import NightRepeatField from './night-form/NightRepeatField';
-import NightRuleStarts, { ManageTemplatesButton } from './night-form/NightRuleStarts';
+import NightRuleStarts from './night-form/NightRuleStarts';
 import NightRules from './night-form/NightRules';
 import NightThemeField from './night-form/NightThemeField';
 import nightStyles from './night-form/NightForm.module.css';
@@ -76,6 +76,7 @@ const DEFAULT_RULES = withoutTheme(buildTemplateDraft(defaultTemplateFields()));
 
 function SettingsMain({ draft, event }: Readonly<{ draft: SettingsDraft; event: EventData }>) {
   const { t } = useTranslation();
+  const viewerId = useSignedInUserId();
   const bounds = eventDateBounds(new Date());
   const chosenGroup = draft.groups.find((group) => group.id === draft.groupId) ?? null;
   const dateValue = splitDateTimeLocal(draft.eventDateLocal) ?? { date: '', time: '' };
@@ -103,6 +104,18 @@ function SettingsMain({ draft, event }: Readonly<{ draft: SettingsDraft; event: 
           />
         ) : null}
       </NightDateField>
+      {draft.isConnectedCreator ? (
+        <NightGroupField
+          groups={draft.groups}
+          groupId={chosenGroup?.id ?? null}
+          disabled={event.isFinished}
+          viewerId={viewerId}
+          onChange={(next) => {
+            draft.setGroupId(next);
+            draft.scheduleAutoSave(true);
+          }}
+        />
+      ) : null}
       <div className={nightStyles.block}>
         <Field
           label={<span className={nightStyles.blockTitle}>{t('events.create.nameLabel')}</span>}
@@ -129,42 +142,44 @@ function SettingsMain({ draft, event }: Readonly<{ draft: SettingsDraft; event: 
           )}
         </Field>
       </div>
-      <NightThemeField
-        inputId="host-cfg-theme"
-        emoji={draft.themeEmoji}
-        text={draft.themeText}
-        disabled={draft.configLocked}
-        onChange={(emoji, text) => {
-          draft.setThemeEmoji(emoji);
-          draft.setThemeText(text);
-          draft.scheduleAutoSave();
+      <NightRepeatField
+        recurrence={draft.recurrence}
+        locked={draft.recurrenceLocked}
+        onToggle={() => {
+          draft.setRecurrence((value) => (value === null ? 'weekly' : null));
+          draft.scheduleAutoSave(true);
+        }}
+        onRhythm={(value) => {
+          draft.setRecurrence(value);
+          draft.scheduleAutoSave(true);
         }}
       />
-      {draft.isConnectedCreator ? (
-        <NightGroupField
-          groups={draft.groups}
-          groupId={chosenGroup?.id ?? null}
-          disabled={event.isFinished}
-          onChange={(next) => {
-            draft.setGroupId(next);
-            draft.scheduleAutoSave(true);
-          }}
-        />
-      ) : null}
     </>
+  );
+}
+
+function SettingsAmbiance({ draft }: Readonly<{ draft: SettingsDraft }>) {
+  return (
+    <NightThemeField
+      inputId="host-cfg-theme"
+      emoji={draft.themeEmoji}
+      text={draft.themeText}
+      disabled={draft.configLocked}
+      onChange={(emoji, text) => {
+        draft.setThemeEmoji(emoji);
+        draft.setThemeText(text);
+        draft.scheduleAutoSave();
+      }}
+    />
   );
 }
 
 function SettingsRules({
   draft,
   defaultsSelected,
-  lockNotice,
-  showTitle,
 }: Readonly<{
   draft: SettingsDraft;
   defaultsSelected: boolean;
-  lockNotice: ReactNode;
-  showTitle: boolean;
 }>) {
   const [managing, setManaging] = useState(false);
   const templates = draft.eventTemplates.templates;
@@ -182,17 +197,7 @@ function SettingsRules({
       locked={draft.configLocked}
       anonymousLocked={draft.anonymousLocked}
       winnerMin={Math.max(1, draft.drawnWinnerCount)}
-      showTitle={showTitle}
-      notice={lockNotice}
-      titleAction={
-        ownsTemplates && templates.length > 0 ? (
-          <ManageTemplatesButton
-            managing={managing}
-            disabled={draft.eventTemplates.isBusy}
-            onManagingChange={setManaging}
-          />
-        ) : undefined
-      }
+      ambiance={<SettingsAmbiance draft={draft} />}
       start={
         ownsTemplates ? (
           <NightRuleStarts
@@ -232,13 +237,6 @@ function SettingsRules({
   );
 }
 
-function rulesSummaryOf(draft: SettingsDraft, defaultsSelected: boolean, t: Translate): string {
-  const matching = draft.eventTemplates.matchingTemplate;
-  if (matching) return matching.name;
-  if (defaultsSelected) return t('events.create.rules.defaultsItem');
-  return t('events.form.rulesCustom');
-}
-
 export default function HostEventSettingsPanel({
   slug,
   event,
@@ -247,15 +245,7 @@ export default function HostEventSettingsPanel({
 }: Readonly<HostEventSettingsPanelProps>) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
-  const bodyClassName = useNightFormBodyClass();
   const draft = useHostEventSettingsDraft({ slug, event, open });
-  const [rulesOpen, setRulesOpen] = useState(false);
-  const ruleError = firstRuleError('host-cfg', draft.fieldErrors)?.message;
-  const [seenRuleError, setSeenRuleError] = useState(ruleError);
-  if (ruleError !== seenRuleError) {
-    setSeenRuleError(ruleError);
-    if (ruleError && isMobile) setRulesOpen(true);
-  }
   const defaultsSelected =
     draft.eventTemplates.matchingTemplate === null &&
     isSameTemplateConfig(withoutTheme(draft.templateDraft), DEFAULT_RULES);
@@ -279,12 +269,11 @@ export default function HostEventSettingsPanel({
     <ResponsiveDialog
       open={open}
       onClose={onClose}
-      size="xl"
+      size="md"
       sheetSize="lg"
       title={t('events.settings.title')}
       detail={<SaveStatus state={draft.saveState} t={t} />}
       footer={isMobile ? undefined : (deleteAction ?? undefined)}
-      bodyClassName={bodyClassName}
     >
       {lockBanner}
       {draft.saveError ? (
@@ -294,35 +283,9 @@ export default function HostEventSettingsPanel({
       ) : null}
       <NightFormLayout
         main={<SettingsMain draft={draft} event={event} />}
-        mainEnd={
-          <>
-            <NightRepeatField
-              recurrence={draft.recurrence}
-              locked={draft.recurrenceLocked}
-              onToggle={() => {
-                draft.setRecurrence((value) => (value === null ? 'weekly' : null));
-                draft.scheduleAutoSave(true);
-              }}
-              onRhythm={(value) => {
-                draft.setRecurrence(value);
-                draft.scheduleAutoSave(true);
-              }}
-            />
-            {isMobile ? deleteAction : null}
-          </>
-        }
-        rules={
-          <SettingsRules
-            draft={draft}
-            defaultsSelected={defaultsSelected}
-            lockNotice={isMobile ? lockBanner : null}
-            showTitle={!isMobile}
-          />
-        }
-        rulesSummary={rulesSummaryOf(draft, defaultsSelected, t)}
-        rulesError={ruleError}
-        rulesOpen={rulesOpen}
-        onRulesOpenChange={setRulesOpen}
+        rules={<SettingsRules draft={draft} defaultsSelected={defaultsSelected} />}
+        collapsible={false}
+        end={isMobile ? deleteAction : null}
       />
     </ResponsiveDialog>
   );

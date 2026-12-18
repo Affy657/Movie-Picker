@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MoviePicker.Api.Application.UseCases.Shared;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Passkeys;
 using MoviePicker.Api.Domain.TriggerWarnings;
@@ -12,7 +13,7 @@ public static class UserDocumentMapper
         new()
         {
             Id = doc.Id,
-            Email = doc.Email,
+            Email = doc.Email ?? string.Empty,
             EmailVerifiedAt = doc.EmailVerifiedAt is { } verifiedAt ? new DateTimeOffset(verifiedAt, TimeSpan.Zero) : null,
             PasswordHash = doc.PasswordHash,
             DisplayName = doc.DisplayName,
@@ -36,6 +37,7 @@ public static class UserDocumentMapper
             HiddenTriggerWarnings = ParseHiddenTriggerWarnings(doc.HiddenTriggerWarnings),
             AvatarId = doc.AvatarId ?? string.Empty,
             AvatarPhoto = ToAvatarPhotoDomain(doc.AvatarPhoto),
+            AvatarFrame = ParseAvatarFrame(doc.AvatarFrame),
             Banner = ToBannerDomain(doc.Banner),
             BannerPhoto = doc.BannerPhoto is null
                 ? null
@@ -61,6 +63,8 @@ public static class UserDocumentMapper
             PopcornBest = doc.PopcornBest,
             PopcornWeek = doc.PopcornWeek,
             PopcornWeekBest = doc.PopcornWeekBest,
+            GuestExpiresAt = doc.GuestExpiresAt is { } guestExpiresAt ? new DateTimeOffset(guestExpiresAt, TimeSpan.Zero) : null,
+            GuestReturnTokenHash = doc.GuestReturnTokenHash,
             CreatedAt = new DateTimeOffset(doc.CreatedAt, TimeSpan.Zero),
             UpdatedAt = new DateTimeOffset(doc.UpdatedAt, TimeSpan.Zero),
             Version = doc.Version
@@ -70,7 +74,7 @@ public static class UserDocumentMapper
         new()
         {
             Id = user.Id,
-            Email = user.Email,
+            Email = string.IsNullOrEmpty(user.Email) ? null : user.Email,
             EmailVerifiedAt = user.EmailVerifiedAt?.UtcDateTime,
             PasswordHash = user.PasswordHash,
             DisplayName = user.DisplayName,
@@ -96,6 +100,7 @@ public static class UserDocumentMapper
                 : user.HiddenTriggerWarnings.Select(TriggerWarningToString).ToList(),
             AvatarId = string.IsNullOrEmpty(user.AvatarId) ? null : user.AvatarId,
             AvatarPhoto = user.AvatarPhoto is null ? null : ToAvatarPhotoDocument(user.AvatarPhoto),
+            AvatarFrame = user.AvatarFrame is { } frame ? JsonNamingPolicy.CamelCase.ConvertName(frame.ToString()) : null,
             Banner = user.Banner is null ? null : ToBannerDocument(user.Banner),
             BannerPhoto = user.BannerPhoto is null
                 ? null
@@ -123,6 +128,8 @@ public static class UserDocumentMapper
             PopcornBest = user.PopcornBest,
             PopcornWeek = user.PopcornWeek,
             PopcornWeekBest = user.PopcornWeekBest,
+            GuestExpiresAt = user.GuestExpiresAt?.UtcDateTime,
+            GuestReturnTokenHash = user.GuestReturnTokenHash,
             CreatedAt = user.CreatedAt.UtcDateTime,
             UpdatedAt = user.UpdatedAt.UtcDateTime,
             Version = user.Version
@@ -348,6 +355,9 @@ public static class UserDocumentMapper
                 .OfType<TriggerWarning>()
                 .Distinct()
                 .ToList();
+
+    internal static AvatarFrame? ParseAvatarFrame(string? stored) =>
+        EnumNames.TryParse<AvatarFrame>(stored, out var frame) ? frame : null;
 
     private static string TriggerWarningToString(TriggerWarning warning) => JsonNamingPolicy.CamelCase.ConvertName(warning.ToString());
 

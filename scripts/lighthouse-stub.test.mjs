@@ -118,6 +118,9 @@ const PAGE_REQUESTS = [
   `/api/v1/movies/showcase?section=recommendations&seedTmdbId=${STUB_MOVIE_ID}`,
   '/api/v1/movies/showcase?section=director&personId=2381985',
   '/api/v1/movies/showcase/themes',
+  '/api/v1/movies/letterboxd-top?limit=3',
+  '/api/v1/movies/letterboxd-top',
+  '/api/v1/movies/letterboxd-top/ranks',
   '/api/v1/movies/collections',
   `/api/v1/movies/tmdb/${STUB_MOVIE_ID}/details?mediaType=movie`,
   '/api/v1/events/slug/lighthouse-smoke',
@@ -126,7 +129,7 @@ const PAGE_REQUESTS = [
     `/api/v1/users/${handle}`,
     `/api/v1/users/${handle}/stats`,
     `/api/v1/users/${handle}/watched-movies?take=24`,
-    `/api/v1/users/${handle}/watchlist?skip=0&take=6`,
+    `/api/v1/users/${handle}/watchlist?skip=0&take=8`,
     `/api/v1/users/${handle}/lists`,
   ]),
 ];

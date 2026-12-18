@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BookmarkCheck, ChevronRight, Compass, Layers } from 'lucide-react';
 import Avatar from '@/shared/components/Avatar';
 import AvatarStack from '@/shared/components/AvatarStack';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation } from '@/shared/i18n';
 import type { MovieListAudience } from '@/features/library/api/listsApi';
@@ -12,12 +13,14 @@ import {
   listCompanions,
   membersPhrase,
 } from '@/features/library/utils/listMembers';
-import { isMemberSource } from '@/features/library/utils/savedListSource';
+import { isMemberSource, type ExplorerSourceType } from '@/features/library/utils/savedListSource';
+import { LetterboxdDots } from '@/features/movies/components/LetterboxdRank';
 import styles from './ListSource.module.css';
 
 interface ListCreator {
   displayName: string;
   avatarId?: string | null;
+  avatarFrame?: AvatarFrameId | null;
 }
 
 export function ListCompanions({
@@ -30,6 +33,7 @@ export function ListCompanions({
   const people = listCompanions(list, viewerId).map((person) => ({
     key: person.userId,
     avatarId: person.avatarId,
+    frame: person.avatarFrame,
     pseudo: person.displayName,
   }));
   return (
@@ -44,7 +48,12 @@ export function CreatorSource({ creator }: Readonly<{ creator: ListCreator }>) {
   const { t } = useTranslation();
   return (
     <>
-      <Avatar avatarId={creator.avatarId} pseudo={creator.displayName} size="xs" />
+      <Avatar
+        avatarId={creator.avatarId}
+        pseudo={creator.displayName}
+        frame={creator.avatarFrame}
+        size="xs"
+      />
       <span className={styles.text}>
         {t('lists.summary.byCreator', { name: firstName(creator.displayName) })}
       </span>
@@ -52,8 +61,22 @@ export function CreatorSource({ creator }: Readonly<{ creator: ListCreator }>) {
   );
 }
 
-export function CatalogSource({ kind }: Readonly<{ kind: 'saga' | 'selection' }>) {
+const CATALOG_KINDS: Record<ExplorerSourceType, 'saga' | 'selection' | 'letterboxd'> = {
+  tmdbCollection: 'saga',
+  explorerTheme: 'selection',
+  letterboxdTop: 'letterboxd',
+};
+
+export function CatalogSource({ kind }: Readonly<{ kind: 'saga' | 'selection' | 'letterboxd' }>) {
   const { t } = useTranslation();
+  if (kind === 'letterboxd') {
+    return (
+      <>
+        <LetterboxdDots />
+        <span className={styles.text}>{t('letterboxdTop.sourceTag')}</span>
+      </>
+    );
+  }
   const Icon = kind === 'saga' ? Layers : Compass;
   return (
     <>
@@ -71,7 +94,7 @@ export function SavedListSource({
   if (isMemberSource(list.sourceType)) {
     return list.creator ? <CreatorSource creator={list.creator} /> : null;
   }
-  return <CatalogSource kind={list.sourceType === 'tmdbCollection' ? 'saga' : 'selection'} />;
+  return <CatalogSource kind={CATALOG_KINDS[list.sourceType]} />;
 }
 
 export function SavedMark() {

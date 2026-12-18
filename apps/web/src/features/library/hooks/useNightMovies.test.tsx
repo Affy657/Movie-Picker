@@ -1,6 +1,5 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -10,17 +9,14 @@ import { invalidateWatched } from '@/features/movies/hooks/invalidateWatched';
 import { apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { useNightMovies } from './useNightMovies';
+import { server } from '@/mocks/server';
 
 describe('useNightMovies', () => {
-  const server = setupServer();
   let calls = 0;
 
-  beforeAll(() => server.listen());
   afterEach(() => {
-    server.resetHandlers();
     calls = 0;
   });
-  afterAll(() => server.close());
 
   async function loaded(): Promise<QueryClient> {
     server.use(

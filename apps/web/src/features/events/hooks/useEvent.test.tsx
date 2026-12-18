@@ -1,15 +1,15 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildEventDetail } from '@/test-utils/eventDetail';
-import { setupServer } from 'msw/node';
 import { QueryClientWrapper, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { useEvent } from '@/features/events/hooks/useEvent';
 import { ApiError } from '@/shared/api/apiError';
+import { server, setBaseHandlers } from '@/mocks/server';
 
-const server = setupServer(
+setBaseHandlers(
   http.get<{ slug: string }>(`${TEST_API_V1}/events/slug/:slug`, ({ params }) =>
     apiJson<'EventDetailResponse'>(
       buildEventDetail({
@@ -24,10 +24,6 @@ const server = setupServer(
 );
 
 describe('useEvent', () => {
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('loads the event detail for a slug', async () => {
     const client = createTestQueryClient();
     const { result } = renderHook(() => useEvent('hook-slug'), {

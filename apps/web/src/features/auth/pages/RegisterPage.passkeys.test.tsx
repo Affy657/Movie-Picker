@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -18,6 +17,7 @@ import {
   type FakeWebAuthn,
 } from '@/test-utils/fakeWebAuthn';
 import { passkeysHere } from '@/features/auth/passkeys/passkeysHere';
+import { server } from '@/mocks/server';
 
 function renderRegister(initialPath = '/register?returnTo=%2F') {
   return render(
@@ -26,6 +26,7 @@ function renderRegister(initialPath = '/register?returnTo=%2F') {
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/" element={<h1>Accueil après inscription</h1>} />
+          <Route path="/bienvenue" element={<h1>Parcours d’accueil</h1>} />
         </Routes>
       </MemoryRouter>
     </AppTestProviders>
@@ -33,13 +34,11 @@ function renderRegister(initialPath = '/register?returnTo=%2F') {
 }
 
 describe('RegisterPage with a passkey', () => {
-  const server = setupServer();
   let sessionActive = false;
   let optionsSent: unknown;
   let signUpSent: unknown;
   let webAuthn: FakeWebAuthn;
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     sessionActive = false;
     optionsSent = undefined;
@@ -73,17 +72,12 @@ describe('RegisterPage with a passkey', () => {
     );
   });
   afterEach(() => {
-    server.resetHandlers();
     webAuthn.restore();
   });
-  afterAll(() => server.close());
 
   async function fillWithPasskey() {
     const user = userEvent.setup();
-    await user.click(
-      screen.getByRole('button', { name: 'S’inscrire avec une passkey, sans mot de passe' })
-    );
-    await user.type(screen.getByLabelText(/^nom affiché$/i), 'Sam');
+    await user.click(screen.getByRole('button', { name: 'S’inscrire avec une passkey' }));
     await user.type(screen.getByLabelText(/^e-mail$/i), 'sam@test.local');
     return user;
   }
@@ -97,9 +91,7 @@ describe('RegisterPage with a passkey', () => {
     expect(screen.getByText(/votre appareil va créer une passkey/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Créer mon compte avec une passkey' }));
 
-    expect(
-      await screen.findByRole('heading', { name: 'Accueil après inscription' })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Parcours d’accueil' })).toBeInTheDocument();
     expect(optionsSent).toEqual({ email: 'sam@test.local', displayName: 'Sam' });
     expect(signUpSent).toMatchObject({ token: 'sign-up-token', returnTo: '/', locale: 'fr' });
     await waitFor(() => expect(passkeysHere().has('pk-first')).toBe(true));
@@ -142,13 +134,11 @@ describe('RegisterPage with a passkey', () => {
     expect(webAuthn.create).not.toHaveBeenCalled();
   });
 
-  it('checks the name and e-mail before asking the browser', async () => {
+  it('checks the e-mail before asking the browser', async () => {
     renderRegister();
     const user = userEvent.setup();
 
-    await user.click(
-      screen.getByRole('button', { name: 'S’inscrire avec une passkey, sans mot de passe' })
-    );
+    await user.click(screen.getByRole('button', { name: 'S’inscrire avec une passkey' }));
     await user.click(screen.getByRole('button', { name: 'Créer mon compte avec une passkey' }));
 
     expect(await screen.findByText(/adresse e-mail valide/i)).toBeInTheDocument();

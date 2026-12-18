@@ -7,11 +7,17 @@ import { useShareAction } from '@/shared/hooks/useShareAction';
 import { useTranslation } from '@/shared/i18n';
 import EventCalendarMenu from '@/features/events/components/EventCalendarMenu';
 import styles from './CreateEventDialog.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export type CreatedNightGroup = {
   name: string;
   memberCount: number;
-  preview: ReadonlyArray<{ userId: string; displayName: string; avatarId: string }>;
+  preview: ReadonlyArray<{
+    userId: string;
+    displayName: string;
+    avatarId: string;
+    avatarFrame?: AvatarFrameId | null;
+  }>;
 };
 
 export type CreatedNight = {
@@ -21,6 +27,7 @@ export type CreatedNight = {
   time: string;
   url: string;
   configNotSaved: boolean;
+  titleNotProposed: string | null;
   group: CreatedNightGroup | null;
 };
 
@@ -92,6 +99,7 @@ export default function CreateEventInvitation({
               people={night.group.preview.map((person) => ({
                 key: person.userId,
                 avatarId: person.avatarId,
+                frame: person.avatarFrame,
                 pseudo: person.displayName,
               }))}
               max={night.group.preview.length}
@@ -107,6 +115,11 @@ export default function CreateEventInvitation({
         {night.configNotSaved ? (
           <output className={styles.configWarning}>{t('events.create.configNotSaved')}</output>
         ) : null}
+        {night.titleNotProposed ? (
+          <output className={styles.configWarning}>
+            {t('events.create.titleNotProposed', { title: night.titleNotProposed })}
+          </output>
+        ) : null}
         {toGroup ? null : linkRow}
         <div className={styles.actionList}>
           {canNativeShare && !toGroup ? (
@@ -120,6 +133,7 @@ export default function CreateEventInvitation({
             date={night.date}
             time={night.time}
             url={night.url}
+            slug={night.slug}
             triggerLabel={t('events.calendar.addButton')}
             triggerVariant="ghost"
             triggerTrailing={
@@ -127,6 +141,7 @@ export default function CreateEventInvitation({
             }
             triggerClassName={styles.actionRow}
             className={styles.actionMenu}
+            inline
           />
           <Button variant="ghost" className={styles.actionRow} onClick={onPropose}>
             <Plus size={ICON_SIZE.md} aria-hidden />

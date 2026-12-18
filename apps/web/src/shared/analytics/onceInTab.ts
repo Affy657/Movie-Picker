@@ -1,12 +1,19 @@
+import {
+  safeSessionStorageGet,
+  safeSessionStorageRemove,
+  safeSessionStorageSet,
+} from '@/shared/utils/safeStorage';
+
 const TAB_STORAGE_KEY = 'mp.analytics-once';
 const MAX_REMEMBERED_KEYS = 200;
 
 let seenInPage = new Set<string>();
 
 function readTabKeys(): string[] {
+  const raw = safeSessionStorageGet(TAB_STORAGE_KEY);
+  if (!raw) return [];
   try {
-    const raw = sessionStorage.getItem(TAB_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed)
       ? parsed.filter((key): key is string => typeof key === 'string')
       : [];
@@ -16,11 +23,7 @@ function readTabKeys(): string[] {
 }
 
 function writeTabKeys(keys: string[]): void {
-  try {
-    sessionStorage.setItem(TAB_STORAGE_KEY, JSON.stringify(keys.slice(-MAX_REMEMBERED_KEYS)));
-  } catch {
-    return;
-  }
+  safeSessionStorageSet(TAB_STORAGE_KEY, JSON.stringify(keys.slice(-MAX_REMEMBERED_KEYS)));
 }
 
 export function firstTimeInTab(key: string): boolean {
@@ -35,9 +38,5 @@ export function firstTimeInTab(key: string): boolean {
 export function resetOnceInTabForTests(options: { keepTabStorage?: boolean } = {}): void {
   seenInPage = new Set<string>();
   if (options.keepTabStorage) return;
-  try {
-    sessionStorage.removeItem(TAB_STORAGE_KEY);
-  } catch {
-    return;
-  }
+  safeSessionStorageRemove(TAB_STORAGE_KEY);
 }

@@ -15,6 +15,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class PublicListsController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("List public editorial lists")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(PublicListsResponse), StatusCodes.Status200OK)]
@@ -27,6 +28,7 @@ public sealed class PublicListsController : ControllerBase
         Ok(await handler.HandleAsync(handle, currentUser.GetUserId(), ct));
 
     [HttpGet("{listId}")]
+    [EndpointSummary("Get a public list")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [ProducesResponseType(typeof(PublicListResponse), StatusCodes.Status200OK)]
@@ -40,6 +42,7 @@ public sealed class PublicListsController : ControllerBase
         Ok(await handler.HandleAsync(handle, listId, currentUser.GetUserId(), ct));
 
     [HttpPost("{listId}/copy")]
+    [EndpointSummary("Copy a public list into the account")]
     [Authorize]
     [EnableRateLimiting(RateLimitingExtensions.MovieListMutationPolicy)]
     [ProducesResponseType(typeof(MovieListResponse), StatusCodes.Status201Created)]

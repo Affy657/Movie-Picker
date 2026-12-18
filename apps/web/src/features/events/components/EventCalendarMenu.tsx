@@ -15,6 +15,7 @@ import {
   type CalendarEvent,
 } from '@/shared/utils/icsCalendar';
 import { downloadBlob } from '@/shared/utils/downloadBlob';
+import { apiPath, apiUrl } from '@/shared/api/client';
 import styles from './EventCalendarMenu.module.css';
 
 type EventCalendarMenuProps = {
@@ -22,11 +23,13 @@ type EventCalendarMenuProps = {
   date: string;
   time: string;
   url?: string;
+  slug?: string;
   triggerLabel?: string;
   triggerClassName?: string;
   triggerVariant?: 'secondary' | 'ghost';
   triggerTrailing?: ReactNode;
   className?: string;
+  inline?: boolean;
 };
 
 export default function EventCalendarMenu({
@@ -34,11 +37,13 @@ export default function EventCalendarMenu({
   date,
   time,
   url,
+  slug,
   triggerLabel,
   triggerClassName,
   triggerVariant = 'secondary',
   triggerTrailing,
   className,
+  inline = false,
 }: Readonly<EventCalendarMenuProps>) {
   const { t } = useTranslation();
   const menu = useMenuState({ placement: 'auto' });
@@ -66,13 +71,20 @@ export default function EventCalendarMenu({
   };
 
   const externalIcon = <ExternalLink size={ICON_SIZE.md} aria-hidden />;
+  const downloadIcon = <Download size={ICON_SIZE.md} aria-hidden />;
+  const panelProps = inline
+    ? { ...menu.panelProps, style: undefined, 'data-placement': undefined }
+    : menu.panelProps;
 
   return (
-    <div className={clsx(styles.container, className)} ref={menu.containerRef}>
+    <div
+      className={clsx(styles.container, inline && styles.inline, className)}
+      ref={menu.containerRef}
+    >
       {triggerLabel ? (
         <Button
           {...menu.triggerProps}
-          variant={menu.open ? 'soft' : triggerVariant}
+          variant={menu.open && !inline ? 'soft' : triggerVariant}
           className={triggerClassName}
         >
           <CalendarPlus size={ICON_SIZE.md} aria-hidden />
@@ -86,16 +98,32 @@ export default function EventCalendarMenu({
       )}
 
       {menu.open ? (
-        <MenuPanel {...menu.panelProps} ariaLabel={t('events.calendar.menuLabel')}>
+        <MenuPanel
+          {...panelProps}
+          anchored={!inline}
+          embedded={inline}
+          className={inline ? styles.inlinePanel : undefined}
+          ariaLabel={t('events.calendar.menuLabel')}
+        >
           <MenuItem href={googleHref} external icon={externalIcon} onClick={menu.close}>
             {t('events.calendar.google')}
           </MenuItem>
           <MenuItem href={outlookHref} external icon={externalIcon} onClick={menu.close}>
             {t('events.calendar.outlook')}
           </MenuItem>
-          <MenuItem icon={<Download size={ICON_SIZE.md} aria-hidden />} onClick={handleDownloadIcs}>
-            {t('events.calendar.apple')}
-          </MenuItem>
+          {slug ? (
+            <MenuItem
+              href={apiUrl(apiPath('events', slug, 'calendar.ics'))}
+              icon={downloadIcon}
+              onClick={menu.close}
+            >
+              {t('events.calendar.apple')}
+            </MenuItem>
+          ) : (
+            <MenuItem icon={downloadIcon} onClick={handleDownloadIcs}>
+              {t('events.calendar.apple')}
+            </MenuItem>
+          )}
         </MenuPanel>
       ) : null}
     </div>

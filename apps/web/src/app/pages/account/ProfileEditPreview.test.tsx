@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import type { UserProfile } from '@/features/auth/types';
@@ -11,6 +10,7 @@ import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { setSessionHint } from '@/features/auth/session-hint';
+import { server } from '@/mocks/server';
 
 const baseUser = buildUserProfile({
   userId: 'u1',
@@ -47,12 +47,7 @@ function renderPage() {
 }
 
 describe('ProfileEditPreview (MSW)', () => {
-  const server = setupServer();
   let me: UserProfile;
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   beforeEach(() => {
     setSessionHint();

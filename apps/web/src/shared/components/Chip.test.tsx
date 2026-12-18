@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import userEvent from '@testing-library/user-event';
+import { Heart } from 'lucide-react';
 import Chip from '@/shared/components/Chip';
 import styles from '@/shared/components/Chip.module.css';
 import dotStyles from '@/shared/components/StatusDot.module.css';
@@ -82,6 +83,31 @@ describe('Chip', () => {
     );
 
     expect(screen.getByTestId('c').className).toContain(styles.dashed);
+  });
+
+  it('cuts a ticket stub with a perforation between the icon and the label', () => {
+    render(
+      <Chip ticket icon={Heart} data-testid="c">
+        Soutien
+      </Chip>
+    );
+
+    const chip = screen.getByTestId('c');
+    expect(chip.className).toContain(styles.ticket);
+    const perforation = chip.querySelector(`.${styles.perforation}`);
+    expect(perforation).toHaveAttribute('aria-hidden', 'true');
+    expect(perforation?.previousElementSibling?.tagName.toLowerCase()).toBe('svg');
+    expect(perforation?.nextElementSibling).toHaveTextContent('Soutien');
+  });
+
+  it('draws no perforation on a plain chip', () => {
+    render(
+      <Chip icon={Heart} data-testid="c">
+        Soutien
+      </Chip>
+    );
+
+    expect(screen.getByTestId('c').querySelector(`.${styles.perforation}`)).toBeNull();
   });
 
   it('navigates inside the app, without reloading the page, when its href is internal', async () => {

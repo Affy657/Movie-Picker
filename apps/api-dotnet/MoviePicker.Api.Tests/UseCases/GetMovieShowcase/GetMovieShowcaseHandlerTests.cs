@@ -20,6 +20,15 @@ public sealed class GetMovieShowcaseHandlerTests
     private readonly Mock<ISharedCache> _shared = new();
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
 
+    private static readonly DateTimeOffset Today = new(2026, 12, 16, 9, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset SixMonthsAgo = new(2026, 6, 16, 9, 0, 0, TimeSpan.Zero);
+    private static readonly TimeProvider Clock = new FixedClock(Today);
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
     public GetMovieShowcaseHandlerTests() => GivenEnrichment(new TmdbMovieEnrichment(7.5, [], null, 120));
 
     private void GivenEnrichment(TmdbMovieEnrichment? enrichment) =>
@@ -33,14 +42,16 @@ public sealed class GetMovieShowcaseHandlerTests
             _tmdb.Object,
             _movies.Object,
             new SharedCacheReadThrough(_cache, _shared.Object, new SingleFlight()),
-            Options.Create(new MoviePickerOptions { TmdbApiKey = apiKey }));
+            Options.Create(new MoviePickerOptions { TmdbApiKey = apiKey }),
+            Clock);
 
     private GetMovieShowcaseHandler BuildAnotherInstanceOn(ISharedCache shared) =>
         new(
             _tmdb.Object,
             _movies.Object,
             new SharedCacheReadThrough(new MemoryCache(new MemoryCacheOptions()), shared, new SingleFlight()),
-            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));
+            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }),
+            Clock);
 
     private void VerifyDiscoveries(Times times) =>
         _tmdb.Verify(
@@ -169,7 +180,8 @@ public sealed class GetMovieShowcaseHandlerTests
             _tmdb.Object,
             _movies.Object,
             new SharedCacheReadThrough(_cache, _shared.Object, new SingleFlight(), TimeSpan.FromMilliseconds(100)),
-            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));
+            Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }),
+            Clock);
         using var patience = new CancellationTokenSource(TimeSpan.FromSeconds(3));
 
         await Assert.ThrowsAsync<ServiceUnavailableException>(
@@ -210,6 +222,7 @@ public sealed class GetMovieShowcaseHandlerTests
     {
         _movies.Setup(r => r.ListMostProposedAsync(
                 DefaultOptions.MostProposedMinEventCount,
+                SixMonthsAgo,
                 MovieShowcaseCatalog.MostProposedLimit,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Ranking(DefaultOptions.MostProposedMinDistinctMovies - 1));
@@ -220,26 +233,44 @@ public sealed class GetMovieShowcaseHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_MostProposedAboveThreshold_RanksFromOne()
+    public async Task HandleAsync_MostProposedAboveThreshold_ServesTheTopTenRankedFromOne()
     {
         _movies.Setup(r => r.ListMostProposedAsync(
                 DefaultOptions.MostProposedMinEventCount,
+                SixMonthsAgo,
                 MovieShowcaseCatalog.MostProposedLimit,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Ranking(DefaultOptions.MostProposedMinDistinctMovies));
 
         var result = await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.MostProposed));
 
-        Assert.Equal(DefaultOptions.MostProposedMinDistinctMovies, result.Items.Count);
-        Assert.Equal(1, result.Items[0].Rank);
-        Assert.Equal(2, result.Items[1].Rank);
+        Assert.Equal(10, result.Items.Count);
+        Assert.Equal(Enumerable.Range(1, 10), result.Items.Select(item => item.Rank ?? 0));
+        Assert.Equal(1_000, result.Items[0].Id);
         Assert.NotNull(result.Items[0].EventCount);
+    }
+
+    [Theory]
+    [InlineData(19, 0)]
+    [InlineData(20, 10)]
+    public async Task HandleAsync_MostProposedByDefault_NeedsTwentyFilmsProposedInTwoNights(int qualifying, int shown)
+    {
+        _movies.Setup(r => r.ListMostProposedAsync(
+                2,
+                SixMonthsAgo,
+                MovieShowcaseCatalog.MostProposedLimit,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Ranking(qualifying));
+
+        var result = await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.MostProposed));
+
+        Assert.Equal(shown, result.Items.Count);
     }
 
     [Fact]
     public async Task HandleAsync_MostProposed_HonoursLowerFloorsFromOptions()
     {
-        _movies.Setup(r => r.ListMostProposedAsync(1, MovieShowcaseCatalog.MostProposedLimit, It.IsAny<CancellationToken>()))
+        _movies.Setup(r => r.ListMostProposedAsync(1, SixMonthsAgo, MovieShowcaseCatalog.MostProposedLimit, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Ranking(3));
         var handler = new GetMovieShowcaseHandler(
             _tmdb.Object,
@@ -250,7 +281,8 @@ public sealed class GetMovieShowcaseHandlerTests
                 TmdbApiKey = "key",
                 MostProposedMinEventCount = 1,
                 MostProposedMinDistinctMovies = 1,
-            }));
+            }),
+            Clock);
 
         var result = await handler.HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.MostProposed));
 
@@ -261,14 +293,15 @@ public sealed class GetMovieShowcaseHandlerTests
     public async Task HandleAsync_MostProposed_DoesNotServeARankingCachedUnderOtherFloors()
     {
         var shared = new InMemorySharedCache();
-        _movies.Setup(r => r.ListMostProposedAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _movies.Setup(r => r.ListMostProposedAsync(It.IsAny<int>(), It.IsAny<DateTimeOffset>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Ranking(3));
         GetMovieShowcaseHandler On(MoviePickerOptions options) =>
             new(
                 _tmdb.Object,
                 _movies.Object,
                 new SharedCacheReadThrough(new MemoryCache(new MemoryCacheOptions()), shared, new SingleFlight()),
-                Options.Create(options));
+                Options.Create(options),
+                Clock);
 
         var strict = await On(new MoviePickerOptions { TmdbApiKey = "key" })
             .HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.MostProposed));
@@ -288,7 +321,7 @@ public sealed class GetMovieShowcaseHandlerTests
     public async Task HandleAsync_MostProposedWithoutApiKey_StillWorks()
     {
         _movies.Setup(r => r.ListMostProposedAsync(
-                It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                It.IsAny<int>(), It.IsAny<DateTimeOffset>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Ranking(DefaultOptions.MostProposedMinDistinctMovies));
 
         var result = await Build(apiKey: null).HandleAsync(
@@ -411,6 +444,142 @@ public sealed class GetMovieShowcaseHandlerTests
             new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "moins-de-90-min"));
 
         Assert.Equal(90, seen?.RuntimeMax);
+    }
+
+    [Theory]
+    [InlineData("noel")]
+    [InlineData("saint-valentin")]
+    [InlineData("vacances")]
+    [InlineData("science-fiction")]
+    [InlineData("westerns")]
+    [InlineData("guerre")]
+    [InlineData("zombies")]
+    [InlineData("comedies-musicales")]
+    [InlineData("sport")]
+    [InlineData("classiques")]
+    [InlineData("annees-70")]
+    [InlineData("annees-2010")]
+    [InlineData("voyages-dans-le-temps")]
+    [InlineData("histoires-vraies")]
+    [InlineData("road-movies")]
+    [InlineData("huis-clos")]
+    [InlineData("survie")]
+    [InlineData("tueurs-en-serie")]
+    [InlineData("dystopies")]
+    [InlineData("feel-good")]
+    [InlineData("grandes-fresques")]
+    [InlineData("cinema-coreen")]
+    [InlineData("animation-japonaise")]
+    [InlineData("cinema-italien")]
+    public async Task HandleAsync_ThemesOfTheThemesPage_AreKnown(string theme)
+    {
+        _tmdb.Setup(t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(),
+                MovieShowcaseCatalog.PagesPerSection,
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Items(20));
+
+        var result = await Build().HandleAsync(
+            new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: theme));
+
+        Assert.Equal(20, result.Items.Count);
+        Assert.Equal(theme, result.Theme);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ChristmasTheme_FiltersOnTheChristmasKeyword()
+    {
+        TmdbDiscoveryCriteria? seen = null;
+        _tmdb.Setup(t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(),
+                It.IsAny<int>(),
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<TmdbDiscoveryCriteria, int, CatalogLanguage, CancellationToken>((c, _, _, _) => seen = c)
+            .ReturnsAsync(Items(5));
+
+        await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "noel"));
+
+        Assert.Equal([207_317], seen?.KeywordIds);
+    }
+
+    [Fact]
+    public async Task HandleAsync_MusicalsTheme_LeavesAnimatedFilmsOut()
+    {
+        TmdbDiscoveryCriteria? seen = null;
+        _tmdb.Setup(t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(),
+                It.IsAny<int>(),
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<TmdbDiscoveryCriteria, int, CatalogLanguage, CancellationToken>((c, _, _, _) => seen = c)
+            .ReturnsAsync(Items(5));
+
+        await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "comedies-musicales"));
+
+        Assert.Contains(16, seen?.WithoutGenreIds ?? []);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TwistTheme_ReadsItsHandPickedFilmsInOrder()
+    {
+        _tmdb.Setup(t => t.GetDetailsAsync(
+                It.IsAny<int>(), MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int id, MovieMediaType _, CatalogLanguage _, CancellationToken _) => new TmdbMovieDetails(
+                id,
+                $"Film {id}",
+                null,
+                null,
+                null,
+                [],
+                120,
+                [],
+                [53],
+                "1999-10-15",
+                VoteAverage: 8.4,
+                PosterUrl: $"https://image.tmdb.org/t/p/w154/{id}.jpg"));
+
+        var result = await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "twist"));
+
+        Assert.Equal("twist", result.Theme);
+        Assert.Equal(550, result.Items[0].Id);
+        Assert.Equal("Film 550", result.Items[0].Title);
+        Assert.Equal("1999", result.Items[0].Year);
+        Assert.Equal("https://image.tmdb.org/t/p/w154/550.jpg", result.Items[0].PosterPath);
+        Assert.Equal(8.4, result.Items[0].VoteAverage);
+        Assert.Equal([53], result.Items[0].GenreIds);
+        Assert.True(result.Items.Count >= 30);
+        Assert.Equal(result.Items.Count, result.Items.Select(item => item.Id).Distinct().Count());
+        _tmdb.Verify(
+            t => t.DiscoverMoviesAsync(
+                It.IsAny<TmdbDiscoveryCriteria>(), It.IsAny<int>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TwistTheme_LeavesOutAFilmTmdbNoLongerKnows()
+    {
+        _tmdb.Setup(t => t.GetDetailsAsync(
+                It.IsAny<int>(), MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int id, MovieMediaType _, CatalogLanguage _, CancellationToken _) => id == 550
+                ? null
+                : new TmdbMovieDetails(id, $"Film {id}", null, null, null, [], 120, [], [], null));
+
+        var result = await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: "twist"));
+
+        Assert.DoesNotContain(result.Items, item => item.Id == 550);
+        Assert.NotEmpty(result.Items);
+        Assert.Equal("", result.Items[0].Year);
+    }
+
+    [Fact]
+    public void ThemeKeys_ListTheThirtyFiveThemesOfTheThemesPage()
+    {
+        Assert.Equal(35, MovieShowcaseCatalog.ThemeKeys.Count);
+        Assert.Equal(
+            MovieShowcaseCatalog.ThemeKeys.Count,
+            MovieShowcaseCatalog.ThemeKeys.Distinct(StringComparer.OrdinalIgnoreCase).Count());
     }
 
     [Fact]
@@ -564,7 +733,7 @@ public sealed class GetMovieShowcaseHandlerTests
     {
         _tmdb.Setup(t => t.GetNowPlayingMoviesAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Items(3));
-        _movies.Setup(r => r.ListMostProposedAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _movies.Setup(r => r.ListMostProposedAsync(It.IsAny<int>(), It.IsAny<DateTimeOffset>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Ranking(DefaultOptions.MostProposedMinDistinctMovies));
         var handler = Build();
 

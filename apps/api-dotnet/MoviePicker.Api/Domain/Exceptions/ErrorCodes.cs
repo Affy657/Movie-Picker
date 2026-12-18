@@ -122,6 +122,8 @@ public static class ErrorCodes
 
     public const string InvalidCredentials = "invalid_credentials";
     public const string AccountRequired = "account_required";
+    public const string GuestLinkInvalid = "guest_link_invalid";
+    public const string AlreadySignedIn = "already_signed_in";
     public const string WrongPassword = "wrong_password";
     public const string CurrentPasswordIncorrect = "current_password_incorrect";
     public const string ConfirmationIncorrect = "confirmation_incorrect";
@@ -204,6 +206,7 @@ public static class ErrorCodes
     public const string AvatarPhotoNotFound = "avatar_photo_not_found";
     public const string AvatarPhotoStorageFull = "avatar_photo_storage_full";
     public const string ProfileBannerInvalid = "profile_banner_invalid";
+    public const string AvatarFrameLocked = "avatar_frame_locked";
     public const string BannerPhotoInvalid = "banner_photo_invalid";
     public const string BannerPhotoNotFound = "banner_photo_not_found";
     public const string BannerPhotoStorageFull = "banner_photo_storage_full";

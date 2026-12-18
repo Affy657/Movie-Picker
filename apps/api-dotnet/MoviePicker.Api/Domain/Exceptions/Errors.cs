@@ -346,6 +346,12 @@ public static class Errors
     public static UnauthorizedException AccountRequired() =>
         new("An account is required", ErrorCodes.AccountRequired);
 
+    public static BadRequestException GuestLinkInvalid() =>
+        new("This return link no longer works", ErrorCodes.GuestLinkInvalid);
+
+    public static ConflictException AlreadySignedIn() =>
+        new("Already signed in, join with the current session", ErrorCodes.AlreadySignedIn);
+
     public static UnauthorizedException WrongPassword() =>
         new("Wrong password", ErrorCodes.WrongPassword);
 
@@ -548,7 +554,7 @@ public static class Errors
         new("Unknown collection", ErrorCodes.UnknownCollection);
 
     public static BadRequestException ListSourceNotSavable() =>
-        new("Only a saga, an Explorer selection or the public list of a member can be saved", ErrorCodes.ListSourceNotSavable);
+        new("Only a saga, an Explorer selection, the Letterboxd top 500 or the public list of a member can be saved", ErrorCodes.ListSourceNotSavable);
 
     public static BadRequestException InviteOnlyFollowed() =>
         new("You can only invite users you follow", ErrorCodes.InviteOnlyFollowed);
@@ -597,6 +603,9 @@ public static class Errors
 
     public static ServiceUnavailableException AvatarPhotoStorageFull() =>
         new("Profile photos cannot be added for now", ErrorCodes.AvatarPhotoStorageFull);
+
+    public static BadRequestException AvatarFrameLocked() =>
+        new("This avatar frame is not unlocked yet", ErrorCodes.AvatarFrameLocked);
 
     public static BadRequestException ProfileBannerInvalid() =>
         new("The banner must be one of the images of the chosen film", ErrorCodes.ProfileBannerInvalid);

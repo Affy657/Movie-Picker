@@ -39,7 +39,7 @@ public sealed class SetEventCoHostHandler : ISetEventCoHostHandler
         if (coHost && evt.IsFinished(now))
             throw Errors.EventFinished();
 
-        var target = await CoHostTargetAsync(evt, participantId, ct);
+        var target = await CoHostTargetAsync(evt, participantId, coHost, ct);
         if (ReferenceEquals(Applied(evt, target, coHost), evt))
             return;
 
@@ -48,18 +48,18 @@ public sealed class SetEventCoHostHandler : ISetEventCoHostHandler
             {
                 await _events.LockForWriteAsync(evt.Id, token);
                 var current = await _events.GetRequiredBySlugAsync(slug, token);
-                var updated = Applied(current, await CoHostTargetAsync(current, participantId, token), coHost);
+                var updated = Applied(current, await CoHostTargetAsync(current, participantId, coHost, token), coHost);
                 if (!ReferenceEquals(updated, current))
                     await _events.UpdateAsync(updated with { UpdatedAt = now }, token);
             },
             ct);
     }
 
-    private async Task<string> CoHostTargetAsync(Event evt, string participantId, CancellationToken ct)
+    private async Task<string> CoHostTargetAsync(Event evt, string participantId, bool coHost, CancellationToken ct)
     {
         var participant = await _participants.FindByIdAndEventIdAsync(participantId, evt.Id, ct)
             ?? throw Errors.ParticipantNotFound();
-        if (string.IsNullOrEmpty(participant.UserId) || evt.IsCreatedBy(participant.UserId))
+        if (string.IsNullOrEmpty(participant.UserId) || evt.IsCreatedBy(participant.UserId) || (coHost && participant.IsGuest))
             throw Errors.CoHostTargetInvalid();
         return participant.UserId;
     }

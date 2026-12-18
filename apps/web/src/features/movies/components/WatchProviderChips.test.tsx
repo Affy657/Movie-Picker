@@ -30,6 +30,23 @@ describe('WatchProviderChips', () => {
     );
   });
 
+  it('shows each platform once, without its ad-supported or channel variants', () => {
+    renderWithLocale(
+      <WatchProviderChips
+        providers={[
+          { providerId: 8, name: 'Netflix', logoPath: null, type: 'flatrate' },
+          { providerId: 1796, name: 'Netflix Standard with Ads', logoPath: null, type: 'flatrate' },
+          { providerId: 1825, name: 'HBO Max Amazon Channel', logoPath: null, type: 'flatrate' },
+          { providerId: 1899, name: 'HBO Max', logoPath: null, type: 'flatrate' },
+        ]}
+      />
+    );
+    expect(screen.getByText('Netflix')).toBeInTheDocument();
+    expect(screen.getByText('HBO Max')).toBeInTheDocument();
+    expect(screen.queryByText('Netflix Standard with Ads')).not.toBeInTheDocument();
+    expect(screen.queryByText('HBO Max Amazon Channel')).not.toBeInTheDocument();
+  });
+
   it('sans logo TMDB, affiche le nom du fournisseur', () => {
     renderWithLocale(
       <WatchProviderChips

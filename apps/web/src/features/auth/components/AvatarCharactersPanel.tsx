@@ -19,6 +19,7 @@ type Props = {
   selectedAvatarId: string;
   onBrowse: (id: string) => void;
   onSelect: (id: string) => void;
+  withShortcuts?: boolean;
 };
 
 function scrollBehavior(): ScrollBehavior {
@@ -94,6 +95,7 @@ export default function AvatarCharactersPanel({
   selectedAvatarId,
   onBrowse,
   onSelect,
+  withShortcuts = true,
 }: Readonly<Props>) {
   const { t } = useTranslation();
   const idBase = useId();
@@ -120,28 +122,30 @@ export default function AvatarCharactersPanel({
   const [openingUniverse] = useState(() => universeOf(selectedAvatarId));
 
   useEffect(() => {
-    if (!openingUniverse) return;
+    if (!openingUniverse || !withShortcuts) return;
     const frame = requestAnimationFrame(() => goTo(openingUniverse, 'auto'));
     return () => cancelAnimationFrame(frame);
-  }, [goTo, openingUniverse]);
+  }, [goTo, openingUniverse, withShortcuts]);
 
   return (
     <>
-      <nav
-        ref={shortcutsRef}
-        aria-label={t('auth.account.avatarUniverseShortcutsAriaLabel')}
-        className={styles.shortcuts}
-      >
-        {AVATAR_UNIVERSES.map((universe) => (
-          <Chip
-            key={universe.key}
-            selected={universe.key === inView}
-            onClick={() => goTo(universe.key, scrollBehavior())}
-          >
-            {t(`auth.account.avatarUniverses.${universe.key}`)}
-          </Chip>
-        ))}
-      </nav>
+      {withShortcuts && (
+        <nav
+          ref={shortcutsRef}
+          aria-label={t('auth.account.avatarUniverseShortcutsAriaLabel')}
+          className={styles.shortcuts}
+        >
+          {AVATAR_UNIVERSES.map((universe) => (
+            <Chip
+              key={universe.key}
+              selected={universe.key === inView}
+              onClick={() => goTo(universe.key, scrollBehavior())}
+            >
+              {t(`auth.account.avatarUniverses.${universe.key}`)}
+            </Chip>
+          ))}
+        </nav>
+      )}
 
       <ChoiceGroup
         value={selectedAvatarId}

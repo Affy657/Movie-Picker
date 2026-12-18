@@ -9,6 +9,7 @@ public static class UserProfileMapping
     {
         UserId = user.Id,
         DisplayName = user.DisplayName,
+        IsGuest = user.IsGuest,
         EmailMasked = EmailMasking.Mask(user.Email),
         Email = user.Email,
         EmailVerifiedAt = user.EmailVerifiedAt,
@@ -20,6 +21,7 @@ public static class UserProfileMapping
         AvatarId = user.DisplayedAvatarId,
         AvatarPhotoId = user.AvatarPhoto?.AvatarId,
         GeneratedAvatarId = user.AvatarId,
+        AvatarFrame = user.AvatarFrame,
         Handle = user.Handle,
         Bio = user.Bio,
         IsProfilePublic = user.IsProfilePublic,

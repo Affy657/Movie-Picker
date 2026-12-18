@@ -38,6 +38,12 @@ public interface IEventRepository
         int limit,
         CancellationToken ct = default);
 
+    Task<IReadOnlyList<Event>> ListLatestFinishedByGroupIdAsync(
+        string groupId,
+        DateTimeOffset utcNow,
+        int limit,
+        CancellationToken ct = default);
+
     Task<IReadOnlyList<Event>> ListTitleMatchesAsync(
         string creatorUserId,
         IReadOnlyCollection<string> eventIds,

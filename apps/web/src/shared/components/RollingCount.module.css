@@ -1,0 +1,9 @@
+.root {
+  display: inline-flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.value {
+  display: inline-block;
+}

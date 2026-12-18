@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { TOP_NOTICE_ORDER, TopNoticeQueueContext, type TopNoticeId } from './topNoticeQueue';
+import {
+  TOP_NOTICE_ORDER,
+  TopNoticeQueueContext,
+  type TopNoticeId,
+} from '@/shared/hooks/topNoticeQueue';
 
 export default function TopNoticeQueueProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [waiting, setWaiting] = useState<ReadonlySet<TopNoticeId>>(() => new Set());

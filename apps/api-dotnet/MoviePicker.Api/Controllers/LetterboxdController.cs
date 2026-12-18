@@ -18,6 +18,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class LetterboxdController : ControllerBase
 {
     [HttpPost("sync")]
+    [EndpointSummary("Sync the watchlist and watched movies of a public Letterboxd profile")]
     [EnableRateLimiting(RateLimitingExtensions.LetterboxdImportPolicy)]
     [SharedRateLimit(RateLimitingExtensions.LetterboxdImportPolicy)]
     [ProducesResponseType(typeof(LetterboxdSyncResponse), StatusCodes.Status200OK)]
@@ -34,6 +35,7 @@ public sealed class LetterboxdController : ControllerBase
     }
 
     [HttpPost("confirm")]
+    [EndpointSummary("Confirm the matches of a Letterboxd sync")]
     [EnableRateLimiting(RateLimitingExtensions.LetterboxdImportPolicy)]
     [ProducesResponseType(typeof(LetterboxdImportConfirmResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -55,6 +57,7 @@ public sealed class LetterboxdController : ControllerBase
     }
 
     [HttpPost("export/read")]
+    [EndpointSummary("Read a Letterboxd export archive before importing it")]
     [RequestSizeLimit(RequestBodyLimits.AttachmentsBytes)]
     [EnableRateLimiting(RateLimitingExtensions.LetterboxdImportPolicy)]
     [ProducesResponseType(typeof(LetterboxdExportResponse), StatusCodes.Status200OK)]
@@ -66,6 +69,7 @@ public sealed class LetterboxdController : ControllerBase
         Ok(handler.Handle(request));
 
     [HttpPost("export/import")]
+    [EndpointSummary("Import a Letterboxd export archive")]
     [EnableRateLimiting(RateLimitingExtensions.LetterboxdExportImportPolicy)]
     [ProducesResponseType(typeof(LetterboxdExportImportResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

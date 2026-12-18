@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -12,6 +11,7 @@ import { stubMatchMedia } from '@/test-utils/matchMedia';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { QueryClient } from '@tanstack/react-query';
+import { server } from '@/mocks/server';
 
 const SIGNED_IN_ALICE = buildUserProfile({
   userId: 'u-alice',
@@ -34,6 +34,7 @@ const person = (handle: string, displayName: string, isFollowedByMe: boolean | n
   handle,
   displayName,
   avatarId: '',
+  avatarFrame: null,
   isFollowedByMe,
 });
 
@@ -68,14 +69,9 @@ async function openSearch(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('FollowListModal (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('shows the followers tab then the following tab, each with its count', async () => {
     server.use(signedOut(), http.get(`${TEST_API_V1}/users/alice/followers`, listOf([])));

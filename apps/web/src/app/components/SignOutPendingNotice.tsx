@@ -1,7 +1,7 @@
 import { useTranslation } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import Notice from '@/shared/components/Notice';
-import { useTopNoticeTurn } from './topNoticeQueue';
+import { useTopNoticeTurn } from '@/shared/hooks/topNoticeQueue';
 
 export default function SignOutPendingNotice() {
   const { t } = useTranslation();

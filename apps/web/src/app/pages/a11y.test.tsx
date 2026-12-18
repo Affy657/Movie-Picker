@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import {
@@ -26,6 +25,7 @@ import LandingPage from '@/app/pages/LandingPage';
 import HomePage from '@/app/pages/HomePage';
 import ShowcaseListPage from '@/app/pages/ShowcaseListPage';
 import MovieCollectionsPage from '@/app/pages/MovieCollectionsPage';
+import ShowcaseThemesPage from '@/app/pages/ShowcaseThemesPage';
 import CreateEvent from '@/features/events/pages/CreateEvent';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
@@ -51,8 +51,34 @@ import { Bookmark, CalendarPlus } from 'lucide-react';
 import SessionGate from '@/app/components/SessionGate';
 import { ROUTES } from '@/app/routes';
 import { clearSessionHint, resetSessionHintMemoryForTests } from '@/features/auth/session-hint';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 vi.setConfig({ testTimeout: 60000, hookTimeout: 60000 });
+
+const MEASURED_DAY = { measuredMinutes: 1440, downMinutes: 0 };
+const SERVICE_HISTORY: ApiSchemas['ServiceStatusHistoryResponse'] = {
+  days: Array.from({ length: 90 }, (_, index) => {
+    const measured = index >= 88;
+    const day = measured ? MEASURED_DAY : { measuredMinutes: 0, downMinutes: 0 };
+    return {
+      date: new Date(Date.UTC(2026, 8, 19 + index)).toISOString().slice(0, 10),
+      site: day,
+      api: index === 89 ? { measuredMinutes: 1440, downMinutes: 25 } : day,
+      database: day,
+      medianLatencyMs: measured ? 150 : null,
+      versions: measured ? ['1.76.0'] : [],
+    };
+  }),
+  incidents: [
+    {
+      component: 'api',
+      startedAt: '2026-12-17T02:10:00Z',
+      endedAt: '2026-12-17T02:35:00Z',
+      durationMinutes: 25,
+      version: '1.76.0',
+    },
+  ],
+};
 
 const AUTH_USER = buildUserProfile({
   userId: 'u-a11y',
@@ -65,7 +91,7 @@ const AUTH_USER = buildUserProfile({
 const HEAVIEST_PAGE_AXE_BUDGET = 60000;
 
 describe('accessibility (axe)', () => {
-  const server = setupServer(
+  setBaseHandlers(
     authMeGuestHandler,
     http.get(`${TEST_API_V1}/auth/oauth/providers`, () =>
       apiJson<'OAuthProvidersResponse'>({ providers: [] })
@@ -76,13 +102,10 @@ describe('accessibility (axe)', () => {
     createUserStatsHandler('alice')
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
     cleanup();
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   function renderPage(ui: React.ReactElement) {
     const queryClient = createTestQueryClient();
@@ -189,6 +212,12 @@ describe('accessibility (axe)', () => {
     await assertNoViolations(container, queryClient);
   });
 
+  it("ShowcaseThemesPage n'a pas de violations", async () => {
+    server.use(...showcaseHandlers());
+    const { container, queryClient } = renderPage(<ShowcaseThemesPage />);
+    await assertNoViolations(container, queryClient);
+  });
+
   it("CreateEvent n'a pas de violations", async () => {
     const { container, queryClient } = renderPage(<CreateEvent />);
     await assertNoViolations(container, queryClient);
@@ -242,10 +271,14 @@ describe('accessibility (axe)', () => {
           },
           { status: 503 }
         )
+      ),
+      http.get(`${TEST_API_V1}/status/history`, () =>
+        apiJson<'ServiceStatusHistoryResponse'>(SERVICE_HISTORY)
       )
     );
     const { container, queryClient } = renderPage(<ServiceStatusPage />);
     await screen.findByText('Service perturbé');
+    await screen.findByText('API indisponible');
     await assertNoViolations(container, queryClient);
   });
 

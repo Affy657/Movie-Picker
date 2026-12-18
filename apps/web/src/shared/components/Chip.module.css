@@ -1,6 +1,7 @@
 .chip {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
   font-size: var(--font-size-xs);
@@ -61,6 +62,36 @@
   border-style: dashed;
 }
 
+.ticket {
+  --ticket-notch: var(--space-1);
+  --ticket-stub:
+    radial-gradient(circle var(--ticket-notch) at 0 50%, transparent 95%, var(--color-text)) left /
+      51% 100% no-repeat,
+    radial-gradient(circle var(--ticket-notch) at 100% 50%, transparent 95%, var(--color-text))
+      right / 51% 100% no-repeat;
+  gap: var(--space-1-5);
+  padding: var(--space-1-5) var(--space-3);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  border-color: transparent;
+  border-radius: var(--radius-xs);
+  -webkit-mask: var(--ticket-stub);
+  mask: var(--ticket-stub);
+}
+
+.ticket .text {
+  margin-inline-end: calc(var(--tracking-widest) * -1);
+  transform: translateY(var(--text-optical-nudge-caps));
+}
+
+.perforation {
+  align-self: stretch;
+  border-inline-start: 1px dashed currentColor;
+  opacity: var(--opacity-muted);
+}
+
 .interactive {
   composes: expanded from './tapTarget.module.css';
   cursor: pointer;
@@ -68,7 +99,23 @@
   transition:
     border-color var(--duration-base) var(--ease-default),
     color var(--duration-base) var(--ease-default),
-    background var(--duration-base) var(--ease-default);
+    background var(--duration-base) var(--ease-default),
+    transform var(--duration-base) var(--ease-default);
+}
+
+.interactive:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive {
+    transition: none;
+  }
+
+  .interactive:not(:disabled):active {
+    transform: none;
+  }
 }
 
 .interactive:focus-visible {
@@ -91,6 +138,11 @@
 }
 
 .text {
+  min-width: 0;
+  margin-block: calc(var(--space-0-5) * -1);
+  padding-block: var(--space-0-5);
+  overflow: hidden;
+  text-overflow: ellipsis;
   transform: translateY(var(--text-optical-nudge));
 }
 

@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetchApi } from '@/shared/api/client';
-import { fetchMovieDetails, fetchMovieNights, searchMovies } from '@/features/movies/api/moviesApi';
+import {
+  fetchFriendsWatched,
+  fetchMovieDetails,
+  fetchMovieNights,
+  searchMovies,
+} from '@/features/movies/api/moviesApi';
 
 vi.mock('@/shared/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/api/client')>()),
@@ -119,6 +124,12 @@ describe('fetchMovieDetails', () => {
       castMembers: [],
       crew: [],
       videos: [],
+      frenchReleaseDate: null,
+      revenue: null,
+      productionCompanies: [],
+      networks: [],
+      seriesStatus: null,
+      nextEpisode: null,
     });
   });
 
@@ -140,6 +151,12 @@ describe('fetchMovieDetails', () => {
       castMembers,
       crew,
       videos,
+      frenchReleaseDate: '2021-09-15',
+      revenue: 402027830,
+      productionCompanies: ['Legendary Pictures'],
+      networks: ['HBO'],
+      seriesStatus: 'ended',
+      nextEpisode: { airDate: '2099-02-18', seasonNumber: 2, episodeNumber: 5 },
     });
 
     const res = await fetchMovieDetails(438631);
@@ -156,6 +173,12 @@ describe('fetchMovieDetails', () => {
       castMembers,
       crew,
       videos,
+      frenchReleaseDate: '2021-09-15',
+      revenue: 402027830,
+      productionCompanies: ['Legendary Pictures'],
+      networks: ['HBO'],
+      seriesStatus: 'ended',
+      nextEpisode: { airDate: '2099-02-18', seasonNumber: 2, episodeNumber: 5 },
     });
   });
 });
@@ -194,5 +217,28 @@ describe('fetchMovieNights', () => {
       seenBy: [],
       seenCount: 0,
     });
+  });
+});
+
+describe('fetchFriendsWatched', () => {
+  it('asks for the friends who saw the title and keeps them', async () => {
+    const friends = [
+      { handle: 'lea', displayName: 'Léa', avatarId: 'a1', avatarFrame: null, rating: 8 },
+    ];
+    mockFetchApi.mockResolvedValue({ friends });
+
+    const res = await fetchFriendsWatched(603, { mediaType: 'tv' });
+
+    expect(mockFetchApi).toHaveBeenCalledWith(
+      '/movies/tmdb/603/friends-watched?mediaType=tv',
+      undefined
+    );
+    expect(res).toEqual(friends);
+  });
+
+  it('answers no friend when the answer has none', async () => {
+    mockFetchApi.mockResolvedValue({});
+
+    expect(await fetchFriendsWatched(603, { mediaType: 'movie' })).toEqual([]);
   });
 });

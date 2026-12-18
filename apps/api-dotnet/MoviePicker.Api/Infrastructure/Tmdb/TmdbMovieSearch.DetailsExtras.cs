@@ -9,7 +9,12 @@ public sealed partial class TmdbMovieSearch
 {
     private const string ProfileBase = "https://image.tmdb.org/t/p/w185";
     private const string CertificationRegion = "FR";
+    private const string ReleaseDatesProperty = "release_dates";
+    private const int LimitedTheatricalReleaseType = 2;
     private const int TheatricalReleaseType = 3;
+    private const int MaxProductionCompanies = 3;
+    private const int MaxNetworks = 2;
+    private const int IsoDateLength = 10;
     private const int MaxCastMembers = 20;
     private const int MaxWritersPerFilm = 4;
     private const int MaxNamesPerCrewJob = 3;
@@ -37,6 +42,16 @@ public sealed partial class TmdbMovieSearch
         TmdbCrewJobs.Photography,
     ];
 
+    private static readonly Dictionary<string, SeriesStatus> SeriesStatuses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Returning Series"] = SeriesStatus.Returning,
+        ["Ended"] = SeriesStatus.Ended,
+        ["Canceled"] = SeriesStatus.Canceled,
+        ["In Production"] = SeriesStatus.InProduction,
+        ["Planned"] = SeriesStatus.Planned,
+        ["Pilot"] = SeriesStatus.Pilot,
+    };
+
     private static readonly string[] KeptVideoTypes = ["Trailer", "Teaser", "Clip", "Featurette"];
 
     private static string AppendedResponses(MovieMediaType mediaType) =>
@@ -63,7 +78,65 @@ public sealed partial class TmdbMovieSearch
             ReadCrew(root, credits, mediaType),
             ReadVideos(root, language),
             ReadContentWarnings(root, mediaType, ratings),
-            AgeRating.Of(ratings));
+            AgeRating.Of(ratings),
+            isFilm ? ReadFrenchTheatricalDate(root) : null,
+            isFilm ? ReadPositiveLong(root, "revenue") : null,
+            isFilm ? ReadNames(root, "production_companies", MaxProductionCompanies) : [],
+            isFilm ? [] : ReadNames(root, "networks", MaxNetworks),
+            isFilm ? null : ReadSeriesStatus(root),
+            isFilm ? null : ReadNextEpisode(root));
+    }
+
+    private static string? ReadFrenchTheatricalDate(JsonElement root)
+    {
+        if (ReadRegionEntry(root, ReleaseDatesProperty, CertificationRegion) is not { } regional
+            || ReadArray(regional, ReleaseDatesProperty) is not { } releases)
+            return null;
+        return releases.EnumerateArray()
+            .Where(release => release.ValueKind == JsonValueKind.Object && IsTheatrical(release))
+            .Select(release => ReadText(release, "release_date"))
+            .OfType<string>()
+            .Where(date => date.Length >= IsoDateLength)
+            .Select(date => date[..IsoDateLength])
+            .Order(StringComparer.Ordinal)
+            .FirstOrDefault();
+    }
+
+    private static bool IsTheatrical(JsonElement release) =>
+        release.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.Number
+            && type.TryGetInt32(out var releaseType)
+            && releaseType is LimitedTheatricalReleaseType or TheatricalReleaseType;
+
+    private static long? ReadPositiveLong(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.Number
+            && el.TryGetInt64(out var value) && value > 0
+            ? value
+            : null;
+
+    private static List<string> ReadNames(JsonElement root, string name, int max)
+    {
+        if (ReadArray(root, name) is not { } entries)
+            return [];
+        return entries.EnumerateArray()
+            .Where(entry => entry.ValueKind == JsonValueKind.Object)
+            .Select(entry => ReadText(entry, "name"))
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .Take(max)
+            .ToList();
+    }
+
+    private static SeriesStatus? ReadSeriesStatus(JsonElement root) =>
+        ReadText(root, "status") is { } status && SeriesStatuses.TryGetValue(status, out var known) ? known : null;
+
+    private static TmdbNextEpisode? ReadNextEpisode(JsonElement root)
+    {
+        if (!root.TryGetProperty("next_episode_to_air", out var next) || next.ValueKind != JsonValueKind.Object
+            || ReadText(next, "air_date") is not { Length: >= IsoDateLength } airDate)
+            return null;
+        return ReadPositiveInt(next, "season_number") is int season && ReadPositiveInt(next, "episode_number") is int episode
+            ? new TmdbNextEpisode(airDate[..IsoDateLength], season, episode)
+            : null;
     }
 
     private static Dictionary<string, string> ReadRatings(JsonElement root, MovieMediaType mediaType)
@@ -172,8 +245,8 @@ public sealed partial class TmdbMovieSearch
 
     private static string? ReadFilmCertification(JsonElement root, string region)
     {
-        if (ReadRegionEntry(root, "release_dates", region) is not { } regional
-            || ReadArray(regional, "release_dates") is not { } releases)
+        if (ReadRegionEntry(root, ReleaseDatesProperty, region) is not { } regional
+            || ReadArray(regional, ReleaseDatesProperty) is not { } releases)
             return null;
 
         string? firstRated = null;

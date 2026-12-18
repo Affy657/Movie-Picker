@@ -6,7 +6,7 @@ const spec: StoryImageSpec = {
   layout: 'films',
   title: 'Soirée du vendredi',
   date: 'vendredi 18 septembre 2026 à 20h30',
-  footer: 'Le recap et les notes de chacun',
+  footer: 'Le récap et les notes de chacun',
   people: { label: '8 participants', avatars: [] },
   theme: null,
   films: [

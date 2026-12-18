@@ -85,6 +85,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureAvatarPhotoIndexes(plan);
         EnsureBannerPhotoIndexes(plan);
         EnsureEventPresenceIndexes(plan);
+        EnsureServiceStatusIndexes(plan);
         return plan;
     }
 
@@ -92,7 +93,12 @@ public sealed class MongoIndexInitializer : IHostedService
     {
         var email = new CreateIndexModel<UserDocument>(
             Builders<UserDocument>.IndexKeys.Ascending(x => x.Email),
-            new CreateIndexOptions { Name = "users_email_unique", Unique = true });
+            new CreateIndexOptions<UserDocument>
+            {
+                Name = "users_email_present_unique",
+                Unique = true,
+                PartialFilterExpression = Builders<UserDocument>.Filter.Exists(x => x.Email, true)
+            });
         var handle = new CreateIndexModel<UserDocument>(
             Builders<UserDocument>.IndexKeys.Ascending(x => x.Handle),
             new CreateIndexOptions<UserDocument>
@@ -117,7 +123,19 @@ public sealed class MongoIndexInitializer : IHostedService
                 Unique = true,
                 PartialFilterExpression = Builders<UserDocument>.Filter.Exists("passkeys.credentialId", true)
             });
-        plan.Create("users", email, handle, updatedAt, identity, passkeyCredential);
+        var guestExpiry = new CreateIndexModel<UserDocument>(
+            Builders<UserDocument>.IndexKeys.Ascending(x => x.GuestExpiresAt),
+            new CreateIndexOptions { Name = "users_guestExpiresAt_ttl", ExpireAfter = TimeSpan.Zero });
+        var guestReturnToken = new CreateIndexModel<UserDocument>(
+            Builders<UserDocument>.IndexKeys.Ascending(x => x.GuestReturnTokenHash),
+            new CreateIndexOptions<UserDocument>
+            {
+                Name = "users_guestReturnTokenHash_unique",
+                Unique = true,
+                PartialFilterExpression = Builders<UserDocument>.Filter.Exists(x => x.GuestReturnTokenHash, true)
+            });
+        plan.DropIfExists<UserDocument>("users", "users_email_unique");
+        plan.Create("users", email, handle, updatedAt, identity, passkeyCredential, guestExpiry, guestReturnToken);
     }
 
     private static void EnsureEventIndexes(MongoIndexPlan plan)
@@ -574,5 +592,13 @@ public sealed class MongoIndexInitializer : IHostedService
             Builders<KofiWebhookLogDocument>.IndexKeys.Ascending(x => x.ReceivedAt),
             new CreateIndexOptions { Name = "kofi_webhook_log_receivedAt_ttl", ExpireAfter = TimeSpan.FromDays(365) });
         plan.Create("kofi_webhook_log", ttl);
+    }
+
+    private static void EnsureServiceStatusIndexes(MongoIndexPlan plan)
+    {
+        var ttl = new CreateIndexModel<ServiceStatusSampleDocument>(
+            Builders<ServiceStatusSampleDocument>.IndexKeys.Ascending(x => x.At),
+            new CreateIndexOptions { Name = "service_status_samples_at_ttl", ExpireAfter = TimeSpan.FromDays(91) });
+        plan.Create(MongoServiceStatusRepository.CollectionName, ttl);
     }
 }

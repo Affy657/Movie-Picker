@@ -1,7 +1,7 @@
-import { describe, it, expect, afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -10,6 +10,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import LandingPage from '@/app/pages/LandingPage';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { SITE_URL } from '@/shared/seo/siteMeta';
+import { setBaseHandlers } from '@/mocks/server';
 
 vi.mock('@/features/events/components/SpinningWheel', () => ({
   default: () => <div data-testid="spinning-wheel" />,
@@ -72,6 +73,24 @@ describe('LandingPage', () => {
     expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
+  it('opens the presentation video from the top of the page', async () => {
+    const user = userEvent.setup();
+    renderLanding();
+
+    await user.click(screen.getByRole('button', { name: 'Voir la vidéo (2 min)' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Movie Picker en 2 minutes' });
+    expect(dialog.querySelector('video')).toHaveAttribute('controls');
+  });
+
+  it('tells a friend they can join a night without an account', () => {
+    renderLanding();
+    const question = screen.getByText('Faut-il un compte pour rejoindre une soirée ?', {
+      selector: 'summary',
+    });
+    expect(question.closest('details')).toHaveTextContent(/^.*\?Non\. Vos amis ouvrent le lien/);
+  });
+
   it('exposes the FAQ as accordions, the first one open', () => {
     renderLanding();
     const questions = screen.getAllByText(/\?$/, { selector: 'summary' });
@@ -93,7 +112,7 @@ describe('LandingPage', () => {
   });
 
   describe('signed in', () => {
-    const server = setupServer(
+    setBaseHandlers(
       http.get(`${TEST_API_V1}/auth/me`, () =>
         apiJson<'UserProfileResponse'>(
           buildUserProfile({
@@ -107,10 +126,6 @@ describe('LandingPage', () => {
         )
       )
     );
-
-    beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
-    afterEach(() => server.resetHandlers());
-    afterAll(() => server.close());
 
     it('the closing call to action offers to create a night instead of signing up or in', async () => {
       renderLanding();

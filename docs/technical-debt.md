@@ -7,7 +7,7 @@ Fichier de travail pour agent : une session future doit pouvoir reprendre une de
 1. Avant d'agir sur une entrée, exécuter son `verify`. Sauf mention contraire dans l'entrée, une sortie signifie « encore ouvert », une sortie vide « déjà réglé, supprimer l'entrée sans rien faire d'autre ».
 2. `state: agent` se traite en autonomie ; `state: humain` demande un geste que l'agent ne peut pas faire (`bloque` dit lequel) ; `state: differe` attend son `declencheur`.
 3. Fin de traitement : supprimer l'entrée entière et sa ligne du sommaire, git porte l'historique.
-4. Nouvelle entrée : même schéma de champs, identifiant `DEBT-NNN` jamais réutilisé. Prochain libre : `DEBT-124`. Elle se range dans la partie de son `state`, avec les entrées de sa zone, et gagne sa ligne au sommaire dans le même commit. Une entrée qui change de `state` change de partie et de tableau.
+4. Nouvelle entrée : même schéma de champs, identifiant `DEBT-NNN` jamais réutilisé. Prochain libre : `DEBT-129`. Elle se range dans la partie de son `state`, avec les entrées de sa zone, et gagne sa ligne au sommaire dans le même commit. Une entrée qui change de `state` change de partie et de tableau.
 5. Deux dettes qui se règlent par le même geste n'en font qu'une, sous l'identifiant le plus ancien ; les identifiants absorbés restent cités dans `refs`.
 6. Ici uniquement de la dette, du code ou de l'infrastructure qui existe et fonctionne moins bien qu'il ne devrait. Une feature va dans `roadmap.md`. Un retrait qui n'attend qu'une date (rétention des sauvegardes, ancien front encore en circulation) va dans `scripts/removal-schedule.json`, que `pnpm run check:removal-schedule` fait respecter.
 7. **Aucun identifiant d'infrastructure** (compte de service, bucket, identifiant de compte) : le dépôt est public, une faiblesse décrite avec sa cible se lit comme un mode d'emploi. Nommer le fichier ou la console où l'identifiant se relève, ou un espace réservé `<COMME_CECI>` ; la table des gabarits est dans `infra/README.md`.
@@ -40,7 +40,6 @@ Zones, dans l'ordre où elles se rangent dans chaque partie : **Produit** (ce qu
 
 Se traite en autonomie, sans attendre personne.
 
-
 ---
 
 # Geste humain
@@ -67,7 +66,7 @@ Ce qui casse en silence si on y touche sans savoir. Aucune n'est une tâche.
 
 ## C2 les trois conditions de la coquille de démarrage
 
-Le titre de l'accueil est peint dans `apps/web/index.html`, dans l'écran de démarrage, uniquement sur `/` (performance 80 vers 95, LCP 4,2 s vers 2,3 s). Casser une condition annule le gain sans erreur :
+Le titre de l'accueil est peint dans `apps/web/index.html`, dans l'écran de démarrage, uniquement sur `/` (performance 80 vers 95, LCP 4,2 s vers 2,3 s). La coquille ne peint ce titre que sans indice de session (`mp.session-hint`) : le titre et l'accroche de l'accueil d'un visiteur (`home.visitor`), que `HomePage` affiche dès qu'aucune session n'est mémorisée. Avec un indice, elle garde le logo seul : le haut de l'accueil d'un compte suit sa prochaine soirée (titre de la soirée, ou `home.title` sans soirée) et n'a pas de texte fixe à peindre d'avance ; Lighthouse ne mesure que la version visiteur. L'extrait vidéo de l'accueil visiteur reste plus petit que ce paragraphe sur téléphone (largeur plafonnée à 22rem, mesuré le 2026-12-14 sur un build : 104 000 px² pour la coquille contre 70 000 pour la vidéo) ; sur grand écran, la vidéo devient le LCP vers 1,5 s, ce que Lighthouse (téléphone seul) ne mesure pas. Casser une condition annule le gain sans erreur :
 
 1. **L'écran de démarrage couvre toute la page** (`position: fixed; inset: 0`, fond opaque) et n'est retiré qu'après `createRoot().render()` : rien de ce qui est peint dessous ne compte comme LCP tant qu'il est là.
 2. **La boîte du titre de la coquille reste au moins aussi grande que celle du `<h1>` réel** : Chrome ne remplace un candidat LCP que par un plus grand. Même police calculée des deux côtés (`700 32px / 51.2px Overpass`), 51 px de haut, 520 px de large contre 488. Toucher `font-size`, `line-height`, `max-width` ou le texte d'un seul côté fait repasser le LCP après le montage.
@@ -79,7 +78,7 @@ Les trois préchargements de police portent `fetchpriority="low"` : à priorité
 
 ## C3 deux duplications volontaires, gardées par un test
 
-La configuration de build ne peut pas importer `src/` : `activeLocalePreloadScript` (`apps/web/vite.config.ts`) et le script de `index.html` (pour `<html lang>`) réécrivent la clé `moviepicker-locale`, la liste des langues et la langue par défaut, et `index.html` duplique le titre de l'accueil et `home.seoTitle`. `apps/web/src/startShell.test.ts` compare ces chaînes aux locales. Si `preferredLocale()` change, changer les deux copies.
+La configuration de build ne peut pas importer `src/` : `activeLocalePreloadScript` (`apps/web/vite.config.ts`) et le script de `index.html` (pour `<html lang>`) réécrivent la clé `moviepicker-locale`, la liste des langues et la langue par défaut, et `index.html` duplique le titre et l'accroche de l'accueil visiteur et `home.seoTitle`. `apps/web/src/startShell.test.ts` compare ces chaînes aux locales. Si `preferredLocale()` change, changer les deux copies.
 
 Deux autres copies sont gardées de la même façon : `BOOT_FAILURE_COPY` duplique les locales pour le repli d'avant React (`bootFailure.test.ts`), et les poids de la roue sont comparés entre `WheelWinnerPicker` et `wheelSliceWeights` par la fixture `wheel-slice-weights.json`, lue par les deux suites.
 
@@ -217,17 +216,6 @@ Toute sonde `mongosh` lancée par `docker exec` passe donc `-e HOME=/tmp` : `mon
 ## C18 la coquille reste montée d'une page à l'autre
 
 L'`ErrorBoundary` à clé `pathname` et le `Suspense` des pages vivent dans `AppShell`, autour de l'`<Outlet />`. Remonter la clé au-dessus d'`AppShell` démonte toute l'application à chaque navigation : synchronisation Letterboxd relancée à chaque page (des 429 en production le 2026-11-16 et le 17), service worker réenregistré, en-tête effacé derrière le chargeur. Un état tenu par la coquille (dialogues compris) survit donc à une navigation : ce qui doit se fermer au changement de page le fait explicitement.
-
-## C19 les sections de `/tech` se mettent en page à la demande, et un saut d'ancre doit les lever avant
-
-`TechPage` pose `data-section-layout="deferred"` sur le contenu, et `techShared.module.css` y met chaque section en `content-visibility: auto` : la page prérendue (430 Ko de HTML, 195 SVG) n'est pas mise en page hors de l'écran, ni au chargement ni quand React la remplace. Mesuré en throttling appliqué (Lighthouse `devtools`) : TBT de 540 à 720 ms vers 230 à 300 ms, score de 82 à 87 vers 94 à 96. Une section non mise en page vaut la taille estimée de `contain-intrinsic-size`, donc un saut vers une ancre calculé sur ces estimations atterrit à côté (jusqu'à 1 500 px mesurés). Quatre gardes, chacune dans `TechPage.test.tsx` :
-
-1. **Un lien d'ancre pressé lève le mode avant le saut** : `pointerdown` et `keydown` en capture sur `a[href^="#"]`, avec `flushSync`, pour que l'attribut tombe avant le `click`. Un lien vers une section ajouté hors du sommaire est couvert tant qu'il reste un `<a href="#…">` natif ; un défilement programmatique (`scrollIntoView`) ne l'est pas et doit lever le mode lui-même.
-2. **Le premier défilement le lève aussi** : la position gardée pour le retour arrière (`ScrollToTop`) se mesure alors sur la page réelle. Le défilement par le compositeur ne bloque pas sur la mise en page qui suit.
-3. **Une adresse qui vise une section ou une position gardée l'empêche d'emblée** : `hash` non vide ou `storedScrollY` de l'entrée (`app/components/storedScrollPosition.ts`).
-4. **Le document prérendu ouvert sur une ancre ne l'applique pas avant React** : le script de tête de `index.html` pose `data-start-anchor` quand `location.hash` n'est pas vide, et la règle CSS exige `:root:not([data-start-anchor])`, sinon le navigateur saute vers l'ancre dans le HTML statique avec les tailles estimées.
-
-Lighthouse ne défile ni ne clique : la porte mesure la page en mode différé, comme le premier écran d'un lecteur.
 
 ---
 

@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import Card from '@/shared/components/Card';
 import Field from '@/shared/components/Field';
+import ToggleRow from '@/shared/components/ToggleRow';
+import { hapticsEnabled, hapticsSupported, setHapticsEnabled } from '@/shared/utils/haptics';
 import { useTranslation } from '@/shared/i18n';
 import AccentColorPicker from '@/app/components/AccentColorPicker';
 import LanguageSelector from '@/app/components/LanguageSelector';
@@ -65,7 +68,27 @@ export default function AccountAppearancePage() {
             />
           </div>
         )}
+
+        {hapticsSupported() ? <HapticsRow onSaved={flashSaved} /> : null}
       </Card>
     </>
+  );
+}
+
+function HapticsRow({ onSaved }: Readonly<{ onSaved: () => void }>) {
+  const { t } = useTranslation();
+  const [enabled, setEnabled] = useState(hapticsEnabled);
+  return (
+    <ToggleRow
+      title={t('auth.account.hapticsTitle')}
+      description={t('auth.account.hapticsHint')}
+      checked={enabled}
+      onChange={(checked) => {
+        setHapticsEnabled(checked);
+        setEnabled(checked);
+        onSaved();
+      }}
+      className={styles.field}
+    />
   );
 }

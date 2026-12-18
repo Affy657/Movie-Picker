@@ -1,13 +1,13 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act, type ReactNode } from 'react';
 import { http } from 'msw';
-import { setupServer } from 'msw/node';
 import { apiJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { createTestQueryClient, withQueryClient } from '@/test-utils/queryWrapper';
 import { availabilityRetryDelay, useWatchlistAvailability } from './useWatchlist';
+import { setBaseHandlers } from '@/mocks/server';
 
 function offer(tmdbId: number) {
   return {
@@ -25,7 +25,7 @@ const FIRST_PAGE = Array.from({ length: 500 }, (_, index) => offer(index + 1));
 describe('useWatchlistAvailability', () => {
   const requestedSkips: number[] = [];
   let secondPageReads = 0;
-  const server = setupServer(
+  setBaseHandlers(
     http.get(`${TEST_API_V1}/watchlist/availability`, ({ request }) => {
       const skip = Number(new URL(request.url).searchParams.get('skip'));
       requestedSkips.push(skip);
@@ -45,13 +45,10 @@ describe('useWatchlistAvailability', () => {
     })
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     requestedSkips.length = 0;
     secondPageReads = 0;
   });
-  afterAll(() => server.close());
 
   function setup() {
     const client = createTestQueryClient();

@@ -103,21 +103,16 @@ function peopleLine(event: MyEventSummary, t: Translate): string {
 type UpcomingEventCardProps = {
   event: MyEventSummary;
   onLeave?: () => void;
-  eyebrow?: string;
 };
 
-export default function UpcomingEventCard({
-  event,
-  onLeave,
-  eyebrow,
-}: Readonly<UpcomingEventCardProps>) {
+export default function UpcomingEventCard({ event, onLeave }: Readonly<UpcomingEventCardProps>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const preview = event.participantsPreview ?? [];
   const hidden = Math.max((event.participantCount ?? 0) - preview.length, 0);
   const theme = event.theme?.trim();
   const posters = upcomingCardPosters(event);
-  const overline = eyebrow ?? event.groupName ?? null;
+  const overline = event.groupName ?? null;
 
   return (
     <div className={styles.wrap}>
@@ -129,7 +124,6 @@ export default function UpcomingEventCard({
         padding="none"
         className={styles.card}
         data-with-menu={onLeave ? true : undefined}
-        data-compact={eyebrow ? true : undefined}
       >
         <PosterBackdrop posterPath={posters[0]?.posterPath} glow />
         <EventDateBlock date={event.date} />
@@ -148,6 +142,7 @@ export default function UpcomingEventCard({
                 people={preview.map((person, index) => ({
                   key: `${index}-${person.pseudo}`,
                   avatarId: person.avatarId,
+                  frame: person.avatarFrame,
                   pseudo: person.pseudo,
                 }))}
                 max={preview.length}

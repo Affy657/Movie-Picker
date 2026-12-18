@@ -2,7 +2,6 @@ import { beforeAll, afterEach, afterAll, describe, expect, it, vi } from 'vitest
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildEventMovie } from '@/test-utils/eventMovie';
@@ -21,6 +20,8 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { openSortMenu, pickSort } from '@/test-utils/sortMenu';
 import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import { MOVIE_PAGE_CHUNK } from '@/app/moviePageChunk';
+import { server } from '@/mocks/server';
+import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({
@@ -191,16 +192,11 @@ afterAll(() => {
 });
 
 describe('WatchlistPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.removeItem('watchlist-view');
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('loads the film page code while the browser is idle', async () => {
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
@@ -446,6 +442,57 @@ describe('WatchlistPage (MSW)', () => {
     );
 
     await waitFor(() => expect(removeCalled).toBe(true));
+  });
+
+  it('fades out the film I remove before the others close the gap', async () => {
+    stubHoverCapability();
+    const animate = stubElementAnimate();
+    server.use(
+      authedUserHandler,
+      ...watchlistHandler([ITEM_A]),
+      removeHandler(() => undefined)
+    );
+
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByText('Ancien Mais Bien Noté');
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Retirer «\u00a0Ancien Mais Bien Noté\u00a0» de ma liste',
+      })
+    );
+
+    const faded = animate.mock.contexts[0] as Element;
+    expect(faded.tagName).toBe('LI');
+    expect(within(faded as HTMLElement).getByText('Ancien Mais Bien Noté')).toBeInTheDocument();
+    expect((animate.mock.calls[0]![0] as Keyframe[]).at(-1)).toMatchObject({ opacity: 0 });
+    restoreElementAnimate();
+  });
+
+  it('brings the film back as soon as its removal fails', async () => {
+    stubHoverCapability();
+    const animate = stubElementAnimate();
+    server.use(
+      authedUserHandler,
+      ...watchlistHandler([ITEM_A]),
+      http.delete(`${TEST_API_V1}/watchlist/200`, () => apiErrorJson(500, 'internal_error'))
+    );
+
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByText('Ancien Mais Bien Noté');
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Retirer «\u00a0Ancien Mais Bien Noté\u00a0» de ma liste',
+      })
+    );
+
+    const exit = animate.mock.results[0]!.value as Animation;
+    await screen.findByRole('alert');
+    expect(exit.cancel).toHaveBeenCalled();
+    restoreElementAnimate();
   });
 
   it('hover: the poster offers the details, the watchlist toggle and Proposer, no kebab', async () => {

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation, type InitialEntry } from 'react-router';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 import type { ReactNode } from 'react';
 import { QueryClientWrapper, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { queryKeys } from '@/shared/hooks/queryKeys';
@@ -23,20 +22,17 @@ import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildEventMovie } from '@/test-utils/eventMovie';
 import { buildEventDetail } from '@/test-utils/eventDetail';
 import { clearVoteSending, markVoteSending } from '@/features/events/offline/sendingVotes';
+import { server } from '@/mocks/server';
 
 const slug = 'soiree-perf';
 
 describe('useEventDetailPage', () => {
-  const server = setupServer();
   const requested: Array<string> = [];
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     requested.length = 0;
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   function wrapperAt(initialEntry: InitialEntry) {
     return function Wrapper({ children }: Readonly<{ children: ReactNode }>) {

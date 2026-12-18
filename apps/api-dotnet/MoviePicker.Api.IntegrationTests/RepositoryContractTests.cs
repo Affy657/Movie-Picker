@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
@@ -340,6 +341,92 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
 
         Assert.True(await notifications.ExistsSinceAsync(userId, UserNotificationType.EventPending, eventId, Now.AddDays(-8)));
         Assert.False(await notifications.ExistsSinceAsync(userId, UserNotificationType.EventPending, eventId, Now.AddDays(-1)));
+    }
+
+    [Fact]
+    public async Task StreamingArrivalNotifications_KeepTheTitleAndItsPlatforms()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<IUserNotificationRepository>();
+        var userId = ObjectId.GenerateNewId().ToString();
+        await notifications.AddAsync(new UserNotification
+        {
+            UserId = userId,
+            Type = UserNotificationType.StreamingArrival,
+            MovieTitle = "Severance",
+            TmdbId = 95396,
+            MediaType = MovieMediaType.Tv,
+            Providers = [new StreamingProvider("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png"), new StreamingProvider("Canal+", null)],
+            CreatedAt = Now
+        });
+
+        var stored = Assert.Single(await notifications.ListByUserIdAsync(userId));
+
+        Assert.Equal((95396, MovieMediaType.Tv), (stored.TmdbId, stored.MediaType));
+        Assert.Equal([new StreamingProvider("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png"), new StreamingProvider("Canal+", null)], stored.Providers);
+    }
+
+    [Fact]
+    public async Task StreamingTitles_AreReplacedOnSave_AndListedByTitle()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var titles = scope.ServiceProvider.GetRequiredService<IStreamingTitleRepository>();
+        var tmdbId = Random.Shared.Next(1_000_000, 9_000_000);
+        await titles.SaveAsync(new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8], CheckedAt = Now.AddDays(-1) });
+        await titles.SaveAsync(new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8, 381], CheckedAt = Now });
+
+        var listed = await titles.ListAsync([new MovieListTitle(tmdbId, MovieMediaType.Tv), new MovieListTitle(tmdbId, MovieMediaType.Movie)]);
+
+        var title = Assert.Single(listed);
+        Assert.Equal((tmdbId, MovieMediaType.Tv, Now), (title.TmdbId, title.MediaType, title.CheckedAt));
+        Assert.Equal([8, 381], title.KnownProviderIds);
+    }
+
+    [Fact]
+    public async Task Watchlists_ListEachTrackedTitleOnce_AndWhoKeepsIt()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var watchlists = scope.ServiceProvider.GetRequiredService<IWatchlistRepository>();
+        var lea = ObjectId.GenerateNewId().ToString();
+        var sam = ObjectId.GenerateNewId().ToString();
+        var tmdbId = Random.Shared.Next(1_000_000, 9_000_000);
+        await watchlists.AddAsync(NewWatchlistItem(lea, tmdbId, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(sam, tmdbId, null, null));
+
+        var tracked = (await watchlists.ListTrackedTitlesAsync()).Where(title => title.TmdbId == tmdbId).ToList();
+        var keepers = await watchlists.ListUserIdsWithTitleAsync(new MovieListTitle(tmdbId, MovieMediaType.Movie));
+
+        Assert.Equal([new TrackedTitle(tmdbId, MovieMediaType.Movie, $"Film {tmdbId}")], tracked);
+        Assert.Equal([lea, sam], keepers.Order(StringComparer.Ordinal));
+        Assert.Empty(await watchlists.ListUserIdsWithTitleAsync(new MovieListTitle(tmdbId, MovieMediaType.Tv)));
+    }
+
+    [Fact]
+    public async Task Watchlists_ShareTheTitlesThatEnoughOfTheGivenUsersKeep_WithTheirLatestCopy()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var watchlists = scope.ServiceProvider.GetRequiredService<IWatchlistRepository>();
+        var lea = ObjectId.GenerateNewId().ToString();
+        var sam = ObjectId.GenerateNewId().ToString();
+        var noe = ObjectId.GenerateNewId().ToString();
+        var outsider = ObjectId.GenerateNewId().ToString();
+        var shared = Random.Shared.Next(1_000_000, 9_000_000);
+        var alone = shared + 1;
+        var withOutsider = shared + 2;
+        await watchlists.AddAsync(NewWatchlistItem(lea, shared, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(sam, shared, 120, 7.1) with { Title = "Latest", CreatedAt = Now.AddHours(1) });
+        await watchlists.AddAsync(NewWatchlistItem(noe, shared, null, null) with { MediaType = MovieMediaType.Tv });
+        await watchlists.AddAsync(NewWatchlistItem(lea, alone, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(lea, withOutsider, null, null));
+        await watchlists.AddAsync(NewWatchlistItem(outsider, withOutsider, null, null));
+
+        var titles = await watchlists.ListSharedTitlesAsync([lea, sam, noe], minUsers: 2);
+
+        var title = Assert.Single(titles);
+        Assert.Equal(
+            (shared, MovieMediaType.Movie, "Latest", 120, 7.1, sam),
+            (title.Latest.TmdbId, title.Latest.MediaType, title.Latest.Title, title.Latest.RuntimeMinutes, title.Latest.VoteAverage, title.Latest.UserId));
+        Assert.Equal(new[] { lea, sam }.Order(StringComparer.Ordinal), title.UserIds.Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -1352,7 +1439,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         await UnsetRawFieldAsync("movies", legacy.Id, "mediaType");
         await movies.InsertAsync(NewMovie(currentEvent.Id, currentParticipant.Id, tmdbId, "Legacy film"));
 
-        var ranking = await movies.ListMostProposedAsync(2, 1000);
+        var ranking = await movies.ListMostProposedAsync(2, Now.AddYears(-1), 1000);
 
         var row = Assert.Single(ranking, r => r.TmdbId == tmdbId);
         Assert.Equal(MovieMediaType.Movie, row.MediaType);
@@ -1377,7 +1464,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             legacySeries.Add(series);
         }
 
-        var ranking = await movies.ListMostProposedAsync(1, 1000);
+        var ranking = await movies.ListMostProposedAsync(1, Now.AddYears(-1), 1000);
 
         var rows = ranking.Where(r => r.TmdbId == tmdbId).ToList();
         Assert.Equal(2, rows.Single(r => r.MediaType == MovieMediaType.Tv).EventCount);
@@ -1400,11 +1487,34 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
                 await movies.InsertAsync(NewMovie(evt.Id, participant.Id, tmdbId, $"Film {tmdbId}"));
         }
 
-        var ranking = await movies.ListMostProposedAsync(2, 1000);
+        var ranking = await movies.ListMostProposedAsync(2, Now.AddYears(-1), 1000);
 
         Assert.Equal(
             [lowerTmdbId, lowerTmdbId + 1, lowerTmdbId + 2],
             ranking.Where(r => insertionOrder.Contains(r.TmdbId)).Select(r => r.TmdbId));
+    }
+
+    [Fact]
+    public async Task MostProposed_CountsOnlyProposalsMadeSinceTheGivenDate()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var movies = scope.ServiceProvider.GetRequiredService<IMovieRepository>();
+        var recentTmdbId = Random.Shared.Next(40_000_000, 50_000_000);
+        var staleTmdbId = recentTmdbId + 1;
+        var since = Now.AddMonths(-6);
+        DateTimeOffset[] recentDates = [since.AddDays(-1), since, since.AddDays(3)];
+        DateTimeOffset[] staleDates = [since.AddDays(-40), since.AddSeconds(-1), since.AddDays(5)];
+        for (var round = 0; round < recentDates.Length; round++)
+        {
+            var (evt, participant) = await NewEventWithParticipantAsync(scope.ServiceProvider, $"Window {round}");
+            await movies.InsertAsync(NewMovie(evt.Id, participant.Id, recentTmdbId, "Recent") with { CreatedAt = recentDates[round] });
+            await movies.InsertAsync(NewMovie(evt.Id, participant.Id, staleTmdbId, "Stale") with { CreatedAt = staleDates[round] });
+        }
+
+        var ranking = await movies.ListMostProposedAsync(2, since, 1000);
+
+        Assert.Equal(2, Assert.Single(ranking, r => r.TmdbId == recentTmdbId).EventCount);
+        Assert.DoesNotContain(ranking, r => r.TmdbId == staleTmdbId);
     }
 
     [Fact]
@@ -2070,7 +2180,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     {
         using var scope = _factory.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-        var visible = await users.AddAsync(NewUser("cardpublic") with { AvatarId = "avatar-7", AccentColor = AccentColor.Orange });
+        var visible = await users.AddAsync(NewUser("cardpublic") with { AvatarId = "avatar-7", AccentColor = AccentColor.Orange, AvatarFrame = AvatarFrame.Critic });
         var hidden = await users.AddAsync(NewUser("cardprivate") with { IsProfilePublic = false });
 
         var cards = await users.ListCardsByIdsAsync([visible.Id, hidden.Id, ObjectId.GenerateNewId().ToString()]);
@@ -2081,9 +2191,11 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         Assert.Equal(visible.Handle, visibleCard.Handle);
         Assert.True(visibleCard.IsProfilePublic);
         Assert.Equal(AccentColor.Orange, visibleCard.AccentColor);
+        Assert.Equal(AvatarFrame.Critic, visibleCard.AvatarFrame);
         var hiddenCard = cards.Single(c => c.Id == hidden.Id);
         Assert.False(hiddenCard.IsProfilePublic);
         Assert.Equal(AccentColor.Default, hiddenCard.AccentColor);
+        Assert.Null(hiddenCard.AvatarFrame);
     }
 
     [Fact]
@@ -2174,6 +2286,35 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             [new MovieListTitle(1920, MovieMediaType.Movie), new MovieListTitle(1920, MovieMediaType.Tv)],
             titles.OrderBy(title => title.MediaType));
         Assert.Empty(await watched.ListTitlesByOwnerAsync(ObjectId.GenerateNewId().ToString()));
+    }
+
+    [Fact]
+    public async Task WatchedTitles_ListTheEntriesOfSeveralOwners_ForTheAskedTitlesOnly()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var watched = scope.ServiceProvider.GetRequiredService<IWatchedTitleRepository>();
+        var lea = ObjectId.GenerateNewId().ToString();
+        var tom = ObjectId.GenerateNewId().ToString();
+        var stranger = ObjectId.GenerateNewId().ToString();
+        await watched.AddIfAbsentAsync(NewWatchedTitle(lea, 603, Now) with { Rating = 8 });
+        await watched.AddIfAbsentAsync(NewWatchedTitle(lea, 1399, Now, MovieMediaType.Tv));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(lea, 680, Now));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(tom, 603, Now, MovieMediaType.Tv));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(tom, 1399, Now, MovieMediaType.Tv));
+        await watched.AddIfAbsentAsync(NewWatchedTitle(stranger, 603, Now));
+
+        var entries = await watched.ListByOwnersAndTitlesAsync(
+            [lea, tom],
+            [new MovieListTitle(603, MovieMediaType.Movie), new MovieListTitle(1399, MovieMediaType.Tv)]);
+
+        Assert.Equal(
+            [(lea, 603, MovieMediaType.Movie, (int?)8), (lea, 1399, MovieMediaType.Tv, null), (tom, 1399, MovieMediaType.Tv, null)],
+            entries
+                .Select(entry => (entry.OwnerId, entry.TmdbId, entry.MediaType, entry.Rating))
+                .OrderBy(entry => entry.OwnerId == lea ? 0 : 1)
+                .ThenBy(entry => entry.TmdbId));
+        Assert.Empty(await watched.ListByOwnersAndTitlesAsync([], [new MovieListTitle(603, MovieMediaType.Movie)]));
+        Assert.Empty(await watched.ListByOwnersAndTitlesAsync([lea], []));
     }
 
     [Fact]
@@ -2407,6 +2548,31 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         Assert.Equal(saga.Id, found?.Id);
         Assert.Null(await saved.FindBySourceAsync(ownerId, new ListSource(ListSourceType.TmdbCollection, "10")));
         Assert.Null(await saved.GetAsync(otherId, saga.Id));
+    }
+
+    [Fact]
+    public async Task SavedLists_SourceTypeWrittenByANewerVersion_IsLeftOutInsteadOfBreakingTheOthers()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var saved = scope.ServiceProvider.GetRequiredService<ISavedListRepository>();
+        var database = scope.ServiceProvider.GetRequiredService<IMongoDatabase>();
+        var ownerId = ObjectId.GenerateNewId().ToString();
+        var saga = await saved.AddIfAbsentAsync(NewSavedList(ownerId, ListSourceType.TmdbCollection, "1241", Now));
+        var unknownId = ObjectId.GenerateNewId();
+        await database.GetCollection<BsonDocument>("saved_lists").InsertOneAsync(new BsonDocument
+        {
+            ["_id"] = unknownId,
+            ["ownerId"] = ObjectId.Parse(ownerId),
+            ["sourceType"] = "aTypeFromTheFuture",
+            ["sourceId"] = "x",
+            ["name"] = "Later",
+            ["createdAt"] = Now.UtcDateTime
+        });
+
+        var listed = await saved.ListByOwnerAsync(ownerId);
+
+        Assert.Equal([saga.Id], listed.Select(list => list.Id));
+        Assert.Null(await saved.GetAsync(ownerId, unknownId.ToString()));
     }
 
     [Fact]

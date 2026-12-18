@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubMatchMedia } from '@/test-utils/matchMedia';
@@ -16,18 +15,21 @@ import {
 } from '@/mocks/handlers';
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
 import GroupPage from './GroupPage';
+import { server } from '@/mocks/server';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
 
 const JEUDIS: MockGroup = {
@@ -88,15 +90,10 @@ async function watchlistSection() {
 }
 
 describe('the watch-together list of a group', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     sessionStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the seven latest additions with who added each, and opens the whole list', async () => {
     server.use(signedInAs(ALICE), ...createGroupsHandlers([{ ...JEUDIS, watchlist: NINE_FILMS }]));
@@ -143,9 +140,7 @@ describe('the watch-together list of a group', () => {
 
     const section = await watchlistSection();
     expect(
-      await within(section).findByText(
-        'Notez ici les films que vous voulez voir ensemble. Tout le groupe peut la remplir.'
-      )
+      await within(section).findByText('Les films à voir ensemble. Tout le groupe peut en ajouter.')
     ).toBeInTheDocument();
     expect(within(section).queryByRole('button', { name: /piocher/i })).toBeNull();
 
@@ -167,12 +162,5 @@ describe('the watch-together list of a group', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText('Past Lives')).toBeInTheDocument();
-  });
-
-  it('renames the tab of the films the group saw together', async () => {
-    server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));
-    renderPage();
-
-    expect(await screen.findByRole('tab', { name: /films vus/i })).toBeInTheDocument();
   });
 });

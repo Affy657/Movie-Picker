@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import userEvent from '@testing-library/user-event';
@@ -6,7 +6,8 @@ import MovieList from '@/features/events/components/MovieList';
 import type { MovieData, WatchProviderOffer } from '@/shared/types/movie';
 import { LocaleProvider } from '@/shared/i18n';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
-import { stubHoverCapability } from '@/test-utils/matchMedia';
+import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
+import { restoreElementAnimate, stubElementAnimate } from '@/test-utils/motion';
 
 function LocationProbe() {
   const location = useLocation();
@@ -286,6 +287,15 @@ describe('MovieList', () => {
       const badge = screen.getByText('Gagnant 1');
       expect(badge.closest('h3')).toBeNull();
       expect(badge.closest('[class*=posterCol]')).not.toBeNull();
+    });
+
+    it('in grid view, a single winner reads Gagnant so the poster ribbon never truncates', () => {
+      renderWithLocale(
+        <MovieList movies={movies} {...baseProps()} viewMode="grid" winnerMovieIds={['m1']} />
+      );
+      const badge = screen.getByText('Gagnant', { exact: true });
+      expect(badge.closest('[class*=posterCol]')).not.toBeNull();
+      expect(screen.queryByText('Film gagnant')).not.toBeInTheDocument();
     });
 
     it('numbers the winners as soon as there are several', () => {
@@ -928,5 +938,91 @@ describe('MovieList, reactions in the list view', () => {
 
     expect(screen.getByRole('img', { name: 'Drôle\u00a0: Alice' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Réagir à Inception' })).toBeNull();
+  });
+
+  describe('life of the list', () => {
+    const justNow = () => new Date().toISOString();
+    const lastWeek = '2026-01-01T10:00:00.000Z';
+    let scrollIntoView: ReturnType<typeof vi.spyOn>;
+
+    function liveTree(list: MovieData[], viewMode: 'grid' | 'list', participantId = 'p9') {
+      return (
+        <MemoryRouter>
+          <QueryClientWrapper>
+            <LocaleProvider>
+              <MovieList
+                movies={list}
+                {...baseProps()}
+                participantId={participantId}
+                viewMode={viewMode}
+              />
+            </LocaleProvider>
+          </QueryClientWrapper>
+        </MemoryRouter>
+      );
+    }
+
+    function itemOf(title: string) {
+      return screen.getByRole('heading', { name: title }).closest('li') as HTMLElement;
+    }
+
+    beforeEach(() => {
+      stubElementAnimate();
+      stubMatchMedia(false);
+      scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    });
+
+    afterEach(() => {
+      restoreElementAnimate();
+      scrollIntoView.mockRestore();
+    });
+
+    it.each(['grid', 'list'] as const)(
+      'flashes a film a friend just proposed (%s view)',
+      (viewMode) => {
+        const { rerender } = render(liveTree(movies, viewMode));
+        const fresh: MovieData = { ...movies[1]!, id: 'm3', title: 'Alien', createdAt: justNow() };
+
+        rerender(liveTree([...movies, fresh], viewMode));
+
+        expect(itemOf('Alien')).toHaveAttribute('data-flash');
+        expect(itemOf('Inception')).not.toHaveAttribute('data-flash');
+        expect(scrollIntoView).not.toHaveBeenCalled();
+      }
+    );
+
+    it('lets an old film come back without a flash', () => {
+      const { rerender } = render(liveTree(movies, 'grid'));
+      const old: MovieData = { ...movies[1]!, id: 'm3', title: 'Alien', createdAt: lastWeek };
+
+      rerender(liveTree([...movies, old], 'grid'));
+
+      expect(itemOf('Alien')).not.toHaveAttribute('data-flash');
+    });
+
+    it('brings the film I just proposed into view', () => {
+      const { rerender } = render(liveTree(movies, 'grid'));
+      const mine: MovieData = {
+        ...movies[1]!,
+        id: 'm3',
+        title: 'Alien',
+        participantId: 'p9',
+        createdAt: justNow(),
+      };
+
+      rerender(liveTree([...movies, mine], 'grid'));
+
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    it('flashes a film when a friend votes on it, not when I do', () => {
+      const { rerender } = render(liveTree(movies, 'grid'));
+
+      rerender(liveTree([{ ...movies[0]!, up: 4, score: 3 }, movies[1]!], 'grid'));
+      expect(itemOf('Inception')).toHaveAttribute('data-flash');
+
+      rerender(liveTree([movies[0]!, { ...movies[1]!, up: 1, score: 0, myVote: 1 }], 'grid'));
+      expect(itemOf('Matrix')).not.toHaveAttribute('data-flash');
+    });
   });
 });

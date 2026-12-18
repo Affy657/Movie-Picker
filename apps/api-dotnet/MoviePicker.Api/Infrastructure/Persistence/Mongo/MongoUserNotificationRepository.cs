@@ -32,6 +32,11 @@ public sealed class MongoUserNotificationRepository : IUserNotificationRepositor
             ListName = notification.ListName,
             GroupId = notification.GroupId,
             GroupName = notification.GroupName,
+            TmdbId = notification.TmdbId,
+            MediaType = notification.MediaType is { } mediaType ? MovieMapper.MediaTypeToString(mediaType) : null,
+            Providers = notification.Providers.Count == 0
+                ? null
+                : [.. notification.Providers.Select(provider => new StreamingProviderDocument { Name = provider.Name, LogoPath = provider.LogoPath })],
             IsRead = false,
             IsWithheld = notification.IsWithheld,
             CreatedAt = notification.CreatedAt.UtcDateTime
@@ -64,6 +69,9 @@ public sealed class MongoUserNotificationRepository : IUserNotificationRepositor
             ListName = d.ListName,
             GroupId = d.GroupId,
             GroupName = d.GroupName,
+            TmdbId = d.TmdbId,
+            MediaType = d.MediaType is null ? null : MovieMapper.ParseMediaType(d.MediaType),
+            Providers = d.Providers is null ? [] : [.. d.Providers.Select(provider => new StreamingProvider(provider.Name, provider.LogoPath))],
             IsRead = d.IsRead,
             CreatedAt = new DateTimeOffset(d.CreatedAt, TimeSpan.Zero)
         });

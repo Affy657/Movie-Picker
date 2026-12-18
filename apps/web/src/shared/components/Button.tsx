@@ -16,6 +16,8 @@ export type ButtonTone = 'default' | 'danger' | 'warning';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+export type ButtonLayout = 'inline' | 'stacked';
+
 const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   primary: styles.primary,
   secondary: undefined,
@@ -40,12 +42,14 @@ export function buttonClass({
   tone = 'default',
   size = 'md',
   fullWidth = false,
+  layout = 'inline',
   className,
 }: Readonly<{
   variant?: ButtonVariant;
   tone?: ButtonTone;
   size?: ButtonSize;
   fullWidth?: boolean;
+  layout?: ButtonLayout;
   className?: string;
 }> = {}): string {
   return clsx(
@@ -54,6 +58,7 @@ export function buttonClass({
     TONE_CLASS[tone],
     SIZE_CLASS[size],
     fullWidth && styles.fullWidth,
+    layout === 'stacked' && styles.stacked,
     className
   );
 }
@@ -96,6 +101,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   tone?: ButtonTone;
   size?: ButtonSize;
   fullWidth?: boolean;
+  layout?: ButtonLayout;
   loading?: boolean;
   children: ReactNode;
 };
@@ -106,6 +112,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     tone = 'default',
     size = 'md',
     fullWidth = false,
+    layout = 'inline',
     loading = false,
     disabled,
     className,
@@ -121,7 +128,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     <button
       ref={ref}
       type={type}
-      className={buttonClass({ variant, tone, size, fullWidth, className })}
+      className={buttonClass({ variant, tone, size, fullWidth, layout, className })}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}

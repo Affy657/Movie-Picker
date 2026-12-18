@@ -3,11 +3,18 @@ import {
   createPopcornRun,
   placeKernel,
   POPCORN_PLAYER,
+  POPCORN_STAGES,
   POPCORN_TUNING,
+  POPCORN_BONUS_TUNING,
+  POPCORN_GENRES,
   POPCORN_UNLOCKS,
   popcornMultiplier,
   popcornSpeed,
   popcornStageAt,
+  popcornBonusY,
+  popcornGenreOf,
+  popcornStagePart,
+  POPCORN_ROOMS,
   popcornViewerHeight,
   spawnObstacleGroup,
   type PopcornKernel,
@@ -16,7 +23,7 @@ import {
 } from './popcornRun';
 
 const FRAME = 1 / 60;
-const TRAILERS_AT = 1000;
+const TRAILERS_AT = 600;
 
 function sequence(values: number[]): () => number {
   let index = 0;
@@ -64,7 +71,7 @@ function airTime(run: PopcornRun, dropAfter: number | null) {
 }
 
 function obstacleAt(x: number, overrides: Partial<PopcornObstacle> = {}): PopcornObstacle {
-  return { kind: 'clap', x, width: 36, height: 30, lift: 0, factor: 1, ...overrides };
+  return { kind: 'rope', x, width: 36, height: 30, lift: 0, factor: 1, ...overrides };
 }
 
 function kernelAt(x: number, lift: number): PopcornKernel {
@@ -158,22 +165,18 @@ describe('createPopcornRun', () => {
     expect(run.state.score).toBe(score);
   });
 
-  it('lets a grounded bucket pass under a flying ticket', () => {
+  it('lets a grounded bucket pass under a paper plane', () => {
     const run = startedRun();
-    run.state.obstacles.push(
-      obstacleAt(POPCORN_PLAYER.x, { kind: 'ticket', height: 16, lift: 58 })
-    );
+    run.state.obstacles.push(obstacleAt(POPCORN_PLAYER.x, { kind: 'plane', height: 16, lift: 58 }));
     run.step(FRAME);
     expect(run.state.phase).toBe('play');
   });
 
-  it('ends the run when the bucket jumps into a flying ticket', () => {
+  it('ends the run when the bucket jumps into a paper plane', () => {
     const run = startedRun();
     run.state.y = -60;
     run.state.vy = -100;
-    run.state.obstacles.push(
-      obstacleAt(POPCORN_PLAYER.x, { kind: 'ticket', height: 16, lift: 58 })
-    );
+    run.state.obstacles.push(obstacleAt(POPCORN_PLAYER.x, { kind: 'plane', height: 16, lift: 58 }));
     run.step(FRAME);
     expect(run.state.phase).toBe('over');
   });
@@ -234,7 +237,7 @@ describe('createPopcornRun', () => {
     expect(kinds(360).slice(0, 12)).toEqual(kinds(800).slice(0, 12));
   });
 
-  it('keeps the course of the week identical whatever the kernels caught and the frame rate', () => {
+  it('keeps the course identical whatever the kernels caught and the frame rate', () => {
     const groups = ({ bonus, frame }: { bonus: number; frame: number }) => {
       let seed = 11;
       const seeded = () => () => {
@@ -342,17 +345,17 @@ describe('golden kernels', () => {
     }
   });
 
-  it('sits low under a flying ticket and travels with it', () => {
-    const ticket = obstacleAt(600, {
-      kind: 'ticket',
+  it('sits low under a paper plane and travels with it', () => {
+    const plane = obstacleAt(600, {
+      kind: 'plane',
       width: 30,
       height: 16,
       lift: 58,
       factor: 1.12,
     });
-    const kernel = placeKernel([ticket], () => 0.5) as PopcornKernel;
+    const kernel = placeKernel([plane], () => 0.5) as PopcornKernel;
     expect(kernel.x).toBe(615);
-    expect(kernel.lift).toBeLessThan(ticket.lift - 20);
+    expect(kernel.lift).toBeLessThan(plane.lift - 20);
     expect(kernel.factor).toBe(1.12);
   });
 });
@@ -362,9 +365,13 @@ describe('popcornSpeed', () => {
     expect(popcornSpeed(0, 600)).toBe(POPCORN_TUNING.startSpeed);
     expect(popcornSpeed(60, 600)).toBeGreaterThan(popcornSpeed(42, 600));
     expect(popcornSpeed(120, 600)).toBeGreaterThan(popcornSpeed(60, 600) + 100);
-    expect(popcornSpeed(150, 600)).toBeLessThan(POPCORN_TUNING.maxSpeed);
-    expect(popcornSpeed(240, 600)).toBe(POPCORN_TUNING.maxSpeed);
-    expect(POPCORN_TUNING.maxSpeed).toBeGreaterThan(1000);
+    expect(popcornSpeed(110, 600)).toBeLessThan(POPCORN_TUNING.maxSpeed);
+    expect(popcornSpeed(150, 600)).toBe(POPCORN_TUNING.maxSpeed);
+  });
+
+  it('stops speeding up where a player can still hold on for minutes', () => {
+    expect(POPCORN_TUNING.maxSpeed).toBeGreaterThanOrEqual(900);
+    expect(POPCORN_TUNING.maxSpeed).toBeLessThanOrEqual(950);
   });
 
   it('runs slower on a narrow screen', () => {
@@ -377,9 +384,48 @@ describe('popcornSpeed', () => {
 describe('popcornStageAt', () => {
   it('follows the screening from the lobby to the credits', () => {
     expect(popcornStageAt(TRAILERS_AT)).toBe(1);
-    expect([0, 999, 1000, 2500, 4999, 5000, 8000, 20000].map(popcornStageAt)).toEqual([
-      0, 0, 1, 2, 2, 3, 4, 4,
+    expect([0, 599, 600, 1999, 2000, 4999, 5000, 8000, 9499].map(popcornStageAt)).toEqual([
+      0, 0, 1, 1, 2, 2, 3, 4, 4,
     ]);
+  });
+
+  it('moves to the next room for a new film once the credits are over', () => {
+    const placeAt = (points: number) => {
+      const stage = POPCORN_STAGES[popcornStageAt(points)];
+      return [stage?.id, POPCORN_ROOMS[stage?.room ?? -1], stage?.film];
+    };
+    expect(placeAt(0)).toEqual(['lobby', 'blue', 0]);
+    expect(placeAt(8000)).toEqual(['credits', 'blue', 0]);
+    expect(placeAt(9500)).toEqual(['feature', 'palace', 1]);
+    expect(placeAt(13500)).toEqual(['finale', 'palace', 1]);
+    expect(placeAt(16000)).toEqual(['credits', 'palace', 1]);
+    expect(placeAt(17500)).toEqual(['feature', 'open', 2]);
+    expect(placeAt(25500)).toEqual(['feature', 'blue', 3]);
+    expect(placeAt(400000)[0]).toBeDefined();
+  });
+
+  it('names the part of the show the same way in every room', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(popcornStagePart)).toEqual([0, 1, 2, 3, 4, 2, 3, 4, 2]);
+  });
+
+  it('keeps the room softly lit while the film plays', () => {
+    for (const stage of POPCORN_STAGES.filter(({ id }) => id === 'feature' || id === 'finale'))
+      expect(stage.light).toBeGreaterThanOrEqual(0.2);
+  });
+
+  it('keeps the lobby short and gives the trailers time to play every cut', () => {
+    const reachedAt = (points: number) => {
+      let distance = 0;
+      for (let step = 1; ; step++) {
+        const elapsed = step / 100;
+        distance += popcornSpeed(elapsed, POPCORN_TUNING.referenceWidth) / 100;
+        if (distance / POPCORN_TUNING.distancePerPoint >= points) return elapsed;
+      }
+    };
+    const trailersAt = POPCORN_STAGES[1]?.at ?? 0;
+    const featureAt = POPCORN_STAGES[2]?.at ?? 0;
+    expect(reachedAt(trailersAt)).toBeLessThan(21);
+    expect(reachedAt(featureAt) - reachedAt(trailersAt)).toBeGreaterThan(28);
   });
 });
 
@@ -395,8 +441,8 @@ describe('popcornViewerHeight', () => {
 });
 
 describe('spawnObstacleGroup', () => {
-  it('only throws claps and cups at the start', () => {
-    expect(spawnObstacleGroup(0, () => 0, 600).map((o) => o.kind)).toEqual(['clap']);
+  it('only throws rope barriers and cups at the start', () => {
+    expect(spawnObstacleGroup(0, () => 0, 600).map((o) => o.kind)).toEqual(['rope']);
     expect(spawnObstacleGroup(0, () => 0.99, 600).map((o) => o.kind)).toEqual(['cup']);
   });
 
@@ -414,28 +460,43 @@ describe('spawnObstacleGroup', () => {
     expect(second.x).toBeGreaterThan(first.x + first.width);
   });
 
-  it('throws flying tickets once the score unlocks them', () => {
-    expect(spawnObstacleGroup(POPCORN_UNLOCKS.tickets - 1, () => 0, 600).at(0)?.kind).not.toBe(
-      'ticket'
+  it('throws paper planes once the score unlocks them', () => {
+    expect(spawnObstacleGroup(POPCORN_UNLOCKS.planes - 1, () => 0, 600).at(0)?.kind).not.toBe(
+      'plane'
     );
-    const [ticket] = spawnObstacleGroup(POPCORN_UNLOCKS.tickets, () => 0, 600) as [PopcornObstacle];
-    expect(ticket.kind).toBe('ticket');
-    expect(ticket.lift).toBeGreaterThan(POPCORN_PLAYER.height);
-    expect(ticket.factor).toBeGreaterThan(1);
+    const [plane] = spawnObstacleGroup(POPCORN_UNLOCKS.planes, () => 0, 600) as [PopcornObstacle];
+    expect(plane.kind).toBe('plane');
+    expect(plane.lift).toBeGreaterThan(POPCORN_PLAYER.height);
+    expect(plane.factor).toBeGreaterThan(1);
   });
 
   it('throws obstacles in threes once the score unlocks trios', () => {
     const group = spawnObstacleGroup(POPCORN_UNLOCKS.trios, sequence([0.5, 0, 0, 0]), 600);
-    expect(group.map((o) => o.kind)).toEqual(['clap', 'clap', 'clap']);
+    expect(group.map((o) => o.kind)).toEqual(['rope', 'rope', 'rope']);
   });
 
   it('sends a viewer who stands up once the score unlocks viewers', () => {
     expect(spawnObstacleGroup(POPCORN_UNLOCKS.viewers - 1, () => 0.25, 600).at(0)?.kind).not.toBe(
       'viewer'
     );
-    expect(spawnObstacleGroup(POPCORN_UNLOCKS.viewers, () => 0.25, 600).map((o) => o.kind)).toEqual(
-      ['viewer']
-    );
+    expect(
+      spawnObstacleGroup(POPCORN_UNLOCKS.viewers, sequence([0.25, 0.9]), 600).map((o) => o.kind)
+    ).toEqual(['viewer']);
+  });
+
+  it('sometimes sends two viewers who stand up together, each in another colour', () => {
+    const group = spawnObstacleGroup(POPCORN_UNLOCKS.viewers, sequence([0.25, 0, 0.5]), 600);
+    expect(group.map((o) => o.kind)).toEqual(['viewer', 'viewer']);
+    const [first, second] = group as [PopcornObstacle, PopcornObstacle];
+    expect(second.x).toBeGreaterThan(first.x + first.width);
+    expect(second.look).not.toBe(first.look);
+  });
+
+  it('only sends three viewers in a row once the score unlocks them', () => {
+    const roll = () => sequence([0.25, 0, 0, 0]);
+    expect(spawnObstacleGroup(POPCORN_UNLOCKS.viewerTrios - 1, roll(), 600)).toHaveLength(2);
+    const trio = spawnObstacleGroup(POPCORN_UNLOCKS.viewerTrios, roll(), 600);
+    expect(trio.map((o) => o.look)).toEqual([0, 1, 2]);
   });
 
   it('throws pairs of reels once the score unlocks them', () => {
@@ -449,5 +510,122 @@ describe('spawnObstacleGroup', () => {
   it('starts every group just past the right edge', () => {
     for (const obstacle of spawnObstacleGroup(0, () => 0.5, 600))
       expect(obstacle.x).toBeGreaterThanOrEqual(600);
+  });
+});
+
+describe('film genre', () => {
+  it('draws a different first film from one run to the next', () => {
+    const firsts = [0, 0.2, 0.4, 0.6, 0.8, 0.99].map((value) =>
+      popcornGenreOf(startedRun(() => value).state, 0)
+    );
+    expect(new Set(firsts).size).toBeGreaterThan(2);
+  });
+
+  it('shows every film once before one comes back', () => {
+    const { state } = startedRun(() => 0.37);
+    const films = POPCORN_STAGES.filter((stage) => stage.id === 'feature')
+      .slice(0, POPCORN_GENRES.length)
+      .map((stage) => popcornGenreOf(state, POPCORN_STAGES.indexOf(stage)));
+    expect(new Set(films).size).toBe(POPCORN_GENRES.length);
+  });
+
+  it('keeps the film on the screen from its start to its credits', () => {
+    const { state } = startedRun(() => 0.37);
+    const film = [9500, 13500, 16000].map((points) =>
+      popcornGenreOf(state, popcornStageAt(points))
+    );
+    expect(new Set(film).size).toBe(1);
+    expect(popcornGenreOf(state, popcornStageAt(17500))).not.toBe(film[0]);
+  });
+});
+
+describe('kernel counters', () => {
+  it('counts the kernels caught and remembers the longest streak', () => {
+    const run = startedRun();
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    run.state.streak = 4;
+    run.state.bestStreak = 4;
+    run.state.kernels.push(
+      kernelAt(POPCORN_PLAYER.x + POPCORN_PLAYER.width / 2, playerCentreLift())
+    );
+    run.step(FRAME);
+    expect(run.state.kernelsCaught).toBe(1);
+    expect(run.state.bestStreak).toBe(5);
+  });
+});
+
+describe('bonuses', () => {
+  function bonusAtBucket(run: PopcornRun, kind: 'vip' | 'magnet') {
+    run.state.nextSpawnAt = Number.POSITIVE_INFINITY;
+    const bonus = {
+      kind,
+      x: POPCORN_PLAYER.x + POPCORN_PLAYER.width / 2,
+      lift: 0,
+      seed: 0,
+      factor: 1,
+    };
+    bonus.lift = run.state.groundY - popcornBonusY(run.state, bonus) + playerCentreLift();
+    run.state.bonuses.push(bonus);
+  }
+
+  it('never appears before the score reaches the first bonus', () => {
+    const run = startedRun(() => 0);
+    run.state.distance = (POPCORN_BONUS_TUNING.from - 50) * POPCORN_TUNING.distancePerPoint;
+    run.state.nextSpawnAt = run.state.distance;
+    run.step(FRAME);
+    expect(run.state.bonuses).toEqual([]);
+    expect(run.state.kernels).not.toEqual([]);
+  });
+
+  it('takes the place of a kernel, then waits a long while before the next one', () => {
+    const run = startedRun(() => 0);
+    run.state.distance = POPCORN_BONUS_TUNING.from * POPCORN_TUNING.distancePerPoint;
+    run.state.nextSpawnAt = run.state.distance;
+    run.step(FRAME);
+    expect(run.state.bonuses).toHaveLength(1);
+    expect(run.state.kernels).toEqual([]);
+    run.state.bonuses = [];
+    run.state.nextSpawnAt = run.state.distance;
+    run.step(FRAME);
+    expect(run.state.bonuses).toEqual([]);
+  });
+
+  it('lets the VIP ticket take one hit for the bucket, then wears off after a while', () => {
+    const run = startedRun();
+    bonusAtBucket(run, 'vip');
+    run.step(FRAME);
+    expect(run.state.shieldLeft).toBe(POPCORN_BONUS_TUNING.shieldSeconds);
+    expect(run.state.events).toContainEqual(
+      expect.objectContaining({ type: 'bonus', kind: 'vip' })
+    );
+    run.state.obstacles.push(obstacleAt(POPCORN_PLAYER.x + 4));
+    run.step(FRAME);
+    expect(run.state.phase).toBe('play');
+    expect(run.state.shieldLeft).toBe(0);
+    expect(run.state.obstacles).toEqual([]);
+    expect(run.state.events).toContainEqual(expect.objectContaining({ type: 'shieldUsed' }));
+    stepFor(run, POPCORN_BONUS_TUNING.guardSeconds + 0.1);
+    run.state.obstacles.push(obstacleAt(POPCORN_PLAYER.x + 4));
+    run.step(FRAME);
+    expect(run.state.phase).toBe('over');
+  });
+
+  it('lets an unused VIP ticket expire', () => {
+    const run = startedRun();
+    bonusAtBucket(run, 'vip');
+    run.step(FRAME);
+    stepFor(run, POPCORN_BONUS_TUNING.shieldSeconds + 0.1);
+    expect(run.state.shieldLeft).toBe(0);
+    expect(run.state.events).toContainEqual({ type: 'powerEnded' });
+  });
+
+  it('pulls the nearby kernels towards the bucket while the magnet lasts', () => {
+    const run = startedRun();
+    bonusAtBucket(run, 'magnet');
+    run.step(FRAME);
+    expect(run.state.magnetLeft).toBe(POPCORN_BONUS_TUNING.magnetSeconds);
+    run.state.kernels.push(kernelAt(POPCORN_PLAYER.x + 150, 120));
+    stepFor(run, 0.4);
+    expect(run.state.kernelsCaught).toBe(1);
   });
 });

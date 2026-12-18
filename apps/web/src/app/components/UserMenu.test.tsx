@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, onTestFinished, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import UserMenu from '@/app/components/UserMenu';
@@ -13,6 +12,8 @@ import { resetPwaInstallRuntime } from '@/shared/hooks/usePwaInstall';
 import type { UserProfile } from '@/features/auth/types';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { personalYearReview } from '@/test-utils/yearReview';
+import { markYearReviewOpened } from '@/features/groups/yearReview/yearReviewOpened';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const baseUser = buildUserProfile({
   userId: 'u1',
@@ -68,15 +69,18 @@ function renderMenu(user: UserProfile = baseUser) {
 }
 
 describe('UserMenu', () => {
-  const server = setupServer(...createGroupsHandlers());
+  setBaseHandlers(...createGroupsHandlers());
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     localStorage.clear();
     resetPwaInstallRuntime();
   });
-  afterAll(() => server.close());
+
+  it('draws the frame the member wears around the avatar of the header button', () => {
+    renderMenu({ ...baseUser, avatarFrame: 'flame' });
+    const trigger = screen.getByRole('button', { name: /menu du compte/i });
+    expect(trigger.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'flame');
+  });
 
   it('the menu is closed by default', () => {
     renderMenu();
@@ -117,7 +121,6 @@ describe('UserMenu', () => {
       .slice(1)
       .map((item) => item.getAttribute('aria-label') ?? item.textContent);
     expect(labels).toEqual([
-      'Mes groupes',
       'Paramètres',
       'Nouveautés',
       'Envoyer un retour',
@@ -125,29 +128,6 @@ describe('UserMenu', () => {
       'Soutenir le projet',
       'Se déconnecter',
     ]);
-  });
-
-  it('leads to My groups right after the profile, with the group invitations waiting for an answer', async () => {
-    server.use(
-      ...createGroupsHandlers(
-        [],
-        [
-          { groupId: 'g1', name: 'Ciné-club', invitedByDisplayName: 'Inès' },
-          { groupId: 'g2', name: 'Famille', invitedByDisplayName: 'Sam' },
-        ]
-      )
-    );
-    const user = userEvent.setup();
-    renderMenu();
-
-    await user.click(screen.getByRole('button', { name: /menu du compte/i }));
-
-    const groups = screen.getAllByRole('menuitem')[1];
-    expect(groups).toHaveAttribute('href', '/groupes');
-    await waitFor(() =>
-      expect(groups).toHaveAccessibleName('Mes groupes, 2 invitations en attente')
-    );
-    expect(groups).toHaveTextContent('2');
   });
 
   it.each([
@@ -172,29 +152,72 @@ describe('UserMenu', () => {
     renderMenu();
 
     await user.click(screen.getByRole('button', { name: /menu du compte/i }));
-    await screen.findByRole('menuitem', { name: /mes groupes/i });
+    await screen.findByRole('menuitem', { name: /paramètres/i });
 
     const shown = films > 0 && !now.startsWith('2026-03');
     if (shown) {
-      expect(await screen.findByRole('menuitem', { name: `Mon bilan ${year}` })).toHaveAttribute(
-        'href',
-        `/bilan/${year}`
-      );
+      expect(
+        await screen.findByRole('menuitem', { name: new RegExp(`^Mon bilan ${year}`) })
+      ).toHaveAttribute('href', `/bilan/${year}`);
     } else {
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(screen.queryByRole('menuitem', { name: /mon bilan/i })).not.toBeInTheDocument();
     }
   });
 
-  it('shows no count on My groups when no invitation is waiting', async () => {
+  it('marks my year review as new on the menu until I open it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/year-reviews/2026`, () =>
+        apiJson<'PersonalYearReviewResponse'>(personalYearReview({ year: 2026, filmCount: 3 }))
+      )
+    );
+    const user = userEvent.setup();
+    renderMenu();
+
+    const trigger = await screen.findByRole('button', {
+      name: 'Menu du compte, mon bilan 2026 à découvrir',
+    });
+    await user.click(trigger);
+
+    const entry = await screen.findByRole('menuitem', { name: 'Mon bilan 2026, nouveau' });
+    expect(within(entry).getByTestId('year-review-unopened')).toBeInTheDocument();
+  });
+
+  it('shows no mark once my year review is opened', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    markYearReviewOpened(2026);
+    server.use(
+      http.get(`${TEST_API_V1}/users/me/year-reviews/2026`, () =>
+        apiJson<'PersonalYearReviewResponse'>(personalYearReview({ year: 2026, filmCount: 3 }))
+      )
+    );
+    const user = userEvent.setup();
+    renderMenu();
+
+    await user.click(screen.getByRole('button', { name: 'Menu du compte' }));
+
+    const entry = await screen.findByRole('menuitem', { name: 'Mon bilan 2026' });
+    expect(within(entry).queryByTestId('year-review-unopened')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menu du compte' })).toBeInTheDocument();
+  });
+
+  it('leaves My groups to the navigation bar', async () => {
     const user = userEvent.setup();
     renderMenu();
 
     await user.click(screen.getByRole('button', { name: /menu du compte/i }));
 
-    const groups = screen.getByRole('menuitem', { name: /mes groupes/i });
-    await waitFor(() => expect(groups).toHaveAccessibleName('Mes groupes'));
-    expect(groups).toHaveTextContent(/^Mes groupes$/);
+    await screen.findByRole('menuitem', { name: /paramètres/i });
+    expect(screen.queryByRole('menuitem', { name: /mes groupes/i })).not.toBeInTheDocument();
   });
 
   it('names the profile entry by its visible name and handle first', async () => {

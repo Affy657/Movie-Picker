@@ -163,6 +163,7 @@ export default function GroupPollSlot({
             people={free.map((member) => ({
               key: member.userId,
               avatarId: member.avatarId,
+              frame: member.avatarFrame,
               pseudo: member.displayName,
             }))}
             max={STACKED_FACES}

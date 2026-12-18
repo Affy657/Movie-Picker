@@ -136,6 +136,7 @@ public sealed class GetMovieNightsHandler : IGetMovieNightsHandler
         {
             Pseudo = p.Pseudo,
             AvatarId = avatars.Of(p),
+            AvatarFrame = avatars.FrameOf(p),
         });
     }
 

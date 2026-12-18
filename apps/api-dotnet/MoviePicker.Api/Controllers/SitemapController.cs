@@ -12,6 +12,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class SitemapController : ControllerBase
 {
     [HttpGet("sitemap.xml")]
+    [EndpointSummary("Get the sitemap of public pages")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.PublicProfilePolicy)]
     [Produces("application/xml")]

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { buildSystemBrowserOpenUrl, isKnownInAppBrowser } from '@/shared/utils/inAppBrowser';
+import {
+  buildSystemBrowserOpenUrl,
+  inAppBrowserAppName,
+  isKnownInAppBrowser,
+  systemBrowserOf,
+} from '@/shared/utils/inAppBrowser';
 
 const CASES: Array<[string, string, boolean]> = [
   [
@@ -109,5 +114,34 @@ describe('buildSystemBrowserOpenUrl', () => {
 
   it('retourne null pour une URL invalide', () => {
     expect(buildSystemBrowserOpenUrl('not-a-url', 'Snapchat/12')).toBeNull();
+  });
+});
+
+describe('inAppBrowserAppName', () => {
+  it.each([
+    ['Snapchat', 'Snapchat'],
+    ['Instagram', 'Instagram'],
+    ['TikTok', 'TikTok'],
+    ['Facebook iOS', 'Facebook'],
+    ['WhatsApp', 'WhatsApp'],
+    ['iOS WKWebView sans nom d’app', null],
+    ['Safari iOS', null],
+  ])('names the app around the browser (%s)', (label, expected) => {
+    const userAgent = CASES.find(([name]) => name === label)![1];
+    expect(inAppBrowserAppName(userAgent)).toBe(expected);
+  });
+
+  it('tells Messenger apart from Facebook', () => {
+    expect(inAppBrowserAppName('Mozilla/5.0 (iPhone) [FBAN/MessengerForiOS;FBAV/450.0]')).toBe(
+      'Messenger'
+    );
+  });
+});
+
+describe('systemBrowserOf', () => {
+  it('opens Safari on an iPhone, Chrome on Android, nothing it can name elsewhere', () => {
+    expect(systemBrowserOf(CASES[0]![1])).toBe('safari');
+    expect(systemBrowserOf(CASES[1]![1])).toBe('chrome');
+    expect(systemBrowserOf('Mozilla/5.0 (Windows NT 10.0)')).toBeNull();
   });
 });

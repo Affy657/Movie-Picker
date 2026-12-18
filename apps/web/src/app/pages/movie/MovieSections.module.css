@@ -201,6 +201,7 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-4);
     scrollbar-width: none;
   }
 

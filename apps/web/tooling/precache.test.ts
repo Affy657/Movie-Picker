@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { INVITATION_DOCUMENTS } from './invitationDocuments';
+import { launchScreenFiles } from './launchScreens';
 import { NOT_FOUND_DOCUMENT } from './notFoundDocument';
 import { PRECACHE_IGNORES, chunkFileName } from './precache';
 
@@ -60,6 +61,12 @@ describe('PRECACHE_IGNORES', () => {
   it('leaves out the invitation documents, which only Hosting serves', () => {
     expect(INVITATION_DOCUMENTS.length).toBeGreaterThan(0);
     for (const { fileName } of INVITATION_DOCUMENTS) {
+      expect(precached(fileName), fileName).toBe(false);
+    }
+  });
+
+  it('leaves out the launch screens, which iOS reads once when the app is added to the home screen', () => {
+    for (const { fileName } of launchScreenFiles()) {
       expect(precached(fileName), fileName).toBe(false);
     }
   });

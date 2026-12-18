@@ -17,6 +17,7 @@ public sealed class EventLiveController : ControllerBase
     private const string StreamRetryAfterSeconds = "30";
 
     [HttpGet("stream")]
+    [EndpointSummary("Follow a movie night in real time (server-sent events)")]
     [AllowAnonymous]
     [DisableRequestTimeout]
     [EnableRateLimiting(RateLimitingExtensions.EventStreamPolicy)]
@@ -42,7 +43,8 @@ public sealed class EventLiveController : ControllerBase
     }
 
     [HttpPut("presence")]
-    [Authorize]
+    [EndpointSummary("Report which tab of a movie night the participant is on")]
+    [Authorize(Policy = AuthPolicies.MemberOrGuest)]
     [EnableRateLimiting(RateLimitingExtensions.EventPresencePolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

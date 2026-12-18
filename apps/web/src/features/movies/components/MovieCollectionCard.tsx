@@ -12,12 +12,13 @@ const STACK_SLOTS = [styles.stackFront, styles.stackMiddle, styles.stackBack];
 interface Props {
   to: string;
   name: string;
-  movieCountLabel: string;
+  movieCountLabel?: string;
   stackSrcs: readonly string[];
   badgeIcon?: ReactNode;
   extra?: ReactNode;
   layout?: 'stack' | 'row';
   progress?: number | null;
+  namePrefix?: ReactNode;
   nameSuffix?: ReactNode;
   emptyIcon?: ReactNode;
   eager?: boolean;
@@ -26,7 +27,7 @@ interface Props {
 interface CollectionStackProps {
   to: string;
   name: string;
-  movieCountLabel: string;
+  movieCountLabel?: string;
   srcs: readonly string[];
   badgeIcon?: ReactNode;
   extra?: ReactNode;
@@ -36,10 +37,11 @@ interface CollectionStackProps {
 interface CollectionRowProps {
   to: string;
   name: string;
-  movieCountLabel: string;
+  movieCountLabel?: string;
   srcs: readonly string[];
   extra?: ReactNode;
   progress?: number | null;
+  namePrefix?: ReactNode;
   nameSuffix?: ReactNode;
   emptyIcon?: ReactNode;
 }
@@ -51,6 +53,7 @@ function CollectionRow({
   srcs,
   extra,
   progress,
+  namePrefix,
   nameSuffix,
   emptyIcon,
 }: Readonly<CollectionRowProps>) {
@@ -64,10 +67,11 @@ function CollectionRow({
         />
         <span className={styles.rowText}>
           <span className={styles.rowName}>
+            {namePrefix}
             <span className={styles.rowNameText}>{name}</span>
             {nameSuffix}
           </span>
-          <span className={styles.rowCount}>{movieCountLabel}</span>
+          {movieCountLabel ? <span className={styles.rowCount}>{movieCountLabel}</span> : null}
           {extra ? <span className={styles.rowExtra}>{extra}</span> : null}
         </span>
         <ChevronRight className={styles.rowChevron} size={ICON_SIZE.lg} aria-hidden />
@@ -113,7 +117,7 @@ function CollectionStack({
           )}
         </span>
         <span className={styles.name}>{name}</span>
-        <span className={styles.count}>{movieCountLabel}</span>
+        {movieCountLabel ? <span className={styles.count}>{movieCountLabel}</span> : null}
         {extra ? <span className={styles.extra}>{extra}</span> : null}
       </Link>
     </li>
@@ -153,6 +157,7 @@ export default function MovieCollectionCard({
   extra,
   layout = 'stack',
   progress,
+  namePrefix,
   nameSuffix,
   emptyIcon,
   eager = false,
@@ -166,6 +171,7 @@ export default function MovieCollectionCard({
         srcs={stackSrcs}
         extra={extra}
         progress={progress}
+        namePrefix={namePrefix}
         nameSuffix={nameSuffix}
         emptyIcon={emptyIcon}
       />

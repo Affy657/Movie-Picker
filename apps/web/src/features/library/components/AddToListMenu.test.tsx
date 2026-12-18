@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -15,6 +14,7 @@ import {
   type MockList,
 } from '@/mocks/handlers';
 import AddToListMenu from './AddToListMenu';
+import { server } from '@/mocks/server';
 
 const dune = {
   tmdbId: 693134,
@@ -53,14 +53,9 @@ function renderMenu() {
 }
 
 describe('AddToListMenu', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('names the lists the film is already in', async () => {
     server.use(authMeGuestHandler, ...createListsHandlers(LISTS));
@@ -201,7 +196,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(await screen.findByRole('button', { name: 'Listes' }));
     const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
 
     expect(
@@ -255,7 +250,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(await screen.findByRole('button', { name: 'Listes' }));
 
     expect(
       screen.getByText('Rangez vos films par thème, par envie ou par occasion.')
@@ -282,7 +277,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(screen.getByRole('button', { name: 'Listes' }));
     const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
 
     expect(within(menu).getByRole('status')).toHaveTextContent('Chargement de vos listes…');
@@ -305,7 +300,7 @@ describe('AddToListMenu', () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(await screen.findByRole('button', { name: /ajouter à une liste/i }));
+    await user.click(await screen.findByRole('button', { name: 'Listes' }));
     const menu = screen.getByRole('menu', { name: 'Ajouter à une liste' });
     expect(await within(menu).findByText('Impossible de charger vos listes.')).toBeInTheDocument();
 

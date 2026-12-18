@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { en } from '@/shared/i18n/locales/en';
 import { fr } from '@/shared/i18n/locales/fr';
@@ -90,7 +90,9 @@ function homeShellScript(): string {
   return script!;
 }
 
-function paintHomeShell(lang: 'fr' | 'en'): HTMLElement {
+function paintHomeShell(lang: 'fr' | 'en', { signedIn = true } = {}): HTMLElement {
+  if (signedIn) localStorage.setItem('mp.session-hint', '1');
+  else localStorage.removeItem('mp.session-hint');
   document.documentElement.lang = lang;
   document.documentElement.dataset.startRoute = 'home';
   document.body.innerHTML =
@@ -106,47 +108,37 @@ describe('coquille de demarrage', () => {
     delete document.documentElement.dataset.startRoute;
   });
 
+  it.each(['fr', 'en'] as const)(
+    'leaves the logo alone for a remembered session, whose top follows its next night, in %s',
+    (lang) => {
+      const title = paintHomeShell(lang);
+
+      expect(title).toBeEmptyDOMElement();
+      expect(document.getElementById('splash-brand')?.hidden).toBe(false);
+    }
+  );
+
   it.each([
     ['fr', fr],
     ['en', en],
   ] as const)(
-    'paints the home title and intro in one text block, so a phone first poster stays smaller, in %s',
+    'paints the visitor title and lead in one text block when no session is remembered, in %s',
     (lang, locale) => {
-      const title = paintHomeShell(lang);
+      const title = paintHomeShell(lang, { signedIn: false });
 
-      expect(title.firstChild?.textContent).toBe(locale.home.title);
+      expect(title.firstChild?.textContent).toBe(
+        `${locale.home.visitor.titleLead} ${locale.home.visitor.titleAccent}`
+      );
       expect(title.querySelector('br')).not.toBeNull();
-      expect(title.querySelector('.splash-intro')).toHaveTextContent(locale.home.intro);
+      expect(title.querySelector('.splash-intro')).toHaveTextContent(locale.home.visitor.lead);
       expect(title.querySelector('.splash-intro')?.tagName).toBe('SPAN');
     }
   );
-
-  it('reprend mot pour mot le titre de la page d accueil dans les deux langues', () => {
-    expect(indexHtml).toContain(fr.home.title);
-    expect(indexHtml).toContain(en.home.title);
-  });
 
   it('keeps the title lines of the shell unbalanced, so a phone first poster stays smaller', () => {
     const rule = /#splash-title\s*\{([^}]*)\}/.exec(indexHtml)?.[1] ?? '';
     expect(rule).toContain('font-size: 32px');
     expect(rule).not.toMatch(/text-wrap:\s*balance/);
-  });
-
-  it.each([
-    ['#infra', true],
-    ['', false],
-  ])('marks a document opened on the anchor "%s" before the body is parsed', (hash, marked) => {
-    const parsed = new DOMParser().parseFromString(indexHtml, 'text/html');
-    const startScript = [...parsed.querySelectorAll('script')]
-      .map((element) => element.textContent ?? '')
-      .find((code) => code.includes('startRoute'));
-    window.history.replaceState(null, '', `/tech${hash}`);
-
-    new Function(startScript!)();
-
-    expect('startAnchor' in document.documentElement.dataset).toBe(marked);
-    window.history.replaceState(null, '', '/');
-    delete document.documentElement.dataset.startAnchor;
   });
 
   it('ne pose la coquille que sur la route racine', () => {
@@ -162,5 +154,39 @@ describe('coquille de demarrage', () => {
   it('titre la coquille comme la page d accueil, en francais', () => {
     expect(indexHtml).toContain(`<title>${fr.home.seoTitle}</title>`);
     expect(indexHtml).toContain(`<meta property="og:title" content="${fr.home.seoTitle}" />`);
+  });
+});
+
+function startRouteScript(): string {
+  const parsed = new DOMParser().parseFromString(indexHtml, 'text/html');
+  const script = [...parsed.querySelectorAll('script')]
+    .map((element) => element.textContent ?? '')
+    .find((code) => code.includes('dataset.startRoute ='));
+  expect(script).toBeDefined();
+  return script!;
+}
+
+describe('start route of the shell', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete document.documentElement.dataset.startRoute;
+  });
+
+  function runAt(standalone: boolean): string | undefined {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({ matches: standalone && query === '(display-mode: standalone)' }))
+    );
+    new Function(startRouteScript())();
+    return document.documentElement.dataset.startRoute;
+  }
+
+  it('paints the home title on the root route in a browser tab', () => {
+    expect(globalThis.location.pathname).toBe('/');
+    expect(runAt(false)).toBe('home');
+  });
+
+  it('keeps the logo on the root route of the installed app, so it follows the launch screen of iOS', () => {
+    expect(runAt(true)).toBeUndefined();
   });
 });

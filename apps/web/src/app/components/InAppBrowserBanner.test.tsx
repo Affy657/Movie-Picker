@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
+import type { ComponentProps } from 'react';
+import { rememberGuestReturnToken } from '@/shared/utils/guestReturnLink';
 import InAppBrowserBanner, {
   IN_APP_BANNER_DISMISSAL_TTL_MS,
   IN_APP_BANNER_DISMISSED_KEY,
@@ -35,11 +37,11 @@ function stubUserAgent(userAgent: string) {
   };
 }
 
-function renderBanner(path = '/e/soiree') {
+function renderBanner(path = '/e/soiree', props: ComponentProps<typeof InAppBrowserBanner> = {}) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <LocaleProvider>
-        <InAppBrowserBanner />
+        <InAppBrowserBanner {...props} />
       </LocaleProvider>
     </MemoryRouter>
   );
@@ -149,5 +151,43 @@ describe('InAppBrowserBanner', () => {
 
     expect(Number(localStorage.getItem(IN_APP_BANNER_DISMISSED_KEY))).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Fermer' })).toBeInTheDocument();
+  });
+
+  it('stays away while the join card already asks to open the night elsewhere', () => {
+    restoreUserAgent = stubUserAgent(SNAPCHAT_UA);
+
+    renderBanner('/e/soiree', { suppressed: true });
+
+    expect(screen.queryByRole('link', { name: /ouvrir/i })).toBeNull();
+  });
+
+  it('warns a guest that the place lives in the app, and carries the return link to Safari', async () => {
+    restoreUserAgent = stubUserAgent(SNAPCHAT_UA);
+    rememberGuestReturnToken('tok_1');
+    localStorage.setItem(IN_APP_BANNER_DISMISSED_KEY, String(Date.now()));
+    const user = userEvent.setup();
+
+    renderBanner('/e/soiree', { guest: true });
+
+    expect(screen.getByText('Votre place n’est gardée que dans Snapchat')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ouvrir dans Safari' })).toHaveAttribute(
+      'href',
+      `x-safari-${window.location.origin}/e/soiree#revenir=tok_1`
+    );
+    await user.click(screen.getByRole('button', { name: 'Copier mon lien' }));
+    expect(copyTextToClipboard).toHaveBeenCalledWith(
+      `${window.location.origin}/e/soiree#revenir=tok_1`
+    );
+  });
+
+  it('carries the return link in the query to Chrome, whose intent drops the fragment', () => {
+    restoreUserAgent = stubUserAgent(INSTAGRAM_ANDROID_UA);
+    rememberGuestReturnToken('tok_1');
+
+    renderBanner('/e/soiree', { guest: true });
+
+    expect(screen.getByRole('link', { name: 'Ouvrir dans Chrome' }).getAttribute('href')).toContain(
+      `intent://${window.location.host}/e/soiree?revenir=tok_1#Intent;`
+    );
   });
 });

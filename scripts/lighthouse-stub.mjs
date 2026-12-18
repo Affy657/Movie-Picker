@@ -153,6 +153,22 @@ function showcase(section) {
   };
 }
 
+function letterboxdTop(limit) {
+  return {
+    ready: true,
+    updatedAt: '2026-12-07T15:44:19Z',
+    url: 'https://letterboxd.com/official/list/letterboxds-top-500-films/',
+    items: showcaseItems(Math.min(limit || 40, 40), { ranked: true, offset: 400 }),
+  };
+}
+
+function letterboxdTopRanks() {
+  return {
+    ready: true,
+    ranks: Array.from({ length: 500 }, (_, index) => ({ id: 1400 + index, rank: index + 1 })),
+  };
+}
+
 function themes() {
   return {
     items: THEMES.map((theme, index) => ({
@@ -211,6 +227,7 @@ function minimalProfile() {
     favorites: [],
     banner: null,
     accentColor: 'default',
+    avatarFrame: null,
   };
 }
 
@@ -263,6 +280,7 @@ function activeProfile() {
       title: 'Film de démonstration 1',
     },
     accentColor: 'blue',
+    avatarFrame: null,
   };
 }
 
@@ -389,6 +407,12 @@ function movieDetails(tmdbId, mediaType) {
     videos: [],
     contentWarnings: [],
     ageRating: null,
+    frenchReleaseDate: '2024-05-15',
+    revenue: 120_000_000,
+    productionCompanies: ['Studio Test'],
+    networks: [],
+    seriesStatus: null,
+    nextEpisode: null,
   };
 }
 
@@ -484,6 +508,11 @@ export const STUB_JSON_ROUTES = [
     respond: ({ query }) => showcase(query.get('section') ?? 'trending'),
   },
   { path: '/api/v1/movies/showcase/themes', respond: themes },
+  {
+    path: '/api/v1/movies/letterboxd-top',
+    respond: ({ query }) => letterboxdTop(Number(query.get('limit') ?? 0)),
+  },
+  { path: '/api/v1/movies/letterboxd-top/ranks', respond: letterboxdTopRanks },
   { path: '/api/v1/movies/collections', respond: collections },
   {
     path: '/api/v1/movies/tmdb/{tmdbId}/details',

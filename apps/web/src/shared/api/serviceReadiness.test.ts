@@ -1,10 +1,10 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setupServer } from 'msw/node';
+import { describe, expect, it } from 'vitest';
 import { delay, http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { TEST_API_BASE } from '@/mocks/handlers';
 import { ApiError } from '@/shared/api/apiError';
 import { fetchServiceReadiness } from '@/shared/api/serviceReadiness';
+import { server } from '@/mocks/server';
 
 const READY_URL = `${TEST_API_BASE}/health/ready`;
 
@@ -20,12 +20,6 @@ const DATABASE_DOWN: ApiSchemas['HealthReadyResponse'] = {
   status: 'unavailable',
   dependencies: [{ name: 'mongodb', status: 'unavailable', durationMs: 2000 }],
 };
-
-const server = setupServer();
-
-beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
 
 describe('fetchServiceReadiness', () => {
   it('returns what the probe reports when the API is ready', async () => {

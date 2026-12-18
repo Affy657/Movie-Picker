@@ -57,7 +57,8 @@ public sealed class MongoUserRepository : IUserRepository
             .Include(x => x.Handle)
             .Include(x => x.IsProfilePublic)
             .Include(x => x.DisplayName)
-            .Include(x => x.AccentColor);
+            .Include(x => x.AccentColor)
+            .Include(x => x.AvatarFrame);
         var docs = await _collection.Find(filter).Project<UserDocument>(card).ToListAsync(ct);
         return docs.ConvertAll(d => new UserCard(
             d.Id,
@@ -65,7 +66,8 @@ public sealed class MongoUserRepository : IUserRepository
             d.Handle,
             d.IsProfilePublic ?? true,
             d.DisplayName,
-            UserDocumentMapper.ParseAccent(d.AccentColor)));
+            UserDocumentMapper.ParseAccent(d.AccentColor),
+            UserDocumentMapper.ParseAvatarFrame(d.AvatarFrame)));
     }
 
     public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
@@ -112,10 +114,12 @@ public sealed class MongoUserRepository : IUserRepository
 
     public async Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default)
     {
-        var filter = Builders<UserDocument>.Filter.Or(
-            Builders<UserDocument>.Filter.Exists(x => x.Handle, false),
-            Builders<UserDocument>.Filter.Eq(x => x.Handle, null),
-            Builders<UserDocument>.Filter.Eq(x => x.Handle, string.Empty));
+        var filter = Builders<UserDocument>.Filter.And(
+            Builders<UserDocument>.Filter.Eq(x => x.GuestExpiresAt, null),
+            Builders<UserDocument>.Filter.Or(
+                Builders<UserDocument>.Filter.Exists(x => x.Handle, false),
+                Builders<UserDocument>.Filter.Eq(x => x.Handle, null),
+                Builders<UserDocument>.Filter.Eq(x => x.Handle, string.Empty)));
         var docs = await _collection.Find(filter).ToListAsync(ct);
         return docs.ConvertAll(UserDocumentMapper.ToDomain);
     }
@@ -123,6 +127,7 @@ public sealed class MongoUserRepository : IUserRepository
     public async Task<IReadOnlyList<User>> ListUnconfirmedPasswordlessAsync(CancellationToken ct = default)
     {
         var filter = Builders<UserDocument>.Filter.And(
+            Builders<UserDocument>.Filter.Eq(x => x.GuestExpiresAt, null),
             Builders<UserDocument>.Filter.Eq(x => x.EmailVerifiedAt, null),
             Builders<UserDocument>.Filter.Or(
                 Builders<UserDocument>.Filter.Eq(x => x.PasswordHash, null),
@@ -491,6 +496,22 @@ public sealed class MongoUserRepository : IUserRepository
         var result = await _collection.DeleteOneAsync(x => x.Id == id, ct);
         return result.IsAcknowledged && result.DeletedCount > 0;
     }
+
+    public async Task<User?> GetGuestByReturnTokenHashAsync(string tokenHash, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(tokenHash))
+            return null;
+        var doc = await _collection
+            .Find(x => x.GuestReturnTokenHash == tokenHash && x.GuestExpiresAt != null)
+            .FirstOrDefaultAsync(ct);
+        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+    }
+
+    public Task ExtendGuestAsync(string userId, DateTimeOffset expiresAt, CancellationToken ct = default) =>
+        _collection.UpdateOneAsync(
+            x => x.Id == userId && x.GuestExpiresAt != null,
+            Builders<UserDocument>.Update.Set(x => x.GuestExpiresAt, expiresAt.UtcDateTime),
+            cancellationToken: ct);
 
     public const string PasskeyCredentialIndexName = "users_passkeys_credentialId_unique";
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { SmilePlus } from 'lucide-react';
 import clsx from 'clsx';
 import { buttonClass } from '@/shared/components/Button';
@@ -8,6 +8,8 @@ import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import Tooltip from '@/shared/components/Tooltip';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useLongPress } from '@/shared/hooks/useLongPress';
+import { haptic } from '@/shared/utils/haptics';
+import { popElementIn, pulseElement } from '@/shared/utils/motion';
 import { useLocale, type Translate } from '@/shared/i18n';
 import type { MovieReactionKind, MovieReactionSummary } from '@/shared/types/movie';
 import {
@@ -22,6 +24,48 @@ const compactVariant = (compact: boolean) => (compact ? 'ghost' : 'secondary');
 
 const reactionName = (kind: MovieReactionKind, t: Translate) => t(`movies.reactions.names.${kind}`);
 
+const EMOJI_BOUNCE_SCALE = 1.35;
+const EMPTY_REACTIONS: readonly MovieReactionSummary[] = [];
+
+interface ShownReactions {
+  shown: Set<MovieReactionKind>;
+  mine: Set<MovieReactionKind>;
+}
+
+function shownReactions(list: readonly MovieReactionSummary[]): ShownReactions {
+  return {
+    shown: new Set(list.map((r) => r.reaction)),
+    mine: new Set(list.filter((r) => r.mine).map((r) => r.reaction)),
+  };
+}
+
+function useReactionPillsMotion(list: readonly MovieReactionSummary[]) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const previousRef = useRef<ShownReactions | null>(null);
+
+  useLayoutEffect(() => {
+    const previous = previousRef.current;
+    const current = shownReactions(list);
+    previousRef.current = current;
+    const container = listRef.current;
+    if (!previous || !container) return;
+    for (const item of container.querySelectorAll<HTMLElement>('[data-reaction]')) {
+      const kind = item.dataset.reaction as MovieReactionKind;
+      if (!previous.shown.has(kind)) popElementIn(item);
+      else if (current.mine.has(kind) && !previous.mine.has(kind)) {
+        pulseElement(item.querySelector('[data-reaction-emoji]'), EMOJI_BOUNCE_SCALE);
+      }
+    }
+  }, [list]);
+
+  return listRef;
+}
+
+function toggleWithTap(onToggle: (kind: MovieReactionKind) => void, kind: MovieReactionKind) {
+  haptic('select');
+  onToggle(kind);
+}
+
 function ReactionPill({
   summary,
   label,
@@ -33,7 +77,7 @@ function ReactionPill({
 }>) {
   const content = <span className={styles.count}>{summary.count}</span>;
   const leading = (
-    <span className={styles.emoji} aria-hidden>
+    <span className={styles.emoji} aria-hidden data-reaction-emoji>
       {MOVIE_REACTION_EMOJI[summary.reaction]}
     </span>
   );
@@ -51,7 +95,7 @@ function ReactionPill({
       size="sm"
       leading={leading}
       className={styles.pill}
-      onClick={() => onToggle(summary.reaction)}
+      onClick={() => toggleWithTap(onToggle, summary.reaction)}
       selected={summary.mine}
       ariaLabel={label}
     >
@@ -122,11 +166,13 @@ export function MovieReactionPills({
   const { locale } = useLocale();
   const [detailOpen, setDetailOpen] = useState(false);
   const press = useLongPress(() => setDetailOpen(true));
-  const list = reactions ?? [];
+  const list = reactions ?? EMPTY_REACTIONS;
+  const listRef = useReactionPillsMotion(list);
   if (list.length === 0) return null;
   return (
     <>
       <ul
+        ref={listRef}
         className={clsx(styles.pills, compact && styles.pillsCompact)}
         aria-label={t('movies.reactions.groupAria', { title })}
         {...press}
@@ -137,7 +183,7 @@ export function MovieReactionPills({
             people: reactionPeople(r, viewerPseudo, locale, t),
           });
           return (
-            <li key={r.reaction} className={styles.pillItem}>
+            <li key={r.reaction} className={styles.pillItem} data-reaction={r.reaction}>
               <Tooltip label={label}>
                 <ReactionPill summary={r} label={label} onToggle={onToggle} />
               </Tooltip>
@@ -199,7 +245,7 @@ export function MovieReactionPicker({
               title={name}
               className={styles.paletteItem}
               onClick={() => {
-                onToggle(kind);
+                toggleWithTap(onToggle, kind);
                 close();
               }}
             >

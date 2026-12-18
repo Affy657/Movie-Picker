@@ -1,29 +1,25 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import AccountIdentityHeader from '@/app/pages/account/AccountIdentityHeader';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { buildUserProfile } from '@/test-utils/userProfile';
+import { server } from '@/mocks/server';
 
 const PHOTO_ID = 'photo:0123456789abcdef0123456789abcdef';
 
 const user = buildUserProfile({ avatarPhotoId: PHOTO_ID });
 
 describe('AccountIdentityHeader', () => {
-  const server = setupServer();
   const patches: unknown[] = [];
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     patches.length = 0;
   });
-  afterAll(() => server.close());
 
   function renderHeader({ saveFails = false } = {}) {
     server.use(

@@ -12,6 +12,11 @@ public sealed class SaveListRequest
     public string SourceId { get; init; } = string.Empty;
 }
 
+public sealed class PatchSavedListRequest
+{
+    public bool? ShowsRanksOnCards { get; init; }
+}
+
 public sealed class CopySavedListRequest
 {
     [Required]
@@ -33,6 +38,7 @@ public record SavedListSummaryResponse
     public bool Unavailable { get; init; }
     public ListSourceUnavailableReason? UnavailableReason { get; init; }
     public bool CopyAvailable { get; init; }
+    public bool ShowsRanksOnCards { get; init; }
 }
 
 public sealed record SavedListResponse : SavedListSummaryResponse

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.GetMovieShowcase;
@@ -10,9 +11,37 @@ public sealed class CatalogWarmPassTests
 {
     private readonly Mock<IGetMovieShowcaseHandler> _showcase = new();
     private readonly Mock<IGetMovieCollectionsHandler> _collections = new();
+    private readonly Mock<ILetterboxdTopRefresher> _letterboxdTop = new();
 
     private CatalogWarmPass Build() =>
-        new(_showcase.Object, _collections.Object, NullLogger<CatalogWarmPass>.Instance);
+        new(_showcase.Object, _collections.Object, _letterboxdTop.Object, NullLogger<CatalogWarmPass>.Instance);
+
+    private void CatalogRefreshes()
+    {
+        _showcase.Setup(s => s.RefreshAsync(It.IsAny<MovieShowcaseQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _collections.Setup(c => c.RefreshAsync(CatalogLanguage.French, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+    }
+
+    [Theory]
+    [InlineData(LetterboxdTopRefreshOutcome.Published, 1, 0)]
+    [InlineData(LetterboxdTopRefreshOutcome.Failed, 0, 0)]
+    [InlineData(LetterboxdTopRefreshOutcome.Fresh, 0, 0)]
+    [InlineData(LetterboxdTopRefreshOutcome.Pending, 0, 0)]
+    [InlineData(LetterboxdTopRefreshOutcome.Skipped, 0, 0)]
+    public async Task RunAsync_RefreshesTheLetterboxdTopOnTheSchedule(
+        LetterboxdTopRefreshOutcome outcome,
+        int extraRefreshed,
+        int failed)
+    {
+        CatalogRefreshes();
+        _letterboxdTop
+            .Setup(t => t.RefreshAsync(LetterboxdTopRefreshTrigger.Schedule, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(outcome);
+
+        var result = await Build().RunAsync();
+
+        Assert.Equal(new CatalogWarmPassResult(CatalogWarmPass.CatalogQueries().Count + 1 + extraRefreshed, failed), result);
+    }
 
     [Fact]
     public void CatalogQueries_CoverTheHomeSectionsEveryThemeAndEveryPlatform()

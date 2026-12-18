@@ -1,6 +1,7 @@
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Notifications;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Tests.UseCases.MovieLists;
 using Xunit;
@@ -32,7 +33,7 @@ public sealed class GetInboxHandlerTests
     private readonly Mock<IFriendGroupRepository> _groups = new();
     private readonly GetInboxHandler _sut;
 
-    private static readonly UserCard Bob = new("bob-id", "avatar-1", "bob", IsProfilePublic: true);
+    private static readonly UserCard Bob = new("bob-id", "avatar-1", "bob", IsProfilePublic: true, AvatarFrame: AvatarFrame.Flame);
     private static readonly UserCard Hidden = new("hidden-id", "avatar-2", "hidden", IsProfilePublic: false);
     private static readonly string[] DistinctActorsOfThePage = ["hidden", "bob", "Bob ", "gone"];
     private static readonly DateTimeOffset Now = new(2026, 11, 17, 18, 0, 0, TimeSpan.Zero);
@@ -69,6 +70,34 @@ public sealed class GetInboxHandlerTests
                 Now,
                 It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AStreamingArrival_CarriesTheTitleToProposeAndItsPlatforms()
+    {
+        _notifications.Setup(n => n.ListByUserIdAsync("u1", 31, 0, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new UserNotification
+                {
+                    Id = "n1",
+                    UserId = "u1",
+                    Type = UserNotificationType.StreamingArrival,
+                    MovieTitle = "Severance",
+                    TmdbId = 95396,
+                    MediaType = MovieMediaType.Tv,
+                    Providers = [new StreamingProvider("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png")],
+                    GroupId = "g1",
+                    GroupName = "Les cinéphiles"
+                }
+            ]);
+
+        var result = await _sut.HandleAsync("u1", limit: null, offset: null);
+
+        var item = Assert.Single(result.Items);
+        Assert.Equal(("streamingarrival", "Severance", 95396, MovieMediaType.Tv, "g1"), (item.Type, item.MovieTitle, item.MovieTmdbId, item.MovieMediaType, item.GroupId));
+        var provider = Assert.Single(item.Providers);
+        Assert.Equal(("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png"), (provider.Name, provider.LogoPath));
     }
 
     [Fact]
@@ -180,6 +209,22 @@ public sealed class GetInboxHandlerTests
         var result = await _sut.HandleAsync("u1", limit: null, offset: null);
 
         Assert.Equal(["avatar-1", "avatar-2", "cute"], result.Items.Select(i => i.ActorAvatarId));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShowsEachActorsCurrentFrame()
+    {
+        _notifications.Setup(n => n.ListByUserIdAsync("u1", 31, 0, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new UserNotification { Id = "n1", UserId = "u1", Type = UserNotificationType.NewFollower, ActorHandle = "bob" },
+                new UserNotification { Id = "n2", UserId = "u1", Type = UserNotificationType.MovieAdded, ActorHandle = "hidden" },
+                new UserNotification { Id = "n3", UserId = "u1", Type = UserNotificationType.MovieAdded, ActorHandle = "gone" }
+            ]);
+
+        var result = await _sut.HandleAsync("u1", limit: null, offset: null);
+
+        Assert.Equal([AvatarFrame.Flame, null, null], result.Items.Select(i => i.ActorAvatarFrame));
     }
 
     [Fact]

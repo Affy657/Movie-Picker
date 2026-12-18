@@ -14,6 +14,8 @@ public interface IFriendGroupRepository
 
     Task<IReadOnlyList<FriendGroup>> ListWithWatchlistItemsAddedByAsync(string userId, CancellationToken ct = default);
 
+    Task<IReadOnlyList<FriendGroup>> ListWithWatchlistAsync(CancellationToken ct = default);
+
     Task<IReadOnlySet<string>> ListPendingInvitationIdsAsync(
         string userId,
         IReadOnlyCollection<string> groupIds,

@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { mockWatchlistItem, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -11,6 +10,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import ProfileWatchlistPage from '@/features/profile/pages/ProfileWatchlistPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const ALICE_PROFILE = buildPublicProfile({
   handle: 'alice',
@@ -62,7 +62,7 @@ function renderPage(handle: string) {
 }
 
 describe('ProfileWatchlistPage (MSW)', () => {
-  const server = setupServer(
+  setBaseHandlers(
     authMeGuestHandler,
     http.get(`${TEST_API_V1}/users/:handle`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
     http.get(`${TEST_API_V1}/users/:handle/watchlist`, () =>
@@ -78,32 +78,26 @@ describe('ProfileWatchlistPage (MSW)', () => {
     )
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('shows the title, the counter and the movies to watch, with a link back to the profile', async () => {
     renderPage('alice');
 
     expect(
-      await screen.findByRole('heading', { name: /la watchlist d’alice/i })
+      await screen.findByRole('heading', { name: /les films à voir d’alice/i })
     ).toBeInTheDocument();
     expect(screen.getByText(/3 films à voir/i)).toBeInTheDocument();
-    expect(document.title).toBe('La watchlist d’Alice | Movie Picker');
+    expect(document.title).toBe('Les films à voir d’Alice | Movie Picker');
     expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
-      expect.stringMatching(/^Watchlist d’Alice \(@alice\)/)
+      expect.stringMatching(/^Les films à voir d’Alice \(@alice\)/)
     );
     expect(screen.getByText('Inception')).toBeInTheDocument();
     expect(screen.getByText('Interstellar')).toBeInTheDocument();
     expect(screen.getByText('Arrival')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /retour au profil/i })).toHaveAttribute(
-      'href',
-      '/u/alice'
-    );
+    expect(screen.getByRole('link', { name: 'Alice' })).toHaveAttribute('href', '/u/alice');
   });
 
   it('trie par date d’ajout et filtre par la recherche', async () => {
@@ -114,7 +108,7 @@ describe('ProfileWatchlistPage (MSW)', () => {
     expect(screen.getByRole('button', { name: /ajouté le/i })).toBeInTheDocument();
 
     await user.type(
-      screen.getByRole('searchbox', { name: /rechercher dans la watchlist/i }),
+      screen.getByRole('searchbox', { name: /rechercher dans ses films à voir/i }),
       'arriv'
     );
 
@@ -199,9 +193,9 @@ describe('ProfileWatchlistPage (MSW)', () => {
     renderPage('alice');
 
     expect(
-      await screen.findByText('La watchlist de ce membre n’est pas publique.')
+      await screen.findByText('Les films à voir de ce membre ne sont pas publics.')
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /la watchlist d’alice/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /les films à voir d’alice/i })).toBeInTheDocument();
     expect(screen.queryByText(/ce profil n.existe pas/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
     expect(screen.queryByText(/0 film à voir/i)).not.toBeInTheDocument();

@@ -1,11 +1,12 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import HistoryEventRow from '@/features/events/pages/my-events/HistoryEventRow';
 import type { MyEventSummary } from '@/features/events/types';
 import { LocaleProvider } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
-import { buildMyEventSummary } from '@/test-utils/myEventSummary';
+import { buildMyEventSummary, buildMyEventWinner } from '@/test-utils/myEventSummary';
 
 const auth = vi.hoisted(() => ({
   user: { userId: 'u1', ratingScale: 'five' } as { userId: string; ratingScale: string } | null,
@@ -32,10 +33,13 @@ const base = buildMyEventSummary({
 });
 
 const won: Pick<MyEventSummary, 'winnerMovies'> = {
-  winnerMovies: [{ title: 'Parasite', posterPath: '/p.jpg' }],
+  winnerMovies: [buildMyEventWinner({ title: 'Parasite', posterPath: '/p.jpg' })],
 };
 
-function renderRow(event: MyEventSummary, handlers: { onDelete?: () => void } = {}) {
+function renderRow(
+  event: MyEventSummary,
+  handlers: { onDelete?: () => void; onChooseGroup?: () => void } = {}
+) {
   return render(
     <LocaleProvider>
       <MemoryRouter>
@@ -64,9 +68,9 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/p.jpg' },
-        { title: 'Whiplash', posterPath: '/w.jpg' },
-        { title: 'Perfect Days', posterPath: null },
+        buildMyEventWinner({ title: 'Parasite', posterPath: '/p.jpg' }),
+        buildMyEventWinner({ title: 'Whiplash', posterPath: '/w.jpg' }),
+        buildMyEventWinner({ title: 'Perfect Days', posterPath: null }),
       ],
     });
 
@@ -78,8 +82,8 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/p.jpg' },
-        { title: 'Whiplash', posterPath: '/w.jpg' },
+        buildMyEventWinner({ title: 'Parasite', posterPath: '/p.jpg' }),
+        buildMyEventWinner({ title: 'Whiplash', posterPath: '/w.jpg' }),
       ],
     });
 
@@ -90,9 +94,9 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/premier.jpg' },
-        { title: 'Whiplash', posterPath: '/second.jpg' },
-        { title: 'Perfect Days', posterPath: '/troisieme.jpg' },
+        buildMyEventWinner({ title: 'Parasite', posterPath: '/premier.jpg' }),
+        buildMyEventWinner({ title: 'Whiplash', posterPath: '/second.jpg' }),
+        buildMyEventWinner({ title: 'Perfect Days', posterPath: '/troisieme.jpg' }),
       ],
     });
 
@@ -107,8 +111,14 @@ describe('HistoryEventRow', () => {
     renderRow({
       ...base,
       winnerMovies: [
-        { title: 'Parasite', posterPath: '/api/v1/posters/tmdb/w500/premier.jpg' },
-        { title: 'Whiplash', posterPath: '/api/v1/posters/tmdb/w500/second.jpg' },
+        buildMyEventWinner({
+          title: 'Parasite',
+          posterPath: '/api/v1/posters/tmdb/w500/premier.jpg',
+        }),
+        buildMyEventWinner({
+          title: 'Whiplash',
+          posterPath: '/api/v1/posters/tmdb/w500/second.jpg',
+        }),
       ],
     });
 
@@ -124,7 +134,7 @@ describe('HistoryEventRow', () => {
 
     expect(screen.getByText('sept.')).toBeInTheDocument();
     expect(screen.getByText('mer.')).toBeInTheDocument();
-    expect(screen.getByTitle('Vous organisez cette soirée')).toHaveTextContent('Hôte');
+    expect(screen.getByTitle('Vous organisez cette soirée')).toHaveTextContent('hôte');
     expect(screen.queryByText('6 / 8')).not.toBeInTheDocument();
     expect(screen.queryByText('8 films proposés')).not.toBeInTheDocument();
   });
@@ -211,5 +221,32 @@ describe('HistoryEventRow', () => {
 
     expect(screen.queryByText('À noter')).not.toBeInTheDocument();
     expect(document.querySelector('.lucide-star')).toBeNull();
+  });
+
+  it('names the group of the night above its title', () => {
+    renderRow({ ...base, ...won, groupId: 'g1', groupName: 'Les copains du jeudi' });
+
+    expect(screen.getByText('Les copains du jeudi')).toBeInTheDocument();
+  });
+
+  it('offers to add a night without group to a group', async () => {
+    const onChooseGroup = vi.fn();
+    renderRow({ ...base, ...won }, { onChooseGroup });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Options pour Ciné-club du mardi' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Ajouter à un groupe' }));
+
+    expect(onChooseGroup).toHaveBeenCalledOnce();
+  });
+
+  it('offers to change the group of a night that already has one', async () => {
+    renderRow(
+      { ...base, ...won, groupId: 'g1', groupName: 'Les copains du jeudi' },
+      { onChooseGroup: () => undefined }
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Options pour Ciné-club du mardi' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Changer de groupe' })).toBeInTheDocument();
   });
 });

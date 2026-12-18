@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using MoviePicker.Api.Application;
 
 namespace MoviePicker.Api.Infrastructure.Web;
 
@@ -9,7 +10,7 @@ public static partial class SensitiveQueryRedaction
 
     private const string ReturnToKey = "returnTo";
 
-    private static readonly string[] SensitiveKeys = ["token", "host", "api_key", "code", "state"];
+    private static readonly string[] SensitiveKeys = ["token", "host", "api_key", "code", "state", FrontRoutes.GuestReturnQueryParam];
 
     public static string RedactQueryString(string? queryString)
     {

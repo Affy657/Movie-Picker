@@ -44,4 +44,23 @@ public interface IWatchlistRepository
     Task UpdateFactsAsync(string itemId, int runtimeMinutes, double? voteAverage, CancellationToken ct = default);
 
     Task<IReadOnlyList<WatchlistItem>> ListMissingFactsAsync(int limit, CancellationToken ct = default);
+
+    Task<IReadOnlyList<TrackedTitle>> ListTrackedTitlesAsync(CancellationToken ct = default);
+
+    Task<IReadOnlyList<string>> ListUserIdsWithTitleAsync(MovieListTitle title, CancellationToken ct = default);
+
+    Task<IReadOnlyList<SharedWatchlistTitle>> ListSharedTitlesAsync(
+        IReadOnlyCollection<string> userIds,
+        int minUsers,
+        CancellationToken ct = default);
+}
+
+public sealed record SharedWatchlistTitle(WatchlistItem Latest, IReadOnlyList<string> UserIds)
+{
+    public MovieListTitle Key => new(Latest.TmdbId, Latest.MediaType);
+}
+
+public sealed record TrackedTitle(int TmdbId, MovieMediaType MediaType, string Title)
+{
+    public MovieListTitle Key => new(TmdbId, MediaType);
 }

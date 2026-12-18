@@ -32,4 +32,14 @@ describe('LegalContentPage', () => {
       screen.getByRole('link', { name: 'Streaming Availability API by Movie of the Night' })
     ).toHaveAttribute('href', 'https://www.movieofthenight.com/about/api');
   });
+
+  it('names the streaming platforms whose logos it shows as their owners’ trademarks', () => {
+    descriptionOf(<LegalNoticePage />);
+
+    expect(
+      screen.getByText(
+        /Netflix, Prime Video, Disney\+, Canal\+ et Apple TV sont des marques de leurs propriétaires/
+      )
+    ).toHaveTextContent('Movie Picker n’est affilié à aucune de ces plateformes');
+  });
 });

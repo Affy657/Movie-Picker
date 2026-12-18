@@ -251,9 +251,23 @@ public sealed class InMemoryEventRepository : IEventRepository
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<Event>> ListLatestFinishedByGroupIdAsync(
+        string groupId,
+        DateTimeOffset utcNow,
+        int limit,
+        CancellationToken ct = default)
+    {
+        IReadOnlyList<Event> result = limit <= 0
+            ? []
+            : LatestFirst(NightsOfGroups([groupId]).Where(e => e.IsFinished(utcNow))).Take(limit).ToList();
+        return Task.FromResult(result);
+    }
+
     private static IEnumerable<Event> LatestHeldFirst(IEnumerable<Event> nights, DateTimeOffset utcNow) =>
+        LatestFirst(nights.Where(e => e.HasWinner && e.IsFinished(utcNow)));
+
+    private static IEnumerable<Event> LatestFirst(IEnumerable<Event> nights) =>
         nights
-            .Where(e => e.HasWinner && e.IsFinished(utcNow))
             .OrderByDescending(e => e.Date, StringComparer.Ordinal)
             .ThenByDescending(e => e.Time, StringComparer.Ordinal)
             .ThenByDescending(e => e.Id, StringComparer.Ordinal);

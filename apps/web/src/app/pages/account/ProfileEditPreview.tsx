@@ -66,6 +66,7 @@ export default function ProfileEditPreview({ user, displayName, bio, onSaved }: 
             avatarId={user.avatarId}
             pseudo={shownName}
             size="xl"
+            frame={user.avatarFrame}
             priority
             className={styles.avatar}
           />
@@ -106,6 +107,8 @@ export default function ProfileEditPreview({ user, displayName, bio, onSaved }: 
           currentAvatarId={user.avatarId}
           photoAvatarId={user.avatarPhotoId ?? null}
           generatedAvatarId={user.generatedAvatarId ?? ''}
+          pseudo={user.displayName}
+          currentFrame={user.avatarFrame ?? null}
           onSelect={async (id) => {
             await patchProfile(isAvatarPhotoId(id) ? { useAvatarPhoto: true } : { avatarId: id });
             onSaved();

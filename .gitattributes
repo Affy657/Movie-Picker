@@ -14,6 +14,8 @@
 *.eot binary
 *.pdf binary
 *.zip binary
+*.mp4 binary
+*.webp binary
 
 # GitHub language bar: generated code, translations, frozen folders and the Python that draws the
 # design mockups are not code written for the product, and they skewed the measure (TypeScript

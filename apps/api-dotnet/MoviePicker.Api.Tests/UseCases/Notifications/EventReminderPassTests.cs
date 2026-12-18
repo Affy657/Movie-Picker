@@ -34,6 +34,7 @@ public sealed class EventReminderPassTests
     private readonly Mock<INotificationDedupRepository> _dedup = new();
     private readonly Mock<IWheelWinnerAnnouncement> _wheelAnnouncement = new();
     private readonly Mock<IYearReviewAnnouncementPass> _yearReviews = new();
+    private readonly Mock<IStreamingArrivalPass> _streamingArrivals = new();
 
     public EventReminderPassTests()
     {
@@ -60,6 +61,8 @@ public sealed class EventReminderPassTests
             .ReturnsAsync(true);
         _yearReviews.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new YearReviewAnnouncementResult(0, 0));
+        _streamingArrivals.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StreamingArrivalResult(0, 0, 0));
     }
 
     private EventReminderPass CreatePass(DateTimeOffset? now = null) => new(
@@ -73,6 +76,7 @@ public sealed class EventReminderPassTests
         _dedup.Object,
         _wheelAnnouncement.Object,
         _yearReviews.Object,
+        _streamingArrivals.Object,
         new FakeTimeProvider(now ?? Now),
         NullLogger<EventReminderPass>.Instance);
 
@@ -283,6 +287,31 @@ public sealed class EventReminderPassTests
     }
 
     [Fact]
+    public async Task RunAsync_TellsTheStreamingArrivals()
+    {
+        _streamingArrivals.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StreamingArrivalResult(40, 2, 5));
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal(new EventReminderPassResult(0, 0, 0, 0, StreamingArrivalsNotified: 5), result);
+    }
+
+    [Fact]
+    public async Task RunAsync_StreamingArrivalPassFails_StillAnswersForTheReminders()
+    {
+        GivenOpenEvents(EventStartingAt("e1", Now.AddHours(1)));
+        GivenParticipants("e1", "u1");
+        GivenUsers(Subscriber("u1"));
+        _streamingArrivals.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("TMDB down"));
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal((1, 0), (result.Reminders1h, result.StreamingArrivalsNotified));
+    }
+
+    [Fact]
     public async Task RunAsync_EventOneHourAway_SendsPushAndFillsInbox()
     {
         GivenOpenEvents(EventStartingAt("e1", Now.AddHours(1)));
@@ -333,7 +362,7 @@ public sealed class EventReminderPassTests
         _sender.Verify(
             s => s.SendAsync(
                 It.IsAny<PushSubscription>(),
-                It.Is<PushMessage>(m => m.Title == "J-1 !" && m.Body.Contains("Demain", StringComparison.Ordinal)),
+                It.Is<PushMessage>(m => m.Body == "La soirée a lieu demain."),
                 It.IsAny<CancellationToken>()),
             Times.Once);
         VerifyInboxAdded("u1", UserNotificationType.EventReminder24h, Times.Once());
@@ -575,7 +604,7 @@ public sealed class EventReminderPassTests
         _sender.Verify(
             s => s.SendAsync(
                 It.IsAny<PushSubscription>(),
-                It.Is<PushMessage>(m => m.Title == "Toujours rien au programme ?"),
+                It.Is<PushMessage>(m => m.Body == "Plus qu’une heure, et aucun film n’est encore choisi."),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -595,7 +624,7 @@ public sealed class EventReminderPassTests
         _sender.Verify(
             s => s.SendAsync(
                 It.IsAny<PushSubscription>(),
-                It.Is<PushMessage>(m => m.Title == "Dans 1 heure !"),
+                It.Is<PushMessage>(m => m.Body == "La soirée commence dans une heure."),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }

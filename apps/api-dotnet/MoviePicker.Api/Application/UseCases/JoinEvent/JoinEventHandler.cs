@@ -73,14 +73,14 @@ public sealed class JoinEventHandler : IJoinEventHandler
             return AlreadyJoined(alreadyLinked);
 
         var requestedPseudo = request.Pseudo.Trim();
+        var joiner = await FindJoinerAsync(evt, userId);
         for (var attempt = 0; attempt < MaxJoinAttempts; attempt++)
         {
             var pseudo = await AvailablePseudoAsync(evt.Id, requestedPseudo, ct);
             try
             {
-                var created = await InsertAsync(slug, evt, NewParticipant(evt.Id, pseudo, userId), ct);
+                var created = await InsertAsync(slug, evt, NewParticipant(evt.Id, pseudo, userId, joiner?.IsGuest ?? false), ct);
                 await _seenMarks.MarkNewcomerAsync(evt, created, CancellationToken.None);
-                var joiner = await FindJoinerAsync(evt, userId);
                 await NotifyHostAsync(evt, created.Pseudo, joiner, CancellationToken.None);
                 await CountArrivalAsync(joiner);
                 return new JoinEventResult
@@ -113,7 +113,7 @@ public sealed class JoinEventHandler : IJoinEventHandler
         Message = "Already joined with this account"
     };
 
-    private Participant NewParticipant(string eventId, string pseudo, string userId)
+    private Participant NewParticipant(string eventId, string pseudo, string userId, bool isGuest)
     {
         var now = _clock.GetUtcNow();
         return new Participant
@@ -122,6 +122,7 @@ public sealed class JoinEventHandler : IJoinEventHandler
             EventId = eventId,
             Pseudo = pseudo,
             UserId = userId,
+            IsGuest = isGuest,
             CreatedAt = now,
             UpdatedAt = now
         };

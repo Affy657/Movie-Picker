@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildSearchItem } from '@/test-utils/titleItems';
@@ -23,6 +22,7 @@ import {
 } from '@/mocks/handlers';
 import MovieListPage from './MovieListPage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
+import { server } from '@/mocks/server';
 
 const PROFILE = buildUserProfile({
   userId: 'u1',
@@ -75,14 +75,22 @@ const ALICE: MockListPerson = {
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
-const TOM: MockListPerson = { userId: 'u3', handle: 'tom', displayName: 'Tom', avatarId: null };
+const TOM: MockListPerson = {
+  userId: 'u3',
+  handle: 'tom',
+  displayName: 'Tom',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const SHARED_HALLOWEEN: MockList = {
   ...HALLOWEEN,
@@ -131,15 +139,10 @@ function useServer(lists: MockList[] = [HALLOWEEN], watchlist: MockWatchlistItem
 }
 
 describe('MovieListPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
-  afterAll(() => server.close());
 
   it('shows the list under a link back to Mes listes, with its count, description and films', async () => {
     server.use(...useServer());
@@ -245,9 +248,7 @@ describe('MovieListPage', () => {
     renderPage();
 
     expect(await screen.findByText('Cette liste est vide')).toBeInTheDocument();
-    expect(
-      screen.getByText('Ajoutez un film avec « Ajouter un film » ou depuis la fiche d’un film.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Ou depuis la fiche d’un film.')).toBeInTheDocument();
     expect(screen.getByText('Vide')).toBeInTheDocument();
   });
 

@@ -4,20 +4,23 @@ import {
   useRef,
   useState,
   type ComponentType,
+  type MouseEvent,
   type ReactNode,
   type SVGProps,
 } from 'react';
-import { Bookmark, CalendarDays, Compass, LogIn, Plus, UserRound } from 'lucide-react';
+import { Bookmark, CalendarDays, Compass, LogIn, Plus, Users } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation, type TranslationKey, type Translate } from '@/shared/i18n';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import { ownProfileDestination } from '@/features/auth/utils/ownProfileDestination';
+import { useMyGroups } from '@/features/events/hooks/useMyGroups';
 import { useLetterboxdAutoSync } from '@/features/letterboxd/hooks/useLetterboxdAutoSync';
 import { withReturnTo, ROUTES } from '@/app/routes';
 import { returnToOf, safeReturnTo } from '@/shared/utils/returnTo';
 import { routeIntentHandlers } from '@/app/routeChunks';
 import { LANDING_ANCHORS } from '@/app/pages/landing/anchors';
 import UserMenu from './UserMenu';
+import GuestMenu from './GuestMenu';
 import InboxBell from '@/features/notifications/components/InboxBell';
 import Footer from './Footer';
 import PageFallback from './PageFallback';
@@ -30,6 +33,7 @@ import MovedOriginBanner from './MovedOriginBanner';
 import LanguageSuggestion from './LanguageSuggestion';
 import SignOutPendingNotice from './SignOutPendingNotice';
 import SessionExpiredNotice from './SessionExpiredNotice';
+import GuestReturnLinkSync from './GuestReturnLinkSync';
 import AccountDeletedNotice from './AccountDeletedNotice';
 import TopNoticeQueueProvider from './TopNoticeQueueProvider';
 import { useLegacyMovieLinkRedirect } from './useLegacyMovieLinkRedirect';
@@ -39,12 +43,17 @@ import styles from './AppShell.module.css';
 import Button, { buttonClass } from '@/shared/components/Button';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { ICON_SIZE } from '@/shared/components/iconSize';
+import CountBadge from '@/shared/components/CountBadge';
 import { useIdlePrefetch } from '@/shared/hooks/useIdlePrefetch';
 import CreateEventDialogProvider from '@/features/events/components/create-event/CreateEventDialogProvider';
 import {
   loadCreateEventDialog,
   useOpenCreateEvent,
 } from '@/features/events/components/create-event/createEventDialogContext';
+import { posterFlightRunning } from '@/features/movies/utils/posterViewTransition';
+import { usePageArrival } from '@/app/components/usePageArrival';
+import { haptic } from '@/shared/utils/haptics';
+import { pulseElement } from '@/shared/utils/motion';
 import { BrandMark } from '@/shared/brand/BrandMark';
 import { BrandWordmark } from '@/shared/brand/BrandWordmark';
 import { usePopcornTap } from '@/shared/contexts/PopcornTapContext';
@@ -61,9 +70,12 @@ type NavItemDef = {
   activeOn?: readonly string[];
   label: string;
   Icon: IconComponent;
+  pending?: NavPending;
 };
 
-type NavItemSpec = Omit<NavItemDef, 'label'> & {
+type NavPending = { count: number; label: string };
+
+type NavItemSpec = Omit<NavItemDef, 'label' | 'pending'> & {
   labelKey: TranslationKey;
   mobileLabelKey?: TranslationKey;
 };
@@ -83,6 +95,13 @@ const NAV_ITEMS: ReadonlyArray<NavItemSpec> = [
     Icon: Bookmark,
   },
 ];
+
+const GROUPS_NAV_ITEM: NavItemSpec = {
+  to: ROUTES.groups,
+  labelKey: 'nav.myGroups',
+  mobileLabelKey: 'nav.myGroupsShort',
+  Icon: Users,
+};
 
 const LANDING_NAV_ITEMS: ReadonlyArray<{ anchor: string; labelKey: TranslationKey }> = [
   { anchor: LANDING_ANCHORS.steps, labelKey: 'nav.landing.howItWorks' },
@@ -104,12 +123,14 @@ function NavItemLink({
   end,
   activeOn,
   className,
+  onClick,
   children,
 }: Readonly<{
   to: string;
   end?: boolean;
   activeOn?: readonly string[];
   className: (state: { isActive: boolean }) => string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   children: ReactNode;
 }>) {
   const { pathname } = useLocation();
@@ -119,6 +140,7 @@ function NavItemLink({
         to={to}
         aria-current="page"
         className={className({ isActive: true })}
+        onClick={onClick}
         {...routeIntentHandlers(to)}
       >
         {children}
@@ -126,16 +148,39 @@ function NavItemLink({
     );
   }
   return (
-    <NavLink to={to} end={end} className={className} {...routeIntentHandlers(to)}>
+    <NavLink to={to} end={end} className={className} onClick={onClick} {...routeIntentHandlers(to)}>
       {children}
     </NavLink>
   );
 }
 
-function DesktopNavItem({ to, end, activeOn, label }: Readonly<Omit<NavItemDef, 'Icon'>>) {
+function greetTabChange(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.currentTarget.getAttribute('aria-current') === 'page') return;
+  pulseElement(event.currentTarget.querySelector('svg'), 1.2);
+  haptic('select');
+}
+
+function PendingBadge({ pending }: Readonly<{ pending: NavPending | undefined }>) {
+  if (!pending || pending.count === 0) return null;
+  return <CountBadge value={pending.count} size="sm" aria-hidden className={styles.navBadge} />;
+}
+
+function PendingText({ pending }: Readonly<{ pending: NavPending | undefined }>) {
+  if (!pending || pending.count === 0) return null;
+  return (
+    <span className="visually-hidden">
+      {', '}
+      {pending.label}
+    </span>
+  );
+}
+
+function DesktopNavItem({ to, end, activeOn, label, pending }: Readonly<Omit<NavItemDef, 'Icon'>>) {
   return (
     <NavItemLink to={to} end={end} activeOn={activeOn} className={navLinkClass}>
       {label}
+      <PendingBadge pending={pending} />
+      <PendingText pending={pending} />
     </NavItemLink>
   );
 }
@@ -173,11 +218,21 @@ function HeaderBrand({ label }: Readonly<{ label: string }>) {
   );
 }
 
-function MobileNavItem({ to, end, activeOn, label, Icon }: Readonly<NavItemDef>) {
+function MobileNavItem({ to, end, activeOn, label, Icon, pending }: Readonly<NavItemDef>) {
   return (
-    <NavItemLink to={to} end={end} activeOn={activeOn} className={navLinkClass}>
-      <Icon className={styles.navIcon} aria-hidden="true" focusable="false" />
+    <NavItemLink
+      to={to}
+      end={end}
+      activeOn={activeOn}
+      className={navLinkClass}
+      onClick={greetTabChange}
+    >
+      <span className={styles.navIconWrap}>
+        <Icon className={styles.navIcon} aria-hidden="true" focusable="false" />
+        <PendingBadge pending={pending} />
+      </span>
       <span className={styles.navMobileLabel}>{label}</span>
+      <PendingText pending={pending} />
     </NavItemLink>
   );
 }
@@ -242,6 +297,7 @@ function HeaderNavActions({
   isAuthenticated,
   isOnAuthRoute,
   user,
+  guest,
   returnTo,
   t,
 }: Readonly<{
@@ -249,6 +305,7 @@ function HeaderNavActions({
   isAuthenticated: boolean;
   isOnAuthRoute: boolean;
   user: ReturnType<typeof useAuth>['user'];
+  guest: ReturnType<typeof useAuth>['guest'];
   returnTo: string;
   t: Translate;
 }>) {
@@ -262,6 +319,14 @@ function HeaderNavActions({
         <CreateEventHeaderButton label={t('nav.createEvent')} />
         <InboxBell />
         <UserMenu user={user} />
+      </div>
+    );
+  }
+
+  if (guest && !isOnAuthRoute) {
+    return (
+      <div className={styles.navActions}>
+        <GuestMenu guest={guest} />
       </div>
     );
   }
@@ -293,16 +358,18 @@ function HeaderNavActions({
 
 export default function AppShell() {
   const { t } = useTranslation();
-  const { user, isLoading } = useAuth();
+  const { user, guest, isLoading } = useAuth();
   const location = useLocation();
+  const contentRef = usePageArrival<HTMLDivElement>(posterFlightRunning);
   const headerRef = useRef<HTMLElement>(null);
   const headerHidden = useHeaderAutoHide(headerRef);
   useLetterboxdAutoSync();
   useLegacyMovieLinkRedirect();
 
   const isAuthenticated = !!user;
-  const ownProfilePath = user ? ownProfileDestination(user).path : null;
+  const pendingInvitations = useMyGroups(isAuthenticated).data?.invitations.length ?? 0;
   const isLandingRoute = location.pathname === ROUTES.howItWorks && !isAuthenticated;
+  const isFocusRoute = location.pathname === ROUTES.welcome;
   const isOnAuthRoute = (
     [ROUTES.login, ROUTES.register, ROUTES.forgotPassword, ROUTES.resetPassword] as string[]
   ).includes(location.pathname);
@@ -317,91 +384,122 @@ export default function AppShell() {
     Icon: Compass,
   };
 
-  const items: NavItemDef[] = NAV_ITEMS.map((spec) => toNavItem(spec, t(spec.labelKey)));
+  const groupsPending: NavPending = {
+    count: pendingInvitations,
+    label: pluralizeCount(
+      pendingInvitations,
+      'groups.pendingInvitationsOne',
+      'groups.pendingInvitations',
+      t
+    ),
+  };
+  const navSpecs = isAuthenticated ? [...NAV_ITEMS, GROUPS_NAV_ITEM] : NAV_ITEMS;
+  const withPending = (item: NavItemDef): NavItemDef =>
+    item.to === GROUPS_NAV_ITEM.to ? { ...item, pending: groupsPending } : item;
 
-  const compactItems: NavItemDef[] = NAV_ITEMS.map((spec) =>
-    toNavItem(spec, t(spec.mobileLabelKey ?? spec.labelKey))
+  const items: NavItemDef[] = navSpecs.map((spec) =>
+    withPending(toNavItem(spec, t(spec.labelKey)))
   );
 
-  const accountItem: NavItemDef = ownProfilePath
-    ? {
-        to: ownProfilePath,
-        label: t('nav.profile'),
-        Icon: UserRound,
-      }
-    : { to: withReturnTo(ROUTES.login, returnTo), label: t('nav.signInShort'), Icon: LogIn };
+  const compactItems: NavItemDef[] = navSpecs.map((spec) =>
+    withPending(toNavItem(spec, t(spec.mobileLabelKey ?? spec.labelKey)))
+  );
+
+  const signInItem: NavItemDef = {
+    to: withReturnTo(ROUTES.login, returnTo),
+    label: t('nav.signInShort'),
+    Icon: LogIn,
+  };
 
   const mobileItemsBeforeCreate = [exploreItem, ...compactItems.slice(0, 1)];
-  const mobileItemsAfterCreate = [...compactItems.slice(1), accountItem];
+  const mobileItemsAfterCreate = isAuthenticated
+    ? compactItems.slice(1)
+    : [...compactItems.slice(1), signInItem];
 
   const desktopItems: NavItemDef[] = [exploreItem, ...(isAuthenticated ? items : compactItems)];
 
   return (
     <CreateEventDialogProvider>
       <CommandPaletteProvider>
-        <div className={styles.root} data-header-hidden={headerHidden || undefined}>
-          <a href="#main-content" className={styles.skipLink}>
-            {t('nav.skipToMain')}
-          </a>
-          <header ref={headerRef} className={styles.header}>
-            <div className={styles.headerInner}>
-              <HeaderBrand label={t('nav.brandLabel')} />
-              <nav
-                className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
-                aria-label={t('nav.navLabel')}
-              >
-                {isLandingRoute
-                  ? LANDING_NAV_ITEMS.map((item) => (
-                      <LandingNavItem
-                        key={item.anchor}
-                        anchor={item.anchor}
-                        label={t(item.labelKey)}
-                      />
-                    ))
-                  : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
-              </nav>
-              {isLandingRoute ? null : <HeaderSearch />}
-              <HeaderNavActions
-                isLoading={isLoading}
-                isAuthenticated={isAuthenticated}
-                isOnAuthRoute={isOnAuthRoute}
-                user={user}
-                returnTo={returnTo}
-                t={t}
-              />
+        <TopNoticeQueueProvider>
+          <div
+            className={styles.root}
+            data-header-hidden={headerHidden || undefined}
+            data-focus={isFocusRoute || undefined}
+          >
+            <a href="#main-content" className={styles.skipLink}>
+              {t('nav.skipToMain')}
+            </a>
+            <header ref={headerRef} className={styles.header}>
+              <div className={styles.headerInner}>
+                <HeaderBrand label={t('nav.brandLabel')} />
+                {isFocusRoute ? null : (
+                  <>
+                    <nav
+                      className={clsx(styles.navDesktop, isLandingRoute && styles.navLanding)}
+                      aria-label={t('nav.navLabel')}
+                    >
+                      {isLandingRoute
+                        ? LANDING_NAV_ITEMS.map((item) => (
+                            <LandingNavItem
+                              key={item.anchor}
+                              anchor={item.anchor}
+                              label={t(item.labelKey)}
+                            />
+                          ))
+                        : desktopItems.map((item) => <DesktopNavItem key={item.to} {...item} />)}
+                    </nav>
+                    {isLandingRoute ? null : <HeaderSearch />}
+                    <HeaderNavActions
+                      isLoading={isLoading}
+                      isAuthenticated={isAuthenticated}
+                      isOnAuthRoute={isOnAuthRoute}
+                      user={user}
+                      guest={guest}
+                      returnTo={returnTo}
+                      t={t}
+                    />
+                  </>
+                )}
+              </div>
+            </header>
+            <div ref={contentRef} className={styles.content}>
+              <ErrorBoundary key={location.pathname}>
+                <Suspense fallback={<PageFallback />}>
+                  <Outlet />
+                </Suspense>
+              </ErrorBoundary>
             </div>
-          </header>
-          <div className={styles.content}>
-            <ErrorBoundary key={location.pathname}>
-              <Suspense fallback={<PageFallback />}>
-                <Outlet />
-              </Suspense>
-            </ErrorBoundary>
-          </div>
-          <Footer clearMobileNav={!isLandingRoute} />
-          {isLandingRoute ? null : (
-            <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
-              {mobileItemsBeforeCreate.map((item) => (
-                <MobileNavItem key={item.to} {...item} />
-              ))}
-              <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
-              {mobileItemsAfterCreate.map((item) => (
-                <MobileNavItem key={item.to} {...item} />
-              ))}
-            </nav>
-          )}
-          <PwaAutoUpdate />
-          <ConsentBanner />
-          <TopNoticeQueueProvider>
-            <InAppBrowserBanner />
+            {isFocusRoute ? null : <Footer clearMobileNav={!isLandingRoute} />}
+            {isLandingRoute || isFocusRoute ? null : (
+              <nav className={styles.navMobile} aria-label={t('nav.navLabel')}>
+                {mobileItemsBeforeCreate.map((item) => (
+                  <MobileNavItem key={item.to} {...item} />
+                ))}
+                <MobileCreateItem signedIn={isAuthenticated} label={t('nav.createEventShort')} />
+                {mobileItemsAfterCreate.map((item) => (
+                  <MobileNavItem key={item.to} {...item} />
+                ))}
+              </nav>
+            )}
+            <PwaAutoUpdate />
+            <ConsentBanner />
+            <InAppBrowserBanner
+              guest={!!guest}
+              suppressed={
+                isLoading ||
+                (!user && !guest && location.pathname.startsWith(ROUTES.eventDetail('')))
+              }
+            />
             <MovedOriginBanner />
             <LanguageSuggestion />
             <SignOutPendingNotice />
             <SessionExpiredNotice />
+            <GuestReturnLinkSync />
             <AccountDeletedNotice />
-          </TopNoticeQueueProvider>
-          {user ? <CreateEventDialogIdlePrefetch /> : null}
-        </div>
+            {user ? <CreateEventDialogIdlePrefetch /> : null}
+          </div>
+        </TopNoticeQueueProvider>
       </CommandPaletteProvider>
     </CreateEventDialogProvider>
   );

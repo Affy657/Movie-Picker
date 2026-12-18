@@ -36,6 +36,24 @@ public sealed class InMemoryWatchedTitleRepository : IWatchedTitleRepository
         }
     }
 
+    public Task<IReadOnlyList<WatchedTitle>> ListByOwnersAndTitlesAsync(
+        IReadOnlyCollection<string> ownerIds,
+        IReadOnlyCollection<MovieListTitle> titles,
+        CancellationToken ct = default)
+    {
+        var owners = ownerIds.ToHashSet(StringComparer.Ordinal);
+        var asked = titles.ToHashSet();
+        lock (_gate)
+        {
+            IReadOnlyList<WatchedTitle> found =
+            [
+                .. _store.Values.Where(title =>
+                    owners.Contains(title.OwnerId) && asked.Contains(new MovieListTitle(title.TmdbId, title.MediaType)))
+            ];
+            return Task.FromResult(found);
+        }
+    }
+
     public Task<WatchedTitle?> GetAsync(string ownerId, int tmdbId, MovieMediaType mediaType, CancellationToken ct = default)
     {
         lock (_gate)

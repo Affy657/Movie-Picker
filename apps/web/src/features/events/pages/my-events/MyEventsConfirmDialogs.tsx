@@ -1,4 +1,5 @@
 import ConfirmDialog from '@/shared/components/ConfirmDialog';
+import NightGroupDialog from '@/features/events/components/NightGroupDialog';
 import type { MyEventSummary } from '@/features/events/types';
 import { useTranslation } from '@/shared/i18n';
 import type { MyEventsActions } from './useMyEventsActions';
@@ -14,6 +15,8 @@ export default function MyEventsConfirmDialogs({
 }: Readonly<MyEventsConfirmDialogsProps>) {
   const { t } = useTranslation();
   const {
+    nightGroupTarget,
+    setNightGroupTarget,
     confirmDeleteSlug,
     setConfirmDeleteSlug,
     deleteMutation,
@@ -32,6 +35,14 @@ export default function MyEventsConfirmDialogs({
 
   return (
     <>
+      {nightGroupTarget ? (
+        <NightGroupDialog
+          slug={nightGroupTarget.slug}
+          title={nightGroupTarget.title}
+          groupId={nightGroupTarget.groupId ?? null}
+          onClose={() => setNightGroupTarget(null)}
+        />
+      ) : null}
       <ConfirmDialog
         open={confirmDeleteSlug !== null}
         title={t('events.danger.deleteConfirmTitle')}

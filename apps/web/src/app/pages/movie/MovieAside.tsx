@@ -128,6 +128,7 @@ function NightsRows({
             people={nights.seenBy.map((viewer) => ({
               key: viewer.pseudo,
               avatarId: viewer.avatarId,
+              frame: viewer.avatarFrame,
               pseudo: viewer.pseudo,
             }))}
           />

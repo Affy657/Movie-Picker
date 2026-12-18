@@ -74,8 +74,8 @@ public sealed class GroupYearReviewTests
         return movie;
     }
 
-    private GroupYearReviewResponse Build(int year = 2026, YearReviewAudience audience = YearReviewAudience.Members) =>
-        GroupYearReview.Build(new GroupYearReviewData(Group, year, Now, _nights, _participants, _movies, _ratings, People, audience));
+    private GroupYearReviewResponse Build(int year = 2026) =>
+        GroupYearReview.Build(new GroupYearReviewData(Group, year, Now, _nights, _participants, _movies, _ratings, People));
 
     [Fact]
     public void IsOpen_StartsOnTheFirstOfDecember()
@@ -95,7 +95,7 @@ public sealed class GroupYearReviewTests
         Assert.False(GroupYearReview.IsOpen(year, Now));
 
     [Fact]
-    public void Build_CountsTheNightsOfTheYearHeldByTheGroupOrByTwoMembers()
+    public void Build_CountsOnlyTheNightsOfTheYearHeldByTheGroup()
     {
         Win(AddNight("group-night", "2026-03-12", GroupId, Lea), Lea, "Solo du groupe");
         Win(AddNight("two-members", "2026-04-02", null, Hugo, Sarah, Outsider), Hugo, "Entre amis");
@@ -105,17 +105,17 @@ public sealed class GroupYearReviewTests
 
         var review = Build();
 
-        Assert.Equal(2, review.NightCount);
-        Assert.Equal(["Solo du groupe", "Entre amis"], review.Films.Select(f => f.Title));
+        Assert.Equal(1, review.NightCount);
+        Assert.Equal(["Solo du groupe"], review.Films.Select(f => f.Title));
     }
 
     [Fact]
-    public void Build_KeepsOnlyTheNightsOfTheGroupForThePublic()
+    public void Build_LeavesOutTheNightsOfMembersHeldOutsideTheGroup()
     {
         Win(AddNight("group-night", "2026-03-12", GroupId, Lea, Hugo), Lea, "Solo du groupe", 100, 8, 6);
         Win(AddNight("two-members", "2026-04-02", null, Hugo, Sarah, Outsider), Hugo, "Entre amis", 120, 9, 2, 5);
 
-        var review = Build(audience: YearReviewAudience.Public);
+        var review = Build();
 
         Assert.Equal(1, review.NightCount);
         Assert.Equal(["Solo du groupe"], review.Films.Select(f => f.Title));
@@ -302,7 +302,7 @@ public sealed class GroupYearReviewTests
 
         var review = Build();
 
-        Assert.Equal([(Lea, 3), (Hugo, 3), (Sarah, 1)], review.Regulars.Select(p => (p.UserId!, p.NightCount)));
+        Assert.Equal([(Lea, 2), (Hugo, 2), (Sarah, 1)], review.Regulars.Select(p => (p.UserId!, p.NightCount)));
         Assert.Equal("Léa Martin", review.Regulars[0].DisplayName);
         Assert.Equal("a-lea", review.Regulars[0].AvatarId);
     }

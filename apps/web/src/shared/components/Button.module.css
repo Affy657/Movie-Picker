@@ -6,6 +6,7 @@
   padding: var(--space-2-5) var(--space-5);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
   text-align: center;
   text-decoration: none;
   border-radius: var(--radius-md);
@@ -62,6 +63,31 @@
   width: 100%;
 }
 
+.stacked {
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: var(--space-16);
+  min-height: var(--space-14);
+  padding: var(--space-1-5) var(--space-2);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-none);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.stacked.ghost {
+  color: var(--color-text-muted);
+}
+
+.stacked.ghost svg {
+  color: var(--color-text);
+}
+
+.stacked.soft {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 .label {
   transform: translateY(var(--text-optical-nudge));
 }
@@ -81,6 +107,11 @@
   padding: var(--space-3) var(--space-7);
   font-size: var(--font-size-md);
   min-height: calc(var(--tap-target-min) + var(--space-2));
+}
+
+.btn:not(:disabled, [aria-disabled='true']):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
 }
 
 @media (hover: hover) {
@@ -110,6 +141,11 @@
     box-shadow: none;
   }
 
+  .btn.stacked.soft:not(:disabled, [aria-disabled='true']):hover {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
   .btn.danger:not(:disabled, [aria-disabled='true']):hover {
     color: var(--color-error);
     border-color: var(--color-error);
@@ -128,6 +164,10 @@
   .btn.ghost.warning:not(:disabled, [aria-disabled='true']):hover {
     background: var(--color-warning-bg);
     border-color: transparent;
+  }
+
+  .btn:not(:disabled, [aria-disabled='true']):hover:active {
+    transform: translateY(var(--lift-sm)) scale(var(--press-scale));
   }
 }
 
@@ -154,7 +194,9 @@
   }
 
   .btn:not(.primary):not(:disabled, [aria-disabled='true']):hover,
-  .primary:not(:disabled, [aria-disabled='true']):hover {
+  .primary:not(:disabled, [aria-disabled='true']):hover,
+  .btn:not(:disabled, [aria-disabled='true']):active,
+  .btn:not(:disabled, [aria-disabled='true']):hover:active {
     transform: none;
   }
 }

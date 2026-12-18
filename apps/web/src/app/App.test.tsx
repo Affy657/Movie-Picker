@@ -1,9 +1,8 @@
 import { Suspense } from 'react';
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildPublicProfile } from '@/test-utils/publicProfile';
@@ -19,6 +18,7 @@ import {
   createUserStatsHandler,
   TEST_API_V1,
 } from '@/mocks/handlers';
+import { server } from '@/mocks/server';
 
 function renderRoutes(initialEntries: string[]) {
   return render(
@@ -47,14 +47,9 @@ const authedUserHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
 );
 
 describe('App (routes)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.restoreAllMocks();
   });
-  afterAll(() => server.close());
 
   describe('visiteur anonyme', () => {
     it("route /decouvrir affiche la landing publique avec les CTA d'authentification", async () => {
@@ -140,18 +135,21 @@ describe('App (routes)', () => {
       expect(mark).not.toHaveClass(brandStyles.animated!);
     });
 
-    it("route / affiche la home d'exploration, plus la landing", async () => {
+    it("route / présente l'app au-dessus de la home d'exploration, plus la landing", async () => {
       server.use(authMeGuestHandler);
       renderRoutes(['/']);
       expect(
         await screen.findByRole(
           'heading',
-          { name: /on regarde ce soir/i, level: 1 },
+          { name: /sans y passer la soirée/i, level: 1 },
           { timeout: 20000 }
         )
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('heading', { name: /choisissez le film de la soirée/i })
+        await screen.findByRole('heading', { name: /tendances de la semaine/i, level: 2 })
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: /ce qu.on nous demande le plus/i })
       ).not.toBeInTheDocument();
     });
 
@@ -160,7 +158,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       const banner = screen.getByRole('banner');
@@ -211,7 +209,7 @@ describe('App (routes)', () => {
         authMeGuestHandler,
         ...createListJoinHandlers('7xK2pQ', {
           name: 'Ciné du dimanche',
-          owner: { handle: 'lea', displayName: 'Léa', avatarId: '' },
+          owner: { handle: 'lea', displayName: 'Léa', avatarId: '', avatarFrame: null },
           itemCount: 3,
           posterPaths: [],
           isFull: false,
@@ -275,7 +273,7 @@ describe('App (routes)', () => {
       expect(screen.queryByRole('heading', { name: /^connexion$/i })).not.toBeInTheDocument();
     });
 
-    it('the /e/:slug movie night is reachable without an account, with a CTA to join', async () => {
+    it('the /e/:slug movie night is reachable without an account, with a first name to join', async () => {
       server.use(
         authMeGuestHandler,
         ...createEventDetailHandlers({ slug: 'soiree-secrete', title: 'Soirée secrète' })
@@ -286,13 +284,10 @@ describe('App (routes)', () => {
       ).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: /rejoindre la soirée/i })).toBeInTheDocument();
       const main = screen.getByRole('main');
-      expect(within(main).getByRole('link', { name: 'J’ai déjà un compte' })).toHaveAttribute(
+      expect(within(main).getByRole('textbox', { name: 'Votre prénom' })).toBeInTheDocument();
+      expect(within(main).getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
         'href',
         `/login?returnTo=${encodeURIComponent('/e/soiree-secrete?rejoindre=1')}`
-      );
-      expect(within(main).getByRole('link', { name: /^créer un compte$/i })).toHaveAttribute(
-        'href',
-        `/register?returnTo=${encodeURIComponent('/e/soiree-secrete?rejoindre=1')}`
       );
       expect(screen.queryByRole('heading', { name: /^connexion$/i })).not.toBeInTheDocument();
     });
@@ -379,7 +374,7 @@ describe('App (routes)', () => {
           )
         ),
         ...createPublicListsHandlers(
-          { handle: 'alice', displayName: 'Alice', avatarId: null },
+          { handle: 'alice', displayName: 'Alice', avatarId: null, avatarFrame: null },
           [{ id: 'l1', name: 'Ciné coréen' }],
           { viewerSignedIn: false }
         )
@@ -399,7 +394,7 @@ describe('App (routes)', () => {
       server.use(
         authMeGuestHandler,
         ...createPublicListsHandlers(
-          { handle: 'alice', displayName: 'Alice', avatarId: null },
+          { handle: 'alice', displayName: 'Alice', avatarId: null, avatarFrame: null },
           [{ id: 'l1', name: 'Ciné coréen' }],
           { viewerSignedIn: false }
         )
@@ -416,7 +411,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       const navs = screen.getAllByRole('navigation', { name: /navigation principale/i });
@@ -480,7 +475,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       const banner = screen.getByRole('banner');
@@ -503,7 +498,7 @@ describe('App (routes)', () => {
       renderRoutes(['/']);
       await screen.findByRole(
         'heading',
-        { name: /on regarde ce soir/i, level: 1 },
+        { name: /sans y passer la soirée/i, level: 1 },
         { timeout: 20000 }
       );
       expect(screen.queryByRole('button', { name: /nouveautés/i })).not.toBeInTheDocument();
@@ -521,13 +516,19 @@ describe('App (routes)', () => {
             totalActive: 0,
             totalFinished: 0,
           })
+        ),
+        http.get(`${TEST_API_V1}/users/me/watched-movies`, () =>
+          apiJson<'UserWatchedMoviesResponse'>({ items: [], total: 0, hasMore: false })
+        ),
+        http.get(`${TEST_API_V1}/users/me/following-watched-movies`, () =>
+          apiJson<'UserWatchedMoviesResponse'>({ items: [], total: null, hasMore: false })
         )
       );
       renderRoutes(['/']);
       expect(
         await screen.findByRole(
           'heading',
-          { name: /on regarde ce soir/i, level: 1 },
+          { name: /on regarde quoi ce soir/i, level: 1 },
           { timeout: 20000 }
         )
       ).toBeInTheDocument();
@@ -600,10 +601,10 @@ describe('App (routes)', () => {
       const labels = within(mobileNav)
         .getAllByRole('link')
         .map((link) => link.textContent?.trim());
-      expect(labels).toEqual(['Explorer', 'Soirées', 'Listes', 'Profil']);
-      expect(within(mobileNav).getByRole('link', { name: /^Profil$/i })).toHaveAttribute(
+      expect(labels).toEqual(['Explorer', 'Soirées', 'Listes', 'Groupes']);
+      expect(within(mobileNav).getByRole('link', { name: /^Groupes$/i })).toHaveAttribute(
         'href',
-        '/u/alice'
+        '/groupes'
       );
     });
 
@@ -627,42 +628,6 @@ describe('App (routes)', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Nouvelle soirée' });
       expect(within(dialog).getByRole('button', { name: 'Créer la soirée' })).toBeInTheDocument();
-    });
-
-    it('AppShell points the mobile Profil tab to the settings while my profile is private', async () => {
-      server.use(
-        http.get(`${TEST_API_V1}/auth/me`, () =>
-          apiJson<'UserProfileResponse'>(
-            buildUserProfile({
-              userId: 'u1',
-              displayName: 'Alice',
-              emailMasked: 'a***@test.local',
-              uiTheme: 'system',
-              accentColor: 'default',
-              handle: 'alice',
-              isProfilePublic: false,
-            })
-          )
-        ),
-        http.get(`${TEST_API_V1}/events/mine`, () =>
-          apiJson<'MyEventsListResponse'>({
-            events: [],
-            hasMore: false,
-            totalActive: 0,
-            totalFinished: 0,
-          })
-        )
-      );
-      renderRoutes(['/my-events']);
-      await screen.findByRole('button', { name: /menu du compte/i }, { timeout: 20000 });
-      const mobileNav = screen
-        .getAllByRole('navigation', { name: /navigation principale/i })
-        .at(-1);
-      if (!mobileNav) throw new Error('Mobile nav introuvable');
-      expect(within(mobileNav).getByRole('link', { name: /^Profil$/i })).toHaveAttribute(
-        'href',
-        '/settings'
-      );
     });
 
     it('AppShell never interrupts a signed-in user with a release dialog or badge', async () => {
@@ -716,7 +681,7 @@ describe('App (routes)', () => {
     renderRoutes(['/']);
     await screen.findByRole(
       'heading',
-      { name: /on regarde ce soir/i, level: 1 },
+      { name: /sans y passer la soirée/i, level: 1 },
       { timeout: 20000 }
     );
     await waitFor(() => {

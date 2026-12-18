@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildPublicProfile } from '@/test-utils/publicProfile';
@@ -16,8 +15,14 @@ import {
   type MockPublicList,
 } from '@/mocks/handlers';
 import MemberListsPage from './MemberListsPage';
+import { server } from '@/mocks/server';
 
-const LEA: MockListCreator = { handle: 'lea', displayName: 'Léa Moreau', avatarId: null };
+const LEA: MockListCreator = {
+  handle: 'lea',
+  displayName: 'Léa Moreau',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const signedIn = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(
@@ -110,14 +115,9 @@ async function cardNames() {
 }
 
 describe('MemberListsPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('shows the public lists of a member as stacks, under her name and a way back to her profile', async () => {
     server.use(
@@ -131,10 +131,7 @@ describe('MemberListsPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Les listes de Léa Moreau' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Retour au profil' })).toHaveAttribute(
-      'href',
-      '/u/lea'
-    );
+    expect(screen.getByRole('link', { name: 'Léa Moreau' })).toHaveAttribute('href', '/u/lea');
     expect(await screen.findByText('3 listes créées')).toBeInTheDocument();
     expect(await cardNames()).toEqual(['Halloween', 'Ciné coréen', 'Hitchcock en entier']);
     expect(screen.getByRole('link', { name: /ciné coréen/i })).toHaveAttribute(

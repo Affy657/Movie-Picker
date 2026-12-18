@@ -13,6 +13,7 @@ import { promptToJoinEvent } from '@/features/events/joinPrompt';
 import type { MovieData } from '@/shared/types/movie';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useTranslation } from '@/shared/i18n';
+import { haptic } from '@/shared/utils/haptics';
 
 type ParticipantRef = { participantId: string; pseudo: string };
 
@@ -63,6 +64,7 @@ export function useEventMovieVoting({
 
   const reportVoteFailure = useCallback(
     (movieId: string, value: VoteValue, error: unknown) => {
+      haptic('warning');
       if (isVoteLimitFailure(error)) {
         setVoteLimitReached(true);
         refreshVotedNight();

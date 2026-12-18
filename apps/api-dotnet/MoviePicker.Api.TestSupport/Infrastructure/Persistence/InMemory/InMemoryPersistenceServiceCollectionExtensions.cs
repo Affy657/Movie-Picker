@@ -27,10 +27,12 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IPushSubscriptionRepository, InMemoryPushSubscriptionRepository>(services);
         Replace<IFollowRepository, InMemoryFollowRepository>(services);
         Replace<IWatchlistRepository, InMemoryWatchlistRepository>(services);
+        Replace<IStreamingTitleRepository, InMemoryStreamingTitleRepository>(services);
         Replace<IMovieListRepository, InMemoryMovieListRepository>(services);
         Replace<IFriendGroupRepository, InMemoryFriendGroupRepository>(services);
         Replace<IWatchedTitleRepository, InMemoryWatchedTitleRepository>(services);
         Replace<ISavedListRepository, InMemorySavedListRepository>(services);
+        Replace<ILetterboxdTopRepository, InMemoryLetterboxdTopRepository>(services);
         Replace<IUserNotificationRepository, InMemoryUserNotificationRepository>(services);
         Replace<IKofiWebhookLogRepository, InMemoryKofiWebhookLogRepository>(services);
         Replace<IUsageCountRepository, InMemoryUsageCountRepository>(services);
@@ -41,6 +43,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IUnitOfWork, InMemoryUnitOfWork>(services);
         Replace<ISharedCache, InMemorySharedCache>(services);
         Replace<IEventPresenceRepository, InMemoryEventPresenceRepository>(services);
+        Replace<IServiceStatusRepository, InMemoryServiceStatusRepository>(services);
 
         if (services.Any(d => d.ServiceType == typeof(IPosterImageStore) && d.ImplementationType == typeof(MongoPosterImageStore)))
             Replace<IPosterImageStore, MemoryPosterImageStore>(services);

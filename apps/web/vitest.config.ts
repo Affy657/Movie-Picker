@@ -34,9 +34,10 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: coverageShard ? ['text-summary'] : ['text', 'html', 'lcov'],
-      include: ['src/**/*.{ts,tsx}'],
+      include: ['src/**/*.{ts,tsx}', 'tooling/**/*.ts'],
       exclude: [
         'src/**/*.test.{ts,tsx}',
+        'tooling/**/*.test.ts',
         'src/**/*.stub.ts',
         'src/test-setup.ts',
         'src/vite-env.d.ts',
@@ -47,10 +48,8 @@ export default defineConfig({
       thresholds: coverageShard
         ? undefined
         : {
-            statements: 84,
-            lines: 86,
-            functions: 81,
-            branches: 77,
+            'src/**': { statements: 93, lines: 94, functions: 92, branches: 88 },
+            'tooling/**': { statements: 94, lines: 96, functions: 92, branches: 83 },
           },
     },
   },

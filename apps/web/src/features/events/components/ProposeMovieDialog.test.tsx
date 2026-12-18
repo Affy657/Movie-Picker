@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { LocaleProvider } from '@/shared/i18n';
 import { createTestQueryClient, QueryClientWrapper } from '@/test-utils/queryWrapper';
 import type { MovieData } from '@/shared/types/movie';
@@ -9,8 +9,10 @@ import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import ProposeMovieDialog from '@/features/events/components/ProposeMovieDialog';
 import { fetchPersonCredits } from '@/features/events/api/peopleApi';
 import styles from '@/features/events/components/ProposeMovieDialog.module.css';
+import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
 const api = vi.hoisted(() => ({
+  fetchNightWatchers: vi.fn(),
   searchMovies: vi.fn(),
   addMovieToEvent: vi.fn(),
   removeMovieFromEvent: vi.fn(),
@@ -27,6 +29,7 @@ vi.mock('@/features/events/api/eventMoviesApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/events/api/eventMoviesApi')>()),
   addMovieToEvent: api.addMovieToEvent,
   removeMovieFromEvent: api.removeMovieFromEvent,
+  fetchNightWatchers: api.fetchNightWatchers,
 }));
 
 const groupList = vi.hoisted(() => ({
@@ -143,25 +146,6 @@ const JAWS: MovieSearchItem = {
 
 const MARLEY: MovieSearchItem = { ...JAWS, id: 14306, title: 'Marley & moi', year: '2008' };
 
-const DUNE_DETAILS = {
-  tmdbId: 438631,
-  title: 'Dune',
-  overview: 'Paul Atreides suit sa famille sur Arrakis.',
-  tagline: null,
-  director: null,
-  cast: [],
-  runtimeMinutes: 155,
-  genres: ['Science-fiction'],
-  releaseDate: null,
-  voteAverage: 7.8,
-  posterPath: null,
-  backdropPath: null,
-  seasonCount: null,
-  episodeCount: null,
-  watchProviders: [],
-  tmdbWatchPageUrl: null,
-};
-
 function movie(overrides: Partial<MovieData>): MovieData {
   return {
     id: 'm-x',
@@ -193,6 +177,12 @@ const NIGHT_MOVIES: MovieData[] = [
   movie({ id: 'm-lambs', tmdbId: 274, title: 'Le Silence des agneaux', proposerPseudo: 'Théo' }),
 ];
 
+const NIGHT_PARTICIPANTS = [
+  { id: 'p-me', pseudo: 'Sofia', avatarId: 'a-sofia' },
+  { id: 'p-lea', pseudo: 'Léa', avatarId: 'a-lea' },
+  { id: 'p-tom', pseudo: 'Tom', avatarId: 'a-tom' },
+];
+
 function searchResponse(items: MovieSearchItem[]) {
   return {
     items,
@@ -200,6 +190,15 @@ function searchResponse(items: MovieSearchItem[]) {
     disclaimer: '',
     tmdbAttributionUrl: 'https://www.themoviedb.org/',
   };
+}
+
+function CurrentLocation() {
+  const location = useLocation();
+  return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
+}
+
+function currentLocation() {
+  return screen.getByTestId('location').textContent ?? '';
 }
 
 function renderDialog(
@@ -213,6 +212,7 @@ function renderDialog(
     eventName: 'Ciné-club du mercredi',
     participant: { participantId: 'p-me', pseudo: 'Sofia' },
     movies: NIGHT_MOVIES,
+    participants: NIGHT_PARTICIPANTS,
     onChanged: vi.fn(),
     onVote: vi.fn(() => Promise.resolve()),
     ...overrides,
@@ -222,6 +222,7 @@ function renderDialog(
       <QueryClientWrapper client={client}>
         <LocaleProvider>
           <ProposeMovieDialog {...props} />
+          <CurrentLocation />
         </LocaleProvider>
       </QueryClientWrapper>
     </MemoryRouter>
@@ -276,6 +277,8 @@ describe('ProposeMovieDialog', () => {
     api.addMovieToEvent.mockReset();
     api.removeMovieFromEvent.mockReset();
     api.fetchMovieDetails.mockReset();
+    api.fetchNightWatchers.mockReset();
+    api.fetchNightWatchers.mockResolvedValue([]);
     api.addMovieToEvent.mockResolvedValue({ id: 'm-new' });
     api.removeMovieFromEvent.mockResolvedValue(undefined);
     api.searchMovies.mockImplementation((term: string) =>
@@ -322,6 +325,7 @@ describe('ProposeMovieDialog', () => {
 
   it('proposes a movie in one click, keeps the results and counts it at the bottom', async () => {
     const user = userEvent.setup();
+    const vibrate = stubVibrate();
     const props = renderDialog();
     await search(user, 'dune');
 
@@ -340,6 +344,8 @@ describe('ProposeMovieDialog', () => {
     expect(screen.getByText('« Dune » est proposé à la soirée.').tagName).toBe('OUTPUT');
     expect(screen.getByText('Vous avez proposé 1 film')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Terminé' })).toBeInTheDocument();
+    expect(vibrate).toHaveBeenCalledWith([12, 60, 18]);
+    removeVibrate();
   });
 
   it('leaves the refresh of the night to the page, which asks for it once', async () => {
@@ -409,8 +415,7 @@ describe('ProposeMovieDialog', () => {
     expect(jaws).not.toHaveTextContent('Proposé par');
   });
 
-  it('opens a preview from the title and proposes with a word to convince', async () => {
-    api.fetchMovieDetails.mockResolvedValue(DUNE_DETAILS);
+  it('opens the page of a film from its title, inside the night', async () => {
     const user = userEvent.setup();
     renderDialog();
     await search(user, 'dune');
@@ -419,57 +424,27 @@ describe('ProposeMovieDialog', () => {
       await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
     );
 
-    expect(
-      await screen.findByText('Paul Atreides suit sa famille sur Arrakis.')
-    ).toBeInTheDocument();
-    const pitch = screen.getByLabelText(/Un mot pour convaincre/);
-    expect(pitch).toHaveClass('input');
-    await user.type(pitch, 'Le désert en grand écran');
-    await user.click(screen.getByRole('button', { name: 'Proposer à la soirée' }));
-
-    await waitFor(() =>
-      expect(api.addMovieToEvent).toHaveBeenCalledWith(
-        'cine-club',
-        expect.objectContaining({ tmdbId: 438631, pitchNote: 'Le désert en grand écran' })
-      )
-    );
-    expect(await screen.findByRole('list', { name: 'Résultats de la recherche' })).toBeVisible();
+    expect(currentLocation()).toMatch(/^\/film\/438631-dune\?soiree=cine-club$/);
+    expect(api.fetchMovieDetails).not.toHaveBeenCalled();
   });
 
-  it('tells in the header and in the preview that a title is above the age limit of the night', async () => {
-    api.fetchMovieDetails.mockResolvedValue({
-      ...DUNE_DETAILS,
-      contentWarnings: ['adult'],
-      ageRating: 18,
-    });
+  it('says which participants of the night already saw a film, leaving me out', async () => {
+    api.fetchNightWatchers.mockResolvedValue([
+      { tmdbId: 438631, mediaType: 'movie', participantIds: ['p-lea', 'p-me', 'p-tom'] },
+      { tmdbId: 14306, mediaType: 'movie', participantIds: ['p-me'] },
+    ]);
     const user = userEvent.setup();
-    renderDialog({ maxAgeRating: 12 });
-
-    expect(screen.getByText('Âge maximal : -12.')).toBeInTheDocument();
+    renderDialog();
     await search(user, 'dune');
-    await user.click(
-      await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
+
+    const dune = (await screen.findByText('Vu par Léa et Tom')).closest('li');
+    expect(dune).toHaveTextContent('Dune');
+    expect(api.fetchNightWatchers).toHaveBeenLastCalledWith(
+      'cine-club',
+      expect.arrayContaining(['movie-438631', 'movie-14306']),
+      expect.anything()
     );
-
-    expect(
-      await screen.findByText('Classé -18, au-dessus de l’âge maximal de la soirée.')
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Proposer à la soirée' })).not.toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'Avertissements' })).toHaveTextContent('18+');
-  });
-
-  it('lets a title rated up to the age limit be proposed', async () => {
-    api.fetchMovieDetails.mockResolvedValue({ ...DUNE_DETAILS, ageRating: 12 });
-    const user = userEvent.setup();
-    renderDialog({ maxAgeRating: 12 });
-
-    await search(user, 'dune');
-    await user.click(
-      await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
-    );
-
-    expect(await screen.findByRole('button', { name: 'Proposer à la soirée' })).toBeVisible();
-    expect(screen.queryByText(/au-dessus de l’âge maximal/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Vu par Sofia/)).toBeNull();
   });
 
   it('applies the imposed theme to the search and the suggestions, as filters nobody can remove', async () => {
@@ -643,6 +618,7 @@ describe('ProposeMovieDialog', () => {
       new Error('Limite de 3 proposition(s) par participant atteinte.')
     );
     const user = userEvent.setup();
+    const vibrate = stubVibrate();
     renderDialog();
     await search(user, 'dune');
 
@@ -653,6 +629,8 @@ describe('ProposeMovieDialog', () => {
         'Limite de 3 proposition(s) par participant atteinte.'
       )
     );
+    expect(vibrate).toHaveBeenCalledWith([30, 50, 30]);
+    removeVibrate();
     expect(screen.getByRole('alert').closest(`.${styles.footer}`)).not.toBeNull();
     expect(screen.queryByText(/est proposé à la soirée/)).not.toBeInTheDocument();
   });
@@ -729,54 +707,6 @@ describe('ProposeMovieDialog', () => {
     expect(vote).toHaveTextContent('Voté');
   });
 
-  it('takes the streaming offers of the preview from the movie details when the search did not look them up', async () => {
-    let answerDetails: (details: unknown) => void = () => undefined;
-    api.fetchMovieDetails.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          answerDetails = resolve;
-        })
-    );
-    api.searchMovies.mockResolvedValue(searchResponse([{ ...DUNE, watchProviders: null }]));
-    const user = userEvent.setup();
-    renderDialog();
-    await search(user, 'dune');
-
-    await user.click(
-      await screen.findByRole('button', { name: 'Voir la fiche de «\u00a0Dune\u00a0»' })
-    );
-
-    expect(screen.queryByText('Pas en streaming pour l’instant.')).not.toBeInTheDocument();
-    answerDetails({
-      ...DUNE_DETAILS,
-      watchProviders: [{ providerId: 8, name: 'Netflix', logoPath: null, type: 'flatrate' }],
-    });
-    expect(await screen.findByRole('img', { name: /Netflix/ })).toBeInTheDocument();
-    expect(screen.queryByText('Pas en streaming pour l’instant.')).not.toBeInTheDocument();
-  });
-
-  it('opens the preview at its top with the focus on its title, and comes back where I was', async () => {
-    api.fetchMovieDetails.mockResolvedValue(DUNE_DETAILS);
-    const user = userEvent.setup();
-    renderDialog();
-    await search(user, 'dune');
-    const scroller = document.querySelector<HTMLElement>(`.${styles.body}`)!.parentElement!;
-    const opener = await screen.findByRole('button', {
-      name: 'Voir la fiche de «\u00a0Dune\u00a0»',
-    });
-    scroller.scrollTop = 240;
-
-    await user.click(opener);
-
-    expect(await screen.findByRole('heading', { name: 'Dune' })).toHaveFocus();
-    expect(scroller.scrollTop).toBe(0);
-
-    await user.click(screen.getByRole('button', { name: 'Retour' }));
-
-    expect(scroller.scrollTop).toBe(240);
-    expect(opener).toHaveFocus();
-  });
-
   describe('in a night of a group', () => {
     const HORROR_LIST = {
       ...JEUDIS_LIST,
@@ -820,37 +750,22 @@ describe('ProposeMovieDialog', () => {
       expect(within(mine).getByText('Aftersun')).toBeInTheDocument();
     });
 
-    it('draws from the bottom of the window among the films the filters leave, never one already in the night', async () => {
+    it('draws from the bottom of the window among the films the filters leave, and opens its page', async () => {
       groupList.current = HORROR_LIST;
       const user = userEvent.setup();
-      const props = renderDialog({ groupId: 'g1' });
+      renderDialog({ groupId: 'g1' });
       expect(footer().getByRole('button', { name: 'Piocher parmi 3 films' })).toBeEnabled();
 
       await pickGenre(user, 'Horreur');
       expect(screen.getByRole('tab', { name: /À voir ensemble/ })).toHaveTextContent('3');
       await user.click(footer().getByRole('button', { name: 'Piocher parmi 2 films' }));
 
-      const first = await screen.findByRole('heading', { level: 3 });
-      expect(['Halloween', 'The Thing']).toContain(first.textContent);
-      expect(screen.getByText('Pioché parmi 2 films')).toBeInTheDocument();
-      expect(screen.getByText('Sélection : Horreur')).toBeInTheDocument();
-      expect(footer().queryByRole('button', { name: /^Piocher/ })).toBeNull();
-
-      await user.click(screen.getByRole('button', { name: 'Piocher un autre' }));
-      await waitFor(() =>
-        expect(screen.getByRole('heading', { level: 3 }).textContent).not.toBe(first.textContent)
+      expect(currentLocation()).toMatch(
+        /^\/film\/(948-halloween|1091-the-thing)\?soiree=cine-club$/
       );
-      expect(['Halloween', 'The Thing']).toContain(
-        screen.getByRole('heading', { level: 3 }).textContent
-      );
-
-      await user.click(screen.getByRole('button', { name: 'Proposer à la soirée' }));
-
-      await waitFor(() => expect(api.addMovieToEvent).toHaveBeenCalledTimes(1));
-      expect(props.onChanged).toHaveBeenCalled();
     });
 
-    it('names the only film left to draw', async () => {
+    it('opens the page of the only film left to draw', async () => {
       groupList.current = HORROR_LIST;
       const user = userEvent.setup();
       renderDialog({ groupId: 'g1' });
@@ -858,8 +773,7 @@ describe('ProposeMovieDialog', () => {
       await pickGenre(user, 'Drame');
       await user.click(footer().getByRole('button', { name: 'Piocher le seul film possible' }));
 
-      expect(await screen.findByRole('heading', { level: 3 })).toHaveTextContent('Perfect Days');
-      expect(screen.queryByRole('button', { name: 'Piocher un autre' })).toBeNull();
+      expect(currentLocation()).toMatch(/^\/film\/976573-perfect-days\?soiree=cine-club$/);
     });
 
     it('says when the filters leave no film of the list, and clears them from there', async () => {
@@ -942,22 +856,6 @@ describe('ProposeMovieDialog', () => {
       ).toBeVisible();
     });
 
-    it('keeps drawing in the list it drew from when the list of the group arrives late', async () => {
-      const user = userEvent.setup();
-      const view = renderDialog({ groupId: 'g1' });
-      await user.click(footer().getByRole('button', { name: 'Piocher parmi 2 films' }));
-      expect(await screen.findByText('Pioché parmi 2 films')).toBeInTheDocument();
-
-      groupList.current = JEUDIS_LIST;
-      view.rerender();
-      await user.click(screen.getByRole('button', { name: 'Retour' }));
-
-      expect(screen.getByRole('tab', { name: /Ma liste/ })).toHaveAttribute(
-        'aria-selected',
-        'true'
-      );
-    });
-
     it('names the list again when a search finds nothing and falls back on it', async () => {
       groupList.current = JEUDIS_LIST;
       api.searchMovies.mockResolvedValue(searchResponse([]));
@@ -996,8 +894,8 @@ describe('ProposeMovieDialog', () => {
       expect(screen.queryByRole('list', { name: /à voir ensemble/i })).toBeNull();
       await user.click(footer().getByRole('button', { name: 'Piocher parmi 2 films' }));
 
-      expect(['Past Lives', 'Aftersun']).toContain(
-        (await screen.findByRole('heading', { level: 3 })).textContent
+      expect(currentLocation()).toMatch(
+        /^\/film\/(501-past-lives|502-aftersun)\?soiree=cine-club$/
       );
     });
   });

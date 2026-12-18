@@ -1,11 +1,13 @@
 import clsx from 'clsx';
 import Avatar from './Avatar';
+import { isKnownAvatarFrame, type AvatarFrameId } from './AvatarFrameRing';
 import styles from './AvatarStack.module.css';
 
 export interface AvatarStackPerson {
   key: string;
   avatarId: string | null | undefined;
   pseudo?: string;
+  frame?: AvatarFrameId | null;
 }
 
 interface AvatarStackProps {
@@ -41,8 +43,9 @@ export default function AvatarStack({
             key={person.key}
             avatarId={person.avatarId}
             pseudo={person.pseudo}
+            frame={person.frame}
             size={size}
-            className={styles.item}
+            className={clsx(styles.item, isKnownAvatarFrame(person.frame) && styles.framed)}
           />
         ))}
         {hidden > 0 ? (

@@ -59,9 +59,12 @@ interface MovieHeroProps {
   streamingLinks?: StreamingLinks;
   scale: RatingScale;
   personalScore?: PersonalScore | null;
+  friendsWatched?: ReactNode;
   topLink: ReactNode;
   actions: ReactNode;
+  posterAction?: ReactNode;
   triggerWarnings?: ReactNode;
+  rankMention?: ReactNode;
 }
 
 export function audienceShort(audience: Audience, t: Translate): string {
@@ -132,9 +135,8 @@ function Scores({
   const community = letterboxd
     ? scoreParts(letterboxd.average * LETTERBOXD_TO_RATING, scale, locale)
     : null;
-  if (!tmdb && !community && !mine && !personal) {
-    return view.detailsPending ? <Skeleton className={styles.scoresPending} /> : null;
-  }
+  if (!tmdb && view.detailsPending) return <Skeleton className={styles.scoresPending} />;
+  if (!tmdb && !community && !mine && !personal) return null;
   const votes = view.voteCount
     ? pluralizeCount(view.voteCount, 'moviePage.votesOne', 'moviePage.votesMany', t, {
         count: countLabel(view.voteCount, locale),
@@ -234,7 +236,8 @@ function Streaming({
 }
 
 function Genres({ view }: Readonly<{ view: MovieHeroView }>) {
-  if (view.genres.length > 0) return <p className={styles.genres}>{view.genres.join(', ')}</p>;
+  if (view.genres.length > 0)
+    return <span className={styles.genres}>{view.genres.join(', ')}</span>;
   return view.detailsPending ? <Skeleton variant="text" className={styles.genresPending} /> : null;
 }
 
@@ -252,7 +255,7 @@ function HeroTitle({ view, t }: Readonly<{ view: MovieHeroView; t: Translate }>)
   );
 }
 
-function Poster({ view }: Readonly<{ view: MovieHeroView }>) {
+function PosterImage({ view }: Readonly<{ view: MovieHeroView }>) {
   if (!view.posterSrc) {
     return (
       <div className={clsx(styles.poster, styles.posterPlaceholder)} aria-hidden>
@@ -268,8 +271,22 @@ function Poster({ view }: Readonly<{ view: MovieHeroView }>) {
       alt=""
       className={styles.poster}
       fetchPriority="high"
+      data-hero-poster
     />
   );
+}
+
+function Poster({ view, action }: Readonly<{ view: MovieHeroView; action: ReactNode }>) {
+  return (
+    <div className={styles.posterFrame}>
+      <PosterImage view={view} />
+      {action ? <div className={styles.posterAction}>{action}</div> : null}
+    </div>
+  );
+}
+
+function Badges({ children }: Readonly<{ children: ReactNode[] }>) {
+  return <div className={styles.badges}>{children}</div>;
 }
 
 export default function MovieHero({
@@ -278,10 +295,13 @@ export default function MovieHero({
   letterboxd,
   scale,
   personalScore,
+  friendsWatched,
   topLink,
   actions,
+  posterAction,
   triggerWarnings,
   streamingLinks,
+  rankMention,
 }: Readonly<MovieHeroProps>) {
   const { t, locale } = useTranslation();
   const [backdropLoaded, setBackdropLoaded] = useState(false);
@@ -303,14 +323,9 @@ export default function MovieHero({
       <div className={styles.inner}>
         {topLink ? <div className={styles.topLink}>{topLink}</div> : null}
         <div className={styles.grid}>
-          <Poster view={view} />
+          <Poster view={view} action={posterAction} />
           <div className={styles.heading}>
             <HeroTitle view={view} t={t} />
-            {view.originalTitle ? (
-              <p className={styles.originalTitle}>
-                {t('moviePage.originalTitle', { title: view.originalTitle })}
-              </p>
-            ) : null}
             <p className={styles.facts}>
               {view.facts.map((fact) => (
                 <span key={fact}>{fact}</span>
@@ -318,12 +333,10 @@ export default function MovieHero({
               {view.audience && !view.contentWarnings.includes('adult') ? (
                 <span className={styles.audience}>{audienceShort(view.audience, t)}</span>
               ) : null}
+              <Genres view={view} />
             </p>
           </div>
           <div className={styles.details}>
-            <Genres view={view} />
-            <ContentWarningChips warnings={view.contentWarnings} />
-            {triggerWarnings}
             <Scores
               view={view}
               nights={nights}
@@ -333,8 +346,14 @@ export default function MovieHero({
               locale={locale}
               t={t}
             />
+            {friendsWatched}
             <Streaming view={view} links={streamingLinks} t={t} />
             <div className={styles.actions}>{actions}</div>
+            <Badges>
+              {rankMention}
+              <ContentWarningChips warnings={view.contentWarnings} size="sm" />
+              {triggerWarnings}
+            </Badges>
           </div>
         </div>
       </div>

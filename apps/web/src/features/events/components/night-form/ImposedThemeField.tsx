@@ -1,12 +1,8 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { ChevronDown, Lock } from 'lucide-react';
+import { ChevronDown, ChevronUp, Lock } from 'lucide-react';
 import Button from '@/shared/components/Button';
 import Chip from '@/shared/components/Chip';
-import Sheet from '@/shared/components/Sheet';
-import { useClickOutside } from '@/shared/hooks/useClickOutside';
-import { fixedPopoverStyle, useFixedPopover } from '@/shared/hooks/useFixedPopover';
-import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation } from '@/shared/i18n';
 import { genreLabel } from '@/shared/utils/tmdbGenres';
 import {
@@ -25,6 +21,7 @@ import {
 import type { PersonCredits } from '@/features/events/api/peopleApi';
 import { usePersonCredits } from '@/features/events/hooks/usePeople';
 import ImposedPersonField from './ImposedPersonField';
+import { usePanelEscape } from './usePanelEscape';
 import styles from './NightForm.module.css';
 
 type Draft = { genreIds: number[]; from: string; to: string; person: ImposedPerson | null };
@@ -99,27 +96,19 @@ function decadeOf(draft: Draft): number | null {
 }
 
 type PanelProps = {
-  compact: boolean;
   draft: Draft;
   onDraft: (draft: Draft) => void;
   yearsInvalid: boolean;
   matches: number | null;
 };
 
-function ImposedThemePanelBody({
-  compact,
-  draft,
-  onDraft,
-  yearsInvalid,
-  matches,
-}: Readonly<PanelProps>) {
+function ImposedThemePanelBody({ draft, onDraft, yearsInvalid, matches }: Readonly<PanelProps>) {
   const { t, locale } = useTranslation();
   const fromId = useId();
   const toId = useId();
   const errorId = useId();
   const full = draft.genreIds.length >= MAX_IMPOSED_GENRES;
   const decade = decadeOf(draft);
-  const chipSize = compact ? 'sm' : 'md';
 
   const toggleGenre = (id: number) =>
     onDraft({
@@ -160,7 +149,7 @@ function ImposedThemePanelBody({
             return (
               <Chip
                 key={id}
-                size={chipSize}
+                size="md"
                 selected={selected}
                 disabled={full && !selected}
                 onClick={() => toggleGenre(id)}
@@ -177,7 +166,7 @@ function ImposedThemePanelBody({
           {IMPOSABLE_DECADES.map((value) => (
             <Chip
               key={value}
-              size={chipSize}
+              size="md"
               selected={decade === value}
               onClick={() => toggleDecade(value)}
             >
@@ -225,33 +214,30 @@ export default function ImposedThemeField({
   className,
 }: Readonly<ImposedThemeFieldProps>) {
   const { t, locale } = useTranslation();
-  const isMobile = useIsMobile();
+  const labelId = useId();
+  const hintId = useId();
+  const panelId = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => draftOf(value));
-  const anchorRef = useRef<HTMLSpanElement>(null);
+  const chipAnchorRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [chipRef] = useState<RefObject<HTMLElement | null>>(() => ({
-    get current() {
-      return anchorRef.current?.querySelector('button') ?? null;
-    },
-  }));
-  const popoverOpen = open && !isMobile;
-  const position = useFixedPopover(popoverOpen, anchorRef, panelRef);
-
-  useClickOutside([anchorRef, panelRef], () => setOpen(false), popoverOpen, {
-    returnFocusTo: chipRef,
-    closeOnFocusLeave: true,
-  });
 
   useEffect(() => {
-    if (popoverOpen) panelRef.current?.querySelector('button')?.focus();
-  }, [popoverOpen]);
+    if (open) panelRef.current?.querySelector('button')?.focus();
+  }, [open]);
 
   const summary = value ? describeImposedTheme(value, t, locale) : t('events.imposedTheme.none');
   const years = readYears(draft);
   const yearsInvalid = !years.valid && years.complete;
   const credits = usePersonCredits(open ? (draft.person?.id ?? null) : null);
   const matches = draft.person ? matchCount(credits, draft, years, allowSeries) : null;
+
+  const openIcon = open ? ChevronUp : ChevronDown;
+
+  const close = () => {
+    setOpen(false);
+    chipAnchorRef.current?.querySelector('button')?.focus();
+  };
 
   const toggle = () => {
     if (!open) setDraft(draftOf(value));
@@ -266,81 +252,63 @@ export default function ImposedThemeField({
       person: withCredits(draft.person, credits),
     };
     onChange(isEmptyTheme(theme) ? null : theme);
-    setOpen(false);
+    close();
   };
 
   const clear = () => {
     onChange(null);
-    setOpen(false);
+    close();
   };
 
-  const actions = (
-    <>
-      <Button variant="secondary" fullWidth={isMobile} onClick={clear}>
-        {t('events.imposedTheme.clear')}
-      </Button>
-      <Button
-        variant="primary"
-        fullWidth={isMobile}
-        disabled={!years.valid || matches === 0}
-        onClick={apply}
-      >
-        {t('events.imposedTheme.apply')}
-      </Button>
-    </>
-  );
+  usePanelEscape(panelRef, open, () => {
+    close();
+    return true;
+  });
 
   return (
     <div className={clsx(styles.ruleRow, className)}>
-      <span className={styles.ruleLabel}>{t('events.imposedTheme.label')}</span>
-      <span ref={anchorRef} className={styles.imposedThemeAnchor}>
+      <span id={labelId} className={styles.ruleLabel}>
+        {t('events.imposedTheme.label')}
+      </span>
+      <span ref={chipAnchorRef} className={styles.imposedThemeAnchor}>
         <Chip
           size="md"
           selected={!!value}
           expanded={open}
           disabled={disabled}
           icon={disabled ? Lock : undefined}
-          trailingIcon={disabled ? undefined : ChevronDown}
+          trailingIcon={disabled ? undefined : openIcon}
           ariaLabel={t('events.imposedTheme.summaryAria', { summary })}
           onClick={toggle}
         >
           {summary}
         </Chip>
       </span>
-      {popoverOpen ? (
-        <div
-          ref={panelRef}
-          className={clsx(styles.themePanel, styles.imposedThemePanel)}
-          data-placement={position?.placement}
-          style={fixedPopoverStyle(position)}
-        >
+      <p id={hintId} className={clsx('hint', styles.ruleHint)}>
+        {t('events.create.rules.imposedThemeHint')}
+      </p>
+      {open ? (
+        <div ref={panelRef} id={panelId} className={styles.rulePanel}>
           <ImposedThemePanelBody
-            compact
             draft={draft}
             onDraft={setDraft}
             yearsInvalid={yearsInvalid}
             matches={matches}
           />
-          <div className={styles.panelActions}>{actions}</div>
-        </div>
-      ) : null}
-      {isMobile ? (
-        <Sheet
-          open={open}
-          title={t('events.imposedTheme.label')}
-          onClose={() => setOpen(false)}
-          footer={<div className={styles.sheetActions}>{actions}</div>}
-        >
-          <div className={styles.themeSheet}>
-            <ImposedThemePanelBody
-              compact={false}
-              draft={draft}
-              onDraft={setDraft}
-              yearsInvalid={yearsInvalid}
-              matches={matches}
-            />
+          <div className={styles.panelActions}>
+            <Button variant="ghost" size="sm" onClick={clear}>
+              {t('events.imposedTheme.clear')}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={!years.valid || matches === 0}
+              onClick={apply}
+            >
+              {t('events.imposedTheme.apply')}
+            </Button>
           </div>
-        </Sheet>
+        </div>
       ) : null}
     </div>
   );

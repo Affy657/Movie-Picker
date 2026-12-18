@@ -65,7 +65,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         var date = ResolveDate(request, evt.Date);
         var time = ResolveTime(request, evt.Time);
         EnsurePatchAllowed(evt, evt with { Date = date, Time = time }, now, hasConfigChange, hasDateTimeChange, hasTitleChange, hasRecurrenceChange);
-        var chosenGroup = hasGroupChange ? await ResolveChosenGroupAsync(evt, request, userId, now, ct) : null;
+        var chosenGroup = hasGroupChange ? await ResolveChosenGroupAsync(evt, request, userId, ct) : null;
 
         if (hasWinnerCountChange)
             EnsureWinnerCountAllowed(evt, now, request.WinnerCount!.Value);
@@ -120,7 +120,7 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         if (dateChanged && request.NotifyParticipantsOfDateChange == true)
             await _audience.NotifyParticipantsAsync(DateChangedMessage(saved), userId, CancellationToken.None);
 
-        if (chosenGroup is not null && chosenGroup.Id != evt.GroupId)
+        if (chosenGroup is not null && chosenGroup.Id != evt.GroupId && !saved.IsFinished(now))
             await _groupNightAnnouncer.AnnounceAsync(saved, chosenGroup, userId!, CancellationToken.None);
 
         return EventConfigResponse.FromEvent(saved);
@@ -130,13 +130,10 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         Event evt,
         PatchEventConfigRequest request,
         string? userId,
-        DateTimeOffset now,
         CancellationToken ct)
     {
         if (!HostedEvent.IsCreator(evt, userId))
             throw Errors.CreatorOnlyNightGroup();
-        if (evt.IsFinished(now))
-            throw Errors.EventConfigLockedFinished();
         if (request.ClearGroup == true || string.IsNullOrWhiteSpace(request.GroupId))
             return null;
         return await FriendGroupPolicy.RequireAsync(_groups, userId ?? string.Empty, request.GroupId.Trim(), ct);

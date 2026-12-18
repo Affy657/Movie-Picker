@@ -15,6 +15,7 @@ import type { MovieData } from '@/shared/types/movie';
 import EventWinnerSummary, { type WinnerRatingContext } from './EventWinnerSummary';
 import { useEventMovieRating } from './useEventMovieRating';
 import { declaringEntryOrigin } from '@/shared/analytics/entryOrigin';
+import { participantFacesById } from '@/features/events/lib/participantFaces';
 
 type Props = {
   slug: string;
@@ -40,10 +41,11 @@ function useWinnerRating({
   refreshAll,
   holdRatingPrompt,
 }: Props): WinnerRatingContext {
-  const { user } = useAuth();
+  const { user, guest } = useAuth();
+  const canRate = !!user || !!guest;
   const movieRating = useEventMovieRating({ slug, participant, refreshAll });
   const queryClient = useQueryClient();
-  const signedInParticipantId = user ? (participant?.participantId ?? null) : null;
+  const signedInParticipantId = canRate ? (participant?.participantId ?? null) : null;
   const rememberPrompted = useCallback(() => {
     queryClient.setQueryData<EventData>(queryKeys.event.detail(slug), (cached) =>
       cached ? { ...cached, ratingPromptDue: false } : cached
@@ -66,7 +68,7 @@ function useWinnerRating({
     onClear: movieRating.clear,
     autoOpenMovieId: holdRatingPrompt ? null : ratingLink.movieId,
     onAutoOpen: ratingLink.consume,
-    signInHref: user
+    signInHref: canRate
       ? undefined
       : (movieId) => withReturnTo(ROUTES.login, ROUTES.eventDetailRating(slug, movieId)),
     hostYourOwnHref: event.isFinished && !participant ? hostYourOwnHref(!!user) : undefined,
@@ -96,12 +98,7 @@ export default function EventWinnerStage({
     holdRatingPrompt,
   });
   const participantAvatars = useMemo(
-    () =>
-      Object.fromEntries(
-        (event.participants ?? [])
-          .filter((p) => p.avatarId)
-          .map((p) => [p.id, p.avatarId as string])
-      ),
+    () => participantFacesById(event.participants),
     [event.participants]
   );
   return (

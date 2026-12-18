@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -9,7 +9,6 @@ import {
   useNavigate,
   type NavigateFunction,
 } from 'react-router';
-import { setupServer } from 'msw/node';
 import EventDetail from '@/features/events/pages/EventDetail';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { stubHoverCapability } from '@/test-utils/matchMedia';
@@ -29,6 +28,7 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { setStoredParticipant, getStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { JOIN_PROMPT_ANCHOR_ID } from '@/features/events/joinPrompt';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 beforeAll(() => {
   if (!HTMLDialogElement.prototype.showModal) {
@@ -80,31 +80,25 @@ async function openParticipantsPanel(user: ReturnType<typeof userEvent.setup>) {
 describe('EventDetail (MSW)', () => {
   const slug = 'soiree-msw';
 
-  const server = setupServer(
+  setBaseHandlers(
     authMeGuestHandler,
     ...createEventDetailHandlers({ slug, title: 'Soirée démo' }),
     createJoinHandler(slug),
     ...createSearchAndAddHandlers(slug)
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     sessionStorage.clear();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   it('signed out: shows the movie night, the movies and the CTAs to join', async () => {
     renderEventDetail(`/e/${slug}`);
     expect(await screen.findByRole('heading', { name: 'Soirée démo' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /rejoindre la soirée/i })).toBeInTheDocument();
     expect(screen.getByText('Hôte vous invite à « Soirée démo ».')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
-      'href',
-      `/register?returnTo=${encodeURIComponent(`/e/${slug}?rejoindre=1`)}`
-    );
-    expect(screen.getByRole('link', { name: 'J’ai déjà un compte' })).toHaveAttribute(
+    expect(await screen.findByRole('textbox', { name: 'Votre prénom' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
       'href',
       `/login?returnTo=${encodeURIComponent(`/e/${slug}?rejoindre=1`)}`
     );
@@ -202,7 +196,8 @@ describe('EventDetail (MSW)', () => {
 
   it('shows a missing movie night like the other missing pages: heading, message, filled way home', async () => {
     server.use(
-      http.get(`${TEST_API_V1}/events/slug/:s`, () => apiErrorJson(404, 'event_not_found'))
+      http.get(`${TEST_API_V1}/events/slug/:s`, () => apiErrorJson(404, 'event_not_found')),
+      http.get(`${TEST_API_V1}/events/:s/movies`, () => apiErrorJson(404, 'event_not_found'))
     );
     renderEventDetail('/e/inconnu');
 
@@ -361,7 +356,12 @@ describe('EventDetail (MSW)', () => {
 
   it('as the host, no longer shows a separate "host" link (only the public link)', async () => {
     const user = userEvent.setup();
-    server.use(...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }));
+    server.use(
+      ...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }),
+      http.get(`${TEST_API_V1}/events/${slug}/invitations/eligible-follows`, () =>
+        apiJson<'EligibleFollowsResponse'>({ follows: [] })
+      )
+    );
     renderEventDetail(`/e/${slug}`);
     expect(await screen.findByRole('heading', { name: 'Soirée démo' })).toBeInTheDocument();
     expect(document.title).toBe(pageTitle('Soirée démo'));
@@ -729,6 +729,19 @@ describe('EventDetail (MSW)', () => {
     expect(await screen.findByRole('dialog', { name: 'Proposer un film' })).toBeInTheDocument();
   });
 
+  it('opens the invitation window straight away when arriving from Inviter on the home page', async () => {
+    setStoredParticipant(slug, 'p-msw-host', 'Hôte');
+    server.use(
+      ...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }),
+      http.get(`${TEST_API_V1}/events/${slug}/invitations/eligible-follows`, () =>
+        apiJson<'EligibleFollowsResponse'>({ follows: [] })
+      )
+    );
+    renderEventDetail(`/e/${slug}`, undefined, { openInvite: true });
+
+    expect(await screen.findByRole('dialog', { name: 'Partager la soirée' })).toBeInTheDocument();
+  });
+
   it('plays the arrival from the creation once: coming back to the night replays nothing', async () => {
     setStoredParticipant(slug, 'p-msw-host', 'Hôte');
     server.use(...createEventDetailHandlers({ slug, title: 'Soirée démo', isHost: true }));
@@ -831,6 +844,7 @@ describe('EventDetail (MSW)', () => {
           id: 'u-lea',
           displayName: 'Léa',
           avatarId: '',
+          avatarFrame: null,
           handle: null,
           accentColor: 'default' as const,
         },
@@ -874,7 +888,14 @@ describe('EventDetail (MSW)', () => {
           title: 'Soirée démo',
           isHost: true,
           removedPeople: [
-            { id: 'u-lea', displayName: 'Léa', avatarId: '', handle: null, accentColor: 'default' },
+            {
+              id: 'u-lea',
+              displayName: 'Léa',
+              avatarId: '',
+              avatarFrame: null,
+              handle: null,
+              accentColor: 'default',
+            },
           ],
         }),
         http.delete(`${TEST_API_V1}/events/${slug}/removed-people/:userId`, () =>
@@ -1313,14 +1334,14 @@ describe('EventDetail (MSW)', () => {
       renderEventDetail(`/e/${slug}`);
 
       const card = await screen.findByRole('region', { name: 'Le film de la soirée' });
-      expect(within(card).getByRole('link', { name: 'Voir le recap' })).toHaveAttribute(
+      expect(within(card).getByRole('link', { name: 'Voir le récap' })).toHaveAttribute(
         'href',
         `/r/${recapSlug}`
       );
 
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       expect(within(dialog).getByText(`${shownOrigin()}/r/${recapSlug}`)).toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Story' })).toBeInTheDocument();
     });
@@ -1331,7 +1352,7 @@ describe('EventDetail (MSW)', () => {
       renderEventDetail(`/e/${slug}`);
 
       const card = await screen.findByRole('region', { name: 'Ce soir, vous regardez' });
-      expect(within(card).queryByRole('link', { name: 'Voir le recap' })).toBeNull();
+      expect(within(card).queryByRole('link', { name: 'Voir le récap' })).toBeNull();
 
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
@@ -1350,7 +1371,7 @@ describe('EventDetail (MSW)', () => {
       await screen.findByRole('heading', { name: 'Soirée démo' });
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       expect(within(dialog).getByText(`${shownOrigin()}/r/${recapSlug}`)).toBeInTheDocument();
       expect(within(dialog).queryByRole('button', { name: 'Story' })).not.toBeInTheDocument();
     });
@@ -1363,7 +1384,7 @@ describe('EventDetail (MSW)', () => {
       await screen.findByRole('region', { name: 'Le film de la soirée' });
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       await userEvent.click(within(dialog).getByRole('button', { name: 'Story' }));
 
       const story = screen.getByRole('dialog', { name: 'Story' });
@@ -1380,7 +1401,7 @@ describe('EventDetail (MSW)', () => {
       await screen.findByRole('heading', { name: 'Soirée démo' });
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
-      const dialog = await screen.findByRole('dialog', { name: 'Partager le recap' });
+      const dialog = await screen.findByRole('dialog', { name: 'Partager le récap' });
       expect(within(dialog).queryByRole('button', { name: 'Story' })).not.toBeInTheDocument();
     });
 
@@ -1390,7 +1411,7 @@ describe('EventDetail (MSW)', () => {
       renderEventDetail(`/e/${slug}`);
 
       expect(await screen.findByRole('heading', { name: 'Soirée démo' })).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: 'Voir le recap' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Voir le récap' })).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('button', { name: 'Partager' }));
 
@@ -1582,9 +1603,9 @@ describe('EventDetail (MSW)', () => {
       expect(
         nightTitle.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Retour' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Accueil' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Partager' })).toBeInTheDocument();
-      expect(within(card).queryByRole('button', { name: 'Retour' })).not.toBeInTheDocument();
+      expect(within(card).queryByRole('link', { name: 'Accueil' })).not.toBeInTheDocument();
       expect(within(card).queryByRole('button', { name: 'Partager' })).not.toBeInTheDocument();
     });
 

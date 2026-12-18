@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildEventMovie } from '@/test-utils/eventMovie';
@@ -15,6 +14,7 @@ import { FakeEventSource } from '@/test-utils/fakeEventSource';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { readLastEventSnapshot, readQueuedVotes } from '@/shared/utils/offlineEventStorage';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const slug = 'soiree-live';
 
@@ -79,7 +79,7 @@ const moviePayload = buildEventMovie({
 const votes: Array<{ movieId: string; body: unknown }> = [];
 const presenceCalls: unknown[] = [];
 
-const server = setupServer(
+setBaseHandlers(
   http.get(`${TEST_API_V1}/auth/me`, () =>
     apiJson<'UserProfileResponse'>(
       buildUserProfile({
@@ -136,7 +136,6 @@ async function visitOnlineThenLeave(): Promise<void> {
 }
 
 describe('EventDetail, live and offline', () => {
-  beforeAll(() => server.listen());
   beforeEach(() => {
     FakeEventSource.install();
     setStoredParticipant(slug, 'p-alice', 'Alice');
@@ -144,12 +143,10 @@ describe('EventDetail, live and offline', () => {
     presenceCalls.length = 0;
   });
   afterEach(() => {
-    server.resetHandlers();
     sessionStorage.clear();
     vi.unstubAllGlobals();
     onlineManager.setOnline(true);
   });
-  afterAll(() => server.close());
 
   it('reopens the last night viewed without network, read-only, with the cached-data banner', async () => {
     await visitOnlineThenLeave();

@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildPublicProfile } from '@/test-utils/publicProfile';
@@ -11,6 +10,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, createSavedListsHandlers, TEST_API_V1 } from '@/mocks/handlers';
 import type { UserProposedMovieItem } from '@/features/profile/api/profileApi';
 import ProfileProposalsPage from './ProfileProposalsPage';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const ALICE_PROFILE = buildPublicProfile({
   handle: 'alice',
@@ -87,7 +87,7 @@ function renderAt(path: string) {
 
 describe('ProfileProposalsPage', () => {
   const requestedWinningOnly: string[] = [];
-  const server = setupServer(
+  setBaseHandlers(
     http.get(`${TEST_API_V1}/users/:handle`, () => apiJson<'PublicProfileResponse'>(ALICE_PROFILE)),
     http.get(`${TEST_API_V1}/users/:handle/proposed-movies`, ({ request }) => {
       const winningOnly = new URL(request.url).searchParams.get('winningOnly') ?? '';
@@ -97,12 +97,9 @@ describe('ProfileProposalsPage', () => {
     })
   );
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     requestedWinningOnly.length = 0;
   });
-  afterAll(() => server.close());
 
   it('lists each proposed film once and says how many times it was proposed', async () => {
     renderAt('/u/alice/propositions');

@@ -2,6 +2,7 @@ using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.FinishedEvents;
 using MoviePicker.Api.Application.UseCases.GetEventDetail;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Tests.Builders;
@@ -374,7 +375,7 @@ public sealed class GetEventDetailHandlerTests
             .Setup(r => r.ListCardsByIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyList<UserCard>)
             [
-                new UserCard("u1", "avatar-3", "camille", IsProfilePublic: true, AccentColor: AccentColor.Pink),
+                new UserCard("u1", "avatar-3", "camille", IsProfilePublic: true, AccentColor: AccentColor.Pink, AvatarFrame: AvatarFrame.Flame),
                 new UserCard("u2", "avatar-5", "sam", IsProfilePublic: false, AccentColor: AccentColor.Green)
             ]);
 
@@ -383,6 +384,7 @@ public sealed class GetEventDetailHandlerTests
         Assert.Equal(AccentColor.Pink, result.Participants[0].AccentColor);
         Assert.Equal(AccentColor.Green, result.Participants[1].AccentColor);
         Assert.Null(result.Participants[2].AccentColor);
+        Assert.Equal([AvatarFrame.Flame, null, null], result.Participants.Select(p => p.AvatarFrame));
     }
 
     [Fact]

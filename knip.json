@@ -2,10 +2,10 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreExportsUsedInFile": true,
   "ignore": ["archive/**"],
-  "ignoreBinaries": ["gcloud"],
+  "ignoreBinaries": ["gcloud", "ffmpeg"],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.{js,mjs,cjs}"],
+      "entry": ["scripts/*.{js,mjs,cjs}", "scripts/demo-video/stage.js"],
       "project": ["scripts/**", "e2e/**"],
       "ignoreDependencies": ["serve"]
     },

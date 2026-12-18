@@ -34,6 +34,7 @@ interface TabConfig<T extends string> {
   tabs: ReadonlyArray<TabDef<T>>;
   active: T;
   onChange: (key: T) => void;
+  variant?: 'chip' | 'logo';
 }
 
 interface BodyProps {
@@ -206,7 +207,7 @@ export default function HomeShowcaseRow<T extends string>({
             active={tabConfig.active}
             onChange={tabConfig.onChange}
             ariaLabel={tabConfig.ariaLabel}
-            variant="chip"
+            variant={tabConfig.variant ?? 'chip'}
             className={styles.tabs}
           />
         ) : undefined

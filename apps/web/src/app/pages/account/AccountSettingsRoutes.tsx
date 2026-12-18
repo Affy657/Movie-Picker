@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import PageLayout from '@/shared/components/PageLayout';
+import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
 import type { UserProfile } from '@/features/auth/types';
@@ -29,10 +30,15 @@ function FormerIntegrationsRedirect() {
 
 export default function AccountSettingsRoutes({ user }: Readonly<{ user: UserProfile }>) {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  const { pathname } = useLocation();
+  const titleNamedByBackLink = isMobile && pathname.replace(/\/$/, '') !== ROUTES.account;
 
   return (
     <PageLayout className={styles.layoutWide}>
-      <h1 className="visually-hidden">{t('auth.account.title')}</h1>
+      <h1 className={titleNamedByBackLink ? 'visually-hidden' : styles.settingsTitle}>
+        {t('auth.account.title')}
+      </h1>
       <Routes>
         <Route index element={<AccountIndexPage user={user} />} />
         <Route element={<AccountLayout user={user} />}>

@@ -50,7 +50,14 @@ public sealed class AnonymousMutatingEndpointsTests
         "SchedulerController.RunEventReminders",
         "SchedulerController.RunFinishedEvents",
         "SchedulerController.RunRatingReminders",
-        "SchedulerController.RunRecurringEvents"
+        "SchedulerController.RunRecurringEvents",
+        "SchedulerController.RunServiceStatusProbe"
+    ];
+
+    private static readonly string[] GuestEntries =
+    [
+        "AuthController.ResumeGuest",
+        "EventsController.JoinAsGuest"
     ];
 
     private static readonly string[] AnonymousAudienceCounts =
@@ -86,6 +93,7 @@ public sealed class AnonymousMutatingEndpointsTests
         var declared = PublicAccountActions
             .Concat(HostOnlyActions)
             .Concat(SignedMachineCallbacks)
+            .Concat(GuestEntries)
             .Concat(AnonymousAudienceCounts)
             .OrderBy(name => name, StringComparer.Ordinal);
         Assert.Equal(declared, anonymous);

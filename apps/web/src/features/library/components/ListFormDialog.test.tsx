@@ -1,9 +1,8 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import {
@@ -18,6 +17,7 @@ import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import modalStyles from '@/shared/components/Modal.module.css';
 import ListFormDialog from './ListFormDialog';
+import { server } from '@/mocks/server';
 
 const dune = {
   tmdbId: 693134,
@@ -43,12 +43,6 @@ function renderDialog(props: Partial<ComponentProps<typeof ListFormDialog>> = {}
 const nameField = () => screen.getByRole('textbox', { name: 'Nom de la liste' });
 
 describe('ListFormDialog', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('creates a list from its name and description once the name is filled in', async () => {
     let body: unknown = null;
     server.use(
@@ -190,7 +184,13 @@ describe('ListFormDialog', () => {
           id: 'l1',
           name: 'Halloween',
           role: 'member',
-          owner: { userId: 'u2', handle: 'lea', displayName: 'Léa', avatarId: null },
+          owner: {
+            userId: 'u2',
+            handle: 'lea',
+            displayName: 'Léa',
+            avatarId: null,
+            avatarFrame: null,
+          },
         },
       ])
     );

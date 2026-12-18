@@ -88,7 +88,9 @@ export function ParticipantStat({
   t: Translate;
 }>) {
   const hasCap = typeof maxParticipants === 'number' && maxParticipants > 0;
-  const countStr = hasCap ? `${count} / ${maxParticipants}` : String(count);
+  const countStr = hasCap
+    ? t('events.myEvents.participantsOfCap', { count, max: maxParticipants })
+    : String(count);
   const a11yLabel = hasCap
     ? pluralize(
         count,

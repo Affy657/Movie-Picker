@@ -17,6 +17,7 @@ public static class FrontRoutes
     public const string ShowcaseNowPlaying = "/films/au-cinema";
     public const string ShowcaseMostProposed = "/films/les-plus-proposes";
     public const string MovieCollections = "/films/collections";
+    public const string ShowcaseThemes = "/films/themes";
     public const string Tech = "/tech";
     public const string Donate = "/soutenir";
     public const string Groups = "/groupes";
@@ -77,6 +78,7 @@ public static class FrontRoutes
     public const string RateQueryParam = "rate";
     public const string ReturnToQueryParam = "returnTo";
     public const string TokenQueryParam = "token";
+    public const string GuestReturnQueryParam = "revenir";
     public const string EntryOriginQueryParam = "from";
     public const string OAuthErrorQueryParam = "oauthError";
     public const string OAuthLinkedQueryParam = "oauthLinked";
@@ -84,6 +86,9 @@ public static class FrontRoutes
     public const string OAuthOutcomeQueryParam = "event";
     public const string TwoFactorQueryParam = "twoFactor";
     public const string TwoFactorRequiredValue = "required";
+    public const string ProposedMovieQueryParam = "movie";
+    public const string ProposedMediaTypeQueryParam = "mediaType";
+    public const string GroupQueryParam = "group";
 
     public static string EventDetail(string slug) => Fill(EventDetailPattern, slug);
 
@@ -103,6 +108,13 @@ public static class FrontRoutes
 
     public static string MoviePage(MovieMediaType mediaType, string movieRef) =>
         Fill(mediaType == MovieMediaType.Tv ? ShowPagePattern : MoviePagePattern, Uri.EscapeDataString(movieRef));
+
+    public static string CreateEventProposing(int tmdbId, MovieMediaType mediaType, string? groupId)
+    {
+        var proposing = $"{CreateEvent}?{ProposedMovieQueryParam}={tmdbId.ToString(CultureInfo.InvariantCulture)}"
+            + $"&{ProposedMediaTypeQueryParam}={(mediaType == MovieMediaType.Tv ? "tv" : "movie")}";
+        return groupId is null ? proposing : $"{proposing}&{GroupQueryParam}={Uri.EscapeDataString(groupId)}";
+    }
 
     public static string LoginReturningTo(string path) =>
         $"{Login}?{ReturnToQueryParam}={Uri.EscapeDataString(path)}";

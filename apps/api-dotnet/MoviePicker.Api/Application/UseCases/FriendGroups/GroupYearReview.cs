@@ -12,18 +12,10 @@ public sealed record GroupYearReviewData(
     IReadOnlyList<Participant> Participants,
     IReadOnlyList<Movie> Movies,
     IReadOnlyList<MovieRating> Ratings,
-    IReadOnlyDictionary<string, User> People,
-    YearReviewAudience Audience = YearReviewAudience.Members);
-
-public enum YearReviewAudience
-{
-    Members,
-    Public
-}
+    IReadOnlyDictionary<string, User> People);
 
 public static class GroupYearReview
 {
-    public const int MinMembersAtANight = 2;
     public const int MinRatingsForASplit = 3;
     public const int MinRatingGapForASplit = 3;
     public const int MinRatingsForAnAgreement = 3;
@@ -36,27 +28,14 @@ public static class GroupYearReview
     public static IReadOnlyList<string> MemberIdsOf(FriendGroup group) =>
         [group.OwnerId, .. group.Members.Select(member => member.UserId)];
 
-    public static bool Counts(Event night, FriendGroup group, int year, DateTimeOffset now, IEnumerable<Participant> participantsOfNight, YearReviewAudience audience = YearReviewAudience.Members)
-    {
-        if (!YearReviewCalendar.Holds(night, year, now))
-            return false;
-        if (group.KeepsNight(night))
-            return true;
-        if (audience == YearReviewAudience.Public)
-            return false;
-        var members = MemberIdsOf(group).ToHashSet(StringComparer.Ordinal);
-        return participantsOfNight
-            .Where(participant => participant.UserId is { } userId && members.Contains(userId))
-            .Select(participant => participant.UserId)
-            .Distinct(StringComparer.Ordinal)
-            .Count() >= MinMembersAtANight;
-    }
+    public static bool Counts(Event night, FriendGroup group, int year, DateTimeOffset now) =>
+        YearReviewCalendar.Holds(night, year, now) && group.KeepsNight(night);
 
     public static GroupYearReviewResponse Build(GroupYearReviewData data)
     {
         var participantsByNight = data.Participants.ToLookup(participant => participant.EventId, StringComparer.Ordinal);
         var nights = YearReviewCalendar.InOrder(data.Nights
-            .Where(night => Counts(night, data.Group, data.Year, data.Now, participantsByNight[night.Id], data.Audience)));
+            .Where(night => Counts(night, data.Group, data.Year, data.Now)));
         var films = new YearReviewFilms(nights, data.Movies, data.Participants, data.Ratings);
         var rated = films.All.Where(film => film.Values.Count > 0).ToList();
 

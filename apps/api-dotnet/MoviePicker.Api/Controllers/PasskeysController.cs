@@ -16,6 +16,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class PasskeysController : ControllerBase
 {
     [HttpGet]
+    [EndpointSummary("List the account's passkeys")]
     [ProducesResponseType(typeof(PasskeyListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> List(
@@ -25,6 +26,7 @@ public sealed class PasskeysController : ControllerBase
         Ok(await handler.ListAsync(userId, ct));
 
     [HttpPost("options")]
+    [EndpointSummary("Get the WebAuthn options to add a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthChangePasswordPolicy)]
     [SharedRateLimit(RateLimitingExtensions.AuthChangePasswordPolicy)]
     [ProducesResponseType(typeof(PasskeyOptionsResponse), StatusCodes.Status200OK)]
@@ -40,6 +42,7 @@ public sealed class PasskeysController : ControllerBase
         Ok(await handler.StartAsync(userId, request, RecentAuthentication.IsRecent(User, clock.GetUtcNow()), ct));
 
     [HttpPost]
+    [EndpointSummary("Add a passkey to the account")]
     [EnableRateLimiting(RateLimitingExtensions.AuthChangePasswordPolicy)]
     [ProducesResponseType(typeof(PasskeyResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -56,6 +59,7 @@ public sealed class PasskeysController : ControllerBase
     }
 
     [HttpPatch("{passkeyId}")]
+    [EndpointSummary("Rename a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [ProducesResponseType(typeof(PasskeyResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -69,6 +73,7 @@ public sealed class PasskeysController : ControllerBase
         Ok(await handler.RenameAsync(userId, passkeyId, request.Name, ct));
 
     [HttpDelete("{passkeyId}")]
+    [EndpointSummary("Delete a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -86,6 +91,7 @@ public sealed class PasskeysController : ControllerBase
     }
 
     [HttpPost("prompt-snooze")]
+    [EndpointSummary("Postpone the suggestion to add a passkey")]
     [EnableRateLimiting(RateLimitingExtensions.AuthPatchProfilePolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

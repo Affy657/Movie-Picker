@@ -1,9 +1,11 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
+using MoviePicker.Api.Application.UseCases.LetterboxdTop;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Web;
 using MoviePicker.Api.Infrastructure.Web.OpenApi;
@@ -19,6 +21,8 @@ public sealed class MoviesShowcaseController : ControllerBase
     private const string IncompleteCacheControl = "public, max-age=60";
 
     [HttpGet("showcase")]
+    [EndpointSummary("Get an Explore section: trending, now playing, provider, theme")]
+    [ParameterExample("section", "trending")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [SharedRateLimit(RateLimitingExtensions.MovieShowcaseFreeKeyHourlyPolicy)]
@@ -54,7 +58,42 @@ public sealed class MoviesShowcaseController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("letterboxd-top")]
+    [EndpointSummary("Get the Letterboxd top 500")]
+    [ParameterExample("limit", "10")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
+    [ProducesResponseType(typeof(LetterboxdTopResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetLetterboxdTop(
+        [RequestLanguage] CatalogLanguage interfaceLanguage,
+        [FromQuery, Range(1, LetterboxdTopRanking.Size)] int? limit,
+        [FromServices] IGetLetterboxdTopHandler handler,
+        CancellationToken ct)
+    {
+        var result = await handler.HandleAsync(interfaceLanguage, limit, ct);
+        Response.Headers.CacheControl = result.Ready ? PublicCacheControl : IncompleteCacheControl;
+        return Ok(result);
+    }
+
+    [HttpGet("letterboxd-top/ranks")]
+    [EndpointSummary("Get the Letterboxd top 500 rank of given movies")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
+    [ProducesResponseType(typeof(LetterboxdTopRanksResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> GetLetterboxdTopRanks(
+        [FromServices] IGetLetterboxdTopHandler handler,
+        CancellationToken ct)
+    {
+        var result = await handler.RanksAsync(ct);
+        Response.Headers.CacheControl = result.Ready ? PublicCacheControl : IncompleteCacheControl;
+        return Ok(result);
+    }
+
     [HttpGet("showcase/themes")]
+    [EndpointSummary("List the Explore themes")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [ProducesResponseType(typeof(MovieShowcaseThemeListResponse), StatusCodes.Status200OK)]
@@ -71,6 +110,7 @@ public sealed class MoviesShowcaseController : ControllerBase
     }
 
     [HttpGet("collections")]
+    [EndpointSummary("List movie collections and sagas")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.MovieShowcasePolicy)]
     [ProducesResponseType(typeof(MovieCollectionListResponse), StatusCodes.Status200OK)]

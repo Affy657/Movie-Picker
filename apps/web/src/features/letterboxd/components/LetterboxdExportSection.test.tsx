@@ -1,7 +1,6 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -9,6 +8,7 @@ import LetterboxdExportSection from '@/features/letterboxd/components/Letterboxd
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { createLetterboxdConfirmHandler, TEST_API_V1 } from '@/mocks/handlers';
 import { isPageHeld } from '@/shared/pwa/pageHold';
+import { server } from '@/mocks/server';
 
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track: vi.fn() }) }));
 
@@ -64,23 +64,8 @@ async function chooseExport(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('LetterboxdExportSection (MSW)', () => {
-  const server = setupServer();
   const batches: { target: string; rows: { rowIndex: number; rating?: number | null }[] }[] = [];
 
-  beforeAll(() => {
-    server.listen({ onUnhandledFrame: 'error' });
-    if (!HTMLDialogElement.prototype.showModal) {
-      HTMLDialogElement.prototype.showModal = function showModal() {
-        this.setAttribute('open', '');
-      };
-    }
-    if (!HTMLDialogElement.prototype.close) {
-      HTMLDialogElement.prototype.close = function close() {
-        this.removeAttribute('open');
-        this.dispatchEvent(new Event('close'));
-      };
-    }
-  });
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     batches.length = 0;
@@ -104,8 +89,6 @@ describe('LetterboxdExportSection (MSW)', () => {
       })
     );
   });
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('imports the whole export in batches, the watched films first, then asks about the ambiguous one', async () => {
     const user = userEvent.setup();
@@ -118,10 +101,10 @@ describe('LetterboxdExportSection (MSW)', () => {
 
     expect(await within(dialog).findByText('Import terminé : 61 films lus.')).toBeInTheDocument();
     expect(
-      within(dialog).getByText('Films vus : 59 film(s) ajouté(s), 0 déjà présent(s).')
+      within(dialog).getByText('Films vus : 59 films ajoutés, 0 déjà présents.')
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText('À voir : 1 film(s) ajouté(s), 0 déjà présent(s).')
+      within(dialog).getByText('À voir : 1 film ajouté, 0 déjà présents.')
     ).toBeInTheDocument();
     expect(batches.map((batch) => [batch.target, batch.rows.length])).toEqual([
       ['watched', 50],
@@ -141,7 +124,7 @@ describe('LetterboxdExportSection (MSW)', () => {
     await user.click(within(choices).getByRole('button', { name: 'Confirmer et terminer' }));
 
     expect(
-      await screen.findByText('Films vus : 60 film(s) ajouté(s), 0 déjà présent(s).')
+      await screen.findByText('Films vus : 60 films ajoutés, 0 déjà présents.')
     ).toBeInTheDocument();
     expect(confirmations).toEqual([
       expect.objectContaining({ fromExport: true, remainingUnresolvedCount: 0 }),

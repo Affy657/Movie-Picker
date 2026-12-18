@@ -3,6 +3,7 @@ export const queryKeys = {
     me: ['auth', 'me'] as const,
     sessions: ['auth', 'sessions'] as const,
     passkeys: ['auth', 'passkeys'] as const,
+    avatarFrames: ['auth', 'avatar-frames'] as const,
   },
   profile: {
     publicAll: ['profile', 'public'] as const,
@@ -60,6 +61,8 @@ export const queryKeys = {
 
     reusableConfig: (slug: string | undefined) =>
       ['event', 'reusable-config', slug ?? '$pending'] as const,
+
+    watchers: (slug: string, titleKeys: string) => ['event', 'watchers', slug, titleKeys] as const,
   },
   movies: {
     all: ['movies'] as const,
@@ -69,11 +72,16 @@ export const queryKeys = {
     details: (tmdbId: number | undefined, mediaType?: string) =>
       ['movies', 'details', tmdbId ?? '$pending', mediaType ?? 'movie'] as const,
     nights: (tmdbId: number, mediaType: string) => ['movies', 'nights', tmdbId, mediaType] as const,
+    friendsWatched: (tmdbId: number, mediaType: string) =>
+      ['movies', 'friends-watched', tmdbId, mediaType] as const,
     triggerWarnings: (tmdbId: number, mediaType: string) =>
       ['movies', 'trigger-warnings', tmdbId, mediaType] as const,
     letterboxdRating: (tmdbId: number) => ['movies', 'letterboxd-rating', tmdbId] as const,
     streamingLinks: (tmdbId: number, mediaType: string) =>
       ['movies', 'streaming-links', tmdbId, mediaType] as const,
+    letterboxdTop: (lang: string) => ['movies', 'letterboxd-top', lang] as const,
+    letterboxdTopPreview: (lang: string) => ['movies', 'letterboxd-top-preview', lang] as const,
+    letterboxdTopRanks: () => ['movies', 'letterboxd-top-ranks'] as const,
     peopleSearch: (query: string, lang: string) =>
       ['movies', 'people', 'search', query, lang] as const,
     personCredits: (personId: number, lang: string) =>
@@ -121,6 +129,8 @@ export const queryKeys = {
     invitePreview: (token: string, viewerId: string | null) =>
       ['groups', 'invite', token, viewerId ?? '$anonymous'] as const,
     watchlist: (id: string) => ['groups', 'watchlist', id] as const,
+    sharedWishesAll: ['groups', 'shared-wishes'] as const,
+    sharedWishes: (id: string) => ['groups', 'shared-wishes', id] as const,
     watchlistAvailability: (id: string) => ['groups', 'watchlist', id, 'availability'] as const,
     watchlistsAll: ['groups', 'watchlists'] as const,
     watchlistsContaining: (tmdbId: number, mediaType: string) =>

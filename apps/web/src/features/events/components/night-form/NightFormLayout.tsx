@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import Button from '@/shared/components/Button';
 import Sheet from '@/shared/components/Sheet';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -10,82 +10,91 @@ import styles from './NightForm.module.css';
 
 type NightFormLayoutProps = {
   main: ReactNode;
-  mainEnd?: ReactNode;
   rules: ReactNode;
-  rulesSummary: string;
+  end?: ReactNode;
+  collapsible: boolean;
+  rulesSummary?: string;
   rulesError?: string;
-  rulesOpen: boolean;
-  onRulesOpenChange: (open: boolean) => void;
+  rulesOpen?: boolean;
+  onRulesOpenChange?: (open: boolean) => void;
 };
 
-export function useNightFormBodyClass(): string | undefined {
-  return useIsMobile() ? undefined : styles.wideBody;
+function rowIcon(isMobile: boolean, open: boolean) {
+  if (isMobile) return ChevronRight;
+  return open ? ChevronUp : ChevronDown;
 }
 
 export default function NightFormLayout({
   main,
-  mainEnd,
   rules,
-  rulesSummary,
+  end,
+  collapsible,
+  rulesSummary = '',
   rulesError,
-  rulesOpen,
-  onRulesOpenChange,
+  rulesOpen = false,
+  onRulesOpenChange = () => undefined,
 }: Readonly<NightFormLayoutProps>) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
-  const rulesErrorId = useId();
+  const rulesId = useId();
 
-  if (!isMobile) {
+  if (!collapsible) {
     return (
-      <div className={styles.columns}>
-        <div className={styles.column}>
-          <div className={styles.stack}>
-            {main}
-            {mainEnd}
-          </div>
-        </div>
-        <div className={styles.column}>{rules}</div>
+      <div className={styles.stack}>
+        {main}
+        <div className={styles.rulesInline}>{rules}</div>
+        {end}
       </div>
     );
   }
+
+  const Icon = rowIcon(isMobile, rulesOpen);
+  const showInline = !isMobile && rulesOpen;
+  const rowError = showInline ? undefined : rulesError;
 
   return (
     <>
       <div className={styles.stack}>
         {main}
-        <div className={styles.rulesBlock}>
-          <button
-            type="button"
-            className={clsx(styles.rulesRow, rulesError && styles.rulesRowInvalid)}
-            aria-haspopup="dialog"
-            aria-describedby={rulesError ? rulesErrorId : undefined}
-            onClick={() => onRulesOpenChange(true)}
-          >
-            <span className={styles.blockTitle}>{t('events.form.rules')}</span>{' '}
-            <span className={styles.rulesRowValue}>{rulesSummary}</span>
-            <ChevronRight size={ICON_SIZE.md} aria-hidden className={styles.rulesRowIcon} />
-          </button>
-          {rulesError ? (
-            <p id={rulesErrorId} className={styles.rulesRowError}>
-              {rulesError}
-            </p>
-          ) : null}
-        </div>
-        {mainEnd}
+        <button
+          type="button"
+          className={clsx(styles.settingsRow, rowError && styles.settingsRowInvalid)}
+          aria-haspopup={isMobile ? 'dialog' : undefined}
+          aria-expanded={isMobile ? undefined : rulesOpen}
+          aria-controls={showInline ? rulesId : undefined}
+          onClick={() => onRulesOpenChange(!rulesOpen)}
+        >
+          <span className={styles.settingsIcon} aria-hidden="true">
+            <SlidersHorizontal size={ICON_SIZE.md} />
+          </span>
+          <span className={styles.settingsText}>
+            <span className={styles.settingsTitle}>{t('events.form.rules')}</span>{' '}
+            <span className={styles.settingsSummary}>{rowError ?? rulesSummary}</span>
+          </span>
+          <Icon size={ICON_SIZE.md} aria-hidden className={styles.settingsChevron} />
+        </button>
+        {showInline ? (
+          <div id={rulesId} className={styles.rulesInline}>
+            {rules}
+          </div>
+        ) : null}
+        {end}
       </div>
-      <Sheet
-        open={rulesOpen}
-        title={t('events.form.rules')}
-        size="lg"
-        onClose={() => onRulesOpenChange(false)}
-        footer={
-          <Button variant="primary" fullWidth onClick={() => onRulesOpenChange(false)}>
-            {t('events.create.rules.done')}
-          </Button>
-        }
-      >
-        {rules}
-      </Sheet>
+      {isMobile ? (
+        <Sheet
+          open={rulesOpen}
+          title={t('events.form.rules')}
+          size="lg"
+          onClose={() => onRulesOpenChange(false)}
+          footer={
+            <Button variant="primary" fullWidth onClick={() => onRulesOpenChange(false)}>
+              {t('events.create.rules.done')}
+            </Button>
+          }
+        >
+          {rules}
+        </Sheet>
+      ) : null}
     </>
   );
 }

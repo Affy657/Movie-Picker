@@ -159,8 +159,6 @@ public sealed class TmdbMovieSearchLanguageTests
 
         private static string BodyFor(string url, string title, bool english)
         {
-            if (url.Contains("/watch/providers", StringComparison.Ordinal))
-                return """{"results": {}}""";
             if (url.Contains("/collection/", StringComparison.Ordinal))
             {
                 var name = english ? "Ghibli, the collection" : "Ghibli, la collection";

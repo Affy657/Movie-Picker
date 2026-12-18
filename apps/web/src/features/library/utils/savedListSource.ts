@@ -18,16 +18,18 @@ type ProfileSourceType = Extract<
 
 type MemberSourceType = ProfileSourceType | 'memberList';
 
-type ExplorerSourceType = Exclude<SavedListSourceType, MemberSourceType>;
+export type ExplorerSourceType = Exclude<SavedListSourceType, MemberSourceType>;
 
 const EXPLORER_LINK_KEYS: Record<ExplorerSourceType, TranslationKey> = {
   tmdbCollection: 'lists.saved.viewCollection',
   explorerTheme: 'lists.saved.viewTheme',
+  letterboxdTop: 'letterboxdTop.viewRanking',
 };
 
 const EXPLORER_UNAVAILABLE_KEYS: Record<ExplorerSourceType, TranslationKey> = {
   tmdbCollection: 'lists.saved.unavailableTitleCollection',
   explorerTheme: 'lists.saved.unavailableTitleTheme',
+  letterboxdTop: 'letterboxdTop.pendingTitle',
 };
 
 const PROFILE_NAME_KEYS: Record<ProfileSourceType, readonly [TranslationKey, TranslationKey]> = {
@@ -72,6 +74,7 @@ function profileListName(type: ProfileSourceType, displayName: string, t: Transl
 
 export function savedListName(list: NamedSource, t: Translate): string {
   if (list.name === null) return t('lists.saved.deletedName');
+  if (list.sourceType === 'letterboxdTop') return t('letterboxdTop.title');
   if (list.sourceType === 'tmdbCollection') return collectionDisplayName(list.name);
   if (list.sourceType === 'memberList') return list.name;
   if (isProfileSource(list.sourceType)) return profileListName(list.sourceType, list.name, t);
@@ -99,6 +102,9 @@ export function savedListSourceLink(list: SourceOfList, t: Translate): SavedList
   }
   if (list.sourceType === 'explorerTheme') {
     return { to: ROUTES.showcaseTheme(list.sourceId), label: t(EXPLORER_LINK_KEYS.explorerTheme) };
+  }
+  if (list.sourceType === 'letterboxdTop') {
+    return { to: ROUTES.letterboxdTop, label: t(EXPLORER_LINK_KEYS.letterboxdTop) };
   }
   if (list.unavailable || !list.creator) return null;
   const to = isProfileSource(list.sourceType)

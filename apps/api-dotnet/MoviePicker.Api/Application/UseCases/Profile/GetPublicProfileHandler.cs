@@ -45,7 +45,8 @@ public sealed class GetPublicProfileHandler : IGetPublicProfileHandler
             IsWatchedPublic = user.IsWatchedPublic,
             Favorites = FavoriteTitleResponse.ListFrom(user.Favorites),
             Banner = ProfileBannerResponse.From(user),
-            AccentColor = user.AccentColor
+            AccentColor = user.AccentColor,
+            AvatarFrame = person.AvatarFrame
         };
     }
 

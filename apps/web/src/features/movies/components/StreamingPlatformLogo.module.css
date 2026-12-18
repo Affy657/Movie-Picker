@@ -1,0 +1,54 @@
+.logo {
+  display: block;
+  flex: none;
+  width: auto;
+  overflow: visible;
+}
+
+.netflix {
+  height: var(--space-3-5);
+}
+
+.primeVideo {
+  height: var(--space-5);
+  transform: translateY(10%);
+}
+
+.disneyPlus {
+  height: var(--space-7);
+  transform: translateY(-9%);
+}
+
+.canalPlus {
+  height: var(--space-2-5);
+}
+
+.appleTv {
+  height: var(--space-3-5);
+}
+
+:global([data-theme='dark']) .ink {
+  fill: var(--color-text);
+}
+
+@media (hover: none) {
+  .netflix {
+    height: var(--space-4);
+  }
+
+  .primeVideo {
+    height: var(--space-6);
+  }
+
+  .disneyPlus {
+    height: var(--space-8);
+  }
+
+  .canalPlus {
+    height: var(--space-3);
+  }
+
+  .appleTv {
+    height: var(--space-4);
+  }
+}

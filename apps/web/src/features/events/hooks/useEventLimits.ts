@@ -15,5 +15,5 @@ export function useEventLimits(): EventLimitCaps | null {
 }
 
 export function loadEventLimits(queryClient: QueryClient): Promise<EventLimitCaps | null> {
-  return queryClient.ensureQueryData(eventLimitsQuery).catch(() => null);
+  return queryClient.query({ ...eventLimitsQuery, staleTime: 'static' }).catch(() => null);
 }

@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildWatchedMovie } from '@/test-utils/titleItems';
@@ -13,6 +12,7 @@ import {
   useRecommendationSeed,
   useWatchlistRow,
 } from '@/app/pages/home/usePersonalRows';
+import { setBaseHandlers } from '@/mocks/server';
 
 const matrixToWatch = mockWatchlistItem({
   tmdbId: 603,
@@ -36,7 +36,7 @@ function freshWrapper() {
 }
 
 describe('home personal rows once the account is gone', () => {
-  const server = setupServer(
+  setBaseHandlers(
     http.get(`${TEST_API_V1}/watchlist`, () =>
       apiJson<'WatchlistResponse'>({ items: [matrixToWatch], total: 1, hasMore: false })
     ),
@@ -47,10 +47,6 @@ describe('home personal rows once the account is gone', () => {
       apiJson<'UserWatchedMoviesResponse'>({ items: [matrixWatched], total: null, hasMore: false })
     )
   );
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
 
   it('drops the cached watchlist movies when the row is disabled', async () => {
     const { result, rerender } = renderHook(({ enabled }) => useWatchlistRow(enabled), {

@@ -57,6 +57,7 @@ describe('useWatchlist mutations', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.watchlist.list });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.watchlist.availability });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.profile.public('alice') });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.groups.sharedWishesAll });
     expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: queryKeys.profile.publicAll });
   });
 

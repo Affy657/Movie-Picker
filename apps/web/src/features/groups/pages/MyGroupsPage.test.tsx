@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildMyEventSummary } from '@/test-utils/myEventSummary';
@@ -15,21 +14,36 @@ import {
   type MockListPerson,
 } from '@/mocks/handlers';
 import MyGroupsPage from './MyGroupsPage';
+import { server } from '@/mocks/server';
 
 const ALICE: MockListPerson = {
   userId: 'u1',
   handle: 'alice',
   displayName: 'Alice',
   avatarId: null,
+  avatarFrame: null,
 };
 const LEA: MockListPerson = {
   userId: 'u2',
   handle: 'lea',
   displayName: 'Léa Moreau',
   avatarId: null,
+  avatarFrame: null,
 };
-const SAM: MockListPerson = { userId: 'u3', handle: 'sam', displayName: 'Sam', avatarId: null };
-const INES: MockListPerson = { userId: 'u4', handle: 'ines', displayName: 'Inès', avatarId: null };
+const SAM: MockListPerson = {
+  userId: 'u3',
+  handle: 'sam',
+  displayName: 'Sam',
+  avatarId: null,
+  avatarFrame: null,
+};
+const INES: MockListPerson = {
+  userId: 'u4',
+  handle: 'ines',
+  displayName: 'Inès',
+  avatarId: null,
+  avatarFrame: null,
+};
 
 const authedAlice = http.get(`${TEST_API_V1}/auth/me`, () =>
   apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u1', displayName: 'Alice' }))
@@ -100,12 +114,6 @@ function renderPage() {
 }
 
 describe('MyGroupsPage', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('shows each group as a tile with its last film, its people and its next night', async () => {
     server.use(authedAlice, ...createGroupsHandlers([JEUDIS, FAMILLE]));
     renderPage();

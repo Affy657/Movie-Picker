@@ -19,7 +19,23 @@
   cursor: pointer;
   transition:
     border-color var(--duration-base) var(--ease-default),
-    background var(--duration-base) var(--ease-default);
+    background var(--duration-base) var(--ease-default),
+    transform var(--duration-base) var(--ease-default);
+}
+
+.card:not(:disabled):active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:not(:disabled):active {
+    transform: none;
+  }
 }
 
 @media (hover: hover) {
@@ -97,4 +113,11 @@
   font-size: var(--font-size-2xs);
   color: var(--color-text-muted);
   line-height: var(--leading-normal);
+}
+
+.trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-left: auto;
 }

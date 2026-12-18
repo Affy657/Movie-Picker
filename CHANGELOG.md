@@ -12,6 +12,335 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Le film s’ouvre sur sa plateforme** : sur la fiche d’un film, chaque logo de plateforme ouvre directement le film chez elle, « Canal+ avec HBO Max » s’affiche quand un abonnement Canal+ le donne, et « Location et achat » liste chaque boutique avec son prix.
 
+## [1.79.0] - 2026-12-18
+
+### Added
+
+- **Savoir qui a déjà vu un film** : dans la fenêtre « Proposer un film », chaque résultat indique les participants de la soirée qui l’ont déjà vu. Sur la page d’un film, une ligne nomme ceux de vos amis (personnes suivies et membres de vos groupes) qui l’ont vu et ouvre la liste de leurs notes. Les membres qui cachent leurs films vus n’y apparaissent pas.
+
+### Changed
+
+- **Un film choisi dans la recherche ouvre sa page** : l’aperçu de la fenêtre « Proposer un film » disparaît. Un clic sur un résultat, ou un film pioché, ouvre la page du film, d’où « Proposer à la soirée » l’ajoute.
+
+## [1.78.0] - 2026-12-18
+
+### Added
+
+- **Ranger une soirée dans un groupe après coup** : dans Mes soirées, le menu d’une soirée terminée que vous avez créée propose « Ajouter à un groupe », ou « Changer de groupe ». Une soirée faite avant la création du groupe peut ainsi rejoindre son historique, sans prévenir les membres. Les cartes de l’historique affichent le nom de leur groupe.
+
+### Changed
+
+- **Le classement et le bilan d’un groupe ne comptent que ses soirées** : les soirées faites ailleurs par ses membres n’entrent plus dans leurs chiffres.
+
+## [1.77.0] - 2026-12-17
+
+### Added
+
+- **Un accueil qui suit votre prochaine soirée** : le haut de l’accueil montre votre prochaine soirée, avec son état, sa date, qui vient et le bouton utile à ce moment-là : proposer un film, voter, lancer la roue, ouvrir la soirée ou noter le film. Une fois le film choisi, il s’affiche avec sa bande-annonce. Sans soirée prévue, l’accueil demande « On regarde quoi ce soir ? » et propose d’en créer une.
+
+### Changed
+
+- **Une seule recherche** : le champ de recherche de l’accueil laisse sa place à celle de la barre du haut, la même sur toutes les pages, en champ sur grand écran et en loupe sur téléphone.
+- **Mes groupes dans la barre** : l’onglet rejoint la barre du haut sur ordinateur et prend la place de Profil dans la barre du bas sur téléphone, avec le nombre d’invitations en attente. Le profil reste accessible depuis l’avatar.
+
+## [1.76.1] - 2026-12-17
+
+### Fixed
+
+- **Les barres du bas restent en bas sur iPhone** : sur Safari, en descendant une page, la barre de navigation et le bouton « Proposer un film » pouvaient remonter au milieu de l’écran et défiler avec la page tant que la barre du haut était cachée.
+
+## [1.76.0] - 2026-12-17
+
+### Added
+
+- **L’historique de l’état du service** : la page « État du service » montre désormais les 90 derniers jours, une barre par jour pour le site, l’API et la base de données, avec la part du temps où chacun a répondu. Un survol ou un appui sur une barre détaille la journée : durée d’indisponibilité, heures de l’incident, version servie. Suivent le temps de réponse de l’API jour par jour et la liste des incidents. Les relevés partent toutes les cinq minutes à partir de cette version, l’historique se remplit donc au fil des jours.
+
+## [1.75.1] - 2026-12-17
+
+### Security
+
+- **Des versions vérifiables** : chaque nouvelle version publiée sur GitHub est accompagnée de la provenance signée de son build et de la liste des composants du site et de l’API. N’importe quel fichier du site peut ainsi être comparé à ce qui a été construit, et la production refuse une image de l’API qui ne porte pas cette signature.
+
+## [1.75.0] - 2026-12-16
+
+### Added
+
+- **Toutes les suggestions thématiques sur une page** : 25 nouveaux thèmes rejoignent les 11 existants, des films de Noël au cinéma coréen en passant par les westerns, les voyages dans le temps, les huis clos ou les grandes fresques. Sur l’accueil, ils défilent en une rangée qui commence par le thème de la saison (Noël en décembre, Saint-Valentin, vacances d’été, frissons d’octobre), et « Voir les 36 thèmes » ouvre une page qui les range par familles, avec une recherche par nom, comme celle des sagas.
+
+## [1.74.2] - 2026-12-16
+
+### Changed
+
+- **Les plateformes de streaming par leur logo** : sur l’accueil, la rangée « Ce soir en streaming » montre Netflix, Prime Video, Disney+, Canal+ et Apple TV par leur logo en couleurs, en clair comme en sombre. Apple TV+ s’appelle désormais Apple TV, comme chez Apple, et les mentions légales précisent que ces marques appartiennent à leurs propriétaires.
+
+## [1.74.1] - 2026-12-16
+
+### Changed
+
+- **Un classement « Les plus proposés » plus récent** : il ne compte plus que les films proposés en soirée ces six derniers mois et s’arrête aux 10 premiers. L’accueil n’affiche plus le nombre de soirées à côté de chaque film.
+
+## [1.74.0] - 2026-12-16
+
+### Added
+
+- **Documentation de l’API en ligne** : une nouvelle page en anglais, ouverte depuis le dossier technique, décrit chacune des routes de l’API avec ses paramètres, ses réponses, les codes d’erreur qu’elle peut renvoyer, un exemple de réponse et un exemple curl, et permet d’essayer directement les lectures publiques avec des valeurs déjà remplies. Chaque route a son propre lien à partager, et une section retrace ce qui a changé dans l’API d’une version à l’autre. Le contrat OpenAPI complet se télécharge depuis la page.
+
+### Fixed
+
+- **Les photos de profil ne se chevauchent plus** : dans les rangées de photos (soirées, groupes, films vus), sur l’axe des notes du bilan et dans la mosaïque d’un groupe, un cadre d’avatar ne déborde plus sur les photos voisines. Les initiales qui remplacent une photo gardent aussi la même taille par rapport au cercle, quelle que soit la taille de l’avatar.
+
+## [1.73.0] - 2026-12-14
+
+### Added
+
+- **Pop-corn change de salle à chaque film** : la séance commence dans une salle bleue, passe au palace rouge et or pour le deuxième film, puis au cinéma en plein air pour le troisième, chaque fois avec un nouveau film. Le rideau s’ouvre et se referme, le public remplit la salle, lève les bras au grand final et sursaute devant un film d’horreur, une ouvreuse passe avec sa lampe, et la salle prend la couleur du film projeté. La vitesse plafonne un peu plus tôt : au-delà, la partie devient une épreuve d’endurance.
+
+## [1.72.0] - 2026-12-14
+
+### Added
+
+- **Une app installée qui s’ouvre comme une vraie app sur iPhone et iPad** : plus d’écran blanc au lancement, mais le logo sur un fond clair ou sombre selon le thème de l’appareil (pour en profiter, retirez l’icône puis ajoutez-la de nouveau à l’écran d’accueil). L’icône affiche aussi le nombre de notifications non lues.
+- **Ajouter une soirée à Calendrier sur iPhone** : le choix Apple Calendar ouvre directement la fiche d’ajout de Calendrier, y compris depuis l’app installée.
+- **Des notifications qui arrivent même quand l’app dort** : sur iPhone et iPad récents, le système affiche la notification lui-même si l’app installée ne répond pas.
+- **Des boutons qui se comportent comme ceux d’une app** : un appui long sur un bouton, un onglet ou la barre de navigation ne sélectionne plus le texte et n’ouvre plus le menu des liens.
+- **Un guide d’installation à jour pour iOS 26** : sur iPhone, le bouton Installer l’app explique en quatre étapes où trouver Partager, désormais rangé derrière ⋯ dans Safari.
+
+## [1.71.0] - 2026-12-14
+
+### Added
+
+- **Encore plus de vie** : la page s’ouvre en fondu et l’icône de l’onglet touché rebondit, la cloche se balance quand une notification arrive, À voir, Vu et Favori rebondissent sur la fiche d’un film comme l’œil « déjà vu » en soirée, une coche apparaît quand un lien est copié, les chiffres d’un groupe défilent à l’arrivée et un film retiré de votre liste s’efface pendant que les autres remontent. Sur Android, le téléphone vibre aussi sur ces gestes, sur les interrupteurs et les choix, et quand une feuille glissée vers le bas va se fermer.
+
+## [1.70.0] - 2026-12-14
+
+### Added
+
+- **Un accueil qui présente l’app** : sans compte, l’accueil explique en une phrase ce que fait Movie Picker, montre un extrait de la vidéo de présentation qui tourne en boucle (sans son, avec un bouton pause) et ouvre la vidéo entière de 2 minutes en un clic. La page « Comment ça marche » l’ouvre aussi, et sa FAQ dit enfin qu’aucun compte n’est nécessaire pour rejoindre une soirée.
+
+## [1.69.4] - 2026-12-14
+
+### Fixed
+
+- **Des petits défauts d’affichage corrigés** : le thème d’une soirée garde ses accents (COMÉDIE), les rangées Vidéos et Distribution d’une fiche film gardent leur marge sur téléphone une fois défilées, et un lien en forme de bouton a la même hauteur qu’un bouton à côté.
+- **La carte de votre prochaine soirée, à l’accueil sur téléphone, est la même que dans Mes soirées**, avec son titre sur deux lignes au besoin et « En ce moment » pendant la soirée. Le compte à rebours dit « Dans 2 j » au lieu de « Commence dans 2 j ».
+- **Mes soirées et Paramètres affichent leur titre** en haut de page, comme les autres pages.
+- **Des textes plus nets** : la liste « À voir » porte ce nom partout (profil, accueil, réglage de visibilité), les notifications disent simplement ce qui s’est passé, sans emoji (« Alice a rejoint la soirée », « La soirée commence dans une heure »), le bilan Letterboxd accorde ses pluriels (« 1 film ajouté »), on écrit « récap » partout, la date d’un film à venir s’écrit en entier (« Le 20 décembre, vous regardez »), et quelques phrases qui répétaient l’écran ont disparu.
+- **Plus de cadre dans un cadre** : la fenêtre des cookies pose ses trois catégories à plat, l’analyse derrière un interrupteur, et dans Connexion et sécurité, « Adresse non confirmée » s’affiche sous l’adresse, le bouton pour renvoyer le courriel à côté.
+- **Les liens de retour disent où ils mènent** : « Accueil », le nom du groupe ou du membre, ou la page d’où vous venez (« Mes listes », le titre d’un film), au lieu d’un simple « Retour ». Ils ramènent à cette page, filtres et défilement compris.
+- **Les bons accords sur la page d’un groupe** : « Vous et Bob n’avez pas encore rejoint », « Vous, Léa et Sam venez ». Le badge du film gagnant dit « Gagnant » en entier, et la liste des membres prévenus d’une soirée ne vous compte plus.
+
+## [1.69.3] - 2026-12-14
+
+### Changed
+
+- **Installer l’app** : le lien du pied de page porte une icône, comme Code source et LinkedIn.
+
+### Fixed
+
+- **Menus utilisables au clavier** : le menu d’actions d’un film, le tri de la liste des films et le choix d’emoji d’un thème placent le focus sur leur premier choix dès l’ouverture, y compris quand l’appareil demande moins d’animations, et Échap le rend au bouton qui les a ouverts, dans tous les menus de l’application. Au lecteur d’écran, chaque bouton de vote annonce aussi son nombre de votes, et les compteurs du journal des versions se lisent mieux.
+
+## [1.69.2] - 2026-12-14
+
+### Changed
+
+- **Des pages plus légères** : les plateformes où voir les films de votre liste « À voir » arrivent plus vite, et l’accueil, la connexion comme les profils chargent leurs petites affiches à la bonne taille, jusqu’à 400 Ko de moins sur téléphone.
+- **Une fiche film qui ne saute plus** : les notes et les boutons restent en place pendant le chargement, le classement du top 500 et les avertissements se rangeant sous les boutons.
+
+## [1.69.1] - 2026-12-14
+
+### Security
+
+- **Retirer une passkey ou détacher Google ou GitHub demande une connexion récente**, mot de passe ou non : sur une session ouverte depuis plus de dix minutes, l’application demande de se reconnecter d’abord.
+- **Un invité sans compte ne peut plus être nommé co-hôte.** Un ami qui a rejoint la soirée avec son compte peut toujours l’être.
+- **Le lien qui permet à un invité de revenir dans sa soirée n’est plus conservé dans les journaux du serveur.**
+
+## [1.69.0] - 2026-12-13
+
+### Added
+
+- **Une app plus vivante** : les boutons s’enfoncent sous le doigt, le chiffre d’un vote roule, le classement glisse quand un film change de place et un film qu’un ami vient de proposer ou de voter s’éclaire. Les réactions apparaissent en rebondissant, les fenêtres et les feuilles se referment en douceur, le trait des onglets glisse et l’affiche d’un film vole jusqu’à sa fiche. Sur Android, le téléphone vibre brièvement au vote, aux réactions, à la proposition d’un film et à chaque part de la roue ; le réglage Vibrations, dans Apparence, les coupe. Tout reste immobile si votre appareil demande moins d’animations.
+
+## [1.68.0] - 2026-12-13
+
+### Added
+
+- **Plus d’infos sur la page d’un film** : la date de sortie en France, et « Au cinéma le… » pour un film pas encore sorti, le box-office et les studios. Pour une série, la chaîne, son statut (en cours, terminée, annulée) et la date du prochain épisode.
+
+### Changed
+
+- **Haut de la page d’un film désencombré** : un seul gros bouton Proposer, puis À voir, Vu, Favori, Listes et Partager en icônes sur une rangée. La bande-annonce se lance depuis l’affiche, les infos tiennent sur une ligne et les pastilles (top 500, avertissements) sur une autre. Le texte se lit mieux sur les fonds clairs, et chaque plateforme n’apparaît plus qu’une fois parmi les logos de streaming.
+
+## [1.67.4] - 2026-12-13
+
+### Changed
+
+- **Dossier technique réécrit** : il se lit comme une documentation et tient en trois fois moins de place. Il couvre la pile, l’architecture, six points techniques avec leur schéma et leurs liens vers le code, la sécurité, l’exploitation, les seuils qui bloquent une livraison et les choix techniques avec leur contrepartie.
+
+## [1.67.3] - 2026-12-13
+
+### Changed
+
+- **Pop-corn, la saga spatiale** : le texte qui défile dans les étoiles devient un film à part entière, avec une histoire bien plus longue sur le retour du pop-corn. Le film de science-fiction garde sa planète, sans texte.
+- **Quelques clins d’œil dans Pop-corn** : un vélo passe devant la pleine lune, un rocher poursuit un explorateur dans les montagnes et un aileron tourne autour du galion.
+
+## [1.67.2] - 2026-12-13
+
+### Changed
+
+- **Page de connexion revue** : elle reprend la mise en page de l’inscription, avec les affiches du moment en fond et le formulaire en feuille sur téléphone. Clé d’accès, Google et GitHub passent sous le formulaire.
+- **Affiches de fond plus variées** : sur l’accueil, la connexion et l’inscription, le mur d’affiches montre quatre fois plus de films, mélangés pour qu’une même affiche ne revienne pas juste à côté.
+
+## [1.67.1] - 2026-12-13
+
+### Changed
+
+- **Création d’une soirée plus simple** : la fenêtre ne demande plus que la date, avec qui (sans groupe ou un groupe, avec qui sera prévenu) et le nom. Les réglages restent repliés sous une ligne qui les résume, rangés en quatre groupes (participation, films acceptés, tirage, présentation), avec une phrase d’aide pour ceux qui ne s’expliquent pas seuls.
+- **Paramètres d’une soirée alignés sur la création** : mêmes blocs et mêmes groupes de réglages, toujours dépliés, sans feuille séparée sur téléphone.
+- **Thème imposé et ambiance s’ouvrent sur place** : plus de panneau qui déborde de la fenêtre ni de feuille par-dessus une feuille.
+- **Fenêtre « Soirée créée » à plat** : le menu « Ajouter au calendrier » s’y déplie en entier, Outlook et Apple Calendar compris.
+- **Sélecteurs redessinés** : les choix entre quelques options prennent un style en rail, dans toute l’application.
+
+## [1.67.0] - 2026-12-13
+
+### Added
+
+- **Rejoindre une soirée sans compte** : un prénom suffit pour entrer dans une soirée et y faire comme les autres (proposer, voter, réagir, noter). Un lien pour revenir retrouve votre place depuis un autre appareil ou navigateur, et ouvert depuis Snapchat ou Instagram, la soirée propose d’abord de passer dans Safari ou Chrome. Créer un compte ou se connecter ensuite garde la soirée, les votes et les notes. Une place d’invité s’oublie 90 jours après la dernière visite.
+
+## [1.66.2] - 2026-12-13
+
+### Changed
+
+- **Un nouveau badge Soutien** : à côté du pseudo, le badge des personnes qui ont fait un don prend la forme d’un ticket de cinéma, aligné sur le nom.
+
+## [1.66.1] - 2026-12-13
+
+### Changed
+
+- **Pop-corn aussi corsé sur téléphone que sur ordinateur** : sur téléphone, la salle est la même que sur ordinateur, en plus petit, et l’écran du jeu va d’un bord à l’autre. Les obstacles arrivent avec la même avance, alors qu’on avait jusqu’ici un quart de temps en moins pour les voir venir.
+
+### Fixed
+
+- **Pop-corn et classement entre amis** : ouvrir le profil d’un ami depuis le classement ferme maintenant la fenêtre du jeu.
+- **Score de Pop-corn lisible** : le score, le record et la série restent lisibles quand ils passent sur la lumière d’une applique.
+
+## [1.66.0] - 2026-12-13
+
+### Added
+
+- **Une nouvelle roue pour le tirage** : la roue reprend les couleurs de l’application, avec une couronne d’ampoules et une aiguille qui bascule à chaque part. Tous les titres s’écrivent à la même taille et les pourcentages disparaissent, la taille des parts suit toujours les votes. À l’arrêt, la part gagnante s’allume et son titre s’affiche sous la roue juste avant l’affiche. Le tirage a maintenant un son, qu’un bouton sur la roue coupe.
+
+### Fixed
+
+- **Un film tiré sans affiche** : l’icône qui remplace l’affiche manquante est de nouveau centrée dans la fenêtre du film tiré.
+
+## [1.65.3] - 2026-12-12
+
+### Changed
+
+- **Page profil moins large** : sur ordinateur, elle reprend la largeur qu’elle avait avant sa refonte, avec la même mise en page.
+
+## [1.65.2] - 2026-12-12
+
+### Changed
+
+- **Pop-corn retouché** : le petit pot court maintenant sur la ligne du pied de page, en plus petit et toujours dans sa version de base. La musique est plus discrète, le hall d’entrée plus court, les bandes-annonces prennent leur temps et la salle reste un peu éclairée pendant le film.
+
+## [1.65.1] - 2026-12-12
+
+### Changed
+
+- **La fenêtre du classement d’un groupe plus lisible** : tous les membres tiennent dans une seule liste, sans podium, avec leur barre et leur score. La stat se choisit dans une liste déroulante, comme sur la page, et son mode de calcul s’affiche à la demande.
+
+## [1.65.0] - 2026-12-12
+
+### Added
+
+- **Pop-corn, la grande séance** : le film projeté change à chaque partie parmi huit genres (western, horreur, science-fiction, pirates, dinosaures, film noir, romance, aventure), des bandes-annonces et un générique redessinés, une musique 8 bits discrète à couper d’un bouton, de nouveaux obstacles, des spectateurs qui se lèvent à plusieurs, deux bonus rares (ticket VIP qui encaisse un choc, aimant à pop-corns) et un écran de fin qui détaille la partie. La difficulté monte plus loin, et la séance de la semaine laisse la place à un seul record, celui de tous les temps. En bas de chaque page, un petit pot court sur place : un clic lance la partie.
+
+## [1.64.3] - 2026-12-12
+
+### Changed
+
+- **Toutes les envies communes d’un groupe sur une page** : « Tout voir » ouvre une page avec chaque film que plusieurs membres veulent voir, toujours à ajouter d’un geste à la liste du groupe.
+
+### Fixed
+
+- **Page d’un groupe plus lisible** : le lien « Mes groupes » reste lisible sur la bannière, toute la carte d’une soirée à venir réagit au survol, et la barre de défilement des listes déroulantes prend les couleurs de l’application.
+
+## [1.64.2] - 2026-12-12
+
+### Changed
+
+- **La page profil revue** : le nom et le bouton Suivre se posent sur le bas de la bannière, les quatre chiffres clés (soirées, films proposés, films gagnants, semaines de suite) se rangent à droite, et chaque chiffre n’apparaît plus qu’une fois. Les statistiques gardent le rythme des soirées et les cinq genres préférés, la page s’élargit sur ordinateur, et un profil sans bannière prend une bande de sa couleur.
+
+## [1.64.1] - 2026-12-12
+
+### Changed
+
+- **Le bilan de l’année dans le menu du compte** : votre bilan personnel ne s’affiche plus sur l’accueil. Il s’ouvre depuis le menu du compte, qu’une pastille signale tant que vous ne l’avez pas ouvert. Les cartes du bilan se partagent directement, sans bouton de téléchargement.
+
+## [1.64.0] - 2026-12-12
+
+### Added
+
+- **Une inscription soignée et un compte prêt en quelques écrans** : la page Inscription se pose sur un mur d’affiches et ne demande plus qu’un e-mail et un mot de passe. Juste après l’inscription, par e-mail, passkey, Google ou GitHub, un parcours d’accueil vous guide écran par écran : nom et pseudo, photo, bannière, thème et échelle des notes, Letterboxd, notifications et installation de l’app. Chaque étape se passe, « Terminer plus tard » vous laisse le reprendre depuis l’accueil, et une inscription depuis une invitation vous demande seulement votre nom avant de vous ramener à la soirée.
+
+## [1.63.0] - 2026-12-12
+
+### Added
+
+- **La page d’un groupe revue** : sur ordinateur, elle passe en deux colonnes, avec les membres, les chiffres, le bilan et le podium du classement sur le côté, sans onglets. L’historique montre toutes les soirées terminées, même sans film retenu, avec qui était là et les notes. Un nouveau bloc « Envies communes » réunit les films que plusieurs membres ont dans leur liste À voir publique, à ajouter d’un geste à la liste du groupe.
+
+## [1.62.4] - 2026-12-12
+
+### Changed
+
+- **Cadres d’avatar partout** : le cadre choisi entoure aussi la photo dans l’en-tête, sur les films proposés, les notes et les participants d’une soirée, dans les notifications, la recherche, les invitations, les listes, les groupes et le classement Pop-corn.
+
+## [1.62.3] - 2026-12-12
+
+### Fixed
+
+- **Les logos des plateformes redeviennent cliquables dans une soirée** : dans la liste des films, un appui sur un logo ouvre de nouveau la page où regarder le film.
+
+## [1.62.2] - 2026-12-12
+
+### Changed
+
+- **Pop-corn plus soigné** : le pot ne laisse plus dépasser de grains sur les côtés, les points lumineux qui défilaient dans la salle ont disparu, la partie n’a plus de cadre de sélection quand on appuie sur Espace, et le son est activé par défaut.
+
+## [1.62.1] - 2026-12-12
+
+### Changed
+
+- **Pop-corn dans le pied de page** : le mini-jeu se lance aussi depuis le lien Mini-jeu Pop-corn, en bas de chaque page.
+
+## [1.62.0] - 2026-12-12
+
+### Added
+
+- **Le top 500 Letterboxd** : le classement officiel des 500 films les mieux notés sur Letterboxd a sa page, avec la date de sa dernière mise à jour, et s’enregistre dans Mes listes. Une fois enregistré, chaque film classé porte sa place sur ses cartes partout dans l’app, réglable depuis la liste, et sa fiche rappelle sa place dans le top.
+
+## [1.61.0] - 2026-12-12
+
+### Added
+
+- **Des cadres d’avatar à débloquer** : neuf cadres se gagnent en jouant (record de semaines de suite, soirées suivies ou organisées, films proposés tirés au sort, films notés en soirée, record au Pop-corn) ou en soutenant Movie Picker sur Ko-fi. Choisissez le vôtre dans l’onglet Cadre de la fenêtre Avatar : tout le monde le voit, sur votre profil comme dans les soirées, avec une petite animation à l’ouverture.
+
+### Changed
+
+- **La frise du dossier technique** : les cadres d’avatar quittent ce qui vient ensuite.
+
+## [1.60.0] - 2026-12-12
+
+### Added
+
+- **Prévenu quand un film arrive en streaming** : quand un film de la liste « À voir ensemble » d’un de vos groupes, ou de votre liste « À voir », arrive sur une plateforme d’abonnement en France, une notification le signale. Son bouton « Créer une soirée » ouvre une nouvelle soirée où le film sera proposé dès la création. Un réglage des notifications permet de couper ces alertes.
+
+### Changed
+
+- **La frise du dossier technique** : l’alerte d’arrivée en streaming quitte ce qui vient ensuite.
+
 ## [1.59.1] - 2026-12-11
 
 ### Changed
@@ -1525,7 +1854,51 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.79.0...HEAD
+[1.79.0]: https://github.com/Affy657/Movie-Picker/compare/v1.78.0...v1.79.0
+[1.78.0]: https://github.com/Affy657/Movie-Picker/compare/v1.77.0...v1.78.0
+[1.77.0]: https://github.com/Affy657/Movie-Picker/compare/v1.76.1...v1.77.0
+[1.76.1]: https://github.com/Affy657/Movie-Picker/compare/v1.76.0...v1.76.1
+[1.76.0]: https://github.com/Affy657/Movie-Picker/compare/v1.75.1...v1.76.0
+[1.75.1]: https://github.com/Affy657/Movie-Picker/compare/v1.75.0...v1.75.1
+[1.75.0]: https://github.com/Affy657/Movie-Picker/compare/v1.74.2...v1.75.0
+[1.74.2]: https://github.com/Affy657/Movie-Picker/compare/v1.74.1...v1.74.2
+[1.74.1]: https://github.com/Affy657/Movie-Picker/compare/v1.74.0...v1.74.1
+[1.74.0]: https://github.com/Affy657/Movie-Picker/compare/v1.73.0...v1.74.0
+[1.73.0]: https://github.com/Affy657/Movie-Picker/compare/v1.72.0...v1.73.0
+[1.72.0]: https://github.com/Affy657/Movie-Picker/compare/v1.71.0...v1.72.0
+[1.71.0]: https://github.com/Affy657/Movie-Picker/compare/v1.70.0...v1.71.0
+[1.70.0]: https://github.com/Affy657/Movie-Picker/compare/v1.69.4...v1.70.0
+[1.69.4]: https://github.com/Affy657/Movie-Picker/compare/v1.69.3...v1.69.4
+[1.69.3]: https://github.com/Affy657/Movie-Picker/compare/v1.69.2...v1.69.3
+[1.69.2]: https://github.com/Affy657/Movie-Picker/compare/v1.69.1...v1.69.2
+[1.69.1]: https://github.com/Affy657/Movie-Picker/compare/v1.69.0...v1.69.1
+[1.69.0]: https://github.com/Affy657/Movie-Picker/compare/v1.68.0...v1.69.0
+[1.68.0]: https://github.com/Affy657/Movie-Picker/compare/v1.67.4...v1.68.0
+[1.67.4]: https://github.com/Affy657/Movie-Picker/compare/v1.67.3...v1.67.4
+[1.67.3]: https://github.com/Affy657/Movie-Picker/compare/v1.67.2...v1.67.3
+[1.67.2]: https://github.com/Affy657/Movie-Picker/compare/v1.67.1...v1.67.2
+[1.67.1]: https://github.com/Affy657/Movie-Picker/compare/v1.67.0...v1.67.1
+[1.67.0]: https://github.com/Affy657/Movie-Picker/compare/v1.66.2...v1.67.0
+[1.66.2]: https://github.com/Affy657/Movie-Picker/compare/v1.66.1...v1.66.2
+[1.66.1]: https://github.com/Affy657/Movie-Picker/compare/v1.66.0...v1.66.1
+[1.66.0]: https://github.com/Affy657/Movie-Picker/compare/v1.65.3...v1.66.0
+[1.65.3]: https://github.com/Affy657/Movie-Picker/compare/v1.65.2...v1.65.3
+[1.65.2]: https://github.com/Affy657/Movie-Picker/compare/v1.65.1...v1.65.2
+[1.65.1]: https://github.com/Affy657/Movie-Picker/compare/v1.65.0...v1.65.1
+[1.65.0]: https://github.com/Affy657/Movie-Picker/compare/v1.64.3...v1.65.0
+[1.64.3]: https://github.com/Affy657/Movie-Picker/compare/v1.64.2...v1.64.3
+[1.64.2]: https://github.com/Affy657/Movie-Picker/compare/v1.64.1...v1.64.2
+[1.64.1]: https://github.com/Affy657/Movie-Picker/compare/v1.64.0...v1.64.1
+[1.64.0]: https://github.com/Affy657/Movie-Picker/compare/v1.63.0...v1.64.0
+[1.63.0]: https://github.com/Affy657/Movie-Picker/compare/v1.62.4...v1.63.0
+[1.62.4]: https://github.com/Affy657/Movie-Picker/compare/v1.62.3...v1.62.4
+[1.62.3]: https://github.com/Affy657/Movie-Picker/compare/v1.62.2...v1.62.3
+[1.62.2]: https://github.com/Affy657/Movie-Picker/compare/v1.62.1...v1.62.2
+[1.62.1]: https://github.com/Affy657/Movie-Picker/compare/v1.62.0...v1.62.1
+[1.62.0]: https://github.com/Affy657/Movie-Picker/compare/v1.61.0...v1.62.0
+[1.61.0]: https://github.com/Affy657/Movie-Picker/compare/v1.60.0...v1.61.0
+[1.60.0]: https://github.com/Affy657/Movie-Picker/compare/v1.59.1...v1.60.0
 [1.59.1]: https://github.com/Affy657/Movie-Picker/compare/v1.59.0...v1.59.1
 [1.59.0]: https://github.com/Affy657/Movie-Picker/compare/v1.58.0...v1.59.0
 [1.58.0]: https://github.com/Affy657/Movie-Picker/compare/v1.57.0...v1.58.0

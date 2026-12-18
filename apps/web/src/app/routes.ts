@@ -40,6 +40,22 @@ function moviePagePath({ tmdbId, mediaType = 'movie', title }: MoviePageRef, nig
 
 export const RATE_QUERY_PARAM = 'rate';
 
+export const PROPOSED_MOVIE_QUERY_PARAM = 'movie';
+
+export const PROPOSED_MEDIA_TYPE_QUERY_PARAM = 'mediaType';
+
+export const GROUP_QUERY_PARAM = 'group';
+
+export interface ProposedTitle {
+  tmdbId: number;
+  mediaType: MovieMediaType;
+}
+
+function createEventProposing({ tmdbId, mediaType }: ProposedTitle, groupId?: string | null) {
+  const proposing = `/new?${PROPOSED_MOVIE_QUERY_PARAM}=${tmdbId}&${PROPOSED_MEDIA_TYPE_QUERY_PARAM}=${mediaType}`;
+  return groupId ? `${proposing}&${GROUP_QUERY_PARAM}=${encodeURIComponent(groupId)}` : proposing;
+}
+
 export const JOIN_QUERY_PARAM = 'rejoindre';
 
 export const FAVORITES_ANCHOR = 'favoris';
@@ -47,8 +63,10 @@ export const FAVORITES_ANCHOR = 'favoris';
 export const ROUTES = {
   home: '/',
   createEvent: '/new',
+  createEventProposing,
   login: '/login',
   register: '/register',
+  welcome: '/bienvenue',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset',
   verifyEmail: '/verify-email',
@@ -82,6 +100,8 @@ export const ROUTES = {
   group: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}`,
   groupWatchlistPattern: '/groupes/:groupId/a-voir-ensemble',
   groupWatchlist: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}/a-voir-ensemble`,
+  groupSharedWishesPattern: '/groupes/:groupId/envies-communes',
+  groupSharedWishes: (groupId: string) => `/groupes/${encodeURIComponent(groupId)}/envies-communes`,
   groupYearReviewPattern: '/groupes/:groupId/bilan/:year',
   groupYearReview: (groupId: string, year: number) =>
     `/groupes/${encodeURIComponent(groupId)}/bilan/${year}`,
@@ -93,6 +113,7 @@ export const ROUTES = {
   privacyPolicy: '/politique-de-confidentialite',
   donate: '/soutenir',
   tech: '/tech',
+  apiDocs: '/tech/api',
   releaseNotes: '/nouveautes',
   serviceStatus: '/statut',
   notifications: '/notifications',
@@ -100,6 +121,8 @@ export const ROUTES = {
 
   movieSearch: '/films/recherche',
   movieCollections: '/films/collections',
+  showcaseThemes: '/films/themes',
+  letterboxdTop: '/films/top-500-letterboxd',
   showcaseTrending: '/films/tendances',
 
   showcaseTrendingForGenre: (genreId?: number) =>

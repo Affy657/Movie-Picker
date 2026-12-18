@@ -1,8 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Link, MemoryRouter } from 'react-router';
 import { LocaleProvider } from '@/shared/i18n';
-import { RAPID_TAP_WINDOW_MS, usePopcornTap } from '@/shared/contexts/PopcornTapContext';
+import {
+  RAPID_TAP_WINDOW_MS,
+  usePopcornOpen,
+  usePopcornTap,
+} from '@/shared/contexts/PopcornTapContext';
 import PopcornHost from './PopcornHost';
 
 const gameFails = vi.hoisted(() => ({ next: false }));
@@ -10,7 +15,12 @@ const gameFails = vi.hoisted(() => ({ next: false }));
 vi.mock('@/features/popcorn/PopcornGame', () => ({
   default: function FakeGame() {
     if (gameFails.next) throw new Error('jeu cassé');
-    return <p>Partie en cours</p>;
+    return (
+      <>
+        <p>Partie en cours</p>
+        <Link to="/u/lea">Léa</Link>
+      </>
+    );
   },
 }));
 
@@ -28,13 +38,25 @@ function Tapper() {
   );
 }
 
+function Opener() {
+  const open = usePopcornOpen();
+  return (
+    <button type="button" onClick={open}>
+      Mini-jeu
+    </button>
+  );
+}
+
 function renderHost() {
   return render(
-    <LocaleProvider>
-      <PopcornHost>
-        <Tapper />
-      </PopcornHost>
-    </LocaleProvider>
+    <MemoryRouter>
+      <LocaleProvider>
+        <PopcornHost>
+          <Tapper />
+          <Opener />
+        </PopcornHost>
+      </LocaleProvider>
+    </MemoryRouter>
   );
 }
 
@@ -50,6 +72,22 @@ describe('PopcornHost', () => {
     expect(await screen.findByRole('dialog', { name: 'Pop-corn' })).toBeInTheDocument();
     expect(screen.getByText('Partie en cours')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /fermer/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens the game with a single click on a visible entry point', async () => {
+    const user = userEvent.setup();
+    renderHost();
+    await user.click(screen.getByRole('button', { name: 'Mini-jeu' }));
+    expect(await screen.findByRole('dialog', { name: 'Pop-corn' })).toBeInTheDocument();
+    expect(screen.getByText('Partie en cours')).toBeInTheDocument();
+  });
+
+  it('closes the game when a link in it leads to another page', async () => {
+    const user = userEvent.setup();
+    renderHost();
+    await user.click(screen.getByRole('button', { name: 'Mini-jeu' }));
+    await user.click(await screen.findByRole('link', { name: 'Léa' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

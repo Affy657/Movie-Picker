@@ -16,7 +16,7 @@ type NightDateFieldProps = {
   max?: string;
   today: string;
   error?: string;
-  notice?: string;
+  notice?: ReactNode;
   disabled?: boolean;
   children?: ReactNode;
 };

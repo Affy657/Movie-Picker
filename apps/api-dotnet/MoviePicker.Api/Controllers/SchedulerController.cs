@@ -8,6 +8,7 @@ using MoviePicker.Api.Application.UseCases.FinishedEvents;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Application.UseCases.RecurringEvents;
+using MoviePicker.Api.Application.UseCases.ServiceStatus;
 using MoviePicker.Api.Infrastructure.Web;
 
 namespace MoviePicker.Api.Controllers;
@@ -19,6 +20,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class SchedulerController : ControllerBase
 {
     [HttpPost("event-reminders")]
+    [EndpointSummary("Send the movie night reminders (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -33,6 +35,7 @@ public sealed class SchedulerController : ControllerBase
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.DeliveryFailures > 0, ct);
 
     [HttpPost("recurring-events")]
+    [EndpointSummary("Create the next occurrence of recurring movie nights (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -47,6 +50,7 @@ public sealed class SchedulerController : ControllerBase
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.Failed > 0, ct);
 
     [HttpPost("finished-events")]
+    [EndpointSummary("Process the movie nights that just ended (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -61,6 +65,7 @@ public sealed class SchedulerController : ControllerBase
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.Failed > 0, ct);
 
     [HttpPost("warm-catalog")]
+    [EndpointSummary("Warm the movie catalog cache (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
@@ -73,6 +78,21 @@ public sealed class SchedulerController : ControllerBase
         [FromServices] ICatalogWarmPass pass,
         CancellationToken ct) =>
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.Failed > 0, ct);
+
+    [HttpPost("service-status")]
+    [EndpointSummary("Record a sample of the service status history (scheduler)")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
+    [ProducesResponseType(typeof(ServiceStatusProbePassResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public Task<IActionResult> RunServiceStatusProbe(
+        [FromServices] ISchedulerCallerAuthenticator authenticator,
+        [FromServices] IServiceStatusProbePass pass,
+        CancellationToken ct) =>
+        RunPassAsync(authenticator, () => pass.RunAsync(ct), _ => false, ct);
 
     private async Task<IActionResult> RunPassAsync<TResult>(
         ISchedulerCallerAuthenticator authenticator,
@@ -92,6 +112,7 @@ public sealed class SchedulerController : ControllerBase
     }
 
     [HttpPost("rating-reminders")]
+    [EndpointSummary("Send the rating reminders (scheduler)")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
     [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]

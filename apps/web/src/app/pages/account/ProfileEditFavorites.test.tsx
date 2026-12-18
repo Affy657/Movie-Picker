@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeEach, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import type { UserProfile } from '@/features/auth/types';
@@ -13,6 +12,7 @@ import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { setSessionHint } from '@/features/auth/session-hint';
 import type { FavoriteTitle } from '@/shared/types/movie';
+import { server } from '@/mocks/server';
 
 const HEAT: FavoriteTitle = {
   tmdbId: 949,
@@ -98,15 +98,11 @@ async function openSearch(user: ReturnType<typeof userEvent.setup>, query: strin
 }
 
 describe('ProfileEditFavorites (MSW)', () => {
-  const server = setupServer();
   let me: UserProfile;
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.restoreAllMocks();
   });
-  afterAll(() => server.close());
 
   beforeEach(() => {
     setSessionHint();

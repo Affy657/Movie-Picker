@@ -18,6 +18,7 @@ import type { LocaleCode } from '@/shared/i18n/locales';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { normalizeListName } from '@/features/library/utils/listName';
 import styles from './MembersDialog.module.css';
+import type { AvatarFrameId } from '@/shared/components/AvatarFrameRing';
 
 export type MembersCopy = 'lists.members' | 'groups.members';
 
@@ -71,6 +72,7 @@ export interface MembersPerson {
   handle: string | null;
   displayName: string;
   avatarId: string;
+  avatarFrame?: AvatarFrameId | null;
 }
 
 export interface MembersRosterMember extends MembersPerson {
@@ -175,7 +177,14 @@ function MemberRow({
     <PersonRow
       rowRef={rowRef}
       tabIndex={-1}
-      avatar={<Avatar avatarId={person.avatarId} pseudo={person.displayName} size="md" />}
+      avatar={
+        <Avatar
+          avatarId={person.avatarId}
+          pseudo={person.displayName}
+          size="md"
+          frame={person.avatarFrame}
+        />
+      }
       name={name}
       detail={detail}
       action={action}

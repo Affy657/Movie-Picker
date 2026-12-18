@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ROUTES } from '@/app/routes';
-import { StoryShareActions, useStoryFileShare } from '@/features/events/story/storySharePanel';
+import { StoryShareButton, useStoryFileShare } from '@/features/events/story/storySharePanel';
 import { ApiError, getErrorMessage } from '@/shared/api/apiError';
 import { buttonClass } from '@/shared/components/Button';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
@@ -17,6 +17,7 @@ import {
 import type { YearReviewCards } from '@/features/groups/yearReview/useYearReviewCards';
 import { usePersonalYearReview } from '@/features/groups/yearReview/useYearReview';
 import { personalYearReviewDeck } from '@/features/groups/yearReview/personalYearReviewSpec';
+import { markYearReviewOpened } from '@/features/groups/yearReview/yearReviewOpened';
 
 const YEAR_PATTERN = /^\d{4}$/;
 const NOT_OPEN = 'year_review_not_found';
@@ -28,7 +29,7 @@ function CardShare({ year, cards }: Readonly<{ year: number; cards: YearReviewCa
     url: globalThis.location.origin,
     surface: 'profile',
   });
-  return <StoryShareActions image={cards.image} fileShare={fileShare} />;
+  return <StoryShareButton image={cards.image} fileShare={fileShare} />;
 }
 
 export default function PersonalYearReviewPage() {
@@ -71,11 +72,33 @@ export default function PersonalYearReviewPage() {
   }
 
   return (
-    <YearReviewStory
+    <PersonalYearReviewStory
+      year={review.year}
       deck={deck}
       ariaLabel={title}
       onClose={() => navigate(ROUTES.home)}
-      renderActions={(cards) => <CardShare year={review.year} cards={cards} />}
+    />
+  );
+}
+
+function PersonalYearReviewStory({
+  year,
+  deck,
+  ariaLabel,
+  onClose,
+}: Readonly<{
+  year: number;
+  deck: ReturnType<typeof personalYearReviewDeck>;
+  ariaLabel: string;
+  onClose: () => void;
+}>) {
+  useEffect(() => markYearReviewOpened(year), [year]);
+  return (
+    <YearReviewStory
+      deck={deck}
+      ariaLabel={ariaLabel}
+      onClose={onClose}
+      renderActions={(cards) => <CardShare year={year} cards={cards} />}
     />
   );
 }

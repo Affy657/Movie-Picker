@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react';
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { delay, http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { mockWatchlistItem, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
@@ -13,6 +12,7 @@ import ProfileMoviesSection from './ProfileMoviesSection';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import type { FavoriteTitle } from '@/shared/types/movie';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const HEAT: FavoriteTitle = {
   tmdbId: 949,
@@ -56,14 +56,11 @@ function watched(tmdbId: number, title: string, watchedAt: string) {
 }
 
 describe('ProfileMoviesSection (MSW)', () => {
-  const server = setupServer(authMeGuestHandler);
+  setBaseHandlers(authMeGuestHandler);
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
   afterEach(() => {
-    server.resetHandlers();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   const inceptionHandler = http.get(`${TEST_API_V1}/users/alice/watched-movies`, () =>
     apiJson<'UserWatchedMoviesResponse'>({
@@ -579,7 +576,7 @@ describe('ProfileMoviesSection (MSW)', () => {
 
     const favorites = await screen.findByRole('heading', { name: 'Ses favoris' });
     const watchedRow = await screen.findByRole('heading', { name: 'Films vus sur Movie Picker 1' });
-    const watchlistRow = screen.getByRole('link', { name: /sa watchlist/i });
+    const watchlistRow = screen.getByRole('link', { name: /^à voir/i });
     expect(
       favorites.compareDocumentPosition(watchedRow) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
@@ -618,9 +615,9 @@ describe('ProfileMoviesSection (MSW)', () => {
 
       renderSection('alice', [], { watchlist: { count: 12, isHidden: false } });
 
-      expect(await screen.findByRole('heading', { name: 'Sa watchlist 12' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'À voir 12' })).toBeInTheDocument();
       expect(await screen.findByRole('heading', { name: 'Dune', level: 3 })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /tout voir sa watchlist/i })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /tout voir à voir/i })).toHaveAttribute(
         'href',
         '/u/alice/watchlist'
       );
@@ -639,8 +636,8 @@ describe('ProfileMoviesSection (MSW)', () => {
 
       renderSection('alice', [], { watchlist: { count: 12, isHidden: false } });
 
-      await screen.findByRole('heading', { name: 'Sa watchlist 12' });
-      expect(screen.getByRole('status')).toHaveTextContent('Chargement de la watchlist…');
+      await screen.findByRole('heading', { name: 'À voir 12' });
+      expect(screen.getByRole('status')).toHaveTextContent('Chargement des films à voir…');
     });
 
     it('says the watchlist could not load and loads it again on demand', async () => {
@@ -673,11 +670,15 @@ describe('ProfileMoviesSection (MSW)', () => {
 
       renderSection('alice', [], { watchlist: { count: 12, isHidden: false } });
 
-      expect(await screen.findByText('La watchlist n’a pas pu être chargée.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Les films à voir n’ont pas pu être chargés.')
+      ).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Réessayer' }));
 
       expect(await screen.findByRole('heading', { name: 'Dune', level: 3 })).toBeInTheDocument();
-      expect(screen.queryByText('La watchlist n’a pas pu être chargée.')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('Les films à voir n’ont pas pu être chargés.')
+      ).not.toBeInTheDocument();
     });
 
     it('shows nothing to a visitor when the watchlist is empty', async () => {
@@ -707,13 +708,13 @@ describe('ProfileMoviesSection (MSW)', () => {
 
       renderSection('alice', [], { isOwnProfile: true, watchlist: { count: 12, isHidden: true } });
 
-      expect(await screen.findByRole('heading', { name: 'Ma watchlist 12' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'À voir 12' })).toBeInTheDocument();
       expect(screen.getByText('Masquée')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Rendre visible' })).toHaveAttribute(
         'href',
         '/watchlist'
       );
-      expect(screen.getByRole('link', { name: /tout voir ma watchlist/i })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /tout voir à voir/i })).toHaveAttribute(
         'href',
         '/watchlist'
       );
@@ -730,10 +731,10 @@ describe('ProfileMoviesSection (MSW)', () => {
 
       renderSection('alice', [], { watchlist: { count: 1, isHidden: false } });
 
-      const row = await screen.findByRole('link', { name: /sa watchlist/i });
+      const row = await screen.findByRole('link', { name: /^à voir/i });
       expect(row).toHaveAttribute('href', '/u/alice/watchlist');
       expect(row).toHaveTextContent('1 film à voir');
-      expect(screen.queryByRole('heading', { name: /sa watchlist/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: /^à voir/i })).not.toBeInTheDocument();
     });
 
     it('tells me my watchlist is empty instead of hiding it from me', async () => {
@@ -745,7 +746,7 @@ describe('ProfileMoviesSection (MSW)', () => {
 
       renderSection('alice', [], { isOwnProfile: true, watchlist: { count: 0, isHidden: false } });
 
-      expect(await screen.findByRole('heading', { name: 'Ma watchlist' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'À voir' })).toBeInTheDocument();
       expect(screen.getByText('Aucun film à voir')).toBeInTheDocument();
       expect(screen.queryByText('Masquée')).not.toBeInTheDocument();
     });

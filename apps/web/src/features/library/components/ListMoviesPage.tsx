@@ -16,6 +16,7 @@ import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import type { RandomPickSource } from '@/shared/analytics/usageCounts';
 import { useHistoryEntryState } from '@/shared/hooks/useHistoryEntryState';
 import { useIdlePrefetch } from '@/shared/hooks/useIdlePrefetch';
+import { useRemovalSlide } from '@/shared/hooks/useRemovalSlide';
 import { randomIndex } from '@/shared/utils/random';
 import { safeLocalStorageGet, safeLocalStorageSet } from '@/shared/utils/safeStorage';
 import { ROUTES } from '@/app/routes';
@@ -24,7 +25,7 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import AddMoviePanel from '@/features/movies/components/AddMoviePanel';
 import PosterFan from '@/features/movies/components/PosterFan';
 import { posterStackSources } from '@/features/movies/utils/posterStack';
-import type { AddMovieFormProps } from '@/features/movies/components/AddMovieForm';
+import type { AddMovieFormProps } from '@/features/movies/components/addMovieFormTypes';
 import { toCollectionToolbarProps } from '@/features/movies/components/FilteredCollectionLayout';
 import MovieListFilteredLayout from '@/features/movies/components/MovieListFilteredLayout';
 import MovieBrowseCard, {
@@ -256,7 +257,9 @@ export interface ListMoviesCardActions<T extends LibraryEntry> {
     onSelect: (entry: T) => void;
   };
   canRemove?: (entry: T) => boolean;
+  toggleRemovesEntry?: boolean;
   leadingBadge?: (entry: T) => ReactNode;
+  letterboxdRank?: (entry: T) => number | null;
   isWatched?: (entry: T) => boolean;
   contributor?: {
     columnLabel: string;
@@ -281,6 +284,7 @@ export interface ListMoviesHeaderSlots {
   menu?: ReactNode;
   letterboxdSynced?: boolean;
   isPublic?: boolean;
+  metaExtra?: ReactNode;
 }
 
 interface ListMoviesToolbarOptions<T extends LibraryEntry> {
@@ -294,7 +298,7 @@ function ListMeta({
   slots,
 }: Readonly<{ subtitle: string | null; slots?: ListMoviesHeaderSlots }>) {
   const { t } = useTranslation();
-  if (!subtitle && !slots?.isPublic && !slots?.letterboxdSynced) return null;
+  if (!subtitle && !slots?.isPublic && !slots?.letterboxdSynced && !slots?.metaExtra) return null;
   return (
     <p className={styles.meta}>
       {subtitle ? <span>{subtitle}</span> : null}
@@ -310,6 +314,7 @@ function ListMeta({
           <span className={styles.metaText}>{t('lists.page.letterboxdSynced')}</span>
         </span>
       ) : null}
+      {slots?.metaExtra}
     </p>
   );
 }
@@ -512,6 +517,9 @@ export default function ListMoviesPage<T extends LibraryEntry>({
   });
 
   const activeFilterCount = toolbar.activeFilterChips.length;
+  const listSectionRef = useRef<HTMLElement>(null);
+  const shownKeys = toolbar.visibleItems.map((item) => itemKey(item.tmdbId, item.mediaType));
+  const leaveList = useRemovalSlide(listSectionRef, shownKeys, !!error);
   const openAddPanel = () => setAddPanelOpen(true);
   const listView = viewMode === 'list';
   const withAvailability = availabilityPending !== undefined;
@@ -528,9 +536,12 @@ export default function ListMoviesPage<T extends LibraryEntry>({
   const renderItem = (item: T, index: number) => {
     const remove = card.remove;
     const removable = !!remove && (card.canRemove?.(item) ?? true);
+    const key = itemKey(item.tmdbId, item.mediaType);
+    const toggleWatchlist = () => card.onToggleWatchlist(item);
     return (
       <MovieBrowseCard
-        key={itemKey(item.tmdbId, item.mediaType)}
+        key={key}
+        flipKey={key}
         item={item}
         layout={listView ? 'row' : 'grid'}
         isMobile={isMobile}
@@ -542,14 +553,17 @@ export default function ListMoviesPage<T extends LibraryEntry>({
         eager={listView && index < 3}
         dimmed={!!dimWatched?.enabled && !!isWatched?.(item)}
         leadingBadge={card.leadingBadge?.(item)}
+        letterboxdRank={card.letterboxdRank?.(item)}
         contributor={card.contributor ? card.contributor.of(item) : undefined}
-        onToggleWatchlist={() => card.onToggleWatchlist(item)}
+        onToggleWatchlist={
+          card.toggleRemovesEntry ? () => leaveList(key, toggleWatchlist) : toggleWatchlist
+        }
         removeFromList={
           removable
             ? {
                 label: remove.label,
                 ariaLabel: remove.ariaLabel(item.title),
-                onSelect: () => remove.onSelect(item),
+                onSelect: () => leaveList(key, () => remove.onSelect(item)),
               }
             : undefined
         }
@@ -627,7 +641,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
         />
       ) : null}
 
-      <section className="section">
+      <section ref={listSectionRef} className="section">
         <h2 className="visually-hidden">{labels.listAria}</h2>
 
         {error ? (

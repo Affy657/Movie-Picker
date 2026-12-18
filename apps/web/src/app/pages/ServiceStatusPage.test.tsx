@@ -1,16 +1,16 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { onlineManager } from '@tanstack/react-query';
-import { setupServer } from 'msw/node';
 import { delay, http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
-import { TEST_API_BASE } from '@/mocks/handlers';
+import { TEST_API_BASE, TEST_API_V1 } from '@/mocks/handlers';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { APP_VERSION } from '@/shared/appVersion';
 import { ROUTES } from '@/app/routes';
 import ServiceStatusPage from '@/app/pages/ServiceStatusPage';
+import { server, setBaseHandlers } from '@/mocks/server';
 
 const READY_URL = `${TEST_API_BASE}/health/ready`;
 
@@ -32,16 +32,43 @@ const answersDatabaseDown = () =>
   http.get(READY_URL, () => apiJson<'HealthReadyResponse'>(DATABASE_DOWN, { status: 503 }));
 const doesNotAnswer = () => http.get(READY_URL, () => HttpResponse.error());
 
-const server = setupServer();
+const HISTORY_URL = `${TEST_API_V1}/status/history`;
 
-beforeAll(() => server.listen());
+type HistoryDay = ApiSchemas['ServiceStatusDayResponse'];
+
+const UNMEASURED = { measuredMinutes: 0, downMinutes: 0 };
+const FULL_DAY = { measuredMinutes: 1440, downMinutes: 0 };
+
+function historyDays(count: number, overrides: Record<number, Partial<HistoryDay>> = {}) {
+  return Array.from({ length: count }, (_, index): HistoryDay => {
+    const date = new Date(Date.UTC(2026, 8, 19 + index)).toISOString().slice(0, 10);
+    return {
+      date,
+      site: UNMEASURED,
+      api: UNMEASURED,
+      database: UNMEASURED,
+      medianLatencyMs: null,
+      versions: [],
+      ...overrides[index],
+    };
+  });
+}
+
+const EMPTY_HISTORY: ApiSchemas['ServiceStatusHistoryResponse'] = {
+  days: historyDays(90),
+  incidents: [],
+};
+
+const answersHistory = (history: ApiSchemas['ServiceStatusHistoryResponse']) =>
+  http.get(HISTORY_URL, () => apiJson<'ServiceStatusHistoryResponse'>(history));
+
+setBaseHandlers(answersHistory(EMPTY_HISTORY));
+
 afterEach(() => {
-  server.resetHandlers();
   onlineManager.setOnline(true);
   localStorage.removeItem('moviepicker-locale');
   vi.useRealTimers();
 });
-afterAll(() => server.close());
 
 function renderPage() {
   return render(
@@ -191,5 +218,105 @@ describe('ServiceStatusPage', () => {
 
     expect(await screen.findByText('All systems working')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Service status', level: 1 })).toBeInTheDocument();
+  });
+  describe('history', () => {
+    const measuredDay = { site: FULL_DAY, api: FULL_DAY, database: FULL_DAY };
+
+    it('shows the share of time each service answered over the days measured so far', async () => {
+      server.use(
+        answersReady(),
+        answersHistory({
+          days: historyDays(90, {
+            88: { ...measuredDay, medianLatencyMs: 140, versions: ['1.75.0'] },
+            89: {
+              ...measuredDay,
+              api: { measuredMinutes: 1440, downMinutes: 25 },
+              medianLatencyMs: 162,
+              versions: ['1.75.0', '1.76.0'],
+            },
+          }),
+          incidents: [
+            {
+              component: 'api',
+              startedAt: '2026-12-17T02:10:00Z',
+              endedAt: '2026-12-17T02:35:00Z',
+              durationMinutes: 25,
+              version: '1.75.0',
+            },
+          ],
+        })
+      );
+
+      renderPage();
+
+      expect(await screen.findByText('99,13 % sur 2 jours')).toBeInTheDocument();
+      expect(screen.getAllByText('100 % sur 2 jours')).toHaveLength(2);
+      expect(screen.getByText('162 ms')).toBeInTheDocument();
+      const incidents = screen.getByRole('region', { name: 'Incidents' });
+      expect(within(incidents).getByText('API indisponible')).toBeInTheDocument();
+      expect(
+        within(incidents).getByText('De 03:10 à 03:35, 25 min, version 1.75.0')
+      ).toBeInTheDocument();
+    });
+
+    it('describes a day as the visitor moves along the bars', async () => {
+      server.use(
+        answersReady(),
+        answersHistory({
+          days: historyDays(90, {
+            88: {
+              ...measuredDay,
+              api: { measuredMinutes: 1440, downMinutes: 25 },
+              versions: ['1.75.0'],
+            },
+            89: measuredDay,
+          }),
+          incidents: [
+            {
+              component: 'api',
+              startedAt: '2026-12-16T02:10:00Z',
+              endedAt: '2026-12-16T02:35:00Z',
+              durationMinutes: 25,
+              version: '1.75.0',
+            },
+          ],
+        })
+      );
+      renderPage();
+      const apiDays = await screen.findByRole('slider', {
+        name: 'Disponibilité de l’API, jour par jour',
+      });
+
+      act(() => apiDays.focus());
+      fireEvent.change(apiDays, { target: { value: '88' } });
+
+      expect(apiDays).toHaveAttribute(
+        'aria-valuetext',
+        'Mercredi 16 décembre, Indisponible 25 min, API indisponible de 03:10 à 03:35, Version 1.75.0'
+      );
+    });
+
+    it('starts empty until the first check is recorded', async () => {
+      server.use(answersReady());
+
+      renderPage();
+
+      expect(await screen.findAllByText('Pas encore de relevé')).toHaveLength(3);
+      expect(screen.getByText('Aucun incident sur les 90 derniers jours.')).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Temps de réponse de l’API' })).toBeNull();
+    });
+
+    it('offers to load the history again when it fails', async () => {
+      server.use(
+        answersReady(),
+        http.get(HISTORY_URL, () => apiErrorJson(500, 'internal_error'), { once: true })
+      );
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: 'Réessayer' }));
+
+      expect(await screen.findAllByText('Pas encore de relevé')).toHaveLength(3);
+    });
   });
 });

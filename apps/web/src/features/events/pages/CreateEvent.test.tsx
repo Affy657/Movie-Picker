@@ -82,6 +82,9 @@ describe('CreateEvent route', () => {
       if (typeof path === 'string' && path.startsWith('/users/me/event-templates')) {
         return Promise.resolve({ items: [] });
       }
+      if (path === '/groups') {
+        return Promise.resolve({ groups: [], invitations: [], nextNights: [], showcases: [] });
+      }
       if (typeof path === 'string' && path.startsWith('/events/mine')) {
         return Promise.resolve({ events: [], hasMore: false, totalActive: 0, totalFinished: 0 });
       }
@@ -124,12 +127,54 @@ describe('CreateEvent route', () => {
       state: { reuseEventSlug: 'old', reuseEventTitle: 'Soirée du 31 octobre' },
     });
 
-    const rules = await screen.findByRole('region', { name: 'Règles' });
-    await waitFor(() =>
-      expect(
-        within(rules).getByRole('button', { name: 'Comme «\u00a0Soirée du 31 octobre\u00a0»' })
-      ).toHaveAttribute('aria-pressed', 'true')
-    );
+    const settings = await screen.findByRole('button', { name: /^Réglages/ });
+    await screen.findByRole('dialog', { name: 'Nouvelle soirée' });
+    await userEvent.setup().click(settings);
+    expect(
+      await screen.findByRole('button', { name: /^Comme «\u00a0Soirée du 31 octobre\u00a0»/ })
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(settings).toHaveTextContent(/Comme «\s*Soirée du 31 octobre\s*»/);
+  });
+
+  it('opens on the group and the title of a streaming arrival, the title to be proposed', async () => {
+    const fallback = mockFetchApi.getMockImplementation()!;
+    mockFetchApi.mockImplementation((path: unknown, init?: unknown) => {
+      if (path === '/groups')
+        return Promise.resolve({
+          groups: [
+            {
+              id: 'g1',
+              name: 'Les Cinéphiles',
+              role: 'member',
+              ownerId: 'u2',
+              ownerDisplayName: 'Léa',
+              memberCount: 3,
+              memberPreview: [],
+              createdAt: '2026-11-01T10:00:00Z',
+              updatedAt: '2026-11-01T10:00:00Z',
+            },
+          ],
+          invitations: [],
+          nextNights: [],
+        });
+      if (typeof path === 'string' && path.startsWith('/movies/tmdb/95396/details?mediaType=tv'))
+        return Promise.resolve({ tmdbId: 95396, mediaType: 'tv', title: 'Severance' });
+      return fallback(path, init);
+    });
+
+    renderAt('/new?movie=95396&mediaType=tv&group=g1');
+
+    const dialog = await screen.findByRole('dialog', { name: 'Nouvelle soirée' });
+    expect(
+      await within(dialog).findByText(
+        (_, element) =>
+          element?.firstElementChild?.tagName === 'STRONG' &&
+          element.textContent === 'Severance sera proposé dès la création.'
+      )
+    ).toBeInTheDocument();
+    expect(
+      await within(dialog).findByRole('radio', { name: /Les Cinéphiles/, checked: true })
+    ).toBeInTheDocument();
   });
 
   it('waits for the session before opening the window', async () => {

@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MoviePicker.Api.Application;
@@ -46,12 +48,42 @@ public sealed class ServerCopyTests
     public void FamiliarForms_CatchAnImperativeTheyWereNeverGiven(string familiarText) =>
         Assert.NotEmpty(FamiliarFormsIn(familiarText));
 
+    public static TheoryData<string, string> PushTexts()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var (member, text) in FrenchCopy().Where(entry => entry.Member.StartsWith("Push.", StringComparison.Ordinal)))
+            data.Add(member, text);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(PushTexts))]
+    public void PushText_SaysWhatHappenedWithoutEmoji(string member, string text)
+    {
+        var symbols = text.EnumerateRunes()
+            .Where(rune => Rune.GetUnicodeCategory(rune) == UnicodeCategory.OtherSymbol || rune.Value == 0xFE0F)
+            .Select(rune => rune.ToString())
+            .ToArray();
+
+        Assert.True(symbols.Length == 0, $"{member} carries {string.Join(" ", symbols)}: {text}");
+    }
+
+    [Fact]
+    public void Push_NamesTheNightInTheTitleAndWhatHappenedInTheBody()
+    {
+        Assert.Equal(new PushText("Ciné du dimanche", "Alice a rejoint la soirée."), ServerCopy.Push.ParticipantJoined("Alice", "Ciné du dimanche"));
+        Assert.Equal(new PushText("Ciné du dimanche", "La soirée commence dans une heure."), ServerCopy.Push.ReminderOneHourBefore("Ciné du dimanche"));
+        Assert.Equal(new PushText("Ciné du dimanche", "La soirée a lieu demain."), ServerCopy.Push.ReminderOneDayBefore("Ciné du dimanche"));
+        Assert.Equal("Film tiré au sort", ServerCopy.Push.WinnerDrawnTitle);
+        Assert.Equal("Film choisi par l’hôte", ServerCopy.Push.WinnerPickedByHostTitle);
+    }
+
     [Fact]
     public void FrenchCopy_ReadsEveryGroupButTheEnglishEmail()
     {
         var groups = FrenchCopy().Select(entry => entry.Member.Split('.')[0]).Distinct().Order().ToList();
 
-        Assert.Equal(["DeletedAccount", "EmailVerificationEmail", "IdeaIssue", "NewSignInEmail", "PasswordResetEmail", "PhotoReportEmail", "Push", "SharePreviews"], groups);
+        Assert.Equal(["Calendar", "DeletedAccount", "EmailVerificationEmail", "IdeaIssue", "NewSignInEmail", "PasswordResetEmail", "PhotoReportEmail", "Push", "SharePreviews"], groups);
     }
 
     private static (string Form, Regex Pattern)[] LoadFamiliarForms()

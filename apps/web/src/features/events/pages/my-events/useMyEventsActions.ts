@@ -12,6 +12,10 @@ import { invalidateMyNights } from '@/shared/api/invalidateMyNights';
 import { useTranslation } from '@/shared/i18n';
 import { ROUTES } from '@/app/routes';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
+import { useMyGroups } from '@/features/events/hooks/useMyGroups';
+import type { MyEventSummary } from '@/features/events/types';
+
+export type NightGroupTarget = Pick<MyEventSummary, 'slug' | 'title' | 'groupId'>;
 
 export function useMyEventsActions() {
   const { t } = useTranslation();
@@ -28,6 +32,8 @@ export function useMyEventsActions() {
     title: string;
     keepsDrawnFilms: boolean;
   } | null>(null);
+  const [nightGroupTarget, setNightGroupTarget] = useState<NightGroupTarget | null>(null);
+  const hasGroups = (useMyGroups().data?.groups.length ?? 0) > 0;
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [leaveError, setLeaveError] = useState<string | null>(null);
   const [closeError, setCloseError] = useState<string | null>(null);
@@ -114,7 +120,19 @@ export function useMyEventsActions() {
     setConfirmClose({ slug, title, keepsDrawnFilms: true });
   }, []);
 
+  const chooseGroupFor = useCallback(
+    (event: MyEventSummary) =>
+      event.isCreator && hasGroups
+        ? () =>
+            setNightGroupTarget({ slug: event.slug, title: event.title, groupId: event.groupId })
+        : undefined,
+    [hasGroups]
+  );
+
   return {
+    nightGroupTarget,
+    setNightGroupTarget,
+    chooseGroupFor,
     confirmDeleteSlug,
     setConfirmDeleteSlug,
     confirmLeave,

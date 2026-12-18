@@ -1,3 +1,4 @@
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.TriggerWarnings;
 
 namespace MoviePicker.Api.Domain.Entities;
@@ -96,6 +97,7 @@ public sealed record User
     public IReadOnlyList<TriggerWarning> HiddenTriggerWarnings { get; init; } = [];
     public string AvatarId { get; init; } = string.Empty;
     public AvatarPhoto? AvatarPhoto { get; init; }
+    public AvatarFrame? AvatarFrame { get; init; }
     public string DisplayedAvatarId => AvatarPhoto.DisplayedAvatarIdOf(AvatarId, AvatarPhoto);
     public ProfileBanner? Banner { get; init; }
     public BannerPhoto? BannerPhoto { get; init; }
@@ -118,6 +120,9 @@ public sealed record User
     public int PopcornBest { get; init; }
     public string? PopcornWeek { get; init; }
     public int PopcornWeekBest { get; init; }
+    public DateTimeOffset? GuestExpiresAt { get; init; }
+    public string? GuestReturnTokenHash { get; init; }
+    public bool IsGuest => GuestExpiresAt is not null;
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; }
     public long Version { get; init; }

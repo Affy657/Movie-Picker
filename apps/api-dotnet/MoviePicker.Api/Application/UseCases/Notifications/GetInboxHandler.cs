@@ -58,6 +58,7 @@ public sealed class GetInboxHandler : IGetInboxHandler
                 ActorHandle = ActorOf(n, actors)?.PublicHandle,
                 ActorDisplayName = n.ActorDisplayName,
                 ActorAvatarId = ActorOf(n, actors)?.AvatarId ?? n.ActorAvatarId,
+                ActorAvatarFrame = ActorOf(n, actors)?.AvatarFrame,
                 EventSlug = n.EventSlug,
                 EventTitle = n.EventTitle,
                 MovieTitle = n.MovieTitle,
@@ -71,6 +72,9 @@ public sealed class GetInboxHandler : IGetInboxHandler
                 GroupInvitationPending = n.Type == UserNotificationType.GroupInvitation
                     && n.GroupId is { } groupId
                     && pendingGroups.Contains(groupId),
+                MovieTmdbId = n.TmdbId,
+                MovieMediaType = n.MediaType,
+                Providers = [.. n.Providers.Select(provider => new StreamingProviderResponse { Name = provider.Name, LogoPath = provider.LogoPath })],
                 IsRead = n.IsRead,
                 CreatedAt = n.CreatedAt
             }).ToList(),

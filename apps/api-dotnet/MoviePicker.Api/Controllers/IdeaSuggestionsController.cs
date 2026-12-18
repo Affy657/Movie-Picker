@@ -16,6 +16,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class IdeaSuggestionsController : ControllerBase
 {
     [HttpPost]
+    [EndpointSummary("Draw movie ideas that match a movie night's filters")]
     [RequestSizeLimit(RequestBodyLimits.AttachmentsBytes)]
     [RequestTimeout(RequestTimeoutPolicies.LongRunning)]
     [EnableRateLimiting(RateLimitingExtensions.IdeaSuggestionPolicy)]

@@ -1,16 +1,11 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { setupServer } from 'msw/node';
+import { describe, expect, it } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson } from '@/mocks/apiJson';
 import { TEST_API_V1 } from '@/mocks/handlers';
 import { reportUsage } from '@/shared/analytics/usageCounts';
+import { server } from '@/mocks/server';
 
 describe('reportUsage', () => {
-  const server = setupServer();
-  beforeAll(() => server.listen());
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('sends the metric and its variant to the anonymous usage counts', async () => {
     const received = new Promise<unknown>((resolve) => {
       server.use(

@@ -120,13 +120,40 @@ public sealed class GroupNightSettingsTests : FriendGroupTestBase
     }
 
     [Fact]
-    public async Task AFinishedNight_KeepsItsGroup()
+    public async Task AFinishedNight_CanBeMovedIntoAGroupAfterwards_WithoutAnnouncingIt()
+    {
+        var group = await SharedGroupAsync(FriendGroupTestKit.Member);
+        var night = await NightAsync(FriendGroupTestKit.Owner, date: "2026-10-01");
+
+        var config = await Handler(FriendGroupTestKit.Owner)
+            .HandleAsync(night.Slug, new PatchEventConfigRequest { GroupId = group.Id });
+
+        Assert.Equal(group.Id, config.GroupId);
+        Assert.Equal(group.Id, (await _events.GetBySlugAsync(night.Slug))!.GroupId);
+        _announcer.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task AFinishedNight_CanLeaveItsGroup()
+    {
+        var group = await SharedGroupAsync(FriendGroupTestKit.Member);
+        var night = await NightAsync(FriendGroupTestKit.Owner, group.Id, date: "2026-10-01");
+
+        var config = await Handler(FriendGroupTestKit.Owner)
+            .HandleAsync(night.Slug, new PatchEventConfigRequest { ClearGroup = true });
+
+        Assert.Null(config.GroupId);
+        Assert.Null((await _events.GetBySlugAsync(night.Slug))!.GroupId);
+    }
+
+    [Fact]
+    public async Task AFinishedNight_StillRefusesItsOtherSettings_AlongsideAGroupChange()
     {
         var group = await SharedGroupAsync(FriendGroupTestKit.Member);
         var night = await NightAsync(FriendGroupTestKit.Owner, date: "2026-10-01");
 
         var ex = await Assert.ThrowsAsync<ConflictException>(() => Handler(FriendGroupTestKit.Owner)
-            .HandleAsync(night.Slug, new PatchEventConfigRequest { GroupId = group.Id }));
+            .HandleAsync(night.Slug, new PatchEventConfigRequest { GroupId = group.Id, Theme = "Horreur" }));
 
         Assert.Equal(ErrorCodes.EventConfigLockedFinished, ex.Reason);
         Assert.Null((await _events.GetBySlugAsync(night.Slug))!.GroupId);

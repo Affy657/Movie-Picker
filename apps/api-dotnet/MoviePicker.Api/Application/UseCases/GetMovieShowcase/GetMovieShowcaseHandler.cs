@@ -16,17 +16,20 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
     private readonly IMovieRepository _movies;
     private readonly SharedCacheReadThrough _cache;
     private readonly MoviePickerOptions _options;
+    private readonly TimeProvider _clock;
 
     public GetMovieShowcaseHandler(
         ITmdbMovieSearch tmdb,
         IMovieRepository movies,
         SharedCacheReadThrough cache,
-        IOptions<MoviePickerOptions> options)
+        IOptions<MoviePickerOptions> options,
+        TimeProvider clock)
     {
         _tmdb = tmdb;
         _movies = movies;
         _cache = cache;
         _options = options.Value;
+        _clock = clock;
     }
 
     public async Task<MovieShowcaseListResponse> HandleAsync(
@@ -54,7 +57,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
 
     private string CacheKeyFor(SectionRequest section) =>
         section.Section == MovieShowcaseSections.MostProposed
-            ? $"{section.CacheKey}:{_options.MostProposedMinEventCount}-{_options.MostProposedMinDistinctMovies}"
+            ? $"{section.CacheKey}:{_options.MostProposedMinEventCount}-{_options.MostProposedMinDistinctMovies}-{MovieShowcaseCatalog.MostProposedWindowMonths}m-top{MovieShowcaseCatalog.MostProposedShownCount}"
             : section.CacheKey;
 
     public async Task<bool> RefreshAsync(MovieShowcaseQuery query, CancellationToken ct = default)
@@ -129,9 +132,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
                 return _tmdb.GetDirectedMoviesAsync(section.PersonId ?? 0, section.Language, ct);
 
             case MovieShowcaseSections.Theme:
-                var criteria = MovieShowcaseCatalog.CriteriaForTheme(section.Theme)
-                    ?? throw Errors.UnknownTheme();
-                return _tmdb.DiscoverMoviesAsync(criteria, MovieShowcaseCatalog.PagesPerSection, section.Language, ct);
+                return FetchThemeAsync(section, ct);
 
             default:
                 if (section.GenreIds.Count == 0)
@@ -144,10 +145,51 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
         }
     }
 
+    private Task<IReadOnlyList<TmdbSearchItem>> FetchThemeAsync(SectionRequest section, CancellationToken ct)
+    {
+        if (MovieShowcaseCatalog.HandPickedMoviesForTheme(section.Theme) is { } tmdbIds)
+            return FetchHandPickedAsync(tmdbIds, section.Language, ct);
+
+        var criteria = MovieShowcaseCatalog.CriteriaForTheme(section.Theme)
+            ?? throw Errors.UnknownTheme();
+        return _tmdb.DiscoverMoviesAsync(criteria, MovieShowcaseCatalog.PagesPerSection, section.Language, ct);
+    }
+
+    private async Task<IReadOnlyList<TmdbSearchItem>> FetchHandPickedAsync(
+        IReadOnlyList<int> tmdbIds,
+        CatalogLanguage language,
+        CancellationToken ct)
+    {
+        var found = new TmdbSearchItem?[tmdbIds.Count];
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, tmdbIds.Count),
+            new ParallelOptions
+            {
+                MaxDegreeOfParallelism = Math.Clamp(_options.TmdbListEnrichmentMaxParallelism, 1, 16),
+                CancellationToken = ct,
+            },
+            async (index, token) =>
+            {
+                var details = await _tmdb.GetDetailsAsync(tmdbIds[index], MovieMediaType.Movie, language, token);
+                found[index] = details is null ? null : HandPickedItem(details);
+            });
+        return found.OfType<TmdbSearchItem>().ToList();
+    }
+
+    private static TmdbSearchItem HandPickedItem(TmdbMovieDetails details) => new(
+        details.Id,
+        MovieMediaType.Movie,
+        details.Title,
+        details.ReleaseDate is { Length: >= 4 } date ? date[..4] : "",
+        details.PosterUrl,
+        details.VoteAverage,
+        GenreIds: details.GenreIds);
+
     private async Task<IReadOnlyList<MovieShowcaseItemResponse>> LoadMostProposedAsync(CancellationToken ct)
     {
         var ranking = await _movies.ListMostProposedAsync(
             _options.MostProposedMinEventCount,
+            _clock.GetUtcNow().AddMonths(-MovieShowcaseCatalog.MostProposedWindowMonths),
             MovieShowcaseCatalog.MostProposedLimit,
             ct);
 
@@ -155,6 +197,7 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
             return [];
 
         return ranking
+            .Take(MovieShowcaseCatalog.MostProposedShownCount)
             .Select((row, index) => new MovieShowcaseItemResponse
             {
                 Id = row.TmdbId,

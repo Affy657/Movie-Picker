@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import clsx from 'clsx';
-import { Check, ChevronLeft, Copy, Download, Maximize2, RefreshCw, Share2, X } from 'lucide-react';
+import { ChevronLeft, Copy, Download, Maximize2, RefreshCw, Share2, X } from 'lucide-react';
 import QrCode from '@/shared/components/QrCode';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useShareAction, type ShareSurface } from '@/shared/hooks/useShareAction';
@@ -14,6 +14,8 @@ import PersonRow from './PersonRow';
 import ResponsiveDialog from './ResponsiveDialog';
 import styles from './ShareDialog.module.css';
 import { ICON_SIZE } from './iconSize';
+import type { AvatarFrameId } from './AvatarFrameRing';
+import CopiedIcon from '@/shared/components/CopiedIcon';
 
 export type ShareView = 'main' | 'qr' | 'extra';
 
@@ -30,6 +32,7 @@ export interface ShareCard {
 
 export interface ShareIdentity {
   avatarId: string | null;
+  frame?: AvatarFrameId | null;
   name: string;
   detail: string;
 }
@@ -212,7 +215,6 @@ function LinkBlock({
   );
   const shareFirst = isMobile && canNativeShare;
   const copyLabel = copied ? t('share.copied') : t('share.copy');
-  const CopyIcon = copied ? Check : Copy;
 
   return (
     <div className={styles.top}>
@@ -233,7 +235,7 @@ function LinkBlock({
           <span className={styles.linkText}>{displayUrl(url)}</span>
           {shareFirst ? (
             <IconButton ariaLabel={copyLabel} onClick={() => void copyLink()}>
-              <CopyIcon size={ICON_SIZE.md} aria-hidden />
+              <CopiedIcon copied={copied} idle={Copy} />
             </IconButton>
           ) : null}
         </div>
@@ -257,7 +259,7 @@ function LinkBlock({
             className={clsx(copied && styles.copied)}
             onClick={() => void copyLink()}
           >
-            <CopyIcon size={ICON_SIZE.md} aria-hidden />
+            <CopiedIcon copied={copied} idle={Copy} />
             {copyLabel}
           </Button>
         )}
@@ -365,7 +367,14 @@ export default function ShareDialog({
         {identity ? (
           <ul className={styles.identity}>
             <PersonRow
-              avatar={<Avatar avatarId={identity.avatarId} pseudo={identity.name} size="md" />}
+              avatar={
+                <Avatar
+                  avatarId={identity.avatarId}
+                  pseudo={identity.name}
+                  frame={identity.frame}
+                  size="md"
+                />
+              }
               name={identity.name}
               detail={identity.detail}
             />

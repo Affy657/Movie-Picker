@@ -1,8 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -14,6 +13,14 @@ import { loadLocale } from '@/shared/i18n';
 import { fr } from '@/shared/i18n/locales/fr';
 import { en } from '@/shared/i18n/locales/en';
 import { PopcornTapContext } from '@/shared/contexts/PopcornTapContext';
+import { server } from '@/mocks/server';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import {
+  removeVibrate,
+  restoreElementAnimate,
+  stubElementAnimate,
+  stubVibrate,
+} from '@/test-utils/motion';
 
 const SNAPCHAT_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/12.71.0.34';
@@ -81,15 +88,10 @@ function renderShellWithTap(tap: () => boolean) {
 }
 
 describe('AppShell', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
   afterEach(() => {
-    server.resetHandlers();
     loadDialog.mockClear();
     vi.unstubAllGlobals();
   });
-  afterAll(() => server.close());
 
   function runIdleCallbacksAtOnce() {
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
@@ -148,6 +150,58 @@ describe('AppShell', () => {
       }
     }
   );
+
+  it('signed in: Mes groupes in the top bar, Groupes in place of Profil on the phone bar', async () => {
+    server.use(authedUserHandler);
+    renderShell('/groupes');
+
+    await screen.findByRole('button', { name: /menu du compte/i }, { timeout: 20000 });
+    const [desktopNav, mobileNav] = screen.getAllByRole('navigation', {
+      name: 'Navigation principale',
+    });
+    const desktopLink = within(desktopNav!).getByRole('link', { name: 'Mes groupes' });
+    const mobileLink = within(mobileNav!).getByRole('link', { name: 'Groupes' });
+    for (const link of [desktopLink, mobileLink]) {
+      expect(link).toHaveAttribute('href', '/groupes');
+      expect(link).toHaveAttribute('aria-current', 'page');
+    }
+    expect(within(mobileNav!).queryByRole('link', { name: 'Profil' })).not.toBeInTheDocument();
+  });
+
+  it('counts the pending group invitations on the groups tab', async () => {
+    server.use(
+      authedUserHandler,
+      http.get(`${TEST_API_V1}/groups`, () =>
+        apiJson<'MyGroupsResponse'>({
+          groups: [],
+          invitations: [
+            {
+              groupId: 'g1',
+              name: 'Ciné du jeudi',
+              invitedByDisplayName: 'Léa',
+              memberCount: 3,
+              memberPreview: [],
+              invitedAt: '2026-12-01T10:00:00Z',
+            },
+          ],
+          nextNights: [],
+          showcases: [],
+        })
+      )
+    );
+    renderShell('/');
+
+    await screen.findByRole('button', { name: /menu du compte/i }, { timeout: 20000 });
+    const [desktopNav, mobileNav] = screen.getAllByRole('navigation', {
+      name: 'Navigation principale',
+    });
+    expect(
+      await within(desktopNav!).findByRole('link', { name: 'Mes groupes, 1 invitation en attente' })
+    ).toBeInTheDocument();
+    expect(
+      within(mobileNav!).getByRole('link', { name: 'Groupes, 1 invitation en attente' })
+    ).toBeInTheDocument();
+  });
 
   it('speaks to a visitor without calling the pages his own', async () => {
     server.use(authMeGuestHandler);
@@ -232,6 +286,20 @@ describe('AppShell', () => {
     expect(body).toMatchObject({ email: 'dev@test.local' });
   });
 
+  it('leaves only the brand around the onboarding of a new account', async () => {
+    server.use(authedUserHandler);
+    renderShell('/bienvenue');
+
+    expect(await screen.findByText('Page')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('navigation', { name: 'Navigation principale' })
+      ).not.toBeInTheDocument()
+    );
+    expect(screen.queryByRole('button', { name: /menu du compte/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  });
+
   it('opens the same creation page from the mobile bar as from the home page', async () => {
     server.use(authMeGuestHandler);
     renderShell('/films/tendances');
@@ -239,6 +307,30 @@ describe('AppShell', () => {
     await screen.findAllByRole('link', { name: /^se connecter$/i }, { timeout: 20000 });
     const [, mobileNav] = screen.getAllByRole('navigation', { name: 'Navigation principale' });
     expect(within(mobileNav!).getByRole('link', { name: 'Créer' })).toHaveAttribute('href', '/new');
+  });
+
+  it('bounces the icon of the tab I open from the mobile bar and taps the phone', async () => {
+    server.use(authMeGuestHandler);
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    const vibrate = stubVibrate();
+    renderShell('/films/tendances');
+
+    await screen.findAllByRole('link', { name: /^se connecter$/i }, { timeout: 20000 });
+    const [, mobileNav] = screen.getAllByRole('navigation', { name: 'Navigation principale' });
+    const other = within(mobileNav!)
+      .getAllByRole('link')
+      .find((link) => !link.hasAttribute('aria-current') && link.getAttribute('href') !== '/new')!;
+
+    fireEvent.click(other);
+    expect(vibrate).toHaveBeenCalledWith(8);
+    expect(animate.mock.contexts).toContain(other.querySelector('svg'));
+
+    await waitFor(() => expect(other).toHaveAttribute('aria-current', 'page'));
+    fireEvent.click(other);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    restoreElementAnimate();
+    removeVibrate();
   });
 
   it('slides the header away while the page scrolls down on a phone', async () => {

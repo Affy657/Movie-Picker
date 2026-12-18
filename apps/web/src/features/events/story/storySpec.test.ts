@@ -61,7 +61,7 @@ describe('storyImageSpec', () => {
 
     expect(s.title).toBe('Soirée du vendredi');
     expect(s.date).toBe('vendredi 18 septembre 2026 à 20h30');
-    expect(s.footer).toBe('Le recap et les notes de chacun');
+    expect(s.footer).toBe('Le récap et les notes de chacun');
   });
 
   it('names its layout after the family of the slide', () => {

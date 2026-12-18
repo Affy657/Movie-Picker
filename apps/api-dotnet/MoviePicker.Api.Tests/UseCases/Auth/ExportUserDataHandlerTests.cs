@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
@@ -232,6 +233,7 @@ public sealed class ExportUserDataHandlerTests
             Handle = "neo",
             Bio = "Hello",
             AccentColor = AccentColor.Purple,
+            AvatarFrame = AvatarFrame.FilmSilver,
             UiTheme = UiThemePreference.Dark,
             CreatedAt = TestEpoch.AddDays(-10),
             UpdatedAt = TestEpoch.AddDays(-1)
@@ -280,6 +282,7 @@ public sealed class ExportUserDataHandlerTests
         Assert.Equal("neo@example.com", export.Profile.Email);
         Assert.Equal("neo", export.Profile.Handle);
         Assert.Equal(AccentColor.Purple, export.Profile.AccentColor);
+        Assert.Equal(AvatarFrame.FilmSilver, export.Profile.AvatarFrame);
         Assert.Equal(UiThemePreference.Dark, export.Profile.UiTheme);
 
         Assert.Single(export.CreatedEvents);
@@ -637,6 +640,26 @@ public sealed class ExportUserDataHandlerTests
                 (ListSourceType.TmdbCollection, "1241", "Harry Potter - Saga", TestEpoch.AddDays(-2))
             ],
             export.SavedLists.Select(x => (x.SourceType, x.SourceId, x.Name, x.CreatedAt)));
+    }
+
+    [Fact]
+    public async Task HandleAsync_ExportsWhetherTheSavedTopShowsRanksOnCards()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(new User { Email = "neo@example.com", DisplayName = "Neo", Handle = "neo" });
+        await f.SavedLists.AddIfAbsentAsync(new SavedList
+        {
+            OwnerId = user.Id,
+            SourceType = ListSourceType.LetterboxdTop,
+            SourceId = "top-500",
+            Name = "Top 500 Letterboxd",
+            CreatedAt = TestEpoch,
+            ShowsRanksOnCards = true
+        });
+
+        var export = await f.CreateHandler().HandleAsync(user.Id);
+
+        Assert.True(Assert.Single(export.SavedLists).ShowsRanksOnCards);
     }
 
     [Fact]

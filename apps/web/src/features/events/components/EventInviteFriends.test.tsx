@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
@@ -10,6 +9,7 @@ import EventInviteFriends from '@/features/events/components/EventInviteFriends'
 import type { EligibleFollowItem } from '@/features/events/api/eventsApi';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
+import { server } from '@/mocks/server';
 
 const SLUG = 'soiree-msw';
 
@@ -29,6 +29,7 @@ function follow(overrides: Partial<EligibleFollowItem> = {}): EligibleFollowItem
     handle: 'bob',
     displayName: 'Bob',
     avatarId: '',
+    avatarFrame: null,
     isAlreadyParticipant: false,
     isAlreadyInvited: false,
     ...overrides,
@@ -43,12 +44,6 @@ const eligible = (follows: EligibleFollowItem[]) =>
   );
 
 describe('EventInviteFriends (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('heads the list with its title', async () => {
     server.use(guestMe(), eligible([follow()]));
     renderTab();

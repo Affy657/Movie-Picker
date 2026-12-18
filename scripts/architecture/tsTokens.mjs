@@ -12,6 +12,7 @@ const NUMERIC_ICON_SIZE_DEFAULT = /\b(?:size|iconSize)\s*=\s*(\d+)\b(?=\s*[,)}])
 const TS_COLOR_ALLOWED = new Set([
   'apps/web/src/app/pages/tech/TechLogos.tsx',
   'apps/web/src/features/auth/components/OAuthProviderButtons.tsx',
+  'apps/web/src/features/movies/components/StreamingPlatformLogo.tsx',
   'apps/web/src/shared/brand/brandArt.ts',
 ]);
 const TS_COLOR_LITERAL =

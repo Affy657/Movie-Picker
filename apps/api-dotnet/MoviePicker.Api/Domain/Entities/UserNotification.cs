@@ -21,7 +21,8 @@ public enum UserNotificationType
     RemovedFromEvent = 17,
     HostRoleReceived = 18,
     GroupPoll = 19,
-    YearReview = 20
+    YearReview = 20,
+    StreamingArrival = 21
 }
 
 public sealed record UserNotification
@@ -42,6 +43,9 @@ public sealed record UserNotification
     public string? ListName { get; init; }
     public string? GroupId { get; init; }
     public string? GroupName { get; init; }
+    public int? TmdbId { get; init; }
+    public MovieMediaType? MediaType { get; init; }
+    public IReadOnlyList<StreamingProvider> Providers { get; init; } = [];
     public bool IsRead { get; init; }
     public bool IsWithheld { get; init; }
     public DateTimeOffset CreatedAt { get; init; }

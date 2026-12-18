@@ -69,9 +69,11 @@ describe('mapEventData', () => {
         pseudo: 'Bob',
         isCreator: false,
         isCoHost: false,
+        isGuest: false,
         avatarId: undefined,
         handle: null,
         accentColor: null,
+        avatarFrame: null,
       },
     ]);
   });
@@ -86,6 +88,18 @@ describe('mapEventData', () => {
     } as unknown as RawEventData);
 
     expect(res.participants?.map((p) => p.accentColor)).toEqual(['pink', null]);
+  });
+
+  it('keeps the frame each member chose, an older API sending none', () => {
+    const res = mapEventData({
+      _id: 'e1',
+      participants: [
+        { _id: 'p1', pseudo: 'Léa', avatarFrame: 'flame' },
+        { _id: 'p2', pseudo: 'Invité' },
+      ],
+    } as unknown as RawEventData);
+
+    expect(res.participants?.map((p) => p.avatarFrame)).toEqual(['flame', null]);
   });
 
   it('keeps who is co-host of the night', () => {

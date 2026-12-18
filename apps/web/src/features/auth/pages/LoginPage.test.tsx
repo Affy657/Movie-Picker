@@ -1,14 +1,14 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
+import { server } from '@/mocks/server';
 
 function renderLogin(initialPath = '/login') {
   return render(
@@ -24,19 +24,15 @@ function renderLogin(initialPath = '/login') {
 }
 
 describe('LoginPage (MSW)', () => {
-  const server = setupServer();
   let sessionActive = false;
 
-  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     sessionActive = false;
     localStorage.setItem('moviepicker-locale', 'fr');
   });
   afterEach(() => {
-    server.resetHandlers();
     sessionActive = false;
   });
-  afterAll(() => server.close());
 
   it('soumet le formulaire, appelle login et redirige vers returnTo', async () => {
     const user = userEvent.setup();
@@ -163,7 +159,7 @@ describe('LoginPage (MSW)', () => {
     );
   });
 
-  it('leads back to the movie night the visitor came from and says why to sign in', async () => {
+  it('leads back to the movie night the visitor came from, with no text under the title', async () => {
     server.use(
       http.get(`${TEST_API_V1}/auth/oauth/providers`, () =>
         apiJson<'OAuthProvidersResponse'>({ providers: [] })
@@ -175,7 +171,7 @@ describe('LoginPage (MSW)', () => {
       'href',
       '/e/soiree-horreur'
     );
-    expect(screen.getByText(/rejoindre la soirée/i)).toBeInTheDocument();
+    expect(screen.queryByText(/rejoindre la soirée/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^accueil$/i })).not.toBeInTheDocument();
   });
 
@@ -196,7 +192,7 @@ describe('LoginPage (MSW)', () => {
     renderLogin('/login?returnTo=%2Fwatchlist');
 
     expect(screen.getByRole('link', { name: /^accueil$/i })).toHaveAttribute('href', '/');
-    expect(screen.queryByText(/rejoindre la soirée/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/accédez à vos soirées/i)).not.toBeInTheDocument();
   });
 
   it('checks the fields with the messages of the app, not the browser bubbles', async () => {

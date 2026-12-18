@@ -2,10 +2,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
+import { http } from 'msw';
+import { server } from '@/mocks/server';
+import { TEST_API_V1 } from '@/mocks/handlers';
 import MovieList from '@/features/events/components/MovieList';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { LocaleProvider } from '@/shared/i18n';
 import type { MovieData } from '@/shared/types/movie';
+import { stubMatchMedia } from '@/test-utils/matchMedia';
+import {
+  removeVibrate,
+  restoreElementAnimate,
+  stubElementAnimate,
+  stubVibrate,
+} from '@/test-utils/motion';
 import { QueryClientWrapper } from '@/test-utils/queryWrapper';
 import { reactToMovie } from '@/features/events/api/eventMoviesApi';
 
@@ -81,17 +91,66 @@ describe('EventMovieCard, the film sheet', () => {
     expect(within(field(card, 'Déjà vu')).getByText('Déjà vu par Bob, Alice')).toBeInTheDocument();
   });
 
+  it('draws the frame of the proposer and of the people who have seen it', () => {
+    const { card } = renderCard(
+      { seenByPseudos: ['Bob'] },
+      {
+        participantAvatars: { p1: { avatarId: 'sheriff', frame: 'flame' } },
+        participantAvatarsByPseudo: { Bob: { avatarId: 'witch', frame: 'filmGold' } },
+      }
+    );
+
+    expect(field(card, 'Proposé par').querySelector('[data-frame]')).toHaveAttribute(
+      'data-frame',
+      'flame'
+    );
+    expect(field(card, 'Déjà vu').querySelector('[data-frame]')).toHaveAttribute(
+      'data-frame',
+      'filmGold'
+    );
+  });
+
   it('writes For and Against in framed vote buttons and fills my vote', async () => {
     const { card, onVote } = renderCard({ myVote: 1 });
 
     const voteFor = within(card).getByRole('button', { name: /retirer mon vote pour/i });
     expect(voteFor).toHaveTextContent('Pour3');
     expect(voteFor).toHaveAttribute('aria-pressed', 'true');
-    const voteAgainst = within(card).getByRole('button', { name: 'Voter contre Inception' });
+    const voteAgainst = within(card).getByRole('button', { name: /^Voter contre Inception,/ });
     expect(voteAgainst).toHaveTextContent('Contre1');
 
     await userEvent.click(voteAgainst);
     expect(onVote).toHaveBeenCalledWith('m1', -1);
+  });
+
+  it('reads the vote count with the name of each vote button', () => {
+    const { card } = renderCard({ myVote: 1, up: 3, down: 1 });
+
+    expect(
+      within(card).getByRole('button', {
+        name: 'Retirer mon vote pour «\u00a0Inception\u00a0», 3 votes',
+      })
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByRole('button', { name: 'Voter contre Inception, 1 vote' })
+    ).toBeInTheDocument();
+  });
+
+  it('bounces the icon and taps the phone when I vote', async () => {
+    const animate = stubElementAnimate();
+    stubMatchMedia(false);
+    const vibrate = stubVibrate();
+    const { card } = renderCard();
+
+    await userEvent.click(within(card).getByRole('button', { name: /^Voter pour Inception,/ }));
+
+    expect(vibrate).toHaveBeenCalledWith(10);
+    const bounced = animate.mock.contexts[0] as Element;
+    expect(bounced.tagName.toLowerCase()).toBe('svg');
+    expect(animate.mock.calls[0]?.[0]).toContainEqual({ transform: 'scale(1.12)' });
+    restoreElementAnimate();
+    removeVibrate();
+    vi.unstubAllGlobals();
   });
 
   it('keeps only the icon and the count when the bar is too narrow for the words', () => {
@@ -110,7 +169,7 @@ describe('EventMovieCard, the film sheet', () => {
     );
     const { card } = renderCard();
 
-    expect(within(card).getByRole('button', { name: 'Voter pour Inception' })).toHaveTextContent(
+    expect(within(card).getByRole('button', { name: /^Voter pour Inception,/ })).toHaveTextContent(
       /^3$/
     );
     vi.unstubAllGlobals();
@@ -124,6 +183,24 @@ describe('EventMovieCard, the film sheet', () => {
     });
     expect(eye).toHaveAttribute('aria-pressed', 'false');
     expect(eye).toHaveTextContent('');
+  });
+
+  it('taps the phone when I tap the eye', async () => {
+    const vibrate = stubVibrate();
+    server.use(
+      http.post(
+        `${TEST_API_V1}/events/:slug/movies/:id/seen`,
+        () => new Promise<never>(() => undefined)
+      )
+    );
+    const { card } = renderCard();
+
+    await userEvent.click(
+      within(card).getByRole('button', { name: 'Marquer «\u00a0déjà vu\u00a0» pour Inception' })
+    );
+
+    expect(vibrate).toHaveBeenCalledWith(10);
+    removeVibrate();
   });
 
   it('flags my seen mark set from my watched films with a dot and says why', () => {

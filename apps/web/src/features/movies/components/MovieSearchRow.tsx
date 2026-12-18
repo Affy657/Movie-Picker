@@ -8,6 +8,7 @@ import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import Chip from '@/shared/components/Chip';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import MovieFacts from '@/features/movies/components/MovieFacts';
+import { CardInlineRank } from '@/features/movies/components/LetterboxdRank';
 import StreamingStatus from '@/features/movies/components/StreamingStatus';
 import styles from './MovieSearchRow.module.css';
 
@@ -39,6 +40,7 @@ export default function MovieSearchRow({
           {t('movies.list.tvBadge')}
         </Chip>
       ) : null}
+      <CardInlineRank tmdbId={item.id} mediaType={item.mediaType} />
     </>
   );
 

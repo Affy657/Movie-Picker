@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import NotificationsPage from '@/features/notifications/pages/NotificationsPage';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
@@ -10,6 +9,7 @@ import { TEST_API_V1, listSummaryOf, groupSummaryOf } from '@/mocks/handlers';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { ROUTES } from '@/app/routes';
+import { server } from '@/mocks/server';
 
 function renderPage() {
   return render(
@@ -75,6 +75,7 @@ function inboxItem(
     actorHandle: null,
     actorDisplayName: null,
     actorAvatarId: null,
+    actorAvatarFrame: null,
     eventSlug: null,
     eventTitle: null,
     movieTitle: null,
@@ -84,6 +85,9 @@ function inboxItem(
     groupId: null,
     groupName: null,
     groupInvitationPending: false,
+    movieTmdbId: null,
+    movieMediaType: null,
+    providers: [],
     isRead: false,
     createdAt: '2026-06-03T10:00:00Z',
     ...item,
@@ -135,12 +139,6 @@ const authedUserHandler = http.get(`${TEST_API_V1}/auth/me`, () =>
 );
 
 describe('NotificationsPage (MSW)', () => {
-  const server = setupServer();
-
-  beforeAll(() => server.listen({ onUnhandledFrame: 'warn' }));
-  afterEach(() => server.resetHandlers());
-  afterAll(() => server.close());
-
   it('says the inbox could not load and retries, instead of claiming it is empty', async () => {
     const user = userEvent.setup();
     let calls = 0;
@@ -258,6 +256,7 @@ describe('NotificationsPage (MSW)', () => {
               type: 'newfollower',
               actorHandle: 'bob',
               actorDisplayName: 'Bob',
+              actorAvatarFrame: 'critic',
             }),
           ],
           unreadCount: 1,
@@ -274,6 +273,7 @@ describe('NotificationsPage (MSW)', () => {
 
     const link = await screen.findByRole('link', { name: /bob/i });
     expect(link).toHaveAttribute('href', ROUTES.profile('bob'));
+    expect(link.querySelector('[data-frame]')).toHaveAttribute('data-frame', 'critic');
 
     await user.click(link);
     await waitFor(() => expect(markedId).toBe('n1'));
@@ -340,6 +340,82 @@ describe('NotificationsPage (MSW)', () => {
     expect(await screen.findByRole('link', { name: /votre bilan 2026 est prêt/i })).toHaveAttribute(
       'href',
       ROUTES.personalYearReview(2026)
+    );
+  });
+
+  it('tells a title of a group list arrived on streaming and offers a night with it already proposed', async () => {
+    server.use(
+      authedUserHandler,
+      serveTypedInbox([
+        inboxItem({
+          ...base,
+          id: 'sa',
+          type: 'streamingarrival',
+          movieTitle: 'Barbie',
+          movieTmdbId: 346698,
+          movieMediaType: 'movie',
+          providers: [
+            { name: 'Canal+', logoPath: null },
+            { name: 'Amazon Prime Video', logoPath: null },
+          ],
+          groupId: 'g1',
+          groupName: 'Les Cinéphiles',
+        }),
+      ])
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          element.textContent ===
+            'Barbie arrive sur Canal+ et Amazon Prime Video, dans la liste «\u00a0Les Cinéphiles\u00a0»'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Créer une soirée' })).toHaveAttribute(
+      'href',
+      ROUTES.createEventProposing({ tmdbId: 346698, mediaType: 'movie' }, 'g1')
+    );
+    expect(screen.getByRole('link', { name: 'Voir le film' })).toHaveAttribute(
+      'href',
+      ROUTES.moviePage({ tmdbId: 346698, mediaType: 'movie', title: 'Barbie' })
+    );
+  });
+
+  it('tells a title of the personal list arrived on streaming, the night left without a group', async () => {
+    server.use(
+      authedUserHandler,
+      serveTypedInbox([
+        inboxItem({
+          ...base,
+          id: 'sa',
+          type: 'streamingarrival',
+          movieTitle: 'Severance',
+          movieTmdbId: 95396,
+          movieMediaType: 'tv',
+          providers: [{ name: 'Apple TV+', logoPath: null }],
+        }),
+      ])
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          element.textContent === 'Severance arrive sur Apple TV+, dans votre liste À voir'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Créer une soirée' })).toHaveAttribute(
+      'href',
+      '/new?movie=95396&mediaType=tv'
+    );
+    expect(screen.getByRole('link', { name: 'Voir la série' })).toHaveAttribute(
+      'href',
+      ROUTES.moviePage({ tmdbId: 95396, mediaType: 'tv', title: 'Severance' })
     );
   });
 

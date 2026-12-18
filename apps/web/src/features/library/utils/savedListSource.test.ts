@@ -11,7 +11,7 @@ import {
 
 const fr: Translate = (key, vars) => t(key, vars, 'fr');
 
-const ALICE = { handle: 'alice', displayName: 'Alice Martin', avatarId: '' };
+const ALICE = { handle: 'alice', displayName: 'Alice Martin', avatarId: '', avatarFrame: null };
 
 function saved(overrides: Partial<SavedListSummary>): SavedListSummary {
   return {
@@ -28,6 +28,7 @@ function saved(overrides: Partial<SavedListSummary>): SavedListSummary {
     unavailable: false,
     unavailableReason: null,
     copyAvailable: true,
+    showsRanksOnCards: false,
     ...overrides,
   };
 }
@@ -80,7 +81,9 @@ describe('savedListSourceLink', () => {
     });
     expect(
       savedListSourceLink(
-        saved({ creator: { handle: 'lea', displayName: 'Léa Moreau', avatarId: '' } }),
+        saved({
+          creator: { handle: 'lea', displayName: 'Léa Moreau', avatarId: '', avatarFrame: null },
+        }),
         fr
       )
     ).toEqual({ to: '/u/lea/listes/l1', label: 'Voir la liste sur le profil de Léa' });
@@ -114,6 +117,26 @@ describe('savedListUnavailableTitle', () => {
   });
 });
 
+describe('the saved Letterboxd top 500', () => {
+  const top = saved({
+    sourceType: 'letterboxdTop',
+    sourceId: 'top-500',
+    name: 'Top 500 Letterboxd',
+    creator: null,
+  });
+
+  it('is named, linked and said to be on its way in the reader language', () => {
+    expect(savedListName(top, fr)).toBe('Top 500 Letterboxd');
+    expect(savedListSourceLink(top, fr)).toEqual({
+      to: '/films/top-500-letterboxd',
+      label: 'Voir le classement',
+    });
+    expect(savedListUnavailableTitle({ ...top, unavailable: true }, fr)).toBe(
+      'Classement en cours de récupération'
+    );
+  });
+});
+
 describe('canCopySavedList', () => {
   it('follows the API, and copies an available list when the API says nothing', () => {
     expect(canCopySavedList(saved({ copyAvailable: false }))).toBe(false);
@@ -124,7 +147,7 @@ describe('canCopySavedList', () => {
 });
 
 describe('the lists of a member profile', () => {
-  const lea = { handle: 'lea', displayName: 'Léa Moreau', avatarId: '' };
+  const lea = { handle: 'lea', displayName: 'Léa Moreau', avatarId: '', avatarFrame: null };
   const profileList = (overrides: Partial<SavedListSummary>) =>
     saved({ sourceId: 'u2', name: 'Léa Moreau', creator: lea, ...overrides });
 

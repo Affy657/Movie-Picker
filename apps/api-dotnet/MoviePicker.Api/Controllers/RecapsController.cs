@@ -13,6 +13,7 @@ namespace MoviePicker.Api.Controllers;
 public sealed class RecapsController : ControllerBase
 {
     [HttpGet("{recapSlug}")]
+    [EndpointSummary("Get the recap of a finished movie night")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimitingExtensions.NightRecapPolicy)]
     [ProducesResponseType(typeof(NightRecapResponse), StatusCodes.Status200OK)]
