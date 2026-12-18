@@ -84,6 +84,7 @@ export const fr = {
       seeAll: 'Tout voir',
       spotlightBadge: 'Récent sur {{provider}}',
       trailer: 'Bande-annonce',
+      by: 'de {{name}}',
       openMovie: 'Voir la fiche',
       emptyTitle: 'Aucun film pour ces filtres',
       clearFilters: 'Effacer les filtres',

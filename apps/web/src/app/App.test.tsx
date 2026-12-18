@@ -146,7 +146,7 @@ describe('App (routes)', () => {
         )
       ).toBeInTheDocument();
       expect(
-        await screen.findByRole('heading', { name: /tendances de la semaine/i, level: 2 })
+        await screen.findByRole('navigation', { name: 'Filtrer les films' })
       ).toBeInTheDocument();
       expect(
         screen.queryByRole('heading', { name: /ce qu.on nous demande le plus/i })

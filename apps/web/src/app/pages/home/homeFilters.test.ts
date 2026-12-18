@@ -5,6 +5,7 @@ import {
   discoverQuery,
   hasHomeFilters,
   homeFiltersSearch,
+  matchesHomeFilters,
   readHomeFilters,
   setHomeFilter,
 } from './homeFilters';
@@ -94,5 +95,20 @@ describe('filter choices', () => {
   it('knows when the home page is filtered', () => {
     expect(hasHomeFilters({})).toBe(false);
     expect(hasHomeFilters({ decade: '2020' })).toBe(true);
+  });
+});
+
+describe('matchesHomeFilters', () => {
+  it('keeps a film of the genre and the decade', () => {
+    expect(
+      matchesHomeFilters({ genreIds: [27, 53], year: '1996' }, { genre: 27, decade: '1990' })
+    ).toBe(true);
+    expect(matchesHomeFilters({ genreIds: [35], year: '1996' }, { genre: 27 })).toBe(false);
+    expect(matchesHomeFilters({ genreIds: [27], year: '2001' }, { decade: '1990' })).toBe(false);
+  });
+
+  it('puts every film before 1970 in the oldest decade', () => {
+    expect(matchesHomeFilters({ year: '1954' }, { decade: 'before-1970' })).toBe(true);
+    expect(matchesHomeFilters({ year: '' }, { decade: 'before-1970' })).toBe(false);
   });
 });

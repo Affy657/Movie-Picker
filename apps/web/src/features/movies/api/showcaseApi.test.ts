@@ -53,7 +53,7 @@ describe('discover showcase', () => {
   });
 
   it('caches each decade, recency and order apart', () => {
-    const base = { section: 'discover', genreIds: [27] } as const;
+    const base = { section: 'discover' as const, genreIds: [27] };
     const keys = [
       showcaseQueryKey(base),
       showcaseQueryKey({ ...base, decade: '1990' }),

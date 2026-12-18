@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Un accueil qui ne s’arrête plus** : le Top 10 ouvre la page, puis des dizaines de rangées défilent au fil de la page (plateformes, cinéma, thèmes, genres, décennies, les mieux notés), avec vos rangées personnelles glissées entre elles et, de temps en temps, un film récent en grand. Des pastilles en haut (genre, thème, plateforme, décennie) filtrent tout l’accueil sur place et se combinent, par exemple « Horreur, Netflix, Années 90 ».
+
 ## [1.80.0] - 2026-12-18
 
 ### Added

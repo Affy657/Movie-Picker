@@ -147,9 +147,9 @@ export function dayKey(date: Date): string {
 
 function seededRandom(seed: string): () => number {
   let state = 0;
-  for (const char of seed) state = (Math.imul(state, 31) + char.codePointAt(0)!) | 0;
+  for (const char of seed) state = (Math.imul(state, 31) + char.codePointAt(0)!) >>> 0;
   return () => {
-    state = (state + 0x6d2b79f5) | 0;
+    state = (state + 0x6d2b79f5) >>> 0;
     let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
     mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
@@ -267,7 +267,7 @@ function withSpotlights(
   rows.forEach((row, index) => {
     result.push(row);
     if ((index + 1) % SPOTLIGHT_EVERY !== 0) return;
-    const provider = providers[(index + 1) / SPOTLIGHT_EVERY % providers.length]!;
+    const provider = providers[((index + 1) / SPOTLIGHT_EVERY) % providers.length]!;
     const skip = shown.get(provider) ?? 0;
     shown.set(provider, skip + 1);
     result.push(spotlight(`spotlight-${provider}-${skip}`, [provider], {}, skip));
@@ -360,10 +360,9 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
 
   const formats: readonly RailFormat[] = ['medium', 'small', 'medium', 'large'];
   const catalog = shuffledForDay(
-    [
-      ...(season ? [headTheme!] : []),
-      ...otherThemes,
-    ].map((theme, index) => themeRow(theme, formats[index % formats.length]!, index % 3 === 0)),
+    [...(season ? [headTheme!] : []), ...otherThemes].map((theme, index) =>
+      themeRow(theme, formats[index % formats.length]!, index % 3 === 0)
+    ),
     `${seed}:catalog-themes`
   );
   const reserveCatalog: HomeRowPlan[] = shuffledForDay(
@@ -371,27 +370,22 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
       ...catalog,
       ...otherProviders.map((provider) => providerRow(provider)),
       ...genres.filter((genre) => genre !== headGenre).map((genre) => genreRow(genre)),
-      ...providers.map(
-        (provider): ShowcaseRowPlan => ({
-          kind: 'showcase',
-          key: `recent-${provider}`,
-          query: discoverQuery({ provider }, { recent: true }),
-          heading: ({ t, provider: label }) =>
-            t('home.feed.recentOn', { provider: label(provider) }),
-          format: 'small',
-          seeAllTo: homeWith({ provider }),
-        })
-      ),
-      ...TOP_RATED_GENRES.map(
-        (genre): ShowcaseRowPlan => ({
-          kind: 'showcase',
-          key: `top-rated-${genre}`,
-          query: discoverQuery({ genre }, { sort: 'top-rated' }),
-          heading: ({ t, genre: label }) => t('home.feed.topRatedIn', { genre: label(genre) }),
-          format: 'large',
-          seeAllTo: homeWith({ genre }),
-        })
-      ),
+      ...providers.map((provider): ShowcaseRowPlan => ({
+        kind: 'showcase',
+        key: `recent-${provider}`,
+        query: discoverQuery({ provider }, { recent: true }),
+        heading: ({ t, provider: label }) => t('home.feed.recentOn', { provider: label(provider) }),
+        format: 'small',
+        seeAllTo: homeWith({ provider }),
+      })),
+      ...TOP_RATED_GENRES.map((genre): ShowcaseRowPlan => ({
+        kind: 'showcase',
+        key: `top-rated-${genre}`,
+        query: discoverQuery({ genre }, { sort: 'top-rated' }),
+        heading: ({ t, genre: label }) => t('home.feed.topRatedIn', { genre: label(genre) }),
+        format: 'large',
+        seeAllTo: homeWith({ genre }),
+      })),
     ],
     `${seed}:reserve`
   );

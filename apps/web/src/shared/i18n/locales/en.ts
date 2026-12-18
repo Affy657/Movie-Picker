@@ -82,6 +82,7 @@ export const en: BaseLocale = {
       seeAll: 'See all',
       spotlightBadge: 'New on {{provider}}',
       trailer: 'Trailer',
+      by: 'by {{name}}',
       openMovie: 'Open the film',
       emptyTitle: 'No film for these filters',
       clearFilters: 'Clear filters',

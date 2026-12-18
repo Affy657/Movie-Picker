@@ -54,9 +54,7 @@ function readTheme(raw: string | null): ShowcaseTheme | undefined {
 }
 
 function withoutUndefined<T extends object>(values: T): T {
-  return Object.fromEntries(
-    Object.entries(values).filter(([, value]) => value !== undefined)
-  ) as T;
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as T;
 }
 
 export function readHomeFilters(params: URLSearchParams): HomeFilters {
@@ -109,4 +107,19 @@ export function discoverQuery(
     decade: filters.decade,
     ...narrowing,
   });
+}
+
+function decadeOfYear(year: number): ShowcaseDecade {
+  if (year < 1970) return 'before-1970';
+  return String(Math.min(Math.floor(year / 10) * 10, 2020)) as ShowcaseDecade;
+}
+
+export function matchesHomeFilters(
+  item: { genreIds?: readonly number[] | null; year?: string | null },
+  filters: HomeFilters
+): boolean {
+  if (filters.genre !== undefined && !(item.genreIds ?? []).includes(filters.genre)) return false;
+  if (filters.decade === undefined) return true;
+  const year = Number.parseInt(item.year ?? '', 10);
+  return Number.isFinite(year) && decadeOfYear(year) === filters.decade;
 }

@@ -6,7 +6,7 @@ import {
   type HeadingWords,
   type HomeRowPlan,
   type PersonalSources,
-} from './homeFeed';
+} from './homeFeedPlan';
 
 const DECEMBER_DAY = new Date(2026, 11, 18, 10);
 const NEXT_DAY = new Date(2026, 11, 19, 10);
@@ -60,7 +60,10 @@ describe('planHomeFeed', () => {
     const rows = planHomeFeed(DECEMBER_DAY, MEMBER);
     const personal = rows
       .map((row, index) => ({ row, index }))
-      .filter(({ row }) => ['watchlist', 'friends'].includes(row.kind) || row.key.startsWith('recommendations'));
+      .filter(
+        ({ row }) =>
+          ['watchlist', 'friends'].includes(row.kind) || row.key.startsWith('recommendations')
+      );
 
     expect(personal).toHaveLength(5);
     personal.slice(1).forEach(({ index }, position) => {
@@ -99,9 +102,7 @@ describe('planHomeFeed', () => {
   });
 
   it('brings back a large spotlight every few rows, never twice on the same film', () => {
-    const spotlights = planHomeFeed(DECEMBER_DAY, NOBODY).filter(
-      (row) => row.kind === 'spotlight'
-    );
+    const spotlights = planHomeFeed(DECEMBER_DAY, NOBODY).filter((row) => row.kind === 'spotlight');
     const picks = spotlights.map((row) => `${row.candidates[0]!.provider}#${row.skip}`);
 
     expect(spotlights.length).toBeGreaterThan(5);
@@ -165,9 +166,19 @@ describe('planFilteredFeed', () => {
   });
 
   it('keeps a grid of every film when all three filters narrow the page', () => {
-    const rows = planFilteredFeed({ genre: 37, provider: 'apple-tv-plus', decade: '1980' }, DECEMBER_DAY);
+    const rows = planFilteredFeed(
+      { genre: 37, provider: 'apple-tv-plus', decade: '1980' },
+      DECEMBER_DAY
+    );
 
-    expect(rows.map((row) => row.key)).toEqual(['spotlight', 'top10', 'recent', 'top-rated', 'theme-westerns', 'all']);
+    expect(rows.map((row) => row.key)).toEqual([
+      'spotlight',
+      'top10',
+      'recent',
+      'top-rated',
+      'theme-westerns',
+      'all',
+    ]);
   });
 });
 
