@@ -9,7 +9,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import AccountPage from '@/app/pages/account/AccountPage';
 import AccountDeletedNotice from '@/app/components/AccountDeletedNotice';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
-import { TEST_API_V1, activeSessionsHandler, passkeysHandler } from '@/mocks/handlers';
+import {
+  TEST_API_V1,
+  activeSessionsHandler,
+  passkeysHandler,
+  assistantConnectionsHandler,
+} from '@/mocks/handlers';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { server, setBaseHandlers } from '@/mocks/server';
@@ -48,7 +53,7 @@ function renderAccount(initialPath = '/settings/donnees', client?: QueryClient) 
 }
 
 describe('AccountPage — zone de danger (MSW)', () => {
-  setBaseHandlers(activeSessionsHandler(), passkeysHandler());
+  setBaseHandlers(activeSessionsHandler(), passkeysHandler(), assistantConnectionsHandler());
 
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');

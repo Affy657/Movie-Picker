@@ -54,6 +54,7 @@ const ForgotPasswordPage = routeLazy('forgotPassword');
 const ResetPasswordPage = routeLazy('resetPassword');
 const VerifyEmailPage = routeLazy('verifyEmail');
 const OAuthCallbackPage = routeLazy('oauthCallback');
+const AssistantAuthorizationPage = routeLazy('assistantAuthorization');
 const AccountPage = routeLazy('account');
 const LegalNoticePage = routeLazy('legalNotice');
 const PrivacyPolicyPage = routeLazy('privacyPolicy');
@@ -171,6 +172,10 @@ export function AppRoutes() {
         <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
         <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
         <Route path={ROUTES.oauthCallback} element={<OAuthCallbackPage />} />
+        <Route
+          path={ROUTES.assistantAuthorizationPattern}
+          element={<AssistantAuthorizationPage />}
+        />
         <Route path={ROUTES.legalNotice} element={<LegalNoticePage />} />
         <Route path={ROUTES.privacyPolicy} element={<PrivacyPolicyPage />} />
         <Route path={ROUTES.donate} element={<DonatePage />} />

@@ -100,6 +100,7 @@ describe('routeChunkForPath', () => {
       '/g/token/rejoindre': 'joinGroup',
       '/bilan/2026': 'personalYearReview',
       '/notifications': 'notifications',
+      '/autoriser/req-1': 'assistantAuthorization',
       [ROUTES.eventDetail('soiree')]: 'eventDetail',
       [ROUTES.nightRecapPattern.replace(':slug', 'soiree')]: 'nightRecap',
       [ROUTES.yearReview('k7Qm2xPa')]: 'sharedYearReview',

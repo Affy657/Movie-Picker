@@ -14,7 +14,7 @@ import {
   installFakeWebAuthn,
   type FakeWebAuthn,
 } from '@/test-utils/fakeWebAuthn';
-import { TEST_API_V1, activeSessionsHandler } from '@/mocks/handlers';
+import { TEST_API_V1, activeSessionsHandler, assistantConnectionsHandler } from '@/mocks/handlers';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
 import { passkeysHere, rememberPasskeyHere } from '@/features/auth/passkeys/passkeysHere';
@@ -70,7 +70,7 @@ async function passkeysCard() {
 }
 
 describe('Passkeys in Connexion et sécurité', () => {
-  setBaseHandlers(activeSessionsHandler());
+  setBaseHandlers(activeSessionsHandler(), assistantConnectionsHandler());
   let webAuthn: FakeWebAuthn;
 
   beforeEach(() => {

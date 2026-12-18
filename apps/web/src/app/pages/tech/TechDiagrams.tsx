@@ -41,6 +41,8 @@ export const ACCOUNT_DELETION_COLLECTIONS = [
   'avatar_photos',
   'banner_photos',
   'known_devices',
+  'assistant_connections',
+  'assistant_authorization_requests',
 ] as const;
 
 function Node({ label, detail, tone }: Readonly<Omit<FlowStep, 'backward'>>) {

@@ -8,7 +8,12 @@ import { buildUserProfile } from '@/test-utils/userProfile';
 import type { QueryClient } from '@tanstack/react-query';
 import AccountPage from '@/app/pages/account/AccountPage';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
-import { TEST_API_V1, activeSessionsHandler, passkeysHandler } from '@/mocks/handlers';
+import {
+  TEST_API_V1,
+  activeSessionsHandler,
+  passkeysHandler,
+  assistantConnectionsHandler,
+} from '@/mocks/handlers';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { server, setBaseHandlers } from '@/mocks/server';
@@ -41,7 +46,7 @@ function renderAccount(initialPath = '/settings', client?: QueryClient) {
 }
 
 describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
-  setBaseHandlers(activeSessionsHandler(), passkeysHandler());
+  setBaseHandlers(activeSessionsHandler(), passkeysHandler(), assistantConnectionsHandler());
 
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
@@ -79,7 +84,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
     renderAccount('/settings/integrations?oauthLinked=github');
 
     await screen.findByText('Google');
-    expect(screen.getByRole('status')).toHaveTextContent('GitHub');
+    expect(screen.getByText(/est maintenant lié à votre compte/)).toHaveTextContent('GitHub');
   });
 
   it.each(['constructor', '__proto__'])(
@@ -88,7 +93,7 @@ describe('AccountPage — connexions et compte sans mot de passe (MSW)', () => {
       renderAccount(`/settings/securite?oauthLinked=${oauthLinked}`);
 
       await screen.findByText('Google');
-      const banner = screen.getByRole('status');
+      const banner = screen.getByText(/est maintenant lié à votre compte/);
       expect(banner).toHaveTextContent(oauthLinked);
       expect(banner).not.toHaveTextContent('[object Object]');
       expect(banner).not.toHaveTextContent('native code');
