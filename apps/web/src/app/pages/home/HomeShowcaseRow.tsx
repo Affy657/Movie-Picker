@@ -54,7 +54,7 @@ interface Props<T extends string> extends BodyProps {
   className?: string;
 }
 
-function SkeletonRow({ label }: Readonly<{ label: string }>) {
+export function SkeletonRow({ label }: Readonly<{ label: string }>) {
   return (
     <SkeletonScreen label={label}>
       <ul className={styles.skeletonGrid}>

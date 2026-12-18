@@ -153,7 +153,8 @@ export default function HomePage() {
         seed={
           seedTmdbId ? { tmdbId: seedTmdbId, mediaType: seedMediaType, title: seedTitle } : null
         }
-        isPending={personalPending}
+        isPending={personalPending || (isLoading && hasSessionHint())}
+        signedIn={isAuthenticated}
         eagerCount={eagerCountFor('forYou', firstRail)}
         library={library}
         onSelectPersonal={openPersonalDetails}

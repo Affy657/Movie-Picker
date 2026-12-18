@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **L’accueil ne saute plus pendant son chargement** : le haut de la page garde la place de votre prochaine soirée, et la rangée « Pour vous » apparaît d’abord en gris, au lieu de pousser les films plus bas une fois chargés.
+
 ### Fixed
 
 - **Le mur d’affiches couvre tout le fond** : en haut de l’accueil et sur les pages de connexion et d’inscription, un coin du fond pouvait rester vide pendant que les affiches glissaient, surtout sur grand écran. Le mur remplit désormais tout l’espace, quelle que soit la taille de l’écran.
