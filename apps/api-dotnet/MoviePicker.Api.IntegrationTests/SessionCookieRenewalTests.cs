@@ -48,9 +48,74 @@ public sealed class SessionCookieRenewalTests : IClassFixture<MoviePickerApplica
     }
 
     private static SetCookieHeaderValue? SessionCookieOf(HttpResponseMessage response) =>
+        CookieOf(response, AuthConstants.CookieName);
+
+    private static SetCookieHeaderValue? CookieOf(HttpResponseMessage response, string name) =>
         response.Headers.TryGetValues("Set-Cookie", out var values)
-            ? SetCookieHeaderValue.ParseList(values.ToList()).SingleOrDefault(c => c.Name == AuthConstants.CookieName)
+            ? SetCookieHeaderValue.ParseList(values.ToList()).SingleOrDefault(c => c.Name == name)
             : null;
+
+    private async Task<string> SessionValueOfANewAccountAsync()
+    {
+        using var browser = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        var registered = await browser.PostAsJsonAsync(
+            "/api/v1/auth/register",
+            new RegisterRequest { Email = $"legacy{Guid.NewGuid():N}@test.local", Password = Password, DisplayName = "Legacy" });
+        Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
+        var session = SessionCookieOf(registered);
+        var legacy = CookieOf(registered, AuthConstants.LegacyCookieName);
+        Assert.NotNull(session);
+        Assert.NotNull(legacy);
+        Assert.Equal(session.Value, legacy.Value);
+        return session.Value.ToString();
+    }
+
+    private async Task<HttpResponseMessage> MeWithCookieAsync(string cookieHeader)
+    {
+        using var browser = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/auth/me");
+        request.Headers.Add("Cookie", cookieHeader);
+        return await browser.SendAsync(request);
+    }
+
+    [Fact]
+    public async Task SessionKeptUnderTheLegacyCookieName_StaysSignedInAndMovesToTheNewName()
+    {
+        var value = await SessionValueOfANewAccountAsync();
+
+        var response = await MeWithCookieAsync($"{AuthConstants.LegacyCookieName}={value}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var moved = SessionCookieOf(response);
+        Assert.NotNull(moved);
+        var underTheNewName = await MeWithCookieAsync($"{AuthConstants.CookieName}={moved.Value}");
+        Assert.Equal(HttpStatusCode.OK, underTheNewName.StatusCode);
+    }
+
+    [Fact]
+    public async Task SessionCookieOfAnotherStageSentFirst_DoesNotHideTheSessionSignedHere()
+    {
+        var value = await SessionValueOfANewAccountAsync();
+
+        var response = await MeWithCookieAsync($"{AuthConstants.CookieName}=CfDJ8another-stage; {AuthConstants.CookieName}={value}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task SignOut_ClearsTheSessionCookieUnderBothNames()
+    {
+        var value = await SessionValueOfANewAccountAsync();
+        using var browser = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/logout");
+        request.Headers.Add("Cookie", $"{AuthConstants.CookieName}={value}");
+
+        var response = await browser.SendAsync(request);
+
+        Assert.True(response.IsSuccessStatusCode);
+        Assert.True(SessionCookieOf(response)?.Expires < DateTimeOffset.UtcNow);
+        Assert.True(CookieOf(response, AuthConstants.LegacyCookieName)?.Expires < DateTimeOffset.UtcNow);
+    }
 
     [Fact]
     public async Task SessionUsedTheNextDay_IsWrittenAgainForAnotherFullLifetime()
@@ -64,6 +129,20 @@ public sealed class SessionCookieRenewalTests : IClassFixture<MoviePickerApplica
         var cookie = SessionCookieOf(response);
         Assert.NotNull(cookie);
         Assert.True(cookie.Expires >= DateTimeOffset.UtcNow.Add(AuthConstants.SessionLifetime).AddMinutes(-5));
+    }
+
+    [Fact]
+    public async Task SessionWrittenAgainOnAPubliclyCachedAnswer_KeepsThatAnswerOutOfEveryCache()
+    {
+        var (browser, userId) = await SignedInIphoneAsync();
+        await SignedInDaysAgoAsync(userId, days: 2);
+
+        var response = await browser.GetAsync("/api/v1/events/limits");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(SessionCookieOf(response));
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.False(response.Headers.CacheControl?.Public);
     }
 
     [Fact]

@@ -205,6 +205,13 @@ describe('sentryTracePropagationTargets', () => {
     ]);
   });
 
+  it('also traces the API reached under the site address', () => {
+    expect(sentryTracePropagationTargets('https://api.movie-picker.fr', 'true')).toEqual([
+      'https://api.movie-picker.fr',
+      `${globalThis.location.origin}/api/`,
+    ]);
+  });
+
   it('ignore une URL vide ou invalide', () => {
     expect(sentryTracePropagationTargets('')).toEqual([]);
     expect(sentryTracePropagationTargets('not a url')).toEqual([]);

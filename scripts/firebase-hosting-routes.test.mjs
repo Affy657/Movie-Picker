@@ -24,6 +24,7 @@ const prerendered = prerenderedRoutes(readRepositoryFile(PRERENDERED_ROUTES), ro
 const build = publishedFiles({ prerendered });
 const withoutPrerender = publishedFiles({ prerendered: [] });
 const textFiles = ['/llms.txt', '/.well-known/security.txt'];
+const apiRelay = config.rewrites.find((rewrite) => rewrite.glob === '/api/v1/**');
 
 function served(path, files = build) {
   return resolveHostingPath(config, files, path);
@@ -59,6 +60,18 @@ describe('firebase-hosting.json routes', () => {
     ].map(([, path]) => path);
     assert.ok(announced.length > 5);
     for (const path of announced) assertServed(path, new Set([...build, ...textFiles]));
+  });
+
+  it('relays the API to Cloud Run under the site address, before any front route', () => {
+    for (const path of [
+      '/api/v1/events/probe-slug',
+      '/api/v1/movies/showcase',
+      '/api/v1/auth/me',
+    ]) {
+      assert.equal(served(path).status, 'api', path);
+    }
+    assert.equal(config.rewrites[0], apiRelay);
+    assert.deepEqual(served('/api/v2/events').status, 404);
   });
 
   it('keeps the share documents on Cloud Run and the invitations on their own documents', () => {
@@ -116,7 +129,7 @@ describe('firebase-hosting.json routes', () => {
 
   it('keeps no rewrite that no route reaches', () => {
     const samples = patterns.flatMap(samplePaths);
-    for (const rewrite of config.rewrites) {
+    for (const rewrite of config.rewrites.filter((entry) => entry !== apiRelay)) {
       const reached = samples.some((path) => served(path, withoutPrerender).rewrite === rewrite);
       assert.ok(
         reached,

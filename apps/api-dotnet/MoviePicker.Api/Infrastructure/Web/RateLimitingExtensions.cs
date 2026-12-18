@@ -339,10 +339,14 @@ internal static class ShowcaseFreeKey
 internal static class ClientIpPartitionKey
 {
     private const int Ipv6NetworkPrefixBytes = 8;
+    private static readonly PathString ApiVersionPrefix = new("/" + ApiRoutePrefix.V1);
+    private static readonly PathString SignInRoutesPrefix = new("/" + ApiRoutePrefix.V1 + "/auth");
 
     internal static string Get(HttpContext httpContext)
     {
-        var relayedClient = RateLimitingExtensions.IsShareDocument(httpContext) ? FirebaseHostingRelay.ClientOf(httpContext) : null;
+        var relayedClient = RateLimitingExtensions.IsShareDocument(httpContext) || IsApiRouteTheSiteRelays(httpContext.Request)
+            ? FirebaseHostingRelay.ClientOf(httpContext)
+            : null;
         var ip = relayedClient ?? httpContext.Connection.RemoteIpAddress;
         if (ip is null)
             return "unknown";
@@ -350,6 +354,10 @@ internal static class ClientIpPartitionKey
             return ip.MapToIPv4().ToString();
         return ip.AddressFamily == AddressFamily.InterNetworkV6 ? Ipv6NetworkOf(ip) : ip.ToString();
     }
+
+    private static bool IsApiRouteTheSiteRelays(HttpRequest request) =>
+        request.Path.StartsWithSegments(ApiVersionPrefix, StringComparison.OrdinalIgnoreCase)
+        && !request.Path.StartsWithSegments(SignInRoutesPrefix, StringComparison.OrdinalIgnoreCase);
 
     private static string Ipv6NetworkOf(IPAddress address)
     {

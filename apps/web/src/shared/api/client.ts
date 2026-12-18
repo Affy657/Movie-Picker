@@ -37,6 +37,10 @@ export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
 
 export const SLOW_REQUEST_TIMEOUT_MS = 120_000;
 
+const SITE_RELAY_TIMEOUT_MS = 60_000;
+
+const PATHS_THAT_NEED_THE_API_HOST_COOKIES = ['/auth/', '/assistant-authorizations/'];
+
 const REQUEST_TIMEOUT_REASON = 'request_timeout';
 
 export type ApiRequestOptions = RequestInit & { timeoutMs?: number };
@@ -65,6 +69,27 @@ export function apiUrl(path: string): string {
     return `${base}${p}`;
   }
   return `${base}${API_VERSION_PREFIX}${p}`;
+}
+
+function routesTheApiThroughTheSite(): boolean {
+  return import.meta.env?.VITE_API_THROUGH_SITE === 'true' && globalThis.window !== undefined;
+}
+
+function staysOnTheApiHost(path: string, timeoutMs: number): boolean {
+  return (
+    timeoutMs > SITE_RELAY_TIMEOUT_MS ||
+    PATHS_THAT_NEED_THE_API_HOST_COOKIES.some((prefix) => path.startsWith(prefix))
+  );
+}
+
+function requestUrl(path: string, timeoutMs: number): string {
+  const p = path.startsWith('/') ? path : `/${path}`;
+  if (!routesTheApiThroughTheSite() || staysOnTheApiHost(p, timeoutMs)) {
+    const url = apiUrl(p);
+    ensureApiIsNotFrontOrigin(url);
+    return url;
+  }
+  return `${globalThis.location.origin}${API_VERSION_PREFIX}${p}`;
 }
 
 const COLLAPSIBLE_PATH_SEGMENTS = new Set(['', '.', '..']);
@@ -331,9 +356,8 @@ export async function fetchApi<T>(
   path: ApiRequestPath,
   options: ApiRequestOptions = {}
 ): Promise<T> {
-  const url = apiUrl(path);
-  ensureApiIsNotFrontOrigin(url);
   const { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, ...init } = options;
+  const url = requestUrl(path, timeoutMs);
   const deadline = startRequestDeadline(init.signal, timeoutMs);
   try {
     return await sendRequest<T>(url, { ...init, signal: deadline.signal });

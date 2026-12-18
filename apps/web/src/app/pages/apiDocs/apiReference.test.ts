@@ -346,7 +346,7 @@ describe('requestUrl and curlCommand', () => {
     expect(curlCommand(base, operation('POST /api/v1/events'))).toBe(
       [
         'curl -X POST "https://api.movie-picker.fr/api/v1/events" \\',
-        '  -b "moviepicker_auth=<session>" \\',
+        '  -b "__session=<session>" \\',
         '  -H "Content-Type: application/json" \\',
         "  -d '{ ... }'",
       ].join('\n')

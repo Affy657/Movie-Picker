@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Moq;
+using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Infrastructure.Web;
 using Xunit;
 
@@ -10,11 +12,15 @@ namespace MoviePicker.Api.Tests.Infrastructure.Web;
 
 public sealed class MoviePickerCookieAuthenticationConfigurerTests
 {
-    private static CookieAuthenticationOptions Configure(string environment)
+    private static CookieAuthenticationOptions Configure(
+        string environment,
+        string webBaseUrl = "https://www.movie-picker.fr",
+        string apiBaseUrl = "https://api.movie-picker.fr")
     {
         var configurer = new MoviePickerCookieAuthenticationConfigurer(
             new Mock<ITicketStore>().Object,
-            new FakeHostEnvironment { EnvironmentName = environment });
+            new FakeHostEnvironment { EnvironmentName = environment },
+            Options.Create(new MoviePickerOptions { PublicWebBaseUrl = webBaseUrl, PublicApiBaseUrl = apiBaseUrl }));
         var options = new CookieAuthenticationOptions();
         configurer.Configure(CookieAuthenticationDefaults.AuthenticationScheme, options);
         return options;
@@ -34,11 +40,45 @@ public sealed class MoviePickerCookieAuthenticationConfigurerTests
     }
 
     [Fact]
-    public void Configure_RemembersTheDeviceOnEverySignIn()
+    public void Configure_NamesTheSessionCookieForFirebaseHosting()
     {
         var options = Configure(Environments.Production);
 
-        Assert.Equal(SignInDeviceCookie.OnSigningInAsync, options.Events.OnSigningIn);
+        Assert.Equal("__session", options.Cookie.Name);
+    }
+
+    [Fact]
+    public void Configure_SharesTheSessionCookieBetweenTheSiteAndTheApi()
+    {
+        var options = Configure(Environments.Production);
+
+        Assert.Equal("movie-picker.fr", options.Cookie.Domain);
+        Assert.IsType<SessionCookieManager>(options.CookieManager);
+    }
+
+    [Fact]
+    public void Configure_Development_KeepsAHostOnlySessionCookie()
+    {
+        var options = Configure(Environments.Development);
+
+        Assert.Null(options.Cookie.Domain);
+        Assert.IsType<SessionCookieManager>(options.CookieManager);
+    }
+
+    [Fact]
+    public void Configure_StagingHosts_ShareTheSessionCookieUnderTheStagingDomain()
+    {
+        var options = Configure(Environments.Production, "https://staging.movie-picker.fr", "https://api.staging.movie-picker.fr");
+
+        Assert.Equal("staging.movie-picker.fr", options.Cookie.Domain);
+    }
+
+    [Fact]
+    public void Configure_RemembersTheDeviceAndWhereTheCookieIsWrittenOnEverySignIn()
+    {
+        var options = Configure(Environments.Production);
+
+        Assert.Equal(SessionCookieRenewal.OnSigningInAsync, options.Events.OnSigningIn);
     }
 
     [Fact]
@@ -72,7 +112,8 @@ public sealed class MoviePickerCookieAuthenticationConfigurerTests
     {
         var configurer = new MoviePickerCookieAuthenticationConfigurer(
             new Mock<ITicketStore>().Object,
-            new FakeHostEnvironment());
+            new FakeHostEnvironment(),
+            Options.Create(new MoviePickerOptions()));
         var options = new CookieAuthenticationOptions();
 
         configurer.Configure("Bearer", options);

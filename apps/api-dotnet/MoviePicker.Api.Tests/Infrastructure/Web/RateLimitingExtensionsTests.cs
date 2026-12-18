@@ -627,6 +627,23 @@ public sealed class RateLimitingExtensionsTests
         Assert.Equal($"ip:{expectedKey}", RateLimitingExtensions.PartitionKeyFor(http));
     }
 
+    [Theory]
+    [InlineData("/api/v1/movies/showcase", RateLimitingExtensions.MovieShowcasePolicy, "203.0.113.7")]
+    [InlineData("/api/v1/events/Ab3dE_9xYz/votes", RateLimitingExtensions.VoteMutationPolicy, "203.0.113.7")]
+    [InlineData("/api/v1/auth/login", RateLimitingExtensions.AuthLoginPolicy, "142.250.32.37")]
+    [InlineData("/api/v1/auth/register", RateLimitingExtensions.AuthRegisterPolicy, "142.250.32.37")]
+    public async Task ClientIpPartitionKey_AnApiRouteRelayedByTheSite_KeysTheClientOutsideTheSignInRoutes(
+        string path,
+        string policy,
+        string expectedKey)
+    {
+        var request = DocumentRequest(policy, CloudRunPeerAddress);
+        request.Request.Path = path;
+        var http = await AfterTheForwardedHeadersMiddleware(request, "203.0.113.7, 142.250.32.37");
+
+        Assert.Equal(expectedKey, ClientIpPartitionKey.Get(http));
+    }
+
     private static async Task<DefaultHttpContext> AfterTheForwardedHeadersMiddleware(DefaultHttpContext http, string forwardedFor)
     {
         http.Request.Headers[ForwardedHeadersDefaults.XForwardedForHeaderName] = forwardedFor;

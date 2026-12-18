@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using MoviePicker.Api.Configuration;
 
 namespace MoviePicker.Api.Infrastructure.Web;
 
@@ -8,13 +9,16 @@ public sealed class MoviePickerCookieAuthenticationConfigurer : IConfigureNamedO
 {
     private readonly ITicketStore _ticketStore;
     private readonly IHostEnvironment _environment;
+    private readonly MoviePickerOptions _publicUrls;
 
     public MoviePickerCookieAuthenticationConfigurer(
         ITicketStore ticketStore,
-        IHostEnvironment environment)
+        IHostEnvironment environment,
+        IOptions<MoviePickerOptions> publicUrls)
     {
         _ticketStore = ticketStore;
         _environment = environment;
+        _publicUrls = publicUrls.Value;
     }
 
     public void Configure(string? name, CookieAuthenticationOptions options)
@@ -26,6 +30,7 @@ public sealed class MoviePickerCookieAuthenticationConfigurer : IConfigureNamedO
         options.SessionStore = _ticketStore;
         options.Cookie.HttpOnly = true;
         options.Cookie.Path = "/";
+        options.CookieManager = new SessionCookieManager(() => options.TicketDataFormat);
         options.ExpireTimeSpan = AuthConstants.SessionLifetime;
         options.SlidingExpiration = true;
 
@@ -38,9 +43,10 @@ public sealed class MoviePickerCookieAuthenticationConfigurer : IConfigureNamedO
         {
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.Domain = SessionCookieDomain.Of(_publicUrls.ResolvedWebBaseUrl(), _publicUrls.ResolvedApiBaseUrl());
         }
 
-        options.Events.OnSigningIn = SignInDeviceCookie.OnSigningInAsync;
+        options.Events.OnSigningIn = SessionCookieRenewal.OnSigningInAsync;
         options.Events.OnValidatePrincipal = SessionCookieRenewal.OnValidatePrincipalAsync;
         options.Events.OnRedirectToLogin = async ctx =>
         {

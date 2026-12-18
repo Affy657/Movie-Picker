@@ -734,6 +734,11 @@ jobs:
           pnpm --filter web build
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          # The app reaches the API under its own address (the `/api/v1/**` rewrite of
+          # `infra/firebase-hosting.json`), so Safari keeps the session cookie past seven days.
+          # The sign-in routes, the live stream and the long requests stay on VITE_API_URL
+          # (`apps/web/src/shared/api/client.ts`).
+          VITE_API_THROUGH_SITE: 'true'
           VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           VITE_SENTRY_ENVIRONMENT: ${{ inputs.stage }}

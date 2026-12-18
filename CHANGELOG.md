@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Connexion gardée sur iPhone** : l’application ne vous déconnecte plus quand vous ne l’avez pas ouverte depuis plus d’une semaine.
+
 ## [1.82.0] - 2026-12-18
 
 ### Added
