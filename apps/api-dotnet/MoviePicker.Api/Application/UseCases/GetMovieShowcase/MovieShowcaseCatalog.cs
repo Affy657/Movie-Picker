@@ -255,13 +255,12 @@ public static class MovieShowcaseCatalog
         string region,
         DateOnly today)
     {
-        var themed = filters.Theme is null
-            ? new TmdbDiscoveryCriteria(GenreIds: filters.GenreIds.Count > 0 ? filters.GenreIds : null)
-            : CriteriaForTheme(filters.Theme) ?? throw new ArgumentException("Unknown theme", nameof(filters));
+        var themed = BaseDiscoveryCriteria(filters);
         var (decadeFrom, decadeTo) = DecadeBounds(filters.Decade);
         var yearFrom = Later(themed.YearFrom, decadeFrom);
         var yearTo = Earlier(themed.YearTo, decadeTo);
-        if (yearFrom > yearTo)
+        DateOnly? releasedFrom = filters.Recent ? today.AddYears(-1) : null;
+        if (yearFrom > yearTo || yearTo < releasedFrom?.Year)
             return null;
 
         return themed with
@@ -270,11 +269,19 @@ public static class MovieShowcaseCatalog
             YearTo = yearTo,
             VoteCountMin = VoteFloor(filters, themed.VoteCountMin),
             SortBy = filters.TopRated ? VoteAverageDescending : themed.SortBy,
-            ReleasedFrom = filters.Recent ? today.AddYears(-1) : null,
+            ReleasedFrom = releasedFrom,
+            ReleasedTo = filters.Recent ? today : null,
             WatchProviderIds = ProviderId(filters.Provider) is int providerId ? [providerId] : null,
             WatchRegion = filters.Provider is null ? null : WatchRegion.Of(region),
             SubscriptionOnly = filters.Provider is not null,
         };
+    }
+
+    private static TmdbDiscoveryCriteria BaseDiscoveryCriteria(ShowcaseDiscoveryFilters filters)
+    {
+        if (filters.Theme is not null)
+            return CriteriaForTheme(filters.Theme) ?? throw new ArgumentException("Unknown theme", nameof(filters));
+        return new TmdbDiscoveryCriteria(GenreIds: filters.GenreIds.Count > 0 ? filters.GenreIds : null);
     }
 
     public static (int? From, int? To) DecadeBounds(string? decade) =>
@@ -285,15 +292,28 @@ public static class MovieShowcaseCatalog
 
     private static int VoteFloor(ShowcaseDiscoveryFilters filters, int? themeFloor)
     {
-        if (filters.Recent)
-            return RecentVoteCountMin;
-        var floor = filters.TopRated ? TopRatedVoteCountMin : DiscoverVoteCountMin;
+        var floor = filters switch
+        {
+            { TopRated: true } => TopRatedVoteCountMin,
+            { Recent: true } => RecentVoteCountMin,
+            _ => DiscoverVoteCountMin,
+        };
         return Math.Max(floor, themeFloor ?? 0);
     }
 
-    private static int? Later(int? a, int? b) => a is null ? b : b is null ? a : Math.Max(a.Value, b.Value);
+    private static int? Later(int? a, int? b) => (a, b) switch
+    {
+        (null, _) => b,
+        (_, null) => a,
+        _ => Math.Max(a.Value, b.Value),
+    };
 
-    private static int? Earlier(int? a, int? b) => a is null ? b : b is null ? a : Math.Min(a.Value, b.Value);
+    private static int? Earlier(int? a, int? b) => (a, b) switch
+    {
+        (null, _) => b,
+        (_, null) => a,
+        _ => Math.Min(a.Value, b.Value),
+    };
 
     public static string? DecadeKey(string? decade) => CatalogKey(DecadeKeys, decade);
 

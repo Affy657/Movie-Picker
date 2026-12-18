@@ -250,6 +250,27 @@ public sealed class TmdbMovieSearchAdvancedTests
     }
 
     [Fact]
+    public async Task DiscoverMoviesAsync_ReleasedToADayInsideTheYears_StopsAtThatDay()
+    {
+        string? capturedUrl = null;
+        var handler = Handler(req =>
+        {
+            capturedUrl = req.RequestUri?.ToString();
+            return Json("""{"results":[]}""");
+        });
+        var sut = CreateSut(CreateHttpClient(handler.Object));
+
+        await sut.DiscoverMoviesAsync(
+            new TmdbDiscoveryCriteria(YearTo: 2029, ReleasedTo: new DateOnly(2026, 12, 18)),
+            1,
+            CatalogLanguage.French);
+
+        Assert.NotNull(capturedUrl);
+        Assert.Contains("primary_release_date.lte=2026-12-18", capturedUrl);
+        Assert.DoesNotContain("primary_release_date.lte=2029-12-31", capturedUrl);
+    }
+
+    [Fact]
     public async Task DiscoverMoviesAsync_WithoutKeywords_LeavesTheKeywordFiltersOut()
     {
         string? capturedUrl = null;

@@ -210,6 +210,10 @@ public sealed class RateLimitingExtensionsTests
     [InlineData("?section=theme&theme=frissons")]
     [InlineData("?section=provider&provider=netflix")]
     [InlineData("?section=collection&collectionId=1241")]
+    [InlineData("?section=discover&genreIds=27")]
+    [InlineData("?section=discover&provider=netflix")]
+    [InlineData("?section=discover&theme=zombies&genreIds=18,35")]
+    [InlineData("?section=discover&decade=1990&recent=false")]
     public void CreatePartition_ShowcaseOnAClosedList_KeepsTheRegularQuota(string query)
     {
         var spec = RateLimitingExtensions.FindPolicy(RateLimitingExtensions.MovieShowcasePolicy)!.Value;
@@ -218,6 +222,20 @@ public sealed class RateLimitingExtensionsTests
 
         Assert.Equal(spec.PermitLimit, PermitsOf(partition));
         Assert.Equal("ip:192.0.2.8", partition.PartitionKey);
+    }
+
+    [Theory]
+    [InlineData("?section=discover&genreIds=27&provider=netflix")]
+    [InlineData("?section=discover&theme=zombies&decade=1990")]
+    [InlineData("?section=discover&provider=netflix&recent=true")]
+    [InlineData("?section=DISCOVER&genreIds=27&decade=1990&provider=netflix")]
+    public void CreatePartition_DiscoverCombiningFilters_GetsItsOwnQuota(string query)
+    {
+        var partition = ShowcasePartition(query);
+
+        Assert.Equal(RateLimitingExtensions.MovieShowcaseCombinationPermitLimit, PermitsOf(partition));
+        Assert.NotEqual(ShowcasePartition("?section=trending").PartitionKey, partition.PartitionKey);
+        Assert.NotEqual(ShowcasePartition("?section=recommendations&seedTmdbId=27205").PartitionKey, partition.PartitionKey);
     }
 
     [Fact]

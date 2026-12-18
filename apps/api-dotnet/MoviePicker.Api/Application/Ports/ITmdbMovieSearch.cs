@@ -103,7 +103,8 @@ public sealed record TmdbDiscoveryCriteria(
     IReadOnlyList<int>? KeywordIds = null,
     IReadOnlyList<int>? WithoutGenreIds = null,
     DateOnly? ReleasedFrom = null,
-    bool SubscriptionOnly = false);
+    bool SubscriptionOnly = false,
+    DateOnly? ReleasedTo = null);
 
 public sealed record TmdbPerson(int Id, string Name, string? ProfileUrl, bool Directs, string? KnownFor = null);
 

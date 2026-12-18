@@ -38,8 +38,8 @@ public sealed partial class TmdbMovieSearch
     {
         if (EarliestReleaseDate(criteria) is { } releasedFrom)
             url.Append($"&primary_release_date.gte={releasedFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
-        if (criteria.YearTo.HasValue)
-            url.Append($"&primary_release_date.lte={criteria.YearTo.Value}-12-31");
+        if (LatestReleaseDate(criteria) is { } releasedTo)
+            url.Append($"&primary_release_date.lte={releasedTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
         if (criteria.VoteMin.HasValue)
             url.Append($"&vote_average.gte={criteria.VoteMin.Value.ToString("F1", CultureInfo.InvariantCulture)}");
         if (!string.IsNullOrWhiteSpace(criteria.OriginalLanguage))
@@ -71,6 +71,14 @@ public sealed partial class TmdbMovieSearch
         if (criteria.ReleasedFrom is not { } releasedFrom)
             return yearStart;
         return yearStart is { } start && start > releasedFrom ? start : releasedFrom;
+    }
+
+    private static DateOnly? LatestReleaseDate(TmdbDiscoveryCriteria criteria)
+    {
+        DateOnly? yearEnd = criteria.YearTo is int year ? new DateOnly(year, 12, 31) : null;
+        if (criteria.ReleasedTo is not { } releasedTo)
+            return yearEnd;
+        return yearEnd is { } end && end < releasedTo ? end : releasedTo;
     }
 
     public Task<IReadOnlyList<TmdbSearchItem>> DiscoverMoviesAsync(

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Moq;
 using MoviePicker.Api.Application.Caching;
+using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Configuration;
@@ -171,6 +172,80 @@ public sealed class GetMovieShowcaseDiscoverTests
     }
 
     [Fact]
+    public async Task HandleAsync_Recent_AsksForNothingReleasedAfterToday()
+    {
+        await Build().HandleAsync(Discover(genreIds: [HorrorGenreId], recent: true));
+
+        Assert.Equal(new DateOnly(2026, 12, 18), Assert.Single(_asked).ReleasedTo);
+    }
+
+    [Fact]
+    public async Task HandleAsync_RecentAndTopRated_KeepsTheTopRatedVoteFloor()
+    {
+        await Build().HandleAsync(Discover(genreIds: [HorrorGenreId], recent: true, sort: "top-rated"));
+
+        Assert.Equal(MovieShowcaseCatalog.TopRatedVoteCountMin, Assert.Single(_asked).VoteCountMin);
+    }
+
+    [Fact]
+    public async Task HandleAsync_RecentWithAThemeFloor_KeepsTheThemeFloor()
+    {
+        await Build().HandleAsync(Discover(theme: "indetronables", recent: true));
+
+        Assert.Equal(3_000, Assert.Single(_asked).VoteCountMin);
+    }
+
+    [Theory]
+    [InlineData("1990", null)]
+    [InlineData(null, "annees-80")]
+    public async Task HandleAsync_RecentInAPastDecade_AnswersNothingWithoutAskingTmdb(string? decade, string? theme)
+    {
+        var result = await Build().HandleAsync(Discover(theme: theme, decade: decade, recent: true));
+
+        Assert.Empty(result.Items);
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public async Task HandleAsync_RecentHandPickedTheme_AnswersNothingWithoutAskingTmdb()
+    {
+        GivenHandPickedFilmsFrom(_ => "2001-01-01");
+
+        var result = await Build().HandleAsync(Discover(theme: "twist", recent: true));
+
+        Assert.Empty(result.Items);
+        _tmdb.Verify(t => t.GetDetailsAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TopRatedHandPickedTheme_SortsTheFilmsByRating()
+    {
+        _tmdb.Setup(t => t.GetDetailsAsync(It.IsAny<int>(), MovieMediaType.Movie, It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int id, MovieMediaType _, CatalogLanguage _, CancellationToken _) =>
+                new TmdbMovieDetails(id, $"Film {id}", null, null, null, [], 120, [], [53], "2001-01-01", VoteAverage: id == 745 ? 9.1 : 7.0));
+
+        var result = await Build().HandleAsync(Discover(theme: "twist", sort: "top-rated"));
+
+        Assert.Equal(745, result.Items[0].Id);
+    }
+
+    [Fact]
+    public async Task HandleAsync_HandPickedThemeOnAProviderWithAMissingEnrichment_IsNotSharedAsComplete()
+    {
+        GivenHandPickedFilmsFrom(_ => "2001-01-01");
+        _tmdb.Setup(t => t.GetEnrichmentAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<string>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int id, MovieMediaType _, string _, CatalogLanguage _, CancellationToken _) => id == 745
+                ? null
+                : new TmdbMovieEnrichment(8, [new TmdbWatchProviderOffer(NetflixProviderId, "Netflix", null, "flatrate")], null, 139));
+
+        await Build().HandleAsync(Discover(theme: "twist", provider: "netflix"));
+
+        _shared.Verify(
+            s => s.SetAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<MovieShowcaseItemResponse>>(), It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task HandleAsync_TopRated_SortsByRatingWithAHigherVoteFloor()
     {
         await Build().HandleAsync(Discover(genreIds: [HorrorGenreId], sort: "top-rated"));
@@ -228,9 +303,10 @@ public sealed class GetMovieShowcaseDiscoverTests
         await handler.HandleAsync(Discover(genreIds: [HorrorGenreId], decade: "1980"));
         await handler.HandleAsync(Discover(genreIds: [HorrorGenreId], decade: "1990"));
         await handler.HandleAsync(Discover(genreIds: [HorrorGenreId], decade: "1990"));
-        await handler.HandleAsync(Discover(genreIds: [HorrorGenreId], decade: "1990", recent: true));
+        await handler.HandleAsync(Discover(genreIds: [HorrorGenreId], decade: "2020", recent: true));
+        await handler.HandleAsync(Discover(genreIds: [HorrorGenreId], decade: "2020", recent: true, sort: "top-rated"));
         await handler.HandleAsync(Discover(genreIds: [HorrorGenreId], decade: "1990", sort: "top-rated"));
 
-        Assert.Equal(4, _asked.Count);
+        Assert.Equal(5, _asked.Count);
     }
 }

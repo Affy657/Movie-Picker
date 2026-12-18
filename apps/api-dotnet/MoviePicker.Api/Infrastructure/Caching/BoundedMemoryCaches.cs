@@ -9,5 +9,5 @@ public sealed class TmdbEntryCache() : MemoryCache(new MemoryCacheOptions { Size
 
 public sealed class CatalogEntryCache() : MemoryCache(new MemoryCacheOptions { SizeLimit = MaxEntries })
 {
-    public const int MaxEntries = 500;
+    public const int MaxEntries = 2_000;
 }
