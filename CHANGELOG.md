@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **L’accueil ne saute plus pendant son chargement** : le haut de la page garde la place de votre prochaine soirée, et la rangée « Pour vous » apparaît d’abord en gris, au lieu de pousser les films plus bas une fois chargés.
+
 ## [1.80.0] - 2026-12-18
 
 ### Added

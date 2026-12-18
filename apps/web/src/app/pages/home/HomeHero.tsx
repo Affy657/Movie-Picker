@@ -1,4 +1,12 @@
-import { useId, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Link } from 'react-router';
 import clsx from 'clsx';
 import { Play, Plus, UserPlus } from 'lucide-react';
@@ -26,6 +34,7 @@ import { useMovieDetails } from '@/features/movies/hooks/useMovieDetails';
 import type { MovieDetails } from '@/features/movies/api/moviesApi';
 import { videosOf, youtubeWatchUrl } from '@/app/pages/movie/movieView';
 import { homeNightStage, homeNightWhen, type HomeNightStage } from './homeNight';
+import { rememberHeroHeight, rememberedHeroHeight } from './homeLayoutMemory';
 import { useHomeNight } from './useHomeNight';
 import styles from './HomeHero.module.css';
 
@@ -34,13 +43,38 @@ const STAGES_WITH_FILMS = new Set<HomeNightStage>(['vote', 'open', 'spin', 'pend
 const STAGES_WITH_INVITE = new Set<HomeNightStage>(['propose', 'vote', 'open']);
 const STAGES_WITH_WINNER = new Set<HomeNightStage>(['winner', 'rate']);
 
+function useRememberedHeight(ref: RefObject<HTMLDivElement | null>, settled: boolean) {
+  useEffect(() => {
+    const element = ref.current;
+    if (!settled || !element) return;
+    const remember = () =>
+      rememberHeroHeight(window.innerWidth, element.getBoundingClientRect().height);
+    remember();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(remember);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, settled]);
+}
+
 function HeroFrame({
   compact = false,
   centered = false,
+  loading = false,
   children,
-}: Readonly<{ compact?: boolean; centered?: boolean; children?: ReactNode }>) {
+}: Readonly<{ compact?: boolean; centered?: boolean; loading?: boolean; children?: ReactNode }>) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [reserved] = useState(() => (loading ? rememberedHeroHeight(window.innerWidth) : null));
+  useRememberedHeight(ref, !loading);
+  const style =
+    reserved === null ? undefined : ({ '--home-hero-reserved': `${reserved}px` } as CSSProperties);
   return (
-    <div className={clsx(styles.hero, compact && styles.compact)}>
+    <div
+      ref={ref}
+      data-testid="home-hero"
+      className={clsx(styles.hero, compact && styles.compact, reserved !== null && styles.reserved)}
+      style={style}
+    >
       <PosterWall veil={centered ? 'spot' : 'side'} />
       {children}
     </div>
@@ -352,7 +386,7 @@ export default function HomeHero() {
 
   if (isLoading || night.isPending) {
     return (
-      <HeroFrame>
+      <HeroFrame loading>
         <div className={styles.placeholder} aria-hidden="true" />
       </HeroFrame>
     );

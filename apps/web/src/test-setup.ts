@@ -116,6 +116,8 @@ beforeEach(() => {
   localStorage.removeItem('mp.offline-last-event');
   localStorage.removeItem('mp.offline-votes');
   localStorage.removeItem('mp.account-traces-owner');
+  localStorage.removeItem('mp.home-hero-height');
+  localStorage.removeItem('mp.home-for-you');
   sessionStorage.removeItem('mp.create-event-draft');
   for (const key of Object.keys(sessionStorage)) {
     if (key.startsWith('mp.history-entry:')) sessionStorage.removeItem(key);

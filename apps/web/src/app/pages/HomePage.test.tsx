@@ -565,7 +565,7 @@ describe('HomePage', () => {
     server.use(authedUserHandler, showcaseHandler, collectionsHandler, ...personalHandlers);
     renderPage();
 
-    const section = (await screen.findByRole('heading', { name: 'Pour vous', level: 2 })).closest(
+    const section = (await screen.findByRole('tab', { name: 'À voir' })).closest(
       'section'
     ) as HTMLElement;
     const tabs = within(section).getAllByRole('tab');
@@ -635,7 +635,7 @@ describe('HomePage', () => {
     );
     renderPage();
 
-    const section = (await screen.findByRole('heading', { name: 'Pour vous', level: 2 })).closest(
+    const section = (await screen.findByRole('tab', { name: 'À voir' })).closest(
       'section'
     ) as HTMLElement;
     expect(
@@ -833,7 +833,7 @@ describe('HomePage', () => {
     server.use(authMeGuestHandler, showcaseHandler, collectionsHandler);
     renderPage();
 
-    await screen.findByRole('heading', { name: /tendances de la semaine/i, level: 2 });
+    await screen.findByRole('heading', { name: /sans y passer la soirée/i, level: 1 });
     expect(screen.queryByRole('heading', { name: 'Pour vous' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /dans votre liste/i })).not.toBeInTheDocument();
   });
@@ -905,11 +905,11 @@ describe('HomePage', () => {
     const { unmount } = renderPage();
 
     await waitFor(() => expect(railImages(/tendances de la semaine/i)).toHaveLength(4));
-    expect(screen.queryByRole('heading', { name: 'Pour vous' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'À voir' })).not.toBeInTheDocument();
     expect(railLoading(/tendances de la semaine/i)).toEqual(['lazy', 'lazy', 'lazy', 'lazy']);
 
     releaseWatchlist();
-    await screen.findByRole('heading', { name: 'Pour vous', level: 2 });
+    await screen.findByRole('tab', { name: 'À voir' });
     expect(railLoading(/pour vous/i)).toEqual(['eager']);
     expect(railLoading(/tendances de la semaine/i)).toEqual(['lazy', 'lazy', 'lazy', 'lazy']);
     unmount();

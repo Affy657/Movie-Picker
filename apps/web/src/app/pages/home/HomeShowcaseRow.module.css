@@ -32,6 +32,14 @@
   margin: 0;
 }
 
+.tabsSkeleton {
+  display: block;
+  width: 16rem;
+  max-width: 100%;
+  height: var(--space-7);
+  border-radius: var(--radius-pill);
+}
+
 .panel {
   min-width: 0;
 }
@@ -40,6 +48,12 @@
   outline: var(--outline-focus);
   outline-offset: var(--outline-offset);
   border-radius: var(--radius-sm);
+}
+
+@media (hover: none) {
+  .tabsSkeleton {
+    height: var(--tap-target-min);
+  }
 }
 
 @media (max-width: 47.9375rem) {

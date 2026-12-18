@@ -177,7 +177,57 @@ const onPhone = () => stubMatchMedia((query) => query.includes('max-width'));
 describe('HomeHero', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    localStorage.clear();
     openCreateEvent.mockReset();
+  });
+
+  const pendingEventsHandler = http.get(
+    `${TEST_API_V1}/events/mine`,
+    () => new Promise<never>(() => {})
+  );
+
+  it('while the night loads, holds the height the top had at the last visit on this screen width', async () => {
+    localStorage.setItem(
+      'mp.home-hero-height',
+      JSON.stringify({ width: window.innerWidth, height: 612 })
+    );
+    server.use(authedUserHandler, trendingHandler, pendingEventsHandler);
+    renderHero();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('home-hero').style.getPropertyValue('--home-hero-reserved')).toBe(
+        '612px'
+      )
+    );
+  });
+
+  it('holds no remembered height from another screen width', async () => {
+    localStorage.setItem(
+      'mp.home-hero-height',
+      JSON.stringify({ width: window.innerWidth + 200, height: 612 })
+    );
+    server.use(authedUserHandler, trendingHandler, pendingEventsHandler);
+    renderHero();
+
+    const hero = await screen.findByTestId('home-hero');
+    expect(hero.style.getPropertyValue('--home-hero-reserved')).toBe('');
+  });
+
+  it('remembers the height of the top once the night is there, for the next visit', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ width: window.innerWidth, height: 612 })
+    );
+    server.use(authedUserHandler, trendingHandler, eventsHandler([night({ title: 'Vendredi' })]));
+    renderHero();
+
+    await screen.findByRole('heading', { level: 1, name: 'Vendredi' });
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem('mp.home-hero-height') ?? 'null')).toEqual({
+        width: window.innerWidth,
+        height: 612,
+      })
+    );
   });
 
   it('without a night ahead: the big question and one button that opens the creation window', async () => {
