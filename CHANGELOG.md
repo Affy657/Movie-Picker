@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.81.0] - 2026-12-18
+
 ### Added
 
 - **Connecter Claude à votre compte** : ajoutez Movie Picker comme connecteur dans Claude, et il peut consulter vos soirées, vos groupes et vos listes, chercher un film, puis proposer, voter, marquer un film vu ou le noter à votre place si vous l’y autorisez. Rien ne se supprime par ce biais. L’adresse à ajouter et la liste des assistants connectés, avec de quoi leur retirer l’accès, sont dans Paramètres, Connexion et sécurité.
@@ -1860,7 +1862,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.80.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.81.0...HEAD
+[1.81.0]: https://github.com/Affy657/Movie-Picker/compare/v1.80.0...v1.81.0
 [1.80.0]: https://github.com/Affy657/Movie-Picker/compare/v1.79.0...v1.80.0
 [1.79.0]: https://github.com/Affy657/Movie-Picker/compare/v1.78.0...v1.79.0
 [1.78.0]: https://github.com/Affy657/Movie-Picker/compare/v1.77.0...v1.78.0

@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.81.0",
+    "date": "2026-12-18",
+    "addedRoutes": [
+      "DELETE /api/v1/users/me/assistant-connections/{connectionId}",
+      "GET /api/v1/assistant-authorizations/{requestId}",
+      "GET /api/v1/users/me/assistant-connections",
+      "POST /api/v1/assistant-authorizations/{requestId}/approve",
+      "POST /api/v1/assistant-authorizations/{requestId}/deny"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
     "version": "1.80.0",
     "date": "2026-12-18",
     "addedRoutes": [
