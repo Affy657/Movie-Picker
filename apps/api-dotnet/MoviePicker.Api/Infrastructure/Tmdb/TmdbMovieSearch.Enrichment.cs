@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Configuration;
@@ -29,9 +30,13 @@ public sealed partial class TmdbMovieSearch
         var cacheKey = EnrichmentCacheKey(tmdbId, mediaType, catalog);
 
         if (TryGetEnrichmentFromMemory(cacheKey, out var cached))
+        {
+            CacheTelemetry.RecordLookup(cacheKey, hit: true);
             return cached;
+        }
 
         var shared = await _sharedCache.TryGetAsync<TmdbMovieEnrichment>(cacheKey, ct).ConfigureAwait(false);
+        CacheTelemetry.RecordLookup(cacheKey, hit: shared is not null);
         if (shared is not null)
         {
             _cache.Set(cacheKey, shared.Value, new MemoryCacheEntryOptions { AbsoluteExpiration = shared.ExpiresAt, Size = 1 });
@@ -57,7 +62,10 @@ public sealed partial class TmdbMovieSearch
         {
             var cacheKey = EnrichmentCacheKey(key.TmdbId, key.MediaType, catalog);
             if (TryGetEnrichmentFromMemory(cacheKey, out var cached))
+            {
+                CacheTelemetry.RecordLookup(cacheKey, hit: true);
                 result[key] = cached;
+            }
             else
                 misses.Add((key.TmdbId, key.MediaType, cacheKey));
         }
@@ -70,6 +78,7 @@ public sealed partial class TmdbMovieSearch
         var toFetch = new List<(int TmdbId, MovieMediaType MediaType, string CacheKey)>();
         foreach (var miss in misses)
         {
+            CacheTelemetry.RecordLookup(miss.CacheKey, hit: shared.ContainsKey(miss.CacheKey));
             if (shared.TryGetValue(miss.CacheKey, out var entry))
             {
                 _cache.Set(miss.CacheKey, entry.Value, new MemoryCacheEntryOptions { AbsoluteExpiration = entry.ExpiresAt, Size = 1 });
@@ -136,6 +145,52 @@ public sealed partial class TmdbMovieSearch
         EnrichmentCatalog catalog,
         string cacheKey)
     {
+        var fresh = await TryFetchAndStoreEnrichmentAsync(tmdbId, mediaType, catalog, cacheKey).ConfigureAwait(false);
+        if (fresh is null)
+            _cache.Set(
+                cacheKey,
+                TmdbUnavailableMarker.Instance,
+                new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = FailureCacheTtl(), Size = 1 });
+        return fresh;
+    }
+
+    public async Task<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>> RefreshEnrichmentsAsync(
+        IReadOnlyCollection<(int TmdbId, MovieMediaType MediaType)> keys,
+        string region,
+        CatalogLanguage language,
+        CancellationToken ct = default)
+    {
+        var result = new ConcurrentDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>();
+        if (!_options.HasTmdbCredentials || keys.Count == 0)
+            return result;
+
+        var catalog = new EnrichmentCatalog(WatchRegion.Of(region), language);
+        var parallel = Math.Clamp(_options.TmdbListEnrichmentMaxParallelism, 1, 16);
+        await Parallel.ForEachAsync(
+                keys.Distinct(),
+                new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = ct },
+                async (key, _) =>
+                {
+                    var cacheKey = EnrichmentCacheKey(key.TmdbId, key.MediaType, catalog);
+                    var fresh = await _singleFlight
+                        .RunAsync(
+                            "refresh:" + cacheKey,
+                            () => TryFetchAndStoreEnrichmentAsync(key.TmdbId, key.MediaType, catalog, cacheKey),
+                            ct)
+                        .ConfigureAwait(false);
+                    if (fresh is not null)
+                        result[key] = fresh;
+                })
+            .ConfigureAwait(false);
+        return result;
+    }
+
+    private async Task<TmdbMovieEnrichment?> TryFetchAndStoreEnrichmentAsync(
+        int tmdbId,
+        MovieMediaType mediaType,
+        EnrichmentCatalog catalog,
+        string cacheKey)
+    {
         var ttl = TimeSpan.FromHours(Math.Clamp(_options.TmdbEnrichmentCacheHours, 1, 168));
         try
         {
@@ -160,10 +215,6 @@ public sealed partial class TmdbMovieSearch
                 tmdbId,
                 catalog.Region,
                 catalog.Language.TmdbCode());
-            _cache.Set(
-                cacheKey,
-                TmdbUnavailableMarker.Instance,
-                new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = FailureCacheTtl(), Size = 1 });
             return null;
         }
     }

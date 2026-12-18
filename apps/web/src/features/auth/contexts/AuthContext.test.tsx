@@ -22,6 +22,7 @@ import { syncAppBadge } from '@/shared/pwa/appBadge';
 import { postTwoFactorVerify } from '@/features/auth/api/twoFactorApi';
 import { getStoredParticipant, setStoredParticipant } from '@/shared/utils/eventIdentityStorage';
 import { readRecentPages, recordRecentPage } from '@/shared/commands/recentPages';
+import { ACCOUNT_QUERY_STORE_KEY } from '@/features/auth/utils/accountQueryStore';
 
 vi.mock('@/features/auth/api/authApi', () => ({
   fetchAuthMeForSession: vi.fn(async () => ({ userId: 'u1' })),
@@ -572,6 +573,43 @@ describe('AuthProvider session end', () => {
     expect(client.getQueryData(accountDataKey)).toBeUndefined();
     expect(getStoredParticipant('soiree-u1')).toBeNull();
     expect(readRecentPages()).toEqual([]);
+  });
+
+  it('keeps the account data of a member for the next opening of the app', async () => {
+    await renderSignedIn(new QueryClient());
+
+    await waitFor(
+      () => expect(localStorage.getItem(ACCOUNT_QUERY_STORE_KEY)).toContain('"tmdbId":603'),
+      { timeout: 3000 }
+    );
+  });
+
+  it('forgets the kept account data when the session ends', async () => {
+    const auth = await renderSignedIn(new QueryClient());
+    await waitFor(() => expect(localStorage.getItem(ACCOUNT_QUERY_STORE_KEY)).not.toBeNull(), {
+      timeout: 3000,
+    });
+
+    await act(async () => {
+      await auth().endSession();
+    });
+
+    expect(localStorage.getItem(ACCOUNT_QUERY_STORE_KEY)).toBeNull();
+  });
+
+  it('forgets the kept account data once the session check answers signed out', async () => {
+    const client = new QueryClient();
+    await renderSignedIn(client);
+    await waitFor(() => expect(localStorage.getItem(ACCOUNT_QUERY_STORE_KEY)).not.toBeNull(), {
+      timeout: 3000,
+    });
+    vi.mocked(fetchAuthMeForSession).mockResolvedValueOnce(null);
+
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: queryKeys.auth.me });
+    });
+
+    await waitFor(() => expect(localStorage.getItem(ACCOUNT_QUERY_STORE_KEY)).toBeNull());
   });
 });
 
