@@ -20,7 +20,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
     private const int MaxSearchResults = 10;
     private const int MaxWatchlistItems = 50;
 
-    [McpServerTool(Name = AssistantToolNames.ListMyEvents, Title = "List my movie nights", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.ListMyEvents, Title = "List my movie nights", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Lists the Movie Picker movie nights the user hosts or joined. Upcoming and ongoing nights by default, past ones with finished=true.")]
     public Task<NightList> ListMyNightsAsync(
         IListMyEventsHandler handler,
@@ -41,7 +41,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
             return new NightList(page.Events.Select(context.Night).ToList(), page.HasMore);
         });
 
-    [McpServerTool(Name = AssistantToolNames.GetEvent, Title = "Get a movie night", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.GetEvent, Title = "Get a movie night", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Gives a movie night: date, people, and every proposed movie with its votes, who has seen it, the winner and the user's own vote and rating. movieId values are needed to vote, mark seen or rate.")]
     public Task<NightDetail> GetNightAsync(
         IGetEventDetailHandler details,
@@ -82,7 +82,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
                 context.Url(FrontRoutes.EventDetail(night.Slug)));
         });
 
-    [McpServerTool(Name = AssistantToolNames.ListMyGroups, Title = "List my groups", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.ListMyGroups, Title = "List my groups", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Lists the user's groups of friends and the next movie nights planned in them.")]
     public Task<GroupList> ListMyGroupsAsync(IListFriendGroupsHandler handler, CancellationToken ct = default) =>
         AssistantToolContext.RunAsync(async () =>
@@ -93,7 +93,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
                 mine.NextNights.Select(context.Night).ToList());
         });
 
-    [McpServerTool(Name = AssistantToolNames.GetGroup, Title = "Get a group", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.GetGroup, Title = "Get a group", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Gives a group of friends: its members, its upcoming and past movie nights, and its shared list of movies to watch together.")]
     public Task<GroupDetail> GetGroupAsync(
         IGetFriendGroupHandler groups,
@@ -115,7 +115,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
                 context.Url(FrontRoutes.Group(group.Id)));
         });
 
-    [McpServerTool(Name = AssistantToolNames.GetMyWatchlist, Title = "Get my watchlist", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = AssistantToolNames.GetMyWatchlist, Title = "Get my watchlist", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Gives the user's personal watchlist, the movies and series they want to see, most recently added first.")]
     public Task<TitleList> GetMyWatchlistAsync(
         IGetWatchlistHandler handler,
@@ -130,7 +130,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
                 page.Total);
         });
 
-    [McpServerTool(Name = AssistantToolNames.SearchMovies, Title = "Search movies", ReadOnly = true, Idempotent = true, OpenWorld = true)]
+    [McpServerTool(Name = AssistantToolNames.SearchMovies, Title = "Search movies", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = true)]
     [Description("Searches movies, and series when asked, by title. Returns tmdbId values to read a movie or propose it in a movie night.")]
     public Task<TitleList> SearchMoviesAsync(
         ISearchMoviesHandler handler,
@@ -145,7 +145,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
             return new TitleList(items, items.Count);
         });
 
-    [McpServerTool(Name = AssistantToolNames.GetMovie, Title = "Get a movie", ReadOnly = true, Idempotent = true, OpenWorld = true)]
+    [McpServerTool(Name = AssistantToolNames.GetMovie, Title = "Get a movie", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = true)]
     [Description("Gives a movie or series: synopsis, director, cast, genres, length, rating and where to stream it in France.")]
     public Task<MovieInfo> GetMovieAsync(
         IGetMovieDetailsHandler handler,
