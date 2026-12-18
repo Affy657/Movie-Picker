@@ -63,6 +63,7 @@ namespace MoviePicker.Api.Infrastructure;
 public static class ServiceCollectionExtensions
 {
     internal const string CorsPolicyFront = "Front";
+    private const string OutboundUserAgent = "MoviePicker-Api/1.0";
 
     public static IServiceCollection AddMoviePicker(
         this IServiceCollection services,
@@ -101,7 +102,7 @@ public static class ServiceCollectionExtensions
                 client =>
                 {
                     client.Timeout = TimeSpan.FromSeconds(20);
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
                     PreferHttp2(client);
                 })
             .ConfigurePrimaryHttpMessageHandler(
@@ -161,7 +162,7 @@ public static class ServiceCollectionExtensions
             var githubApiBaseUrl = sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.GitHubApiBaseUrl;
             client.BaseAddress = new Uri(githubApiBaseUrl);
             client.Timeout = TimeSpan.FromSeconds(10);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
             client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
         });
@@ -464,7 +465,7 @@ public static class ServiceCollectionExtensions
         {
             client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.DoesTheDogDieApiBaseUrl);
             client.Timeout = TimeSpan.FromSeconds(5);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
         });
     }
 
@@ -480,7 +481,7 @@ public static class ServiceCollectionExtensions
         {
             client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.MovieOfTheNightApiBaseUrl);
             client.Timeout = TimeSpan.FromSeconds(5);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
         });
     }
 
