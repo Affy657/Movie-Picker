@@ -97,8 +97,10 @@ describe('Menu', () => {
       right: 200,
     } as DOMRect);
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(300);
-    const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+    vi.stubGlobal('innerHeight', 900);
+    const scrollBy = vi.fn();
+    vi.stubGlobal('scrollBy', scrollBy);
     render(
       <Menu triggerLabel="Options" panelAriaLabel="Options" placement="bottom">
         {() => <MenuItem>Un choix</MenuItem>}
@@ -110,9 +112,10 @@ describe('Menu', () => {
     const panel = screen.getByRole('menu');
     expect(panel).toHaveAttribute('data-placement', 'bottom');
     expect(panel.style.maxHeight).toBe('');
-    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'nearest' }));
-    expect(scrollIntoView.mock.contexts[0]).toBe(panel);
-    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    expect(scrollBy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 740 + 6 + 300 + 8 - 900 })
+    );
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

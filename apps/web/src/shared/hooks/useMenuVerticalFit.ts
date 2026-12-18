@@ -64,8 +64,16 @@ export function useMenuVerticalFit(
     };
 
     compute();
-    if (preference === 'bottom' && typeof panel.scrollIntoView === 'function') {
-      panel.scrollIntoView({ block: 'nearest', behavior: motionAllowed() ? 'smooth' : 'auto' });
+    if (preference === 'bottom') {
+      const overflow =
+        anchor.getBoundingClientRect().bottom +
+        MENU_ANCHOR_GAP_PX +
+        panel.offsetHeight +
+        MENU_VIEWPORT_MARGIN_PX -
+        globalThis.innerHeight;
+      if (overflow > 0) {
+        globalThis.scrollBy({ top: overflow, behavior: motionAllowed() ? 'smooth' : 'auto' });
+      }
     }
     globalThis.addEventListener('resize', compute);
     const observer =
