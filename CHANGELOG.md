@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Logo de la barre du haut** : l’animation du clap, jouée quand la souris passe sur le logo, ne finit plus par un petit saut.
+
 ## [1.81.4] - 2026-12-18
 
 ### Changed

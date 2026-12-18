@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { BrandLoader } from '@/shared/brand/BrandLoader';
@@ -32,31 +32,78 @@ describe('brand art', () => {
   });
 });
 
+const CLAP_TRACKS = 'animate, animateTransform';
+
+function clapTracks(root: ParentNode): Element[] {
+  return [...root.querySelectorAll(CLAP_TRACKS)];
+}
+
+function allowMotion(reduced = false) {
+  const beginElement = vi.fn();
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({ matches: reduced, media: query, addEventListener: vi.fn() }))
+  );
+  Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: vi.fn() });
+  Object.defineProperty(SVGElement.prototype, 'beginElement', {
+    configurable: true,
+    value: beginElement,
+  });
+  return beginElement;
+}
+
 describe('BrandMark', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(Element.prototype, 'animate');
+    Reflect.deleteProperty(SVGElement.prototype, 'beginElement');
+  });
+
   it('is decorative and only animates on request', () => {
     const { container, rerender } = render(<BrandMark />);
     const svg = container.querySelector('svg')!;
 
     expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg).not.toHaveClass(styles.animated!);
+    expect(clapTracks(svg)).toHaveLength(0);
     expect(container.querySelector(`.${styles.spark}`)).toBeNull();
 
     rerender(<BrandMark animation="loop" />);
-    expect(svg).toHaveClass(styles.animated!);
-    expect(svg).not.toHaveClass(styles.once!);
+    expect(clapTracks(svg).length).toBeGreaterThan(0);
+    for (const track of clapTracks(svg)) expect(track).toHaveAttribute('repeatCount', 'indefinite');
     expect(container.querySelector(`.${styles.spark}`)).not.toBeNull();
   });
 
-  it('plays a single clap and reports when it is over', () => {
+  it('plays the clap on the SVG clock and ends it on the resting clap', () => {
+    const beginElement = allowMotion();
+    const { container } = render(<BrandMark animation="once" />);
+    const tracks = clapTracks(container);
+
+    expect(beginElement).toHaveBeenCalledTimes(tracks.length);
+    for (const track of tracks) {
+      expect(track).not.toHaveAttribute('repeatCount');
+      expect(track).toHaveAttribute('begin', 'indefinite');
+    }
+    const barTrack = container.querySelector('animateTransform[type="rotate"]')!;
+    const barValues = barTrack.getAttribute('values')!.split(';');
+    expect(`rotate(${barValues.at(0)})`).toBe(CLAP.barRest);
+    expect(barValues.at(-1)).toBe(barValues.at(0));
+  });
+
+  it('reports when the single clap is over', () => {
+    allowMotion();
     const onAnimationEnd = vi.fn();
     const { container } = render(<BrandMark animation="once" onAnimationEnd={onAnimationEnd} />);
-    const svg = container.querySelector('svg')!;
 
-    expect(svg).toHaveClass(styles.animated!, styles.once!);
-    expect(container.querySelector(`.${styles.spark}`)).not.toBeNull();
+    fireEvent(clapTracks(container)[0]!, new Event('endEvent'));
 
-    fireEvent.animationEnd(container.querySelector(`.${styles.bar}`)!);
-    expect(onAnimationEnd).toHaveBeenCalled();
+    expect(onAnimationEnd).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the clap still when the user asks for reduced motion', () => {
+    const beginElement = allowMotion(true);
+    render(<BrandMark animation="once" />);
+
+    expect(beginElement).not.toHaveBeenCalled();
   });
 });
 
