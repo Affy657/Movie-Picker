@@ -16,12 +16,13 @@ public sealed class StartAssistantAuthorizationHandler(
         if (string.IsNullOrWhiteSpace(query.ClientId) || string.IsNullOrWhiteSpace(query.RedirectUri))
             throw Errors.AssistantClientNotAllowed();
         var client = await clients.ResolveAsync(query.ClientId, ct) ?? throw Errors.AssistantClientNotAllowed();
-        if (!client.RedirectUris.Any(registered => AssistantRedirectUri.Matches(registered, query.RedirectUri)))
-            throw Errors.AssistantClientNotAllowed();
+        var registeredRedirect = client.RedirectUris
+            .Select(registered => AssistantRedirectUri.Resolve(registered, query.RedirectUri))
+            .FirstOrDefault(resolved => resolved is not null) ?? throw Errors.AssistantClientNotAllowed();
 
         var refusal = Refusal(query);
         if (refusal is not null)
-            return new AssistantAuthorizeOutcome.ReturnToClient(AssistantRedirectUri.WithParameters(query.RedirectUri,
+            return new AssistantAuthorizeOutcome.ReturnToClient(AssistantRedirectUri.WithParameters(registeredRedirect,
             [
                 new("error", refusal.Value.Error),
                 new("error_description", refusal.Value.Description),

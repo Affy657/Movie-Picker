@@ -7,17 +7,18 @@ public static class AssistantRedirectUri
     public static bool IsLoopback(string uri) =>
         Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && IsLoopback(parsed);
 
-    public static bool Matches(string registered, string requested)
+    public static string? Resolve(string registered, string requested)
     {
         if (string.Equals(registered, requested, StringComparison.Ordinal))
-            return true;
+            return registered;
         if (!Uri.TryCreate(registered, UriKind.Absolute, out var expected) || !Uri.TryCreate(requested, UriKind.Absolute, out var actual))
-            return false;
-        return IsLoopback(expected)
+            return null;
+        var sameLoopbackTarget = IsLoopback(expected)
             && IsLoopback(actual)
             && string.Equals(expected.Host, actual.Host, StringComparison.OrdinalIgnoreCase)
             && string.Equals(expected.PathAndQuery, actual.PathAndQuery, StringComparison.Ordinal)
             && string.IsNullOrEmpty(actual.Fragment);
+        return sameLoopbackTarget ? new UriBuilder(expected) { Port = actual.Port }.Uri.AbsoluteUri : null;
     }
 
     public static string WithParameters(string redirectUri, IEnumerable<KeyValuePair<string, string?>> parameters)

@@ -35,17 +35,19 @@ public sealed class AssistantProtocolRulesTests
     }
 
     [Theory]
-    [InlineData("https://claude.ai/api/mcp/auth_callback", "https://claude.ai/api/mcp/auth_callback", true)]
-    [InlineData("https://claude.ai/api/mcp/auth_callback", "https://claude.ai/api/mcp/auth_callback/", false)]
-    [InlineData("https://claude.ai/api/mcp/auth_callback", "https://evil.example/api/mcp/auth_callback", false)]
-    [InlineData("http://localhost/callback", "http://localhost:53682/callback", true)]
-    [InlineData("http://127.0.0.1/callback", "http://127.0.0.1:9000/callback", true)]
-    [InlineData("http://localhost/callback", "http://localhost:9000/other", false)]
-    [InlineData("http://localhost/callback", "http://127.0.0.1:9000/callback", false)]
-    [InlineData("https://claude.ai/callback", "https://claude.ai:8443/callback", false)]
-    public void RedirectUri_MatchesExactlyExceptTheLoopbackPort(string registered, string requested, bool expected)
+    [InlineData("https://claude.ai/api/mcp/auth_callback", "https://claude.ai/api/mcp/auth_callback", "https://claude.ai/api/mcp/auth_callback")]
+    [InlineData("https://claude.ai/api/mcp/auth_callback", "https://claude.ai/api/mcp/auth_callback/", null)]
+    [InlineData("https://claude.ai/api/mcp/auth_callback", "https://evil.example/api/mcp/auth_callback", null)]
+    [InlineData("http://localhost/callback", "http://localhost:53682/callback", "http://localhost:53682/callback")]
+    [InlineData("http://127.0.0.1/callback?app=code", "http://127.0.0.1:9000/callback?app=code", "http://127.0.0.1:9000/callback?app=code")]
+    [InlineData("http://localhost/callback", "http://localhost:9000/other", null)]
+    [InlineData("http://localhost/callback", "http://127.0.0.1:9000/callback", null)]
+    [InlineData("http://localhost/callback", "http://localhost:9000/callback#fragment", null)]
+    [InlineData("https://claude.ai/callback", "https://claude.ai:8443/callback", null)]
+    [InlineData("https://claude.ai/callback", "not a url", null)]
+    public void RedirectUri_IsTheRegisteredOneWithOnlyTheLoopbackPortTakenFromTheRequest(string registered, string requested, string? expected)
     {
-        Assert.Equal(expected, AssistantRedirectUri.Matches(registered, requested));
+        Assert.Equal(expected, AssistantRedirectUri.Resolve(registered, requested));
     }
 
     [Fact]
