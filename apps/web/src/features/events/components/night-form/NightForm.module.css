@@ -64,10 +64,6 @@
   flex-shrink: 0;
 }
 
-.messageText {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .lockBanner {
   display: flex;
   align-items: center;
@@ -387,10 +383,9 @@
   overflow: hidden;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-none);
+  line-height: var(--leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .personInput {

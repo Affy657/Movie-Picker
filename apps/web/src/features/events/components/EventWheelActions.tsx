@@ -271,7 +271,7 @@ function ChosenStatus({ wheel, t }: Readonly<{ wheel: EventWheelState; t: Transl
   return (
     <output className={styles.chosen} title={wheel.spinDisabledHint ?? undefined}>
       <Check size={ICON_SIZE.md} aria-hidden />
-      <span className={styles.chosenLabel}>
+      <span>
         {pluralizeCount(
           wheel.winnerCount,
           'events.wheel.allDrawnStatusOne',

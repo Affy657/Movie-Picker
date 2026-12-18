@@ -29,7 +29,7 @@ export default function CountBadge({
       className={clsx(styles.badge, size === 'sm' && styles.sm, TONE_CLASS[tone], className)}
       {...rest}
     >
-      <span className={styles.value}>{value}</span>
+      <span>{value}</span>
     </span>
   );
 }

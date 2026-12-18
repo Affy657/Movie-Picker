@@ -25,10 +25,6 @@
   min-width: 0;
 }
 
-.autoClose span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 @media (max-width: 47.9375rem) {
   .head {
     flex-wrap: nowrap;

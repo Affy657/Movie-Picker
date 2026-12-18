@@ -53,10 +53,6 @@
   flex-shrink: 0;
 }
 
-.statusLabel {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .errorLine {
   margin: var(--space-1) 0 0;
   font-size: var(--font-size-xs);

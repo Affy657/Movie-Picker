@@ -105,9 +105,7 @@ export function ParticipantStat({
   return (
     <span className={styles.participantStat}>
       <Users aria-hidden size={ICON_SIZE.sm} />
-      <span className={styles.statValue} aria-hidden="true">
-        {countStr}
-      </span>
+      <span aria-hidden="true">{countStr}</span>
       <span className="visually-hidden">{a11yLabel}</span>
     </span>
   );
@@ -129,9 +127,7 @@ export function MoviesStat({
   return (
     <span className={styles.participantStat}>
       <Film aria-hidden size={ICON_SIZE.sm} />
-      <span className={styles.statValue} aria-hidden="true">
-        {count}
-      </span>
+      <span aria-hidden="true">{count}</span>
       <span className="visually-hidden">{a11yLabel}</span>
     </span>
   );
@@ -144,7 +140,7 @@ export function HostBadge({
   return (
     <span className={styles.role} title={t('events.myEvents.hostBadgeTitle')}>
       <Crown aria-hidden size={ICON_SIZE.xs} />
-      <span className={compact ? 'visually-hidden' : styles.roleText}>
+      <span className={compact ? 'visually-hidden' : undefined}>
         {t('events.myEvents.hostBadge')}
       </span>
     </span>

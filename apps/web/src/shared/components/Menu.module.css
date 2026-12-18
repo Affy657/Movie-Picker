@@ -73,11 +73,6 @@
 .itemLabel {
   flex: 1;
   min-width: 0;
-  transform: translateY(var(--text-optical-nudge));
-}
-
-.itemLabelCaps {
-  transform: translateY(var(--text-optical-nudge-caps));
 }
 
 .itemCheck {

@@ -79,10 +79,6 @@
   color: var(--color-text-muted);
 }
 
-.metaText {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .synced {
   color: var(--color-success);
 }

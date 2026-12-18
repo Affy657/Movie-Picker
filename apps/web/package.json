@@ -12,7 +12,8 @@
     "test:coverage": "vitest run --coverage",
     "generate:icons": "node scripts/generate-pwa-icons.mjs",
     "generate:og": "node scripts/generate-og-image.mjs",
-    "generate:tech-metrics": "node scripts/generate-tech-metrics.mjs"
+    "generate:tech-metrics": "node scripts/generate-tech-metrics.mjs",
+    "generate:fonts": "node scripts/center-font-metrics.mjs"
   },
   "browserslist": [
     "ios_saf >= 15.4",

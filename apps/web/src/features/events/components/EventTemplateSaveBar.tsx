@@ -103,9 +103,7 @@ export default function EventTemplateSaveBar({
       <div className={clsx(styles.bar, className)}>
         <output className={styles.saved}>
           <BadgeCheck size={ICON_SIZE.md} aria-hidden />
-          <span className={styles.savedLabel}>
-            {t('events.settings.templates.savedAs', { name: justSaved.name })}
-          </span>
+          <span>{t('events.settings.templates.savedAs', { name: justSaved.name })}</span>
         </output>
       </div>
     );

@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import LinkButton, { linkButtonClass } from '@/shared/components/LinkButton';
-import buttonStyles from '@/shared/components/Button.module.css';
 import styles from '@/shared/components/LinkButton.module.css';
 
 describe('LinkButton', () => {
@@ -47,11 +46,9 @@ describe('LinkButton', () => {
     );
   });
 
-  it('nudges a text label like Button does', () => {
+  it('renders its text label as it is, the font centres it', () => {
     render(<LinkButton>Plus tard</LinkButton>);
 
-    expect(screen.getByText('Plus tard').className.split(' ').sort()).toEqual(
-      [buttonStyles.label, buttonStyles.labelCaps].sort()
-    );
+    expect(screen.getByRole('button', { name: 'Plus tard' }).innerHTML).toBe('Plus tard');
   });
 });

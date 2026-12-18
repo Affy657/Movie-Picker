@@ -30,18 +30,10 @@
   white-space: nowrap;
 }
 
-.addBannerLabel {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 @media (max-width: 47.9375rem) {
   .addBanner {
     flex: 1 1 auto;
   }
-}
-
-.btnLabel {
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .iconActive,

@@ -47,7 +47,7 @@ export default function NightRepeatField({
       {locked ? (
         <p className={styles.message}>
           <Info size={ICON_SIZE.sm} aria-hidden />
-          <span className={styles.messageText}>{t('events.settings.recurrenceLockedHint')}</span>
+          <span>{t('events.settings.recurrenceLockedHint')}</span>
         </p>
       ) : null}
     </div>

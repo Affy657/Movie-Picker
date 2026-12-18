@@ -80,10 +80,6 @@
   line-height: var(--leading-none);
 }
 
-.stepDotText {
-  transform: translateY(var(--text-optical-nudge-caps));
-}
-
 .progress {
   display: flex;
   flex-direction: column;

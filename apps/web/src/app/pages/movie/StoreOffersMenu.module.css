@@ -12,7 +12,6 @@
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .panel {

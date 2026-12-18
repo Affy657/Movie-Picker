@@ -173,10 +173,6 @@
   color: var(--color-success);
 }
 
-.saved span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .hint {
   margin: 0;
   font-size: var(--font-size-xs);

@@ -8,7 +8,7 @@ import BackLink from '@/shared/components/BackLink';
 import styles from '@/shared/components/BackLink.module.css';
 
 describe('BackLink', () => {
-  it('renders a link back to a route, its label nudged as capitals without descender', () => {
+  it('renders a link back to a route', () => {
     render(
       <MemoryRouter>
         <BackLink to="/my-events">Mes soirées</BackLink>
@@ -18,9 +18,7 @@ describe('BackLink', () => {
     const link = screen.getByRole('link', { name: 'Mes soirées' });
     expect(link).toHaveAttribute('href', '/my-events');
     expect(link.className).toContain(styles.root);
-    expect(screen.getByText('Mes soirées').className.split(' ').sort()).toEqual(
-      [styles.label, styles.labelCaps].sort()
-    );
+    expect(screen.getByText('Mes soirées').className).toBe(styles.label);
   });
 
   it('sits on a dark scrim when it lies over a poster', () => {
@@ -41,12 +39,10 @@ describe('BackLink', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }));
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Retour').className.split(' ').sort()).toEqual(
-      [styles.label, styles.labelCaps].sort()
-    );
+    expect(screen.getByText('Retour').className).toBe(styles.label);
   });
 
-  it('keeps the class of its caller for placement and nudges a label with a descender less', () => {
+  it('keeps the class of its caller for placement', () => {
     render(
       <MemoryRouter>
         <BackLink to="/settings" className="placed">

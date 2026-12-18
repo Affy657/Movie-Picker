@@ -104,10 +104,6 @@
   line-height: var(--leading-none);
 }
 
-.identityLinkMobile span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 @media (hover: hover) {
   .identityLinkMobile:hover {
     border-color: var(--color-primary);

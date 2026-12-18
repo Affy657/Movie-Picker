@@ -135,19 +135,19 @@ function ConnectFormModal({
             <Card padding="none" surface="sunken" className={styles.steps}>
               <span className={styles.step}>
                 <span className={styles.stepDot}>
-                  <span className={styles.stepDotText}>1</span>
+                  <span>1</span>
                 </span>
                 <span>{t('auth.account.letterboxd.connectStep1')}</span>
               </span>
               <span className={styles.step}>
                 <span className={styles.stepDot}>
-                  <span className={styles.stepDotText}>2</span>
+                  <span>2</span>
                 </span>
                 <span>{t('auth.account.letterboxd.connectStep2')}</span>
               </span>
               <span className={styles.step}>
                 <span className={styles.stepDot}>
-                  <span className={styles.stepDotText}>3</span>
+                  <span>3</span>
                 </span>
                 <span>{t('auth.account.letterboxd.connectStep3')}</span>
               </span>

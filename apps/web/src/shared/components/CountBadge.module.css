@@ -33,7 +33,3 @@
   background: var(--color-surface-hover-strong);
   color: var(--color-text-muted);
 }
-
-.value {
-  transform: translateY(var(--text-optical-nudge-caps));
-}

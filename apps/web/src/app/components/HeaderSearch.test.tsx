@@ -75,23 +75,16 @@ describe('HeaderSearch', () => {
   it.each([
     ['a phone', (query: string) => query.includes('max-width')],
     ['a tablet', () => false],
-  ])('on %s, shows the loupe on every page, Explorer included', (_, screenSize) => {
+    ['a large screen', (query: string) => query.includes('min-width')],
+  ])('on %s, shows the loupe alone, without a search field', async (_, screenSize) => {
     stubMatchMedia(screenSize);
     renderHeaderSearch('/');
 
     expect(loupe()).toBeInTheDocument();
+    expect(loupe()).toHaveTextContent('');
     expect(screen.queryByText('Film, soirée, liste, membre')).not.toBeInTheDocument();
-  });
 
-  it('on a large screen, shows a search field with its shortcut, on every page', async () => {
-    stubMatchMedia((query) => query.includes('min-width'));
-    renderHeaderSearch('/');
-
-    const trigger = screen.getByRole('button', { name: 'Rechercher' });
-    expect(trigger).toHaveTextContent('Film, soirée, liste, membre');
-    expect(trigger).toHaveTextContent(/Ctrl\s*K/);
-
-    await userEvent.click(trigger);
+    await userEvent.click(loupe() as HTMLElement);
     expect(await screen.findByRole('dialog', { name: 'Rechercher ou agir' })).toBeInTheDocument();
   });
 

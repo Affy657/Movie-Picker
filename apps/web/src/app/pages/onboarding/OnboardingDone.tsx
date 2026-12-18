@@ -4,7 +4,7 @@ import { ROUTES } from '@/app/routes';
 import type { UserProfile } from '@/features/auth/types';
 import { useOpenCreateEvent } from '@/features/events/components/create-event/createEventDialogContext';
 import Avatar from '@/shared/components/Avatar';
-import Button, { buttonClass, withNudgedText } from '@/shared/components/Button';
+import Button, { buttonClass } from '@/shared/components/Button';
 import { useTranslation } from '@/shared/i18n';
 import styles from './OnboardingPage.module.css';
 
@@ -34,7 +34,7 @@ export default function OnboardingDone({ user, returnTo, titleRef }: Readonly<Pr
       {returnTo === ROUTES.home ? (
         <div className={styles.doneActions}>
           <Link to={ROUTES.home} className={buttonClass()}>
-            {withNudgedText(t('onboarding.done.explore'))}
+            {t('onboarding.done.explore')}
           </Link>
           <Button variant="primary" onClick={() => openCreateEvent()}>
             {t('onboarding.done.create')}
@@ -42,7 +42,7 @@ export default function OnboardingDone({ user, returnTo, titleRef }: Readonly<Pr
         </div>
       ) : (
         <Link to={returnTo} className={buttonClass({ variant: 'primary' })}>
-          {withNudgedText(t('onboarding.done.continue'))}
+          {t('onboarding.done.continue')}
         </Link>
       )}
     </div>

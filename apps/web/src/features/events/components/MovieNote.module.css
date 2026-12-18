@@ -11,7 +11,7 @@
   flex-shrink: 0;
   width: var(--avatar-xs);
   height: var(--icon-xs);
-  margin-top: calc((var(--note-line-height) - var(--icon-xs)) / 2 - var(--text-optical-nudge-caps));
+  margin-top: calc((var(--note-line-height) - var(--icon-xs)) / 2);
   color: var(--mc-fg-subtle, var(--color-on-poster-fg-subtle));
 }
 
@@ -148,10 +148,6 @@
 
 .noteBtn svg {
   flex-shrink: 0;
-}
-
-.noteBtnLabel {
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .noteBtn:disabled {

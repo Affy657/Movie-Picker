@@ -2,7 +2,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 import clsx from 'clsx';
 import { ICON_SIZE } from './iconSize';
-import { hasDescenders } from './opticalNudge';
 import { useBackDestination } from '@/shared/navigation/useBackDestination';
 import styles from './BackLink.module.css';
 
@@ -16,7 +15,7 @@ function BackLinkContent({ label }: Readonly<{ label: string }>) {
   return (
     <>
       <ArrowLeft size={ICON_SIZE.md} aria-hidden />
-      <span className={clsx(styles.label, !hasDescenders(label) && styles.labelCaps)}>{label}</span>
+      <span className={styles.label}>{label}</span>
     </>
   );
 }

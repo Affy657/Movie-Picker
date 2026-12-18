@@ -69,10 +69,6 @@
   flex-shrink: 0;
 }
 
-.statValue {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .cardStats {
   display: inline-flex;
   align-items: center;
@@ -118,7 +114,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .footer {
@@ -156,10 +151,6 @@
   color: var(--color-primary-text);
 }
 
-.whenText {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .metaSeparator {
   width: 1px;
   height: var(--space-3);
@@ -179,10 +170,6 @@
 
 .role svg {
   flex-shrink: 0;
-}
-
-.roleText {
-  transform: translateY(var(--text-optical-nudge));
 }
 
 @media (max-width: 47.9375rem) {

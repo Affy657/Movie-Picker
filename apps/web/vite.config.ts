@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { browserTargets } from './tooling/browserTargets.ts';
+import { CENTERED_FONT_DIRECTORY, CENTERED_FONT_FILE } from './tooling/centeredFontMetrics.ts';
 import { APP_VERSION } from './src/shared/appVersion.ts';
 import {
   apiPreconnectTags,
@@ -464,6 +465,10 @@ export default defineConfig(({ mode }) => {
             ]
           : []),
         { find: '@', replacement: path.resolve(import.meta.dirname, 'src') },
+        {
+          find: CENTERED_FONT_FILE,
+          replacement: path.resolve(import.meta.dirname, CENTERED_FONT_DIRECTORY, '$1'),
+        },
       ],
     },
     server: {

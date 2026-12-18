@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ROUTES, withReturnTo } from '@/app/routes';
 import { useTranslation } from '@/shared/i18n';
-import { buttonClass, buttonLabelClass } from './Button';
+import { buttonClass } from './Button';
 
 export type AccountChoice = 'register' | 'login';
 
@@ -36,7 +36,7 @@ export default function AccountChoiceLinks({
             className={linkClassName ?? buttonClass({ variant, fullWidth })}
             onClick={() => onChoose?.(choice)}
           >
-            {linkClassName ? label : <span className={buttonLabelClass(label)}>{label}</span>}
+            {label}
           </Link>
         );
       })}

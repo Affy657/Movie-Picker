@@ -95,7 +95,7 @@ export default function EventInviteFriends({
       return (
         <span className={styles.invited}>
           <Check size={ICON_SIZE.md} aria-hidden />
-          <span className={styles.invitedLabel}>{t('events.invite.invited')}</span>
+          <span>{t('events.invite.invited')}</span>
         </span>
       );
     }

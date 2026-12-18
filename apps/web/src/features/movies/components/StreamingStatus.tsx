@@ -33,7 +33,7 @@ export default function StreamingStatus({
     <div className={clsx(styles.root, className)}>
       <span className={clsx(styles.badge, styles.on)}>
         <Check size={ICON_SIZE.xs} aria-hidden />
-        <span className={styles.badgeText}>{t('movies.search.streaming')}</span>
+        <span>{t('movies.search.streaming')}</span>
       </span>
       <WatchProviderChips
         providers={streaming}

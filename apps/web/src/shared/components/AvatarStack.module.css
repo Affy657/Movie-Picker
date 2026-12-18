@@ -51,10 +51,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.moreText {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .sm .more {
   min-width: var(--avatar-sm);
   height: var(--avatar-sm);

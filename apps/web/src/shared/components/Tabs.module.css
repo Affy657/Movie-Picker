@@ -94,10 +94,6 @@
   pointer-events: none;
 }
 
-.tabLabel {
-  transform: translateY(0.06em);
-}
-
 .tabActive .tabBadge {
   background: var(--color-primary-soft-hover);
   color: var(--color-primary-text-hover);

@@ -5,7 +5,6 @@
   color: var(--color-primary-text);
   line-height: var(--leading-none);
   text-decoration: none;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 @media (hover: hover) {

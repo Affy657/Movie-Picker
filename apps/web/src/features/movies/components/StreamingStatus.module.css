@@ -19,10 +19,6 @@
   white-space: nowrap;
 }
 
-.badgeText {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .on {
   background: var(--color-success-bg);
   color: var(--color-success);

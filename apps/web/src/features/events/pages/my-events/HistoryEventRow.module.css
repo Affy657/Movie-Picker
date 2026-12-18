@@ -102,7 +102,6 @@
   flex-shrink: 0;
   color: var(--color-rating);
   fill: var(--color-rating);
-  transform: translateY(calc(var(--text-optical-nudge) * -1));
 }
 
 .averageValue {
@@ -124,7 +123,6 @@
 
 .hostIcon {
   flex-shrink: 0;
-  transform: translateY(calc(var(--text-optical-nudge) * -1));
 }
 
 .posters {

@@ -61,7 +61,7 @@ export default function NightRecapHeader({
       </div>
       <p className={styles.eyebrow}>
         <Clapperboard size={ICON_SIZE.md} aria-hidden />
-        <span className={styles.eyebrowLabel}>{t('events.recap.eyebrow')}</span>
+        <span>{t('events.recap.eyebrow')}</span>
       </p>
       <div className={styles.titleRow}>
         <h1 className={styles.title}>{event.title}</h1>

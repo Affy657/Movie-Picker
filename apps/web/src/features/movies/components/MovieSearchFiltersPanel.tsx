@@ -113,7 +113,7 @@ export default function MovieSearchFiltersPanel({
                 onClick={() => onToggleLanguage(lang.code)}
               >
                 <span className={styles.langCode} aria-hidden="true">
-                  <span className={styles.langCodeText}>{lang.code.toUpperCase()}</span>
+                  {lang.code.toUpperCase()}
                 </span>
                 {inFrench ? lang.fr : lang.en}
               </Chip>

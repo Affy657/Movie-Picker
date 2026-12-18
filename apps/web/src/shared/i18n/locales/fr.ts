@@ -155,7 +155,6 @@ export const fr = {
 
   globalSearch: {
     open: 'Rechercher',
-    placeholder: 'Film, soirée, liste, membre',
     loading: 'Recherche en cours…',
     error: 'La recherche n’a pas abouti.',
     retry: 'Réessayer',

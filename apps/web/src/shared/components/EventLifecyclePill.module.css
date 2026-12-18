@@ -7,8 +7,7 @@
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-none);
-  padding: calc(var(--space-1-5) + var(--text-optical-nudge)) var(--space-2)
-    calc(var(--space-1-5) - var(--text-optical-nudge));
+  padding: var(--space-1-5) var(--space-2);
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   box-sizing: border-box;
@@ -34,7 +33,6 @@
 
 .icon {
   flex-shrink: 0;
-  transform: translateY(calc(var(--text-optical-nudge) * -1));
 }
 
 .upcoming {

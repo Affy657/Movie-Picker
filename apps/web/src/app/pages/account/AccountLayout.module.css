@@ -43,7 +43,6 @@
 
 .rubric span:not(.rubricDot) {
   white-space: nowrap;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .rubric svg {

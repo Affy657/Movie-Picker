@@ -28,11 +28,6 @@
   margin-block: calc(-1 * var(--space-1));
   text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateY(var(--text-optical-nudge));
-}
-
-.labelCaps {
-  transform: translateY(var(--text-optical-nudge-caps));
 }
 
 .onPoster {

@@ -305,13 +305,13 @@ function ListMeta({
       {slots?.isPublic ? (
         <span className={styles.metaItem}>
           <Globe size={ICON_SIZE.sm} aria-hidden />
-          <span className={styles.metaText}>{t('lists.page.publicBadge')}</span>
+          <span>{t('lists.page.publicBadge')}</span>
         </span>
       ) : null}
       {slots?.letterboxdSynced ? (
         <span className={clsx(styles.metaItem, styles.synced)}>
           <RefreshCw size={ICON_SIZE.sm} aria-hidden />
-          <span className={styles.metaText}>{t('lists.page.letterboxdSynced')}</span>
+          <span>{t('lists.page.letterboxdSynced')}</span>
         </span>
       ) : null}
       {slots?.metaExtra}

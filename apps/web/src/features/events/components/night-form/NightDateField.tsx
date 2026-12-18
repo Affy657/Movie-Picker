@@ -58,7 +58,7 @@ export default function NightDateField({
           notice ? (
             <span className={styles.message}>
               <Info size={ICON_SIZE.sm} aria-hidden />
-              <span className={styles.messageText}>{notice}</span>
+              <span>{notice}</span>
             </span>
           ) : undefined
         }

@@ -62,8 +62,7 @@
 .optionSm {
   flex: 0 0 auto;
   min-width: 0;
-  padding: calc(var(--space-2) + var(--text-optical-nudge)) var(--space-3)
-    calc(var(--space-2) - var(--text-optical-nudge));
+  padding: var(--space-2) var(--space-3);
   font-size: var(--font-size-2xs);
   line-height: var(--leading-none);
 }

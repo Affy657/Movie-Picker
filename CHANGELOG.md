@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Recherche dans la barre du haut** : sur ordinateur, la barre du haut n’affiche plus qu’une loupe, comme sur téléphone. Elle ouvre la même fenêtre de recherche, et le raccourci Ctrl K (⌘ K sur Mac) marche toujours.
+
+### Fixed
+
+- **Textes bien centrés** : le texte des champs de recherche, des boutons, des liens du menu et des pastilles n’était pas centré en hauteur et remontait d’un à deux pixels. Il est maintenant centré partout.
+
 ## [1.80.0] - 2026-12-18
 
 ### Added

@@ -305,15 +305,14 @@ describe('MenuItem', () => {
     expect(item).toHaveTextContent('Retirer');
   });
 
-  it('nudges a text label without descenders like small capitals', () => {
+  it('gives every text label the same class, the font centres it', () => {
     render(
       <MenuPanel ariaLabel="Actions">
         <MenuItem>Retirer</MenuItem>
         <MenuItem>Partager</MenuItem>
       </MenuPanel>
     );
-    expect(screen.getByText('Retirer').className).toMatch(/itemLabelCaps/);
-    expect(screen.getByText('Partager').className).not.toMatch(/itemLabelCaps/);
+    expect(screen.getByText('Retirer').className).toBe(screen.getByText('Partager').className);
   });
 
   it('renders a disabled item as a disabled button, even with an href', () => {

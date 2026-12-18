@@ -44,10 +44,6 @@
   color: var(--color-primary-text);
 }
 
-.titleLabel {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .invitation {
   margin: 0 0 var(--space-1-5);
   font-size: var(--font-size-md);
