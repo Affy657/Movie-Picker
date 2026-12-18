@@ -8,18 +8,24 @@ import { buttonClass, withNudgedText } from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import IconButton from '@/shared/components/IconButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import { endOnboarding, readOnboarding } from '@/features/auth/welcome';
+import {
+  closeProfilePromptFor,
+  endOnboarding,
+  offersProfileUpdate,
+  resumeProfileUpdate,
+} from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
 import styles from './ProfileResumeCard.module.css';
 
 export default function ProfileResumeCard({ user }: Readonly<{ user: UserProfile }>) {
   const { t } = useTranslation();
-  const [pending, setPending] = useState(() => readOnboarding() !== null);
-  if (!pending) return null;
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed || !offersProfileUpdate(user)) return null;
 
   const dismiss = () => {
     endOnboarding();
-    setPending(false);
+    closeProfilePromptFor(user.userId);
+    setDismissed(true);
   };
 
   return (
@@ -32,7 +38,11 @@ export default function ProfileResumeCard({ user }: Readonly<{ user: UserProfile
       />
       <div className={styles.text}>
         <h2 className={styles.title}>{t('onboarding.resume.title')}</h2>
-        <Link to={ROUTES.welcome} className={buttonClass({ variant: 'primary', size: 'sm' })}>
+        <Link
+          to={ROUTES.welcome}
+          className={buttonClass({ variant: 'primary', size: 'sm' })}
+          onClick={() => resumeProfileUpdate(user)}
+        >
           {withNudgedText(t('onboarding.resume.action'))}
         </Link>
       </div>

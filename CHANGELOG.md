@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Mettre son profil à jour** : la carte « Finir mon profil » de l’accueil s’affiche aussi aux membres qui ont encore une ancienne photo de profil (robot, emoji ou initiales) ou pas de bannière. « Reprendre » mène directement à l’étape qui manque.
+
 ### Fixed
 
 - **Le mur d’affiches couvre tout le fond** : en haut de l’accueil et sur les pages de connexion et d’inscription, un coin du fond pouvait rester vide pendant que les affiches glissaient, surtout sur grand écran. Le mur remplit désormais tout l’espace, quelle que soit la taille de l’écran.
