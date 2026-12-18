@@ -748,3 +748,63 @@ describe('fetchApi', () => {
     );
   });
 });
+
+describe('fetchApi through the site', () => {
+  const okResponse = () => ({
+    ok: true,
+    status: 200,
+    headers: new Headers({ 'content-type': 'application/json' }),
+    text: () => Promise.resolve('{}'),
+  });
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => Promise.resolve(okResponse()))
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function requestedUrl(): string {
+    return String((globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0]?.[0]);
+  }
+
+  it('reaches the API under the site address when the build routes it there', async () => {
+    vi.stubEnv('VITE_API_THROUGH_SITE', 'true');
+
+    await fetchApi('/events/slug/x');
+
+    expect(requestedUrl()).toBe(`${globalThis.location.origin}/api/v1/events/slug/x`);
+  });
+
+  it.each(['/auth/me', '/auth/login', '/auth/me/passkeys', '/assistant-authorizations/r1/approve'])(
+    'keeps %s on the API host, where the sign-in cookies live',
+    async (path) => {
+      vi.stubEnv('VITE_API_THROUGH_SITE', 'true');
+
+      await fetchApi(path as Parameters<typeof fetchApi>[0]);
+
+      expect(requestedUrl()).toBe(apiUrl(path));
+    }
+  );
+
+  it('keeps a request allowed to outlast the site relay on the API host', async () => {
+    vi.stubEnv('VITE_API_THROUGH_SITE', 'true');
+
+    await fetchApi('/letterboxd/export/import', {
+      method: 'POST',
+      timeoutMs: SLOW_REQUEST_TIMEOUT_MS,
+    });
+
+    expect(requestedUrl()).toBe(apiUrl('/letterboxd/export/import'));
+  });
+
+  it('reaches the API host when the build does not route the API through the site', async () => {
+    await fetchApi('/events/slug/x');
+
+    expect(requestedUrl()).toBe(apiUrl('/events/slug/x'));
+  });
+});

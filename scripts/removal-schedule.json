@@ -83,6 +83,18 @@
         "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Push/WebPushPayload.cs",
         "pattern": "JsonPropertyName\\(\"url\"\\)"
       }
+    },
+    {
+      "what": "The legacy session cookie moviepicker_auth: SessionCookieManager still reads it when no __session opens, and writes and deletes it next to __session on every direct call to the API host. Remove AuthConstants.LegacyCookieName, its read in GetRequestCookie, its writes, ReadTheLegacyCookie and its use in SessionCookieRenewal, with their tests",
+      "why": "A session signed in before the cookie moved to __session only carries moviepicker_auth until its first visit, and an API rollback below this version reads only moviepicker_auth: keeping both for one session lifetime (AuthConstants.SessionLifetime, 30 days) signs nobody out (AGENTS.md, Compatible avec la version d'avant)",
+      "after": {
+        "firstReleaseAfter": "v1.83.0",
+        "days": 30
+      },
+      "exists": {
+        "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Web/AuthConstants.cs",
+        "pattern": "\\bLegacyCookieName\\b"
+      }
     }
   ],
   "migrationAppliedAt": {}

@@ -25,17 +25,24 @@ export function shouldDropSentryEvent(event: {
   return values.some((item) => IN_APP_BROWSER_NOISE.test(item.value ?? ''));
 }
 
-export function sentryTracePropagationTargets(
-  apiUrl = import.meta.env.VITE_API_URL
-): Array<string> {
+function apiHostOrigin(apiUrl: string | undefined): string | null {
   const raw = (apiUrl ?? '').trim();
-  if (!raw) return [];
+  if (!raw) return null;
   const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
-    return [new URL(withScheme).origin];
+    return new URL(withScheme).origin;
   } catch {
-    return [];
+    return null;
   }
+}
+
+export function sentryTracePropagationTargets(
+  apiUrl = import.meta.env.VITE_API_URL,
+  apiThroughSite = import.meta.env.VITE_API_THROUGH_SITE
+): Array<string> {
+  const origin = apiHostOrigin(apiUrl);
+  if (!origin) return [];
+  return apiThroughSite === 'true' ? [origin, `${globalThis.location.origin}/api/`] : [origin];
 }
 
 function redactStringValues(data: Record<string, unknown> | undefined): void {

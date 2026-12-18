@@ -72,7 +72,7 @@ describe('ApiDocsPage', () => {
       '/openapi-v1.json'
     );
     expect(screen.getByText(`${TEST_API_BASE}/api/v1`)).toBeInTheDocument();
-    expect(screen.getByText('moviepicker_auth')).toBeInTheDocument();
+    expect(screen.getByText('__session')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Engineering dossier/ })).toHaveAttribute(
       'href',
       ROUTES.tech
@@ -349,7 +349,7 @@ describe('ApiDocsPage', () => {
     const detail = screen.getByRole('region', { name: /\/events/ });
 
     expect(within(detail).queryByRole('button', { name: 'Send' })).not.toBeInTheDocument();
-    expect(within(detail).getByText(/-b "moviepicker_auth=<session>"/)).toBeInTheDocument();
+    expect(within(detail).getByText(/-b "__session=<session>"/)).toBeInTheDocument();
     expect(within(detail).getByRole('heading', { name: 'Request body' })).toBeInTheDocument();
   });
 

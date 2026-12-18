@@ -362,7 +362,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         var scheme = contract.RootElement.GetProperty("components").GetProperty("securitySchemes").GetProperty("session");
         Assert.Equal("apiKey", scheme.GetProperty("type").GetString());
         Assert.Equal("cookie", scheme.GetProperty("in").GetString());
-        Assert.Equal("moviepicker_auth", scheme.GetProperty("name").GetString());
+        Assert.Equal("__session", scheme.GetProperty("name").GetString());
 
         var provider = _factory.Services.GetRequiredService<IApiDescriptionGroupCollectionProvider>();
         var expected = (
