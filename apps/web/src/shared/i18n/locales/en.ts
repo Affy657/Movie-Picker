@@ -147,6 +147,7 @@ export const en: BaseLocale = {
     resume: {
       title: 'Finish my profile',
       action: 'Resume',
+      start: 'Complete',
       dismiss: 'Stop suggesting',
     },
   },

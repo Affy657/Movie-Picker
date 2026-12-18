@@ -12,6 +12,7 @@ import {
   closeProfilePromptFor,
   endOnboarding,
   offersProfileUpdate,
+  readOnboarding,
   resumeProfileUpdate,
 } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
@@ -21,6 +22,7 @@ export default function ProfileResumeCard({ user }: Readonly<{ user: UserProfile
   const { t } = useTranslation();
   const [dismissed, setDismissed] = useState(false);
   if (dismissed || !offersProfileUpdate(user)) return null;
+  const started = readOnboarding() !== null;
 
   const dismiss = () => {
     endOnboarding();
@@ -43,7 +45,7 @@ export default function ProfileResumeCard({ user }: Readonly<{ user: UserProfile
           className={buttonClass({ variant: 'primary', size: 'sm' })}
           onClick={() => resumeProfileUpdate(user)}
         >
-          {t('onboarding.resume.action')}
+          {t(started ? 'onboarding.resume.action' : 'onboarding.resume.start')}
         </Link>
       </div>
       <IconButton

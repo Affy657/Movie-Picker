@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **« Compléter » sur la carte du profil** : pour qui n’a jamais commencé le parcours d’accueil, le bouton de la carte « Finir mon profil » s’appelle « Compléter » au lieu de « Reprendre ».
+
 ## [1.81.3] - 2026-12-18
 
 ### Changed

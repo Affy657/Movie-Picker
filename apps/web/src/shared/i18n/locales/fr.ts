@@ -149,6 +149,7 @@ export const fr = {
     resume: {
       title: 'Finir mon profil',
       action: 'Reprendre',
+      start: 'Compléter',
       dismiss: 'Ne plus proposer',
     },
   },
