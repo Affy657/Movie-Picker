@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.79.0",
+    "date": "2026-12-18",
+    "addedRoutes": [
+      "GET /api/v1/events/{slug}/watchers",
+      "GET /api/v1/movies/tmdb/{tmdbId}/friends-watched"
+    ],
+    "removedRoutes": [],
+    "addedFields": [],
+    "removedFields": []
+  },
+  {
     "version": "1.77.0",
     "date": "2026-12-17",
     "addedRoutes": [],
