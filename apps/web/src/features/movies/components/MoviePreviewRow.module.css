@@ -115,6 +115,15 @@
   gap: var(--space-3-5);
 }
 
+.railLg {
+  grid-auto-columns: 13.75rem;
+  gap: var(--space-3-5);
+}
+
+.railViewportLg {
+  --rail-poster-height: calc(13.75rem * 1.5);
+}
+
 .railWide {
   grid-auto-columns: var(--collection-column);
   gap: var(--space-3-5);
@@ -181,6 +190,14 @@
 
   .railViewportFan {
     --rail-poster-height: 8.5rem;
+  }
+
+  .railLg {
+    grid-auto-columns: 10.5rem;
+  }
+
+  .railViewportLg {
+    --rail-poster-height: calc(10.5rem * 1.5);
   }
 
   .rail > * {

@@ -56,6 +56,20 @@ export const SHOWCASE_PROVIDERS = [
 
 export type ShowcaseProvider = (typeof SHOWCASE_PROVIDERS)[number];
 
+export const SHOWCASE_DECADES = [
+  '2020',
+  '2010',
+  '2000',
+  '1990',
+  '1980',
+  '1970',
+  'before-1970',
+] as const;
+
+export type ShowcaseDecade = (typeof SHOWCASE_DECADES)[number];
+
+export type ShowcaseSort = 'popular' | 'top-rated';
+
 export type ShowcaseItem = ApiSchemas['MovieShowcaseItemResponse'];
 
 export type ShowcaseListResponse = ApiSchemas['MovieShowcaseListResponse'];
@@ -75,6 +89,9 @@ export interface ShowcaseQuery {
   seedTmdbId?: number;
   seedMediaType?: MovieMediaType;
   personId?: number;
+  decade?: ShowcaseDecade;
+  recent?: boolean;
+  sort?: ShowcaseSort;
 }
 
 export function showcaseQueryKey(query: ShowcaseQuery): readonly unknown[] {
@@ -89,6 +106,9 @@ export function showcaseQueryKey(query: ShowcaseQuery): readonly unknown[] {
     query.seedTmdbId ?? 0,
     query.seedMediaType ?? 'movie',
     query.personId ?? 0,
+    query.decade ?? '',
+    query.recent ? 'recent' : '',
+    query.sort ?? 'popular',
   ] as const;
 }
 
@@ -104,6 +124,9 @@ export async function fetchMovieShowcase(
   if (query.seedTmdbId != null) params.set('seedTmdbId', String(query.seedTmdbId));
   if (query.seedMediaType === 'tv') params.set('seedMediaType', 'tv');
   if (query.personId != null) params.set('personId', String(query.personId));
+  if (query.decade) params.set('decade', query.decade);
+  if (query.recent) params.set('recent', 'true');
+  if (query.sort && query.sort !== 'popular') params.set('sort', query.sort);
 
   const raw = await fetchApi<ShowcaseListResponse>(
     `/movies/showcase?${params.toString()}`,
