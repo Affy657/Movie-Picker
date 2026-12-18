@@ -8,12 +8,21 @@ export type YearReviewFilm = ApiSchemas['YearReviewFilmResponse'];
 
 type YearReviewShare = ApiSchemas['YearReviewShareResponse'];
 
+type YearReviewYears = ApiSchemas['YearReviewYearsResponse'];
+
 export function fetchGroupYearReview(
   groupId: string,
   year: number,
   signal?: AbortSignal
 ): Promise<GroupYearReview> {
   return fetchApi<GroupYearReview>(apiPath('groups', groupId, 'year-reviews', year), { signal });
+}
+
+export function fetchGroupYearReviewYears(
+  groupId: string,
+  signal?: AbortSignal
+): Promise<YearReviewYears> {
+  return fetchApi<YearReviewYears>(apiPath('groups', groupId, 'year-reviews'), { signal });
 }
 
 export function shareGroupYearReview(groupId: string, year: number): Promise<YearReviewShare> {

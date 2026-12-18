@@ -25,6 +25,24 @@ public sealed class GetGroupYearReviewHandler : IGetGroupYearReviewHandler
     }
 }
 
+public sealed class ListGroupYearReviewYearsHandler : IListGroupYearReviewYearsHandler
+{
+    private readonly IFriendGroupRepository _groups;
+    private readonly GroupYearReviewReader _reader;
+
+    public ListGroupYearReviewYearsHandler(IFriendGroupRepository groups, GroupYearReviewReader reader)
+    {
+        _groups = groups;
+        _reader = reader;
+    }
+
+    public async Task<YearReviewYearsResponse> HandleAsync(string userId, string groupId, CancellationToken ct = default)
+    {
+        var group = await FriendGroupPolicy.RequireAsync(_groups, userId, groupId, ct);
+        return await _reader.ListYearsAsync(group, ct);
+    }
+}
+
 public sealed class ShareGroupYearReviewHandler : IShareGroupYearReviewHandler
 {
     private readonly IFriendGroupRepository _groups;

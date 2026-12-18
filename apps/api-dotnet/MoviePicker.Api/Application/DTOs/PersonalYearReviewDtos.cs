@@ -1,6 +1,6 @@
 namespace MoviePicker.Api.Application.DTOs;
 
-public sealed class PersonalYearReviewResponse
+public sealed class PersonalYearReviewResponse : IYearReviewWithPeople
 {
     public int Year { get; init; }
     public YearReviewPersonResponse Me { get; init; } = new();
@@ -12,6 +12,8 @@ public sealed class PersonalYearReviewResponse
     public YearReviewRatedFilmResponse? Worst { get; init; }
     public YearReviewContrarianResponse? Contrarian { get; init; }
     public IReadOnlyList<YearReviewCompanionResponse> Companions { get; init; } = [];
+
+    public IEnumerable<YearReviewPersonResponse> PeopleShown() => Companions.Prepend(Me);
 }
 
 public sealed class YearReviewRatedFilmResponse

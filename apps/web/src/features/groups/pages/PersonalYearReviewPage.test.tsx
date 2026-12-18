@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, renderHook, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { http } from 'msw';
@@ -9,7 +9,6 @@ import { renderYearReviewImage } from '@/features/groups/yearReview/yearReviewCa
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { personalYearReview } from '@/test-utils/yearReview';
-import { useYearReviewOpened } from '@/features/groups/yearReview/yearReviewOpened';
 import PersonalYearReviewPage from './PersonalYearReviewPage';
 import { server } from '@/mocks/server';
 
@@ -83,34 +82,6 @@ describe('PersonalYearReviewPage', () => {
 
     expect(share).toHaveBeenCalledWith({ files: [expect.any(File)] });
     expect(screen.queryByRole('button', { name: 'Télécharger l’image' })).not.toBeInTheDocument();
-  });
-
-  it('marks the review of the year as opened once its cards show', async () => {
-    server.use(
-      signedIn,
-      http.get(REVIEW_URL, () => apiJson<'PersonalYearReviewResponse'>(personalYearReview()))
-    );
-
-    renderPage();
-
-    await screen.findByRole('region', { name: 'Mon bilan 2026' });
-    expect(renderHook(() => useYearReviewOpened(2026)).result.current).toBe(true);
-  });
-
-  it('leaves the review unopened when there is no movie night yet', async () => {
-    server.use(
-      signedIn,
-      http.get(REVIEW_URL, () =>
-        apiJson<'PersonalYearReviewResponse'>(
-          personalYearReview({ nightCount: 0, filmCount: 0, films: [], best: null, worst: null })
-        )
-      )
-    );
-
-    renderPage();
-
-    await screen.findByRole('heading', { name: 'Pas encore de soirée en 2026' });
-    expect(renderHook(() => useYearReviewOpened(2026)).result.current).toBe(false);
   });
 
   it('says when the review opens before December', async () => {

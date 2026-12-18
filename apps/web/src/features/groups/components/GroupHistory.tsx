@@ -12,6 +12,8 @@ import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { MyEventSummary } from '@/features/events/types';
 import GroupSection from '@/features/groups/components/GroupSection';
+import { useGroupYearReviewYears } from '@/features/groups/yearReview/useYearReview';
+import YearReviewLinks from '@/features/events/components/YearReviewLinks';
 import styles from './GroupHistory.module.css';
 
 const FIRST_NIGHTS = 5;
@@ -96,13 +98,27 @@ function HistoryRow({ night }: Readonly<{ night: MyEventSummary }>) {
   );
 }
 
-export default function GroupHistory({ nights }: Readonly<{ nights: readonly MyEventSummary[] }>) {
+export default function GroupHistory({
+  groupId,
+  nights,
+}: Readonly<{ groupId: string; nights: readonly MyEventSummary[] }>) {
   const { t } = useTranslation();
   const { listRef, expanded, expand } = useExpandableList<HTMLUListElement>();
+  const yearReviewYears = useGroupYearReviewYears(groupId);
   if (nights.length === 0) return null;
   const shown = expanded ? nights : nights.slice(0, FIRST_NIGHTS);
   return (
-    <GroupSection title={t('groups.page.history')}>
+    <GroupSection
+      title={t('groups.page.history')}
+      actions={
+        yearReviewYears.length > 0 ? (
+          <YearReviewLinks
+            years={yearReviewYears}
+            linkTo={(year) => ROUTES.groupYearReview(groupId, year)}
+          />
+        ) : undefined
+      }
+    >
       <ul ref={listRef} className={styles.rows}>
         {shown.map((night) => (
           <HistoryRow key={night.id} night={night} />

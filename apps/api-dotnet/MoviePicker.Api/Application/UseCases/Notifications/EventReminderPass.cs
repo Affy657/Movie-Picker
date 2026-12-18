@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
+using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -43,6 +44,7 @@ public sealed class EventReminderPass : IEventReminderPass
     private readonly IWheelWinnerAnnouncement _wheelAnnouncement;
     private readonly IYearReviewAnnouncementPass _yearReviews;
     private readonly IStreamingArrivalPass _streamingArrivals;
+    private readonly IYearReviewFreezePass _yearReviewFreeze;
     private readonly TimeProvider _clock;
     private readonly ILogger<EventReminderPass> _logger;
 
@@ -58,6 +60,7 @@ public sealed class EventReminderPass : IEventReminderPass
         IWheelWinnerAnnouncement wheelAnnouncement,
         IYearReviewAnnouncementPass yearReviews,
         IStreamingArrivalPass streamingArrivals,
+        IYearReviewFreezePass yearReviewFreeze,
         TimeProvider clock,
         ILogger<EventReminderPass> logger)
     {
@@ -72,6 +75,7 @@ public sealed class EventReminderPass : IEventReminderPass
         _wheelAnnouncement = wheelAnnouncement;
         _yearReviews = yearReviews;
         _streamingArrivals = streamingArrivals;
+        _yearReviewFreeze = yearReviewFreeze;
         _clock = clock;
         _logger = logger;
     }
@@ -109,6 +113,8 @@ public sealed class EventReminderPass : IEventReminderPass
 
         var yearReviews = await AnnounceYearReviewsAsync(ct);
 
+        await FreezeLastYearReviewsAsync(ct);
+
         var streamingArrivals = await TellStreamingArrivalsAsync(ct);
 
         return new EventReminderPassResult(
@@ -132,6 +138,18 @@ public sealed class EventReminderPass : IEventReminderPass
         {
             _logger.LogError(ex, "Streaming arrival pass failed");
             return new StreamingArrivalResult(0, 0, 0);
+        }
+    }
+
+    private async Task FreezeLastYearReviewsAsync(CancellationToken ct)
+    {
+        try
+        {
+            await _yearReviewFreeze.RunAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Year review freeze failed");
         }
     }
 

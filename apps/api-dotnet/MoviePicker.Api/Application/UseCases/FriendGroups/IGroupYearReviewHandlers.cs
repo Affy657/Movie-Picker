@@ -7,6 +7,11 @@ public interface IGetGroupYearReviewHandler
     Task<GroupYearReviewResponse> HandleAsync(string userId, string groupId, int year, CancellationToken ct = default);
 }
 
+public interface IListGroupYearReviewYearsHandler
+{
+    Task<YearReviewYearsResponse> HandleAsync(string userId, string groupId, CancellationToken ct = default);
+}
+
 public interface IShareGroupYearReviewHandler
 {
     Task<YearReviewShareResponse> HandleAsync(string userId, string groupId, int year, CancellationToken ct = default);

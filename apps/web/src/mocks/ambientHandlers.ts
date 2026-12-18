@@ -17,7 +17,11 @@ export const ambientHandlers = [
   http.get(`${V1}/notifications/inbox/unread-count`, () =>
     apiJson<'NotificationUnreadCountResponse'>({ unreadCount: 0 })
   ),
+  http.get(`${V1}/users/me/year-reviews`, () => apiJson<'YearReviewYearsResponse'>({ years: [] })),
   http.get(`${V1}/users/me/year-reviews/:year`, notFound),
+  http.get(`${V1}/groups/:id/year-reviews`, () =>
+    apiJson<'YearReviewYearsResponse'>({ years: [] })
+  ),
   http.get(`${V1}/groups/:id/year-reviews/:year`, notFound),
   http.post(`${V1}/usage-counts`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${V1}/groups`, () =>

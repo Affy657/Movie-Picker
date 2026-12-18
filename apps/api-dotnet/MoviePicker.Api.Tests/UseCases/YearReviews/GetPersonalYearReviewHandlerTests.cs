@@ -1,3 +1,4 @@
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -16,7 +17,7 @@ public sealed class GetPersonalYearReviewHandlerTests
     private readonly FriendGroupTestKit _kit = new();
 
     private GetPersonalYearReviewHandler Handler() =>
-        new(new YearReviewNightsReader(_kit.Events, _kit.Participants, _kit.Movies, _kit.Ratings), _kit.Users, _kit.Clock);
+        new(_kit.YearReviewNights(), _kit.Users, new FrozenYearReviews(_kit.YearReviewSnapshots, _kit.Users), _kit.Clock);
 
     private async Task PeopleAsync()
     {
@@ -62,6 +63,8 @@ public sealed class GetPersonalYearReviewHandlerTests
     }
 
     private void OpenDecember() => _kit.Clock.Advance(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero) - _kit.Clock.Now);
+
+    private void SettleTheYear() => _kit.Clock.Advance(new DateTimeOffset(2027, 1, 2, 12, 0, 0, TimeSpan.Zero) - _kit.Clock.Now);
 
     [Fact]
     public async Task Get_GivesTheAccountItsReviewOfTheYear()
@@ -110,5 +113,78 @@ public sealed class GetPersonalYearReviewHandlerTests
         var ex = await Assert.ThrowsAsync<NotFoundException>(() => Handler().HandleAsync(Owner, Year));
 
         Assert.Equal(ErrorCodes.YearReviewNotFound, ex.Reason);
+    }
+
+    [Fact]
+    public async Task Get_InDecember_FollowsTheNightsAddedSinceTheLastRead()
+    {
+        await PeopleAsync();
+        await NightAsync(FirstNight, OctoberNight, 9, 5);
+        OpenDecember();
+        await Handler().HandleAsync(Owner, Year);
+
+        await NightAsync("decembre", "2026-12-05", 4, 4);
+        var review = await Handler().HandleAsync(Owner, Year);
+
+        Assert.Equal(2, review.NightCount);
+        Assert.Empty(await _kit.YearReviewSnapshots.ListFrozenSubjectIdsAsync(YearReviewSubject.Personal, Year));
+    }
+
+    [Fact]
+    public async Task Get_OnceTheYearIsOver_KeepsTheNightsOfTheFirstRead_WithThePeopleAsTheyAreNow()
+    {
+        await PeopleAsync();
+        await NightAsync(FirstNight, OctoberNight, 9, 5);
+        SettleTheYear();
+        var first = await Handler().HandleAsync(Owner, Year);
+
+        await NightAsync("rattrapage", "2026-12-28", 2, 2);
+        await _kit.PersonAsync(Member, "Samuel");
+        var again = await Handler().HandleAsync(Owner, Year);
+
+        Assert.Equal(1, first.NightCount);
+        Assert.Equal(1, again.NightCount);
+        Assert.Equal(["Film premier"], again.Films.Select(film => film.Title));
+        Assert.Equal("Samuel", again.Companions[0].DisplayName);
+    }
+
+    [Fact]
+    public async Task ListYears_GivesTheOpenYearsWithANight_NewestFirst()
+    {
+        await PeopleAsync();
+        await NightAsync(FirstNight, OctoberNight, 9, 5);
+        await NightAsync("l-an-dernier", "2025-11-12", 10, 10);
+        OpenDecember();
+
+        var years = await Handler().ListYearsAsync(Owner);
+
+        Assert.Equal([2026, 2025], years.Years);
+    }
+
+    [Fact]
+    public async Task ListYears_LeavesOutTheCurrentYearBeforeDecember_AndAnAccountWithoutNights()
+    {
+        await PeopleAsync();
+        await NightAsync(FirstNight, OctoberNight, 9, 5);
+
+        Assert.Empty((await Handler().ListYearsAsync(Owner)).Years);
+        OpenDecember();
+        Assert.Empty((await Handler().ListYearsAsync(Stranger)).Years);
+    }
+
+    [Fact]
+    public async Task ListYears_KeepsAFrozenYear_EvenWhenItsNightsAreGone()
+    {
+        await PeopleAsync();
+        await NightAsync(FirstNight, OctoberNight, 9, 5);
+        SettleTheYear();
+        await Handler().HandleAsync(Owner, Year);
+        await Handler().HandleAsync(Stranger, Year);
+
+        var night = (await _kit.Events.ListByIdsAsync([.. (await _kit.Participants.ListByUserIdAsync(Owner, 10)).Select(seat => seat.EventId)])).Single();
+        await _kit.Events.DeleteAsync(night.Id);
+
+        Assert.Equal([2026], (await Handler().ListYearsAsync(Owner)).Years);
+        Assert.Empty((await Handler().ListYearsAsync(Stranger)).Years);
     }
 }

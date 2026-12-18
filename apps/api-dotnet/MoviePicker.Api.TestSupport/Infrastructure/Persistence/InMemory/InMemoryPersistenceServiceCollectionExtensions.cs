@@ -37,6 +37,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<ILetterboxdTopRepository, InMemoryLetterboxdTopRepository>(services);
         Replace<IUserNotificationRepository, InMemoryUserNotificationRepository>(services);
         Replace<IKofiWebhookLogRepository, InMemoryKofiWebhookLogRepository>(services);
+        Replace<IYearReviewSnapshotRepository, InMemoryYearReviewSnapshotRepository>(services);
         Replace<IUsageCountRepository, InMemoryUsageCountRepository>(services);
         Replace<INotificationDedupRepository, InMemoryNotificationDedupRepository>(services);
         Replace<IRateLimitCounterStore, InMemoryRateLimitCounterStore>(services);

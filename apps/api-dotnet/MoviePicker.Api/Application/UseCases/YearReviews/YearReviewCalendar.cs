@@ -14,6 +14,24 @@ public static class YearReviewCalendar
 
     public static DateTimeOffset OpeningOf(int year) => new(year, OpeningMonth, 1, 0, 0, 0, TimeSpan.Zero);
 
+    public static bool IsSettled(int year, DateTimeOffset now) => year < DateTime.MaxValue.Year && now >= SettlingOf(year);
+
+    public static DateTimeOffset SettlingOf(int year) => new(year + 1, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+    public static IReadOnlyList<int> YearsOf(IEnumerable<Event> nights, DateTimeOffset now) =>
+        nights
+            .Where(night => night.HasWinner && night.IsOver(now))
+            .Select(night => YearOf(night.Date))
+            .OfType<int>()
+            .Where(year => IsOpen(year, now))
+            .Distinct()
+            .ToList();
+
+    private static int? YearOf(string date) =>
+        date.Length >= 5 && date[4] == '-' && int.TryParse(date.AsSpan(0, 4), NumberStyles.None, CultureInfo.InvariantCulture, out var year)
+            ? year
+            : null;
+
     public static bool Holds(Event night, int year, DateTimeOffset now) =>
         night.HasWinner
         && night.IsOver(now)

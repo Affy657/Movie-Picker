@@ -638,6 +638,24 @@ describe('GroupPage', () => {
     );
   });
 
+  it('links the review of each year of the group from its history', async () => {
+    server.use(
+      signedInAs(ALICE),
+      ...createGroupsHandlers([{ ...JEUDIS, pastNights: [PAST] }]),
+      http.get(`${TEST_API_V1}/groups/g1/year-reviews`, () =>
+        apiJson<'YearReviewYearsResponse'>({ years: [2026] })
+      )
+    );
+    renderPage();
+
+    const history = await screen.findByRole('region', { name: 'Historique' });
+    expect(await within(history).findByRole('link', { name: 'Bilan 2026' })).toHaveAttribute(
+      'href',
+      '/groupes/g1/bilan/2026'
+    );
+    expect(screen.queryByText(/Votre année/)).toBeNull();
+  });
+
   it('shows the five latest nights first, then all of them on demand', async () => {
     const nights = Array.from({ length: 7 }, (_, index) =>
       buildMyEventSummary({
