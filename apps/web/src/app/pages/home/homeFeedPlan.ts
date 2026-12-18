@@ -117,6 +117,7 @@ const SPOTLIGHT_EVERY = 6;
 const PERSONAL_EVERY = 3;
 const OUT_OF_SEASON: ReadonlySet<ShowcaseTheme> = new Set(['noel', 'saint-valentin', 'vacances']);
 const TOP_RATED_GENRES: readonly number[] = [18, 53, 35, 27, 878, 16, 80, 10749];
+const TRENDABLE_GENRE_IDS: readonly number[] = TRENDING_GENRE_IDS;
 
 const RELATED_THEMES: Readonly<Record<number, readonly ShowcaseTheme[]>> = {
   27: ['zombies', 'tueurs-en-serie', 'huis-clos', 'survie'],
@@ -288,7 +289,7 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
   const genres = shuffledForDay(HOME_FILTER_GENRE_IDS, `${seed}:genres`);
   const [headProvider, ...otherProviders] = providers;
   const [headTheme, ...otherThemes] = themes;
-  const headGenre = genres.find((genre) => TRENDING_GENRE_IDS.some((id) => id === genre))!;
+  const headGenre = genres.find((genre) => TRENDABLE_GENRE_IDS.includes(genre))!;
   const [firstSeed, ...laterSeeds] = personal.seeds;
 
   const head: HomeRowPlan[] = [
