@@ -15,6 +15,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Fixed
 
 - **Textes bien centrés** : le texte des champs de recherche, des boutons, des liens du menu et des pastilles n’était pas centré en hauteur et remontait d’un à deux pixels. Il est maintenant centré partout.
+- **Le mur d’affiches couvre tout le fond** : en haut de l’accueil et sur les pages de connexion et d’inscription, un coin du fond pouvait rester vide pendant que les affiches glissaient, surtout sur grand écran. Le mur remplit désormais tout l’espace, quelle que soit la taille de l’écran.
 
 ## [1.81.0] - 2026-12-18
 
