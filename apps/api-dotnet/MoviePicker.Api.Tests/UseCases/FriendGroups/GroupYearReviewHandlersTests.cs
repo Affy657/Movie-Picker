@@ -1,3 +1,4 @@
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
@@ -49,6 +50,8 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
     }
 
     private void OpenDecember() => Kit.Clock.Advance(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero) - Kit.Clock.Now);
+
+    private void SettleTheYear() => Kit.Clock.Advance(new DateTimeOffset(2027, 1, 3, 9, 0, 0, TimeSpan.Zero) - Kit.Clock.Now);
 
     [Fact]
     public async Task Get_GivesAMemberTheReviewOfTheYear()
@@ -190,5 +193,71 @@ public sealed class GroupYearReviewHandlersTests : FriendGroupTestBase
         var ex = await Assert.ThrowsAsync<NotFoundException>(() => Kit.SharedYearReviewHandler().HandleAsync("inconnu"));
 
         Assert.Equal(ErrorCodes.YearReviewNotFound, ex.Reason);
+    }
+
+    [Fact]
+    public async Task Get_OnceTheYearIsOver_KeepsTheReviewOfTheFirstRead_ForMembersAndTheSharedLink()
+    {
+        var groupId = await GroupWithANightAsync();
+        SettleTheYear();
+        var share = await Kit.ShareYearReviewHandler().HandleAsync(Owner, groupId, Year);
+        await Kit.YearReviewHandler().HandleAsync(Member, groupId, Year);
+
+        var night = Assert.Single(await Kit.Events.ListLatestHeldByGroupIdAsync(groupId, Kit.Clock.Now, 10));
+        await Kit.Events.DeleteAsync(night.Id);
+        await Kit.PersonAsync(Member, "Samuel");
+        var review = await Kit.YearReviewHandler().HandleAsync(Owner, groupId, Year);
+        var shared = await Kit.SharedYearReviewHandler().HandleAsync(share.Slug);
+
+        Assert.Equal(1, review.NightCount);
+        Assert.Equal(["Past Lives"], review.Films.Select(film => film.Title));
+        Assert.Equal(share.Slug, review.ShareSlug);
+        Assert.Equal("Samuel", review.TopProposers[0].DisplayName);
+        Assert.Equal(1, shared.FilmCount);
+        Assert.Contains("Samuel", shared.Members.Select(member => member.DisplayName));
+        Assert.All(shared.Members, member => Assert.Null(member.UserId));
+    }
+
+    [Fact]
+    public async Task ListYears_GivesTheYearsOfTheNightsHeldByTheGroup()
+    {
+        var groupId = await GroupWithANightAsync();
+        OpenDecember();
+
+        var years = await Kit.YearReviewYearsHandler().HandleAsync(Member, groupId);
+
+        Assert.Equal([Year], years.Years);
+    }
+
+    [Fact]
+    public async Task ListYears_LeavesOutANightNotHeldByTheGroup()
+    {
+        var groupId = await GroupWithANightAsync(heldByTheGroup: false);
+        OpenDecember();
+
+        Assert.Empty((await Kit.YearReviewYearsHandler().HandleAsync(Member, groupId)).Years);
+    }
+
+    [Fact]
+    public async Task ListYears_RefusesAStranger()
+    {
+        var groupId = await GroupWithANightAsync();
+        OpenDecember();
+
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() => Kit.YearReviewYearsHandler().HandleAsync(Stranger, groupId));
+
+        Assert.Equal(ErrorCodes.GroupNotFound, ex.Reason);
+    }
+
+    [Fact]
+    public async Task DeletingTheGroup_ForgetsItsFrozenReviews()
+    {
+        var groupId = await GroupWithANightAsync();
+        SettleTheYear();
+        await Kit.YearReviewHandler().HandleAsync(Member, groupId, Year);
+
+        await Kit.DeleteHandler().HandleAsync(Owner, groupId);
+
+        Assert.Empty(await Kit.YearReviewSnapshots.ListFrozenSubjectIdsAsync(YearReviewSubject.Group, Year));
     }
 }

@@ -10,6 +10,7 @@ using MoviePicker.Api.Application.UseCases.ListMyEvents;
 using MoviePicker.Api.Application.UseCases.MovieLists;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Application.UseCases.UserMovies;
+using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
@@ -107,9 +108,15 @@ internal sealed class FriendGroupTestKit
     public GetFriendGroupRankingHandler RankingHandler() =>
         new(Groups, Events, Participants, Movies, Votes, SeenMarks, Ratings, Clock);
 
-    public GroupYearReviewReader YearReviewReader() => new(Events, Participants, Movies, Ratings, Users, Clock);
+    public InMemoryYearReviewSnapshotRepository YearReviewSnapshots { get; } = new();
+
+    public YearReviewNightsReader YearReviewNights() => new(Events, Participants, Movies, Ratings);
+
+    public GroupYearReviewReader YearReviewReader() => new(YearReviewNights(), Users, new FrozenYearReviews(YearReviewSnapshots, Users), Clock);
 
     public GetGroupYearReviewHandler YearReviewHandler() => new(Groups, YearReviewReader());
+
+    public ListGroupYearReviewYearsHandler YearReviewYearsHandler() => new(Groups, YearReviewReader());
 
     public ShareGroupYearReviewHandler ShareYearReviewHandler() => new(Groups, Clock);
 
@@ -145,7 +152,7 @@ internal sealed class FriendGroupTestKit
 
     public UpdateFriendGroupHandler UpdateHandler() => new(Groups, Users, Clock);
 
-    public DeleteFriendGroupHandler DeleteHandler() => new(Groups, Events, Notifications);
+    public DeleteFriendGroupHandler DeleteHandler() => new(Groups, Events, Notifications, YearReviewSnapshots);
 
     public GetFriendGroupMembersHandler MembersHandler() => new(Groups, Users, Clock);
 

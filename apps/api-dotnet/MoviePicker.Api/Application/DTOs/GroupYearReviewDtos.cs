@@ -2,7 +2,7 @@ using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.DTOs;
 
-public sealed class GroupYearReviewResponse
+public sealed class GroupYearReviewResponse : IYearReviewWithPeople
 {
     public int Year { get; init; }
     public string GroupName { get; init; } = string.Empty;
@@ -18,6 +18,9 @@ public sealed class GroupYearReviewResponse
     public IReadOnlyList<YearReviewFilmResponse> Agreed { get; init; } = [];
     public IReadOnlyList<YearReviewCompanionResponse> Regulars { get; init; } = [];
     public string? ShareSlug { get; init; }
+
+    public IEnumerable<YearReviewPersonResponse> PeopleShown() =>
+        Members.Concat(TopProposers).Concat(Regulars);
 
     public GroupYearReviewResponse SharedAs(string? slug) => Copy(slug, keepAccountIds: true);
 
@@ -59,6 +62,11 @@ public sealed class GroupYearReviewResponse
     };
 }
 
+public interface IYearReviewWithPeople
+{
+    IEnumerable<YearReviewPersonResponse> PeopleShown();
+}
+
 public class YearReviewPersonResponse
 {
     public string? UserId { get; set; }
@@ -95,4 +103,9 @@ public sealed class YearReviewSplitResponse
 public sealed class YearReviewShareResponse
 {
     public string Slug { get; init; } = string.Empty;
+}
+
+public sealed class YearReviewYearsResponse
+{
+    public IReadOnlyList<int> Years { get; init; } = [];
 }

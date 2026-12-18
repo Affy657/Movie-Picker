@@ -28,6 +28,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
     private readonly IKnownDeviceRepository _knownDevices;
     private readonly IAssistantConnectionRepository _assistantConnections;
     private readonly IAssistantAuthorizationRepository _assistantAuthorizations;
+    private readonly IYearReviewSnapshotRepository _yearReviewSnapshots;
     private readonly IAuthSessionInvalidator _sessionInvalidator;
     private readonly HostedNightsHandover _handover;
     private readonly IUnitOfWork _unitOfWork;
@@ -53,6 +54,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
         IKnownDeviceRepository knownDevices,
         IAssistantConnectionRepository assistantConnections,
         IAssistantAuthorizationRepository assistantAuthorizations,
+        IYearReviewSnapshotRepository yearReviewSnapshots,
         IAuthSessionInvalidator sessionInvalidator,
         HostedNightsHandover handover,
         IUnitOfWork unitOfWork,
@@ -77,6 +79,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
         _knownDevices = knownDevices;
         _assistantConnections = assistantConnections;
         _assistantAuthorizations = assistantAuthorizations;
+        _yearReviewSnapshots = yearReviewSnapshots;
         _sessionInvalidator = sessionInvalidator;
         _handover = handover;
         _unitOfWork = unitOfWork;
@@ -151,6 +154,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
                 await _knownDevices.DeleteByUserIdAsync(userId, token);
                 await _assistantConnections.DeleteByUserIdAsync(userId, token);
                 await _assistantAuthorizations.DeleteByUserIdAsync(userId, token);
+                await _yearReviewSnapshots.DeleteMentioningAsync(userId, token);
                 await _users.DeleteAsync(userId, token);
             },
             ct);

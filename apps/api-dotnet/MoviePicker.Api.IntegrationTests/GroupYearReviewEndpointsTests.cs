@@ -53,6 +53,7 @@ public sealed class GroupYearReviewEndpointsTests : IClassFixture<MoviePickerApp
     private static string[] FieldsOf(JsonElement element) => [.. element.EnumerateObject().Select(property => property.Name)];
 
     [Theory]
+    [InlineData("GET", "/" + UnknownObjectId + "/year-reviews")]
     [InlineData("GET", "/" + UnknownObjectId + "/year-reviews/" + PastYear)]
     [InlineData("POST", "/" + UnknownObjectId + "/year-reviews/" + PastYear + "/share")]
     [InlineData("DELETE", "/" + UnknownObjectId + "/year-reviews/" + PastYear + "/share")]
@@ -92,6 +93,20 @@ public sealed class GroupYearReviewEndpointsTests : IClassFixture<MoviePickerApp
         Assert.All(publicReview.GetProperty("members").EnumerateArray(), m => Assert.Equal(JsonValueKind.Null, m.GetProperty("userId").ValueKind));
         Assert.Equal(JsonValueKind.Null, publicReview.GetProperty("shareSlug").ValueKind);
         Assert.Equal(slug, (await BodyOfAsync(await member.Client.GetAsync(route))).GetProperty("shareSlug").GetString());
+    }
+
+    [Fact]
+    public async Task TheYears_OfAGroupWithoutNights_AreEmpty_AndHiddenFromSomeoneOutside()
+    {
+        var (_, member, groupId) = await SharedGroupAsync("Years");
+        var outsider = await NewUserAsync("IntrusYears");
+
+        var years = await BodyOfAsync(await member.Client.GetAsync($"{Groups}/{groupId}/year-reviews"));
+        var hidden = await outsider.Client.GetAsync($"{Groups}/{groupId}/year-reviews");
+
+        Assert.Equal(["years"], FieldsOf(years));
+        Assert.Empty(years.GetProperty("years").EnumerateArray());
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
     }
 
     [Fact]

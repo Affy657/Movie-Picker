@@ -3,6 +3,7 @@ using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
 using MoviePicker.Api.Application.UseCases.Notifications;
+using MoviePicker.Api.Application.UseCases.YearReviews;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -35,6 +36,7 @@ public sealed class EventReminderPassTests
     private readonly Mock<IWheelWinnerAnnouncement> _wheelAnnouncement = new();
     private readonly Mock<IYearReviewAnnouncementPass> _yearReviews = new();
     private readonly Mock<IStreamingArrivalPass> _streamingArrivals = new();
+    private readonly Mock<IYearReviewFreezePass> _yearReviewFreeze = new();
 
     public EventReminderPassTests()
     {
@@ -77,6 +79,7 @@ public sealed class EventReminderPassTests
         _wheelAnnouncement.Object,
         _yearReviews.Object,
         _streamingArrivals.Object,
+        _yearReviewFreeze.Object,
         new FakeTimeProvider(now ?? Now),
         NullLogger<EventReminderPass>.Instance);
 
@@ -284,6 +287,21 @@ public sealed class EventReminderPassTests
 
         Assert.Equal(1, result.Reminders1h);
         Assert.Equal(0, result.YearReviewsAnnounced);
+    }
+
+    [Fact]
+    public async Task RunAsync_FreezesLastYearReviews_AndAFailureLeavesTheRemindersAlone()
+    {
+        GivenOpenEvents(EventStartingAt("e1", Now.AddHours(1)));
+        GivenParticipants("e1", "u1");
+        GivenUsers(Subscriber("u1"));
+        _yearReviewFreeze.Setup(p => p.RunAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException());
+
+        var result = await CreatePass().RunAsync();
+
+        Assert.Equal(1, result.Reminders1h);
+        _yearReviewFreeze.Verify(p => p.RunAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

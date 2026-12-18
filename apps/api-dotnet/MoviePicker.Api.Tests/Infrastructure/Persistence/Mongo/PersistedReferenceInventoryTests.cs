@@ -163,6 +163,9 @@ public sealed class PersistedReferenceInventoryTests
         ["WatchlistItemDocument.UserId"] = new(
             Handling.Through<IWatchlistRepository>(),
             Handling.Through<IWatchlistRepository>()),
+        ["YearReviewSnapshotDocument.PersonUserIds"] = new(
+            Handling.Through<IYearReviewSnapshotRepository>(),
+            Handling.Exempt("a frozen copy of a year in review, drawn from the nights and ratings the export already carries")),
     };
 
     private static IEnumerable<Type> PersistedDocuments() =>
