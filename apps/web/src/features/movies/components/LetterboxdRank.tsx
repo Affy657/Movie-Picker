@@ -10,9 +10,9 @@ import {
 } from '@/features/movies/hooks/useLetterboxdTop';
 import styles from './LetterboxdRank.module.css';
 
-export function LetterboxdDots({ raised = false }: Readonly<{ raised?: boolean }>) {
+export function LetterboxdDots() {
   return (
-    <span className={clsx(styles.dots, raised && styles.raisedDots)} aria-hidden>
+    <span className={styles.dots} aria-hidden>
       <span className={styles.dot} />
       <span className={styles.dot} />
       <span className={styles.dot} />
@@ -27,7 +27,7 @@ export function LetterboxdPosterRank({
   const { t } = useTranslation();
   return (
     <span className={clsx(styles.posterRank, corner && styles.posterCorner)}>
-      <LetterboxdDots raised />
+      <LetterboxdDots />
       <span aria-hidden>{t('letterboxdTop.rankShort', { rank })}</span>
       <span className="visually-hidden">{t('letterboxdTop.rankLabel', { rank })}</span>
     </span>

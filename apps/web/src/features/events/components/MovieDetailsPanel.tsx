@@ -9,7 +9,6 @@ import type { MovieMediaType } from '@/shared/types/movie';
 import styles from './MovieDetailsPanel.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import LinkButton, { linkButtonClass } from '@/shared/components/LinkButton';
-import { buttonLabelClass } from '@/shared/components/Button';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
 
 const MAX_CAST = 6;
@@ -146,9 +145,7 @@ function MovieDetailsBody({
               className={linkButtonClass({ size: 'sm' })}
             >
               <PlayCircle aria-hidden size={ICON_SIZE.sm} />
-              <span className={buttonLabelClass(t('movies.details.trailerLink'))}>
-                {t('movies.details.trailerLink')}
-              </span>
+              {t('movies.details.trailerLink')}
             </a>
           </div>
         ))}

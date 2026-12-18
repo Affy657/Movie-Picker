@@ -261,9 +261,7 @@ export default function JoinForm({
         ) : (
           <UserPlus size={ICON_SIZE.lg} aria-hidden className={styles.titleIcon} />
         )}
-        <span className={styles.titleLabel}>
-          {cardTitle(t, isFull, offerSystemBrowser, browser)}
-        </span>
+        <span>{cardTitle(t, isFull, offerSystemBrowser, browser)}</span>
       </h2>
       {body}
     </Card>

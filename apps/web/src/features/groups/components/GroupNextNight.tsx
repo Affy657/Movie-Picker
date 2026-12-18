@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Film, LogIn, Plus, Vote } from 'lucide-react';
 import AvatarStack from '@/shared/components/AvatarStack';
-import Button, { buttonClass, withNudgedText } from '@/shared/components/Button';
+import Button, { buttonClass } from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import EventLifecyclePill from '@/shared/components/EventLifecyclePill';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -175,10 +175,8 @@ function NightActions({ night }: Readonly<{ night: MyEventSummary }>) {
         <>
           {hasFilms ? (
             <Link to={to} className={buttonClass({ variant: 'primary' })}>
-              {withNudgedText([
-                <Vote key="icon" size={ICON_SIZE.md} aria-hidden />,
-                t('groups.page.vote'),
-              ])}
+              <Vote size={ICON_SIZE.md} aria-hidden />
+              {t('groups.page.vote')}
             </Link>
           ) : null}
           <Link
@@ -187,10 +185,8 @@ function NightActions({ night }: Readonly<{ night: MyEventSummary }>) {
             className={buttonClass({ variant: hasFilms ? 'secondary' : 'primary' })}
             aria-label={shortPropose ? t('groups.page.propose') : undefined}
           >
-            {withNudgedText([
-              <Plus key="icon" size={ICON_SIZE.md} aria-hidden />,
-              shortPropose ? t('groups.page.proposeShort') : t('groups.page.propose'),
-            ])}
+            <Plus size={ICON_SIZE.md} aria-hidden />
+            {shortPropose ? t('groups.page.proposeShort') : t('groups.page.propose')}
           </Link>
         </>
       ) : (

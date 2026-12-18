@@ -12,7 +12,6 @@
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-none);
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .saved {
@@ -38,10 +37,6 @@
   font-size: var(--font-size-2xs);
   color: var(--color-text-muted);
   line-height: var(--leading-none);
-}
-
-.cardTitle > span:first-child {
-  transform: translateY(0.12em);
 }
 
 .field {

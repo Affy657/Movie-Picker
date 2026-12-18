@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from '@/shared/i18n';
-import { buttonClass, withNudgedText } from '@/shared/components/Button';
+import { buttonClass } from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { ROUTES } from '@/app/routes';
 import { TECH_METRICS, TECH_METRICS_BUILD_DATE } from './generated/techMetrics';
@@ -52,10 +52,8 @@ export default function TechHero() {
           aria-label={t('tech.hero.linkedinAria')}
           className={buttonClass({ variant: 'primary' })}
         >
-          {withNudgedText([
-            <LinkedInLogo key="logo" size={ICON_SIZE.md} />,
-            t('tech.hero.linkedin'),
-          ])}
+          <LinkedInLogo size={ICON_SIZE.md} />
+          {t('tech.hero.linkedin')}
         </a>
         <a
           href={SOURCE_REPOSITORY_URL}
@@ -64,13 +62,14 @@ export default function TechHero() {
           aria-label={t('tech.hero.sourceAria')}
           className={buttonClass({ variant: 'secondary' })}
         >
-          {withNudgedText([<GitHubLogo key="logo" size={ICON_SIZE.md} />, t('tech.hero.source')])}
+          <GitHubLogo size={ICON_SIZE.md} />
+          {t('tech.hero.source')}
         </a>
         <Link to={ROUTES.apiDocs} className={buttonClass({ variant: 'secondary' })}>
-          {withNudgedText(t('tech.hero.apiDocs'))}
+          {t('tech.hero.apiDocs')}
         </Link>
         <Link to={ROUTES.howItWorks} className={buttonClass({ variant: 'secondary' })}>
-          {withNudgedText(t('tech.hero.tryApp'))}
+          {t('tech.hero.tryApp')}
         </Link>
       </div>
       <ul className={styles.metrics} aria-label={t('tech.hero.metricsLabel')}>

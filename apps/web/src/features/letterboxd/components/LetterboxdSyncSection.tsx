@@ -157,14 +157,14 @@ function AccountStatus({
     return (
       <p className={styles.statusError} role="alert">
         <AlertTriangle size={ICON_SIZE.sm} aria-hidden />
-        <span className={styles.statusLabel}>{lastSyncError}</span>
+        <span>{lastSyncError}</span>
       </p>
     );
   }
   return (
     <p className={styles.statusOk}>
       <Check size={ICON_SIZE.sm} aria-hidden />
-      <span className={styles.statusLabel}>
+      <span>
         {lastSyncAt
           ? t('auth.account.letterboxd.statusSyncedAt', {
               date: formatSyncDate(lastSyncAt, locale),

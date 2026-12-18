@@ -1,5 +1,5 @@
 import { ArrowUpDown, ChevronDown } from 'lucide-react';
-import { buttonClass, buttonLabelClass } from '@/shared/components/Button';
+import { buttonClass } from '@/shared/components/Button';
 import IconButton from '@/shared/components/IconButton';
 import { MenuItem, MenuLabel, MenuPanel, MenuSeparator } from '@/shared/components/Menu';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -54,7 +54,7 @@ export default function ListSortMenu({
           className={buttonClass({ variant: menu.open ? 'soft' : 'secondary', size: 'md' })}
         >
           <ArrowUpDown size={ICON_SIZE.md} aria-hidden />
-          <span className={buttonLabelClass(label)}>{label}</span>
+          <span>{label}</span>
           <ChevronDown size={ICON_SIZE.sm} aria-hidden />
         </button>
       )}

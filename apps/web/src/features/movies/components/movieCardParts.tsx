@@ -22,7 +22,7 @@ export function PaidOfferChip(
   const content = (
     <>
       <ModeIcon type={type} size={ICON_SIZE.sm} />
-      <span className={styles.paidChipCount}>{count}</span>
+      <span>{count}</span>
     </>
   );
   if (props.onClick) {
@@ -68,7 +68,7 @@ export function OverflowChip({
 }: Readonly<{ count: number; onClick: () => void; ariaLabel: string }>) {
   return (
     <button type="button" className={styles.paidChip} onClick={onClick} aria-label={ariaLabel}>
-      <span className={styles.paidChipCount}>+{count}</span>
+      <span>+{count}</span>
     </button>
   );
 }

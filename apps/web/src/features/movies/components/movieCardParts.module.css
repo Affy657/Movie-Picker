@@ -92,10 +92,6 @@
   flex-shrink: 0;
 }
 
-.paidChipCount {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .onSurface {
   --mc-fg: var(--color-text);
   --mc-fg-strong: var(--color-text);
@@ -117,9 +113,8 @@
 }
 
 .posterBadge {
-  padding: calc(var(--space-0-5) + var(--text-optical-nudge-caps))
-    calc(var(--space-1-5) - var(--tracking-wide))
-    calc(var(--space-0-5) - var(--text-optical-nudge-caps)) var(--space-1-5);
+  padding: var(--space-0-5) calc(var(--space-1-5) - var(--tracking-wide)) var(--space-0-5)
+    var(--space-1-5);
   border: 1px solid var(--color-on-poster-border);
   border-radius: var(--radius-sm);
   background: var(--color-on-poster-scrim);

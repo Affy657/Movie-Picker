@@ -1,14 +1,7 @@
-import {
-  Children,
-  forwardRef,
-  type ButtonHTMLAttributes,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
 import Spinner from './Spinner';
 import styles from './Button.module.css';
-import { hasDescenders } from './opticalNudge';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost';
 
@@ -63,35 +56,6 @@ export function buttonClass({
   );
 }
 
-export function buttonLabelClass(text: string): string {
-  return clsx(styles.label, !hasDescenders(text) && styles.labelCaps);
-}
-
-export function withNudgedText(children: ReactNode): ReactNode[] {
-  const parts: ReactNode[] = [];
-  let text = '';
-  const flush = () => {
-    const label = text.trim();
-    if (label)
-      parts.push(
-        <span key={`label-${parts.length}`} className={buttonLabelClass(label)}>
-          {label}
-        </span>
-      );
-    text = '';
-  };
-  for (const child of Children.toArray(children)) {
-    if (typeof child === 'string' || typeof child === 'number') {
-      text += String(child);
-      continue;
-    }
-    flush();
-    parts.push(child);
-  }
-  flush();
-  return parts;
-}
-
 function ignoreClick(event: MouseEvent<HTMLButtonElement>) {
   event.preventDefault();
 }
@@ -135,7 +99,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       onClick={inert ? ignoreClick : onClick}
     >
       {loading ? <Spinner /> : null}
-      {withNudgedText(children)}
+      {children}
     </button>
   );
 });

@@ -135,7 +135,6 @@
 .optionLabel {
   flex: 1;
   min-width: 0;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .optionCheck {

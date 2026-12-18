@@ -104,7 +104,7 @@ export function MovieNote({
               disabled={pending}
             >
               <X aria-hidden size={ICON_SIZE.sm} />
-              <span className={styles.noteBtnLabel}>{t('movies.pitchNote.cancelButton')}</span>
+              <span>{t('movies.pitchNote.cancelButton')}</span>
             </button>
             <button
               type="button"
@@ -113,7 +113,7 @@ export function MovieNote({
               disabled={pending || over}
             >
               <Check aria-hidden size={ICON_SIZE.sm} />
-              <span className={styles.noteBtnLabel}>{t('movies.pitchNote.saveButton')}</span>
+              <span>{t('movies.pitchNote.saveButton')}</span>
             </button>
           </div>
         </div>

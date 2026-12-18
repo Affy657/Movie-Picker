@@ -3,8 +3,7 @@
   align-items: center;
   justify-content: center;
   min-width: var(--space-6);
-  padding: calc(var(--space-1) + var(--text-optical-nudge)) var(--space-1-5)
-    calc(var(--space-1) - var(--text-optical-nudge));
+  padding: var(--space-1) var(--space-1-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xs);
   font-family: inherit;

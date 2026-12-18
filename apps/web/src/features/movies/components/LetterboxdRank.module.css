@@ -32,10 +32,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.raisedDots {
-  transform: translateY(calc(var(--text-optical-nudge-caps) * -1));
-}
-
 .mention {
   align-self: flex-start;
 }

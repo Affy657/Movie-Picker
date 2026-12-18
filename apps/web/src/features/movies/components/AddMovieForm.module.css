@@ -267,7 +267,6 @@
 .filterIconBtnLabel {
   line-height: var(--leading-none);
   white-space: nowrap;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 @media (max-width: 24.9375rem) {
@@ -318,7 +317,7 @@
   align-items: center;
   justify-content: center;
   min-width: 1.7em;
-  padding: 0 calc(0.2em - 0.04em) 0 0.2em;
+  padding: 0 0.2em;
   font-size: var(--font-size-3xs);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-wide);
@@ -326,10 +325,6 @@
   background: var(--color-surface-hover-strong);
   background: color-mix(in srgb, currentColor 15%, transparent);
   line-height: var(--leading-comfortable);
-}
-
-.langCodeText {
-  transform: translateY(0.04em);
 }
 
 .lockedFilters {

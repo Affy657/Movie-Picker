@@ -382,9 +382,7 @@ export default function WheelModal({
                     loading={relaunching}
                   >
                     {relaunching ? null : <Disc3 size={ICON_SIZE.md} aria-hidden />}
-                    <span className={styles.relaunchLabel}>
-                      {t('events.wheel.modalRelaunchButton')}
-                    </span>
+                    <span>{t('events.wheel.modalRelaunchButton')}</span>
                   </Button>
                 </>
               ) : (

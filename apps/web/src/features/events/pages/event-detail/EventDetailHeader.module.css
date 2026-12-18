@@ -192,18 +192,15 @@
 
 .onlineLabel {
   line-height: var(--leading-none);
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .participantsLabel {
   white-space: nowrap;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .moviesLabel {
   line-height: var(--leading-none);
   white-space: nowrap;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .sentinel {

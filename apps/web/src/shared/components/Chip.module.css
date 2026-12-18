@@ -83,7 +83,6 @@
 
 .ticket .text {
   margin-inline-end: calc(var(--tracking-widest) * -1);
-  transform: translateY(var(--text-optical-nudge-caps));
 }
 
 .perforation {
@@ -143,7 +142,6 @@
   padding-block: var(--space-0-5);
   overflow: hidden;
   text-overflow: ellipsis;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .icon {

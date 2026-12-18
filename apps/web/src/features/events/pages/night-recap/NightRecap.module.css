@@ -23,10 +23,6 @@
   color: var(--color-primary-text);
 }
 
-.eyebrowLabel {
-  transform: translateY(var(--text-optical-nudge-caps));
-}
-
 .titleRow {
   display: flex;
   align-items: flex-start;
@@ -84,7 +80,6 @@
 
 .stackLabel {
   white-space: nowrap;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .rateLink {

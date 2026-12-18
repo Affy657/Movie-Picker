@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import clsx from 'clsx';
 import { Check, Eye } from 'lucide-react';
-import Button, { buttonClass, buttonLabelClass } from '@/shared/components/Button';
+import Button, { buttonClass } from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useToggleFeedback } from '@/shared/hooks/useToggleFeedback';
 import { useTranslation } from '@/shared/i18n';
@@ -27,9 +27,7 @@ function SeenAtNight({ status }: Readonly<{ status: WatchedStatus }>) {
   const content = (
     <>
       <Check aria-hidden size={ICON_SIZE.xl} />
-      <span className={buttonLabelClass(short)} aria-hidden>
-        {short}
-      </span>
+      <span aria-hidden>{short}</span>
       <span className="visually-hidden">{label}</span>
     </>
   );

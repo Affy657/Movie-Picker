@@ -65,32 +65,10 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Filtres' }).className).toContain(styles.soft);
   });
 
-  it('nudges a text label optically, as capitals when it has no descender', () => {
-    render(
-      <>
-        <Button>Se connecter</Button>
-        <Button>Proposer</Button>
-      </>
-    );
+  it('renders its text label as it is, without a wrapper, the font centres it', () => {
+    render(<Button>Se connecter</Button>);
 
-    const capsOnly = screen.getByText('Se connecter');
-    expect(capsOnly.tagName).toBe('SPAN');
-    expect(capsOnly.className.split(' ').sort()).toEqual([styles.label, styles.labelCaps].sort());
-    expect(screen.getByText('Proposer').className).toBe(styles.label);
-  });
-
-  it('keeps a label made of several text pieces in a single nudged span', () => {
-    const count = 3;
-    render(
-      <Button>
-        <strong>+</strong> Proposer ({count})
-      </Button>
-    );
-
-    const button = screen.getByRole('button');
-    const labels = button.querySelectorAll(`.${styles.label}`);
-    expect(labels).toHaveLength(1);
-    expect(labels[0]).toHaveTextContent('Proposer (3)');
+    expect(screen.getByRole('button', { name: 'Se connecter' }).innerHTML).toBe('Se connecter');
   });
 
   it('leaves an element child as it is', () => {

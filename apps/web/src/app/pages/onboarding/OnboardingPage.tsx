@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { UserProfile } from '@/features/auth/types';
 import { endOnboarding, readOnboarding, saveOnboardingStep } from '@/features/auth/welcome';
 import { isPushSupported } from '@/features/notifications/hooks/usePushNotifications';
-import Button, { buttonClass, withNudgedText } from '@/shared/components/Button';
+import Button, { buttonClass } from '@/shared/components/Button';
 import PageLayout from '@/shared/components/PageLayout';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
@@ -172,7 +172,7 @@ export default function OnboardingPage() {
               to={returnTo}
               className={buttonClass({ variant: 'ghost', size: 'sm', className: styles.later })}
             >
-              {withNudgedText(t('onboarding.later'))}
+              {t('onboarding.later')}
             </Link>
           </div>
         )}

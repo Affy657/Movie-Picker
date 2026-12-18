@@ -153,7 +153,6 @@ export const en: BaseLocale = {
 
   globalSearch: {
     open: 'Search',
-    placeholder: 'Film, event, list, member',
     loading: 'Searching…',
     error: 'The search didn’t go through.',
     retry: 'Try again',

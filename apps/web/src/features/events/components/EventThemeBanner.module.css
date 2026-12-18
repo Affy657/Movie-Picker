@@ -27,5 +27,4 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: var(--tracking-snug);
-  transform: translateY(var(--text-optical-nudge));
 }

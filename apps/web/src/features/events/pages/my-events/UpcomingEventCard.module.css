@@ -97,7 +97,6 @@
 
 .actionIcon {
   flex-shrink: 0;
-  transform: translateY(calc(var(--text-optical-nudge) * -1));
 }
 
 .card:focus-visible {

@@ -16,7 +16,7 @@ Tous dans `apps/web/src/styles/01-foundation.css`, sauf ceux propres à la page 
 | Soulèvement | `--lift-sm` (-1 px), `-md` (-2 px), `-lg` (-4 px), `-xl` (-8 px) | le `translateY` d'un survol ; `Button` et `Card` prennent `-sm` |
 | Appui | `--press-scale` (0,96) | le `scale` d'un élément touché (`:active`) : `Button`, `IconButton`, `Chip` cliquable, `Card interactive`, `SegmentedRadioGroup`, `ChoiceCard`, boutons de vote, palette des réactions, barre de navigation ; l'enfoncement part en `--duration-fast`, annulé sous `prefers-reduced-motion` |
 | Gabarit | `--header-height` (3,5 rem), `--header-offset` (en-tête + zone sûre, zone sûre seule quand l'en-tête est replié au défilement sur téléphone), `--mobile-nav-height` (4 rem + zone sûre) | posés dans la fondation, consommés sans repli ; toute barre collante sous l'en-tête prend `top: var(--header-offset)` et une transition de `top` pour le suivre |
-| Typographie | `--font-size-3xs` à `--font-size-7xl` (le dernier pour les grands numéros du top 10 d'Explorer), `--font-size-page-title` ; `--font-weight-regular/medium/semibold/bold/extrabold` ; `--leading-none` (1), `-tight` (1,2), `-snug` (1,35), `-normal` (1,4), `-comfortable` (1,5), `-relaxed` (1,6) ; `--tracking-tighter` (-0,03 em), `-tight` (-0,02), `-snug` (-0,01), `-slight` (0,01), `-wide` (0,03), `-wider` (0,06), `-widest` (0,12) ; `--font-body`, `--font-mono` | aucune valeur littérale de taille, de graisse, d'interlignage ou d'approche dans un module ; un `font-size` est un jeton ou un `clamp()` de jetons |
+| Typographie | `--font-size-3xs` à `--font-size-7xl` (le dernier pour les grands numéros du top 10 d'Explorer), `--font-size-page-title` ; `--font-weight-regular/medium/semibold/bold/extrabold` ; `--leading-none` (1), `-tight` (1,2), `-snug` (1,35), `-normal` (1,4), `-comfortable` (1,5), `-relaxed` (1,6) ; `--tracking-tighter` (-0,03 em), `-tight` (-0,02), `-snug` (-0,01), `-slight` (0,01), `-wide` (0,03), `-wider` (0,06), `-widest` (0,12) ; `--font-body`, `--font-mono` (Overpass et Overpass Mono, servies depuis `apps/web/src/assets/fonts/` avec des métriques verticales recentrées sur la hauteur des capitales : la boîte de ligne est centrée sur les capitales, donc un texte centré par `align-items: center` ou par sa ligne l'est aussi à l'œil, sans décalage) | aucune valeur littérale de taille, de graisse, d'interlignage ou d'approche dans un module ; un `font-size` est un jeton ou un `clamp()` de jetons |
 | Rayons | `--radius-xs` (4 px), `-sm` (6 px), `-md` (12 px), `-lg` (18 px), `-pill` | |
 | Bordures | `--border-width-field` (1,5 px) | tout autre trait fait 1 px ou 2 px, en littéral |
 | Focus | `--outline-focus` (contour), `--outline-offset` (2 px), `--outline-offset-inset` (-2 px, contour intérieur d'un menu ou d'une ligne), `--ring-focus` (halo pour les champs) | un `:focus-visible` qui retire le contour pose le halo, jamais un simple fond |
@@ -88,7 +88,7 @@ Le bouton du produit. `buttonClass()` donne la même composition de classes à u
 | `loading` | `boolean` | `false` | désactive, pose `aria-busy` et un `Spinner` devant le libellé ; le libellé reste |
 | `type` | | `button` | à poser à `submit` explicitement |
 
-Les enfants texte qui se suivent (`Proposer ({count})`) sont réunis dans un seul libellé centré optiquement (`--text-optical-nudge`, ou `-caps` sans jambage), les blancs seuls sont ignorés ; un appelant n'ajoute jamais de `<span>` de décalage. États : repos, survol (sous `(hover: hover)`, soulèvement `--lift-sm` annulé sous `prefers-reduced-motion`), focus (`--outline-focus`), désactivé (`--opacity-disabled`), inerte (`aria-disabled` : le rendu du désactivé, mais le bouton garde le focus et ignore le clic, soumission comprise ; pour une action indisponible un instant, comme pendant une animation), chargement (`--opacity-dimmed`). Hauteur minimale `--tap-target-min` ; `sm` dessine 40 px et étend sa zone tactile à 44 px.
+Le libellé texte se pose tel quel en enfant, sans `<span>` d'enrobage : la police le centre déjà (voir Typographie). États : repos, survol (sous `(hover: hover)`, soulèvement `--lift-sm` annulé sous `prefers-reduced-motion`), focus (`--outline-focus`), désactivé (`--opacity-disabled`), inerte (`aria-disabled` : le rendu du désactivé, mais le bouton garde le focus et ignore le clic, soumission comprise ; pour une action indisponible un instant, comme pendant une animation), chargement (`--opacity-dimmed`). Hauteur minimale `--tap-target-min` ; `sm` dessine 40 px et étend sa zone tactile à 44 px.
 
 ### IconButton
 
@@ -126,7 +126,7 @@ Pastille, badge, filtre ou étiquette d'état. Quatre formes, exclusives : une �
 | `tone` | `default` / `primary` / `success` / `warning` / `pending` / `danger` / `muted` | `default` |
 | `size` | `sm` / `md` | `md` |
 | `icon` | composant Lucide | |
-| `leading` | `ReactNode` | un dessin posé avant le texte, hors du décalage optique : la pile d'avatars de la pastille des membres d'une liste |
+| `leading` | `ReactNode` | un dessin posé avant le texte : la pile d'avatars de la pastille des membres d'une liste |
 | `trailingIcon` | composant Lucide | une icône après le texte, décorative (`aria-hidden`) : le chevron d'une pastille qui ouvre une fenêtre |
 | `dot` | `boolean` / `'pulsing'` | un `StatusDot` devant le texte, qui pulse pour un état en cours (enregistrement) |
 | `dashed` | `boolean` | bordure pointillée : une place à prendre (inviter), une étape à venir |
@@ -136,7 +136,7 @@ Pastille, badge, filtre ou étiquette d'état. Quatre formes, exclusives : une �
 | `href`, `external`, `ariaLabel` | | forme lien : un `<Link>` du routeur pour une route de l'application, un `<a>` qui ouvre un nouvel onglet avec `rel="noopener noreferrer"` quand `external` est posé |
 | `data-testid` | `string` | |
 
-Chaque forme refuse au typage les props des autres (une étiquette ne prend ni `ariaLabel` ni `selected` : un nom accessible sur un `<span>` n'est pas lu, le texte masqué visuellement le remplace). Les tons sémantiques consomment les rôles (`--color-success-bg`…) ; `pending` garde son jeton propre `--color-badge-pending-*`. Le centrage optique du texte est intégré (`--text-optical-nudge`). Seul le texte est décalé : `leading`, `icon` et `trailingIcon` restent centrés par `align-items: center`.
+Chaque forme refuse au typage les props des autres (une étiquette ne prend ni `ariaLabel` ni `selected` : un nom accessible sur un `<span>` n'est pas lu, le texte masqué visuellement le remplace). Les tons sémantiques consomment les rôles (`--color-success-bg`…) ; `pending` garde son jeton propre `--color-badge-pending-*`.
 
 ### StatusDot
 
@@ -144,7 +144,7 @@ La pastille de 6 px (`--space-1-5`) à la couleur du texte courant qui dit un é
 
 ### CountBadge
 
-Le compteur en pastille : `value` (nombre ou texte court, « 9+ »), `size` `sm` (16 px) / `md` (20 px, défaut), `tone` `primary` (défaut) / `success` / `neutral`. Chiffres tabulaires, centrage optique des capitales. Un compteur qui double un texte déjà lu (filtres actifs, cloche) prend `aria-hidden`. C'est le nombre de filtres actifs, la cloche de notifications, le rang d'un gagnant et le compteur d'un onglet de `Tabs`.
+Le compteur en pastille : `value` (nombre ou texte court, « 9+ »), `size` `sm` (16 px) / `md` (20 px, défaut), `tone` `primary` (défaut) / `success` / `neutral`. Chiffres tabulaires. Un compteur qui double un texte déjà lu (filtres actifs, cloche) prend `aria-hidden`. C'est le nombre de filtres actifs, la cloche de notifications, le rang d'un gagnant et le compteur d'un onglet de `Tabs`.
 
 ### Card
 

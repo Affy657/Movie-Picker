@@ -15,10 +15,6 @@
   line-height: var(--leading-none);
 }
 
-.heading span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .list {
   display: flex;
   flex-direction: column;

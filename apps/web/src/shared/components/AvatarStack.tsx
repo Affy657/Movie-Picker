@@ -50,7 +50,7 @@ export default function AvatarStack({
         ))}
         {hidden > 0 ? (
           <span className={styles.more}>
-            <span className={styles.moreText}>+{hidden}</span>
+            <span>+{hidden}</span>
           </span>
         ) : null}
       </span>

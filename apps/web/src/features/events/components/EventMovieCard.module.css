@@ -93,8 +93,7 @@
 }
 
 .tag {
-  padding: calc(var(--space-0-5) + var(--text-optical-nudge-caps)) var(--space-1-5)
-    calc(var(--space-0-5) - var(--text-optical-nudge-caps));
+  padding: var(--space-0-5) var(--space-1-5);
   border-radius: var(--radius-xs);
   background: var(--color-surface-hover-strong);
   color: var(--color-text);

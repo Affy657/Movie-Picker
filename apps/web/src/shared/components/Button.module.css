@@ -88,14 +88,6 @@
   box-shadow: none;
 }
 
-.label {
-  transform: translateY(var(--text-optical-nudge));
-}
-
-.labelCaps {
-  transform: translateY(var(--text-optical-nudge-caps));
-}
-
 .sm {
   composes: expanded from './tapTarget.module.css';
   padding: var(--space-1-5) var(--space-4);

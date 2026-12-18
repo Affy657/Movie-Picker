@@ -34,7 +34,7 @@ Si on ne peut pas exprimer l'intention via le nommage ou la structure, refactori
 
 | Besoin | Composant | Remarques |
 |---|---|---|
-| Bouton | `Button`, `buttonClass` pour un `<Link>`, `LinkButton` | `variant` `primary` / `secondary` / `soft` / `ghost`, `tone` `default` / `danger` / `warning`, `size` `sm` / `md` / `lg`, `fullWidth`, `loading` ; un état actif se dit par la variante (`variant={open ? 'soft' : 'secondary'}`), pas par une classe qui redessine le bouton ; un libellé texte est centré optiquement par le bouton, jamais par un `<span>` de décalage |
+| Bouton | `Button`, `buttonClass` pour un `<Link>`, `LinkButton` | `variant` `primary` / `secondary` / `soft` / `ghost`, `tone` `default` / `danger` / `warning`, `size` `sm` / `md` / `lg`, `fullWidth`, `loading` ; un état actif se dit par la variante (`variant={open ? 'soft' : 'secondary'}`), pas par une classe qui redessine le bouton  ; un libellé texte se pose tel quel, la police le centre |
 | Attente hors d'un bouton | `Spinner` | `1em`, couleur courante, immobile en `reduced-motion` |
 | Bouton à icône seule | `IconButton`, `iconButtonClass` pour un `<Link>` | `tone` `default` / `danger` / `onPoster`, `shape` `square` / `round`, `loading` |
 | Retour vers la page précédente ou parente | `BackLink` | `to` (libellé : le nom de la page parente, jamais « Retour » ; revient dans l'historique en nommant la page d'avant quand l'onglet en vient) ou `onClick`, `tone` `default` / `onPoster` (sur une bannière) ; jamais une classe `back-link` |
@@ -91,11 +91,13 @@ Les contrastes des rôles de couleur sont testés par `apps/web/src/styles/found
 
 ## Centrage vertical du texte
 
-Un texte centré dans un petit élément (pastille, badge, puce, chip) n'est **pas** optiquement centré par `align-items: center` seul : le centre des glyphes se situe au-dessus du centre de la boîte de ligne, donc le texte paraît trop haut et le vide s'accumule sous lui.
+Overpass, telle que publiée, réserve 0,38 em sous la ligne de base et 0,88 em au-dessus : la boîte de ligne est centrée 0,1 em sous le centre des capitales, donc tout texte centré par sa ligne (`align-items: center`, padding symétrique, `line-height`) paraît trop haut, de 1,5 à 2,5 px. La correction est faite une fois, dans la police : les fichiers servis viennent de `apps/web/src/assets/fonts/`, où `pnpm --filter web generate:fonts` (`apps/web/scripts/center-font-metrics.mjs`) réécrit les métriques verticales (`hhea`, `OS/2`) des polices de `@fontsource` importées par `src/index.css`, sans toucher aux glyphes ni à la hauteur de ligne, pour que le milieu de la boîte de ligne tombe au milieu des capitales ; l'alias `CENTERED_FONT_FILE` de `vite.config.ts` remplace les fichiers de `@fontsource` par ces copies. Safari ne lit pas `ascent-override`, d'où la réécriture des fichiers plutôt qu'un descripteur CSS.
 
-Pour tout élément compact contenant du texte centré :
-1. poser `line-height: 1` pour que la boîte de ligne colle à la taille de police ;
-2. compenser avec les jetons `--text-optical-nudge` (texte mixte) ou `--text-optical-nudge-caps` (petites capitales), soit en padding vertical asymétrique (`padding-top` + nudge, `padding-bottom` - nudge), soit en `transform: translateY(nudge)` sur le seul span de texte quand l'élément contient aussi des éléments graphiques (avatar, icône) qu'il ne faut pas décaler.
+Conséquences :
+
+1. un texte se centre comme n'importe quel bloc, sans décalage ni `<span>` d'enrobage : aucun `translateY`, padding asymétrique ou marge qui corrige la position verticale d'un texte ; un écart constaté se corrige dans la police ou dans la mise en page, jamais par une rustine locale ;
+2. `apps/web/tooling/centeredFontMetrics.test.ts` échoue si un fichier servi n'est pas centré ou ne vient plus de la version installée de `@fontsource` (montée de version par Dependabot, graisse ajoutée à `index.css`) : relancer `generate:fonts` et committer les fichiers ;
+3. avec `line-height: 1` et `overflow: hidden`, la boîte de ligne coupe les accents des capitales et le bas des jambages : un texte tronqué garde un interlignage d'au moins `--leading-tight`.
 
 Vérifier le résultat, pas seulement l'écrire : mesurer l'écart entre le centre des glyphes (`measureText` sur canvas, `actualBoundingBoxAscent` / `actualBoundingBoxDescent`) et le centre de l'élément, et viser moins d'un demi-pixel.
 

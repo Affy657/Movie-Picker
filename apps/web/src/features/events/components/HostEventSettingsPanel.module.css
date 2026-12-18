@@ -11,10 +11,6 @@
   flex-shrink: 0;
 }
 
-.saveStatusLabel {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .saveStatusSaved {
   color: var(--color-success);
 }

@@ -46,10 +46,6 @@
   color: var(--color-text-muted);
 }
 
-.labelText span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .logos {
   margin: 0;
   display: flex;

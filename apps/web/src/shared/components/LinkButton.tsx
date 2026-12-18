@@ -1,7 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 import styles from './LinkButton.module.css';
-import { withNudgedText } from './Button';
 
 export type LinkButtonSize = 'sm' | 'md';
 
@@ -28,7 +27,7 @@ const LinkButton = forwardRef<HTMLButtonElement, LinkButtonProps>(function LinkB
 ) {
   return (
     <button ref={ref} type={type} className={linkButtonClass({ size, className })} {...rest}>
-      {withNudgedText(children)}
+      {children}
     </button>
   );
 });

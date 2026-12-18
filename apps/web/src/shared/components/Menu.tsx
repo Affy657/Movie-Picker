@@ -4,8 +4,7 @@ import clsx from 'clsx';
 import { Check, ChevronDown } from 'lucide-react';
 import { useMenuState } from '@/shared/hooks/useMenuState';
 import styles from './Menu.module.css';
-import { hasDescenders } from './opticalNudge';
-import { buttonClass, buttonLabelClass } from './Button';
+import { buttonClass } from './Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 
 const ENABLED_ITEM_SELECTOR = [
@@ -144,7 +143,7 @@ export default function Menu({
         )}
       >
         {triggerIcon}
-        <span className={buttonLabelClass(triggerLabel)}>{triggerLabel}</span>
+        <span>{triggerLabel}</span>
         <ChevronDown size={ICON_SIZE.sm} aria-hidden />
       </button>
 
@@ -175,11 +174,6 @@ interface MenuItemProps {
   'aria-haspopup'?: 'dialog' | 'menu';
 }
 
-function itemLabelClassName(children: React.ReactNode): string {
-  const capsOnly = typeof children === 'string' && !hasDescenders(children);
-  return clsx(styles.itemLabel, capsOnly && styles.itemLabelCaps);
-}
-
 export function MenuItem({
   icon,
   children,
@@ -203,7 +197,7 @@ export function MenuItem({
   const content = (
     <>
       {icon ? <span className={styles.itemIcon}>{icon}</span> : null}
-      <span className={itemLabelClassName(children)}>{children}</span>
+      <span className={styles.itemLabel}>{children}</span>
       {trailing}
       {selected ? <Check size={ICON_SIZE.sm} aria-hidden className={styles.itemCheck} /> : null}
     </>

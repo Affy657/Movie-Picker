@@ -12,7 +12,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateY(0.13em);
 }
 
 .proposerLink {
@@ -97,8 +96,7 @@
   align-items: center;
   gap: var(--space-1);
   max-width: calc(100% - var(--space-3));
-  padding: calc(var(--space-1) + var(--text-optical-nudge-caps)) var(--space-1-5)
-    calc(var(--space-1) - var(--text-optical-nudge-caps));
+  padding: var(--space-1) var(--space-1-5);
   border-radius: var(--radius-sm);
   background: var(--color-primary);
   color: var(--color-primary-contrast);
@@ -187,7 +185,6 @@
   font-weight: var(--font-weight-semibold);
   min-width: var(--space-3-5);
   text-align: center;
-  transform: translateY(var(--text-optical-nudge));
 }
 
 .excluded {

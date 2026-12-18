@@ -127,7 +127,7 @@ export default function ProfileActions({
           onClick={onAddBanner}
         >
           <ImagePlus size={ICON_SIZE.md} aria-hidden />
-          <span className={styles.addBannerLabel}>{t('profile.banner.add')}</span>
+          <span>{t('profile.banner.add')}</span>
         </Button>
       )}
 
@@ -139,7 +139,7 @@ export default function ProfileActions({
           className={buttonClass({ variant: 'primary', className: styles.primary })}
         >
           <UserPlus size={ICON_SIZE.md} aria-hidden />
-          <span className={styles.btnLabel}>{t('profile.follow.follow')}</span>
+          <span>{t('profile.follow.follow')}</span>
         </AccountPromptLink>
       )}
 
@@ -162,7 +162,7 @@ export default function ProfileActions({
             iconIdle={styles.iconIdle}
             iconActive={styles.iconActive}
           />
-          <span className={styles.btnLabel}>
+          <span>
             {profile.isFollowedByMe ? (
               <>
                 <span className={styles.labelIdle}>{t('profile.follow.followingIdle')}</span>

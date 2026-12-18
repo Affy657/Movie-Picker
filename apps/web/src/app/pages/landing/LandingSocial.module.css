@@ -58,10 +58,6 @@
   line-height: var(--leading-none);
 }
 
-.flame span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

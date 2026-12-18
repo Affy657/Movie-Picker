@@ -124,10 +124,6 @@
   white-space: nowrap;
 }
 
-.vote span {
-  transform: translateY(var(--text-optical-nudge));
-}
-
 .voteUp {
   background: var(--color-primary-soft);
   border-color: var(--color-primary-border);
@@ -324,10 +320,6 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-fixed-white);
   line-height: var(--leading-none);
-}
-
-.platform span {
-  transform: translateY(var(--text-optical-nudge-caps));
 }
 
 .platformNetflix {
