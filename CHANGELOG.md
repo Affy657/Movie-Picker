@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Movie Picker dans Claude** : une page explique comment connecter Claude à votre compte, ce qu’il peut lire et faire, avec des exemples de demandes. Claude vous demande désormais votre accord avant de proposer un film, voter, marquer un film vu ou le noter. La politique de confidentialité dit ce que Movie Picker garde d’un assistant connecté.
+
 ## [1.82.0] - 2026-12-18
 
 ### Added

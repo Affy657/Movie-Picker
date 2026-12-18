@@ -77,6 +77,7 @@ describe('routeChunkForPath', () => {
       '/mentions-legales': 'legalNotice',
       '/politique-de-confidentialite': 'privacyPolicy',
       '/soutenir': 'donate',
+      '/assistants': 'assistants',
       '/tech': 'tech',
       '/tech/api': 'apiDocs',
       '/nouveautes': 'releaseNotes',
