@@ -37,6 +37,7 @@ describe('account query store', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
     localStorage.removeItem(ACCOUNT_QUERY_STORE_KEY);
   });
@@ -163,6 +164,19 @@ describe('account query store', () => {
 
     client.setQueryData(queryKeys.groups.mine, []);
     globalThis.dispatchEvent(new Event('pagehide'));
+    stop();
+
+    expect(storedCopy().version).toBe(APP_VERSION);
+  });
+
+  it('keeps working where the page has no window events, as in the prerender', () => {
+    vi.stubGlobal('addEventListener', undefined);
+    vi.stubGlobal('removeEventListener', undefined);
+    const client = signedInClient();
+
+    const stop = keepAccountQueriesStored(client);
+    client.setQueryData(queryKeys.groups.mine, []);
+    vi.advanceTimersByTime(1000);
     stop();
 
     expect(storedCopy().version).toBe(APP_VERSION);

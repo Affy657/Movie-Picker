@@ -144,10 +144,11 @@ export function keepAccountQueriesStored(
     if (event.type === 'removed') writeSoon();
     if (event.type === 'updated' && REFRESHED_ACTIONS.has(event.action.type)) writeSoon();
   });
-  globalThis.addEventListener('pagehide', writePending);
+  const listensToPage = typeof globalThis.addEventListener === 'function';
+  if (listensToPage) globalThis.addEventListener('pagehide', writePending);
   return () => {
     unsubscribe();
     clearTimeout(pendingWrite);
-    globalThis.removeEventListener('pagehide', writePending);
+    if (listensToPage) globalThis.removeEventListener('pagehide', writePending);
   };
 }
