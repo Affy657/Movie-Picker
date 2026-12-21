@@ -1,10 +1,12 @@
 using System.Buffers;
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
+using MoviePicker.Api.Infrastructure.Observability;
 
 namespace MoviePicker.Api.Infrastructure.Web;
 
@@ -13,11 +15,13 @@ public sealed class CloudRunJsonConsoleFormatter : ConsoleFormatter
     public const string FormatterName = "cloudrun-json";
 
     private readonly IOptionsMonitor<JsonConsoleFormatterOptions> _options;
+    private readonly string? _traceProject;
 
-    public CloudRunJsonConsoleFormatter(IOptionsMonitor<JsonConsoleFormatterOptions> options)
+    public CloudRunJsonConsoleFormatter(IOptionsMonitor<JsonConsoleFormatterOptions> options, IConfiguration configuration)
         : base(FormatterName)
     {
         _options = options;
+        _traceProject = TelemetryExport.ProjectIdOf(configuration);
     }
 
     public static string SeverityOf(LogLevel level) => level switch
@@ -53,6 +57,7 @@ public sealed class CloudRunJsonConsoleFormatter : ConsoleFormatter
             writer.WriteString("Message", message);
             if (logEntry.Exception is not null)
                 writer.WriteString("Exception", SensitiveQueryRedaction.RedactPath(logEntry.Exception.ToString()));
+            WriteTraceLink(writer);
             WriteState(writer, logEntry.State, message);
             if (options.IncludeScopes && scopeProvider is not null)
                 WriteScopes(writer, scopeProvider);
@@ -61,6 +66,15 @@ public sealed class CloudRunJsonConsoleFormatter : ConsoleFormatter
 
         textWriter.Write(Encoding.UTF8.GetString(buffer.WrittenSpan));
         textWriter.Write(Environment.NewLine);
+    }
+
+    private void WriteTraceLink(Utf8JsonWriter writer)
+    {
+        if (_traceProject is null || Activity.Current is not { IdFormat: ActivityIdFormat.W3C } activity)
+            return;
+        writer.WriteString("logging.googleapis.com/trace", $"projects/{_traceProject}/traces/{activity.TraceId.ToHexString()}");
+        writer.WriteString("logging.googleapis.com/spanId", activity.SpanId.ToHexString());
+        writer.WriteBoolean("logging.googleapis.com/trace_sampled", activity.Recorded);
     }
 
     private static void WriteState<TState>(Utf8JsonWriter writer, TState state, string? message)

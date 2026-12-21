@@ -7,6 +7,7 @@ using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure.Web;
 
+[Collection(ActivityListenerCollection.Name)]
 public sealed class MongoSentrySpansTests : IDisposable
 {
     private readonly ActivitySource _driver = new(MongoTelemetry.ActivitySourceName);

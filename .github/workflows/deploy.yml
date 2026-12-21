@@ -593,8 +593,10 @@ jobs:
             if gcloud secrets versions describe latest --secret=DATA_PROTECTION_KEY_ENCRYPTION_KEY >/dev/null 2>&1; then
               SECRETS="$SECRETS,DATA_PROTECTION_KEY_ENCRYPTION_KEY=DATA_PROTECTION_KEY_ENCRYPTION_KEY:latest"
             fi
+            TRACE_SAMPLE_RATIO=0.1
             SCHEDULER_ENV="##SCHEDULER_OIDC_AUDIENCE=${PRODUCTION_API_URL}##SCHEDULER_OIDC_SERVICE_ACCOUNT=${SCHEDULER_SERVICE_ACCOUNT_NAME}@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
           else
+            TRACE_SAMPLE_RATIO=1
             SECRETS="MONGODB_URI=STAGING_MONGODB_URI:latest,OAUTH_GOOGLE_CLIENT_ID=STAGING_OAUTH_GOOGLE_CLIENT_ID:latest,OAUTH_GOOGLE_CLIENT_SECRET=STAGING_OAUTH_GOOGLE_CLIENT_SECRET:latest,OAUTH_GITHUB_CLIENT_ID=STAGING_OAUTH_GITHUB_CLIENT_ID:latest,OAUTH_GITHUB_CLIENT_SECRET=STAGING_OAUTH_GITHUB_CLIENT_SECRET:latest,TMDB_API_KEY=TMDB_API_KEY:latest,VAPID_PUBLIC_KEY=VAPID_PUBLIC_KEY:latest,VAPID_PRIVATE_KEY=VAPID_PRIVATE_KEY:latest,SENTRY_DSN=SENTRY_DSN:latest,RESEND_API_KEY=RESEND_API_KEY:latest,GITHUB_TOKEN=GITHUB_TOKEN:latest"
             if gcloud secrets versions describe latest --secret=DOES_THE_DOG_DIE_API_KEY >/dev/null 2>&1; then
               SECRETS="$SECRETS,DOES_THE_DOG_DIE_API_KEY=DOES_THE_DOG_DIE_API_KEY:latest"
@@ -623,7 +625,7 @@ jobs:
             --no-traffic \
             --tag "$TAG" \
             --set-secrets "$SECRETS" \
-            --set-env-vars "^##^ALLOWED_ORIGINS=$CORS##PUBLIC_WEB_BASE_URL=${CORS%%,*}##PUBLIC_API_BASE_URL=${PUBLIC_API_URL%/}##SENTRY_ENVIRONMENT=$STAGE##SENTRY_RELEASE=${GITHUB_SHA}##EMAIL_PROVIDER=resend${SCHEDULER_ENV}"
+            --set-env-vars "^##^ALLOWED_ORIGINS=$CORS##PUBLIC_WEB_BASE_URL=${CORS%%,*}##PUBLIC_API_BASE_URL=${PUBLIC_API_URL%/}##SENTRY_ENVIRONMENT=$STAGE##SENTRY_RELEASE=${GITHUB_SHA}##EMAIL_PROVIDER=resend##GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID}##OTEL_TRACES_SAMPLER_ARG=${TRACE_SAMPLE_RATIO}##OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=${STAGE},service.namespace=${STAGE},cloud.region=${GCP_REGION}${SCHEDULER_ENV}"
           TAG_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE_NAME" --region "$GCP_REGION" --format=json \
             | jq -r --arg t "$TAG" '[.status.traffic[]? | select(.tag == $t) | .url] | first // ""')"
           if [ -z "$TAG_URL" ]; then

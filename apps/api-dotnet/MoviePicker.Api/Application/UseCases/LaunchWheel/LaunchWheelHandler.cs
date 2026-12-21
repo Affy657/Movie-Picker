@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Observability;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain;
@@ -102,6 +103,7 @@ public sealed class LaunchWheelHandler : ILaunchWheelHandler
         };
 
         await _eventRepository.UpdateAsync(updated, ct);
+        ApiMetrics.RecordDraw(mode);
         _logger.LogInformation("Wheel launched for event {EventId}, winner: {MovieId} (mode: {WheelMode})", evt.Id, winner.Id, mode);
 
 

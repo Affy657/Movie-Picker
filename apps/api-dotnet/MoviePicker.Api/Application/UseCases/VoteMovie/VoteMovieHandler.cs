@@ -1,4 +1,5 @@
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Observability;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
@@ -59,6 +60,7 @@ public sealed class VoteMovieHandler : IVoteMovieHandler
         };
 
         var saved = await UpsertWithinVoteLimitAsync(evt, movie, participant, vote, ct);
+        ApiMetrics.RecordVote(saved.Value);
 
         return new VoteResponse
         {
