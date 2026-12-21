@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Console d’administration** : une page réservée à l’administrateur du site, ouverte seulement par passkey, montre l’usage des 30 derniers jours, la liste des comptes avec leurs adresses masquées et un journal des accès dont toute retouche se voit.
+
 ## [1.86.2] - 2026-12-21
 
 ### Changed

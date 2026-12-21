@@ -1,0 +1,87 @@
+import type { ApiSchemas } from '@/shared/api/contract';
+
+type AdminUsage = ApiSchemas['AdminUsageResponse'];
+type AdminAccount = ApiSchemas['AdminAccountResponse'];
+type AdminAccountsPage = ApiSchemas['AdminAccountsPageResponse'];
+type AdminAuditEntry = ApiSchemas['AdminAuditEntryResponse'];
+type AdminAuditPage = ApiSchemas['AdminAuditPageResponse'];
+
+export function buildAdminUsage(overrides: Partial<AdminUsage> = {}): AdminUsage {
+  return {
+    since: '2026-11-22',
+    until: '2026-12-21',
+    days: 30,
+    hasCounts: true,
+    accounts: { total: 52, createdInPeriod: 4 },
+    events: { createdInPeriod: 6, finishedInPeriod: 5 },
+    arrivals: { count: 21, people: 13 },
+    ratings: { count: 38, people: 11 },
+    funnel: [
+      { step: 'opened_by_visitor', source: 'browser', value: 34 },
+      { step: 'opened_by_visitor_joinable', source: 'browser', value: 29 },
+      { step: 'prompt_register', source: 'browser', value: 9 },
+      { step: 'signed_up_from_event', source: 'server', value: 6 },
+      { step: 'joined_new_account', source: 'server', value: 5 },
+    ],
+    ...overrides,
+  };
+}
+
+export function buildAdminAccount(overrides: Partial<AdminAccount> = {}): AdminAccount {
+  return {
+    id: 'acc-lea',
+    handle: 'lea_m',
+    displayName: 'Léa Moreau',
+    maskedEmail: 'l***@gmail.com',
+    emailVerified: true,
+    signInMethods: ['passkey'],
+    isGuest: false,
+    createdAt: '2026-12-01T09:00:00Z',
+    lastSeenAt: '2026-12-10T09:00:00Z',
+    guestExpiresAt: null,
+    avatarId: '',
+    avatarFrame: null,
+    ...overrides,
+  };
+}
+
+export function buildAdminAccountsPage(
+  items: AdminAccount[],
+  overrides: Partial<AdminAccountsPage> = {}
+): AdminAccountsPage {
+  return {
+    items,
+    total: items.length,
+    counts: { all: 52, members: 44, guests: 8 },
+    nextCursor: null,
+    ...overrides,
+  };
+}
+
+export function buildAdminAuditEntry(overrides: Partial<AdminAuditEntry> = {}): AdminAuditEntry {
+  return {
+    seq: 1,
+    at: '2026-12-15T09:11:00Z',
+    actorUserId: 'admin-1',
+    action: 'console_access_denied',
+    targetUserId: null,
+    reason: 'email',
+    traceId: null,
+    previousHash: '0000',
+    hash: 'abcd',
+    ...overrides,
+  };
+}
+
+export function buildAdminAuditPage(
+  items: AdminAuditEntry[],
+  overrides: Partial<AdminAuditPage> = {}
+): AdminAuditPage {
+  return {
+    items,
+    nextBefore: null,
+    chain: 'intact',
+    brokenAtSeq: null,
+    ...overrides,
+  };
+}

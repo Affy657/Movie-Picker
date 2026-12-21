@@ -9,6 +9,7 @@ using MoviePicker.Api.Application.Avatars;
 using MoviePicker.Api.Application.Banners;
 using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
 using MoviePicker.Api.Application.UseCases.Assistants;
 using MoviePicker.Api.Application.UseCases.Auth;
@@ -125,6 +126,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
         services.AddSingleton<ISecretSealer, DataProtectionSecretSealer>();
+        services.AddSingleton<IAdminDirectory, ConfiguredAdminDirectory>();
         services.AddEmailSender(configuration, environment);
         services
             .AddHttpClient(WebPushSender.HttpClientName)
@@ -249,6 +251,7 @@ public static class ServiceCollectionExtensions
         opts.SchedulerOidcServiceAccount = string.IsNullOrWhiteSpace(schedulerServiceAccount) ? null : schedulerServiceAccount.Trim();
 
         opts.InProcessRemindersEnabled = IsInProcessRemindersEnabled(cfg);
+        opts.AdminUserIds = ConfiguredAdminDirectory.ParseIds(cfg["ADMIN_USER_IDS"]);
 
         ConfigureGitHubOptions(opts, cfg);
 
@@ -595,6 +598,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<FrozenYearReviews>();
         services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
+        services.AddScoped<IAdminAuditJournal, AdminAuditJournal>();
+        services.AddScoped<AdminPasskeyChanges>();
         services.AddSingleton<ICspViolationSink>(provider =>
             new SentryCspViolationSink(provider.GetService<IHub>() ?? HubAdapter.Instance, provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();

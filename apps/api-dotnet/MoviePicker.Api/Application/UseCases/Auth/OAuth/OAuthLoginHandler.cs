@@ -17,6 +17,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
     private readonly IOAuthProfilePhotoImporter _photoImporter;
     private readonly IAuthSessionInvalidator _sessions;
     private readonly IPushSubscriptionRepository _pushSubscriptions;
+    private readonly IAdminDirectory _admins;
     private readonly TimeProvider _clock;
     private readonly ILogger<OAuthLoginHandler> _logger;
 
@@ -25,6 +26,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         IOAuthProfilePhotoImporter photoImporter,
         IAuthSessionInvalidator sessions,
         IPushSubscriptionRepository pushSubscriptions,
+        IAdminDirectory admins,
         TimeProvider clock,
         ILogger<OAuthLoginHandler> logger)
     {
@@ -32,6 +34,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         _photoImporter = photoImporter;
         _sessions = sessions;
         _pushSubscriptions = pushSubscriptions;
+        _admins = admins;
         _clock = clock;
         _logger = logger;
     }
@@ -134,12 +137,13 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         DateTimeOffset now,
         CancellationToken ct)
     {
+        var keepsThePasskeys = _admins.IsAdmin(occupied.Id);
         var owned = await SaveOrResolveRaceAsync(
             occupied with
             {
                 PasswordHash = string.Empty,
-                Passkeys = [],
-                PasskeyUserHandle = null,
+                Passkeys = keepsThePasskeys ? occupied.Passkeys : [],
+                PasskeyUserHandle = keepsThePasskeys ? occupied.PasskeyUserHandle : null,
                 Identities = [identity],
                 UnlinkedIdentities = [],
                 EmailVerifiedAt = now,

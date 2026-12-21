@@ -44,4 +44,11 @@ describe('EmptyState', () => {
 
     expect(container.firstElementChild).toHaveClass(styles.root!, styles.compact!, 'extra');
   });
+
+  it('the frameless variant drops the dashed frame and keeps the full size', () => {
+    const { container } = render(<EmptyState icon={<svg />} title="Rien ici" frameless />);
+
+    expect(container.firstElementChild).toHaveClass(styles.frameless!);
+    expect(container.firstElementChild).not.toHaveClass(styles.compact!);
+  });
 });

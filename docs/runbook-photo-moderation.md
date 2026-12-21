@@ -1,6 +1,6 @@
 # Runbook : retirer une photo signalée
 
-Un membre connecté peut signaler la photo de profil ou la bannière d'un autre membre depuis son profil public (bouton « Plus d’actions » à côté de « Partager »). L'API (`POST /api/v1/users/{handle}/photo-reports`) envoie alors un courriel à l'adresse de contact. Ce runbook dit quoi en faire. Il n'existe aucun rôle d'administrateur dans l'application : le retrait se fait depuis le poste, par une commande.
+Un membre connecté peut signaler la photo de profil ou la bannière d'un autre membre depuis son profil public (bouton « Plus d’actions » à côté de « Partager »). L'API (`POST /api/v1/users/{handle}/photo-reports`) envoie alors un courriel à l'adresse de contact. Ce runbook dit quoi en faire. La console d'administration ([`runbook-admin.md`](runbook-admin.md)) ne sait pas encore retirer une photo : le retrait se fait depuis le poste, par une commande.
 
 ## Le courriel
 

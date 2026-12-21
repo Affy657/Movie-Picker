@@ -209,6 +209,7 @@ describe('fetchApi', () => {
     await expect(fetchApi('/events/slug/x')).rejects.toMatchObject({
       code: 409,
       reason: 'proposal_limit_reached',
+      params: { max: 3 },
       message: fr.apiErrors.proposal_limit_reached.replace('{{max}}', '3'),
     });
   });

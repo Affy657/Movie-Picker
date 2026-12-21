@@ -46,4 +46,11 @@ describe('ProgressBar', () => {
     expect(container.firstElementChild).toHaveClass(styles.stacked!);
     expect(container.firstElementChild?.firstElementChild).toHaveTextContent('12 / 15 soirées');
   });
+
+  it('draws the track alone when the caller shows the value in its own column', () => {
+    const { container } = render(<ProgressBar value={30} />);
+
+    expect(container.querySelector(`.${styles.label}`)).toBeNull();
+    expect(fillOf(container).style.getPropertyValue('--progress-value')).toBe('30%');
+  });
 });

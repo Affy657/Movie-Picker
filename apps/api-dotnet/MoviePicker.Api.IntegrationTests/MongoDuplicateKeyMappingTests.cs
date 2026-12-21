@@ -248,6 +248,7 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
             new NoPhotoImporter(),
             scope.ServiceProvider.GetRequiredService<IAuthSessionInvalidator>(),
             scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>(),
+            scope.ServiceProvider.GetRequiredService<IAdminDirectory>(),
             TimeProvider.System,
             NullLogger<OAuthLoginHandler>.Instance);
 
@@ -274,6 +275,7 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
             new NoPhotoImporter(),
             scope.ServiceProvider.GetRequiredService<IAuthSessionInvalidator>(),
             scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>(),
+            scope.ServiceProvider.GetRequiredService<IAdminDirectory>(),
             TimeProvider.System,
             NullLogger<OAuthLoginHandler>.Instance);
 

@@ -139,4 +139,45 @@ public sealed class CounterSharedQuotaTests
         await Assert.ThrowsAsync<OperationCanceledException>(
             () => Quota(counters.Object).TryConsumeAsync(Scope, Subject, 1, Window));
     }
+
+    [Fact]
+    public async Task Release_GivesTheSlotBackWithinTheWindow()
+    {
+        var quota = Quota();
+        await quota.TryConsumeAsync(Scope, Subject, 1, Window);
+
+        await quota.ReleaseAsync(Scope, Subject, Window);
+
+        Assert.True(await quota.TryConsumeAsync(Scope, Subject, 1, Window));
+        Assert.False(await quota.TryConsumeAsync(Scope, Subject, 1, Window));
+    }
+
+    [Fact]
+    public async Task Release_Development_TouchesNoCounter()
+    {
+        var counters = new Mock<IRateLimitCounterStore>();
+
+        await Quota(counters.Object, Environments.Development).ReleaseAsync(Scope, Subject, Window);
+
+        counters.Verify(c => c.DecrementAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Release_CounterStoreDown_Warns()
+    {
+        var counters = new Mock<IRateLimitCounterStore>();
+        counters
+            .Setup(c => c.DecrementAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException("down"));
+        var logs = new CapturingLogger<CounterSharedQuota>();
+        var quota = new CounterSharedQuota(
+            counters.Object,
+            _clock,
+            new FakeHostEnvironment { EnvironmentName = Environments.Production },
+            logs);
+
+        await quota.ReleaseAsync(Scope, Subject, Window);
+
+        Assert.Contains(logs.Entries, e => e.Level == LogLevel.Warning);
+    }
 }

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
+using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
@@ -14,7 +15,12 @@ public interface IManagePasskeysHandler
 
     Task<PasskeyResponse> RenameAsync(string userId, string passkeyId, string name, CancellationToken ct = default);
 
-    Task DeleteAsync(string userId, string passkeyId, bool recentlyAuthenticated, CancellationToken ct = default);
+    Task DeleteAsync(
+        string userId,
+        string passkeyId,
+        bool recentlyAuthenticated,
+        bool openedByPasskey = false,
+        CancellationToken ct = default);
 
     Task SnoozePromptAsync(string userId, CancellationToken ct = default);
 }
@@ -22,12 +28,18 @@ public interface IManagePasskeysHandler
 public sealed class ManagePasskeysHandler : IManagePasskeysHandler
 {
     private readonly IUserRepository _users;
+    private readonly AdminPasskeyChanges _adminPasskeys;
     private readonly TimeProvider _clock;
     private readonly ILogger<ManagePasskeysHandler> _logger;
 
-    public ManagePasskeysHandler(IUserRepository users, TimeProvider clock, ILogger<ManagePasskeysHandler> logger)
+    public ManagePasskeysHandler(
+        IUserRepository users,
+        AdminPasskeyChanges adminPasskeys,
+        TimeProvider clock,
+        ILogger<ManagePasskeysHandler> logger)
     {
         _users = users;
+        _adminPasskeys = adminPasskeys;
         _clock = clock;
         _logger = logger;
     }
@@ -56,20 +68,31 @@ public sealed class ManagePasskeysHandler : IManagePasskeysHandler
         return PasskeyMapping.ToResponse(renamed);
     }
 
-    public async Task DeleteAsync(string userId, string passkeyId, bool recentlyAuthenticated, CancellationToken ct = default)
+    public async Task DeleteAsync(
+        string userId,
+        string passkeyId,
+        bool recentlyAuthenticated,
+        bool openedByPasskey = false,
+        CancellationToken ct = default)
     {
         var user = await LoadAsync(userId, ct);
         Find(user, passkeyId);
         if (!PasskeyRules.CanRemove(user, passkeyId))
             throw Errors.LastLoginMethod();
+        _adminPasskeys.RequirePasskeySession(user, openedByPasskey, recentlyAuthenticated);
         if (!recentlyAuthenticated)
             throw Errors.ReauthenticationRequired();
 
-        await _users.UpdateAsync(user with
-        {
-            Passkeys = user.Passkeys.Where(p => p.Id != passkeyId).ToList(),
-            UpdatedAt = _clock.GetUtcNow()
-        }, ct);
+        await _adminPasskeys.SaveAsync(
+            user,
+            AdminAction.AdminPasskeyRemoved,
+            passkeyId,
+            token => _users.UpdateAsync(user with
+            {
+                Passkeys = user.Passkeys.Where(p => p.Id != passkeyId).ToList(),
+                UpdatedAt = _clock.GetUtcNow()
+            }, token),
+            ct);
         _logger.LogInformation("Passkey removed for {UserId}", LogText.SingleLine(user.Id));
     }
 

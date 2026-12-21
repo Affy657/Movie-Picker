@@ -1,0 +1,9 @@
+namespace MoviePicker.Api.Domain.Admin;
+
+public enum AdminAction
+{
+    ConsoleAccessDenied,
+    AdminPasskeyAdded,
+    AdminPasskeyRemoved,
+    AdminPasswordReset
+}

@@ -318,7 +318,7 @@ resource "google_logging_project_bucket_config" "audit" {
   location       = var.region
   bucket_id      = "audit"
   retention_days = 400
-  description    = "Data access audit logs of Secret Manager and Cloud Storage, who read which secret or backup: kept 400 days here where _Default keeps them 30"
+  description    = "Data access audit logs of Secret Manager and Cloud Storage, who read which secret or backup, and the head hashes of the administration journal of both stages: kept 400 days here where _Default keeps them 30"
 }
 
 resource "google_logging_project_sink" "audit_data_access" {
@@ -326,6 +326,15 @@ resource "google_logging_project_sink" "audit_data_access" {
   name                   = "audit-data-access"
   destination            = "logging.googleapis.com/${google_logging_project_bucket_config.audit.id}"
   filter                 = "log_id(\"cloudaudit.googleapis.com/data_access\")"
+  unique_writer_identity = true
+}
+
+resource "google_logging_project_sink" "admin_audit_anchors" {
+  project                = var.project_id
+  name                   = "admin-audit-anchors"
+  description            = "Copies the AdminAudit lines the API writes after each entry of the administration journal, the anchors its chain of hashes is checked against, for as long as the journal keeps its entries (400 days)"
+  destination            = "logging.googleapis.com/${google_logging_project_bucket_config.audit.id}"
+  filter                 = "resource.type=\"cloud_run_revision\" AND jsonPayload.State.AdminAuditHash:*"
   unique_writer_identity = true
 }
 

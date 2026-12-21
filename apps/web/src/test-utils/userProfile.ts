@@ -5,6 +5,7 @@ export function buildUserProfile(overrides: Partial<UserProfile> = {}): UserProf
     userId: 'u1',
     displayName: 'Léa',
     isGuest: false,
+    isAdmin: false,
     emailMasked: 'l***@test.local',
     email: 'lea@test.local',
     emailVerifiedAt: '2026-01-01T00:05:00Z',

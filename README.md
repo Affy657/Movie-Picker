@@ -282,6 +282,7 @@ seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
 | [`docs/roadmap.md`](docs/roadmap.md) | Ce qui vient ensuite, le backlog et les idées écartées |
 | [`docs/technical-debt.md`](docs/technical-debt.md) | Dette technique, contraintes et impasses connues |
 | [`docs/runbook-mongodb-restore.md`](docs/runbook-mongodb-restore.md) | Remettre une sauvegarde MongoDB dans le cluster de production |
+| [`docs/runbook-admin.md`](docs/runbook-admin.md) | Nommer un administrateur, entrer dans la console d’administration, vérifier son journal |
 | [`archive/`](archive/) | L’ancienne application mobile et les premiers documents, gelés et conservés pour l’historique, hors du périmètre construit et déployé |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Projet personnel : comment signaler un problème ou proposer une idée |
 | [`SECURITY.md`](SECURITY.md) | Signaler une faille, par un canal privé |

@@ -39,22 +39,35 @@ public sealed class PasskeysController : ControllerBase
         [FromServices] TimeProvider clock,
         [CurrentUserId] string userId,
         CancellationToken ct) =>
-        Ok(await handler.StartAsync(userId, request, RecentAuthentication.IsRecent(User, clock.GetUtcNow()), ct));
+        Ok(await handler.StartAsync(
+            userId,
+            request,
+            RecentAuthentication.IsRecent(User, clock.GetUtcNow()),
+            SessionAuthMethod.IsPasskey(User),
+            ct));
 
     [HttpPost]
     [EndpointSummary("Add a passkey to the account")]
     [EnableRateLimiting(RateLimitingExtensions.AuthChangePasswordPolicy)]
     [ProducesResponseType(typeof(PasskeyResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> FinishRegistration(
         [FromBody] FinishPasskeyCeremonyRequest request,
         [FromServices] IPasskeyRegistrationHandler handler,
+        [FromServices] TimeProvider clock,
         [CurrentUserId] string userId,
         CancellationToken ct)
     {
-        var added = await handler.FinishAsync(userId, request, Request.Headers.UserAgent.ToString(), ct);
+        var added = await handler.FinishAsync(
+            userId,
+            request,
+            Request.Headers.UserAgent.ToString(),
+            RecentAuthentication.IsRecent(User, clock.GetUtcNow()),
+            SessionAuthMethod.IsPasskey(User),
+            ct);
         return CreatedAtAction(nameof(List), null, added);
     }
 
@@ -86,7 +99,12 @@ public sealed class PasskeysController : ControllerBase
         [CurrentUserId] string userId,
         CancellationToken ct)
     {
-        await handler.DeleteAsync(userId, passkeyId, RecentAuthentication.IsRecent(User, clock.GetUtcNow()), ct);
+        await handler.DeleteAsync(
+            userId,
+            passkeyId,
+            RecentAuthentication.IsRecent(User, clock.GetUtcNow()),
+            SessionAuthMethod.IsPasskey(User),
+            ct);
         return NoContent();
     }
 

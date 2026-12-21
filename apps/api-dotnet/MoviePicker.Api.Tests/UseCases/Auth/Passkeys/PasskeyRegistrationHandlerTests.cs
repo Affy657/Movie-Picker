@@ -19,7 +19,9 @@ public sealed class PasskeyRegistrationHandlerTests
         _kit.Registration().FinishAsync(
             PasskeyTestKit.UserId,
             new FinishPasskeyCeremonyRequest { Token = token, Credential = credential },
-            PasskeyTestKit.ChromeOnWindows);
+            PasskeyTestKit.ChromeOnWindows,
+            recentlyAuthenticated: false,
+            openedByPasskey: false);
 
     [Fact]
     public async Task Start_RecentSignIn_GivesTheBrowserOptionsWithoutAPassword()

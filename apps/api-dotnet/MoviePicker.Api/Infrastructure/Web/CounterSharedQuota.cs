@@ -32,13 +32,12 @@ public sealed class CounterSharedQuota : ISharedQuota
         if (_isDisabled)
             return true;
 
-        var windowIndex = _clock.GetUtcNow().UtcTicks / window.Ticks;
+        var windowIndex = WindowIndexOf(window);
         var windowEnd = new DateTimeOffset((windowIndex + 1) * window.Ticks, TimeSpan.Zero);
-        var key = $"{scope}|{Digest(subject)}|{windowIndex}";
 
         try
         {
-            return await _counters.IncrementAsync(key, windowEnd, ct) <= limit;
+            return await _counters.IncrementAsync(KeyOf(scope, subject, windowIndex), windowEnd, ct) <= limit;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -46,6 +45,25 @@ public sealed class CounterSharedQuota : ISharedQuota
             return true;
         }
     }
+
+    public async Task ReleaseAsync(string scope, string subject, TimeSpan window, CancellationToken ct = default)
+    {
+        if (_isDisabled)
+            return;
+
+        try
+        {
+            await _counters.DecrementAsync(KeyOf(scope, subject, WindowIndexOf(window)), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Shared quota counter not released for {Scope}", scope);
+        }
+    }
+
+    private long WindowIndexOf(TimeSpan window) => _clock.GetUtcNow().UtcTicks / window.Ticks;
+
+    private static string KeyOf(string scope, string subject, long windowIndex) => $"{scope}|{Digest(subject)}|{windowIndex}";
 
     private static string Digest(string value) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)))[..DigestLength];

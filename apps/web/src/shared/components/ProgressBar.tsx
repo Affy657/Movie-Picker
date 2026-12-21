@@ -7,7 +7,7 @@ const MAX = 100;
 
 interface ProgressBarProps {
   value: number;
-  label: ReactNode;
+  label?: ReactNode;
   tone?: 'success' | 'primary';
   layout?: 'inline' | 'stacked';
   className?: string;
@@ -24,14 +24,14 @@ export default function ProgressBar({
   const stacked = layout === 'stacked';
   return (
     <span className={clsx(styles.root, stacked && styles.stacked, className)}>
-      {stacked && <span className={styles.label}>{label}</span>}
+      {stacked && label !== undefined && <span className={styles.label}>{label}</span>}
       <span className={styles.track} aria-hidden="true">
         <span
           className={clsx(styles.fill, tone === 'primary' && styles.primary)}
           style={{ '--progress-value': `${filled}%` } as CSSProperties}
         />
       </span>
-      {!stacked && <span className={styles.label}>{label}</span>}
+      {!stacked && label !== undefined && <span className={styles.label}>{label}</span>}
     </span>
   );
 }

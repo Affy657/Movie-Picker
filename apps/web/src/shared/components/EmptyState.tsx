@@ -9,6 +9,7 @@ type EmptyStateProps = {
   message?: ReactNode;
   actions?: ReactNode;
   compact?: boolean;
+  frameless?: boolean;
   className?: string;
 };
 
@@ -19,11 +20,19 @@ export default function EmptyState({
   message,
   actions,
   compact = false,
+  frameless = false,
   className,
 }: Readonly<EmptyStateProps>) {
   const TitleTag = titleTag;
   return (
-    <div className={clsx(styles.root, compact && styles.compact, className)}>
+    <div
+      className={clsx(
+        styles.root,
+        compact && styles.compact,
+        frameless && styles.frameless,
+        className
+      )}
+    >
       <span className={styles.iconWrap} aria-hidden>
         {icon}
       </span>

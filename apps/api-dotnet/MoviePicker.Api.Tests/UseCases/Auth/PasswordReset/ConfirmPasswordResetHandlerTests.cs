@@ -1,11 +1,20 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using MoviePicker.Api.Application;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
+using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Application.UseCases.Auth.PasswordReset;
+using MoviePicker.Api.Configuration;
+using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Infrastructure.Persistence.InMemory;
+using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
+using MsOptions = Microsoft.Extensions.Options.Options;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.PasswordReset;
 
@@ -52,15 +61,133 @@ public sealed class ConfirmPasswordResetHandlerTests
         IPasswordHasher hasher,
         IAuthSessionInvalidator sessions,
         TimeProvider clock,
-        IPushSubscriptionRepository? pushSubscriptions = null) =>
+        IPushSubscriptionRepository? pushSubscriptions = null,
+        AdminPasskeyChanges? adminPasskeys = null) =>
         new(
             users,
             tokens,
             hasher,
             sessions,
             pushSubscriptions ?? new Mock<IPushSubscriptionRepository>().Object,
+            adminPasskeys ?? new AdminGuard([]).Changes(clock),
             clock,
             NullLogger<ConfirmPasswordResetHandler>.Instance);
+
+    private sealed class AdminGuard(HashSet<string> adminIds)
+    {
+        public RecordingUnitOfWork UnitOfWork { get; } = new();
+        public InMemoryAdminAuditRepository Audit { get; } = new();
+        public List<EmailMessage> Sent { get; } = [];
+
+        public AdminPasskeyChanges Changes(TimeProvider clock)
+        {
+            var email = new Mock<IEmailSender>();
+            email
+                .Setup(e => e.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+                .Callback<EmailMessage, CancellationToken>((message, _) => Sent.Add(message))
+                .Returns(Task.CompletedTask);
+            return new AdminPasskeyChanges(
+                new ListedAdmins(adminIds),
+                new AdminAuditJournal(Audit, UnitOfWork, clock, NullLogger<AdminAuditJournal>.Instance),
+                email.Object,
+                MsOptions.Create(new MoviePickerOptions { PublicWebBaseUrl = "https://www.movie-picker.fr" }),
+                NullLogger<AdminPasskeyChanges>.Instance);
+        }
+    }
+
+    private static User AdministratorWithAPasskey() => SampleUser() with
+    {
+        Identities = [new LinkedIdentity { Provider = "google", Subject = "g-1", Email = "neo@example.com", LinkedAt = TestEpoch.AddDays(-1) }],
+        Passkeys = [new Passkey { Id = "pk1", CredentialId = "admin-key", PublicKey = [1], Aaguid = Guid.Empty, CreatedAt = TestEpoch.AddDays(-5) }],
+        PasskeyUserHandle = "admin-handle"
+    };
+
+    private sealed record AdminResetRun(User Updated, List<string> WritesOutsideTheUnitOfWork, Mock<IAuthSessionInvalidator> Sessions);
+
+    private static async Task<AdminResetRun> ResetAdministratorAsync(User admin, AdminGuard guard)
+    {
+        var clock = new FakeTimeProvider(TestEpoch);
+        var hash = PasswordResetTokenFactory.Hash(PlainToken);
+        var outside = new List<string>();
+        User? updated = null;
+        var users = new Mock<IUserRepository>();
+        users.Setup(x => x.GetByIdAsync(admin.Id, It.IsAny<CancellationToken>())).ReturnsAsync(admin);
+        users
+            .Setup(x => x.UpdateAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
+            .Callback(() => NoteWhereItRan("update", guard, outside))
+            .ReturnsAsync((User u, CancellationToken _) => updated = u);
+        var tokens = new Mock<IPasswordResetTokenRepository>();
+        tokens.Setup(x => x.GetByTokenHashAsync(hash, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PasswordResetToken { Id = "tok-1", UserId = admin.Id, TokenHash = hash, CreatedAt = TestEpoch, ExpiresAtUtc = TestEpoch.AddMinutes(30) });
+        tokens
+            .Setup(x => x.MarkConsumedAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Callback(() => NoteWhereItRan("mark", guard, outside))
+            .Returns(Task.CompletedTask);
+        tokens
+            .Setup(x => x.InvalidateActiveForUserAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Callback(() => NoteWhereItRan("invalidateTokens", guard, outside))
+            .Returns(Task.CompletedTask);
+        var hasher = new Mock<IPasswordHasher>();
+        hasher.Setup(x => x.Hash("abcd1234")).Returns("NEW_HASH");
+        var sessions = new Mock<IAuthSessionInvalidator>();
+
+        await CreateHandler(users.Object, tokens.Object, hasher.Object, sessions.Object, clock, adminPasskeys: guard.Changes(clock))
+            .HandleAsync(new PasswordResetConfirmRequest { Token = PlainToken, NewPassword = "abcd1234" });
+
+        return new AdminResetRun(updated!, outside, sessions);
+    }
+
+    private static void NoteWhereItRan(string write, AdminGuard guard, List<string> outside)
+    {
+        if (!guard.UnitOfWork.IsExecuting)
+            outside.Add(write);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OnAnAdministratorAccount_KeepsThePasskeysThatGuardTheConsole_AndRevokesTheRest()
+    {
+        var admin = AdministratorWithAPasskey();
+
+        var run = await ResetAdministratorAsync(admin, new AdminGuard([admin.Id]));
+
+        Assert.Equal("NEW_HASH", run.Updated.PasswordHash);
+        Assert.Equal("pk1", Assert.Single(run.Updated.Passkeys).Id);
+        Assert.Equal("admin-handle", run.Updated.PasskeyUserHandle);
+        Assert.Empty(run.Updated.Identities);
+        run.Sessions.Verify(x => x.InvalidateAllForUserAsync(admin.Id, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OnAnAdministratorAccount_JournalsTheResetWithItsWrites_AndSendsAnAlert()
+    {
+        var admin = AdministratorWithAPasskey();
+        var guard = new AdminGuard([admin.Id]);
+
+        var run = await ResetAdministratorAsync(admin, guard);
+
+        Assert.Empty(run.WritesOutsideTheUnitOfWork);
+        var entry = Assert.Single(await guard.Audit.ListOldestFirstAsync());
+        Assert.Equal(AdminActionNames.PasswordReset, entry.Action);
+        Assert.Equal(admin.Id, entry.ActorUserId);
+        Assert.Equal(admin.Id, entry.TargetUserId);
+        var alert = Assert.Single(guard.Sent);
+        Assert.Equal(admin.Email, alert.ToEmail);
+        Assert.Equal(ServerCopy.AdminPasskeyEmail.ResetSubject, alert.Subject);
+        Assert.Equal(AdminPasskeyChanges.ResetEmailTag, alert.Tag);
+    }
+
+    [Fact]
+    public async Task HandleAsync_OnAMemberAccount_NeitherJournalsNorAlerts()
+    {
+        var guard = new AdminGuard([]);
+
+        var run = await ResetAdministratorAsync(AdministratorWithAPasskey(), guard);
+
+        Assert.Empty(run.Updated.Passkeys);
+        Assert.Empty(await guard.Audit.ListOldestFirstAsync());
+        Assert.Empty(guard.Sent);
+        Assert.Equal(0, guard.UnitOfWork.Executions);
+    }
 
     [Fact]
     public async Task HandleAsync_EmptyToken_ThrowsBadRequest()

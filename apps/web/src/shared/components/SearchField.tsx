@@ -14,6 +14,7 @@ export interface SearchFieldProps {
   iconSize?: IconSizeValue;
   className?: string;
   disabled?: boolean;
+  maxLength?: number;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -27,6 +28,7 @@ export default function SearchField({
   iconSize = ICON_SIZE.md,
   className,
   disabled,
+  maxLength,
   ref,
 }: Readonly<SearchFieldProps>) {
   return (
@@ -43,6 +45,7 @@ export default function SearchField({
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
         disabled={disabled}
+        maxLength={maxLength}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />

@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Palette,
   Settings,
+  Shield,
   Sparkles,
 } from 'lucide-react';
 import Avatar from '@/shared/components/Avatar';
@@ -173,6 +174,11 @@ function UserMenuPanel({
       <MenuItem to={ROUTES.account} icon={menuIcon(Settings)} onClick={onClose}>
         {t('nav.account')}
       </MenuItem>
+      {user.isAdmin ? (
+        <MenuItem to={ROUTES.admin} icon={menuIcon(Shield)} onClick={onClose}>
+          {t('nav.admin')}
+        </MenuItem>
+      ) : null}
       <PreferenceRows />
       <MenuSeparator />
       <MenuItem

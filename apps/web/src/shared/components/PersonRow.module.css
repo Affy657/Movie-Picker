@@ -99,6 +99,26 @@
   gap: var(--space-1);
 }
 
+.keepName .identity,
+.keepName .text,
+.keepName .nameLine {
+  min-width: auto;
+}
+
+.keepName .nameLine {
+  flex-wrap: wrap;
+}
+
+.keepName .name {
+  flex: none;
+  overflow: visible;
+}
+
+.keepName .detail {
+  width: 0;
+  min-width: 100%;
+}
+
 .muted .identity {
   opacity: var(--opacity-disabled);
 }

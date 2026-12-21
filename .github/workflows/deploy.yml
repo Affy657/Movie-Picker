@@ -547,6 +547,9 @@ jobs:
           # Variables (recommended) or a fallback secret if everything was put in Secrets
           ALLOWED_ORIGINS_VARS: ${{ vars.ALLOWED_ORIGINS }}
           ALLOWED_ORIGINS_SECRET: ${{ secrets.ALLOWED_ORIGINS }}
+          # Accounts allowed into the administration console (docs/runbook-admin.md), set per
+          # GitHub environment; empty means nobody.
+          ADMIN_USER_IDS: ${{ vars.ADMIN_USER_IDS }}
           GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
           IMAGE_DIGEST: ${{ needs.image.outputs.image_digest }}
           STAGE: ${{ inputs.stage }}
@@ -558,6 +561,10 @@ jobs:
             echo "::error::ALLOWED_ORIGINS is empty. Define it either way:"
             echo "::error::  • GitHub → Settings → Secrets and variables → Actions → Variables → New repository variable: ALLOWED_ORIGINS = https://YOUR_DOMAIN (no trailing slash; several origins: commas)"
             echo "::error::  • or a Secret with the same name (ALLOWED_ORIGINS) if you prefer."
+            exit 1
+          fi
+          if [ -n "$ADMIN_USER_IDS" ] && ! printf '%s' "$ADMIN_USER_IDS" | grep -Eq '^[0-9a-f]{24}(,[0-9a-f]{24})*$'; then
+            echo "::error::ADMIN_USER_IDS must list account ids (24 lowercase hexadecimal characters) separated by commas, without spaces."
             exit 1
           fi
           # The format is already validated on the image side; here only check that the value
@@ -625,7 +632,7 @@ jobs:
             --no-traffic \
             --tag "$TAG" \
             --set-secrets "$SECRETS" \
-            --set-env-vars "^##^ALLOWED_ORIGINS=$CORS##PUBLIC_WEB_BASE_URL=${CORS%%,*}##PUBLIC_API_BASE_URL=${PUBLIC_API_URL%/}##SENTRY_ENVIRONMENT=$STAGE##SENTRY_RELEASE=${GITHUB_SHA}##EMAIL_PROVIDER=resend##GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID}##OTEL_TRACES_SAMPLER_ARG=${TRACE_SAMPLE_RATIO}##OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=${STAGE},service.namespace=${STAGE},cloud.region=${GCP_REGION}${SCHEDULER_ENV}"
+            --set-env-vars "^##^ALLOWED_ORIGINS=$CORS##PUBLIC_WEB_BASE_URL=${CORS%%,*}##PUBLIC_API_BASE_URL=${PUBLIC_API_URL%/}##SENTRY_ENVIRONMENT=$STAGE##SENTRY_RELEASE=${GITHUB_SHA}##EMAIL_PROVIDER=resend##GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID}##OTEL_TRACES_SAMPLER_ARG=${TRACE_SAMPLE_RATIO}##OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=${STAGE},service.namespace=${STAGE},cloud.region=${GCP_REGION}##ADMIN_USER_IDS=${ADMIN_USER_IDS}${SCHEDULER_ENV}"
           TAG_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE_NAME" --region "$GCP_REGION" --format=json \
             | jq -r --arg t "$TAG" '[.status.traffic[]? | select(.tag == $t) | .url] | first // ""')"
           if [ -z "$TAG_URL" ]; then

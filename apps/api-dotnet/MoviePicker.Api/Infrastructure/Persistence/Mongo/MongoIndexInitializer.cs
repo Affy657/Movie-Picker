@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Posters;
 
@@ -88,6 +89,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureBannerPhotoIndexes(plan);
         EnsureEventPresenceIndexes(plan);
         EnsureServiceStatusIndexes(plan);
+        EnsureAdminAuditIndexes(plan);
         return plan;
     }
 
@@ -647,6 +649,14 @@ public sealed class MongoIndexInitializer : IHostedService
             Builders<KofiWebhookLogDocument>.IndexKeys.Ascending(x => x.ReceivedAt),
             new CreateIndexOptions { Name = "kofi_webhook_log_receivedAt_ttl", ExpireAfter = TimeSpan.FromDays(365) });
         plan.Create("kofi_webhook_log", ttl);
+    }
+
+    private static void EnsureAdminAuditIndexes(MongoIndexPlan plan)
+    {
+        var ttl = new CreateIndexModel<AdminAuditEntryDocument>(
+            Builders<AdminAuditEntryDocument>.IndexKeys.Ascending(x => x.At),
+            new CreateIndexOptions { Name = "admin_audit_at_ttl", ExpireAfter = AdminAuditChain.Retention });
+        plan.Create(MongoAdminAuditRepository.EntriesCollectionName, ttl);
     }
 
     private static void EnsureServiceStatusIndexes(MongoIndexPlan plan)

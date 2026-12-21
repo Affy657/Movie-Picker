@@ -170,4 +170,12 @@ export const queryKeys = {
     results: (viewerId: string | null, query: string) =>
       ['global-search', viewerId ?? '$guest', query] as const,
   },
+  admin: {
+    all: ['admin'] as const,
+    session: ['admin', 'session'] as const,
+    usage: (days: number) => ['admin', 'usage', days] as const,
+    accounts: (filters: Readonly<Record<string, string>>) =>
+      ['admin', 'accounts', filters] as const,
+    audit: ['admin', 'audit'] as const,
+  },
 } as const;
