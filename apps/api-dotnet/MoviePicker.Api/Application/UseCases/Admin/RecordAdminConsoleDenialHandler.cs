@@ -29,9 +29,17 @@ public sealed class RecordAdminConsoleDenialHandler : IRecordAdminConsoleDenialH
     {
         if (!await _quota.TryConsumeAsync(QuotaScope, sessionKey, 1, QuotaWindow, ct))
             return;
-        await _journal.RecordAsync(
-            new AdminAuditRecord(adminUserId, AdminAction.ConsoleAccessDenied, Reason: sessionMethod ?? UnknownMethod),
-            _ => Task.CompletedTask,
-            ct);
+        try
+        {
+            await _journal.RecordAsync(
+                new AdminAuditRecord(adminUserId, AdminAction.ConsoleAccessDenied, Reason: sessionMethod ?? UnknownMethod),
+                _ => Task.CompletedTask,
+                ct);
+        }
+        catch
+        {
+            await _quota.ReleaseAsync(QuotaScope, sessionKey, QuotaWindow, CancellationToken.None);
+            throw;
+        }
     }
 }

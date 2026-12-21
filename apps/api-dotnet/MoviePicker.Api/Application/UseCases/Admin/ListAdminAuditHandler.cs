@@ -42,7 +42,7 @@ public sealed class ListAdminAuditHandler : IListAdminAuditHandler
     private async Task<AdminAuditVerification> VerifyAsync(AdminAuditHead? head, CancellationToken ct)
     {
         var verifier = new AdminAuditChainVerifier(_clock.GetUtcNow());
-        await foreach (var entry in _audit.StreamOldestFirstAsync(head?.LastSeq ?? long.MaxValue, ct))
+        await foreach (var entry in _audit.StreamOldestFirstAsync(head?.LastSeq ?? 0, ct))
             verifier.Add(entry);
         return verifier.Complete(head);
     }

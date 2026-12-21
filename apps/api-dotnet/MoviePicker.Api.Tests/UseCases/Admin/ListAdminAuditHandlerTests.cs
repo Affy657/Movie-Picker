@@ -104,6 +104,17 @@ public sealed class ListAdminAuditHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_TheFirstEntryAppendedOnceTheEmptyHeadIsRead_DoesNotBreakTheChain()
+    {
+        var racing = new AppendingRightAfterTheHead(_audit, () => RecordAsync(1));
+
+        var page = await new ListAdminAuditHandler(racing, new MovableClock(Now)).HandleAsync(null, 20);
+
+        Assert.Equal(AdminAuditPageResponse.IntactChain, page.Chain);
+        Assert.Null(page.BrokenAtSeq);
+    }
+
+    [Fact]
     public async Task HandleAsync_AnEntryThisRevisionDoesNotKnow_IsListedAsStoredAndVerifies()
     {
         await RecordAsync(1);

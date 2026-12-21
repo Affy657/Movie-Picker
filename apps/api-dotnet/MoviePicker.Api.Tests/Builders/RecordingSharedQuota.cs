@@ -4,6 +4,8 @@ namespace MoviePicker.Api.Tests.Builders;
 
 public sealed record SharedQuotaCall(string Scope, string Subject, int Limit, TimeSpan Window);
 
+public sealed record SharedQuotaRelease(string Scope, string Subject, TimeSpan Window);
+
 public sealed class RecordingSharedQuota : ISharedQuota
 {
     public bool Allows { get; set; } = true;
@@ -14,5 +16,13 @@ public sealed class RecordingSharedQuota : ISharedQuota
     {
         Calls.Add(new SharedQuotaCall(scope, subject, limit, window));
         return Task.FromResult(Allows);
+    }
+
+    public List<SharedQuotaRelease> Releases { get; } = [];
+
+    public Task ReleaseAsync(string scope, string subject, TimeSpan window, CancellationToken ct = default)
+    {
+        Releases.Add(new SharedQuotaRelease(scope, subject, window));
+        return Task.CompletedTask;
     }
 }

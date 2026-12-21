@@ -1,3 +1,4 @@
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
@@ -15,11 +16,11 @@ public sealed class RecordAdminConsoleDenialHandlerTests
     private readonly InMemoryAdminAuditRepository _audit = new();
     private readonly RecordingSharedQuota _quota = new();
 
-    private RecordAdminConsoleDenialHandler Handler() =>
+    private RecordAdminConsoleDenialHandler Handler(IUnitOfWork? unitOfWork = null) =>
         new(
             new AdminAuditJournal(
                 _audit,
-                new RecordingUnitOfWork(),
+                unitOfWork ?? new RecordingUnitOfWork(),
                 new MovableClock(new DateTimeOffset(2026, 12, 21, 18, 0, 0, TimeSpan.Zero)),
                 new CapturingLogger<AdminAuditJournal>()),
             _quota);
@@ -59,5 +60,29 @@ public sealed class RecordAdminConsoleDenialHandlerTests
         await Handler().HandleAsync(Admin, "email", Session);
 
         Assert.Empty(await _audit.ListOldestFirstAsync());
+    }
+
+    private sealed class UnavailableUnitOfWork : IUnitOfWork
+    {
+        public Task ExecuteAsync(Func<CancellationToken, Task> work, CancellationToken ct = default) =>
+            throw new TimeoutException("database unavailable");
+    }
+
+    [Fact]
+    public async Task HandleAsync_AnEntryThatCouldNotBeWritten_GivesItsHourlySlotBack()
+    {
+        await Assert.ThrowsAsync<TimeoutException>(() => Handler(new UnavailableUnitOfWork()).HandleAsync(Admin, "email", Session));
+
+        Assert.Empty(await _audit.ListOldestFirstAsync());
+        var release = Assert.Single(_quota.Releases);
+        Assert.Equal(new SharedQuotaRelease(RecordAdminConsoleDenialHandler.QuotaScope, Session, TimeSpan.FromHours(1)), release);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AWrittenEntry_KeepsItsSlot()
+    {
+        await Handler().HandleAsync(Admin, "email", Session);
+
+        Assert.Empty(_quota.Releases);
     }
 }
