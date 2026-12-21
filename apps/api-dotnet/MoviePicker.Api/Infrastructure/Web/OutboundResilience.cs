@@ -127,15 +127,17 @@ public static class OutboundResilience
         request is not null
         && (ReplayableMethods.Contains(request.Method) || request.Headers.Contains(IdempotencyKeyHeader));
 
-    internal static bool IsTransientFailure(Outcome<HttpResponseMessage> outcome, bool tooManyRequestsIsTransient) =>
-        outcome.Exception switch
+    internal static bool IsTransientFailure(Outcome<HttpResponseMessage> outcome, bool tooManyRequestsIsTransient)
+    {
+        if (outcome.Exception is not null)
         {
-            HttpRequestException or TimeoutRejectedException => true,
-            not null => false,
-            null => outcome.Result is { } response
-                && (TransientStatuses.Contains(response.StatusCode)
-                    || (tooManyRequestsIsTransient && response.StatusCode == HttpStatusCode.TooManyRequests)),
-        };
+            return outcome.Exception is HttpRequestException or TimeoutRejectedException;
+        }
+
+        return outcome.Result is { } response
+            && (TransientStatuses.Contains(response.StatusCode)
+                || (tooManyRequestsIsTransient && response.StatusCode == HttpStatusCode.TooManyRequests));
+    }
 
     private static bool ShouldRetry(RetryPredicateArguments<HttpResponseMessage> args, OutboundPolicy policy) =>
         IsReplayable(args.Context.GetRequestMessage())
