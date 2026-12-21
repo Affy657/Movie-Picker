@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.87.0",
+    "date": "2026-12-21",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "isAdmin"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
     "version": "1.86.0",
     "date": "2026-12-21",
     "addedRoutes": [

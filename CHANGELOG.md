@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.87.0] - 2026-12-22
+
 ### Added
 
 - **Console d’administration** : une page réservée à l’administrateur du site, ouverte seulement par passkey, montre l’usage des 30 derniers jours, la liste des comptes avec leurs adresses masquées et un journal des accès dont toute retouche se voit.
@@ -2003,7 +2005,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.86.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.87.0...HEAD
+[1.87.0]: https://github.com/Affy657/Movie-Picker/compare/v1.86.2...v1.87.0
 [1.86.2]: https://github.com/Affy657/Movie-Picker/compare/v1.86.1...v1.86.2
 [1.86.1]: https://github.com/Affy657/Movie-Picker/compare/v1.86.0...v1.86.1
 [1.86.0]: https://github.com/Affy657/Movie-Picker/compare/v1.85.4...v1.86.0

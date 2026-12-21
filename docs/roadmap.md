@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-21T18:45:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-21T23:15:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -30,7 +30,7 @@ Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuit
 
 ## 🚧 En cours
 
-Aucune entrée : la suivante est la première de Prochainement.
+- `M` **Back-office d'administration** : la console /admin est en ligne (usage, comptes masqués, journal chaîné, passkey exigée). Restent : les photos signalées à traiter et la suspension d'un compte avec un e-mail motivé au membre, puis les notifications abandonnées à relancer.
 
 ---
 
@@ -40,12 +40,7 @@ Aucune entrée : la suivante est la première de Prochainement.
 2. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
 3. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
 4. `?` **Serveur MCP : la suite** : ce qui est resté hors du premier serveur MCP : la publication dans l'annuaire des connecteurs de Claude, des mini-interfaces dans la conversation (MCP Apps, par exemple le vote avec ses affiches), d'autres assistants que Claude (ChatGPT…) et les actions d'hôte. Dépend du serveur MCP.
-5. `S` **Chiffres du README générés** : le bandeau du README (tests, versions, couverture) est écrit au build depuis les mêmes chiffres que /tech, et une porte refuse un écart : un recruteur ne lit plus deux nombres différents.
-6. `S` **Décisions d'architecture écrites (ADR)** : une dizaine de décisions d'architecture au format contexte, décision, alternatives écartées, conséquences, dans docs/adr et liées depuis /tech et le README.
-7. `M` **Temps réel par change streams MongoDB** : une soirée se met à jour dès qu'un ami agit, sans relire la base chaque seconde : un change stream par instance remplace le sondage, et une session révoquée tombe aussitôt sur toutes les instances. Dépend du palier du cluster Atlas.
-8. `S` **Environnement local par Aspire** : un AppHost Aspire lance d'une commande MongoDB, l'API et le front, avec le tableau de bord des traces en local. Après OpenTelemetry.
-9. `L` **API découpée en projets par couche** : Domain, Application, Infrastructure et Api deviennent des projets distincts : le compilateur refuse une dépendance interdite. À faire en dernier, seul sur l'API, sans déplacer AesGcmXmlDecryptor d'assembly.
-10. `M` **Back-office d'administration** : une console réservée à l'administrateur et protégée par passkey : indicateurs d'usage, modération des comptes et des contenus signalés, notifications en échec à relancer, et un journal d'audit de chaque action. Après l'outbox des notifications et OpenTelemetry.
+5. `L` **API découpée en projets par couche** : Domain, Application, Infrastructure et Api deviennent des projets distincts : le compilateur refuse une dépendance interdite. À faire en dernier, seul sur l'API, sans déplacer AesGcmXmlDecryptor d'assembly.
 
 ---
 
