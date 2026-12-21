@@ -52,6 +52,7 @@ using MoviePicker.Api.Infrastructure.Google;
 using MoviePicker.Api.Infrastructure.Letterboxd;
 using MoviePicker.Api.Infrastructure.Migrations;
 using MoviePicker.Api.Infrastructure.MovieOfTheNight;
+using MoviePicker.Api.Infrastructure.Observability;
 using MoviePicker.Api.Infrastructure.Persistence;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
 using MoviePicker.Api.Infrastructure.Posters;
@@ -155,6 +156,13 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient(HttpServiceEndpointProbe.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddSingleton<IServiceEndpointProbe, HttpServiceEndpointProbe>();
         services.AddScoped<IServiceStatusProbePass, ServiceStatusProbePass>();
+        services.AddHttpClient<IServiceObjectiveSource, CloudMonitoringObjectiveSource>(static client =>
+            {
+                client.BaseAddress = CloudMonitoringObjectiveSource.MonitoringApi;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
+            })
+            .AddOutboundResilience(new OutboundPolicy(CloudMonitoringObjectiveSource.AttemptTimeout))
+            .AddHttpMessageHandler(static () => new GoogleMetadataAccessTokenHandler(TimeProvider.System));
 
         var runsRemindersInProcess = environment.IsDevelopment()
             || IsInProcessRemindersEnabled(configuration);

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Objectifs de service sur la page d’état** : la page /statut montre, sur les 28 derniers jours, la part des requêtes réussies et de celles servies en moins d’une demi-seconde, face aux objectifs du service, avec le budget d’erreur qu’il reste et sa courbe jour après jour.
+
 ## [1.85.1] - 2026-12-21
 
 ### Changed

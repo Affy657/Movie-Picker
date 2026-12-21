@@ -62,7 +62,38 @@ const EMPTY_HISTORY: ApiSchemas['ServiceStatusHistoryResponse'] = {
 const answersHistory = (history: ApiSchemas['ServiceStatusHistoryResponse']) =>
   http.get(HISTORY_URL, () => apiJson<'ServiceStatusHistoryResponse'>(history));
 
-setBaseHandlers(answersHistory(EMPTY_HISTORY));
+const OBJECTIVES_URL = `${TEST_API_V1}/status/objectives`;
+
+type Objective = ApiSchemas['ServiceObjectiveResponse'];
+
+const answersObjectives = (objectives: Objective[]) =>
+  http.get(OBJECTIVES_URL, () =>
+    apiJson<'ServiceObjectivesResponse'>({ windowDays: 28, objectives })
+  );
+
+function budgetByDay(measuredDays: number, remaining: number): (number | null)[] {
+  return Array.from({ length: 28 }, (_, index) => (index < 28 - measuredDays ? null : remaining));
+}
+
+const AVAILABILITY: Objective = {
+  kind: 'availability',
+  goal: 0.995,
+  thresholdMs: null,
+  measured: 0.99971,
+  budgetRemaining: 0.942,
+  budgetRemainingByDay: budgetByDay(28, 0.942),
+};
+
+const LATENCY: Objective = {
+  kind: 'latency',
+  goal: 0.95,
+  thresholdMs: 500,
+  measured: 0.979,
+  budgetRemaining: 0.58,
+  budgetRemainingByDay: budgetByDay(28, 0.58),
+};
+
+setBaseHandlers(answersHistory(EMPTY_HISTORY), answersObjectives([]));
 
 afterEach(() => {
   onlineManager.setOnline(true);
@@ -317,6 +348,74 @@ describe('ServiceStatusPage', () => {
       await user.click(await screen.findByRole('button', { name: 'Réessayer' }));
 
       expect(await screen.findAllByText('Pas encore de relevé')).toHaveLength(3);
+    });
+  });
+
+  describe('objectives', () => {
+    function objectiveOf(name: string) {
+      const objectives = screen.getByRole('region', { name: 'Objectifs sur 28 jours' });
+      return within(objectives).getByText(name).closest('li') as HTMLElement;
+    }
+
+    it('shows each objective with the error budget it leaves', async () => {
+      server.use(answersReady(), answersObjectives([AVAILABILITY, LATENCY]));
+
+      renderPage();
+
+      await screen.findByRole('region', { name: 'Objectifs sur 28 jours' });
+      const availability = objectiveOf('Disponibilité');
+      expect(
+        within(availability).getByText('Objectif : 99,5 % des requêtes réussies')
+      ).toBeInTheDocument();
+      expect(within(availability).getByText('94 % restant')).toBeInTheDocument();
+      expect(within(availability).getByText('99,97 % mesuré')).toBeInTheDocument();
+      const latency = objectiveOf('Rapidité');
+      expect(
+        within(latency).getByText('Objectif : 95 % des requêtes en moins de 500 ms')
+      ).toBeInTheDocument();
+      expect(within(latency).getByText('58 % restant')).toBeInTheDocument();
+    });
+
+    it('says when a budget is used up', async () => {
+      server.use(
+        answersReady(),
+        answersObjectives([
+          {
+            ...LATENCY,
+            measured: 0.941,
+            budgetRemaining: 0,
+            budgetRemainingByDay: budgetByDay(3, 0),
+          },
+        ])
+      );
+
+      renderPage();
+
+      await screen.findByRole('region', { name: 'Objectifs sur 28 jours' });
+      expect(within(objectiveOf('Rapidité')).getByText('Épuisé')).toBeInTheDocument();
+      expect(screen.queryByText('Disponibilité')).toBeNull();
+    });
+
+    it('leaves the section out when Cloud Monitoring has nothing to say', async () => {
+      server.use(answersReady());
+
+      renderPage();
+
+      await screen.findByText('Tout fonctionne');
+      await screen.findAllByText('Pas encore de relevé');
+      expect(screen.queryByRole('region', { name: 'Objectifs sur 28 jours' })).toBeNull();
+    });
+
+    it('leaves the section out when the objectives fail to load', async () => {
+      server.use(
+        answersReady(),
+        http.get(OBJECTIVES_URL, () => apiErrorJson(500, 'internal_error'))
+      );
+
+      renderPage();
+
+      await screen.findAllByText('Pas encore de relevé');
+      expect(screen.queryByRole('region', { name: 'Objectifs sur 28 jours' })).toBeNull();
     });
   });
 });

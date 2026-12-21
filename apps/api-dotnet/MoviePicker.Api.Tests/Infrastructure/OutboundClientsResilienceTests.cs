@@ -94,6 +94,7 @@ public sealed class OutboundClientsResilienceTests
         nameof(IStreamingLinkSource),
         nameof(IEmailSender),
         WebPushSender.HttpClientName,
+        nameof(IServiceObjectiveSource),
     ];
 
     [Theory]

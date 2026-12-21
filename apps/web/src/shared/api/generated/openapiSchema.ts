@@ -14519,6 +14519,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/status/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Service level objectives of the last 28 days and the error budget they leave */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ServiceObjectivesResponse"];
+                        "application/json": components["schemas"]["ServiceObjectivesResponse"];
+                        "text/json": components["schemas"]["ServiceObjectivesResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sitemap.xml": {
         parameters: {
             query?: never;
@@ -20743,6 +20799,25 @@ export interface components {
             /** Format: int32 */
             durationMinutes: number;
             version: string | null;
+        };
+        /** @enum {string} */
+        ServiceObjectiveKind: "availability" | "latency";
+        ServiceObjectiveResponse: {
+            kind: components["schemas"]["ServiceObjectiveKind"];
+            /** Format: double */
+            goal: number;
+            /** Format: int32 */
+            thresholdMs: number | null;
+            /** Format: double */
+            measured: number;
+            /** Format: double */
+            budgetRemaining: number;
+            budgetRemainingByDay: (number | null)[];
+        };
+        ServiceObjectivesResponse: {
+            /** Format: int32 */
+            windowDays: number;
+            objectives: components["schemas"]["ServiceObjectiveResponse"][];
         };
         ServiceStatusDayResponse: {
             /** Format: date */

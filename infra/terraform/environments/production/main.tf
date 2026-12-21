@@ -66,6 +66,12 @@ resource "google_project_iam_member" "api_runtime_telemetry" {
   depends_on = [google_project_service.platform]
 }
 
+resource "google_project_iam_member" "api_runtime_monitoring_viewer" {
+  project = var.project_id
+  role    = "roles/monitoring.viewer"
+  member  = "serviceAccount:${local.api_runtime_service_account_email}"
+}
+
 resource "google_service_account" "scheduler" {
   project      = var.project_id
   account_id   = var.scheduler_service_account_name
