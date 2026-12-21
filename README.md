@@ -43,7 +43,7 @@ Movie Picker est mon projet personnel, conçu, développé et exploité seul, en
 2026. Mon groupe d’amis s’en sert presque chaque semaine depuis avril : plus de 40 soirées à ce
 jour.
 
-| 12 800 tests | 94 % de couverture exigée | 171 versions en production | 0 issue SonarCloud |
+| 12 900 tests | 94 % de couverture exigée | 172 versions en production | 0 issue SonarCloud |
 | :---: | :---: | :---: | :---: |
 
 Ce qu’il montre de mon travail :
