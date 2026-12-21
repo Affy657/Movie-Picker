@@ -69,6 +69,25 @@ runs:
           echo "::error::A missing file under /assets answers $code instead of 404: a tab running the previous build would load index.html as a script instead of reloading."
           exit 1
         fi
+    # The report-only policy is not in the config: `publish-front-firebase.mjs` adds it from the
+    # `security-headers.json` of the build. A build that wrote the file and a site that answers
+    # without the header means the publication dropped it, and the violations go unreported.
+    - name: Report-only content security policy served (Hosting site)
+      if: inputs.dist != ''
+      shell: bash
+      env:
+        DIST: ${{ inputs.dist }}
+      run: |
+        set -eo pipefail
+        if [ ! -f "$DIST/security-headers.json" ]; then
+          echo "The build carries no security-headers.json: no report-only policy to look for."
+          exit 0
+        fi
+        if ! grep -qi '^content-security-policy-report-only: ' "$RUNNER_TEMP/hosting.headers"; then
+          echo "::error::The site answers without Content-Security-Policy-Report-Only although the build computed one: the publication dropped the headers of security-headers.json."
+          exit 1
+        fi
+        echo "The report-only content security policy is served."
     - name: Unknown path answers 404 with the shell, routes answer 200 (Hosting site)
       if: inputs.dist != ''
       shell: bash

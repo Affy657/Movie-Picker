@@ -1,0 +1,4 @@
+10015	IGNORE	The pages carry Cache-Control no-cache, must-revalidate on purpose (infra/firebase-hosting.json): every visit revalidates the shell, which is not a private answer.
+10027	IGNORE	The matches are developer messages of react-router inside the minified vendor bundle, not comments of the project.
+10055	IGNORE	ZAP reads the CSP header only, which holds frame-ancestors alone: the enforced policy is the meta of apps/web/vite.config.ts, and the strict one is measured by the report-only header (apps/web/scripts/security-headers.mjs). Remove this line once the strict policy is enforced as a header.
+10109	IGNORE	Informational: the site is a single-page application, which only tells ZAP to prefer its AJAX spider.

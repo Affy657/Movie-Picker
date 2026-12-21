@@ -1,0 +1,19 @@
+# What CodeQL reads besides the queries of its packs. The API is compiled (`build-mode: manual`
+# in `codeql.yml`), so only the projects that build reach the C# database; these paths concern
+# the TypeScript and JavaScript extraction, which reads files as they are. The tests, the archived
+# mobile app, the generated OpenAPI types and the design mockups ship nothing to users: an alert
+# there would be noise the Security tab keeps forever.
+name: Movie Picker
+queries:
+  - uses: security-extended
+paths-ignore:
+  - archive
+  - design
+  - e2e
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.test.mjs"
+  - apps/web/src/mocks
+  - apps/web/src/test-utils
+  - apps/web/src/shared/api/generated
+  - apps/web/public

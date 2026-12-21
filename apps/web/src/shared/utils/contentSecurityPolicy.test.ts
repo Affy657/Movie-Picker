@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildContentSecurityPolicy,
+  buildReportOnlyContentSecurityPolicy,
   inlineScriptHashes,
+  inlineStyleHashes,
+  reportingEndpointsHeader,
+  sentrySecurityReportUri,
   toApiOrigin,
   toSentryIngestOrigin,
 } from '@/shared/utils/contentSecurityPolicy';
@@ -165,5 +169,119 @@ describe('inlineScriptHashes', () => {
     expect(attributed).toEqual(tight);
     expect(longerName).toEqual(await inlineScriptHashes('<script>a()</scripts>b()</script >'));
     expect(longerName).not.toEqual(tight);
+  });
+});
+
+describe('inlineStyleHashes', () => {
+  it('hashes the exact text of every style element, attributes left aside', async () => {
+    const plain = await inlineStyleHashes('<style>a{color:red}</style>');
+    const withMedia = await inlineStyleHashes('<style media="print">a{color:red}</style >');
+
+    expect(plain).toEqual(["'sha256-6hWWMOcF+mJesSJGYhmK2lkIIEw9Xc5XKGLPVzh8yxs='"]);
+    expect(withMedia).toEqual(plain);
+  });
+
+  it('keeps one hash per distinct style element', async () => {
+    const html = '<style>a{}</style><style>b{}</style><style>a{}</style>';
+
+    expect(await inlineStyleHashes(html)).toHaveLength(2);
+  });
+
+  it('returns nothing for a style attribute or a linked stylesheet', async () => {
+    const html = '<link rel="stylesheet" href="/a.css"><p style="color:red">x</p>';
+
+    expect(await inlineStyleHashes(html)).toEqual([]);
+  });
+});
+
+describe('sentrySecurityReportUri', () => {
+  it('points at the security endpoint of the project the DSN names', () => {
+    expect(sentrySecurityReportUri(PROD_DSN, 'staging', 'abc123def')).toBe(
+      'https://o4507.ingest.de.sentry.io/api/4508/security/?sentry_key=abc123&sentry_environment=staging&sentry_release=abc123def'
+    );
+  });
+
+  it('leaves the release out when the build has none', () => {
+    expect(sentrySecurityReportUri(PROD_DSN, 'production', '')).toBe(
+      'https://o4507.ingest.de.sentry.io/api/4508/security/?sentry_key=abc123&sentry_environment=production'
+    );
+  });
+
+  it.each([
+    '',
+    'pas-une-url',
+    'https://o4507.ingest.de.sentry.io/4508',
+    'https://abc@o1.ingest.sentry.io/',
+  ])('returns an empty string for a DSN without key or project: %s', (dsn) => {
+    expect(sentrySecurityReportUri(dsn, 'production', 'abc')).toBe('');
+  });
+});
+
+describe('reportingEndpointsHeader', () => {
+  it('names the endpoint the report-to directive refers to', () => {
+    expect(reportingEndpointsHeader('https://report.example/a?b=1&c=2')).toBe(
+      'csp="https://report.example/a?b=1&c=2"'
+    );
+  });
+});
+
+describe('buildReportOnlyContentSecurityPolicy', () => {
+  const apiOrigin = toApiOrigin(PROD_API);
+  const sentryOrigin = toSentryIngestOrigin(PROD_DSN);
+  const reportUri = sentrySecurityReportUri(PROD_DSN, 'production', 'abc');
+  const enforced = buildContentSecurityPolicy(apiOrigin, sentryOrigin, ["'sha256-script='"]);
+  const reportOnly = buildReportOnlyContentSecurityPolicy({
+    apiOrigin,
+    sentryOrigin,
+    inlineScripts: ["'sha256-script='"],
+    inlineStyles: ["'sha256-style1='", "'sha256-style2='"],
+    reportUri,
+  });
+
+  it('allows the inline style elements by their hash only', () => {
+    expect(directive(reportOnly, 'style-src')).toBe(
+      "style-src 'self' 'sha256-style1=' 'sha256-style2='"
+    );
+  });
+
+  it('leaves the style attributes allowed, which cannot run a script', () => {
+    expect(directive(reportOnly, 'style-src-attr')).toBe("style-src-attr 'unsafe-inline'");
+  });
+
+  it('refuses every frame around the site, as the header already does', () => {
+    expect(directive(reportOnly, 'frame-ancestors')).toBe("frame-ancestors 'none'");
+  });
+
+  it('sends the reports to Sentry through both reporting mechanisms', () => {
+    expect(directive(reportOnly, 'report-uri')).toBe(`report-uri ${reportUri}`);
+    expect(directive(reportOnly, 'report-to')).toBe('report-to csp');
+  });
+
+  it('keeps every other directive of the enforced policy as it is', () => {
+    const changed = new Set([
+      'style-src',
+      'style-src-attr',
+      'frame-ancestors',
+      'report-uri',
+      'report-to',
+    ]);
+    const others = (policy: string) =>
+      policy.split('; ').filter((part) => !changed.has(part.split(' ')[0] ?? ''));
+
+    expect(others(reportOnly)).toEqual(others(enforced));
+  });
+
+  it('reports nowhere without a reporting endpoint', () => {
+    const silent = buildReportOnlyContentSecurityPolicy({
+      apiOrigin,
+      sentryOrigin,
+      inlineScripts: [],
+      inlineStyles: [],
+      reportUri: '',
+    });
+
+    expect(silent).not.toContain('report-uri');
+    expect(silent).not.toContain('report-to');
+    expect(directive(silent, 'style-src')).toBe("style-src 'self'");
   });
 });

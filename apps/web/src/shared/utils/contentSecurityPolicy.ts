@@ -39,8 +39,8 @@ function isExecutableInlineScript(attributes: string): boolean {
   return type === undefined || EXECUTABLE_SCRIPT_TYPES.has(type);
 }
 
-async function scriptHash(script: string): Promise<string> {
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(script));
+async function sha256Source(text: string): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return `'sha256-${btoa(String.fromCodePoint(...new Uint8Array(digest)))}'`;
 }
 
@@ -48,8 +48,87 @@ export async function inlineScriptHashes(html: string): Promise<ReadonlyArray<st
   const scripts = Array.from(html.matchAll(INLINE_SCRIPT))
     .filter((match) => isExecutableInlineScript(match[1] ?? ''))
     .map((match) => match[2] ?? '');
-  const hashes = await Promise.all(scripts.map(scriptHash));
+  const hashes = await Promise.all(scripts.map(sha256Source));
   return [...new Set(hashes)];
+}
+
+const INLINE_STYLE = /<style\b[^>]*>([\s\S]*?)<\/style\b[^>]*>/gi;
+
+export async function inlineStyleHashes(html: string): Promise<ReadonlyArray<string>> {
+  const styles = Array.from(html.matchAll(INLINE_STYLE)).map((match) => match[1] ?? '');
+  const hashes = await Promise.all(styles.map(sha256Source));
+  return [...new Set(hashes)];
+}
+
+export const REPORTING_ENDPOINT = 'csp';
+
+export function sentrySecurityReportUri(dsn: string, environment: string, release: string): string {
+  let url: URL;
+  try {
+    url = new URL((dsn ?? '').trim());
+  } catch {
+    return '';
+  }
+  const projectId = /\/(\d+)\/?$/.exec(url.pathname)?.[1];
+  if (!url.username || !projectId) return '';
+  const query = new URLSearchParams({ sentry_key: url.username, sentry_environment: environment });
+  if (release) query.set('sentry_release', release);
+  return `${url.origin}/api/${projectId}/security/?${query.toString()}`;
+}
+
+export function reportingEndpointsHeader(reportUri: string): string {
+  return `${REPORTING_ENDPOINT}="${reportUri}"`;
+}
+
+type Directive = readonly [name: string, sources: ReadonlyArray<string>];
+
+function enforcedDirectives(
+  apiOrigin: string,
+  sentryOrigin: string,
+  inlineScripts: ReadonlyArray<string>
+): Directive[] {
+  return [
+    ['default-src', ["'self'"]],
+    ['script-src', ["'self'", ...inlineScripts, 'https://eu-assets.i.posthog.com']],
+    ['style-src', ["'self'", "'unsafe-inline'"]],
+    [
+      'img-src',
+      [
+        "'self'",
+        'data:',
+        'blob:',
+        'https://image.tmdb.org',
+        'https://api.dicebear.com',
+        'https://i.ytimg.com',
+        apiOrigin,
+      ],
+    ],
+    ['font-src', ["'self'", 'data:']],
+    [
+      'connect-src',
+      [
+        "'self'",
+        apiOrigin,
+        sentryOrigin,
+        'https://eu.i.posthog.com',
+        'https://eu-assets.i.posthog.com',
+        'https://image.tmdb.org',
+        'https://api.dicebear.com',
+      ],
+    ],
+    ['frame-src', ['https://www.youtube.com']],
+    ['worker-src', ["'self'"]],
+    ['manifest-src', ["'self'"]],
+    ['object-src', ["'none'"]],
+    ['base-uri', ["'self'"]],
+    ['form-action', ["'self'"]],
+  ];
+}
+
+function serialize(directives: ReadonlyArray<Directive>): string {
+  return directives
+    .map(([name, sources]) => [name, ...sources.filter(Boolean)].join(' '))
+    .join('; ');
 }
 
 export function buildContentSecurityPolicy(
@@ -57,41 +136,31 @@ export function buildContentSecurityPolicy(
   sentryOrigin: string,
   inlineScripts: ReadonlyArray<string> = []
 ): string {
-  const scriptSrc = ["'self'", ...inlineScripts, 'https://eu-assets.i.posthog.com'].join(' ');
-  const connectSrc = [
-    "'self'",
-    apiOrigin,
-    sentryOrigin,
-    'https://eu.i.posthog.com',
-    'https://eu-assets.i.posthog.com',
-    'https://image.tmdb.org',
-    'https://api.dicebear.com',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  const imgSrc = [
-    "'self'",
-    'data:',
-    'blob:',
-    'https://image.tmdb.org',
-    'https://api.dicebear.com',
-    'https://i.ytimg.com',
-    apiOrigin,
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return [
-    "default-src 'self'",
-    `script-src ${scriptSrc}`,
-    "style-src 'self' 'unsafe-inline'",
-    `img-src ${imgSrc}`,
-    "font-src 'self' data:",
-    `connect-src ${connectSrc}`,
-    'frame-src https://www.youtube.com',
-    "worker-src 'self'",
-    "manifest-src 'self'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-  ].join('; ');
+  return serialize(enforcedDirectives(apiOrigin, sentryOrigin, inlineScripts));
+}
+
+export interface ReportOnlyPolicySources {
+  apiOrigin: string;
+  sentryOrigin: string;
+  inlineScripts: ReadonlyArray<string>;
+  inlineStyles: ReadonlyArray<string>;
+  reportUri: string;
+}
+
+export function buildReportOnlyContentSecurityPolicy({
+  apiOrigin,
+  sentryOrigin,
+  inlineScripts,
+  inlineStyles,
+  reportUri,
+}: ReportOnlyPolicySources): string {
+  const directives: Directive[] = enforcedDirectives(apiOrigin, sentryOrigin, inlineScripts).map(
+    ([name, sources]) =>
+      name === 'style-src' ? [name, ["'self'", ...inlineStyles]] : [name, sources]
+  );
+  directives.push(['style-src-attr', ["'unsafe-inline'"]], ['frame-ancestors', ["'none'"]]);
+  if (reportUri) {
+    directives.push(['report-uri', [reportUri]], ['report-to', [REPORTING_ENDPOINT]]);
+  }
+  return serialize(directives);
 }

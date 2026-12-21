@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { BUILD_HEADERS_FILE } from './build-headers.mjs';
 
-const EXCLUDED = new Set(['route-assets.json', 'prerendered/manifest.json']);
+const EXCLUDED = new Set(['route-assets.json', BUILD_HEADERS_FILE, 'prerendered/manifest.json']);
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

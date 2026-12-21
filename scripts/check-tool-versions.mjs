@@ -111,6 +111,11 @@ const tools = [
     latest: () => latestGithubRelease('gitleaks/gitleaks'),
   },
   {
+    name: 'zap',
+    pins: [{ file: 'scripts/scan-dast.mjs', pattern: /zaproxy\/zap-stable:([^@']+)@/ }],
+    latest: () => latestGithubRelease('zaproxy/zaproxy'),
+  },
+  {
     name: 'sentry-cli',
     // The lockfile version is what Dependabot moves; the workflow pins must follow it, and the
     // latest release is only information until `@sentry/vite-plugin` pulls it in.

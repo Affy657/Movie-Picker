@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Security
+
+- **Les scripts et styles inattendus sont signalés** : chaque page remonte désormais tout script ou style qui n’en fait pas partie, première étape avant de les bloquer. Le code et le site de recette passent aussi chaque semaine sous des outils d’analyse de sécurité automatiques.
+
 ## [1.84.2] - 2026-12-21
 
 ### Changed
