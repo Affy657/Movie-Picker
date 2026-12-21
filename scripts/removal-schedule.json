@@ -100,7 +100,7 @@
       "what": "The expiry of the __session cookie once written for the whole site: SessionCookieManager.ExpireTheWholeSiteCookie expires the Path=/ cookie on every write and delete of the session cookie, now kept on /api/v1. Remove ExpireTheWholeSiteCookie, its two calls and WholeSite, with their tests in SessionCookieManagerTests",
       "why": "A session written before the cookie moved to /api/v1 keeps a Path=/ copy that the browser sends to the cookie-free /cdn/v1 paths, which splits the CDN cache by session; one session lifetime (AuthConstants.SessionLifetime, 30 days) after the change, no such copy is left",
       "after": {
-        "firstReleaseAfter": "v1.84.1",
+        "release": "v1.84.2",
         "days": 30
       },
       "exists": {
