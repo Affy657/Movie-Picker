@@ -8,6 +8,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const apiDirectory = join(root, 'apps/api-dotnet');
 const outputDirectory = join(root, 'artifacts/stryker');
 const dotnetBin = process.platform === 'win32' ? 'dotnet.exe' : 'dotnet';
+const strykerArgs = process.argv.slice(2);
+const measuresAnotherZone = strykerArgs.some((arg) => arg === '--mutate' || arg === '-m');
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: 'inherit', ...options });
@@ -15,7 +17,7 @@ function run(command, args, options = {}) {
 }
 
 rmSync(outputDirectory, { recursive: true, force: true });
-run(dotnetBin, ['tool', 'restore'], { cwd: root });
+run(dotnetBin, ['tool', 'restore'], { cwd: apiDirectory });
 const stryker = spawnSync(
   dotnetBin,
   [
@@ -24,10 +26,12 @@ const stryker = spawnSync(
     'stryker-config.json',
     '--output',
     outputDirectory,
-    ...process.argv.slice(2),
+    ...strykerArgs,
+    ...(measuresAnotherZone ? ['--break-at', '0'] : []),
   ],
   { cwd: apiDirectory, stdio: 'inherit', env: { ...process.env, MutationTestingRun: 'true' } }
 );
 if (stryker.status === null) process.exit(1);
+if (measuresAnotherZone) process.exit(stryker.status);
 run(process.execPath, [join(root, 'scripts/check-mutation-score.mjs')], { cwd: root });
 process.exit(stryker.status);
