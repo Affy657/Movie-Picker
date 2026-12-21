@@ -13,7 +13,9 @@ public static class AssistantToolNames
     public const string VoteForMovie = "vote_for_movie";
     public const string MarkMovieSeen = "mark_movie_seen";
     public const string RateMovie = "rate_movie";
+    public const string ClearMyVote = "clear_my_vote";
+    public const string UnmarkMovieSeen = "unmark_movie_seen";
 
     public static readonly IReadOnlySet<string> Actions =
-        new HashSet<string>(StringComparer.Ordinal) { ProposeMovie, VoteForMovie, MarkMovieSeen, RateMovie };
+        new HashSet<string>(StringComparer.Ordinal) { ProposeMovie, VoteForMovie, MarkMovieSeen, RateMovie, ClearMyVote, UnmarkMovieSeen };
 }

@@ -30,7 +30,12 @@ public sealed record NightMovie(
     int? MyVote,
     IReadOnlyList<string> SeenBy,
     bool Winner,
-    int? MyRatingOutOf10);
+    int? MyRatingOutOf10,
+    string? PosterUrl,
+    int? RuntimeMinutes,
+    double? RatingOutOf10,
+    bool SeenByMe,
+    bool MySeenAutomatic);
 
 public sealed record NightDetail(
     string Slug,
@@ -43,7 +48,10 @@ public sealed record NightDetail(
     string? Theme,
     IReadOnlyList<string> Participants,
     IReadOnlyList<NightMovie> Movies,
-    string Url);
+    string Url,
+    string RatingSource,
+    string RatingScale,
+    int? MaxVotesPerPerson);
 
 public sealed record GroupSummary(string Id, string Name, string MyRole, int Members);
 
@@ -78,3 +86,20 @@ public sealed record MovieInfo(
     string Url);
 
 public sealed record ActionDone(string Message, string Url);
+
+public sealed record Platform(string Name, string LogoUrl);
+
+public sealed record SearchResult(
+    int TmdbId,
+    string MediaType,
+    string Title,
+    string Year,
+    double? TmdbRating,
+    int? RuntimeMinutes,
+    string? PosterUrl,
+    IReadOnlyList<Platform> Platforms,
+    bool AlreadyProposed);
+
+public sealed record ProposeTarget(string Slug, string Title, bool IJoined, string Url);
+
+public sealed record SearchResults(IReadOnlyList<SearchResult> Items, ProposeTarget? ProposeIn, string RatingScale);

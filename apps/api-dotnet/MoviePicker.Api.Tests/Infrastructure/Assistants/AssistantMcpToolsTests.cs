@@ -10,6 +10,7 @@ using MoviePicker.Api.Application.UseCases.FriendGroups;
 using MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 using MoviePicker.Api.Application.UseCases.GetEventDetail;
 using MoviePicker.Api.Application.UseCases.GetMovieDetails;
+using MoviePicker.Api.Application.UseCases.LetterboxdRatings;
 using MoviePicker.Api.Application.UseCases.ListMovies;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
 using MoviePicker.Api.Application.UseCases.MovieRatings;
@@ -37,7 +38,10 @@ public sealed class AssistantMcpToolsTests
     private const string WebBase = "https://web.example";
     private const string NightTitle = "Soirée du vendredi";
 
+    private const string ApiBase = "https://api.example";
+
     private readonly Mock<ICurrentUserAccessor> currentUser = new();
+    private readonly Mock<IUserRepository> users = new();
     private readonly Mock<IGetEventDetailHandler> nights = new();
     private readonly DefaultHttpContext http = new();
 
@@ -49,7 +53,7 @@ public sealed class AssistantMcpToolsTests
     }
 
     private AssistantToolContext Context() =>
-        new(currentUser.Object, Options.Create(new MoviePickerOptions { PublicWebBaseUrl = WebBase + "/" }));
+        new(currentUser.Object, users.Object, Options.Create(new MoviePickerOptions { PublicWebBaseUrl = WebBase + "/", PublicApiBaseUrl = ApiBase }));
 
     private AssistantReadTools ReadTools() => new(Context());
 
@@ -157,7 +161,7 @@ public sealed class AssistantMcpToolsTests
                 new MovieWithScoreResponse { Id = "movie-2", TmdbId = 1399, MediaType = MovieMediaType.Tv, Title = "Game of Thrones" }
             ]);
 
-        var night = await ReadTools().GetNightAsync(nights.Object, movies.Object, Slug);
+        var night = await ReadTools().GetNightAsync(nights.Object, movies.Object, Mock.Of<IGetLetterboxdRatingHandler>(), Slug);
 
         Assert.True(night.IJoined);
         Assert.True(night.IAmHost);
@@ -183,7 +187,7 @@ public sealed class AssistantMcpToolsTests
         missing.Setup(h => h.HandleAsync(Slug, It.IsAny<CancellationToken>())).ThrowsAsync(Errors.EventNotFound());
 
         var error = await Assert.ThrowsAsync<McpException>(
-            () => ReadTools().GetNightAsync(missing.Object, Mock.Of<IListMoviesForEventHandler>(), Slug));
+            () => ReadTools().GetNightAsync(missing.Object, Mock.Of<IListMoviesForEventHandler>(), Mock.Of<IGetLetterboxdRatingHandler>(), Slug));
 
         Assert.IsType<MoviePickerException>(error.InnerException, exactMatch: false);
     }
@@ -259,11 +263,11 @@ public sealed class AssistantMcpToolsTests
                 Items = Enumerable.Range(1, 14).Select(id => new MovieSearchItemResponse { Id = id, Title = $"Star {id}" }).ToList()
             });
 
-        var found = await ReadTools().SearchMoviesAsync(handler.Object, "star", includeSeries: true);
+        var found = await ReadTools().SearchMoviesAsync(handler.Object, nights.Object, Mock.Of<IListMoviesForEventHandler>(), "star", includeSeries: true);
 
         Assert.Equal(10, found.Items.Count);
-        Assert.Equal(10, found.Total);
         Assert.Equal("Star 1", found.Items[0].Title);
+        Assert.Null(found.ProposeIn);
     }
 
     [Fact]

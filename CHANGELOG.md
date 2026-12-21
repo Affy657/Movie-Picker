@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Cartes Movie Picker dans Claude** : quand Claude vous montre une soirée, ses films s’affichent en affiches avec leur note, leur durée et qui les a déjà vus. Vous votez pour ou contre et marquez un film vu d’un geste, et un second geste l’annule. Une recherche de films propose chaque résultat dans votre soirée, et une soirée terminée vous laisse noter le film gagnant.
+
 ## [1.84.3] - 2026-12-21
 
 ### Changed

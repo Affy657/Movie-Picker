@@ -17,7 +17,8 @@ public static class AssistantMcpServiceCollectionExtensions
             })
             .WithHttpTransport(options => options.Stateless = true)
             .WithTools<AssistantReadTools>()
-            .WithTools<AssistantActionTools>();
+            .WithTools<AssistantActionTools>()
+            .WithResources<AssistantApp>();
         return services;
     }
 }
