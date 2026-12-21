@@ -39,6 +39,9 @@ public sealed class ApiMetricsTests
     [InlineData("tmdb-enrich-v5:movie:FR:fr-FR:27205", true, "tmdb-enrich-v5", "hit")]
     [InlineData("streaming-links-v1:tv:1399", false, "streaming-links-v1", "miss")]
     [InlineData("no-separator", false, "no-separator", "miss")]
+    [InlineData("tmdb-search-v1|fr-FR|movies|Inception: le rêve", false, "tmdb-search-v1", "miss")]
+    [InlineData("Inception le rêve", true, "other", "hit")]
+    [InlineData(":fr-FR", true, "other", "hit")]
     public void CacheLookup_CountsTheLookupByFamilyWithoutTheKey(string key, bool hit, string family, string result)
     {
         using var recorder = new ApiMetricsRecorder();

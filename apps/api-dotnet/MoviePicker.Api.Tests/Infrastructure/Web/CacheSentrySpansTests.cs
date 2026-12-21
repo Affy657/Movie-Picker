@@ -9,6 +9,8 @@ namespace MoviePicker.Api.Tests.Infrastructure.Web;
 
 public sealed class CacheSentrySpansTests : IDisposable
 {
+    private static readonly AsyncLocal<bool> LookupFromThisTest = new();
+
     private readonly Mock<IHub> _hub = new();
     private readonly Mock<ISpan> _request = new();
     private readonly CacheSentrySpans _spans;
@@ -24,7 +26,8 @@ public sealed class CacheSentrySpansTests : IDisposable
     [Fact]
     public void CacheLookup_InsideATracedRequest_BecomesACacheSpanThatSentryCanCount()
     {
-        _hub.Setup(hub => hub.GetSpan()).Returns(_request.Object);
+        LookupFromThisTest.Value = true;
+        _hub.Setup(hub => hub.GetSpan()).Returns(() => LookupFromThisTest.Value ? _request.Object : null);
         var child = new Mock<ISpan>();
         child.SetupProperty(span => span.Description);
         _request.Setup(span => span.StartChild("cache.get")).Returns(child.Object);
