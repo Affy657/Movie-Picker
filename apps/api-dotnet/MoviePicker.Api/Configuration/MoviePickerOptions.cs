@@ -83,6 +83,8 @@ public sealed class MoviePickerOptions
 
     public string? KofiWebhookToken { get; set; }
 
+    public IReadOnlySet<string> AdminUserIds { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+
     public string? SchedulerOidcAudience { get; set; }
 
     public string? SchedulerOidcServiceAccount { get; set; }

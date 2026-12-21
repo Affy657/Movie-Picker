@@ -3766,6 +3766,8 @@ export const en: BaseLocale = {
     current_password_incorrect: 'Current password is incorrect.',
     confirmation_incorrect: 'Confirmation is incorrect.',
     reauthentication_required: 'For your security, log out and log in again, then try again.',
+    admin_passkey_required:
+      'The administration console only opens with a session started with a passkey. Log out, then log in again with your passkey.',
     invalid_participant: 'Invalid participant for this movie night',
     participant_required: 'Participant required.',
     participant_id_required: 'The participantId parameter is required.',

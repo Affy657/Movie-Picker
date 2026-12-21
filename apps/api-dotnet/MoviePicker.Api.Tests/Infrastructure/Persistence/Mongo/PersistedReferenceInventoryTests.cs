@@ -67,8 +67,19 @@ public sealed class PersistedReferenceInventoryTests
         ["PushDedupMarkerDocument.EventId"] = Handling.Exempt(ExpiresWithinEightDays),
     };
 
+    private const string AdminAuditKeptAfterDeletion =
+        "a security record of what an administrator did, kept after the account is deleted and gone by TTL 400 days later (admin_audit_at_ttl)";
+    private const string AdminAuditIsNotTheUsersData =
+        "a record of the administrator's own action, nothing the user wrote or chose";
+
     private static readonly Dictionary<string, AccountHandling> AccountScoped = new(StringComparer.Ordinal)
     {
+        ["AdminAuditEntryDocument.ActorUserId"] = new(
+            Handling.Exempt(AdminAuditKeptAfterDeletion),
+            Handling.Exempt(AdminAuditIsNotTheUsersData)),
+        ["AdminAuditEntryDocument.TargetUserId"] = new(
+            Handling.Exempt(AdminAuditKeptAfterDeletion),
+            Handling.Exempt(AdminAuditIsNotTheUsersData)),
         ["AssistantAuthorizationRequestDocument.UserId"] = new(
             Handling.Through<IAssistantAuthorizationRepository>(),
             Handling.Exempt("a consent screen answered once, gone by TTL ten minutes later (assistant_authorization_requests_expires_ttl)")),

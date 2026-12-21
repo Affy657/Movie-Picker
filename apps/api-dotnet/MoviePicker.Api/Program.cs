@@ -71,6 +71,8 @@ builder.Services
         o.Filters.Add<ValidationErrorFilter>();
         o.Filters.Add<MoviePickerExceptionFilter>();
         o.Filters.Add<SharedRateLimitFilter>();
+        o.Filters.Add<AdminConsoleGateFilter>();
+        o.Filters.Add<UserProfileAdminFlagFilter>();
     })
     .AddJsonOptions(o =>
     {

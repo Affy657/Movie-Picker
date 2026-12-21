@@ -3816,6 +3816,8 @@ export const fr = {
     confirmation_incorrect: 'Confirmation incorrecte.',
     reauthentication_required:
       'Par sécurité, déconnectez-vous puis reconnectez-vous avant de réessayer.',
+    admin_passkey_required:
+      'La console d’administration ne s’ouvre qu’avec une session ouverte par passkey. Déconnectez-vous puis reconnectez-vous avec votre passkey.',
     invalid_participant: 'Participant invalide pour cette soirée',
     participant_required: 'Participant requis.',
     participant_id_required: 'Le paramètre participantId est requis.',

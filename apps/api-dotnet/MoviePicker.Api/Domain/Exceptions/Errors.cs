@@ -376,6 +376,12 @@ public static class Errors
     public static ForbiddenException ReauthenticationRequired() =>
         new("A recent sign-in is required", ErrorCodes.ReauthenticationRequired);
 
+    public static ForbiddenException AdminPasskeyRequired() =>
+        new("The administration console requires a session opened with a passkey", ErrorCodes.AdminPasskeyRequired);
+
+    public static ForbiddenException CrossSiteRequestRefused() =>
+        new("A request sent from another site is refused", ErrorCodes.Forbidden);
+
     public static BadRequestException TwoFactorCodeInvalid() =>
         new("This code does not match", ErrorCodes.TwoFactorCodeInvalid);
 

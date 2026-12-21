@@ -4,6 +4,260 @@
  */
 
 export interface paths {
+    "/api/v1/admin/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Describe the administrator's console session */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminSessionResponse"];
+                        "application/json": components["schemas"]["AdminSessionResponse"];
+                        "text/json": components["schemas"]["AdminSessionResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the usage figures of the last days */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminUsageResponse"];
+                        "application/json": components["schemas"]["AdminUsageResponse"];
+                        "text/json": components["schemas"]["AdminUsageResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the administration journal, newest first, with the state of its chain */
+        get: {
+            parameters: {
+                query?: {
+                    before?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminAuditPageResponse"];
+                        "application/json": components["schemas"]["AdminAuditPageResponse"];
+                        "text/json": components["schemas"]["AdminAuditPageResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant-authorizations/{requestId}": {
         parameters: {
             query?: never;
@@ -18745,6 +18999,75 @@ export interface components {
             genreIds?: number[] | null;
             letterboxdSlug?: string | null;
         };
+        AdminAccountsFigures: {
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            createdInPeriod: number;
+        };
+        AdminAuditEntryResponse: {
+            /** Format: int64 */
+            seq: number;
+            /** Format: date-time */
+            at: string;
+            actorUserId: string;
+            /** @enum {string} */
+            action: "console_access_denied";
+            targetUserId: string | null;
+            reason: string | null;
+            traceId: string | null;
+            previousHash: string;
+            hash: string;
+        };
+        AdminAuditPageResponse: {
+            items: components["schemas"]["AdminAuditEntryResponse"][];
+            /** Format: int64 */
+            nextBefore: number | null;
+            /** @enum {string} */
+            chain: "intact" | "broken";
+            /** Format: int64 */
+            brokenAtSeq: number | null;
+        };
+        AdminEventsFigures: {
+            /** Format: int64 */
+            createdInPeriod: number;
+            /** Format: int64 */
+            finishedInPeriod: number;
+        };
+        AdminFunnelStepResponse: {
+            /** @enum {string} */
+            step: "opened_by_visitor" | "opened_by_visitor_joinable" | "prompt_register" | "signed_up_from_event" | "joined_new_account";
+            /** @enum {string} */
+            source: "browser" | "server";
+            /** Format: int64 */
+            value: number;
+        };
+        AdminPeopleFigures: {
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            people: number;
+        };
+        AdminSessionResponse: {
+            /** @enum {string} */
+            authMethod: "email" | "google" | "github" | "passkey";
+            /** Format: date-time */
+            writableUntil: string | null;
+        };
+        AdminUsageResponse: {
+            /** Format: date */
+            since: string;
+            /** Format: date */
+            until: string;
+            /** Format: int32 */
+            days: number;
+            hasCounts: boolean;
+            accounts: components["schemas"]["AdminAccountsFigures"];
+            events: components["schemas"]["AdminEventsFigures"];
+            arrivals: components["schemas"]["AdminPeopleFigures"];
+            ratings: components["schemas"]["AdminPeopleFigures"];
+            funnel: components["schemas"]["AdminFunnelStepResponse"][];
+        };
         AnswerGroupAvailabilityPollRequest: {
             choice: components["schemas"]["AvailabilityChoice"];
         };
@@ -21166,6 +21489,7 @@ export interface components {
             userId: string;
             displayName: string;
             isGuest: boolean;
+            isAdmin: boolean;
             emailMasked: string;
             email: string;
             /** Format: date-time */

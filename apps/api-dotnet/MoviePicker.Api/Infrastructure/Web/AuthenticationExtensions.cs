@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.OAuth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
@@ -77,6 +78,8 @@ public static class AuthenticationExtensions
         }
 
         services.AddAuthorization(AuthPolicies.Configure);
+        services.AddSingleton<IAuthorizationHandler, AdminRequirementHandler>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuthorizationResultHandler>();
         return services;
     }
 

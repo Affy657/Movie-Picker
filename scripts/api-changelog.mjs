@@ -10,7 +10,7 @@ const root = resolve(import.meta.dirname, '..');
 export const API_CHANGELOG = 'apps/web/src/app/pages/apiDocs/generated/apiChangelog.json';
 const METHODS = ['get', 'put', 'post', 'delete', 'patch'];
 const PUBLIC_PATH = /^\/(api\/v1\/|health)/;
-const INTERNAL_PATH = /\/(scheduler|kofi)(\/|$)/;
+const INTERNAL_PATH = /\/(scheduler|kofi|admin)(\/|$)/;
 
 function propertyName(member) {
   const { name } = member;

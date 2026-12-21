@@ -5,10 +5,12 @@ using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
 using MoviePicker.Api.Application.UseCases.SavedLists;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using MvcJsonOptions = Microsoft.AspNetCore.Mvc.JsonOptions;
@@ -59,7 +61,28 @@ public sealed class ServedStringValuesSchemaFilter : ISchemaFilter
         },
         [typeof(OAuthProvidersResponse)] = new() { [nameof(OAuthProvidersResponse.Providers)] = Providers },
         [typeof(UserProfileResponse)] = new() { [nameof(UserProfileResponse.LinkedProviders)] = Providers },
-        [typeof(ExportedProfile)] = new() { [nameof(ExportedProfile.LinkedProviders)] = Providers }
+        [typeof(ExportedProfile)] = new() { [nameof(ExportedProfile.LinkedProviders)] = Providers },
+        [typeof(AdminSessionResponse)] = new()
+        {
+            [nameof(AdminSessionResponse.AuthMethod)] = ServedValues.StringConstantsOf(typeof(SignInMethods))
+        },
+        [typeof(AdminFunnelStepResponse)] = new()
+        {
+            [nameof(AdminFunnelStepResponse.Step)] =
+            [
+                UsageFunnel.OpenedByVisitor,
+                UsageFunnel.OpenedByVisitorJoinable,
+                UsageFunnel.PromptRegister,
+                UsageFunnel.SignedUpFromEvent,
+                UsageFunnel.JoinedNewAccount
+            ],
+            [nameof(AdminFunnelStepResponse.Source)] = [UsageFunnel.BrowserSource, UsageFunnel.ServerSource]
+        },
+        [typeof(AdminAuditEntryResponse)] = new() { [nameof(AdminAuditEntryResponse.Action)] = [.. AdminActionNames.All] },
+        [typeof(AdminAuditPageResponse)] = new()
+        {
+            [nameof(AdminAuditPageResponse.Chain)] = [AdminAuditPageResponse.IntactChain, AdminAuditPageResponse.BrokenChain]
+        }
     };
 
     private readonly JsonSerializerOptions _json;

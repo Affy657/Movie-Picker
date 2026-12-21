@@ -15,7 +15,7 @@ public static class CookieSignIn
         var now = clock.GetUtcNow();
         await http.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            CreatePrincipal(userId, displayName, now, isGuest: false),
+            CreatePrincipal(userId, displayName, now, method),
             Properties(now, method));
     }
 
@@ -24,20 +24,19 @@ public static class CookieSignIn
         var now = clock.GetUtcNow();
         return http.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            CreatePrincipal(userId, displayName, now, isGuest: true),
+            CreatePrincipal(userId, displayName, now, method: null),
             Properties(now, method: null));
     }
 
-    private static ClaimsPrincipal CreatePrincipal(string userId, string displayName, DateTimeOffset authenticatedAt, bool isGuest)
+    private static ClaimsPrincipal CreatePrincipal(string userId, string displayName, DateTimeOffset authenticatedAt, string? method)
     {
-        var claims = new List<Claim>
-        {
+        Claim[] claims =
+        [
             new(ClaimTypes.NameIdentifier, userId),
             new(ClaimTypes.Name, displayName),
-            RecentAuthentication.ClaimFor(authenticatedAt)
-        };
-        if (isGuest)
-            claims.Add(GuestPrincipal.Claim());
+            RecentAuthentication.ClaimFor(authenticatedAt),
+            method is null ? GuestPrincipal.Claim() : SessionAuthMethod.ClaimFor(method)
+        ];
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         return new ClaimsPrincipal(identity);
     }

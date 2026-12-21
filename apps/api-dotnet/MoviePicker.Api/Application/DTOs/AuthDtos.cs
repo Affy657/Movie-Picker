@@ -62,6 +62,7 @@ public sealed class UserProfileResponse
     public string UserId { get; init; } = string.Empty;
     public string DisplayName { get; init; } = string.Empty;
     public bool IsGuest { get; init; }
+    public bool IsAdmin { get; set; }
 
     public string EmailMasked { get; init; } = string.Empty;
     public string Email { get; init; } = string.Empty;

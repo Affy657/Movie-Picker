@@ -36,6 +36,7 @@ const after = contract({
     '/api/v1/lists': ['get'],
     '/api/v1/scheduler/sweep': ['post'],
     '/api/v1/kofi/webhook': ['post'],
+    '/api/v1/admin/usage': ['get'],
   },
   schemas: { EventResponse: ['id', 'title', 'theme'], ListResponse: ['id'] },
 });
