@@ -215,6 +215,24 @@ public sealed class AssistantConnectionEndpointsTests : IClassFixture<MoviePicke
     }
 
     [Fact]
+    public async Task ConnectedClaude_FindsTheCardOfANightAndCanReadIt()
+    {
+        var (_, tokens) = await ConnectAsync(allowActions: true);
+        var access = tokens.GetProperty("access_token").GetString()!;
+
+        var tools = (await ResultOfAsync(await McpAsync(access, "tools/list", new { }))).GetProperty("tools").EnumerateArray().ToList();
+        var night = tools.Single(tool => tool.GetProperty("name").GetString() == "get_movie_night");
+        var card = night.GetProperty("_meta").GetProperty("ui").GetProperty("resourceUri").GetString()!;
+        var resource = await ResultOfAsync(await McpAsync(access, "resources/read", new { uri = card }));
+        var contents = Assert.Single(resource.GetProperty("contents").EnumerateArray());
+
+        Assert.Equal("ui://movie-picker/app.html", card);
+        Assert.Equal("text/html;profile=mcp-app", contents.GetProperty("mimeType").GetString());
+        Assert.Contains("<script", contents.GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.Contains(tools, tool => tool.GetProperty("name").GetString() == "clear_my_vote");
+    }
+
+    [Fact]
     public async Task ConnectedClaude_ProposesAMovieInANightTheUserJoined()
     {
         var (browser, tokens) = await ConnectAsync(allowActions: true);

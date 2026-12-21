@@ -10,7 +10,11 @@
       "ignoreDependencies": ["serve"]
     },
     "apps/web": {
-      "entry": ["src/prerender.tsx", "src/features/auth/devQuickLoginCredentials.stub.ts"],
+      "entry": [
+        "src/prerender.tsx",
+        "src/features/auth/devQuickLoginCredentials.stub.ts",
+        "src/mcpApp/main.ts"
+      ],
       "ignore": ["src/shared/api/generated/**"],
       "ignoreDependencies": ["@fontsource/overpass", "@fontsource/overpass-mono"]
     }

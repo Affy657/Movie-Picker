@@ -13,7 +13,9 @@
     "generate:icons": "node scripts/generate-pwa-icons.mjs",
     "generate:og": "node scripts/generate-og-image.mjs",
     "generate:tech-metrics": "node scripts/generate-tech-metrics.mjs",
-    "generate:fonts": "node scripts/center-font-metrics.mjs"
+    "generate:fonts": "node scripts/center-font-metrics.mjs",
+    "build:mcp-app": "node scripts/build-mcp-app.mjs",
+    "check:mcp-app": "node scripts/build-mcp-app.mjs --check"
   },
   "browserslist": [
     "ios_saf >= 15.4",

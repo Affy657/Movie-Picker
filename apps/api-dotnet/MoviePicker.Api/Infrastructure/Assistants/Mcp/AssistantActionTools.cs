@@ -101,6 +101,36 @@ public sealed class AssistantActionTools(
             return Done($"Rated {(value / 2.0).ToString(CultureInfo.InvariantCulture)} out of 5.", slug);
         });
 
+    [McpServerTool(Name = AssistantToolNames.ClearMyVote, Title = "Remove my vote", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [McpMeta("ui", JsonValue = AssistantApp.CardOnlyMeta)]
+    [Description("Removes the user's vote on a movie of a movie night. Only the Movie Picker card calls it, when the user taps their vote again.")]
+    public Task<ActionDone> ClearMyVoteAsync(
+        IClearMovieVoteHandler handler,
+        [Description("The slug of the movie night")] string slug,
+        [Description("The movieId, from get_movie_night")] string movieId,
+        CancellationToken ct = default) =>
+        AssistantToolContext.RunAsync(async () =>
+        {
+            var participantId = await RequireActionsAndJoinedAsync(slug, ct);
+            await handler.HandleAsync(context.UserId, slug, movieId, participantId, ct);
+            return Done("Vote removed.", slug);
+        });
+
+    [McpServerTool(Name = AssistantToolNames.UnmarkMovieSeen, Title = "Unmark a movie as seen", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false)]
+    [McpMeta("ui", JsonValue = AssistantApp.CardOnlyMeta)]
+    [Description("Takes back the user's seen mark on a movie of a movie night. Only the Movie Picker card calls it, when the user taps the seen button again.")]
+    public Task<ActionDone> UnmarkSeenAsync(
+        IUnmarkAsSeenHandler handler,
+        [Description("The slug of the movie night")] string slug,
+        [Description("The movieId, from get_movie_night")] string movieId,
+        CancellationToken ct = default) =>
+        AssistantToolContext.RunAsync(async () =>
+        {
+            var participantId = await RequireActionsAndJoinedAsync(slug, ct);
+            await handler.HandleAsync(context.UserId, slug, movieId, participantId, ct);
+            return Done("No longer marked as seen.", slug);
+        });
+
     private async Task<string> RequireActionsAndJoinedAsync(string slug, CancellationToken ct)
     {
         if (httpContext.HttpContext?.User is not { } user || !AssistantBearerHandler.Allows(user, AssistantScopes.Write))

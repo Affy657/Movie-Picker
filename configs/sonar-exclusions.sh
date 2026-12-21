@@ -40,6 +40,8 @@ EXCL=$(sonar_join \
   'pnpm-lock.yaml' \
   '**/*.css' \
   'apps/web/index.html' \
+  'apps/web/mcp-app/card.html' \
+  'apps/api-dotnet/MoviePicker.Api/Infrastructure/Assistants/Mcp/App/**' \
   '**/vite.config.ts' \
   '**/vitest.config.ts' \
   'prettier.config.cjs' \
