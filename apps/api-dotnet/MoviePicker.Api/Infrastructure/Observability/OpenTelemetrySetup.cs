@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using MongoDB.Driver;
 using MoviePicker.Api.Application.Caching;
 using MoviePicker.Api.Application.Observability;
@@ -44,6 +45,8 @@ internal static class OpenTelemetrySetup
 
     private static IServiceCollection AddGoogleExport(this IServiceCollection services, TelemetryExport export)
     {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddHostedService<OpenTelemetryExportProblems>();
         services.AddOpenTelemetry()
             .ConfigureResource(resource => resource
                 .AddService(ServiceName, serviceVersion: export.ServiceVersion, serviceInstanceId: export.InstanceId)
