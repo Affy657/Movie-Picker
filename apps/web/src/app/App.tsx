@@ -64,6 +64,7 @@ const TechPage = routeLazy('tech');
 const ApiDocsPage = routeLazy('apiDocs');
 const ReleaseNotesPage = routeLazy('releaseNotes');
 const ServiceStatusPage = routeLazy('serviceStatus');
+const AdminPage = routeLazy('admin');
 const MyEventsPage = routeLazy('myEvents');
 const WatchlistPage = routeLazy('watchlist');
 const MyListsPage = routeLazy('lists');
@@ -185,6 +186,7 @@ export function AppRoutes() {
         <Route path={ROUTES.apiDocs} element={<ApiDocsPage />} />
         <Route path={ROUTES.releaseNotes} element={<ReleaseNotesPage />} />
         <Route path={ROUTES.serviceStatus} element={<ServiceStatusPage />} />
+        <Route path={ROUTES.admin} element={<AdminPage />} />
         <Route path={`${ROUTES.account}/*`} element={<AccountPage />} />
         <Route
           path={ROUTES.myEvents}

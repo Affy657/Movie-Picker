@@ -82,6 +82,7 @@ describe('routeChunkForPath', () => {
       '/tech/api': 'apiDocs',
       '/nouveautes': 'releaseNotes',
       '/statut': 'serviceStatus',
+      '/admin': 'admin',
       '/settings/profil': 'account',
       '/my-events': 'myEvents',
       '/watchlist': 'watchlist',

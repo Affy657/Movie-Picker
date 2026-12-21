@@ -118,6 +118,7 @@ export const ROUTES = {
   apiDocs: '/tech/api',
   releaseNotes: '/nouveautes',
   serviceStatus: '/statut',
+  admin: '/admin',
   notifications: '/notifications',
   howItWorks: '/decouvrir',
 

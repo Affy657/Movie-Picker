@@ -129,6 +129,19 @@ describe('UserMenu', () => {
     ]);
   });
 
+  it('offers the administration console right after the settings, to an administrator only', async () => {
+    const user = userEvent.setup();
+    renderMenu({ ...baseUser, isAdmin: true });
+
+    await user.click(screen.getByRole('button', { name: /menu du compte/i }));
+
+    const items = screen.getAllByRole('menuitem');
+    const settings = screen.getByRole('menuitem', { name: 'Paramètres' });
+    const admin = screen.getByRole('menuitem', { name: 'Administration' });
+    expect(admin).toHaveAttribute('href', '/admin');
+    expect(items.indexOf(admin)).toBe(items.indexOf(settings) + 1);
+  });
+
   it('leaves the year review to the history of my nights', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
