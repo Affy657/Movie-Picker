@@ -12808,6 +12808,15 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
                 /** @description Not Found */
                 404: {
                     headers: {
@@ -19136,7 +19145,7 @@ export interface components {
             at: string;
             actorUserId: string;
             /** @enum {string} */
-            action: "console_access_denied" | "admin_passkey_added" | "admin_passkey_removed";
+            action: "console_access_denied" | "admin_passkey_added" | "admin_passkey_removed" | "admin_password_reset";
             targetUserId: string | null;
             reason: string | null;
             traceId: string | null;

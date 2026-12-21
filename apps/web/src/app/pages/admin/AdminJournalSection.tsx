@@ -20,6 +20,7 @@ const KNOWN_ACTIONS = [
   'console_access_denied',
   'admin_passkey_added',
   'admin_passkey_removed',
+  'admin_password_reset',
 ] as const satisfies readonly AdminAuditEntry['action'][];
 
 type SessionMethod = (typeof SESSION_METHODS)[number];

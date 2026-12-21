@@ -328,6 +328,7 @@ public static class ServerCopy
     {
         public const string AddedSubject = "Passkey ajoutée à votre compte administrateur Movie Picker";
         public const string RemovedSubject = "Passkey retirée de votre compte administrateur Movie Picker";
+        public const string ResetSubject = "Mot de passe réinitialisé sur votre compte administrateur Movie Picker";
 
         private const string SecurityPrompt = "Vos passkeys se gèrent dans Paramètres, Sécurité :";
         private const string ButtonLabel = "Voir mes passkeys";
@@ -354,6 +355,16 @@ public static class ServerCopy
             ButtonLabel: ButtonLabel,
             Outro: IfItWasNotYou);
 
+        private static readonly AccountEmail Reset = new(
+            AccountEmailVoice.InFrench,
+            ResetSubject,
+            Heading: "Mot de passe réinitialisé",
+            HtmlLead: "Le mot de passe de votre compte, qui ouvre la console d’administration, vient d’être réinitialisé par le lien envoyé à cette adresse. Vos passkeys sont conservées et toutes vos sessions ont été fermées. Si c’était bien vous, vous n’avez rien à faire.",
+            TextLead: "Le mot de passe de votre compte, qui ouvre la console d’administration, vient d’être réinitialisé par le lien envoyé à cette adresse. Vos passkeys sont conservées et toutes vos sessions ont été fermées. Si c’était bien vous, vous n’avez rien à faire.",
+            TextLinkPrompt: SecurityPrompt,
+            ButtonLabel: ButtonLabel,
+            Outro: "Si ce n’était pas vous, quelqu’un lit les e-mails de cette adresse : sécurisez votre messagerie, puis vérifiez vos passkeys depuis une session ouverte par passkey.");
+
         public static string AddedHtmlBody(string siteUrl) => Added.HtmlBody(SecurityUrl(siteUrl), siteUrl);
 
         public static string AddedTextBody(string siteUrl) => Added.TextBody(SecurityUrl(siteUrl));
@@ -361,6 +372,10 @@ public static class ServerCopy
         public static string RemovedHtmlBody(string siteUrl) => Removed.HtmlBody(SecurityUrl(siteUrl), siteUrl);
 
         public static string RemovedTextBody(string siteUrl) => Removed.TextBody(SecurityUrl(siteUrl));
+
+        public static string ResetHtmlBody(string siteUrl) => Reset.HtmlBody(SecurityUrl(siteUrl), siteUrl);
+
+        public static string ResetTextBody(string siteUrl) => Reset.TextBody(SecurityUrl(siteUrl));
 
         private static string SecurityUrl(string siteUrl) => siteUrl.TrimEnd('/') + FrontRoutes.AccountSecurity;
     }

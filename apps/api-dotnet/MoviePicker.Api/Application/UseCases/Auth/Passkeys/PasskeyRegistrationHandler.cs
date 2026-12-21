@@ -22,6 +22,8 @@ public interface IPasskeyRegistrationHandler
         string userId,
         FinishPasskeyCeremonyRequest request,
         string? userAgent,
+        bool recentlyAuthenticated,
+        bool openedByPasskey,
         CancellationToken ct = default);
 }
 
@@ -82,6 +84,8 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         string userId,
         FinishPasskeyCeremonyRequest request,
         string? userAgent,
+        bool recentlyAuthenticated,
+        bool openedByPasskey,
         CancellationToken ct = default)
     {
         var ticket = await _tokens.RedeemAsync(request.Token, PasskeyCeremonyKind.Registration, ct);
@@ -91,6 +95,7 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         var registered = await _ceremony.FinishRegistrationAsync(ticket.State, request.Credential, ct);
 
         var user = await _users.GetByIdAsync(userId, ct) ?? throw Errors.UserNotFound();
+        _adminPasskeys.RequirePasskeySession(user, openedByPasskey, recentlyAuthenticated);
         if (user.PasskeyUserHandle is { } stored && stored != ticket.UserHandle)
             throw Errors.PasskeyCeremonyExpired();
         if (user.Passkeys.Count >= PasskeyRules.MaxPerAccount)
@@ -121,11 +126,9 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
 
     private void ConfirmIdentity(User user, string? currentPassword, bool recentlyAuthenticated, bool openedByPasskey)
     {
-        _adminPasskeys.RequirePasskeySession(user, openedByPasskey);
+        _adminPasskeys.RequirePasskeySession(user, openedByPasskey, recentlyAuthenticated);
         if (recentlyAuthenticated)
             return;
-        if (_adminPasskeys.GuardsTheConsole(user))
-            throw Errors.ReauthenticationRequired();
         if (string.IsNullOrEmpty(user.PasswordHash))
             throw Errors.ReauthenticationRequired();
         if (_passwordHasher.Verify(user.PasswordHash, currentPassword ?? string.Empty) == PasswordVerification.Failed)

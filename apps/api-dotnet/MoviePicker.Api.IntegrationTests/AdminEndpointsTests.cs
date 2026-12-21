@@ -2,18 +2,24 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.IntegrationTests.Helpers;
 using MoviePicker.Api.TestSupport.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.IntegrationTests;
 
-public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFactory>
+public sealed partial class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFactory>
 {
     private const string Password = "abcd1234";
     private const string WebOrigin = "https://web.integration.test";
@@ -37,10 +43,14 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
 
     private readonly ListedAdmins _admins = new();
     private readonly WebApplicationFactory<Program> _factory;
+    private readonly FakeEmailSender _emails;
 
-    public AdminEndpointsTests(MoviePickerApplicationFactory factory) =>
+    public AdminEndpointsTests(MoviePickerApplicationFactory factory)
+    {
+        _emails = factory.FakeEmail;
         _factory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<IAdminDirectory>(_admins)));
+    }
 
     private Task<(HttpClient Client, string UserId)> RegisterAsync() => RegisterAsync($"u{Guid.NewGuid():N}@test.local");
 
@@ -362,5 +372,102 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
 
         Assert.True(adminProfile.RootElement.GetProperty("isAdmin").GetBoolean());
         Assert.False(memberProfile.RootElement.GetProperty("isAdmin").GetBoolean());
+    }
+
+    [GeneratedRegex(@"/reset\?token=([A-Za-z0-9_-]+)")]
+    private static partial Regex ResetTokenRegex();
+
+    private async Task<string> ResetTokenSentToAsync(HttpClient client, string email)
+    {
+        var request = await client.PostAsJsonAsync("/api/v1/auth/password-reset/request", new PasswordResetRequest { Email = email, Locale = "fr" });
+        Assert.Equal(HttpStatusCode.Accepted, request.StatusCode);
+        var message = _emails.SentMessages.Single(sent => sent.ToEmail == email && sent.Tag == "password-reset");
+        return ResetTokenRegex().Match(message.HtmlBody).Groups[1].Value;
+    }
+
+    private static async Task<HttpStatusCode> SignInWithPasskeyAsync(HttpClient client, SoftwareAuthenticator authenticator)
+    {
+        var start = await client.PostAsync("/api/v1/auth/passkeys/sign-in/options", null);
+        var assertion = (await start.Content.ReadFromJsonAsync<PasskeyOptionsResponse>())!;
+        var signIn = await client.PostAsJsonAsync(
+            "/api/v1/auth/passkeys/sign-in",
+            new FinishPasskeyCeremonyRequest { Token = assertion.Token, Credential = authenticator.Get(assertion.Options) });
+        return signIn.StatusCode;
+    }
+
+    [Fact]
+    public async Task ResettingThePasswordOfAnAdministrator_KeepsItsPasskeys_JournalsTheReset_AndSendsAnAlert()
+    {
+        var email = $"u{Guid.NewGuid():N}@test.local";
+        var (client, adminId) = await RegisterAsync(email);
+        _admins.Add(adminId);
+        using var authenticator = new SoftwareAuthenticator(WebOrigin, WindowsHello);
+        Assert.Equal(HttpStatusCode.Created, (await EnrolAsync(client, authenticator)).StatusCode);
+        var token = await ResetTokenSentToAsync(_factory.CreateClient(), email);
+
+        var confirm = await _factory.CreateClient().PostAsJsonAsync(
+            "/api/v1/auth/password-reset/confirm",
+            new PasswordResetConfirmRequest { Token = token, NewPassword = "newpass1A" });
+
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(MePath)).StatusCode);
+        var byPasskey = _factory.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, await SignInWithPasskeyAsync(byPasskey, authenticator));
+        using var journal = await ReadJsonAsync(await byPasskey.GetAsync(AuditPath + "?limit=100"));
+        var actions = journal.RootElement.GetProperty("items").EnumerateArray()
+            .Where(item => item.GetProperty("actorUserId").GetString() == adminId)
+            .Select(item => item.GetProperty("action").GetString())
+            .ToList();
+        Assert.Equal(["admin_password_reset", "admin_passkey_added"], actions);
+        Assert.Equal("intact", journal.RootElement.GetProperty("chain").GetString());
+        Assert.Contains(_emails.SentMessages, sent => sent.ToEmail == email && sent.Tag == AdminPasskeyChanges.ResetEmailTag);
+    }
+
+    private WebApplicationFactory<Program> WithAConsoleLimiterOfOneRequest() =>
+        _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.PostConfigure<RateLimiterOptions>(options =>
+                options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                    context.Request.Path.StartsWithSegments("/api/v1/admin")
+                        ? RateLimitPartition.GetFixedWindowLimiter(
+                            "console",
+                            _ => new FixedWindowRateLimiterOptions { PermitLimit = 1, QueueLimit = 0, Window = TimeSpan.FromHours(1) })
+                        : RateLimitPartition.GetNoLimiter("elsewhere")))));
+
+    [Theory]
+    [MemberData(nameof(ConsoleRequests))]
+    public async Task AnyoneButAnAdministrator_IsNeverToldTheConsoleIsRateLimited(string method, string path)
+    {
+        var limited = WithAConsoleLimiterOfOneRequest();
+        var member = limited.CreateClient();
+        Assert.Equal(
+            HttpStatusCode.Created,
+            (await member.PostAsJsonAsync(
+                "/api/v1/auth/register",
+                new RegisterRequest { Email = $"u{Guid.NewGuid():N}@test.local", Password = Password, DisplayName = "Régie" })).StatusCode);
+
+        foreach (var client in new[] { limited.CreateClient(), member, limited.CreateClient(), member })
+        {
+            using var request = new HttpRequestMessage(new HttpMethod(method), path)
+            {
+                Content = method == "GET" ? null : JsonContent.Create(new { })
+            };
+            Assert.Equal(HttpStatusCode.NotFound, (await client.SendAsync(request)).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task AnAdministrator_StillMeetsTheConsoleRateLimit()
+    {
+        var limited = WithAConsoleLimiterOfOneRequest();
+        var client = limited.CreateClient();
+        var email = $"u{Guid.NewGuid():N}@test.local";
+        Assert.Equal(
+            HttpStatusCode.Created,
+            (await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest { Email = email, Password = Password, DisplayName = "Régie" })).StatusCode);
+        using var me = await ReadJsonAsync(await client.GetAsync(MePath));
+        _admins.Add(me.RootElement.GetProperty("userId").GetString()!);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(SessionPath)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync(SessionPath)).StatusCode);
     }
 }

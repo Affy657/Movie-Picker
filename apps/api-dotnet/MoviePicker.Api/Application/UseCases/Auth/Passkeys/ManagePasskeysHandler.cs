@@ -79,7 +79,7 @@ public sealed class ManagePasskeysHandler : IManagePasskeysHandler
         Find(user, passkeyId);
         if (!PasskeyRules.CanRemove(user, passkeyId))
             throw Errors.LastLoginMethod();
-        _adminPasskeys.RequirePasskeySession(user, openedByPasskey);
+        _adminPasskeys.RequirePasskeySession(user, openedByPasskey, recentlyAuthenticated);
         if (!recentlyAuthenticated)
             throw Errors.ReauthenticationRequired();
 

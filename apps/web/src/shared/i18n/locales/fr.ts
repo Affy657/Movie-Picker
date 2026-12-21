@@ -5083,6 +5083,7 @@ export const fr = {
         console_access_denied: 'Accès refusé à la console',
         admin_passkey_added: 'Passkey ajoutée au compte administrateur',
         admin_passkey_removed: 'Passkey retirée du compte administrateur',
+        admin_password_reset: 'Mot de passe réinitialisé sur le compte administrateur',
       },
       unknownAction: 'Action inconnue',
       sessionMethods: {

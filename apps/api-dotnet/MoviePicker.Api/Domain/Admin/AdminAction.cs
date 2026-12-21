@@ -4,5 +4,6 @@ public enum AdminAction
 {
     ConsoleAccessDenied,
     AdminPasskeyAdded,
-    AdminPasskeyRemoved
+    AdminPasskeyRemoved,
+    AdminPasswordReset
 }

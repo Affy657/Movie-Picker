@@ -1,9 +1,11 @@
+using Microsoft.Extensions.Logging;
 using Moq;
 using MoviePicker.Api.Application;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Domain.Admin;
+using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using Xunit;
 
@@ -31,11 +33,13 @@ public sealed class AdminPasskeyChangesTests
             recentlyAuthenticated,
             openedByPasskey);
 
-    private Task<PasskeyResponse> FinishAsync(string token) =>
+    private Task<PasskeyResponse> FinishAsync(string token, bool recentlyAuthenticated = true, bool openedByPasskey = true) =>
         _kit.Registration().FinishAsync(
             PasskeyTestKit.UserId,
             new FinishPasskeyCeremonyRequest { Token = token, Credential = "new-cred|" + PasskeyTestKit.ICloudAaguid },
-            PasskeyTestKit.ChromeOnWindows);
+            PasskeyTestKit.ChromeOnWindows,
+            recentlyAuthenticated,
+            openedByPasskey);
 
     [Theory]
     [InlineData(true)]
@@ -85,7 +89,7 @@ public sealed class AdminPasskeyChangesTests
         await _kit.AddUserAsync();
 
         var options = await StartAsync(recentlyAuthenticated: true, openedByPasskey: false);
-        await FinishAsync(options.Token);
+        await FinishAsync(options.Token, openedByPasskey: false);
 
         Assert.Single((await _kit.StoredUserAsync()).Passkeys);
         Assert.Equal(AdminActionNames.PasskeyAdded, Assert.Single(await _kit.Audit.ListOldestFirstAsync()).Action);
@@ -99,7 +103,7 @@ public sealed class AdminPasskeyChangesTests
         await _kit.AddUserAsync(passkeys: [_kit.StoredPasskey()]);
 
         var options = await StartAsync(recentlyAuthenticated: true, openedByPasskey: false);
-        await FinishAsync(options.Token);
+        await FinishAsync(options.Token, recentlyAuthenticated: false, openedByPasskey: false);
         await _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: true, openedByPasskey: false);
 
         Assert.Empty(await _kit.Audit.ListOldestFirstAsync());
@@ -133,16 +137,91 @@ public sealed class AdminPasskeyChangesTests
     }
 
     [Fact]
-    public async Task AnUndeliveredAlert_DoesNotUndoTheChange()
+    public async Task APasswordSessionThatStartedBeforeTheFirstPasskey_CannotFinishOnceTheAdministratorHasOne()
+    {
+        await _kit.AddUserAsync(userHandle: PasskeyTestKit.Handle);
+        var options = await StartAsync(recentlyAuthenticated: true, openedByPasskey: false);
+        var admin = await _kit.StoredUserAsync();
+        await _kit.Users.UpdateAsync(admin with { Passkeys = [_kit.StoredPasskey()] });
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(() => FinishAsync(options.Token, openedByPasskey: false));
+
+        Assert.Equal(ErrorCodes.AdminPasskeyChangeRequiresPasskey, ex.Reason);
+        Assert.Equal("pk1", Assert.Single((await _kit.StoredUserAsync()).Passkeys).Id);
+        Assert.Empty(await _kit.Audit.ListOldestFirstAsync());
+        Assert.Empty(_sent);
+    }
+
+    [Fact]
+    public async Task APasskeySessionThatIsNoLongerRecentAtTheEndOfTheCeremony_IsAskedToSignInAgain()
+    {
+        await _kit.AddUserAsync(passkeys: [_kit.StoredPasskey()]);
+        var options = await StartAsync(recentlyAuthenticated: true, openedByPasskey: true);
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(() => FinishAsync(options.Token, recentlyAuthenticated: false));
+
+        Assert.Equal(ErrorCodes.ReauthenticationRequired, ex.Reason);
+        Assert.Single((await _kit.StoredUserAsync()).Passkeys);
+    }
+
+    private Task<User> AdministratorWithTwoPasskeysAsync() =>
+        _kit.AddUserAsync(passkeys: [_kit.StoredPasskey(), _kit.StoredPasskey("pk2", "cred-2")]);
+
+    [Fact]
+    public async Task TheAlert_IsSentWithoutTheRequestToken_SoADroppedConnectionDoesNotCancelIt()
+    {
+        var sentWith = new List<CancellationToken>();
+        _kit.Email
+            .Setup(e => e.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .Callback<EmailMessage, CancellationToken>((_, token) => sentWith.Add(token))
+            .Returns(Task.CompletedTask);
+        await AdministratorWithTwoPasskeysAsync();
+        using var request = new CancellationTokenSource();
+
+        await _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: true, openedByPasskey: true, request.Token);
+
+        Assert.False(Assert.Single(sentWith).CanBeCanceled);
+    }
+
+    public static TheoryData<string> AlertFailures => ["delivery", "timeout", "unexpected"];
+
+    private static Exception AlertFailure(string kind) => kind switch
+    {
+        "delivery" => new EmailDeliveryException("down", 503),
+        "timeout" => new TaskCanceledException("sender timed out"),
+        _ => new InvalidOperationException("sender misconfigured")
+    };
+
+    [Theory]
+    [MemberData(nameof(AlertFailures))]
+    public async Task AnAlertThatFails_IsLoggedAsAWarning_AndDoesNotUndoTheChange(string kind)
     {
         _kit.Email
             .Setup(e => e.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new EmailDeliveryException("down", 503));
-        await _kit.AddUserAsync(passkeys: [_kit.StoredPasskey(), _kit.StoredPasskey("pk2", "cred-2")]);
+            .ThrowsAsync(AlertFailure(kind));
+        await AdministratorWithTwoPasskeysAsync();
 
         await _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: true, openedByPasskey: true);
 
         Assert.Single((await _kit.StoredUserAsync()).Passkeys);
         Assert.Single(await _kit.Audit.ListOldestFirstAsync());
+        Assert.Contains(_kit.AdminPasskeysLog.Entries, entry => entry.Level == LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task ACancellationOnceTheRequestIsAbandoned_IsNotSwallowed()
+    {
+        await AdministratorWithTwoPasskeysAsync();
+        using var request = new CancellationTokenSource();
+        _kit.Email
+            .Setup(e => e.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .Callback(() => request.Cancel())
+            .ThrowsAsync(new OperationCanceledException());
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: true, openedByPasskey: true, request.Token));
+
+        Assert.Single((await _kit.StoredUserAsync()).Passkeys);
+        Assert.DoesNotContain(_kit.AdminPasskeysLog.Entries, entry => entry.Level == LogLevel.Warning);
     }
 }

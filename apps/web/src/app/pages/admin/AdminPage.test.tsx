@@ -591,10 +591,11 @@ describe('AdminPage', () => {
       expect(entries[1]).not.toHaveTextContent('trace');
     });
 
-    it('names the passkey changes without a session line, and an action it does not know', async () => {
+    it('names the passkey changes and the password reset without a session line, and an action it does not know', async () => {
       openConsole(
         audit(() =>
           buildAdminAuditPage([
+            buildAdminAuditEntry({ seq: 5, action: 'admin_password_reset', reason: null }),
             buildAdminAuditEntry({ seq: 4, action: 'admin_passkey_removed', reason: 'pk-2' }),
             buildAdminAuditEntry({ seq: 3, action: 'admin_passkey_added', reason: 'pk-1' }),
             buildAdminAuditEntry({
@@ -610,9 +611,12 @@ describe('AdminPage', () => {
 
       await screen.findByText('Intact');
       const entries = within(section('Journal')).getAllByRole('listitem');
-      expect(entries[0]).toHaveTextContent('Passkey retirée du compte administrateur');
-      expect(entries[1]).toHaveTextContent('Passkey ajoutée au compte administrateur');
-      expect(entries[2]).toHaveTextContent('Action inconnue');
+      expect(entries[0]).toHaveTextContent(
+        'Mot de passe réinitialisé sur le compte administrateur'
+      );
+      expect(entries[1]).toHaveTextContent('Passkey retirée du compte administrateur');
+      expect(entries[2]).toHaveTextContent('Passkey ajoutée au compte administrateur');
+      expect(entries[3]).toHaveTextContent('Action inconnue');
       for (const entry of entries) expect(entry).not.toHaveTextContent('Session ouverte');
     });
 

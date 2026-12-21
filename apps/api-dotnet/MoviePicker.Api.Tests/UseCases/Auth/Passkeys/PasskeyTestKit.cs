@@ -12,6 +12,7 @@ using MoviePicker.Api.Domain.Passkeys;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.Logging;
 using MsOptions = Microsoft.Extensions.Options.Options;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
@@ -37,6 +38,7 @@ internal sealed class PasskeyTestKit
     public HashSet<string> AdminIds { get; } = new(StringComparer.Ordinal);
     public InMemoryAdminAuditRepository Audit { get; } = new();
     public Mock<IEmailSender> Email { get; } = new();
+    public CapturingLogger<AdminPasskeyChanges> AdminPasskeysLog { get; } = new();
 
     public PasskeyTestKit()
     {
@@ -56,7 +58,7 @@ internal sealed class PasskeyTestKit
             new AdminAuditJournal(Audit, new InMemoryUnitOfWork(), Clock, NullLogger<AdminAuditJournal>.Instance),
             Email.Object,
             MsOptions.Create(new MoviePickerOptions { PublicWebBaseUrl = "https://www.movie-picker.fr" }),
-            NullLogger<AdminPasskeyChanges>.Instance);
+            AdminPasskeysLog);
 
     public PasskeySignInHandler SignIn() =>
         new(Users, Ceremony, Tokens, Clock, NullLogger<PasskeySignInHandler>.Instance);

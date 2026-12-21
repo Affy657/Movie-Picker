@@ -263,7 +263,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(OAuthProviders, ItemsEnumOf(schemas, "OAuthProvidersResponse", "providers"));
         Assert.Equal(OAuthProviders, ItemsEnumOf(schemas, "UserProfileResponse", "linkedProviders"));
         Assert.Equal(["intact", "broken"], EnumOf(schemas, "AdminAuditPageResponse", "chain"));
-        Assert.Equal(["console_access_denied", "admin_passkey_added", "admin_passkey_removed"], EnumOf(schemas, "AdminAuditEntryResponse", "action"));
+        Assert.Equal(["console_access_denied", "admin_passkey_added", "admin_passkey_removed", "admin_password_reset"], EnumOf(schemas, "AdminAuditEntryResponse", "action"));
         Assert.Equal(["browser", "server"], EnumOf(schemas, "AdminFunnelStepResponse", "source"));
         Assert.Contains("passkey", EnumOf(schemas, "AdminSessionResponse", "authMethod"));
     }

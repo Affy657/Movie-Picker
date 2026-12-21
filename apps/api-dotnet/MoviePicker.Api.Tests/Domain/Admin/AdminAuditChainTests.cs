@@ -182,7 +182,7 @@ public sealed class AdminAuditChainTests
         var names = Enum.GetValues<AdminAction>().Select(AdminActionNames.Of).ToList();
 
         Assert.Equal(
-            ["console_access_denied", "admin_passkey_added", "admin_passkey_removed"],
+            ["console_access_denied", "admin_passkey_added", "admin_passkey_removed", "admin_password_reset"],
             names);
         Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
     }

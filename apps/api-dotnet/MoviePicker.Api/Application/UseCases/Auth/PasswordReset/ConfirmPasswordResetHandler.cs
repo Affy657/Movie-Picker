@@ -2,6 +2,8 @@ using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
+using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
+using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -16,6 +18,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
     private readonly IPasswordHasher _passwordHasher;
     private readonly IAuthSessionInvalidator _sessionInvalidator;
     private readonly IPushSubscriptionRepository _pushSubscriptions;
+    private readonly AdminPasskeyChanges _adminPasskeys;
     private readonly TimeProvider _clock;
     private readonly ILogger<ConfirmPasswordResetHandler> _logger;
 
@@ -25,6 +28,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
         IPasswordHasher passwordHasher,
         IAuthSessionInvalidator sessionInvalidator,
         IPushSubscriptionRepository pushSubscriptions,
+        AdminPasskeyChanges adminPasskeys,
         TimeProvider clock,
         ILogger<ConfirmPasswordResetHandler> logger)
     {
@@ -33,6 +37,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
         _passwordHasher = passwordHasher;
         _sessionInvalidator = sessionInvalidator;
         _pushSubscriptions = pushSubscriptions;
+        _adminPasskeys = adminPasskeys;
         _clock = clock;
         _logger = logger;
     }
@@ -64,26 +69,34 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
 
         var now = _clock.GetUtcNow();
         var newPasswordHash = _passwordHasher.Hash(request.NewPassword);
+        var keepsThePasskeys = _adminPasskeys.IsAdmin(user);
         var updated = user with
         {
             PasswordHash = newPasswordHash,
             Identities = [],
-            Passkeys = [],
-            PasskeyUserHandle = null,
+            Passkeys = keepsThePasskeys ? user.Passkeys : [],
+            PasskeyUserHandle = keepsThePasskeys ? user.PasskeyUserHandle : null,
             EmailVerifiedAt = user.EmailVerifiedAt ?? now,
             UpdatedAt = now
         };
-        await _users.UpdateAsync(updated, ct);
-
-        await _tokens.MarkConsumedAsync(stored.Id, now, ct);
-        await _tokens.InvalidateActiveForUserAsync(stored.UserId, now, ct);
+        await _adminPasskeys.SaveAsync(
+            user,
+            AdminAction.AdminPasswordReset,
+            null,
+            async token =>
+            {
+                await _users.UpdateAsync(updated, token);
+                await _tokens.MarkConsumedAsync(stored.Id, now, token);
+                await _tokens.InvalidateActiveForUserAsync(stored.UserId, now, token);
+            },
+            ct);
 
         var revoked = await AccountAccessRevocation.RevokeEveryDeviceAsync(
             stored.UserId, _sessionInvalidator, _pushSubscriptions, _logger, ct);
 
         _logger.LogInformation(
             "PasswordReset.Confirm: success for {EmailMasked} (userId={UserId}, tokenId={TokenId}, invalidatedSessions={Sessions}, unlinkedIdentities={Identities}, removedPasskeys={Passkeys}, revokedPushSubscriptions={PushSubscriptions})",
-            EmailMasking.Mask(user.Email), user.Id, stored.Id, revoked.Sessions, user.Identities.Count, user.Passkeys.Count, revoked.PushSubscriptions);
+            EmailMasking.Mask(user.Email), user.Id, stored.Id, revoked.Sessions, user.Identities.Count, user.Passkeys.Count - updated.Passkeys.Count, revoked.PushSubscriptions);
 
         return new PasswordResetConfirmResponse { Message = SuccessMessage };
     }

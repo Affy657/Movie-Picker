@@ -5019,6 +5019,7 @@ export const en: BaseLocale = {
         console_access_denied: 'Console access denied',
         admin_passkey_added: 'Passkey added to the administrator account',
         admin_passkey_removed: 'Passkey removed from the administrator account',
+        admin_password_reset: 'Password reset on the administrator account',
       },
       unknownAction: 'Unknown action',
       sessionMethods: {

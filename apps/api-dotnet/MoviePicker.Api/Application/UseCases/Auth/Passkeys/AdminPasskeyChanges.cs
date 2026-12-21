@@ -13,6 +13,7 @@ namespace MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 public sealed class AdminPasskeyChanges
 {
     public const string EmailTag = "admin-passkey-change";
+    public const string ResetEmailTag = "admin-password-reset";
 
     private readonly IAdminDirectory _admins;
     private readonly IAdminAuditJournal _journal;
@@ -34,61 +35,76 @@ public sealed class AdminPasskeyChanges
         _logger = logger;
     }
 
-    public bool GuardsTheConsole(User user) => _admins.IsAdmin(user.Id) && user.Passkeys.Count > 0;
+    public bool IsAdmin(User user) => _admins.IsAdmin(user.Id);
 
-    public void RequirePasskeySession(User user, bool openedByPasskey)
+    public bool GuardsTheConsole(User user) => IsAdmin(user) && user.Passkeys.Count > 0;
+
+    public void RequirePasskeySession(User user, bool openedByPasskey, bool recentlyAuthenticated)
     {
-        if (GuardsTheConsole(user) && !openedByPasskey)
+        if (!GuardsTheConsole(user))
+            return;
+        if (!openedByPasskey)
             throw Errors.AdminPasskeyChangeRequiresPasskey();
+        if (!recentlyAuthenticated)
+            throw Errors.ReauthenticationRequired();
     }
 
     public async Task SaveAsync(
         User user,
         AdminAction action,
-        string passkeyId,
+        string? reason,
         Func<CancellationToken, Task> write,
         CancellationToken ct)
     {
-        if (!_admins.IsAdmin(user.Id))
+        if (!IsAdmin(user))
         {
             await write(ct);
             return;
         }
 
-        await _journal.RecordAsync(new AdminAuditRecord(user.Id, action, user.Id, passkeyId), write, ct);
-        await AlertAsync(user, action == AdminAction.AdminPasskeyAdded, ct);
+        await _journal.RecordAsync(new AdminAuditRecord(user.Id, action, user.Id, reason), write, ct);
+        await AlertAsync(user, action, ct);
     }
 
-    private async Task AlertAsync(User user, bool added, CancellationToken ct)
+    private async Task AlertAsync(User user, AdminAction action, CancellationToken requestAborted)
     {
         if (string.IsNullOrWhiteSpace(user.Email))
             return;
         var siteUrl = new Uri(_options.ResolvedWebBaseUrl()).GetLeftPart(UriPartial.Authority);
         try
         {
-            await _emailSender.SendAsync(
-                added
-                    ? new EmailMessage(
-                        user.Email,
-                        ServerCopy.AdminPasskeyEmail.AddedSubject,
-                        ServerCopy.AdminPasskeyEmail.AddedHtmlBody(siteUrl),
-                        ServerCopy.AdminPasskeyEmail.AddedTextBody(siteUrl),
-                        EmailTag)
-                    : new EmailMessage(
-                        user.Email,
-                        ServerCopy.AdminPasskeyEmail.RemovedSubject,
-                        ServerCopy.AdminPasskeyEmail.RemovedHtmlBody(siteUrl),
-                        ServerCopy.AdminPasskeyEmail.RemovedTextBody(siteUrl),
-                        EmailTag),
-                ct);
+            await _emailSender.SendAsync(AlertFor(user.Email, action, siteUrl), CancellationToken.None);
         }
-        catch (EmailDeliveryException ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !requestAborted.IsCancellationRequested)
         {
             _logger.LogWarning(
                 ex,
-                "AdminPasskey: alert not delivered for {UserId} (status={Status})",
+                "AdminPasskey: alert not delivered for {UserId} (action={Action}, status={Status})",
                 LogText.SingleLine(user.Id),
-                ex.StatusCode);
+                AdminActionNames.Of(action),
+                (ex as EmailDeliveryException)?.StatusCode);
         }
     }
+
+    private static EmailMessage AlertFor(string email, AdminAction action, string siteUrl) => action switch
+    {
+        AdminAction.AdminPasskeyAdded => new EmailMessage(
+            email,
+            ServerCopy.AdminPasskeyEmail.AddedSubject,
+            ServerCopy.AdminPasskeyEmail.AddedHtmlBody(siteUrl),
+            ServerCopy.AdminPasskeyEmail.AddedTextBody(siteUrl),
+            EmailTag),
+        AdminAction.AdminPasswordReset => new EmailMessage(
+            email,
+            ServerCopy.AdminPasskeyEmail.ResetSubject,
+            ServerCopy.AdminPasskeyEmail.ResetHtmlBody(siteUrl),
+            ServerCopy.AdminPasskeyEmail.ResetTextBody(siteUrl),
+            ResetEmailTag),
+        _ => new EmailMessage(
+            email,
+            ServerCopy.AdminPasskeyEmail.RemovedSubject,
+            ServerCopy.AdminPasskeyEmail.RemovedHtmlBody(siteUrl),
+            ServerCopy.AdminPasskeyEmail.RemovedTextBody(siteUrl),
+            EmailTag)
+    };
 }
