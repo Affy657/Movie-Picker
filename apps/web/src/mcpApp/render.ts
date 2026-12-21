@@ -1,10 +1,9 @@
+import { movieFacts, type MovieFactKind } from '@/features/movies/utils/movieFacts';
 import {
   avatarToneOf,
   canVote,
   initialsOf,
   nightWhen,
-  ratingText,
-  runtimeText,
   scoreText,
   shownMovies,
   starsText,
@@ -17,6 +16,7 @@ import {
   type SearchCard,
   type SearchResult,
   FINISHED,
+  LOCALE_TAG,
 } from './cardData';
 import { copyFor, type CardCopy, type CardLocale } from './copy';
 import { icon } from './icons';
@@ -91,19 +91,22 @@ type FactsInput = {
 };
 
 function facts(input: FactsInput, scale: RatingScaleName, view: CardView, copy: CardCopy) {
-  const runtime = runtimeText(input.runtimeMinutes);
-  const rating = ratingText(input.rating, scale, view.locale);
-  const runtimeNode = runtime ? el('span', null, runtime) : null;
-  runtimeNode?.setAttribute('title', copy.runtime);
-  const ratingNode = rating ? el('span', 'rating', icon('star', 'icon star'), rating) : null;
-  ratingNode?.setAttribute('title', input.ratingTitle);
-  return el(
-    'p',
-    'facts',
-    input.year ? el('span', null, input.year) : null,
-    runtimeNode,
-    ratingNode
-  );
+  const titles: Record<MovieFactKind, string | null> = {
+    year: null,
+    length: copy.runtime,
+    rating: input.ratingTitle,
+  };
+  const line = movieFacts(
+    { year: input.year, runtimeMinutes: input.runtimeMinutes, voteAverage: input.rating },
+    scale,
+    LOCALE_TAG[view.locale]
+  ).map((fact) => {
+    const node = el('span', null, fact.label);
+    const title = titles[fact.kind];
+    if (title) node.title = title;
+    return node;
+  });
+  return el('p', 'facts', ...line);
 }
 
 function header(

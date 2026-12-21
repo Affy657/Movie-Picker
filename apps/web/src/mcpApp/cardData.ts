@@ -1,5 +1,3 @@
-import { formatRating } from '@/shared/utils/formatRating';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
 import type { CardLocale } from './copy';
 
 export type RatingScaleName = 'five' | 'ten';
@@ -124,20 +122,7 @@ export function readCard(result: unknown): Card | null {
   return null;
 }
 
-const LOCALE_TAG: Record<CardLocale, string> = { fr: 'fr-FR', en: 'en-GB' };
-
-export function ratingText(
-  outOf10: number | null | undefined,
-  scale: RatingScaleName,
-  locale: CardLocale
-): string | null {
-  if (outOf10 == null || !Number.isFinite(outOf10) || outOf10 <= 0) return null;
-  return formatRating(outOf10, scale, LOCALE_TAG[locale], { decimals: 1, withMax: false });
-}
-
-export function runtimeText(minutes: number | null | undefined): string | null {
-  return formatRuntimeMinutes(minutes);
-}
+export const LOCALE_TAG: Record<CardLocale, string> = { fr: 'fr-FR', en: 'en-GB' };
 
 export function starsText(stars: number, locale: CardLocale): string {
   return new Intl.NumberFormat(LOCALE_TAG[locale], { maximumFractionDigits: 1 }).format(stars);

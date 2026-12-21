@@ -74,8 +74,9 @@ describe('the card of a movie night', () => {
     const cards = root.querySelectorAll('article');
     expect(within(cards[0] as HTMLElement).getByText('Whiplash')).toBeInTheDocument();
     const card = within(cards[0] as HTMLElement);
+    expect(cards[0]?.querySelector('.facts')).toHaveTextContent('20141h464,2/5');
     expect(card.getByText('1h46')).toHaveAttribute('title', 'Durée');
-    expect(card.getByText('4,2').closest('.rating')).toHaveAttribute('title', 'Note TMDB');
+    expect(card.getByText('4,2/5')).toHaveAttribute('title', 'Note TMDB');
     expect(card.getByText('Proposé par Léa')).toBeInTheDocument();
     expect(card.getByTitle('Antoine')).toHaveTextContent('A');
     expect(card.getByText('+4')).toHaveClass('pos');
@@ -93,7 +94,7 @@ describe('the card of a movie night', () => {
       nightCard({ movies: [whiplash], ratingSource: 'letterboxd', ratingScale: 'ten' })
     );
 
-    expect(ui.getByText('8,4').closest('.rating')).toHaveAttribute('title', 'Note Letterboxd');
+    expect(ui.getByText('8,4/10')).toHaveAttribute('title', 'Note Letterboxd');
   });
 
   it('votes, takes back a vote and marks a movie seen from its buttons', () => {

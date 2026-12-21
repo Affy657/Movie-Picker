@@ -7,9 +7,7 @@ import {
   nextStars,
   nightWhen,
   payloadOf,
-  ratingText,
   readCard,
-  runtimeText,
   scoreText,
   shownMovies,
   starsText,
@@ -78,18 +76,6 @@ describe('readCard', () => {
 });
 
 describe('formatting', () => {
-  it('writes the rating on the scale of the user, and nothing without a rating', () => {
-    expect(ratingText(8.4, 'five', 'fr')).toBe('4,2');
-    expect(ratingText(8.4, 'ten', 'en')).toBe('8.4');
-    expect(ratingText(0, 'five', 'fr')).toBeNull();
-    expect(ratingText(null, 'five', 'fr')).toBeNull();
-  });
-
-  it('writes the runtime like the app', () => {
-    expect(runtimeText(106)).toBe('1h46');
-    expect(runtimeText(null)).toBeNull();
-  });
-
   it('writes stars, scores and the date of the night', () => {
     expect(starsText(3.5, 'fr')).toBe('3,5');
     expect(scoreText(4)).toBe('+4');

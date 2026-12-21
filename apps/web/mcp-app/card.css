@@ -211,19 +211,14 @@ button:focus-visible {
   font-size: 12.5px;
 }
 
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--text);
-  font-weight: var(--font-weight-semibold, 600);
-}
-
-.icon.star {
-  width: 13px;
-  height: 13px;
-  fill: var(--star);
-  stroke: var(--star);
+.facts > span + span::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin-right: 8px;
+  background: var(--line-strong);
+  vertical-align: middle;
 }
 
 .by {
