@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const apiDirectory = join(root, 'apps/api-dotnet');
 const outputDirectory = join(root, 'artifacts/stryker');
 const dotnetBin = process.platform === 'win32' ? 'dotnet.exe' : 'dotnet';
-const strykerArgs = process.argv.slice(2);
+const strykerArgs = process.argv.slice(2).filter((arg) => arg !== '--');
 const measuresAnotherZone = strykerArgs.some((arg) => arg === '--mutate' || arg === '-m');
 
 function run(command, args, options = {}) {
@@ -33,7 +33,7 @@ const stryker = spawnSync(
   {
     cwd: apiDirectory,
     stdio: 'inherit',
-    env: { ...process.env, MutationTestingRun: 'true', DOTNET_ROLL_FORWARD: 'LatestMajor' },
+    env: { ...process.env, MutationTestingRun: 'true' },
   }
 );
 if (stryker.status === null) process.exit(1);
