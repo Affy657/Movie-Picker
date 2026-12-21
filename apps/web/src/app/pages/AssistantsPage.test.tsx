@@ -20,13 +20,13 @@ function renderPage() {
 }
 
 describe('AssistantsPage', () => {
-  it('is an indexable page about Movie Picker in Claude', () => {
+  it('is an indexable page about Movie Picker in Claude and ChatGPT', () => {
     renderPage();
 
     expect(
-      screen.getByRole('heading', { name: 'Movie Picker dans Claude', level: 1 })
+      screen.getByRole('heading', { name: 'Movie Picker dans Claude et ChatGPT', level: 1 })
     ).toBeInTheDocument();
-    expect(document.title).toBe('Movie Picker dans Claude');
+    expect(document.title).toBe('Movie Picker dans Claude et ChatGPT');
     expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.movie-picker.fr/assistants'
@@ -48,8 +48,10 @@ describe('AssistantsPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    const steps = screen.getByRole('list', { name: 'Connecter Claude' });
+    expect(screen.getByRole('tab', { name: 'Claude' })).toHaveAttribute('aria-selected', 'true');
+    const steps = screen.getByRole('list', { name: 'Connecter votre assistant' });
     expect(within(steps).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(steps).getByText(/Dans Claude, ouvrez Paramètres/)).toBeVisible();
     expect(within(steps).getByText(SERVER)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Copier l’adresse' }));
@@ -71,6 +73,23 @@ describe('AssistantsPage', () => {
     expect(await screen.findByRole('button', { name: 'Commande copiée' })).toBeVisible();
   });
 
+  it('switches to the steps for ChatGPT, with the same address and no Claude Code command', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(screen.getByRole('tab', { name: 'ChatGPT' }));
+
+    const panel = screen.getByRole('tabpanel', { name: 'ChatGPT' });
+    const steps = within(panel).getByRole('list', { name: 'Connecter votre assistant' });
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(3);
+    expect(
+      within(steps).getByText(/Dans ChatGPT, ouvrez Paramètres \/ Applications/)
+    ).toBeVisible();
+    expect(within(steps).getByText(SERVER)).toBeVisible();
+    expect(within(steps).getByText(/si ChatGPT peut agir en votre nom/)).toBeVisible();
+    expect(screen.queryByText(/claude mcp add/)).not.toBeInTheDocument();
+  });
+
   it('lists what Claude reads and what it may do in the user name, never deleting', () => {
     renderPage();
 
@@ -81,6 +100,8 @@ describe('AssistantsPage', () => {
     expect(
       within(acts).getByText('Noter le film d’une soirée terminée, de 0,5 à 5 étoiles')
     ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Ce que l’assistant peut faire' })).toBeVisible();
+    expect(screen.getByText(/L’assistant vous demande avant chaque action/)).toBeVisible();
     expect(screen.getByText(/Rien n’est jamais supprimé/)).toBeVisible();
   });
 

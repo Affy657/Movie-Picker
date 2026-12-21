@@ -27,7 +27,7 @@ Ce qui ne l’est pas : une soirée ne s’ouvre que par son lien, et les invita
 
 - [Dossier technique](https://www.movie-picker.fr/tech): architecture, choix techniques, qualité et chaîne de livraison
 - [Code source](https://github.com/Affy657/Movie-Picker): le dépôt GitHub du projet
-- [Movie Picker dans Claude](https://www.movie-picker.fr/assistants): connecter Claude à son compte pour lire ses soirées, proposer des films et voter
+- [Movie Picker dans Claude et ChatGPT](https://www.movie-picker.fr/assistants): connecter Claude ou ChatGPT à son compte pour lire ses soirées, proposer des films et voter
 - [Soutenir le projet](https://www.movie-picker.fr/soutenir): dons facultatifs, le site reste gratuit
 
 ## Optional

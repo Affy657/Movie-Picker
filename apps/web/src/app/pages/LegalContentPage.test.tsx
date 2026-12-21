@@ -57,6 +57,7 @@ describe('LegalContentPage', () => {
     if (!section) throw new Error('assistants section not found');
     expect(section).toHaveTextContent(/jamais les jetons eux-mêmes/);
     expect(section).toHaveTextContent(/30 jours sans usage/);
-    expect(section).toHaveTextContent(/Anthropic/);
+    expect(section).toHaveTextContent(/comme Claude ou ChatGPT/);
+    expect(section).toHaveTextContent(/Anthropic pour Claude, OpenAI pour ChatGPT/);
   });
 });

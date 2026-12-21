@@ -48,7 +48,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
 
     [McpServerTool(Name = AssistantToolNames.GetEvent, Title = "Get a movie night", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [McpMeta("ui", JsonValue = AssistantApp.CardMeta)]
-    [Description("Gives a movie night: date, people, and every proposed movie with its votes, who has seen it, the winner and the user's own vote and rating. movieId values are needed to vote, mark seen or rate. Claude shows it as a card where the user can vote and mark movies seen.")]
+    [Description("Gives a movie night: date, people, and every proposed movie with its votes, who has seen it, the winner and the user's own vote and rating. movieId values are needed to vote, mark seen or rate. Claude and ChatGPT show it as a card where the user can vote and mark movies seen.")]
     public Task<NightDetail> GetNightAsync(
         IGetEventDetailHandler details,
         IListMoviesForEventHandler movies,
@@ -166,7 +166,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
 
     [McpServerTool(Name = AssistantToolNames.SearchMovies, Title = "Search movies", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = true, UseStructuredContent = true)]
     [McpMeta("ui", JsonValue = AssistantApp.CardMeta)]
-    [Description("Searches movies, and series when asked, by title. Returns tmdbId values to read a movie or propose it in a movie night. Give the slug of a movie night to search for it: Claude then shows the results as cards with a button that proposes the movie in that night.")]
+    [Description("Searches movies, and series when asked, by title. Returns tmdbId values to read a movie or propose it in a movie night. Give the slug of a movie night to search for it: Claude and ChatGPT then show the results as cards with a button that proposes the movie in that night.")]
     public Task<SearchResults> SearchMoviesAsync(
         ISearchMoviesHandler handler,
         IGetEventDetailHandler details,

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import PageLayout from '@/shared/components/PageLayout';
 import Button, { buttonClass } from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import CountBadge from '@/shared/components/CountBadge';
+import { TabPanel, Tabs } from '@/shared/components/Tabs';
 import { usePageSeo } from '@/shared/hooks/usePageSeo';
 import { absoluteUrl } from '@/shared/seo/siteMeta';
 import { useTranslation } from '@/shared/i18n';
@@ -18,6 +19,8 @@ const CONNECT_TITLE_ID = 'assistants-connect-title';
 const READ_TITLE_ID = 'assistants-read-title';
 const ACT_TITLE_ID = 'assistants-act-title';
 const EXAMPLES_TITLE_ID = 'assistants-examples-title';
+
+type AssistantTab = 'claude' | 'chatgpt';
 
 const READ_KEYS = ['readEvents', 'readGroups', 'readWatchlist', 'readMovies'] as const;
 const ACT_KEYS = ['actPropose', 'actVote', 'actSeen', 'actRate'] as const;
@@ -80,8 +83,41 @@ function ClaudeExchange() {
   );
 }
 
+function ConnectSteps({
+  server,
+  settingsStep,
+  authorizeStep,
+}: Readonly<{ server: string; settingsStep: string; authorizeStep: string }>) {
+  const { t } = useTranslation();
+  return (
+    <ol className={styles.steps} aria-labelledby={CONNECT_TITLE_ID}>
+      <li className={styles.step}>
+        <CountBadge value={1} aria-hidden />
+        <span>{settingsStep}</span>
+      </li>
+      <li className={styles.step}>
+        <CountBadge value={2} aria-hidden />
+        <span className={styles.stepBody}>
+          {t('assistantsPage.connectStepAddress')}
+          <CopyableCode
+            value={server}
+            copyLabel={t('assistantsPage.copyAddress')}
+            copiedLabel={t('assistantsPage.addressCopied')}
+          />
+        </span>
+      </li>
+      <li className={styles.step}>
+        <CountBadge value={3} aria-hidden />
+        <span>{authorizeStep}</span>
+      </li>
+    </ol>
+  );
+}
+
 export default function AssistantsPage() {
   const { t } = useTranslation();
+  const tabsId = useId();
+  const [assistant, setAssistant] = useState<AssistantTab>('claude');
   const server = assistantServerUrl();
   const command = `claude mcp add --transport http movie-picker ${server}`;
 
@@ -102,34 +138,38 @@ export default function AssistantsPage() {
         <h2 id={CONNECT_TITLE_ID} className={content.sectionTitle}>
           {t('assistantsPage.connectTitle')}
         </h2>
-        <ol className={styles.steps} aria-labelledby={CONNECT_TITLE_ID}>
-          <li className={styles.step}>
-            <CountBadge value={1} aria-hidden />
-            <span>{t('assistantsPage.connectStepSettings')}</span>
-          </li>
-          <li className={styles.step}>
-            <CountBadge value={2} aria-hidden />
-            <span className={styles.stepBody}>
-              {t('assistantsPage.connectStepAddress')}
-              <CopyableCode
-                value={server}
-                copyLabel={t('assistantsPage.copyAddress')}
-                copiedLabel={t('assistantsPage.addressCopied')}
-              />
-            </span>
-          </li>
-          <li className={styles.step}>
-            <CountBadge value={3} aria-hidden />
-            <span>{t('assistantsPage.connectStepAuthorize')}</span>
-          </li>
-        </ol>
-        <h3 className={styles.label}>{t('assistantsPage.claudeCodeTitle')}</h3>
-        <CopyableCode
-          value={command}
-          copyLabel={t('assistantsPage.copyCommand')}
-          copiedLabel={t('assistantsPage.commandCopied')}
+        <Tabs
+          idBase={tabsId}
+          variant="pill"
+          ariaLabel={t('assistantsPage.connectTabsLabel')}
+          active={assistant}
+          onChange={setAssistant}
+          tabs={[
+            { key: 'claude', label: t('assistantsPage.connectTabClaude') },
+            { key: 'chatgpt', label: t('assistantsPage.connectTabChatGpt') },
+          ]}
         />
-        <p className={styles.hint}>{t('assistantsPage.claudeCodeHint')}</p>
+        <TabPanel idBase={tabsId} tabKey="claude" active={assistant === 'claude'}>
+          <ConnectSteps
+            server={server}
+            settingsStep={t('assistantsPage.connectStepSettings')}
+            authorizeStep={t('assistantsPage.connectStepAuthorize')}
+          />
+          <h3 className={styles.label}>{t('assistantsPage.claudeCodeTitle')}</h3>
+          <CopyableCode
+            value={command}
+            copyLabel={t('assistantsPage.copyCommand')}
+            copiedLabel={t('assistantsPage.commandCopied')}
+          />
+          <p className={styles.hint}>{t('assistantsPage.claudeCodeHint')}</p>
+        </TabPanel>
+        <TabPanel idBase={tabsId} tabKey="chatgpt" active={assistant === 'chatgpt'}>
+          <ConnectSteps
+            server={server}
+            settingsStep={t('assistantsPage.chatGptStepSettings')}
+            authorizeStep={t('assistantsPage.chatGptStepAuthorize')}
+          />
+        </TabPanel>
       </section>
 
       <section className={content.section}>
