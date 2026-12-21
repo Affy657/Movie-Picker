@@ -258,6 +258,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the accounts, newest or last seen first, with their e-mail masked */
+        get: {
+            parameters: {
+                query?: {
+                    kind?: "all" | "members" | "guests";
+                    createdWithin?: "7d" | "30d" | "all";
+                    sort?: "newest" | "last_seen";
+                    q?: string;
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AdminAccountsPageResponse"];
+                        "application/json": components["schemas"]["AdminAccountsPageResponse"];
+                        "text/json": components["schemas"]["AdminAccountsPageResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant-authorizations/{requestId}": {
         parameters: {
             query?: never;
@@ -18999,11 +19089,44 @@ export interface components {
             genreIds?: number[] | null;
             letterboxdSlug?: string | null;
         };
+        AdminAccountCountsResponse: {
+            /** Format: int64 */
+            all: number;
+            /** Format: int64 */
+            members: number;
+            /** Format: int64 */
+            guests: number;
+        };
+        AdminAccountResponse: {
+            id: string;
+            handle: string | null;
+            displayName: string;
+            maskedEmail: string | null;
+            emailVerified: boolean;
+            signInMethods: ("passkey" | "password" | "google" | "github")[];
+            isGuest: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            /** Format: date-time */
+            guestExpiresAt: string | null;
+            avatarId: string;
+            avatarFrame: components["schemas"]["AvatarFrame"] | null;
+            guestEventTitle: string | null;
+        };
         AdminAccountsFigures: {
             /** Format: int64 */
             total: number;
             /** Format: int64 */
             createdInPeriod: number;
+        };
+        AdminAccountsPageResponse: {
+            items: components["schemas"]["AdminAccountResponse"][];
+            /** Format: int64 */
+            total: number;
+            counts: components["schemas"]["AdminAccountCountsResponse"];
+            nextCursor: string | null;
         };
         AdminAuditEntryResponse: {
             /** Format: int64 */

@@ -20,6 +20,7 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
     private const string UsagePath = "/api/v1/admin/usage";
     private const string AuditPath = "/api/v1/admin/audit";
     private const string SessionPath = "/api/v1/admin/session";
+    private const string AccountsPath = "/api/v1/admin/accounts";
     private const string MePath = "/api/v1/auth/me";
     private const string FetchSiteHeader = "Sec-Fetch-Site";
     private static readonly Guid WindowsHello = Guid.Parse("08987058-cadc-4b81-b6e1-30de50dcbe96");
@@ -40,12 +41,14 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
         _factory = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<IAdminDirectory>(_admins)));
 
-    private async Task<(HttpClient Client, string UserId)> RegisterAsync()
+    private Task<(HttpClient Client, string UserId)> RegisterAsync() => RegisterAsync($"u{Guid.NewGuid():N}@test.local");
+
+    private async Task<(HttpClient Client, string UserId)> RegisterAsync(string email)
     {
         var client = _factory.CreateClient();
         var register = await client.PostAsJsonAsync(
             "/api/v1/auth/register",
-            new RegisterRequest { Email = $"u{Guid.NewGuid():N}@test.local", Password = Password, DisplayName = "Régie" });
+            new RegisterRequest { Email = email, Password = Password, DisplayName = "Régie" });
         register.EnsureSuccessStatusCode();
         using var me = await ReadJsonAsync(await client.GetAsync(MePath));
         return (client, me.RootElement.GetProperty("userId").GetString()!);
@@ -104,7 +107,7 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
         Assert.Equal(HttpStatusCode.NotFound, unknownRoute.Status);
         foreach (var client in new[] { anonymous, member })
         {
-            foreach (var path in new[] { SessionPath, UsagePath, AuditPath })
+            foreach (var path in new[] { SessionPath, UsagePath, AuditPath, AccountsPath })
                 Assert.Equal(unknownRoute, await ErrorOf(await client.GetAsync(path)));
         }
     }
@@ -154,6 +157,72 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
         Assert.Equal(HttpStatusCode.OK, audit.StatusCode);
         using var auditBody = await ReadJsonAsync(audit);
         Assert.Equal(["items", "nextBefore", "chain", "brokenAtSeq"], FieldsOf(auditBody.RootElement));
+    }
+
+    [Fact]
+    public async Task AnAdministrator_FindsAnAccountByItsEmail_WhichTheListShowsMaskedWithTheConsoleFieldsOnly()
+    {
+        var email = $"Lea.{Guid.NewGuid():N}@Test.Local";
+        var (_, memberId) = await RegisterAsync(email);
+        var (admin, _) = await AdminWithPasskeyAsync();
+
+        var response = await admin.GetAsync(AccountsPath + "?q=" + Uri.EscapeDataString(email.ToUpperInvariant()));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var raw = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(email.ToLowerInvariant(), raw, StringComparison.OrdinalIgnoreCase);
+        using var body = JsonDocument.Parse(raw);
+        Assert.Equal(["items", "total", "counts", "nextCursor"], FieldsOf(body.RootElement));
+        Assert.Equal(["all", "members", "guests"], FieldsOf(body.RootElement.GetProperty("counts")));
+        Assert.Equal(1, body.RootElement.GetProperty("total").GetInt64());
+        var item = Assert.Single(body.RootElement.GetProperty("items").EnumerateArray().ToList());
+        Assert.Equal(
+            [
+                "id", "handle", "displayName", "maskedEmail", "emailVerified", "signInMethods", "isGuest", "createdAt",
+                "lastSeenAt", "guestExpiresAt", "avatarId", "avatarFrame", "guestEventTitle"
+            ],
+            FieldsOf(item));
+        Assert.Equal(memberId, item.GetProperty("id").GetString());
+        Assert.Equal("l***@test.local", item.GetProperty("maskedEmail").GetString());
+        Assert.Equal(["password"], item.GetProperty("signInMethods").EnumerateArray().Select(method => method.GetString()));
+        Assert.Equal(JsonValueKind.String, item.GetProperty("lastSeenAt").ValueKind);
+    }
+
+    [Fact]
+    public async Task AnAdministrator_ListsTheNewestAccountsFirst_PageByPage()
+    {
+        var (admin, adminId) = await AdminWithPasskeyAsync();
+        var (_, newestId) = await RegisterAsync();
+
+        using var first = await ReadJsonAsync(await admin.GetAsync(AccountsPath + "?kind=members&createdWithin=7d&limit=1"));
+        var cursor = first.RootElement.GetProperty("nextCursor").GetString()!;
+        using var second = await ReadJsonAsync(await admin.GetAsync(AccountsPath + "?kind=members&createdWithin=7d&limit=1&cursor=" + cursor));
+
+        Assert.Equal(newestId, first.RootElement.GetProperty("items")[0].GetProperty("id").GetString());
+        Assert.Equal(adminId, second.RootElement.GetProperty("items")[0].GetProperty("id").GetString());
+    }
+
+    public static TheoryData<string> AccountQueriesOutOfBounds =>
+    [
+        AccountsPath + "?limit=51",
+        AccountsPath + "?limit=0",
+        AccountsPath + "?kind=suspended",
+        AccountsPath + "?sort=oldest",
+        AccountsPath + "?createdWithin=1y",
+        AccountsPath + "?q=" + new string('a', 101),
+        AccountsPath + "?cursor=garbage"
+    ];
+
+    [Theory]
+    [MemberData(nameof(AccountQueriesOutOfBounds))]
+    public async Task AnAccountQueryOutOfBounds_IsRefused(string path)
+    {
+        var (client, _) = await AdminWithPasskeyAsync();
+
+        var refused = await ErrorOf(await client.GetAsync(path));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
+        Assert.Equal(ErrorCodes.ValidationFailed, refused.Reason);
     }
 
     [Theory]

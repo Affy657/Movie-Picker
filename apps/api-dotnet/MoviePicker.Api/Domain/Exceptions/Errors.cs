@@ -379,6 +379,9 @@ public static class Errors
     public static ForbiddenException AdminPasskeyRequired() =>
         new("The administration console requires a session opened with a passkey", ErrorCodes.AdminPasskeyRequired);
 
+    public static BadRequestException AdminAccountsCursorInvalid() =>
+        new("This page cursor is unknown or belongs to another sort order", ErrorCodes.ValidationFailed);
+
     public static ForbiddenException CrossSiteRequestRefused() =>
         new("A request sent from another site is refused", ErrorCodes.Forbidden);
 

@@ -38,6 +38,7 @@
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\PopcornScoreContract.cs" Link="Contracts\PopcornScoreContract.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\NotificationOutboxContract.cs" Link="Contracts\NotificationOutboxContract.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\AdminAuditRepositoryContract.cs" Link="Contracts\AdminAuditRepositoryContract.cs" />
+    <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\AdminAccountRepositoryContract.cs" Link="Contracts\AdminAccountRepositoryContract.cs" />
   </ItemGroup>
 
 </Project>

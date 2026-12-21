@@ -78,6 +78,10 @@ public sealed class ServedStringValuesSchemaFilter : ISchemaFilter
             ],
             [nameof(AdminFunnelStepResponse.Source)] = [UsageFunnel.BrowserSource, UsageFunnel.ServerSource]
         },
+        [typeof(AdminAccountResponse)] = new()
+        {
+            [nameof(AdminAccountResponse.SignInMethods)] = ServedValues.StringConstantsOf(typeof(AdminAccountSignInMethods))
+        },
         [typeof(AdminAuditEntryResponse)] = new() { [nameof(AdminAuditEntryResponse.Action)] = [.. AdminActionNames.All] },
         [typeof(AdminAuditPageResponse)] = new()
         {

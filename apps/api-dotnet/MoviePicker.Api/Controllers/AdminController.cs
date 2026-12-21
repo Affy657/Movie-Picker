@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Infrastructure.Web;
+using MoviePicker.Api.Infrastructure.Web.OpenApi;
 
 namespace MoviePicker.Api.Controllers;
 
@@ -49,4 +50,26 @@ public sealed class AdminController : ControllerBase
         [FromQuery, Range(1, ListAdminAuditHandler.MaxLimit)] int limit = ListAdminAuditHandler.DefaultLimit,
         CancellationToken ct = default) =>
         Ok(await handler.HandleAsync(before, limit, ct));
+
+    [HttpGet("accounts")]
+    [EndpointSummary("List the accounts, newest or last seen first, with their e-mail masked")]
+    [SharedRateLimit(RateLimitingExtensions.AdminReadPolicy)]
+    [ProducesResponseType(typeof(AdminAccountsPageResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Accounts(
+        [FromServices] IListAdminAccountsHandler handler,
+        [FromQuery, ValuesOf(typeof(AdminAccountKinds))]
+        [AllowedValues(AdminAccountKinds.All, AdminAccountKinds.Members, AdminAccountKinds.Guests)]
+        string kind = AdminAccountKinds.All,
+        [FromQuery, ValuesOf(typeof(AdminAccountCreatedWithin))]
+        [AllowedValues(AdminAccountCreatedWithin.SevenDays, AdminAccountCreatedWithin.ThirtyDays, AdminAccountCreatedWithin.All)]
+        string createdWithin = AdminAccountCreatedWithin.All,
+        [FromQuery, ValuesOf(typeof(AdminAccountSorts))]
+        [AllowedValues(AdminAccountSorts.Newest, AdminAccountSorts.LastSeen)]
+        string sort = AdminAccountSorts.Newest,
+        [FromQuery, StringLength(AdminAccountSearch.MaxLength)] string? q = null,
+        [FromQuery, StringLength(AdminAccountCursor.MaxEncodedLength)] string? cursor = null,
+        [FromQuery, Range(1, ListAdminAccountsHandler.MaxLimit)] int limit = ListAdminAccountsHandler.DefaultLimit,
+        CancellationToken ct = default) =>
+        Ok(await handler.HandleAsync(new AdminAccountsFilter(kind, createdWithin, sort, q, cursor, limit), ct));
 }

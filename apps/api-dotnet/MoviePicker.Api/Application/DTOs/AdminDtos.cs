@@ -1,4 +1,7 @@
+using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain.Admin;
+using MoviePicker.Api.Domain.AvatarFrames;
 
 namespace MoviePicker.Api.Application.DTOs;
 
@@ -83,5 +86,54 @@ public sealed class AdminAuditEntryResponse
         TraceId = entry.TraceId,
         PreviousHash = entry.PreviousHash,
         Hash = entry.Hash
+    };
+}
+
+public sealed class AdminAccountsPageResponse
+{
+    public IReadOnlyList<AdminAccountResponse> Items { get; init; } = [];
+    public long Total { get; init; }
+    public AdminAccountCountsResponse Counts { get; init; } = new();
+    public string? NextCursor { get; init; }
+}
+
+public sealed class AdminAccountCountsResponse
+{
+    public long All { get; init; }
+    public long Members { get; init; }
+    public long Guests { get; init; }
+}
+
+public sealed class AdminAccountResponse
+{
+    public string Id { get; init; } = string.Empty;
+    public string? Handle { get; init; }
+    public string DisplayName { get; init; } = string.Empty;
+    public string? MaskedEmail { get; init; }
+    public bool EmailVerified { get; init; }
+    public IReadOnlyList<string> SignInMethods { get; init; } = [];
+    public bool IsGuest { get; init; }
+    public DateTimeOffset CreatedAt { get; init; }
+    public DateTimeOffset? LastSeenAt { get; init; }
+    public DateTimeOffset? GuestExpiresAt { get; init; }
+    public string AvatarId { get; init; } = string.Empty;
+    public AvatarFrame? AvatarFrame { get; init; }
+    public string? GuestEventTitle { get; init; }
+
+    public static AdminAccountResponse From(AdminAccountSummary account) => new()
+    {
+        Id = account.Id,
+        Handle = string.IsNullOrEmpty(account.Handle) ? null : account.Handle,
+        DisplayName = account.DisplayName,
+        MaskedEmail = string.IsNullOrWhiteSpace(account.Email) ? null : EmailMasking.Mask(account.Email),
+        EmailVerified = account.EmailVerified,
+        SignInMethods = AdminAccountSignInMethods.Of(account.HasPasskey, account.HasPassword, account.IdentityProviders),
+        IsGuest = account.IsGuest,
+        CreatedAt = account.CreatedAt,
+        LastSeenAt = account.LastSeenAt,
+        GuestExpiresAt = account.GuestExpiresAt,
+        AvatarId = account.AvatarId,
+        AvatarFrame = account.AvatarFrame,
+        GuestEventTitle = account.GuestEventTitle
     };
 }
