@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.84.3] - 2026-12-21
+
 ### Changed
 
 - **Note des films toujours visible** : partout où un film montre son année et sa durée, sa note suit, dans le même ordre et au même format (« 2021, 2h35, 4,1/5 »), y compris sur l’accueil et à l’import Letterboxd.
@@ -1945,7 +1947,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.84.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.84.3...HEAD
+[1.84.3]: https://github.com/Affy657/Movie-Picker/compare/v1.84.2...v1.84.3
 [1.84.2]: https://github.com/Affy657/Movie-Picker/compare/v1.84.1...v1.84.2
 [1.84.1]: https://github.com/Affy657/Movie-Picker/compare/v1.84.0...v1.84.1
 [1.84.0]: https://github.com/Affy657/Movie-Picker/compare/v1.83.1...v1.84.0
