@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Dossier technique** : la page /tech décrit le temps réel tel qu’il fonctionne désormais, suivi par change stream plutôt que relu en base.
+
 ## [1.86.1] - 2026-12-21
 
 ### Changed

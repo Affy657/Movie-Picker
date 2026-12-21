@@ -250,7 +250,7 @@ export const techEn: TechStrings = {
     hosting: 'Cloud Run rather than Kubernetes',
     hostingReason: 'Automatic scaling, billed per request, no cluster to run.',
     hostingTradeoff:
-      'No reliable in-memory state: reminders triggered by Cloud Scheduler, live feed read back from the database.',
+      'No reliable in-memory state: reminders triggered by Cloud Scheduler, live feed following a change stream.',
     front: 'Vite rather than Next.js',
     frontReason: 'Static files on a CDN, no rendering server to operate.',
     frontTradeoff: 'Public pages prerendered at build time for search engines.',

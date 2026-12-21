@@ -251,7 +251,7 @@ export const techFr = {
     hosting: 'Cloud Run plutôt que Kubernetes',
     hostingReason: 'Mise à l’échelle automatique, facturation à la requête, aucun cluster à tenir.',
     hostingTradeoff:
-      'Aucun état fiable en mémoire : rappels déclenchés par Cloud Scheduler, flux temps réel relu en base.',
+      'Aucun état fiable en mémoire : rappels déclenchés par Cloud Scheduler, flux temps réel suivi par change stream.',
     front: 'Vite plutôt que Next.js',
     frontReason: 'Fichiers statiques sur CDN, aucun serveur de rendu à exploiter.',
     frontTradeoff: 'Pages publiques prérendues au build pour le référencement.',
