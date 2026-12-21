@@ -2,8 +2,8 @@
 # the unit suite against each mutant, so a test that runs a line without checking what it does
 # lets its mutant survive. The run fails when the score drops under `thresholds.break` of
 # `apps/api-dotnet/stryker-config.json`, the floor /tech publishes, and leaves a notice to raise it
-# once the score climbs two points above. Weekly rather than on each commit: the pass takes about
-# twenty minutes on four cores, longer than the whole CI it would hold back. Same entry point as
+# once the score climbs two points above. Weekly rather than on each commit: the pass takes close
+# to an hour on four cores, longer than the whole CI it would hold back. Same entry point as
 # the workstation, `pnpm run test:api:mutation`.
 
 name: 🧬 Mutation testing (scheduled)
@@ -20,7 +20,7 @@ jobs:
   mutation:
     name: 🧬 Stryker.NET on the domain
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:

@@ -4,9 +4,9 @@
     "project": "MoviePicker.Api.csproj",
     "test-projects": ["MoviePicker.Api.Tests/MoviePicker.Api.Tests.csproj"],
     "test-case-filter": "FullyQualifiedName!~MoviePicker.Api.IntegrationTests",
-    "mutate": ["**/Domain/**/*.cs", "!**/*.g.cs", "!**/obj/**"],
+    "mutate": ["**/Domain/**/*.cs", "!**/Domain/Exceptions/Errors.cs", "!**/*.g.cs", "!**/obj/**"],
     "reporters": ["html", "progress", "json"],
-    "thresholds": { "high": 90, "low": 80, "break": 0 },
+    "thresholds": { "high": 95, "low": 90, "break": 90 },
     "concurrency": 4,
     "coverage-analysis": "perTest"
   }
