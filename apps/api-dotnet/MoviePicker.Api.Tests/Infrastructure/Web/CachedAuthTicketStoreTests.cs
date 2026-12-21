@@ -183,4 +183,28 @@ public sealed class CachedAuthTicketStoreTests
         Assert.NotNull(cached);
         inner.Verify(s => s.RetrieveAsync(It.IsAny<string>()), Times.Never);
     }
+
+    [Fact]
+    public void MayHoldTickets_FalseUntilATicketIsCached()
+    {
+        var (_, _, cache) = Build();
+        cache.SetMissing("dead");
+
+        Assert.False(cache.MayHoldTickets);
+
+        cache.Set("k1", Ticket("u1"));
+
+        Assert.True(cache.MayHoldTickets);
+    }
+
+    [Fact]
+    public async Task MayHoldTickets_FalseOnceTheLastCachedTicketHasExpired()
+    {
+        var (_, _, cache) = Build(TimeSpan.FromMilliseconds(50));
+        cache.Set("k1", Ticket("u1"));
+
+        await Task.Delay(120);
+
+        Assert.False(cache.MayHoldTickets);
+    }
 }

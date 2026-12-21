@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Soirées en direct plus réactives** : une soirée ouverte se met à jour dès qu’un ami agit, et « Déconnecter les autres appareils » coupe aussitôt leurs sessions.
+
 ## [1.84.2] - 2026-12-21
 
 ### Changed

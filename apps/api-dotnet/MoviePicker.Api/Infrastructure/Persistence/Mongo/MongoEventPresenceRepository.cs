@@ -43,7 +43,7 @@ public sealed class MongoEventPresenceRepository : IEventPresenceRepository
         await _collection.UpdateOneAsync(ById(eventId, participantId), update, Upsert, ct);
     }
 
-    public async Task<IReadOnlyList<ParticipantPresence>> ListActiveAsync(
+    public async Task<PresenceSnapshot> ReadActiveAsync(
         string eventId,
         DateTimeOffset now,
         CancellationToken ct = default)
@@ -55,10 +55,19 @@ public sealed class MongoEventPresenceRepository : IEventPresenceRepository
             .Find(filter)
             .Sort(Builders<EventPresenceDocument>.Sort.Ascending(x => x.ParticipantId))
             .ToListAsync(ct);
-        return documents
+        var participants = documents
             .Select(d => new ParticipantPresence(d.ParticipantId, d.ProposingUntil is { } until && until > at))
             .ToList();
+        DateTimeOffset? changesAt = documents.Count == 0
+            ? null
+            : new DateTimeOffset(DateTime.SpecifyKind(documents.Min(d => NextChange(d, at)), DateTimeKind.Utc));
+        return new PresenceSnapshot(participants, changesAt);
     }
+
+    private static DateTime NextChange(EventPresenceDocument document, DateTime at) =>
+        document.ProposingUntil is { } until && until > at && until < document.ExpiresAt
+            ? until
+            : document.ExpiresAt;
 
     private static FilterDefinition<EventPresenceDocument> ById(string eventId, string participantId) =>
         Builders<EventPresenceDocument>.Filter.Eq(x => x.Id, $"{eventId}:{participantId}");

@@ -13,6 +13,7 @@ public sealed class AuthTicketCache
     private readonly IMemoryCache _cache;
     private readonly TimeSpan _ttl;
     private readonly ConcurrentDictionary<string, long> _userGenerations = new();
+    private long _lastTicketCachedAt = long.MinValue;
 
     public AuthTicketCache(IMemoryCache cache, TimeSpan? ttl = null)
     {
@@ -37,7 +38,13 @@ public sealed class AuthTicketCache
         var userId = UserIdOf(ticket);
         var entry = new CachedTicket(Clone(ticket), userId, GenerationOf(userId));
         _cache.Set(CacheKey(key), entry, _ttl);
+        Volatile.Write(ref _lastTicketCachedAt, Environment.TickCount64);
     }
+
+    public bool MayHoldTickets =>
+        Volatile.Read(ref _lastTicketCachedAt) is var cachedAt
+        && cachedAt != long.MinValue
+        && Environment.TickCount64 - cachedAt < (long)_ttl.TotalMilliseconds;
 
     public bool IsKnownMissing(string key) =>
         _cache.TryGetValue(CacheKey(key), out object? entry) && entry is MissingTicket;

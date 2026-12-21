@@ -395,6 +395,10 @@ public static class ServiceCollectionExtensions
             sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton<ISharedCache, MongoSharedCache>();
         services.AddHostedService<MongoIndexInitializer>();
+        services.AddOptions<StoreChangeFeedOptions>();
+        services.AddSingleton<MongoStoreChangeFeed>();
+        services.AddSingleton<IStoreChangeFeed>(sp => sp.GetRequiredService<MongoStoreChangeFeed>());
+        services.AddHostedService(sp => sp.GetRequiredService<MongoStoreChangeFeed>());
         services.AddDataMigrations();
     }
 

@@ -4,6 +4,8 @@ public sealed class EventLiveOptions
 {
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(1);
 
+    public TimeSpan LiveRefreshInterval { get; set; } = TimeSpan.FromMinutes(1);
+
     public TimeSpan KeepAliveInterval { get; set; } = TimeSpan.FromSeconds(15);
 
     public TimeSpan StreamLifetime { get; set; } = TimeSpan.FromSeconds(270);
