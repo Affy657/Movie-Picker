@@ -2,6 +2,8 @@ using System.Diagnostics;
 using MongoDB.Driver;
 using Moq;
 using MoviePicker.Api.Infrastructure.Web;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
 using Sentry;
 using Xunit;
 
@@ -51,6 +53,40 @@ public sealed class MongoSentrySpansTests : IDisposable
         child.Verify(span => span.SetData("db.system", "mongodb"));
         child.Verify(span => span.SetData("db.collection.name", "events"));
         child.Verify(span => span.Finish(SpanStatus.Ok), Times.Once);
+    }
+
+    private sealed class CollectingExporter : BaseExporter<Activity>
+    {
+        public List<string> Exported { get; } = [];
+
+        public override ExportResult Export(in Batch<Activity> batch)
+        {
+            foreach (var activity in batch)
+                Exported.Add(activity.DisplayName);
+            return ExportResult.Success;
+        }
+    }
+
+    [Fact]
+    public void DriverOperation_InsideATracedRequest_LeavesTheExportDecisionToTheTraceSampler()
+    {
+        _hub.Setup(hub => hub.GetSpan()).Returns(_request.Object);
+        var child = ChildOf(_request);
+        var exporter = new CollectingExporter();
+        using var tracing = Sdk.CreateTracerProviderBuilder()
+            .SetSampler(new AlwaysOffSampler())
+            .AddSource(MongoTelemetry.ActivitySourceName)
+            .AddProcessor(new SimpleActivityExportProcessor(exporter))
+            .Build();
+
+        using (var activity = _driver.StartActivity("find events"))
+        {
+            Assert.NotNull(activity);
+            Assert.False(activity.Recorded);
+        }
+
+        Assert.Equal("find events", child.Object.Description);
+        Assert.Empty(exporter.Exported);
     }
 
     [Fact]

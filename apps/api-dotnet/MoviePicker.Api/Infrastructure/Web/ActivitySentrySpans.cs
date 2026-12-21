@@ -46,7 +46,7 @@ internal abstract class ActivitySentrySpans(IHub hub, string sourceName, string 
     protected abstract void Complete(ISpan span, Activity activity);
 
     private ActivitySamplingResult SampleInsideATracedRequest(ref ActivityCreationOptions<ActivityContext> options) =>
-        hub.GetSpan() is null ? ActivitySamplingResult.None : ActivitySamplingResult.AllDataAndRecorded;
+        hub.GetSpan() is null ? ActivitySamplingResult.None : ActivitySamplingResult.AllData;
 
     private void OpenSpan(Activity activity)
     {
