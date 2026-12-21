@@ -43,3 +43,25 @@ public sealed class ServiceIncidentResponse
 
     public string? Version { get; init; }
 }
+
+public sealed class ServiceObjectivesResponse
+{
+    public int WindowDays { get; init; }
+
+    public IReadOnlyList<ServiceObjectiveResponse> Objectives { get; init; } = [];
+}
+
+public sealed class ServiceObjectiveResponse
+{
+    public ServiceObjectiveKind Kind { get; init; }
+
+    public double Goal { get; init; }
+
+    public int? ThresholdMs { get; init; }
+
+    public double Measured { get; init; }
+
+    public double BudgetRemaining { get; init; }
+
+    public IReadOnlyList<double?> BudgetRemainingByDay { get; init; } = [];
+}

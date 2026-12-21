@@ -4797,6 +4797,22 @@ export const fr = {
       loadError: 'L’historique n’a pas pu se charger.',
       retry: 'Réessayer',
     },
+    objectives: {
+      title: 'Objectifs sur 28 jours',
+      availability: {
+        name: 'Disponibilité',
+        goal: 'Objectif : {{goal}} des requêtes réussies',
+      },
+      latency: {
+        name: 'Rapidité',
+        goal: 'Objectif : {{goal}} des requêtes en moins de {{threshold}} ms',
+      },
+      remaining: '{{percent}} restant',
+      exhausted: 'Épuisé',
+      measured: '{{percent}} mesuré',
+      windowStart: 'Il y a 28 jours',
+      budgetAxis: 'Budget d’erreur restant',
+    },
   },
   pwaInstall: {
     trigger: 'Installer l’app',

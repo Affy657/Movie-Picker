@@ -82,6 +82,28 @@ const SERVICE_HISTORY: ApiSchemas['ServiceStatusHistoryResponse'] = {
   ],
 };
 
+const SERVICE_OBJECTIVES: ApiSchemas['ServiceObjectivesResponse'] = {
+  windowDays: 28,
+  objectives: [
+    {
+      kind: 'availability',
+      goal: 0.995,
+      thresholdMs: null,
+      measured: 0.9997,
+      budgetRemaining: 0.94,
+      budgetRemainingByDay: Array.from({ length: 28 }, (_, index) => (index < 20 ? null : 0.94)),
+    },
+    {
+      kind: 'latency',
+      goal: 0.95,
+      thresholdMs: 500,
+      measured: 0.941,
+      budgetRemaining: 0,
+      budgetRemainingByDay: Array.from({ length: 28 }, (_, index) => 1 - index / 27),
+    },
+  ],
+};
+
 const AUTH_USER = buildUserProfile({
   userId: 'u-a11y',
   displayName: 'TestUser',
@@ -288,6 +310,9 @@ describe('accessibility (axe)', () => {
       ),
       http.get(`${TEST_API_V1}/status/history`, () =>
         apiJson<'ServiceStatusHistoryResponse'>(SERVICE_HISTORY)
+      ),
+      http.get(`${TEST_API_V1}/status/objectives`, () =>
+        apiJson<'ServiceObjectivesResponse'>(SERVICE_OBJECTIVES)
       )
     );
     const { container, queryClient } = renderPage(<ServiceStatusPage />);
