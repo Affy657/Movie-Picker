@@ -1,0 +1,36 @@
+# Décisions d'architecture
+
+Chaque fichier raconte une décision qui structure Movie Picker : le contexte qui l'a imposée, ce qui a été choisi, les alternatives écartées et ce que le choix coûte. Une décision qui change ne se réécrit pas : un nouveau fichier la remplace, et l'ancien passe au statut « Remplacée par » avec son lien.
+
+Les contraintes de détail (ce qui casse en silence si on y touche) restent dans [`technical-debt.md`](../technical-debt.md), sections « Contraintes », « Impasses » et « Écartées ». Ces fichiers-ci n'en gardent que le raisonnement.
+
+| N° | Décision | Statut |
+| --- | --- | --- |
+| [0001](0001-mongodb.md) | MongoDB plutôt qu'une base relationnelle | Acceptée |
+| [0002](0002-hexagonale-dans-un-projet.md) | Architecture hexagonale dans un seul projet, vérifiée par des tests | Acceptée |
+| [0003](0003-cas-d-usage-sans-mediateur.md) | Cas d'usage appelés directement, sans médiateur | Acceptée |
+| [0004](0004-session-par-cookie.md) | Session par cookie plutôt que par jeton JWT | Acceptée |
+| [0005](0005-concurrence-optimiste.md) | Concurrence par versions optimistes et compteur d'écriture | Acceptée |
+| [0006](0006-ecrire-les-champs-connus.md) | Écrire les champs connus plutôt que remplacer le document | Acceptée |
+| [0007](0007-api-n-sert-le-front-n-1.md) | L'API N sert le front N-1 | Acceptée |
+| [0008](0008-temps-reel-par-sse.md) | Temps réel par flux SSE, alimenté par un sondage de la base | Acceptée |
+| [0009](0009-cloud-run-et-hosting.md) | Cloud Run et Firebase Hosting plutôt que Kubernetes | Acceptée |
+| [0010](0010-front-statique-prerendu.md) | Front statique prérendu plutôt que rendu serveur | Acceptée |
+| [0011](0011-promotion-sans-retour-automatique.md) | Promotion après sondes, retour arrière à la main | Acceptée |
+| [0012](0012-notifications-dans-la-requete.md) | Notifications envoyées pendant la requête | Acceptée |
+
+## Format
+
+```markdown
+# NNNN Titre à l'infinitif ou au nominal
+
+- Statut : Proposée, Acceptée, ou Remplacée par [NNNN](NNNN-titre.md)
+- Date : AAAA-MM-JJ, celle du commit qui a mis la décision en place
+
+## Contexte
+## Décision
+## Alternatives écartées
+## Conséquences
+```
+
+Le contexte dit le problème avec ses chiffres, la décision dit ce qui est fait et où le lire dans le code, les conséquences disent aussi ce que le choix coûte.
