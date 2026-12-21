@@ -41,6 +41,11 @@ const SITE_RELAY_TIMEOUT_MS = 60_000;
 
 const PATHS_THAT_NEED_THE_API_HOST_COOKIES = ['/auth/', '/assistant-authorizations/'];
 
+const CDN_PREFIX = '/cdn/v1';
+
+const PUBLIC_CATALOG_READ =
+  /^\/(?:movies\/tmdb\/\d+\/(?:details|backdrops|trigger-warnings|streaming-links|letterboxd-rating)|people\/\d+\/credits)(?:\?|$)/;
+
 const REQUEST_TIMEOUT_REASON = 'request_timeout';
 
 export type ApiRequestOptions = RequestInit & { timeoutMs?: number };
@@ -75,6 +80,15 @@ function routesTheApiThroughTheSite(): boolean {
   return import.meta.env?.VITE_API_THROUGH_SITE === 'true' && globalThis.window !== undefined;
 }
 
+const POSTERS_PATH = `${API_VERSION_PREFIX}/posters/`;
+
+export function publicImageUrl(path: string): string {
+  if (routesTheApiThroughTheSite() && path.startsWith(POSTERS_PATH)) {
+    return `${globalThis.location.origin}${CDN_PREFIX}${path.slice(API_VERSION_PREFIX.length)}`;
+  }
+  return apiUrl(path);
+}
+
 function staysOnTheApiHost(path: string, timeoutMs: number): boolean {
   return (
     timeoutMs > SITE_RELAY_TIMEOUT_MS ||
@@ -82,14 +96,31 @@ function staysOnTheApiHost(path: string, timeoutMs: number): boolean {
   );
 }
 
-function requestUrl(path: string, timeoutMs: number): string {
+type ApiRequestTarget = { url: string; credentials: RequestCredentials };
+
+function isRead(method: string | undefined): boolean {
+  return method === undefined || method.toUpperCase() === 'GET';
+}
+
+function requestTarget(
+  path: string,
+  timeoutMs: number,
+  method: string | undefined,
+  language: string
+): ApiRequestTarget {
   const p = path.startsWith('/') ? path : `/${path}`;
   if (!routesTheApiThroughTheSite() || staysOnTheApiHost(p, timeoutMs)) {
     const url = apiUrl(p);
     ensureApiIsNotFrontOrigin(url);
-    return url;
+    return { url, credentials: 'include' };
   }
-  return `${globalThis.location.origin}${API_VERSION_PREFIX}${p}`;
+  if (isRead(method) && PUBLIC_CATALOG_READ.test(p)) {
+    return {
+      url: `${globalThis.location.origin}${CDN_PREFIX}/${encodeURIComponent(language)}${p}`,
+      credentials: 'omit',
+    };
+  }
+  return { url: `${globalThis.location.origin}${API_VERSION_PREFIX}${p}`, credentials: 'include' };
 }
 
 const COLLAPSIBLE_PATH_SEGMENTS = new Set(['', '.', '..']);
@@ -332,12 +363,16 @@ async function readResponseText(res: Response): Promise<string> {
   }
 }
 
-async function sendRequest<T>(url: string, options: RequestInit): Promise<T> {
+async function sendRequest<T>(
+  url: string,
+  options: RequestInit,
+  credentials: RequestCredentials
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(url, {
       ...options,
-      credentials: 'include',
+      credentials,
       headers: buildRequestHeaders(options),
     });
   } catch (e) {
@@ -357,10 +392,12 @@ export async function fetchApi<T>(
   options: ApiRequestOptions = {}
 ): Promise<T> {
   const { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, ...init } = options;
-  const url = requestUrl(path, timeoutMs);
+  const language =
+    buildRequestHeaders(init)['Accept-Language'] ?? tmdbLanguageOf(preferredLocale());
+  const { url, credentials } = requestTarget(path, timeoutMs, init.method, language);
   const deadline = startRequestDeadline(init.signal, timeoutMs);
   try {
-    return await sendRequest<T>(url, { ...init, signal: deadline.signal });
+    return await sendRequest<T>(url, { ...init, signal: deadline.signal }, credentials);
   } catch (e) {
     if (deadline.expired() && isAbortError(e)) throw timeoutError();
     throw e;

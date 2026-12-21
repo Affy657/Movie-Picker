@@ -235,6 +235,41 @@ public sealed class MovieDetailsEndpointTests : IClassFixture<MoviePickerApplica
     }
 
     [Fact]
+    public async Task GetDetails_ThroughTheCdnPath_TakesTheLanguageOfThePathAndAnswersEveryoneAlike()
+    {
+        var fake = new FakeTmdb
+        {
+            Details = new TmdbMovieDetails(129, "Spirited Away", null, null, null, [], 125, [], [], "2001-07-20")
+        };
+        using var client = CreateClientWith(fake);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/cdn/v1/en-US/movies/tmdb/129/details?mediaType=movie");
+        request.Headers.AcceptLanguage.ParseAdd("fr-FR");
+        request.Headers.Add("Cookie", "__session=someone-else");
+
+        var res = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal(CatalogLanguage.English, Assert.Single(fake.DetailsLanguages));
+        Assert.True(res.Headers.CacheControl?.Public);
+        Assert.False(res.Headers.Contains("Set-Cookie"));
+    }
+
+    [Theory]
+    [InlineData("GET", "/cdn/v1/de-DE/movies/tmdb/129/details")]
+    [InlineData("GET", "/cdn/v1/fr-FR/auth/me")]
+    [InlineData("GET", "/cdn/v1/fr-FR/movies/search?q=dune")]
+    [InlineData("POST", "/cdn/v1/fr-FR/movies/tmdb/129/details")]
+    public async Task CdnPath_OutsideThePublicCatalog_IsNotServed(string method, string path)
+    {
+        using var client = CreateClientWith(new FakeTmdb());
+        using var request = new HttpRequestMessage(new HttpMethod(method), path);
+
+        var res = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+    }
+
+    [Fact]
     public async Task GetDetails_InvalidIdZero_Returns404()
     {
         var fake = new FakeTmdb();

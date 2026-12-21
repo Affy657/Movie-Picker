@@ -25,6 +25,7 @@ const build = publishedFiles({ prerendered });
 const withoutPrerender = publishedFiles({ prerendered: [] });
 const textFiles = ['/llms.txt', '/.well-known/security.txt'];
 const apiRelay = config.rewrites.find((rewrite) => rewrite.glob === '/api/v1/**');
+const cdnRelay = config.rewrites.find((rewrite) => rewrite.glob === '/cdn/v1/**');
 
 function served(path, files = build) {
   return resolveHostingPath(config, files, path);
@@ -72,6 +73,18 @@ describe('firebase-hosting.json routes', () => {
     }
     assert.equal(config.rewrites[0], apiRelay);
     assert.deepEqual(served('/api/v2/events').status, 404);
+  });
+
+  it('relays the cookie-free catalog paths to Cloud Run, before any front route', () => {
+    for (const path of [
+      '/cdn/v1/posters/tmdb/w185/abc.jpg',
+      '/cdn/v1/fr-FR/movies/tmdb/27205/details',
+      '/cdn/v1/en-US/people/525/credits',
+    ]) {
+      assert.equal(served(path).status, 'api', path);
+    }
+    assert.equal(config.rewrites[1], cdnRelay);
+    assert.deepEqual(cdnRelay.run, apiRelay.run);
   });
 
   it('keeps the share documents on Cloud Run and the invitations on their own documents', () => {
@@ -129,7 +142,9 @@ describe('firebase-hosting.json routes', () => {
 
   it('keeps no rewrite that no route reaches', () => {
     const samples = patterns.flatMap(samplePaths);
-    for (const rewrite of config.rewrites.filter((entry) => entry !== apiRelay)) {
+    for (const rewrite of config.rewrites.filter(
+      (entry) => entry !== apiRelay && entry !== cdnRelay
+    )) {
       const reached = samples.some((path) => served(path, withoutPrerender).rewrite === rewrite);
       assert.ok(
         reached,

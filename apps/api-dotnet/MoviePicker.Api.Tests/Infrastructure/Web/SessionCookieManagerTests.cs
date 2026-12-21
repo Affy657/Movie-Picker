@@ -138,4 +138,42 @@ public sealed class SessionCookieManagerTests
         Assert.Contains(cookies, c => c.Name == AuthConstants.CookieName && c.Domain == "movie-picker.fr" && c.Expires < DateTimeOffset.UtcNow);
         Assert.Contains(cookies, c => c.Name == AuthConstants.LegacyCookieName && c.Domain.Length == 0 && c.Expires < DateTimeOffset.UtcNow);
     }
+
+    private static CookieOptions ApiPathCookieOptions() =>
+        new() { Domain = "movie-picker.fr", Path = "/api/v1", HttpOnly = true, Secure = true, SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax };
+
+    [Fact]
+    public void WrittenOnTheApiPath_AlsoExpiresTheSessionCookieOnceWrittenForTheWholeSite()
+    {
+        var http = RequestWithCookies(string.Empty, FirebaseHostingAddress);
+
+        Manager.AppendResponseCookie(http, AuthConstants.CookieName, OurTicket, ApiPathCookieOptions());
+
+        var cookies = SetCookiesOf(http).Where(c => c.Name == AuthConstants.CookieName).ToList();
+        Assert.Equal(2, cookies.Count);
+        Assert.Contains(cookies, c => c.Path == "/api/v1" && c.Value == OurTicket && c.Domain == "movie-picker.fr");
+        Assert.Contains(cookies, c => c.Path == "/" && c.Domain == "movie-picker.fr" && c.Expires < DateTimeOffset.UtcNow);
+    }
+
+    [Fact]
+    public void WrittenForTheWholeSite_ExpiresNothing()
+    {
+        var http = RequestWithCookies(string.Empty, FirebaseHostingAddress);
+
+        Manager.AppendResponseCookie(http, AuthConstants.CookieName, OurTicket, SessionCookieOptions());
+
+        Assert.DoesNotContain(SetCookiesOf(http), c => c.Expires < DateTimeOffset.UtcNow);
+    }
+
+    [Fact]
+    public void DeletedOnTheApiPath_AlsoExpiresTheSessionCookieOnceWrittenForTheWholeSite()
+    {
+        var http = RequestWithCookies(string.Empty, FirebaseHostingAddress);
+
+        Manager.DeleteCookie(http, AuthConstants.CookieName, ApiPathCookieOptions());
+
+        var expired = SetCookiesOf(http).Where(c => c.Name == AuthConstants.CookieName && c.Expires < DateTimeOffset.UtcNow).ToList();
+        Assert.Contains(expired, c => c.Path == "/api/v1");
+        Assert.Contains(expired, c => c.Path == "/");
+    }
 }

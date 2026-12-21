@@ -33,7 +33,6 @@ public sealed class MoviePickerCookieAuthenticationConfigurerTests
 
         Assert.Equal(AuthConstants.CookieName, options.Cookie.Name);
         Assert.True(options.Cookie.HttpOnly);
-        Assert.Equal("/", options.Cookie.Path);
         Assert.Equal(AuthConstants.SessionLifetime, options.ExpireTimeSpan);
         Assert.True(options.SlidingExpiration);
         Assert.NotNull(options.SessionStore);
@@ -74,11 +73,27 @@ public sealed class MoviePickerCookieAuthenticationConfigurerTests
     }
 
     [Fact]
-    public void Configure_StagingHosts_ScopeTheSessionCookieToTheApiSoItIsSentBeforeTheProductionOne()
+    public void Configure_KeepsTheSessionCookieOnTheApiSoTheCdnPathsCarryNone()
+    {
+        var options = Configure(Environments.Production);
+
+        Assert.Equal("/api/v1", options.Cookie.Path);
+    }
+
+    [Fact]
+    public void Configure_StagingHosts_ScopeTheSessionCookieUnderALongerPathSoItIsSentBeforeTheProductionOne()
     {
         var options = Configure(Environments.Production, "https://staging.movie-picker.fr", "https://api.staging.movie-picker.fr");
 
-        Assert.Equal("/api/v1", options.Cookie.Path);
+        Assert.Equal("/api/v1/", options.Cookie.Path);
+    }
+
+    [Fact]
+    public void Configure_Development_KeepsTheSessionCookieOnTheWholeHost()
+    {
+        var options = Configure(Environments.Development);
+
+        Assert.Equal("/", options.Cookie.Path);
     }
 
     [Fact]

@@ -98,6 +98,8 @@ app.UseForwardedHeaders();
 
 app.UseResponseCompression();
 
+app.UseMiddleware<CdnPublicPathsMiddleware>();
+
 app.UseMiddleware<CorrelationIdMiddleware>();
 
 app.UseMiddleware<SecurityHeadersMiddleware>();

@@ -42,6 +42,30 @@ describe('firebase-hosting.json headers', () => {
 });
 
 describe('firebase-hosting.json cache headers', () => {
+  it('asks browsers to revalidate every file and page the site serves itself', () => {
+    for (const path of [
+      '/',
+      '/index.html',
+      '/my-events',
+      '/u/someone/listes/1',
+      '/apix',
+      '/cdnx',
+    ]) {
+      assert.equal(servedHeader(path, 'Cache-Control'), 'no-cache, must-revalidate', path);
+    }
+  });
+
+  it('leaves the caching of the relayed API to the API itself', () => {
+    for (const path of [
+      '/api/v1/movies/tmdb/27205/details',
+      '/api/v1/auth/me',
+      '/cdn/v1/posters/tmdb/w185/abc.jpg',
+      '/cdn/v1/fr-FR/movies/tmdb/27205/details',
+    ]) {
+      assert.equal(servedHeader(path, 'Cache-Control'), undefined, path);
+    }
+  });
+
   it('lets browsers keep the character portraits for a day', () => {
     assert.equal(
       servedHeader('/avatars/characters/sheriff.svg', 'Cache-Control'),

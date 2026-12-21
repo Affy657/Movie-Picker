@@ -3,6 +3,7 @@ import {
   apiBaseUrl,
   apiPath,
   apiUrl,
+  publicImageUrl,
   DEFAULT_REQUEST_TIMEOUT_MS,
   fetchApi,
   onUnauthorizedResponse,
@@ -806,5 +807,65 @@ describe('fetchApi through the site', () => {
     await fetchApi('/events/slug/x');
 
     expect(requestedUrl()).toBe(apiUrl('/events/slug/x'));
+  });
+
+  function requestedCredentials(): RequestCredentials | undefined {
+    const init = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0]?.[1] as
+      | RequestInit
+      | undefined;
+    return init?.credentials;
+  }
+
+  it.each([
+    '/movies/tmdb/27205/details?mediaType=movie',
+    '/movies/tmdb/27205/backdrops',
+    '/movies/tmdb/27205/trigger-warnings?mediaType=movie',
+    '/movies/tmdb/27205/streaming-links?mediaType=tv',
+    '/movies/tmdb/27205/letterboxd-rating',
+    '/people/525/credits',
+  ])('reads %s through the cookie-free CDN path, in the language of the request', async (path) => {
+    vi.stubEnv('VITE_API_THROUGH_SITE', 'true');
+
+    await fetchApi(path as Parameters<typeof fetchApi>[0], {
+      headers: { 'Accept-Language': 'en-US' },
+    });
+
+    expect(requestedUrl()).toBe(`${globalThis.location.origin}/cdn/v1/en-US${path}`);
+    expect(requestedCredentials()).toBe('omit');
+  });
+
+  it.each([
+    ['/movies/tmdb/27205/details', 'POST'],
+    ['/movies/search?q=dune', 'GET'],
+    ['/movies/tmdb/27205/details/extra', 'GET'],
+  ])('keeps %s (%s) on the API path with the session', async (path, method) => {
+    vi.stubEnv('VITE_API_THROUGH_SITE', 'true');
+
+    await fetchApi(path as Parameters<typeof fetchApi>[0], { method });
+
+    expect(requestedUrl()).toBe(`${globalThis.location.origin}/api/v1${path}`);
+    expect(requestedCredentials()).toBe('include');
+  });
+
+  it('serves the posters by the cookie-free CDN path of the site', () => {
+    vi.stubEnv('VITE_API_THROUGH_SITE', 'true');
+
+    expect(publicImageUrl('/api/v1/posters/tmdb/w185/abc.jpg')).toBe(
+      `${globalThis.location.origin}/cdn/v1/posters/tmdb/w185/abc.jpg`
+    );
+    expect(publicImageUrl('/api/v1/avatars/someone')).toBe(apiUrl('/api/v1/avatars/someone'));
+  });
+
+  it('serves the posters by the API host when the build does not route the API through the site', () => {
+    expect(publicImageUrl('/api/v1/posters/tmdb/w185/abc.jpg')).toBe(
+      apiUrl('/api/v1/posters/tmdb/w185/abc.jpg')
+    );
+  });
+
+  it('reads the catalog from the API host when the build does not route the API through the site', async () => {
+    await fetchApi('/movies/tmdb/27205/details');
+
+    expect(requestedUrl()).toBe(apiUrl('/movies/tmdb/27205/details'));
+    expect(requestedCredentials()).toBe('include');
   });
 });
