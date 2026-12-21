@@ -9,7 +9,6 @@ public sealed class AdminConsoleConcealmentMiddleware(RequestDelegate next, IAdm
     public async Task InvokeAsync(HttpContext context)
     {
         if (!context.Request.Path.StartsWithSegments(ConsolePath)
-            || IsAdminEndpoint(context)
             || AdminSessions.IsSiteSessionOfAnAdmin(context.User, directory))
         {
             await next(context);
@@ -20,7 +19,4 @@ public sealed class AdminConsoleConcealmentMiddleware(RequestDelegate next, IAdm
         context.Response.ContentType = "application/json";
         await context.Response.WriteAsync(GenericApiErrors.Json(context, StatusCodes.Status404NotFound), context.RequestAborted);
     }
-
-    private static bool IsAdminEndpoint(HttpContext context) =>
-        context.GetEndpoint() is { } endpoint && AuthPolicies.RequiresAdmin(endpoint.Metadata);
 }
