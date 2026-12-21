@@ -44,7 +44,7 @@ public sealed class MoviePickerCookieAuthenticationConfigurer : IConfigureNamedO
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.Cookie.Domain = SessionCookieDomain.Of(_publicUrls.ResolvedWebBaseUrl(), _publicUrls.ResolvedApiBaseUrl());
-            if (SessionCookieDomain.ApiPathFor(options.Cookie.Domain) is { } apiPath)
+            if (SessionCookieDomain.PathFor(options.Cookie.Domain) is { } apiPath)
                 options.Cookie.Path = apiPath;
         }
 

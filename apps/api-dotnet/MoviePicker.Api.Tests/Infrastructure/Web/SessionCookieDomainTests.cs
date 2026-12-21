@@ -30,11 +30,11 @@ public sealed class SessionCookieDomainTests
     }
 
     [Theory]
-    [InlineData("movie-picker.fr", null)]
+    [InlineData("movie-picker.fr", "/api/v1")]
+    [InlineData("staging.movie-picker.fr", "/api/v1/")]
     [InlineData(null, null)]
-    [InlineData("staging.movie-picker.fr", "/api/v1")]
-    public void ADomainNestedUnderAnotherSessionDomain_KeepsItsCookieOnTheApiPath(string? domain, string? expected)
+    public void ASharedDomain_KeepsItsCookieOnTheApi_UnderALongerPathWhenNestedUnderAnother(string? domain, string? expected)
     {
-        Assert.Equal(expected, SessionCookieDomain.ApiPathFor(domain));
+        Assert.Equal(expected, SessionCookieDomain.PathFor(domain));
     }
 }

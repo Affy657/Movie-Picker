@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Fiches de film et affiches plus rapides** : elles arrivent plus vite, surtout quand vous rouvrez une fiche déjà vue.
+
 ## [1.84.1] - 2026-12-18
 
 ### Fixed

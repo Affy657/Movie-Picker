@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/shared/api/client', () => ({
   apiUrl: (path: string) => `https://api.test${path.startsWith('/') ? path : `/${path}`}`,
+  publicImageUrl: (path: string) => `https://api.test${path}`,
 }));
 
 import {
@@ -92,6 +93,18 @@ describe('tmdbPosterSrcSetForList', () => {
         'https://api.test/api/v1/posters/tmdb/w185/abc.jpg 185w, ' +
         'https://api.test/api/v1/posters/tmdb/w342/abc.jpg 342w, ' +
         'https://api.test/api/v1/posters/tmdb/w500/abc.jpg 500w'
+    );
+  });
+
+  it('offers the poster relayed by the CDN at the same sizes, on the CDN path', () => {
+    expect(tmdbPosterSrcSetForList('https://www.test/cdn/v1/posters/tmdb/w500/abc.jpg')).toBe(
+      'https://www.test/cdn/v1/posters/tmdb/w92/abc.jpg 92w, ' +
+        'https://www.test/cdn/v1/posters/tmdb/w185/abc.jpg 185w, ' +
+        'https://www.test/cdn/v1/posters/tmdb/w342/abc.jpg 342w, ' +
+        'https://www.test/cdn/v1/posters/tmdb/w500/abc.jpg 500w'
+    );
+    expect(tmdbPosterSrcForListDisplay('https://www.test/cdn/v1/posters/tmdb/w500/abc.jpg')).toBe(
+      'https://www.test/cdn/v1/posters/tmdb/w185/abc.jpg'
     );
   });
 

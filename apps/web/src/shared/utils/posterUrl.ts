@@ -1,7 +1,7 @@
-import { apiUrl } from '@/shared/api/client';
+import { publicImageUrl } from '@/shared/api/client';
 
 const TMDB_POSTER_SIZE_SEGMENT = /\/t\/p\/w\d+\//i;
-const RELAY_POSTER_SIZE_SEGMENT = /\/api\/v1\/posters\/tmdb\/w\d+\//;
+const RELAY_POSTER_SIZE_SEGMENT = /\/(api|cdn)\/v1\/posters\/tmdb\/w\d+\//;
 const RELAY_POSTER_SIZES = new Set(['w92', 'w185', 'w342', 'w500', 'w780']);
 const LIST_SRCSET_SIZES = ['w92', 'w185', 'w342'];
 const RELAY_SRCSET_SIZES = [...LIST_SRCSET_SIZES, 'w500'];
@@ -11,7 +11,10 @@ function relayPosterAtSize(u: URL, size: string): string | undefined {
     return undefined;
   }
   const resized = new URL(u);
-  resized.pathname = u.pathname.replace(RELAY_POSTER_SIZE_SEGMENT, `/api/v1/posters/tmdb/${size}/`);
+  resized.pathname = u.pathname.replace(
+    RELAY_POSTER_SIZE_SEGMENT,
+    (_segment, prefix: string) => `/${prefix}/v1/posters/tmdb/${size}/`
+  );
   return resized.toString();
 }
 
@@ -53,7 +56,7 @@ export function posterImageSrc(posterPath: string | null | undefined): string | 
   if (trimmed === '') return undefined;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   const p = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-  return apiUrl(p);
+  return publicImageUrl(p);
 }
 
 export function tmdbPosterSrcSetForList(url: string | undefined): string | undefined {

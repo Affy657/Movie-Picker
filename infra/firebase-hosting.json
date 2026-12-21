@@ -3,6 +3,7 @@
   "trailingSlashBehavior": "REMOVE",
   "rewrites": [
     { "glob": "/api/v1/**", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
+    { "glob": "/cdn/v1/**", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
     { "glob": "/r/**", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
     { "glob": "/b/*", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
     { "glob": "/e/*", "run": { "serviceId": "movie-picker-api", "region": "europe-west1" } },
@@ -42,7 +43,6 @@
     {
       "glob": "**",
       "headers": {
-        "Cache-Control": "no-cache, must-revalidate",
         "X-Frame-Options": "DENY",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Content-Security-Policy": "frame-ancestors 'none'",
@@ -53,6 +53,8 @@
         "Permissions-Policy": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
       }
     },
+    { "glob": "/", "headers": { "Cache-Control": "no-cache, must-revalidate" } },
+    { "glob": "/!(api|cdn){,/**}", "headers": { "Cache-Control": "no-cache, must-revalidate" } },
     { "glob": "/", "headers": { "Link": "<https://www.movie-picker.fr/>; rel=\"canonical\"" } },
     {
       "glob": "/nouveautes",

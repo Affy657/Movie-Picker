@@ -7,6 +7,7 @@ namespace MoviePicker.Api.Infrastructure.Web;
 public sealed class SessionCookieManager : ICookieManager
 {
     private static readonly object LegacyCookieReadKey = new();
+    private static readonly PathString WholeSite = new("/");
 
     private readonly Func<ISecureDataFormat<AuthenticationTicket>?> _ticketFormat;
 
@@ -31,6 +32,7 @@ public sealed class SessionCookieManager : ICookieManager
 
     public void AppendResponseCookie(HttpContext context, string key, string? value, CookieOptions options)
     {
+        ExpireTheWholeSiteCookie(context, key, options);
         context.Response.Cookies.Append(key, value ?? string.Empty, options);
         if (!FirebaseHostingRelay.Carries(context))
             ForTheApiHostOnly(options, hostOnly => context.Response.Cookies.Append(AuthConstants.LegacyCookieName, value ?? string.Empty, hostOnly));
@@ -38,6 +40,7 @@ public sealed class SessionCookieManager : ICookieManager
 
     public void DeleteCookie(HttpContext context, string key, CookieOptions options)
     {
+        ExpireTheWholeSiteCookie(context, key, options);
         context.Response.Cookies.Delete(key, options);
         ForTheApiHostOnly(options, hostOnly => context.Response.Cookies.Delete(AuthConstants.LegacyCookieName, hostOnly));
     }
@@ -50,6 +53,23 @@ public sealed class SessionCookieManager : ICookieManager
             ? cookies.Where(cookie => cookie.Name.Equals(name, StringComparison.Ordinal) && cookie.Value.Length > 0)
                 .Select(cookie => Uri.UnescapeDataString(cookie.Value.ToString()))
             : [];
+
+    private static void ExpireTheWholeSiteCookie(HttpContext context, string key, CookieOptions options)
+    {
+        if (options.Path is null || options.Path == WholeSite.Value)
+            return;
+
+        var path = options.Path;
+        options.Path = WholeSite.Value;
+        try
+        {
+            context.Response.Cookies.Delete(key, options);
+        }
+        finally
+        {
+            options.Path = path;
+        }
+    }
 
     private static void ForTheApiHostOnly(CookieOptions options, Action<CookieOptions> write)
     {
