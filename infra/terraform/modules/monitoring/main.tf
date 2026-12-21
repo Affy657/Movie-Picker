@@ -18,7 +18,15 @@ locals {
   latency_quantile     = 0.75
   latency_threshold_ms = 500
   latency_min_requests = 50
-  backup_published     = "storage_googleapis_com:api_request_count{monitored_resource=\"gcs_bucket\", bucket_name=\"${var.backup_bucket}\", method=\"MoveObject\", response_code=\"OK\"}"
+  user_request_log_filter = join(" AND ", [
+    "log_id(\"run.googleapis.com/requests\")",
+    "resource.type=\"cloud_run_revision\"",
+    "resource.labels.service_name=\"${var.api_service_name}\"",
+    "NOT httpRequest.requestUrl=~\"/events/[^/?]+/stream([?]|$)\"",
+    "NOT httpRequest.requestUrl=~\"^https?://[^/]+/health([/?]|$)\"",
+    "NOT httpRequest.requestUrl=~\"^https?://[^/]+/api/v1/(scheduler|letterboxd)/\"",
+  ])
+  backup_published = "storage_googleapis_com:api_request_count{monitored_resource=\"gcs_bucket\", bucket_name=\"${var.backup_bucket}\", method=\"MoveObject\", response_code=\"OK\"}"
 }
 
 resource "google_monitoring_notification_channel" "email" {
@@ -512,17 +520,10 @@ resource "google_monitoring_alert_policy" "api_5xx" {
 }
 
 resource "google_logging_metric" "api_user_latencies" {
-  project     = var.project_id
-  name        = local.user_latency_metric
-  description = "Latency of the requests Cloud Run logs for ${var.api_service_name}, without the live event streams, held open for minutes by design, the /health probes, which reach neither MongoDB nor TMDB, and the scheduler passes and Letterboxd imports, long by nature: the latency users wait on."
-  filter = join(" AND ", [
-    "log_id(\"run.googleapis.com/requests\")",
-    "resource.type=\"cloud_run_revision\"",
-    "resource.labels.service_name=\"${var.api_service_name}\"",
-    "NOT httpRequest.requestUrl=~\"/events/[^/?]+/stream([?]|$)\"",
-    "NOT httpRequest.requestUrl=~\"^https?://[^/]+/health([/?]|$)\"",
-    "NOT httpRequest.requestUrl=~\"^https?://[^/]+/api/v1/(scheduler|letterboxd)/\"",
-  ])
+  project         = var.project_id
+  name            = local.user_latency_metric
+  description     = "Latency of the requests Cloud Run logs for ${var.api_service_name}, without the live event streams, held open for minutes by design, the /health probes, which reach neither MongoDB nor TMDB, and the scheduler passes and Letterboxd imports, long by nature: the latency users wait on."
+  filter          = local.user_request_log_filter
   value_extractor = "REGEXP_EXTRACT(httpRequest.latency, \"([0-9.]+)s\")"
 
   metric_descriptor {
