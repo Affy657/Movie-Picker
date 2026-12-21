@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Dossier technique** : les seuils bloquants de la page /tech montrent aussi le score de mutation exigé sur le domaine et le nombre de tests de propriétés.
+
 ## [1.85.1] - 2026-12-21
 
 ### Changed

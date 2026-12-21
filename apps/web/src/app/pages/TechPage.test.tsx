@@ -247,6 +247,10 @@ describe('TechPage', () => {
     expect(thresholds.textContent).toContain(
       `${TECH_METRICS.coverageLines}\u00a0% / ${TECH_METRICS.apiCoverageLines}\u00a0%`
     );
+    expect(thresholds.textContent).toContain(`${TECH_METRICS.mutationScoreFloor}\u00a0%`);
+    expect(thresholds).toHaveTextContent(/score de mutation exigé sur le domaine/);
+    expect(thresholds).toHaveTextContent(String(TECH_METRICS.propertyTests));
+    expect(thresholds).toHaveTextContent(/propriétés du domaine vérifiées sur 100 cas tirés/);
   });
 
   it('lists every technical choice with its reason and its trade-off', () => {
