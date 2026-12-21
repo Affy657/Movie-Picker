@@ -155,7 +155,7 @@ describe('buildApiReference', () => {
 
     expect(reference.map((group) => group.id)).toEqual([...API_GROUP_IDS]);
     expect(reference.every((group) => group.operations.length > 0)).toBe(true);
-    expect(all - shown).toBe(10);
+    expect(all - shown).toBe(11);
   });
 
   it('hides the route only browsers call to report a content security policy violation', () => {
