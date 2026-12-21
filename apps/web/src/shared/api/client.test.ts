@@ -811,8 +811,7 @@ describe('fetchApi through the site', () => {
 
   function requestedCredentials(): RequestCredentials | undefined {
     const init = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0]?.[1] as
-      | RequestInit
-      | undefined;
+      RequestInit | undefined;
     return init?.credentials;
   }
 
