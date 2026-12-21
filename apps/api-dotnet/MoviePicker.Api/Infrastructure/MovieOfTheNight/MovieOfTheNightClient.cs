@@ -20,6 +20,8 @@ public sealed class MovieOfTheNightClient : IStreamingLinkSource
     private const int CallsPerMinute = 10;
     private const int CallsPerDay = 30;
 
+    public static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(5);
+
     private static readonly Dictionary<string, StreamingOfferKind> KindByType = new(StringComparer.Ordinal)
     {
         ["subscription"] = StreamingOfferKind.Subscription,

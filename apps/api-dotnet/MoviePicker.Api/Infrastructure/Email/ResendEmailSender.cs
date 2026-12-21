@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
@@ -6,12 +5,13 @@ using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Configuration;
+using MoviePicker.Api.Infrastructure.Web;
 
 namespace MoviePicker.Api.Infrastructure.Email;
 
 public sealed class ResendEmailSender : IEmailSender
 {
-    private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(200);
+    public static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(10);
 
     private readonly HttpClient _http;
     private readonly MoviePickerOptions _options;
@@ -27,7 +27,7 @@ public sealed class ResendEmailSender : IEmailSender
     public async Task SendAsync(EmailMessage message, CancellationToken ct = default)
     {
         var payload = BuildPayload(message);
-        using var res = await PostWithRetryAsync(payload, ct);
+        using var res = await PostAsync(payload, ct);
         if (!res.IsSuccessStatusCode)
         {
             var status = (int)res.StatusCode;
@@ -45,40 +45,26 @@ public sealed class ResendEmailSender : IEmailSender
             message.Tag ?? "n/a", EmailMasking.Mask(message.ToEmail), (int)res.StatusCode);
     }
 
-    private async Task<HttpResponseMessage> PostWithRetryAsync(object payload, CancellationToken ct)
+    private async Task<HttpResponseMessage> PostAsync(object payload, CancellationToken ct)
     {
-        var attempt = 0;
-        while (true)
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/emails")
         {
-            attempt++;
-            using var req = new HttpRequestMessage(HttpMethod.Post, "/emails")
-            {
-                Content = JsonContent.Create(payload)
-            };
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ResendApiKey);
+            Content = JsonContent.Create(payload)
+        };
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ResendApiKey);
+        req.Headers.Add(OutboundResilience.IdempotencyKeyHeader, Guid.NewGuid().ToString("N"));
 
-            HttpResponseMessage response;
-            try
-            {
-                response = await _http.SendAsync(req, ct);
-            }
-            catch (HttpRequestException ex)
-            {
-                throw new EmailDeliveryException($"HTTP error sending email: {ex.Message}", inner: ex);
-            }
-            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
-            {
-                throw new EmailDeliveryException("Timeout sending email", inner: ex);
-            }
-
-            if (response.StatusCode == HttpStatusCode.TooManyRequests && attempt == 1)
-            {
-                response.Dispose();
-                await Task.Delay(RetryDelay, ct);
-                continue;
-            }
-
-            return response;
+        try
+        {
+            return await _http.SendAsync(req, ct);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new EmailDeliveryException($"HTTP error sending email: {ex.Message}", inner: ex);
+        }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            throw new EmailDeliveryException("Timeout sending email", inner: ex);
         }
     }
 

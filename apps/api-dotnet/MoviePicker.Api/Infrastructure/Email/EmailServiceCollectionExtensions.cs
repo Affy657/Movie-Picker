@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Infrastructure.Web;
 
 namespace MoviePicker.Api.Infrastructure.Email;
 
@@ -19,11 +20,11 @@ public static class EmailServiceCollectionExtensions
         if (provider == "resend" && !string.IsNullOrWhiteSpace(apiKey))
         {
             services.AddHttpClient<IEmailSender, ResendEmailSender>(c =>
-            {
-                c.BaseAddress = new Uri(apiBase + "/");
-                c.Timeout = TimeSpan.FromSeconds(15);
-                c.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
-            });
+                {
+                    c.BaseAddress = new Uri(apiBase + "/");
+                    c.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
+                })
+                .AddOutboundResilience(new OutboundPolicy(ResendEmailSender.AttemptTimeout, RetriesTooManyRequests: true));
             return services;
         }
 

@@ -121,7 +121,7 @@ public class ResendEmailSenderTests
     }
 
     [Fact]
-    public async Task SendAsync_429_ThrowsEmailDeliveryExceptionAfterRetry()
+    public async Task SendAsync_429_LeavesTheRetryToTheResiliencePipelineAndThrows()
     {
         var calls = 0;
         var handler = new RecordingHandler((req, _) =>
@@ -134,7 +134,35 @@ public class ResendEmailSenderTests
 
         var ex = await Assert.ThrowsAsync<EmailDeliveryException>(() => sender.SendAsync(SampleMessage()));
         Assert.Equal(429, ex.StatusCode);
-        Assert.True(calls >= 1, "expected at least 1 attempt; retry behavior is implementation-defined");
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public async Task SendAsync_409WhileAnEarlierAttemptIsStillBeingSent_ReportsTheFailureSinceNothingConfirmsDelivery()
+    {
+        var handler = new RecordingHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Conflict)
+        {
+            Content = JsonContent.Create(new { statusCode = 409, name = "concurrent_idempotent_requests", message = "in progress" }),
+        }));
+        var http = new HttpClient(handler) { BaseAddress = new Uri("https://api.resend.com/") };
+        var sender = new ResendEmailSender(http, Options.Create(OptionsWith()), NullLogger<ResendEmailSender>.Instance);
+
+        var ex = await Assert.ThrowsAsync<EmailDeliveryException>(() => sender.SendAsync(SampleMessage()));
+        Assert.Equal(409, ex.StatusCode);
+    }
+
+    [Fact]
+    public async Task SendAsync_409ForAKeyReusedWithAnotherPayload_ThrowsEmailDeliveryException()
+    {
+        var handler = new RecordingHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Conflict)
+        {
+            Content = JsonContent.Create(new { statusCode = 409, name = "invalid_idempotent_request", message = "payload differs" }),
+        }));
+        var http = new HttpClient(handler) { BaseAddress = new Uri("https://api.resend.com/") };
+        var sender = new ResendEmailSender(http, Options.Create(OptionsWith()), NullLogger<ResendEmailSender>.Instance);
+
+        var ex = await Assert.ThrowsAsync<EmailDeliveryException>(() => sender.SendAsync(SampleMessage()));
+        Assert.Equal(409, ex.StatusCode);
     }
 
     private sealed class RecordingHandler : HttpMessageHandler

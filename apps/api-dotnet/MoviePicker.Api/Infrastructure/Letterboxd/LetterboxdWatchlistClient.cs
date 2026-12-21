@@ -24,9 +24,10 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
         _logger = logger;
     }
 
+    public static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(15);
+
     public static void ConfigureHttpClient(HttpClient client)
     {
-        client.Timeout = TimeSpan.FromSeconds(15);
         client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
     }
 

@@ -28,6 +28,8 @@ public sealed class TmdbAuthenticationHandler : DelegatingHandler
     {
         var existing = uri.Query.TrimStart('?');
         var credential = $"api_key={Uri.EscapeDataString(apiKey)}";
+        if (existing.Split('&').Contains(credential, StringComparer.Ordinal))
+            return uri;
         return new UriBuilder(uri) { Query = existing.Length == 0 ? credential : $"{existing}&{credential}" }.Uri;
     }
 }
