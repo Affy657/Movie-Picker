@@ -89,6 +89,7 @@ COV_EXCL=$(sonar_join \
   'apps/web/src/app/components/AnalyticsSync.tsx' \
   'apps/web/src/features/events/components/SpinningWheel.tsx' \
   'apps/api-dotnet/**/Program.cs' \
+  'apps/api-dotnet/MoviePicker.AppHost/**' \
   'apps/api-dotnet/**/Contracts/**' \
   'apps/api-dotnet/**/Configuration/**' \
   'apps/api-dotnet/**/Persistence/Mongo/*Document.cs' \

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MoviePicker.Api.Infrastructure.Observability;
 using OpenTelemetry;
+using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Xunit;
@@ -20,6 +21,7 @@ public sealed class OpenTelemetrySetupTests
     private static ServiceProvider Build(IConfiguration configuration)
     {
         var services = new ServiceCollection();
+        services.AddSingleton(configuration);
         services.AddLogging();
         services.AddMoviePickerOpenTelemetry(configuration);
         return services.BuildServiceProvider();
@@ -48,6 +50,41 @@ public sealed class OpenTelemetrySetupTests
         Assert.Equal("movie-picker-api", attributes["service.name"]);
         Assert.Equal("abc1234", attributes["service.version"]);
         Assert.False(string.IsNullOrWhiteSpace(attributes["service.instance.id"] as string));
+    }
+
+    [Fact]
+    public void With_A_Collector_TracesMetricsAndLogsKeepTheNameItGives()
+    {
+        using var provider = Build(ConfigurationOf(
+            (OpenTelemetrySetup.CollectorEndpointKey, "http://localhost:4317"),
+            ("OTEL_SERVICE_NAME", "api"),
+            ("OTEL_RESOURCE_ATTRIBUTES", "service.instance.id=abcd")));
+
+        var tracer = provider.GetRequiredService<TracerProvider>();
+        Assert.NotNull(provider.GetRequiredService<MeterProvider>());
+        Assert.NotNull(provider.GetRequiredService<LoggerProvider>());
+        var attributes = tracer.GetResource().Attributes.ToDictionary(a => a.Key, a => a.Value);
+        Assert.Equal("api", attributes["service.name"]);
+        Assert.Equal("abcd", attributes["service.instance.id"]);
+    }
+
+    [Fact]
+    public void With_A_CollectorAndAGoogleProject_TheCollectorWins()
+    {
+        using var provider = Build(ConfigurationOf(
+            (OpenTelemetrySetup.CollectorEndpointKey, "http://localhost:4317"),
+            (TelemetryExport.ProjectIdKey, "movie-picker-test")));
+
+        var attributes = provider.GetRequiredService<TracerProvider>().GetResource().Attributes;
+        Assert.DoesNotContain(attributes, a => a.Key == "gcp.project_id");
+    }
+
+    [Fact]
+    public void With_A_Google_Project_LogsStayInTheConsole()
+    {
+        using var provider = Build(ConfigurationOf((TelemetryExport.ProjectIdKey, "movie-picker-test")));
+
+        Assert.Null(provider.GetService<LoggerProvider>());
     }
 
     [Theory]

@@ -3,4 +3,5 @@
   <Project Path="MoviePicker.Api.Tests/MoviePicker.Api.Tests.csproj" />
   <Project Path="MoviePicker.Api.TestSupport/MoviePicker.Api.TestSupport.csproj" />
   <Project Path="MoviePicker.Api/MoviePicker.Api.csproj" />
+  <Project Path="MoviePicker.AppHost/MoviePicker.AppHost.csproj" />
 </Solution>
