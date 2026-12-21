@@ -1,6 +1,7 @@
 using System.Net;
 using System.Reflection;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -105,7 +106,8 @@ public sealed class RequestBoundsTests
         var widened = typeof(Program).Assembly.GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t))
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            .Where(m => m.GetCustomAttribute<RequestSizeLimitAttribute>() is not null || m.GetCustomAttribute<DisableRequestSizeLimitAttribute>() is not null)
+            .Where(m => m.GetCustomAttribute<DisableRequestSizeLimitAttribute>() is not null
+                || m.GetCustomAttributes().OfType<IRequestSizeLimitMetadata>().Any(limit => limit.MaxRequestBodySize > RequestBodyLimits.DefaultBytes))
             .Select(m => $"{m.DeclaringType!.Name}.{m.Name}")
             .Order(StringComparer.Ordinal)
             .ToList();
@@ -117,5 +119,14 @@ public sealed class RequestBoundsTests
             ],
             widened);
         Assert.True(RequestBodyLimits.AttachmentsBytes > RequestBodyLimits.DefaultBytes);
+    }
+
+    [Fact]
+    public void TheAnonymousCspReportRoute_StaysUnderTheDefaultBodyLimit()
+    {
+        var limit = typeof(CspReportsController).GetMethod(nameof(CspReportsController.Receive))!
+            .GetCustomAttributes().OfType<IRequestSizeLimitMetadata>().Single();
+
+        Assert.True(limit.MaxRequestBodySize < RequestBodyLimits.DefaultBytes);
     }
 }
