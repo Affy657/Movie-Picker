@@ -10,6 +10,7 @@ import {
   voteLimitReached,
   votesUsed,
   winnerToRate,
+  type Card,
   type NightCard,
   type NightMovie,
   type RatingScaleName,
@@ -20,7 +21,6 @@ import {
 } from './cardData';
 import { copyFor, type CardCopy, type CardLocale } from './copy';
 import { icon } from './icons';
-import type { Card } from './cardData';
 
 export type CardActions = {
   open: (url: string) => void;
