@@ -46,6 +46,16 @@ resource "google_service_account_iam_member" "terraform_acts_as_api_runtime" {
   member             = "serviceAccount:${local.production.terraform_service_account_email}"
 }
 
+resource "google_project_iam_member" "api_runtime_telemetry" {
+  for_each = toset(["roles/telemetry.metricsWriter", "roles/telemetry.tracesWriter"])
+
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${local.api_runtime_service_account_email}"
+
+  depends_on = [google_service_account.api_runtime]
+}
+
 module "ci" {
   source = "../../modules/workload-identity"
 

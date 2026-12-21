@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging.Console;
 using MoviePicker.Api.Application.UseCases.Assistants;
 using MoviePicker.Api.Infrastructure;
 using MoviePicker.Api.Infrastructure.Assistants.Mcp;
+using MoviePicker.Api.Infrastructure.Observability;
 using MoviePicker.Api.Infrastructure.Web;
 using MoviePicker.Api.Infrastructure.Web.OpenApi;
 
@@ -44,6 +45,8 @@ if (!string.IsNullOrWhiteSpace(sentryDsn))
     builder.Services.AddHostedService<MongoSentrySpans>();
     builder.Services.AddHostedService<CacheSentrySpans>();
 }
+
+builder.Services.AddMoviePickerOpenTelemetry(builder.Configuration);
 
 builder.Services.AddResponseCompression(options =>
 {
