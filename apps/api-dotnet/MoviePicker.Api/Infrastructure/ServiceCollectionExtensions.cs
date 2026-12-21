@@ -17,6 +17,7 @@ using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
 using MoviePicker.Api.Application.UseCases.AvatarFrames;
+using MoviePicker.Api.Application.UseCases.CspReports;
 using MoviePicker.Api.Application.UseCases.EventLive;
 using MoviePicker.Api.Application.UseCases.FinishedEvents;
 using MoviePicker.Api.Application.UseCases.FriendGroups;
@@ -59,6 +60,8 @@ using MoviePicker.Api.Infrastructure.Push;
 using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Infrastructure.Tmdb;
 using MoviePicker.Api.Infrastructure.Web;
+using Sentry;
+using Sentry.Extensibility;
 
 namespace MoviePicker.Api.Infrastructure;
 
@@ -579,6 +582,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<FrozenYearReviews>();
         services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
+        services.AddSingleton<ICspViolationSink>(provider =>
+            new SentryCspViolationSink(provider.GetService<IHub>() ?? HubAdapter.Instance, provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();
         services.AddScoped<IWinnerRuntimes, TmdbWinnerRuntimes>();
         services.AddScoped<IAgeLimitedTitles, TmdbAgeLimitedTitles>();

@@ -23,7 +23,9 @@
  * The cache tiers and the security headers are the config's, not the script's: they live in
  * `infra/`, and a change there is reviewed as infrastructure. `--header` adds a header to every
  * answer of this publication on top of them: what the staging uses for `X-Robots-Tag: noindex`,
- * a header production must never carry, so it is not in the shared config. `--no-prerender` publishes
+ * a header production must never carry, so it is not in the shared config. The build adds its own
+ * on top too, read from `security-headers.json` (`build-headers.mjs`): the report-only content
+ * security policy, whose hashes are those of the documents of this very build. `--no-prerender` publishes
  * a folder that is not a web build and has no prerendered route, such as the legacy site of
  * `infra/web-legacy/` (its own `--config`, one worker file, redirects for everything else).
  * `--api-service` names the Cloud Run service the `run` rewrites of the config point at (the
@@ -41,6 +43,7 @@ import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { readBuildHeaders } from './build-headers.mjs';
 import { servedWebFiles } from './served-web-files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -139,6 +142,11 @@ function summary(files) {
 
 if (!statSync(dist, { throwIfNoEntry: false })?.isDirectory()) fail(`${dist} is not a directory.`);
 const config = JSON.parse(readFileSync(configPath, 'utf8'));
+try {
+  Object.assign(extraHeaders, readBuildHeaders(dist));
+} catch (error) {
+  fail(error instanceof Error ? error.message : String(error));
+}
 if (Object.keys(extraHeaders).length > 0) {
   config.headers = [...(config.headers ?? []), { glob: '**', headers: extraHeaders }];
 }

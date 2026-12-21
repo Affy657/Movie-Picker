@@ -69,6 +69,45 @@ runs:
           echo "::error::A missing file under /assets answers $code instead of 404: a tab running the previous build would load index.html as a script instead of reloading."
           exit 1
         fi
+    # The report-only policy is not in the config: `publish-front-firebase.mjs` adds it from the
+    # `security-headers.json` of the build. A build that wrote the file and a site that answers
+    # without the header means the publication dropped it, and the violations go unreported.
+    - name: Report-only content security policy served (Hosting site)
+      if: inputs.dist != ''
+      shell: bash
+      env:
+        HOSTING_URL: ${{ inputs.hosting-url }}
+        DIST: ${{ inputs.dist }}
+      run: |
+        set -eo pipefail
+        if [ ! -f "$DIST/security-headers.json" ]; then
+          echo "The build carries no security-headers.json: no report-only policy to look for."
+          exit 0
+        fi
+        # The CDN can still serve the previous release for a while, so the headers are read again
+        # until they are those of this build, as wait-for-release.sh does for the page.
+        served_header() {
+          grep -i "^$1: " "$RUNNER_TEMP/csp.headers" | head -n 1 | cut -d' ' -f2- | tr -d '\r' || true
+        }
+        expected_policy=$(jq -r '."Content-Security-Policy-Report-Only" // empty' "$DIST/security-headers.json")
+        expected_endpoints=$(jq -r '."Reporting-Endpoints" // empty' "$DIST/security-headers.json")
+        for attempt in $(seq 1 12); do
+          curl -sS -o /dev/null -D "$RUNNER_TEMP/csp.headers" --retry 3 --retry-all-errors --max-time 30 "$HOSTING_URL/"
+          policy=$(served_header content-security-policy-report-only)
+          endpoints=$(served_header reporting-endpoints)
+          if [ "$policy" = "$expected_policy" ] && [ "$endpoints" = "$expected_endpoints" ]; then
+            echo "The report-only content security policy of this build is served."
+            exit 0
+          fi
+          echo "Attempt $attempt: the site does not serve the headers of this build yet."
+          sleep 10
+        done
+        if [ -z "$policy" ]; then
+          echo "::error::The site answers without Content-Security-Policy-Report-Only although the build computed one: the publication dropped the headers of security-headers.json."
+        else
+          echo "::error::The site serves another Content-Security-Policy-Report-Only or Reporting-Endpoints than this build computed: the hashes describe another build."
+        fi
+        exit 1
     - name: Unknown path answers 404 with the shell, routes answer 200 (Hosting site)
       if: inputs.dist != ''
       shell: bash

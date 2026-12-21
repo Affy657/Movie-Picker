@@ -27,13 +27,13 @@ Sources indépendantes, à interroger en parallèle.
 
 **1. PR Dependabot ouvertes.** Dependabot est configuré en mensuel et groupé, une PR par écosystème (voir [.github/dependabot.yml](../../../.github/dependabot.yml)) : la plupart des semaines la liste est vide, c'est normal. Une PR groupée peut mélanger patch, mineure et **majeure**, donc lire le corps de la PR pour la liste réelle des bumps, jamais le titre. `typescript >= 7.0.0` est déjà neutralisé côté config.
 
-**2. Alertes de sécurité GitHub.** Dependabot alerts et code scanning. Croiser avec la source 1 : une alerte déjà couverte par une PR ouverte n'est pas une ligne de plus.
+**2. Alertes de sécurité GitHub.** Dependabot alerts et code scanning (CodeQL, `codeql.yml`). Croiser avec la source 1 : une alerte déjà couverte par une PR ouverte n'est pas une ligne de plus. Une alerte CodeQL se corrige dans le code ; la fermer comme faux positif demande sa raison écrite dans la fermeture.
 
 **3. SonarCloud.** Vérifier **d'abord la date de la dernière analyse réussie** : un Quality Gate vert ne prouve pas que l'analyse a tourné, elle peut échouer côté serveur (c'est arrivé au plafond de lignes du palier gratuit, levé depuis que le projet est public) et la main reste verte sur une photo périmée. Si elle est plus ancienne que le dernier commit de master, c'est le premier point à traiter et le reste des chiffres ne veut rien dire.
 
 Récupérer ensuite les issues ouvertes de `master`, **en séparant celles du new code period du reste** : ce sont elles qui pilotent le Quality Gate, et c'est cette distinction qui rend le volume traitable.
 
-**4. Sentry.** Org et projets se relèvent dans la console Sentry ou dans les variables Actions `SENTRY_ORG` et `SENTRY_PROJECT`, région UE. Issues non résolues des 7 derniers jours, triées par utilisateurs touchés. Une part des remontées ne vient pas de notre code (extension de navigateur, réseau coupé, bot) : celles-là se muent dans Sentry, elles n'entrent pas dans le périmètre de correction.
+**4. Sentry.** Org et projets se relèvent dans la console Sentry ou dans les variables Actions `SENTRY_ORG` et `SENTRY_PROJECT`, région UE. Issues non résolues des 7 derniers jours, triées par utilisateurs touchés. Les rapports de la politique de sécurité du contenu (`Content-Security-Policy-Report-Only`) arrivent dans le projet de l'API, relayés par `POST /api/v1/csp-reports` sous le message « Content security policy violation » (journal `csp`, étiquettes `csp.directive` et `csp.blocked`) : un rapport sur une ressource du site ou d'un service connu dit qu'une origine manque dans `contentSecurityPolicy.ts`, ou qu'une empreinte de style manque au build. L'API écarte déjà ceux des extensions de navigateur. Une part des remontées ne vient pas de notre code (extension de navigateur, réseau coupé, bot) : celles-là se muent dans Sentry, elles n'entrent pas dans le périmètre de correction.
 
 **5. Google Cloud.** Trafic par classe de code de réponse, latence p95, erreurs applicatives des logs Cloud Run, révision active. Croiser les erreurs de logs avec Sentry : une erreur présente ici et absente de Sentry signale un trou d'instrumentation.
 

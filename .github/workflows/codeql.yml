@@ -1,0 +1,67 @@
+# Static analysis of the code by CodeQL, the engine of GitHub code scanning: the C# of the API and
+# the TypeScript and JavaScript of the web app, the service worker and the scripts, with the
+# `security-extended` queries (`.github/codeql/codeql-config.yml`). The alerts land in the
+# Security tab of the repository, where a pull request shows the ones it adds; they are fixed in
+# the code, as a SonarCloud issue is, never dismissed without the reason written in the dismissal.
+# CodeQL complements SonarCloud rather than repeating it: its queries follow a value from where it
+# enters (a route parameter, a query string, a stored field) to where it is used (a MongoDB filter,
+# a redirect, a log line, an HTML sink), across files and methods.
+#   - Push on master, pull request towards it, and every Monday: a new query published by GitHub
+#     reads code that did not change.
+#   - The C# database is built from a real compilation of the API project (`build-mode: manual`):
+#     the extraction then sees the code the compiler sees, source generators included
+#     (`GeneratedRegex`, the JSON contexts).
+#   - Same fork condition as the entry jobs of `ci-cd.yml` (AGENTS.md): a fork never starts a run.
+#   - The default setup of code scanning (Settings / Code security) must stay off: GitHub refuses
+#     the results of this workflow while it is on.
+name: 🔎 CodeQL
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: "17 5 * * 1" # Monday 05:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: 🔎 CodeQL (${{ matrix.language }})
+    if: github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: csharp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-dotnet-cache
+        if: matrix.language == 'csharp'
+      - uses: github/codeql-action/init@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config-file: ./.github/codeql/codeql-config.yml
+      - name: Build the API for the C# extraction
+        if: matrix.language == 'csharp'
+        run: dotnet build apps/api-dotnet/MoviePicker.Api/MoviePicker.Api.csproj -c Release
+      - uses: github/codeql-action/analyze@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}

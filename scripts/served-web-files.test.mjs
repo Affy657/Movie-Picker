@@ -24,6 +24,7 @@ before(() => {
   write('assets/index-abc.js', 'console.log(1)');
   write('assets/index-abc.js.map', '{}');
   write('route-assets.json', '{}');
+  write('security-headers.json', '{}');
   write('prerendered/manifest.json', JSON.stringify([{ route: '/tech', file: 'tech.html' }]));
   write('prerendered/tech.html', '<html>tech</html>');
 });

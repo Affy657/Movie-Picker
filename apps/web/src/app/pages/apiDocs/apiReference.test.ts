@@ -155,7 +155,15 @@ describe('buildApiReference', () => {
 
     expect(reference.map((group) => group.id)).toEqual([...API_GROUP_IDS]);
     expect(reference.every((group) => group.operations.length > 0)).toBe(true);
-    expect(all - shown).toBe(9);
+    expect(all - shown).toBe(10);
+  });
+
+  it('hides the route only browsers call to report a content security policy violation', () => {
+    const keys = buildApiReference(publishedContract)
+      .flatMap((group) => group.operations)
+      .map((candidate) => candidate.key);
+
+    expect(keys).not.toContain('POST /api/v1/csp-reports');
   });
 
   it('hides the routes only the scheduler, webhooks and crawlers call', () => {

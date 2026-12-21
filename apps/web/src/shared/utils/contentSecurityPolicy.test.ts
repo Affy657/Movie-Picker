@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildContentSecurityPolicy,
+  buildReportOnlyContentSecurityPolicy,
+  CSP_REPORT_PATH,
   inlineScriptHashes,
+  inlineStyleHashes,
+  reportingEndpointsHeader,
   toApiOrigin,
   toSentryIngestOrigin,
 } from '@/shared/utils/contentSecurityPolicy';
@@ -165,5 +169,79 @@ describe('inlineScriptHashes', () => {
     expect(attributed).toEqual(tight);
     expect(longerName).toEqual(await inlineScriptHashes('<script>a()</scripts>b()</script >'));
     expect(longerName).not.toEqual(tight);
+  });
+});
+
+describe('inlineStyleHashes', () => {
+  it('hashes the exact text of every style element, attributes left aside', async () => {
+    const plain = await inlineStyleHashes('<style>a{color:red}</style>');
+    const withMedia = await inlineStyleHashes('<style media="print">a{color:red}</style >');
+
+    expect(plain).toEqual(["'sha256-6hWWMOcF+mJesSJGYhmK2lkIIEw9Xc5XKGLPVzh8yxs='"]);
+    expect(withMedia).toEqual(plain);
+  });
+
+  it('keeps one hash per distinct style element', async () => {
+    const html = '<style>a{}</style><style>b{}</style><style>a{}</style>';
+
+    expect(await inlineStyleHashes(html)).toHaveLength(2);
+  });
+
+  it('returns nothing for a style attribute or a linked stylesheet', async () => {
+    const html = '<link rel="stylesheet" href="/a.css"><p style="color:red">x</p>';
+
+    expect(await inlineStyleHashes(html)).toEqual([]);
+  });
+});
+
+describe('reportingEndpointsHeader', () => {
+  it('names the API route the report-to directive refers to, served under the site itself', () => {
+    expect(CSP_REPORT_PATH).toBe('/api/v1/csp-reports');
+    expect(reportingEndpointsHeader()).toBe('csp="/api/v1/csp-reports"');
+  });
+});
+
+describe('buildReportOnlyContentSecurityPolicy', () => {
+  const apiOrigin = toApiOrigin(PROD_API);
+  const sentryOrigin = toSentryIngestOrigin(PROD_DSN);
+  const enforced = buildContentSecurityPolicy(apiOrigin, sentryOrigin, ["'sha256-script='"]);
+  const reportOnly = buildReportOnlyContentSecurityPolicy({
+    apiOrigin,
+    sentryOrigin,
+    inlineScripts: ["'sha256-script='"],
+    inlineStyles: ["'sha256-style1='", "'sha256-style2='"],
+  });
+
+  it('allows the inline style elements by their hash only', () => {
+    expect(directive(reportOnly, 'style-src')).toBe(
+      "style-src 'self' 'sha256-style1=' 'sha256-style2='"
+    );
+  });
+
+  it('leaves the style attributes allowed, which cannot run a script', () => {
+    expect(directive(reportOnly, 'style-src-attr')).toBe("style-src-attr 'unsafe-inline'");
+  });
+
+  it('refuses every frame around the site, as the header already does', () => {
+    expect(directive(reportOnly, 'frame-ancestors')).toBe("frame-ancestors 'none'");
+  });
+
+  it('sends the reports to the API, which masks their secrets, through both mechanisms', () => {
+    expect(directive(reportOnly, 'report-uri')).toBe('report-uri /api/v1/csp-reports');
+    expect(directive(reportOnly, 'report-to')).toBe('report-to csp');
+  });
+
+  it('keeps every other directive of the enforced policy as it is', () => {
+    const changed = new Set([
+      'style-src',
+      'style-src-attr',
+      'frame-ancestors',
+      'report-uri',
+      'report-to',
+    ]);
+    const others = (policy: string) =>
+      policy.split('; ').filter((part) => !changed.has(part.split(' ')[0] ?? ''));
+
+    expect(others(reportOnly)).toEqual(others(enforced));
   });
 });
