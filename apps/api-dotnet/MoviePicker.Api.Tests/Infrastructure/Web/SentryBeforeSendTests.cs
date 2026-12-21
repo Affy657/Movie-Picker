@@ -334,9 +334,10 @@ public sealed class SentryBeforeSendTests
     [InlineData("GET /.env", 0)]
     [InlineData("GET /*", 0)]
     [InlineData("GET /fetch", 0)]
+    [InlineData("GET /api/v1/events/{slug}/stream", 0)]
     [InlineData("GET /api/v1/events/{slug}/movies", 0.1)]
     [InlineData(null, 0.1)]
-    public void SampleTrace_DropsHealthAndScannerPaths(string? name, double expected)
+    public void SampleTrace_DropsHealthScannerAndEventStreamPaths(string? name, double expected)
     {
         Assert.Equal(expected, SentryBeforeSend.SampleTrace(name));
     }

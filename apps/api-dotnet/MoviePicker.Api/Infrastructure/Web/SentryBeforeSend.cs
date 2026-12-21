@@ -88,13 +88,15 @@ internal static partial class SentryBeforeSend
         return new Breadcrumb(message ?? string.Empty, breadcrumb.Type ?? "default", data, breadcrumb.Category, breadcrumb.Level);
     }
 
+    private const string EventStreamTransaction = "GET /" + ApiRoutePrefix.V1 + "/events/{slug}/stream";
+
     internal static double SampleTrace(string? transactionName)
     {
         if (string.IsNullOrEmpty(transactionName))
             return 0.1;
         if (transactionName.Contains("/health", StringComparison.OrdinalIgnoreCase))
             return 0;
-        if (transactionName is "GET /.env" or "GET /*" or "GET /fetch")
+        if (transactionName is "GET /.env" or "GET /*" or "GET /fetch" or EventStreamTransaction)
             return 0;
         return 0.1;
     }
