@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.CspReports;
 using Sentry;
@@ -28,7 +27,7 @@ public sealed class SentryCspViolationSink : ICspViolationSink
 
     private readonly IHub _hub;
     private readonly TimeProvider _clock;
-    private readonly ConcurrentDictionary<string, DateTimeOffset> _lastCaptureByIssue = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, DateTimeOffset> _lastCaptureByIssue = new(StringComparer.Ordinal);
 
     public SentryCspViolationSink(IHub hub, TimeProvider clock)
     {
@@ -41,17 +40,19 @@ public sealed class SentryCspViolationSink : ICspViolationSink
         var sentryEvent = ToEvent(violation);
         var issue = string.Join('|', sentryEvent.Fingerprint);
         var now = _clock.GetUtcNow();
-        var due = true;
-        _lastCaptureByIssue.AddOrUpdate(
-            issue,
-            now,
-            (_, last) =>
-            {
-                due = now - last >= Window;
-                return due ? now : last;
-            });
-        if (due)
+        if (ClaimCapture(issue, now))
             _hub.CaptureEvent(sentryEvent);
+    }
+
+    private bool ClaimCapture(string issue, DateTimeOffset now)
+    {
+        lock (_lastCaptureByIssue)
+        {
+            if (_lastCaptureByIssue.TryGetValue(issue, out var last) && now - last < Window)
+                return false;
+            _lastCaptureByIssue[issue] = now;
+            return true;
+        }
     }
 
     public static SentryEvent ToEvent(CspViolation violation)

@@ -66,25 +66,31 @@ public sealed class OpenGroupAvailabilityPollHandler : IOpenGroupAvailabilityPol
             ClosesAt = AvailabilityPoll.ClosingTimeOf(slots)
         };
         var announcement = await PrepareAnnouncementAsync(group, poll, ct);
-        var opened = false;
-        QueuedNotification? queued = null;
+        var opening = new PollOpening();
         await _unitOfWork.ExecuteAsync(
             async token =>
             {
-                opened = await _groups.OpenAvailabilityPollAsync(group.Id, poll, now, token);
-                queued = opened && announcement is not null
+                opening.Opened = await _groups.OpenAvailabilityPollAsync(group.Id, poll, now, token);
+                opening.Queued = opening.Opened && announcement is not null
                     ? await _notifier.QueueForUsersAsync(announcement.Recipients, announcement.Message, token)
                     : null;
             },
             ct);
-        if (!opened)
+        if (!opening.Opened)
         {
             _ = await FriendGroupPolicy.RequireAsync(_groups, userId, groupId, ct);
             throw Errors.AvailabilityPollAlreadyOpen();
         }
 
-        await _notifier.SendAsync(queued);
+        await _notifier.SendAsync(opening.Queued);
         return GroupAvailabilityPollResponse.From(group, poll, userId, now);
+    }
+
+    private sealed class PollOpening
+    {
+        public bool Opened { get; set; }
+
+        public QueuedNotification? Queued { get; set; }
     }
 
     private sealed record PollAnnouncement(IReadOnlyList<string> Recipients, EventAudienceMessage Message);
