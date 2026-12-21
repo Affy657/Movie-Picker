@@ -33,6 +33,11 @@ jobs:
       - uses: ./.github/actions/setup-dotnet-cache
       - name: Mutation testing of Domain/ and floor gate
         run: pnpm run test:api:mutation
+      - name: Print Stryker logs
+        if: failure()
+        run: |
+          find artifacts/stryker -type f
+          find artifacts/stryker/logs -type f -exec sh -c 'echo "== $1"; grep -iE "error|exception|fail|abort" "$1" | head -80' _ {} \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
