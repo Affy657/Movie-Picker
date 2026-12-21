@@ -7,6 +7,7 @@ import AddMoviePanel from './AddMoviePanel';
 
 vi.mock('@/features/auth/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { userId: 'test-user' }, isLoading: false }),
+  useRatingScale: () => 'five',
 }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({
   useAnalytics: () => ({ track: vi.fn() }),

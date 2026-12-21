@@ -734,10 +734,10 @@ def screen_66():
         if i == 1:
             pw = (f'<div class="pw">{poster(k)}<span class="xd-rt">{b.on5(r)}{b.star(12)}</span><div class="ovl2"><a class="btn sm"{href("47-proposer-un-film")}>{b.ic("plus", 14)}Proposer</a>'
                   f'<span class="mini">{b.ic("bookmark", 14)}</span></div></div>')
-            cell = f'<div class="wlc hov xd-wc" style="order:{hole(f"o{i}", i)}">{pw}<div class="m">{f["y"]}{b.rating(f["r"])}</div></div>'
+            cell = f'<div class="wlc hov xd-wc" style="order:{hole(f"o{i}", i)}">{pw}<div class="m">{b.facts(k)}</div></div>'
         else:
             cell = (f'<div class="wlc xd-wc" style="order:{hole(f"o{i}", i)}"><a class="pw"{href("04-fiche-film")}>{poster(k)}<span class="xd-rt">{b.on5(r)}{b.star(12)}</span></a>'
-                    f'<div class="m">{f["y"]}{b.rating(f["r"])}</div></div>')
+                    f'<div class="m">{b.facts(k)}</div></div>')
         cells += when(f"c{i}", cell)
     return f'''<div class="S desk frame">{b.hdr(-1, solid=True)}<div class="xd-clip"><div class="page xd-cp">
 <a class="back"{href("07-profil")}>{b.ic("left", 16)}Retour au profil</a>
@@ -763,10 +763,10 @@ def screen_67():
         if i == 1:
             pw = (f'<div class="pw">{poster(k)}{bm}<div class="ovl2"><a class="btn sm"{href("47-proposer-un-film")}>{b.ic("plus", 14)}Proposer</a>'
                   f'<a class="mini" aria-label="Voir la fiche"{href("04-fiche-film")}>{b.ic("info", 14)}</a></div></div>')
-            cell = f'<div class="wlc hov xd-wc">{pw}<div class="m">{f["y"]}{b.rating(f["r"])}</div></div>'
+            cell = f'<div class="wlc hov xd-wc">{pw}<div class="m">{b.facts(k)}</div></div>'
         else:
             cell = (f'<div class="wlc xd-wc"><div class="pw"><a class="pw"{href("04-fiche-film")}>{poster(k)}</a>{bm}</div>'
-                    f'<div class="m">{f["y"]}{b.rating(f["r"])}</div></div>')
+                    f'<div class="m">{b.facts(k)}</div></div>')
         cells += when(f"c{i}", cell)
     seg = '<div class="seg big"><button type="button" class="on">Ajouté le</button><button type="button">Titre</button><button type="button">Année</button></div>'
     tool = (f'<div class="tool xd-tool">{search_field("Rechercher un film…", "Rechercher dans la watchlist")}'

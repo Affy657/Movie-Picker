@@ -6,9 +6,9 @@ import Chip from '@/shared/components/Chip';
 import IconButton from '@/shared/components/IconButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { Skeleton } from '@/shared/components/Skeleton';
-import { useTranslation, type Translate } from '@/shared/i18n';
+import { useTranslation } from '@/shared/i18n';
 import type { TitleSummary } from '@/shared/types/movie';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
+import { useMovieFactsText } from '@/features/movies/components/MovieFacts';
 import { posterImageSrc, posterSrcAtSize, tmdbBackdropSrcSet } from '@/shared/utils/posterUrl';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
 import {
@@ -49,11 +49,16 @@ function SpotlightCandidate({ plan, index }: Readonly<{ plan: SpotlightRowPlan; 
   ) : null;
 }
 
-function spotlightFacts(title: TitleSummary, details: MovieDetails | undefined, t: Translate) {
-  const runtime = formatRuntimeMinutes(details?.runtimeMinutes ?? title.runtimeMinutes);
+function useSpotlightFacts(title: TitleSummary, details: MovieDetails | undefined) {
+  const { t } = useTranslation();
+  const facts = useMovieFactsText({
+    year: title.year,
+    runtimeMinutes: details?.runtimeMinutes ?? title.runtimeMinutes,
+    voteAverage: details?.voteAverage ?? title.voteAverage,
+  });
   const genres = (details?.genres ?? []).slice(0, SPOTLIGHT_GENRES).join(', ');
   const director = details?.director ? t('home.feed.by', { name: details.director }) : null;
-  return [title.year, runtime, genres, director].filter(Boolean).join(', ');
+  return [...facts, genres, director].filter(Boolean).join(', ');
 }
 
 function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
@@ -67,6 +72,7 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
   const poster = posterSrcAtSize(posterImageSrc(title.posterPath), 'w342');
   const backdrop = details?.backdropPath ?? null;
   const inWatchlist = library.has(title);
+  const facts = useSpotlightFacts(title, details);
 
   return (
     <section className={styles.spotlight} aria-labelledby={headingId}>
@@ -91,7 +97,7 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
         <h2 id={headingId} className={styles.title}>
           {title.title}
         </h2>
-        <p className={styles.facts}>{spotlightFacts(title, details, t)}</p>
+        <p className={styles.facts}>{facts}</p>
         {details?.overview ? <p className={styles.overview}>{details.overview}</p> : null}
         <div className={styles.actions}>
           {video ? (

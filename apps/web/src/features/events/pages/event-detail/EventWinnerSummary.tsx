@@ -426,12 +426,7 @@ function WinnerBody({
       <p className={styles.overline}>{heading}</p>
       <h2 className={styles.title}>{keepPunctuationAttached(movie.title)}</h2>
       <div className={styles.meta}>
-        <NightMovieFacts
-          movie={movie}
-          scale={scale}
-          letterboxd={letterboxdRatings}
-          className={styles.facts}
-        />
+        <NightMovieFacts movie={movie} letterboxd={letterboxdRatings} className={styles.facts} />
         <ProposerBadge
           avatarId={avatarId}
           frame={frame}

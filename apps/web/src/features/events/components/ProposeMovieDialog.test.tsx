@@ -61,6 +61,7 @@ vi.mock('@/features/events/hooks/useGroupWatchlist', () => ({
 
 vi.mock('@/features/auth/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { userId: 'u1', ratingScale: 'ten' }, isLoading: false }),
+  useRatingScale: () => 'ten',
 }));
 
 vi.mock('@/shared/hooks/useAnalytics', () => ({

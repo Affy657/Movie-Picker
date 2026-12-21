@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { CalendarPlus, Clock, Dices, Film, Star } from 'lucide-react';
+import { CalendarPlus, Dices, Film } from 'lucide-react';
 import Button from '@/shared/components/Button';
 import Chip from '@/shared/components/Chip';
 import LinkButton from '@/shared/components/LinkButton';
@@ -11,15 +11,13 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useTranslation } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
-import type { RatingScale } from '@/shared/types/theme';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
-import { formatTmdbVote } from '@/shared/utils/formatTmdbVote';
 import { posterImageSrc, tmdbPosterSrcForListDisplay } from '@/shared/utils/posterUrl';
 import { randomIndex } from '@/shared/utils/random';
 import type { LibraryEntry } from '@/features/library/hooks/useLibraryToolbar';
 import { useRandomPick } from '@/features/library/hooks/useRandomPick';
 import type { PickIndex } from '@/features/library/utils/randomPick';
 import { watchlistItemKey } from '@/features/movies/utils/watchlistItemKey';
+import { useFactTitle, useMovieFacts } from '@/features/movies/components/MovieFacts';
 import styles from './RandomPickDialog.module.css';
 
 export type RandomPickScope = 'list' | 'selection';
@@ -28,7 +26,6 @@ interface RandomPickDialogProps {
   open?: boolean;
   items: readonly LibraryEntry[];
   scope: RandomPickScope;
-  ratingScale?: RatingScale;
   onClose: () => void;
   onPropose: (item: LibraryEntry) => void;
   onOpenDetails: (item: LibraryEntry) => void;
@@ -67,37 +64,27 @@ function useLiveRegionReady() {
 
 function DrawnFacts({
   item,
-  ratingScale,
   onOpenDetails,
 }: Readonly<{
   item: LibraryEntry;
-  ratingScale?: RatingScale;
   onOpenDetails: (item: LibraryEntry) => void;
 }>) {
-  const { t, locale } = useTranslation();
-  const vote = formatTmdbVote(item.voteAverage, ratingScale, locale);
-  const runtime = formatRuntimeMinutes(item.runtimeMinutes);
+  const { t } = useTranslation();
+  const facts = useMovieFacts(item);
+  const titleOf = useFactTitle();
   return (
     <>
       <h3 className={styles.title}>{item.title}</h3>
       <p className={styles.meta}>
-        {item.year ? <span>{item.year}</span> : null}
+        {facts.map((fact) => (
+          <span key={fact.kind} title={titleOf(fact)}>
+            {fact.label}
+          </span>
+        ))}
         {item.mediaType === 'tv' ? (
           <Chip size="sm" tone="muted">
             {t('movies.list.tvBadge')}
           </Chip>
-        ) : null}
-        {vote ? (
-          <span>
-            <Star size={ICON_SIZE.sm} aria-hidden />
-            {vote}
-          </span>
-        ) : null}
-        {runtime ? (
-          <span>
-            <Clock size={ICON_SIZE.sm} aria-hidden />
-            {runtime}
-          </span>
         ) : null}
       </p>
       <LinkButton className={styles.details} onClick={() => onOpenDetails(item)}>
@@ -140,7 +127,6 @@ export default function RandomPickDialog({
   open = true,
   items,
   scope,
-  ratingScale,
   onClose,
   onPropose,
   onOpenDetails,
@@ -187,7 +173,7 @@ export default function RandomPickDialog({
             <Skeleton variant="block" className={styles.skeletonMeta} />
           </>
         ) : (
-          <DrawnFacts item={drawn} ratingScale={ratingScale} onOpenDetails={onOpenDetails} />
+          <DrawnFacts item={drawn} onOpenDetails={onOpenDetails} />
         )}
         <p className="visually-hidden" aria-live="polite">
           {announceReady && !shuffling

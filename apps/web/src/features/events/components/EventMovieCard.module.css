@@ -80,18 +80,6 @@
   white-space: nowrap;
 }
 
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.star {
-  flex-shrink: 0;
-  color: var(--color-rating);
-  fill: currentColor;
-}
-
 .tag {
   padding: var(--space-0-5) var(--space-1-5);
   border-radius: var(--radius-xs);

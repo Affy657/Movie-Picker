@@ -570,7 +570,6 @@ export default function ListMoviesPage<T extends LibraryEntry>({
         onProposeToEvent={() => setProposeTarget(item)}
         onOpenDetails={() => openMoviePage(item)}
         onOpenAvailability={() => openMoviePage(item)}
-        ratingScale={user?.ratingScale}
       />
     );
   };
@@ -735,7 +734,6 @@ export default function ListMoviesPage<T extends LibraryEntry>({
           open={proposeTarget === null}
           items={randomPickItems}
           scope={randomPick.scope}
-          ratingScale={user?.ratingScale}
           onClose={closeRandomPick}
           onPropose={setProposeTarget}
           onOpenDetails={openDrawnMoviePage}

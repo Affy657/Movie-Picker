@@ -9,7 +9,6 @@ import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import Card from '@/shared/components/Card';
 import InlineError from '@/shared/components/InlineError';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import type { RatingScale } from '@/shared/types/theme';
 import { posterImageSrc } from '@/shared/utils/posterUrl';
 import MoviePreviewRow from '@/features/movies/components/MoviePreviewRow';
 import MovieBrowseCard, {
@@ -33,7 +32,6 @@ interface Props {
   isMobile: boolean;
   wide: boolean;
   library: MovieLibraryActions;
-  ratingScale?: RatingScale;
   onOpenDetails: (item: UserWatchlistItem) => void;
 }
 
@@ -56,7 +54,6 @@ export default function ProfileWatchlistPreview({
   isMobile,
   wide,
   library,
-  ratingScale,
   onOpenDetails,
 }: Readonly<Props>) {
   const { t } = useTranslation();
@@ -122,7 +119,6 @@ export default function ProfileWatchlistPreview({
           <MovieBrowseCard
             key={`${item.mediaType}|${item.tmdbId}`}
             item={item}
-            ratingScale={ratingScale}
             hasHover={library.hasHover}
             isLoggedIn={library.isLoggedIn}
             inWatchlist={library.has(item)}

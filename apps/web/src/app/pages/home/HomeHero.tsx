@@ -15,9 +15,9 @@ import AvatarStack from '@/shared/components/AvatarStack';
 import EventLifecyclePill from '@/shared/components/EventLifecyclePill';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
-import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
+import { useLocale, useTranslation } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
+import { useMovieFactsText } from '@/features/movies/components/MovieFacts';
 import { normalizeMyEventLifecycle } from '@/shared/utils/myEventLifecycle';
 import { posterImageSrc, posterSrcAtSize, tmdbBackdropSrcSet } from '@/shared/utils/posterUrl';
 import { ROUTES } from '@/app/routes';
@@ -99,8 +99,9 @@ function NoNightHero() {
 
 type Trailer = { open: () => void } | null;
 
-function winnerFacts(winner: MyEventWinnerMovie, details: MovieDetails | undefined, t: Translate) {
-  const length =
+function useWinnerFacts(winner: MyEventWinnerMovie, details: MovieDetails | undefined) {
+  const { t } = useTranslation();
+  const seasons =
     winner.mediaType === 'tv' && details?.seasonCount
       ? pluralizeCount(
           details.seasonCount,
@@ -108,8 +109,15 @@ function winnerFacts(winner: MyEventWinnerMovie, details: MovieDetails | undefin
           'movies.details.seasonsMany',
           t
         )
-      : formatRuntimeMinutes(details?.runtimeMinutes);
-  return [winner.year, length].filter(Boolean).join(', ');
+      : null;
+  return useMovieFactsText(
+    {
+      year: winner.year,
+      runtimeMinutes: details?.runtimeMinutes,
+      voteAverage: details?.voteAverage,
+    },
+    { length: seasons }
+  ).join(', ');
 }
 
 function WinnerFilm({
@@ -125,7 +133,7 @@ function WinnerFilm({
 }>) {
   const { t } = useTranslation();
   const poster = posterSrcAtSize(posterImageSrc(winner.posterPath), 'w342');
-  const facts = winnerFacts(winner, details, t);
+  const facts = useWinnerFacts(winner, details);
   const still = details?.backdropPath ?? null;
 
   return (

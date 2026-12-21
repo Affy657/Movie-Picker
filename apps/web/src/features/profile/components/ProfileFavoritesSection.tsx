@@ -11,14 +11,12 @@ import Chip from '@/shared/components/Chip';
 import { buttonClass } from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import type { FavoriteTitle } from '@/shared/types/movie';
-import type { RatingScale } from '@/shared/types/theme';
 import styles from './ProfileFavoritesSection.module.css';
 
 interface Props {
   favorites: readonly FavoriteTitle[];
   isOwnProfile: boolean;
   library: MovieLibraryActions;
-  ratingScale?: RatingScale;
   onOpenDetails: (favorite: FavoriteTitle) => void;
 }
 
@@ -63,7 +61,6 @@ export default function ProfileFavoritesSection({
   favorites,
   isOwnProfile,
   library,
-  ratingScale,
   onOpenDetails,
 }: Readonly<Props>) {
   const { t } = useTranslation();
@@ -83,7 +80,6 @@ export default function ProfileFavoritesSection({
           <MovieBrowseCard
             key={`${item.mediaType}|${item.tmdbId}`}
             item={item}
-            ratingScale={ratingScale}
             hasHover={library.hasHover}
             isLoggedIn={library.isLoggedIn}
             inWatchlist={library.has(item)}

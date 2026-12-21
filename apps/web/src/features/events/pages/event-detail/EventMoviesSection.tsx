@@ -292,7 +292,6 @@ export default function EventMoviesSection({
   const isFinished = !!event.isFinished;
   const hidesAddedOrder = !!event.config?.anonymousProposals;
   const { user } = useAuth();
-  const ratingScale = user?.ratingScale;
   const { t } = useTranslation();
   const { isMobile, layout, compactRows } = useMoviesLayout(viewMode);
   useIdlePrefetch(ADD_MOVIE_CHUNKS);
@@ -415,7 +414,6 @@ export default function EventMoviesSection({
     refresh: refreshAll,
     participantAvatars,
     participantAvatarsByPseudo,
-    ratingScale,
     ratingOf,
     letterboxdRatings: !!event.config?.letterboxdRatings,
     viewMode: layout,

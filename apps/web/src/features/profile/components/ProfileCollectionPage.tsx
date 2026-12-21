@@ -240,7 +240,6 @@ export default function ProfileCollectionPage<T extends TitleSummary>({
               <MovieBrowseCard
                 key={itemKey(item)}
                 item={item}
-                ratingScale={user?.ratingScale}
                 hasHover={hasHover}
                 isLoggedIn={isLoggedIn}
                 inWatchlist={watchlist.has(item)}

@@ -78,11 +78,6 @@ def stack(keys, size=28, cls=""):
     return '<span class="stack">' + "".join(av(k, size, cls) for k in keys) + "</span>"
 
 
-def meta(fid, sep=""):
-    f = FILMS[fid]
-    return f'<span>{f["y"]}</span><span>{f["d"]}</span><span>★ {f["r"]}</span>'
-
-
 def sbar():
     return '<div class="sbar"><span>21:04</span><span class="sig"><b></b><b class="bat"></b></span></div>'
 

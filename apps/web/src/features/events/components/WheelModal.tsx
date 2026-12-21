@@ -2,7 +2,6 @@ import confetti from 'canvas-confetti';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Disc3, Film, Volume2, VolumeX, X } from 'lucide-react';
 import type { MovieData } from '@/shared/types/movie';
-import type { RatingScale } from '@/shared/types/theme';
 import WatchProviderChips from '@/features/movies/components/WatchProviderChips';
 import { NightMovieFacts } from '@/features/movies/components/MovieFacts';
 import TriggerWarnings from '@/features/movies/components/TriggerWarnings';
@@ -73,7 +72,6 @@ interface WheelModalProps {
   skipSpin?: boolean;
   winnerCount?: number;
   remainingDraws?: number;
-  ratingScale?: RatingScale;
   letterboxdRatings?: boolean;
   spunHere?: boolean;
 }
@@ -94,7 +92,6 @@ export default function WheelModal({
   skipSpin = false,
   winnerCount = 1,
   remainingDraws = 0,
-  ratingScale,
   letterboxdRatings = false,
   spunHere = false,
 }: Readonly<WheelModalProps>) {
@@ -339,7 +336,6 @@ export default function WheelModal({
                 <p className={styles.winnerTitle}>{keepPunctuationAttached(winner.title)}</p>
                 <NightMovieFacts
                   movie={winner}
-                  scale={ratingScale}
                   letterboxd={letterboxdRatings}
                   className={styles.winnerFacts}
                 />

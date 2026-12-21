@@ -607,7 +607,7 @@ def preview_card():
     rows = ""
     for k, up in [("orbite", 4), ("projo", 3), ("kyoto", 2)]:
         f = FILMS[k]
-        rows += (f'<div class="xe-pvr"><span class="xe-pvp">{b.poster(k)}</span><span><b>{f["t"]}</b><span>{f["y"]}, {f["d"]}</span></span>'
+        rows += (f'<div class="xe-pvr"><span class="xe-pvp">{b.poster(k)}</span><span><b>{f["t"]}</b><span>{b.facts_text(k)}</span></span>'
                  f'<span class="vb">{ic("up", 12)}{up}</span></div>')
     return f'''<div class="xe-pvw"><article class="xe-pv"><div class="xe-pvbar"><i></i><i></i><i></i><span>movie-picker.fr/e/chez-lea</span></div>
 <div class="xe-pvb"><b class="xe-pvt">Soirée film chez Léa</b><div class="xe-pvm"><span>Vendredi 21h00</span><span class="chip">Votes ouverts</span></div>

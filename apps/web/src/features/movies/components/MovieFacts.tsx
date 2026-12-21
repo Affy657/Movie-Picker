@@ -1,60 +1,83 @@
 import type { MovieData } from '@/shared/types/movie';
-import type { RatingScale } from '@/shared/types/theme';
-import { useTranslation } from '@/shared/i18n';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
-import { formatTmdbVote } from '@/shared/utils/formatTmdbVote';
+import { useTranslation, type TranslationKey } from '@/shared/i18n';
+import { useRatingScale } from '@/features/auth/contexts/AuthContext';
+import {
+  movieFacts,
+  type MovieFact,
+  type MovieFactsOptions,
+  type MovieFactsSource,
+} from '@/features/movies/utils/movieFacts';
 import {
   LETTERBOXD_TO_RATING,
   useLetterboxdRating,
 } from '@/features/movies/hooks/useLetterboxdRating';
 
-type Props = {
-  movie: Pick<MovieData, 'year' | 'runtimeMinutes' | 'voteAverage'>;
-  scale?: RatingScale;
+export type RatingSource = 'tmdb' | 'letterboxd';
+
+type Props = MovieFactsOptions & {
+  movie: MovieFactsSource;
+  ratingSource?: RatingSource;
   className?: string;
 };
 
-type RatedMovie = Props['movie'] & Pick<MovieData, 'tmdbId' | 'mediaType'>;
+type RatedMovie = MovieFactsSource & Pick<MovieData, 'tmdbId' | 'mediaType'>;
 
-type FactsProps = Props & { rating: number | null | undefined; ratingTitle: string };
+const RATING_TITLE: Record<RatingSource, TranslationKey> = {
+  tmdb: 'movies.list.tmdbVoteTitle',
+  letterboxd: 'movies.list.letterboxdVoteTitle',
+};
 
-function Facts({ movie, scale, className, rating, ratingTitle }: Readonly<FactsProps>) {
-  const { t, locale } = useTranslation();
-  const runtime = formatRuntimeMinutes(movie.runtimeMinutes);
-  const vote = formatTmdbVote(rating, scale, locale);
-  if (!movie.year && !runtime && !vote) return null;
-  return (
-    <span className={className}>
-      {movie.year ? <span>{movie.year}</span> : null}
-      {runtime ? <span title={t('movies.list.runtimeTitle')}>{runtime}</span> : null}
-      {vote ? <span title={ratingTitle}>{vote}</span> : null}
-    </span>
-  );
+export function useMovieFacts(movie: MovieFactsSource, options: MovieFactsOptions = {}) {
+  const { locale } = useTranslation();
+  return movieFacts(movie, useRatingScale(), locale, options);
 }
 
-export default function MovieFacts(props: Readonly<Props>) {
+export function useMovieFactsText(movie: MovieFactsSource, options: MovieFactsOptions = {}) {
+  return useMovieFacts(movie, options).map((fact) => fact.label);
+}
+
+export function useFactTitle(ratingSource: RatingSource = 'tmdb') {
   const { t } = useTranslation();
+  return (fact: MovieFact): string | undefined => {
+    if (fact.kind === 'rating') return t(RATING_TITLE[ratingSource]);
+    if (fact.kind === 'length' && fact.label) return t('movies.list.runtimeTitle');
+    return undefined;
+  };
+}
+
+export default function MovieFacts({
+  movie,
+  ratingSource = 'tmdb',
+  className,
+  length,
+}: Readonly<Props>) {
+  const facts = useMovieFacts(movie, { length });
+  const titleOf = useFactTitle(ratingSource);
+  if (facts.length === 0) return null;
   return (
-    <Facts
-      {...props}
-      rating={props.movie.voteAverage}
-      ratingTitle={t('movies.list.tmdbVoteTitle')}
-    />
+    <span className={className}>
+      {facts.map((fact) => (
+        <span key={fact.kind} title={titleOf(fact)}>
+          {fact.label}
+        </span>
+      ))}
+    </span>
   );
 }
 
 export function LetterboxdMovieFacts({
   movie,
   ...props
-}: Readonly<Omit<Props, 'movie'> & { movie: RatedMovie }>) {
-  const { t } = useTranslation();
+}: Readonly<Omit<Props, 'movie' | 'ratingSource'> & { movie: RatedMovie }>) {
   const letterboxd = useLetterboxdRating(movie.tmdbId, movie.mediaType ?? 'movie');
   return (
-    <Facts
+    <MovieFacts
       {...props}
-      movie={movie}
-      rating={letterboxd ? letterboxd.average * LETTERBOXD_TO_RATING : null}
-      ratingTitle={t('movies.list.letterboxdVoteTitle')}
+      ratingSource="letterboxd"
+      movie={{
+        ...movie,
+        voteAverage: letterboxd ? letterboxd.average * LETTERBOXD_TO_RATING : null,
+      }}
     />
   );
 }
@@ -62,6 +85,6 @@ export function LetterboxdMovieFacts({
 export function NightMovieFacts({
   letterboxd,
   ...props
-}: Readonly<Omit<Props, 'movie'> & { movie: RatedMovie; letterboxd: boolean }>) {
+}: Readonly<Omit<Props, 'movie' | 'ratingSource'> & { movie: RatedMovie; letterboxd: boolean }>) {
   return letterboxd ? <LetterboxdMovieFacts {...props} /> : <MovieFacts {...props} />;
 }

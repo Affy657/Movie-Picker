@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Film } from 'lucide-react';
 import type { MovieSearchItem } from '@/features/movies/api/moviesApi';
 import { useTranslation } from '@/shared/i18n';
-import type { RatingScale } from '@/shared/types/theme';
 import { posterImageSrc, tmdbPosterSrcForListDisplay } from '@/shared/utils/posterUrl';
 import { safeTmdbWatchUrl } from '@/shared/utils/isSafeTmdbWatchPageUrl';
 import Chip from '@/shared/components/Chip';
@@ -17,7 +16,6 @@ type Props = {
   action: ReactNode;
   status?: ReactNode;
   showAvailability?: boolean;
-  ratingScale?: RatingScale;
   onOpen?: (trigger: HTMLElement) => void;
 };
 
@@ -26,7 +24,6 @@ export default function MovieSearchRow({
   action,
   status,
   showAvailability = true,
-  ratingScale,
   onOpen,
 }: Readonly<Props>) {
   const { t } = useTranslation();
@@ -68,7 +65,7 @@ export default function MovieSearchRow({
         ) : (
           <span className={styles.title}>{title}</span>
         )}
-        <MovieFacts movie={item} scale={ratingScale} className={styles.facts} />
+        <MovieFacts movie={item} className={styles.facts} />
         {status}
         {showAvailability ? (
           <StreamingStatus

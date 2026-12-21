@@ -448,7 +448,6 @@ export default function ShowcaseListPage({ variant }: Readonly<Props>) {
                 onToggleWatchlist={() => watchlist.toggle(item)}
                 onOpenDetails={() => openMoviePage(item)}
                 onProposeToEvent={() => setProposeTarget(item)}
-                ratingScale={user?.ratingScale}
                 leadingBadge={rankBadge(item.rank, t)}
                 showCaption={isSearch}
               />

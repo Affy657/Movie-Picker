@@ -95,7 +95,7 @@ def search_rows():
     out = ""
     for i, fid in enumerate(SEARCH):
         f = FILMS[fid]
-        meta = f'{f["y"]}, {f["g"]}, {f["d"]}'
+        meta = b.facts_text(fid, f["g"])
         chips = "".join(f'<span class="xc-pv">{p}</span>' for p in PROV[fid])
         if fid in LISTED:
             row = (f'<div class="xc-sr dis"><span class="xc-sp">{poster(fid)}</span><span class="xc-sb"><b>{f["t"]}</b><span class="xc-sm">{meta}</span>'
@@ -943,7 +943,7 @@ def rating_notes(rows, me=None, me_html=None):
 def film_row(rank, fid, by, up, down, sc, mine, tail="", cls="", extra=""):
     f = FILMS[fid]
     return (f'<div class="xc-lrow {cls}"><span class="xc-rk">{rank}</span><a class="xc-lpo"{href("04-fiche-film")}>{poster(fid)}</a>'
-            f'<div class="xc-lm"><b>{f["t"]}</b><span>{av(by, 16)}{name_of(by)}<em>{f["y"]}, {f["d"]}</em></span></div>'
+            f'<div class="xc-lm"><b>{f["t"]}</b><span>{av(by, 16)}{name_of(by)}<em>{b.facts_text(fid)}</em></span></div>'
             f'<div class="xc-lv">{b.vote(up, down, mine)}</div><span class="xc-ls {b.foundation.score_cls(sc)}">{b.score_txt(sc)}</span>{tail}{extra}</div>')
 
 
@@ -1080,7 +1080,7 @@ def screen_89():
         vals = [v for _, v in rows if v is not None]
         avg = fmt(sum(vals) / len(vals) / 2)
         me_html = f'<span class="xc-pend2">{hole(f"me{j}", "Pas encore noté")}</span>'
-        body = f'''<div class="xc-wb"><div class="ov">Les 2 films de la soirée</div><h2 class="disp">{f["t"]}</h2><div class="xc-rf"><span>{f["y"]}</span><span>{f["d"]}</span></div>
+        body = f'''<div class="xc-wb"><div class="ov">Les 2 films de la soirée</div><h2 class="disp">{f["t"]}</h2><div class="xc-rf">{b.facts(fid)}</div>
 <div class="xc-by">{av(by, 18)}<span>Proposé par {name_of(by)}</span></div><div class="xc-score"><b class="disp">{avg}</b>{b.star(20)}<span>{len(vals)} notes</span></div>
 {when(f"toR{j}", f'<button type="button" class="btn full xc-rate"{on(f"rate{j}")}>{b.star(16)}Noter ce film</button>')}
 <div class="xc-wbb"><a class="btn gl"{href("17-m-fiche-film")}>{ic("info", 16)}Voir la fiche du film</a><a class="btn gh"{href("60-m-recap")}>Voir le recap{ic("right", 15)}</a></div></div>{rating_notes(rows, me="adrien", me_html=me_html)}'''
@@ -1088,7 +1088,7 @@ def screen_89():
     stage = ""
     for j, (fid, by, rows) in enumerate(WIN2):
         f = FILMS[fid]
-        stage += when(f"d{j}", f'<div class="xc-pbg">{poster(fid)}</div><div class="xc-dfilm"><span class="xc-dpo">{poster(fid)}</span><div><h2 class="disp">{f["t"]}</h2><div class="xc-rf"><span>{f["y"]}</span><span>{f["d"]}</span></div></div></div>', False)
+        stage += when(f"d{j}", f'<div class="xc-pbg">{poster(fid)}</div><div class="xc-dfilm"><span class="xc-dpo">{poster(fid)}</span><div><h2 class="disp">{f["t"]}</h2><div class="xc-rf">{b.facts(fid)}</div></div></div>', False)
     acts = (when("noDraft", f'<button type="button" class="btn gh xc-wide"{on("next")}>{hole("skipL", "Passer ce film")}</button>')
             + when("hasDraft", f'<button type="button" class="btn gh"{on("clr")}>Effacer</button><button type="button" class="btn xc-wide"{on("next")}>{hole("nextL", "Film suivant")}</button>', False))
     dlg = when("dlg", f'''<div class="xc-rdlg"><div class="xc-rdst"><button type="button" class="ib s close xc-rdx" aria-label="Fermer"{on("close")}>{ic("x", 16)}</button>

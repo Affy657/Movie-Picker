@@ -103,7 +103,7 @@ def sort_chips(labels, static_idx=0, static_dir="desc"):
 
 def card(k, slug, cls="", badge="", over="", meta=None, after=""):
     f = FILMS[k]
-    m = meta if meta is not None else f'<span>{f["y"]}</span>{b.rating(f["r"])}'
+    m = meta if meta is not None else b.facts(k)
     return (f'<div class="xb-cd {cls}"><div class="xb-pw"><a class="xb-pl" aria-label="Voir la fiche de {f["t"]}"{b.href(slug)}>{b.poster(k)}</a>{badge}{over}</div>'
             f'{after}<div class="xb-m">{m}</div></div>')
 
@@ -153,8 +153,7 @@ GS35 = [GENRES.index("Science-fiction")]
 
 
 def meta3(k):
-    f = FILMS[k]
-    return f'<span>{f["y"]}</span>{b.rating(f["r"])}<span>{f["d"]}</span>'
+    return b.facts(k)
 
 
 def list_static(k, gs=()):
@@ -331,7 +330,7 @@ def adv_panel(av0, mob=False):
 
 def add_row(k, i, mob=False):
     f, x = FILMS[k], X[k]
-    meta = f'{f["y"]}, {", ".join(x["gen"][:2])}, {f["d"]}'
+    meta = b.facts_text(k, ", ".join(x["gen"][:2]))
     btn = (b.when(f"na{i}", f'<button type="button" class="btn gl sm" aria-label="Ajouter « {f["t"]} »"{b.on(f"add{i}")}>{ic("plus", 15)}Ajouter</button>', not AD0[k])
            + b.when(f"ad{i}", f'<span class="btn gl sm xb-done" title="Déjà dans la liste">{ic("check", 15)}Déjà dans la liste</span>', AD0[k]))
     if mob:
@@ -712,7 +711,7 @@ def screen_38():
         f, x = FILMS[k], X[k]
         rows += (f'<div class="xb-lr {b.hole(f"ro{i}", f"xb-o{i}")}"><span class="xb-n disp" aria-label="Film {i + 1} de la saga">{i + 1}</span>'
                  f'<a class="xb-lp"{b.href("04-fiche-film")}>{b.poster(k)}</a>'
-                 f'<div class="xb-li"><a class="xb-lt"{b.href("04-fiche-film")}>{f["t"]}</a><div class="xb-lm"><span>{f["y"]}</span>{b.rating(f["r"])}<span>{f["d"]}</span><span>{", ".join(x["gen"][:2])}</span></div><p>{SYN[k]}</p></div>'
+                 f'<div class="xb-li"><a class="xb-lt"{b.href("04-fiche-film")}>{f["t"]}</a><div class="xb-lm">{b.facts(k)}<span>{", ".join(x["gen"][:2])}</span></div><p>{SYN[k]}</p></div>'
                  f'<div class="xb-la"><a class="btn gl sm"{b.href("02-soiree")}>{ic("plus", 15)}Proposer</a>'
                  f'<button type="button" class="ib xb-bk {b.hole(f"bk{i}", "on" if i == 1 else "")}" aria-label="Ma liste"{b.on(f"tb{i}")}>{ic("bookmark", 17)}</button>'
                  f'<a class="ib" aria-label="Voir la fiche de {f["t"]}"{b.href("04-fiche-film")}>{ic("info", 17)}</a></div></div>')
@@ -909,8 +908,9 @@ def pick_slot(mob=False):
 
 def pick_facts(slug, mob=False):
     f = FILMS[POOL[0]]
-    facts = (f'<h3 class="disp xb-rt">{b.hole("ttl", f["t"])}</h3><div class="xb-rm"><span>{b.hole("yr", f["y"])}</span>{b.rating(b.hole("vt", f["r"]))}'
-             f'<span>{ic("clock", 14)}{b.hole("du", f["d"])}</span></div><a class="xb-det"{b.href(slug)}>{ic("info", 15)}Voir les détails</a>')
+    yr, du, vt = b.fact_labels(POOL[0])
+    facts = (f'<h3 class="disp xb-rt">{b.hole("ttl", f["t"])}</h3><div class="xb-rm"><span>{b.hole("yr", yr)}</span>'
+             f'<span>{b.hole("du", du)}</span><span>{b.hole("vt", vt)}</span></div><a class="xb-det"{b.href(slug)}>{ic("info", 15)}Voir les détails</a>')
     skel = '<span class="xb-sk"></span><span class="xb-sk s"></span>'
     return b.when("ns", facts) + b.when("sh", skel, False)
 
@@ -954,7 +954,7 @@ UNMOUNT = "componentWillUnmount() {\nclearTimeout(this.tm);\n}\n"
 
 
 def pick_js():
-    return b.component(PICK_JS.replace("__P__", js([dict(t=FILMS[k]["t"], y=FILMS[k]["y"], r=b.on5(FILMS[k]["r"]), d=FILMS[k]["d"]) for k in POOL])), UNMOUNT)
+    return b.component(PICK_JS.replace("__P__", js([dict(zip(("t", "y", "d", "r"), (FILMS[k]["t"], *b.fact_labels(k)))) for k in POOL])), UNMOUNT)
 
 
 def screen_42():
@@ -991,7 +991,7 @@ def m_list():
     for i, k in enumerate(WL44):
         f = FILMS[k]
         badge = '<span class="badge">Série</span>' if k in WL44_TV else ""
-        meta = f'<span>{f["y"]}</span>{b.rating(f["r"])}<span>{f["d"]}</span>'
+        meta = b.facts(k)
         cells += b.when(f"c{i}", card(k, "17-m-fiche-film", badge=badge, meta=meta))
     if b.DC:
         inp = f'<input class="xb-in" value="{b.hx("q")}" onChange="{b.hx("onQ")}" placeholder="Rechercher dans ma liste…" aria-label="Rechercher dans ma liste">'
