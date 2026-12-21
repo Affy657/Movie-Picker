@@ -87,6 +87,7 @@ public static class RateLimitingExtensions
     public const string BannerPhotosPolicy = "banner-photos-get";
     public const string ProfilePhotoReportPolicy = "profile-photo-report";
     public const string UsageCountPolicy = "usage-count";
+    public const string CspReportPolicy = "csp-report";
     public const string AssistantOAuthPolicy = "assistant-oauth";
     public const string AssistantMcpPolicy = "assistant-mcp";
 
@@ -181,6 +182,7 @@ public static class RateLimitingExtensions
         new(BannerPhotosPolicy, 300, 1),
         new(ProfilePhotoReportPolicy, 5, 60),
         new(UsageCountPolicy, 60, 1, QuotaScope.Address),
+        new(CspReportPolicy, 30, 1, QuotaScope.Address),
         new(AssistantOAuthPolicy, 120, 1, QuotaScope.Address),
         new(AssistantMcpPolicy, 120, 1)
     ];

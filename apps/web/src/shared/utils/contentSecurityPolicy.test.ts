@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import {
   buildContentSecurityPolicy,
   buildReportOnlyContentSecurityPolicy,
+  CSP_REPORT_PATH,
   inlineScriptHashes,
   inlineStyleHashes,
   reportingEndpointsHeader,
-  sentrySecurityReportUri,
   toApiOrigin,
   toSentryIngestOrigin,
 } from '@/shared/utils/contentSecurityPolicy';
@@ -194,48 +194,22 @@ describe('inlineStyleHashes', () => {
   });
 });
 
-describe('sentrySecurityReportUri', () => {
-  it('points at the security endpoint of the project the DSN names', () => {
-    expect(sentrySecurityReportUri(PROD_DSN, 'staging', 'abc123def')).toBe(
-      'https://o4507.ingest.de.sentry.io/api/4508/security/?sentry_key=abc123&sentry_environment=staging&sentry_release=abc123def'
-    );
-  });
-
-  it('leaves the release out when the build has none', () => {
-    expect(sentrySecurityReportUri(PROD_DSN, 'production', '')).toBe(
-      'https://o4507.ingest.de.sentry.io/api/4508/security/?sentry_key=abc123&sentry_environment=production'
-    );
-  });
-
-  it.each([
-    '',
-    'pas-une-url',
-    'https://o4507.ingest.de.sentry.io/4508',
-    'https://abc@o1.ingest.sentry.io/',
-  ])('returns an empty string for a DSN without key or project: %s', (dsn) => {
-    expect(sentrySecurityReportUri(dsn, 'production', 'abc')).toBe('');
-  });
-});
-
 describe('reportingEndpointsHeader', () => {
-  it('names the endpoint the report-to directive refers to', () => {
-    expect(reportingEndpointsHeader('https://report.example/a?b=1&c=2')).toBe(
-      'csp="https://report.example/a?b=1&c=2"'
-    );
+  it('names the API route the report-to directive refers to, served under the site itself', () => {
+    expect(CSP_REPORT_PATH).toBe('/api/v1/csp-reports');
+    expect(reportingEndpointsHeader()).toBe('csp="/api/v1/csp-reports"');
   });
 });
 
 describe('buildReportOnlyContentSecurityPolicy', () => {
   const apiOrigin = toApiOrigin(PROD_API);
   const sentryOrigin = toSentryIngestOrigin(PROD_DSN);
-  const reportUri = sentrySecurityReportUri(PROD_DSN, 'production', 'abc');
   const enforced = buildContentSecurityPolicy(apiOrigin, sentryOrigin, ["'sha256-script='"]);
   const reportOnly = buildReportOnlyContentSecurityPolicy({
     apiOrigin,
     sentryOrigin,
     inlineScripts: ["'sha256-script='"],
     inlineStyles: ["'sha256-style1='", "'sha256-style2='"],
-    reportUri,
   });
 
   it('allows the inline style elements by their hash only', () => {
@@ -252,8 +226,8 @@ describe('buildReportOnlyContentSecurityPolicy', () => {
     expect(directive(reportOnly, 'frame-ancestors')).toBe("frame-ancestors 'none'");
   });
 
-  it('sends the reports to Sentry through both reporting mechanisms', () => {
-    expect(directive(reportOnly, 'report-uri')).toBe(`report-uri ${reportUri}`);
+  it('sends the reports to the API, which masks their secrets, through both mechanisms', () => {
+    expect(directive(reportOnly, 'report-uri')).toBe('report-uri /api/v1/csp-reports');
     expect(directive(reportOnly, 'report-to')).toBe('report-to csp');
   });
 
@@ -269,19 +243,5 @@ describe('buildReportOnlyContentSecurityPolicy', () => {
       policy.split('; ').filter((part) => !changed.has(part.split(' ')[0] ?? ''));
 
     expect(others(reportOnly)).toEqual(others(enforced));
-  });
-
-  it('reports nowhere without a reporting endpoint', () => {
-    const silent = buildReportOnlyContentSecurityPolicy({
-      apiOrigin,
-      sentryOrigin,
-      inlineScripts: [],
-      inlineStyles: [],
-      reportUri: '',
-    });
-
-    expect(silent).not.toContain('report-uri');
-    expect(silent).not.toContain('report-to');
-    expect(directive(silent, 'style-src')).toBe("style-src 'self'");
   });
 });

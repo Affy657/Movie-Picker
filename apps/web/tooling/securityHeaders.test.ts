@@ -21,8 +21,6 @@ describe('securityHeaders', () => {
       documents: [SHELL, PAGE],
       apiUrl: 'https://api.movie-picker.fr',
       sentryDsn: DSN,
-      environment: 'production',
-      release: 'abc',
     });
     const policy = headers[REPORT_ONLY_HEADER] ?? '';
     const styles = [...(await inlineStyleHashes(PAGE))].sort((a, b) => a.localeCompare(b));
@@ -34,31 +32,11 @@ describe('securityHeaders', () => {
     expect(directive(policy, 'connect-src')).toContain('https://o4507.ingest.de.sentry.io');
   });
 
-  it('declares the reporting endpoint the policy reports to', async () => {
-    const headers = await securityHeaders({
-      documents: [SHELL],
-      apiUrl: '',
-      sentryDsn: DSN,
-      environment: 'staging',
-      release: '',
-    });
+  it('declares the reporting endpoint the policy reports to, even without Sentry', async () => {
+    const headers = await securityHeaders({ documents: [SHELL], apiUrl: '', sentryDsn: '' });
 
-    expect(headers['Reporting-Endpoints']).toBe(
-      'csp="https://o4507.ingest.de.sentry.io/api/4508/security/?sentry_key=abc123&sentry_environment=staging"'
-    );
+    expect(headers['Reporting-Endpoints']).toBe('csp="/api/v1/csp-reports"');
+    expect(headers[REPORT_ONLY_HEADER]).toContain('report-uri /api/v1/csp-reports');
     expect(headers[REPORT_ONLY_HEADER]).toContain('report-to csp');
-  });
-
-  it('still measures the policy without Sentry, the browser console showing the reports', async () => {
-    const headers = await securityHeaders({
-      documents: [SHELL],
-      apiUrl: '',
-      sentryDsn: '',
-      environment: 'production',
-      release: '',
-    });
-
-    expect(Object.keys(headers)).toEqual([REPORT_ONLY_HEADER]);
-    expect(headers[REPORT_ONLY_HEADER]).not.toContain('report-uri');
   });
 });

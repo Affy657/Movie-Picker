@@ -83,11 +83,17 @@ runs:
           echo "The build carries no security-headers.json: no report-only policy to look for."
           exit 0
         fi
-        if ! grep -qi '^content-security-policy-report-only: ' "$RUNNER_TEMP/hosting.headers"; then
+        expected=$(jq -r '."Content-Security-Policy-Report-Only" // empty' "$DIST/security-headers.json")
+        served=$(grep -i '^content-security-policy-report-only: ' "$RUNNER_TEMP/hosting.headers" | head -n 1 | cut -d' ' -f2- | tr -d '\r' || true)
+        if [ -z "$served" ]; then
           echo "::error::The site answers without Content-Security-Policy-Report-Only although the build computed one: the publication dropped the headers of security-headers.json."
           exit 1
         fi
-        echo "The report-only content security policy is served."
+        if [ "$served" != "$expected" ]; then
+          echo "::error::The site serves another Content-Security-Policy-Report-Only than the one this build computed: the hashes describe another build."
+          exit 1
+        fi
+        echo "The report-only content security policy of this build is served."
     - name: Unknown path answers 404 with the shell, routes answer 200 (Hosting site)
       if: inputs.dist != ''
       shell: bash

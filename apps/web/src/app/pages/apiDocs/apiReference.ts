@@ -78,7 +78,7 @@ const GROUP_TAGS: Record<ApiGroupId, readonly string[]> = {
   service: ['Health', 'ServiceStatus', 'UsageCounts'],
 };
 
-const INTERNAL_TAGS = new Set(['Scheduler', 'KofiWebhook']);
+const INTERNAL_TAGS = new Set(['Scheduler', 'KofiWebhook', 'CspReports']);
 const VERSION_PREFIX = '/api/v1';
 const HEALTH_PREFIX = '/health';
 const METHODS: readonly HttpMethod[] = ['get', 'post', 'put', 'patch', 'delete'];

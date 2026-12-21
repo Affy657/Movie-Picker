@@ -4,7 +4,8 @@
  * publishes. Today that is the `Content-Security-Policy-Report-Only` policy and its
  * `Reporting-Endpoints`: the policy the `<meta>` of `vite.config.ts` enforces, with the inline
  * `<style>` elements allowed by their hash instead of `'unsafe-inline'`, its violations reported
- * to the security endpoint of the Sentry project of the build. A report-only policy cannot live in
+ * to `POST /api/v1/csp-reports`, which masks the secrets a reported address may carry (invitation
+ * tokens, `returnTo`) before forwarding to Sentry. A report-only policy cannot live in
  * a `<meta>`, hence a header, and a header is the same for every page, hence the hashes of every
  * document the build serves: the shell, `404.html`, the invitation documents and each prerendered
  * route, whose route styles are inlined by the prerender. The file is computed from the very
@@ -27,17 +28,15 @@ function htmlDocuments(dir) {
   });
 }
 
-const env = { ...loadEnv('production', webRoot), ...process.env };
+const fileEnv = loadEnv('production', webRoot);
+const fromEnv = (name) => process.env[name] || fileEnv[name] || '';
 const documents = htmlDocuments(dist);
 const headers = await securityHeaders({
   documents,
-  apiUrl: env.VITE_API_URL ?? '',
-  sentryDsn: env.VITE_SENTRY_DSN ?? '',
-  environment: env.VITE_SENTRY_ENVIRONMENT || 'production',
-  release: (env.SENTRY_RELEASE ?? '').trim(),
+  apiUrl: fromEnv('VITE_API_URL'),
+  sentryDsn: fromEnv('VITE_SENTRY_DSN'),
 });
 writeFileSync(join(dist, SECURITY_HEADERS_FILE), `${JSON.stringify(headers, null, 2)}\n`);
-const reporting = headers['Reporting-Endpoints'] ? 'reported to Sentry' : 'no reporting endpoint';
 console.log(
-  `[security-headers] ${documents.length} documents, report-only policy ${headers['Content-Security-Policy-Report-Only'].length} bytes, ${reporting}.`
+  `[security-headers] ${documents.length} documents, report-only policy ${headers['Content-Security-Policy-Report-Only'].length} bytes, reported to ${headers['Reporting-Endpoints']}.`
 );

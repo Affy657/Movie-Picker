@@ -35,7 +35,7 @@ export function parseRules(text) {
   const seen = new Set();
   return text
     .split('\n')
-    .filter((line) => line.trim() !== '')
+    .filter((line) => line.trim() !== '' && !line.startsWith('#'))
     .map((line) => {
       const [id = '', level = '', reason = ''] = line.split('\t');
       if (!/^\d+$/.test(id)) throw new Error(`${RULES_FILE}: "${id}" is not a ZAP alert id.`);

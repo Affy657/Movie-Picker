@@ -62,6 +62,7 @@ public sealed class AnonymousMutatingEndpointsTests
 
     private static readonly string[] AnonymousAudienceCounts =
     [
+        "CspReportsController.Receive",
         "UsageCountsController.Report"
     ];
 

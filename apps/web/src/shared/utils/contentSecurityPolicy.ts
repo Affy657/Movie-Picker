@@ -1,3 +1,5 @@
+import type { paths } from '../api/generated/openapiSchema';
+
 export function hostLooksLocal(host: string): boolean {
   const h = (host.split(':')[0] ?? host).toLowerCase();
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h.endsWith('.local');
@@ -62,22 +64,10 @@ export async function inlineStyleHashes(html: string): Promise<ReadonlyArray<str
 
 export const REPORTING_ENDPOINT = 'csp';
 
-export function sentrySecurityReportUri(dsn: string, environment: string, release: string): string {
-  let url: URL;
-  try {
-    url = new URL((dsn ?? '').trim());
-  } catch {
-    return '';
-  }
-  const projectId = /\/(\d+)\/?$/.exec(url.pathname)?.[1];
-  if (!url.username || !projectId) return '';
-  const query = new URLSearchParams({ sentry_key: url.username, sentry_environment: environment });
-  if (release) query.set('sentry_release', release);
-  return `${url.origin}/api/${projectId}/security/?${query.toString()}`;
-}
+export const CSP_REPORT_PATH = '/api/v1/csp-reports' satisfies keyof paths;
 
-export function reportingEndpointsHeader(reportUri: string): string {
-  return `${REPORTING_ENDPOINT}="${reportUri}"`;
+export function reportingEndpointsHeader(): string {
+  return `${REPORTING_ENDPOINT}="${CSP_REPORT_PATH}"`;
 }
 
 type Directive = readonly [name: string, sources: ReadonlyArray<string>];
@@ -144,7 +134,6 @@ export interface ReportOnlyPolicySources {
   sentryOrigin: string;
   inlineScripts: ReadonlyArray<string>;
   inlineStyles: ReadonlyArray<string>;
-  reportUri: string;
 }
 
 export function buildReportOnlyContentSecurityPolicy({
@@ -152,15 +141,16 @@ export function buildReportOnlyContentSecurityPolicy({
   sentryOrigin,
   inlineScripts,
   inlineStyles,
-  reportUri,
 }: ReportOnlyPolicySources): string {
   const directives: Directive[] = enforcedDirectives(apiOrigin, sentryOrigin, inlineScripts).map(
     ([name, sources]) =>
       name === 'style-src' ? [name, ["'self'", ...inlineStyles]] : [name, sources]
   );
-  directives.push(['style-src-attr', ["'unsafe-inline'"]], ['frame-ancestors', ["'none'"]]);
-  if (reportUri) {
-    directives.push(['report-uri', [reportUri]], ['report-to', [REPORTING_ENDPOINT]]);
-  }
+  directives.push(
+    ['style-src-attr', ["'unsafe-inline'"]],
+    ['frame-ancestors', ["'none'"]],
+    ['report-uri', [CSP_REPORT_PATH]],
+    ['report-to', [REPORTING_ENDPOINT]]
+  );
   return serialize(directives);
 }
