@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.85.1] - 2026-12-21
+
 ### Changed
 
 - **Moins d’erreurs quand un service de films flanche** : quand la base de films, Letterboxd ou l’envoi d’e-mails répond mal un court instant, l’application réessaie d’elle-même au lieu d’afficher une erreur, sans jamais envoyer deux fois le même e-mail.
@@ -1957,7 +1959,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.85.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.85.1...HEAD
+[1.85.1]: https://github.com/Affy657/Movie-Picker/compare/v1.85.0...v1.85.1
 [1.85.0]: https://github.com/Affy657/Movie-Picker/compare/v1.84.3...v1.85.0
 [1.84.3]: https://github.com/Affy657/Movie-Picker/compare/v1.84.2...v1.84.3
 [1.84.2]: https://github.com/Affy657/Movie-Picker/compare/v1.84.1...v1.84.2
