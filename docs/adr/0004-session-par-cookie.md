@@ -18,6 +18,6 @@ Authentification par cookie d'ASP.NET Core avec un `ITicketStore` : le cookie `_
 
 ## Conséquences
 
-- Une révocation est effective tout de suite sur l'instance qui la traite, et en 30 s au plus sur les autres (contrainte C14 du registre, déclarée hors périmètre dans `SECURITY.md`).
+- Une révocation est effective tout de suite sur l'instance qui la traite, en quelques instants sur les autres quand leur change stream est ouvert (décision [0013](0013-temps-reel-par-change-stream.md)), et en 30 s au plus sinon (contrainte C14 du registre, déclarée hors périmètre dans `SECURITY.md`).
 - Toute route qui lit la session vit sous `/api/v1`, et tout nouveau cookie lu par l'API passe par `__session` ou par une route qui reste sur l'hôte de l'API (`AGENTS.md`, section iPhone).
 - Le contrat OpenAPI déclare ce cookie sur chaque route authentifiée (`SessionCookieSecurityOperationFilter`).

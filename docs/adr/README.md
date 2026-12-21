@@ -13,11 +13,12 @@ Les contraintes de détail (ce qui casse en silence si on y touche) restent dans
 | [0005](0005-concurrence-optimiste.md) | Concurrence par versions optimistes et compteur d'écriture | Acceptée |
 | [0006](0006-ecrire-les-champs-connus.md) | Écrire les champs connus plutôt que remplacer le document | Acceptée |
 | [0007](0007-api-n-sert-le-front-n-1.md) | L'API N sert le front N-1 | Acceptée |
-| [0008](0008-temps-reel-par-sse.md) | Temps réel par flux SSE, alimenté par un sondage de la base | Acceptée |
+| [0008](0008-temps-reel-par-sse.md) | Temps réel par flux SSE, alimenté par un sondage de la base | Remplacée par [0013](0013-temps-reel-par-change-stream.md) |
 | [0009](0009-cloud-run-et-hosting.md) | Cloud Run et Firebase Hosting plutôt que Kubernetes | Acceptée |
 | [0010](0010-front-statique-prerendu.md) | Front statique prérendu plutôt que rendu serveur | Acceptée |
 | [0011](0011-promotion-sans-retour-automatique.md) | Promotion après sondes, retour arrière à la main | Acceptée |
 | [0012](0012-notifications-dans-la-requete.md) | Notifications envoyées pendant la requête | Acceptée |
+| [0013](0013-temps-reel-par-change-stream.md) | Temps réel et révocation de session par un change stream ouvert à la demande | Acceptée |
 
 ## Format
 

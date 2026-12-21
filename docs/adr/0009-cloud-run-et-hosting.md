@@ -21,6 +21,6 @@ Une personne exploite le service, pour quelques dizaines de comptes et un trafic
 
 ## Conséquences
 
-- Aucun état fiable en mémoire d'instance : les caches locaux sont plafonnés et doublés d'un cache partagé dans MongoDB, une session révoquée vit jusqu'à 30 s sur les autres instances (décision [0004](0004-session-par-cookie.md)).
+- Aucun état fiable en mémoire d'instance : les caches locaux sont plafonnés et doublés d'un cache partagé dans MongoDB, une session révoquée vit jusqu'à 30 s sur une autre instance quand son change stream n'est pas ouvert (décisions [0004](0004-session-par-cookie.md) et [0013](0013-temps-reel-par-change-stream.md)).
 - Le pool de connexions MongoDB multiplié par le nombre d'instances doit rester sous la limite du cluster (contrainte C12 du registre).
 - Une instance froide démarre en quelques secondes ; le Dockerfile publie en ReadyToRun pour réduire ce temps.

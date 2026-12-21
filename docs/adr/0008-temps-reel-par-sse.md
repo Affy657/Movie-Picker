@@ -1,6 +1,6 @@
 # 0008 Temps réel par flux SSE, alimenté par un sondage de la base
 
-- Statut : Acceptée, à revoir par le ticket « Temps réel par change streams MongoDB »
+- Statut : Remplacée par [0013](0013-temps-reel-par-change-stream.md)
 - Date : 2026-11-16
 
 ## Contexte
