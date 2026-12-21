@@ -60,14 +60,14 @@ function figuresOf(usage: AdminUsage, t: Translate): Figure[] {
   ];
 }
 
-function shareOf(step: AdminFunnelStep, base: number): number {
-  return base > 0 ? (step.value / base) * 100 : 0;
+function shareOf(step: AdminFunnelStep, largest: number): number {
+  return largest > 0 ? (step.value / largest) * 100 : 0;
 }
 
 function Funnel({ usage }: Readonly<{ usage: AdminUsage }>) {
   const { t } = useTranslation();
   const titleId = useId();
-  const base = usage.funnel[0]?.value ?? 0;
+  const largest = Math.max(0, ...usage.funnel.map((step) => step.value));
   return (
     <div className={styles.funnel}>
       <p id={titleId} className={styles.funnelTitle}>
@@ -77,13 +77,15 @@ function Funnel({ usage }: Readonly<{ usage: AdminUsage }>) {
         <ol className={styles.funnelSteps} aria-labelledby={titleId}>
           {usage.funnel.map((step) => (
             <li key={step.step} className={styles.funnelStep}>
-              <span>{t(`admin.usage.funnelSteps.${step.step}`)}</span>
+              <span className={styles.funnelLabel}>
+                {t(`admin.usage.funnelSteps.${step.step}`)}
+              </span>
               <ProgressBar
                 className={styles.funnelBar}
                 tone="primary"
-                value={shareOf(step, base)}
-                label={<strong>{step.value}</strong>}
+                value={shareOf(step, largest)}
               />
+              <strong className={styles.funnelValue}>{step.value}</strong>
             </li>
           ))}
         </ol>

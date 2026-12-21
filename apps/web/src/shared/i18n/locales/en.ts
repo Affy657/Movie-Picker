@@ -3769,6 +3769,9 @@ export const en: BaseLocale = {
     reauthentication_required: 'For your security, log out and log in again, then try again.',
     admin_passkey_required:
       'The administration console only opens with a session started with a passkey. Log out, then log in again with your passkey.',
+    admin_passkey_change_requires_passkey:
+      'On an administrator account, add or remove a passkey from a session opened with a passkey.',
+    json_body_required: 'This request must be sent as JSON.',
     invalid_participant: 'Invalid participant for this movie night',
     participant_required: 'Participant required.',
     participant_id_required: 'The participantId parameter is required.',
@@ -4930,8 +4933,13 @@ export const en: BaseLocale = {
     sessionError: 'The console could not be opened.',
     gate: {
       title: 'Sign in again with a passkey',
-      message:
-        'This session was not opened with a passkey. The console only accepts sessions opened with a passkey.',
+      message: '{{opened}} The console only accepts sessions opened with a passkey.',
+      openedBy: {
+        email: 'This session was opened with a password.',
+        google: 'This session was opened with Google.',
+        github: 'This session was opened with GitHub.',
+      },
+      openedOtherwise: 'This session was not opened with a passkey.',
       action: 'Sign in again with a passkey',
     },
     usage: {
@@ -4982,8 +4990,7 @@ export const en: BaseLocale = {
       guest: 'Guest',
       unverified: 'Unconfirmed address',
       detail: '{{name}}, {{email}}',
-      guestDetail: 'Invited to “{{event}}”, no address',
-      guestDetailWithoutEvent: 'No address',
+      guestDetail: 'Guest, no address',
       methods: {
         passkey: 'Passkey',
         password: 'Password',
@@ -5010,7 +5017,10 @@ export const en: BaseLocale = {
       brokenSomewhere: 'Chain broken',
       actions: {
         console_access_denied: 'Console access denied',
+        admin_passkey_added: 'Passkey added to the administrator account',
+        admin_passkey_removed: 'Passkey removed from the administrator account',
       },
+      unknownAction: 'Unknown action',
       sessionMethods: {
         email: 'Session opened with a password',
         google: 'Session opened with Google',

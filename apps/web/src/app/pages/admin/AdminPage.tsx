@@ -15,7 +15,7 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
-import { useTranslation } from '@/shared/i18n';
+import { useTranslation, type Translate } from '@/shared/i18n';
 import AdminAccountsSection from './AdminAccountsSection';
 import AdminJournalSection from './AdminJournalSection';
 import AdminUsageSection from './AdminUsageSection';
@@ -25,8 +25,22 @@ import styles from './AdminPage.module.css';
 
 const PASSKEY_REQUIRED = 'admin_passkey_required';
 
-function isPasskeyRequired(error: unknown): boolean {
+const NAMED_SESSION_METHODS = ['email', 'google', 'github'] as const;
+
+type NamedSessionMethod = (typeof NAMED_SESSION_METHODS)[number];
+
+function isPasskeyRequired(error: unknown): error is ApiError {
   return ApiError.is(error) && error.reason === PASSKEY_REQUIRED;
+}
+
+function sessionMethodOf(error: ApiError): NamedSessionMethod | null {
+  const method = error.params?.method;
+  return NAMED_SESSION_METHODS.find((named) => named === method) ?? null;
+}
+
+function openedSentence(error: ApiError, t: Translate): string {
+  const method = sessionMethodOf(error);
+  return method ? t(`admin.gate.openedBy.${method}`) : t('admin.gate.openedOtherwise');
 }
 
 function SessionLine({ session }: Readonly<{ session: AdminSession }>) {
@@ -41,7 +55,7 @@ function SessionLine({ session }: Readonly<{ session: AdminSession }>) {
   );
 }
 
-function PasskeyGate() {
+function PasskeyGate({ refusal }: Readonly<{ refusal: ApiError }>) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const reopenConsole = useCallback(() => {
@@ -51,10 +65,11 @@ function PasskeyGate() {
 
   return (
     <EmptyState
+      frameless
       icon={<KeyRound size={ICON_SIZE['3xl']} aria-hidden />}
       titleTag="h2"
       title={t('admin.gate.title')}
-      message={t('admin.gate.message')}
+      message={t('admin.gate.message', { opened: openedSentence(refusal, t) })}
       actions={
         <>
           <Button variant="primary" loading={passkey.busy} onClick={() => void passkey.signIn()}>
@@ -87,7 +102,7 @@ type SessionQuery = ReturnType<typeof useAdminSession>;
 function ConsoleBody({ session }: Readonly<{ session: SessionQuery }>) {
   const { t } = useTranslation();
   if (session.isPending) return <ConsoleLoading />;
-  if (isPasskeyRequired(session.error)) return <PasskeyGate />;
+  if (isPasskeyRequired(session.error)) return <PasskeyGate refusal={session.error} />;
   if (session.isError) {
     return (
       <InlineError

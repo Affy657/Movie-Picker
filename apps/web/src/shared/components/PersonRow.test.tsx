@@ -59,6 +59,12 @@ describe('PersonRow', () => {
     expect(container.querySelector(`.${styles.presence}`)).not.toBeNull();
   });
 
+  it('keeps the whole name when asked, leaving only the detail line to shorten', () => {
+    renderRow(<PersonRow avatar={<span />} name="@lea_m" detail="Léa Moreau" keepName />);
+
+    expect(screen.getByRole('listitem')).toHaveClass(styles.keepName!);
+  });
+
   it('dims a person who can no longer be picked', () => {
     renderRow(<PersonRow avatar={<span />} name="Bob" muted />);
 

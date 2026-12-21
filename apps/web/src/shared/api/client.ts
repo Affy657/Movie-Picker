@@ -1,4 +1,4 @@
-import { ApiError } from '@/shared/api/apiError';
+import { ApiError, type ApiErrorParams } from '@/shared/api/apiError';
 import { noteRateLimit, retryDelayOf } from '@/shared/api/rateLimitCooldown';
 import type { ApiRequestPath, ApiRoute, ApiRouteSegments } from '@/shared/api/apiRoutes';
 import {
@@ -139,8 +139,6 @@ function userFacing(key: TranslationKey): string {
   return t(key, undefined, preferredLocale());
 }
 
-type ApiErrorParams = Record<string, string | number>;
-
 function translateApiReason(
   reason: string,
   params: ApiErrorParams | undefined
@@ -153,7 +151,7 @@ function translateApiReason(
 
 function readApiErrorParams(raw: unknown): ApiErrorParams | undefined {
   if (raw == null || typeof raw !== 'object') return undefined;
-  const params: ApiErrorParams = {};
+  const params: Record<string, string | number> = {};
   for (const [key, value] of Object.entries(raw)) {
     if (typeof value === 'string' || typeof value === 'number') params[key] = value;
   }
@@ -328,9 +326,8 @@ function handleErrorResponse(res: Response, text: string, isJson: boolean): neve
   }
   const parsed = parseErrorBody(text, isJson);
   const reason = typeof parsed.reason === 'string' ? parsed.reason : undefined;
-  const translated = reason
-    ? translateApiReason(reason, readApiErrorParams(parsed.params))
-    : undefined;
+  const params = readApiErrorParams(parsed.params);
+  const translated = reason ? translateApiReason(reason, params) : undefined;
   const serverMessage =
     typeof parsed.error === 'string' && parsed.error.trim() ? parsed.error : undefined;
   const message =
@@ -338,7 +335,7 @@ function handleErrorResponse(res: Response, text: string, isJson: boolean): neve
     translated ??
     serverMessage ??
     statusMessage(res.status);
-  throw new ApiError(message, { code: res.status, reason, retryAfterMs });
+  throw new ApiError(message, { code: res.status, reason, params, retryAfterMs });
 }
 
 function parseSuccessBody<T>(res: Response, text: string, isJson: boolean): T {

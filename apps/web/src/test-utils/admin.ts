@@ -41,7 +41,6 @@ export function buildAdminAccount(overrides: Partial<AdminAccount> = {}): AdminA
     guestExpiresAt: null,
     avatarId: '',
     avatarFrame: null,
-    guestEventTitle: null,
     ...overrides,
   };
 }

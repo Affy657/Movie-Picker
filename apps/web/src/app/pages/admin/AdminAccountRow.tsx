@@ -4,16 +4,12 @@ import Chip from '@/shared/components/Chip';
 import PersonRow from '@/shared/components/PersonRow';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import type { LocaleCode } from '@/shared/i18n/locales';
-import { formatAdminDay, isToday } from './adminDates';
+import { formatAdminDay, formatAdminDayOfMonth, isToday } from './adminDates';
 import type { AdminAccount } from './adminApi';
 import styles from './AdminPage.module.css';
 
 function detailOf(account: AdminAccount, t: Translate): string {
-  if (account.isGuest) {
-    return account.guestEventTitle
-      ? t('admin.accounts.guestDetail', { event: account.guestEventTitle })
-      : t('admin.accounts.guestDetailWithoutEvent');
-  }
+  if (account.isGuest) return t('admin.accounts.guestDetail');
   return account.maskedEmail
     ? t('admin.accounts.detail', { name: account.displayName, email: account.maskedEmail })
     : account.displayName;
@@ -27,7 +23,7 @@ function methodsOf(account: AdminAccount, t: Translate): string {
 function lastVisitOf(account: AdminAccount, t: Translate, locale: LocaleCode): string {
   if (account.isGuest && account.guestExpiresAt) {
     return t('admin.accounts.guestErasedOn', {
-      date: formatAdminDay(account.guestExpiresAt, locale),
+      date: formatAdminDayOfMonth(account.guestExpiresAt, locale),
     });
   }
   if (!account.lastSeenAt) return t('admin.accounts.neverSeen');
@@ -60,6 +56,7 @@ export default function AdminAccountRow({ account }: Readonly<{ account: AdminAc
   return (
     <PersonRow
       className={styles.accountRow}
+      keepName
       avatar={
         <Avatar
           avatarId={account.avatarId}

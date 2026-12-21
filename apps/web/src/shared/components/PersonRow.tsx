@@ -15,6 +15,7 @@ export interface PersonRowProps {
   linkAriaLabel?: string;
   onNavigate?: () => void;
   muted?: boolean;
+  keepName?: boolean;
   rowRef?: Ref<HTMLLIElement>;
   tabIndex?: number;
   className?: string;
@@ -32,6 +33,7 @@ export default function PersonRow({
   linkAriaLabel,
   onNavigate,
   muted = false,
+  keepName = false,
   rowRef,
   tabIndex,
   className,
@@ -57,7 +59,7 @@ export default function PersonRow({
     <li
       ref={rowRef}
       tabIndex={tabIndex}
-      className={clsx(styles.row, muted && styles.muted, className)}
+      className={clsx(styles.row, muted && styles.muted, keepName && styles.keepName, className)}
       data-testid={testId}
     >
       {to ? (

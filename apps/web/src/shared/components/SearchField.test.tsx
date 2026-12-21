@@ -26,6 +26,11 @@ describe('SearchField', () => {
     expect(input).toHaveClass('input');
   });
 
+  it('caps the typed length when the server has a limit', () => {
+    render(<SearchField value="" onChange={vi.fn()} placeholder="Chercher" maxLength={100} />);
+    expect(screen.getByRole('searchbox')).toHaveAttribute('maxlength', '100');
+  });
+
   it('can be disabled', () => {
     render(<SearchField value="" onChange={vi.fn()} placeholder="Chercher" disabled />);
     expect(screen.getByRole('searchbox')).toBeDisabled();

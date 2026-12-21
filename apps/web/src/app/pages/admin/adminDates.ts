@@ -22,6 +22,12 @@ export function formatAdminDay(instant: string, locale: LocaleCode): string {
   }).format(date);
 }
 
+export function formatAdminDayOfMonth(instant: string, locale: LocaleCode): string {
+  return new Intl.DateTimeFormat(LOCALE_TAG[locale], { day: 'numeric', month: 'short' }).format(
+    new Date(instant)
+  );
+}
+
 export function formatAdminDateTime(instant: string, locale: LocaleCode): string {
   return t(
     'admin.dateTime',

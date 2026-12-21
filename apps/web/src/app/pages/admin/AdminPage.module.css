@@ -1,4 +1,5 @@
 .page {
+  --page-max-width: var(--container-xl);
   display: flex;
   flex-direction: column;
   gap: var(--space-10);
@@ -144,7 +145,7 @@
 
 .funnelStep {
   display: grid;
-  grid-template-columns: 12.5rem minmax(0, 1fr);
+  grid-template-columns: 12.5rem minmax(0, 1fr) var(--space-10);
   align-items: center;
   gap: var(--space-3);
   font-size: var(--font-size-sm);
@@ -152,8 +153,19 @@
   color: var(--color-text-muted);
 }
 
+.funnelLabel {
+  min-width: 0;
+}
+
 .funnelBar {
   min-width: 0;
+}
+
+.funnelValue {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .funnelEmpty {
@@ -197,7 +209,7 @@
 
 .accountMeta {
   display: grid;
-  grid-template-columns: 9.5rem 12.5rem;
+  grid-template-columns: 9.5rem 14rem;
   align-items: center;
   gap: var(--space-4);
   font-size: var(--font-size-sm);
@@ -210,6 +222,7 @@
   flex-direction: column;
   gap: var(--space-0-5);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .createdOn {
@@ -327,7 +340,7 @@
   }
 
   .funnelStep {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
+    grid-template-columns: 8.5rem minmax(0, 1fr) var(--space-8);
     font-size: var(--font-size-xs);
   }
 

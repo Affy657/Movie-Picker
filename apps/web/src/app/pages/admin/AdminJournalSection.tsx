@@ -16,13 +16,31 @@ import styles from './AdminPage.module.css';
 
 const SESSION_METHODS = ['email', 'google', 'github', 'passkey'] as const;
 
+const KNOWN_ACTIONS = [
+  'console_access_denied',
+  'admin_passkey_added',
+  'admin_passkey_removed',
+] as const satisfies readonly AdminAuditEntry['action'][];
+
 type SessionMethod = (typeof SESSION_METHODS)[number];
+
+type KnownAction = (typeof KNOWN_ACTIONS)[number];
 
 function isSessionMethod(reason: string | null): reason is SessionMethod {
   return SESSION_METHODS.some((method) => method === reason);
 }
 
-function detailOf(entry: AdminAuditEntry, t: Translate): string {
+function knownActionOf(entry: AdminAuditEntry): KnownAction | null {
+  return KNOWN_ACTIONS.find((action) => action === entry.action) ?? null;
+}
+
+function titleOf(entry: AdminAuditEntry, t: Translate): string {
+  const action = knownActionOf(entry);
+  return action ? t(`admin.journal.actions.${action}`) : t('admin.journal.unknownAction');
+}
+
+function detailOf(entry: AdminAuditEntry, t: Translate): string | null {
+  if (knownActionOf(entry) !== 'console_access_denied') return null;
   const method = isSessionMethod(entry.reason) ? entry.reason : 'unknown';
   return t(`admin.journal.sessionMethods.${method}`);
 }
@@ -48,12 +66,13 @@ function ChainChip({ page }: Readonly<{ page: AdminAuditPage | undefined }>) {
 
 function JournalEntry({ entry }: Readonly<{ entry: AdminAuditEntry }>) {
   const { t, locale } = useTranslation();
+  const detail = detailOf(entry, t);
   return (
     <li className={styles.entry}>
       <span className={styles.entryWhen}>{formatAdminDateTime(entry.at, locale)}</span>
       <div className={styles.entryMain}>
-        <p className={styles.entryTitle}>{t(`admin.journal.actions.${entry.action}`)}</p>
-        <p className={styles.entryDetail}>{detailOf(entry, t)}</p>
+        <p className={styles.entryTitle}>{titleOf(entry, t)}</p>
+        {detail ? <p className={styles.entryDetail}>{detail}</p> : null}
         {entry.traceId ? (
           <span className={styles.entryTrace}>
             {t('admin.journal.trace', { id: entry.traceId })}

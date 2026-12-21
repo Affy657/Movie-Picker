@@ -16,6 +16,7 @@ import { useTranslation } from '@/shared/i18n';
 import AdminSection from './AdminSection';
 import AdminAccountRow from './AdminAccountRow';
 import {
+  ADMIN_ACCOUNT_SEARCH_MAX_LENGTH,
   ADMIN_PAGE_SIZE,
   fetchAdminAccounts,
   type AdminAccountAge,
@@ -162,6 +163,7 @@ export default function AdminAccountsSection() {
           onChange={setSearch}
           placeholder={t('admin.accounts.searchPlaceholder')}
           ariaLabel={t('admin.accounts.searchLabel')}
+          maxLength={ADMIN_ACCOUNT_SEARCH_MAX_LENGTH}
         />
         <div className={styles.filters}>
           {KINDS.map((option) => {

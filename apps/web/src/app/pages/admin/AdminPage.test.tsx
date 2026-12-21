@@ -3,7 +3,10 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { http } from 'msw';
+import accountSearchSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Admin/AdminAccountSearch.cs?raw';
 import AdminPage from '@/app/pages/admin/AdminPage';
+import { ADMIN_ACCOUNT_SEARCH_MAX_LENGTH } from '@/app/pages/admin/adminApi';
+import progressStyles from '@/shared/components/ProgressBar.module.css';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import {
@@ -26,7 +29,13 @@ import type { ApiSchemas } from '@/shared/api/contract';
 
 const ADMIN = `${TEST_API_V1}/admin`;
 
-type Calls = { session: number; usage: number; accounts: URL[]; audit: URL[] };
+type AdminAuditAction = ApiSchemas['AdminAuditEntryResponse']['action'];
+
+type AccountSearch = ApiSchemas['AdminAccountsSearchRequest'];
+
+type AccountSearchCall = { body: AccountSearch; url: URL; contentType: string | null };
+
+type Calls = { session: number; usage: number; accounts: AccountSearchCall[]; audit: URL[] };
 
 let calls: Calls;
 
@@ -51,13 +60,17 @@ function usage(payload: ApiSchemas['AdminUsageResponse'] = buildAdminUsage()) {
 }
 
 function accounts(
-  answer: (url: URL) => ApiSchemas['AdminAccountsPageResponse'] = () =>
+  answer: (body: AccountSearch) => ApiSchemas['AdminAccountsPageResponse'] = () =>
     buildAdminAccountsPage([buildAdminAccount()])
 ) {
-  return http.get(`${ADMIN}/accounts`, ({ request }) => {
-    const url = new URL(request.url);
-    calls.accounts.push(url);
-    return apiJson<'AdminAccountsPageResponse'>(answer(url));
+  return http.post(`${ADMIN}/accounts/search`, async ({ request }) => {
+    const body = (await request.json()) as AccountSearch;
+    calls.accounts.push({
+      body,
+      url: new URL(request.url),
+      contentType: request.headers.get('content-type'),
+    });
+    return apiJson<'AdminAccountsPageResponse'>(answer(body));
   });
 }
 
@@ -128,6 +141,26 @@ describe('AdminPage', () => {
       renderAdmin();
 
       expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['email', 'Cette session a été ouverte par mot de passe.'],
+      ['google', 'Cette session a été ouverte par Google.'],
+      ['github', 'Cette session a été ouverte par GitHub.'],
+      ['unknown', 'Cette session n’a pas été ouverte par passkey.'],
+    ])('says how a session opened by %s was opened', async (method, opened) => {
+      server.use(
+        signedIn(),
+        http.get(`${ADMIN}/session`, () => apiErrorJson(403, 'admin_passkey_required', { method }))
+      );
+
+      renderAdmin();
+
+      expect(
+        await screen.findByText(
+          `${opened} La console n’accepte que les sessions ouvertes par passkey.`
+        )
+      ).toBeInTheDocument();
     });
 
     it('asks for a passkey when the session was opened otherwise, and reads nothing else', async () => {
@@ -254,6 +287,37 @@ describe('AdminPage', () => {
       ]);
     });
 
+    it('scales each bar to the largest step, which may not be the first', async () => {
+      openConsole(
+        usage(
+          buildAdminUsage({
+            funnel: [
+              { step: 'opened_by_visitor', source: 'browser', value: 10 },
+              { step: 'opened_by_visitor_joinable', source: 'browser', value: 8 },
+              { step: 'prompt_register', source: 'browser', value: 4 },
+              { step: 'signed_up_from_event', source: 'server', value: 20 },
+              { step: 'joined_new_account', source: 'server', value: 5 },
+            ],
+          })
+        )
+      );
+
+      renderAdmin();
+
+      const funnel = await screen.findByRole('list', {
+        name: 'Lien de soirée ouvert par un visiteur',
+      });
+      expect(
+        within(funnel)
+          .getAllByRole('listitem')
+          .map((item) =>
+            item
+              .querySelector<HTMLElement>(`.${progressStyles.fill}`)
+              ?.style.getPropertyValue('--progress-value')
+          )
+      ).toEqual(['50%', '40%', '20%', '100%', '25%']);
+    });
+
     it('says no anonymous count exists yet instead of an empty funnel', async () => {
       openConsole(
         usage(
@@ -314,7 +378,6 @@ describe('AdminPage', () => {
                 isGuest: true,
                 createdAt: '2026-12-19T12:00:00Z',
                 guestExpiresAt: '2027-03-19T12:00:00Z',
-                guestEventTitle: 'Soirée horreur',
               }),
             ],
             { total: 52 }
@@ -342,9 +405,9 @@ describe('AdminPage', () => {
       if (!camille) throw new Error('row not found');
       expect(within(camille).queryByRole('link')).not.toBeInTheDocument();
       expect(within(camille).getByText('Invité')).toBeInTheDocument();
-      expect(camille).toHaveTextContent('Invitation à « Soirée horreur », sans adresse');
+      expect(camille).toHaveTextContent('Invité, sans adresse');
       expect(camille).toHaveTextContent('Lien de soirée');
-      expect(camille).toHaveTextContent('Effacé le 19 mars 2027 sans visite');
+      expect(camille).toHaveTextContent('Effacé le 19 mars sans visite');
 
       expect(screen.getByText('3 sur 52')).toBeInTheDocument();
     });
@@ -355,9 +418,12 @@ describe('AdminPage', () => {
 
       renderAdmin();
       await screen.findByText('@lea_m');
-      expect(calls.accounts[0]?.searchParams.toString()).toBe(
-        'kind=all&createdWithin=all&sort=newest&limit=20'
-      );
+      expect(calls.accounts[0]?.body).toEqual({
+        kind: 'all',
+        createdWithin: 'all',
+        sort: 'newest',
+        limit: 20,
+      });
       const tabs = section('Comptes');
       expect(within(tabs).getByRole('button', { name: 'Tous 52' })).toHaveAttribute(
         'aria-pressed',
@@ -365,7 +431,7 @@ describe('AdminPage', () => {
       );
 
       await user.click(within(tabs).getByRole('button', { name: 'Membres 44' }));
-      await waitFor(() => expect(calls.accounts.at(-1)?.searchParams.get('kind')).toBe('members'));
+      await waitFor(() => expect(calls.accounts.at(-1)?.body.kind).toBe('members'));
       expect(within(tabs).getByRole('button', { name: 'Membres 44' })).toHaveAttribute(
         'aria-pressed',
         'true'
@@ -373,16 +439,17 @@ describe('AdminPage', () => {
 
       await user.click(within(tabs).getByRole('button', { name: /^Date de création/ }));
       await user.click(screen.getByRole('option', { name: 'Créés\u00a0: 7 jours' }));
-      await waitFor(() =>
-        expect(calls.accounts.at(-1)?.searchParams.get('createdWithin')).toBe('7d')
-      );
+      await waitFor(() => expect(calls.accounts.at(-1)?.body.createdWithin).toBe('7d'));
 
       await user.click(within(tabs).getByRole('button', { name: /^Ordre de la liste/ }));
       await user.click(screen.getByRole('option', { name: 'Dernière visite d’abord' }));
       await waitFor(() =>
-        expect(calls.accounts.at(-1)?.searchParams.toString()).toBe(
-          'kind=members&createdWithin=7d&sort=last_seen&limit=20'
-        )
+        expect(calls.accounts.at(-1)?.body).toEqual({
+          kind: 'members',
+          createdWithin: '7d',
+          sort: 'last_seen',
+          limit: 20,
+        })
       );
     });
 
@@ -394,14 +461,44 @@ describe('AdminPage', () => {
       await screen.findByText('@lea_m');
       await user.type(screen.getByRole('searchbox', { name: 'Chercher un compte' }), 'lea');
 
-      await waitFor(() => expect(calls.accounts.at(-1)?.searchParams.get('q')).toBe('lea'));
-      expect(calls.accounts.map((url) => url.searchParams.get('q'))).toEqual([null, 'lea']);
+      await waitFor(() => expect(calls.accounts.at(-1)?.body.q).toBe('lea'));
+      expect(calls.accounts.map((call) => call.body.q ?? null)).toEqual([null, 'lea']);
+    });
+
+    it('sends the search in a JSON body, never in the address', async () => {
+      openConsole();
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await screen.findByText('@lea_m');
+      await user.type(
+        screen.getByRole('searchbox', { name: 'Chercher un compte' }),
+        'alex.dupont@gmail.com'
+      );
+
+      await waitFor(() => expect(calls.accounts.at(-1)?.body.q).toBe('alex.dupont@gmail.com'));
+      expect(calls.accounts.every((call) => call.url.search === '')).toBe(true);
+      expect(calls.accounts.every((call) => call.contentType === 'application/json')).toBe(true);
+    });
+
+    it('caps the search at the length the server accepts', async () => {
+      openConsole();
+
+      renderAdmin();
+
+      expect(await screen.findByRole('searchbox', { name: 'Chercher un compte' })).toHaveAttribute(
+        'maxlength',
+        String(ADMIN_ACCOUNT_SEARCH_MAX_LENGTH)
+      );
+      expect(ADMIN_ACCOUNT_SEARCH_MAX_LENGTH).toBe(
+        Number(/const int MaxLength = (\d+);/.exec(accountSearchSource)?.[1])
+      );
     });
 
     it('says the account was found by its exact address, which stays masked', async () => {
       openConsole(
-        accounts((url) =>
-          url.searchParams.get('q')
+        accounts((body) =>
+          body.q
             ? buildAdminAccountsPage([buildAdminAccount({ handle: 'a_dupont' })], { total: 1 })
             : buildAdminAccountsPage([buildAdminAccount()])
         )
@@ -427,8 +524,8 @@ describe('AdminPage', () => {
       ['nobody@example.com', 'Aucun compte avec cette adresse'],
     ])('says nothing matches %s', async (query, message) => {
       openConsole(
-        accounts((url) =>
-          url.searchParams.get('q')
+        accounts((body) =>
+          body.q
             ? buildAdminAccountsPage([], { total: 0 })
             : buildAdminAccountsPage([buildAdminAccount()])
         )
@@ -444,8 +541,8 @@ describe('AdminPage', () => {
 
     it('loads the next page from the cursor', async () => {
       openConsole(
-        accounts((url) =>
-          url.searchParams.get('cursor') === 'next'
+        accounts((body) =>
+          body.cursor === 'next'
             ? buildAdminAccountsPage([buildAdminAccount({ id: 'acc-tom', handle: 'tom_r' })], {
                 total: 2,
               })
@@ -492,6 +589,31 @@ describe('AdminPage', () => {
       expect(entries[0]).toHaveTextContent('trace a3ce929d0e0e4736');
       expect(entries[1]).toHaveTextContent('Session ouverte par Google');
       expect(entries[1]).not.toHaveTextContent('trace');
+    });
+
+    it('names the passkey changes without a session line, and an action it does not know', async () => {
+      openConsole(
+        audit(() =>
+          buildAdminAuditPage([
+            buildAdminAuditEntry({ seq: 4, action: 'admin_passkey_removed', reason: 'pk-2' }),
+            buildAdminAuditEntry({ seq: 3, action: 'admin_passkey_added', reason: 'pk-1' }),
+            buildAdminAuditEntry({
+              seq: 2,
+              action: 'account_suspended' as AdminAuditAction,
+              reason: null,
+            }),
+          ])
+        )
+      );
+
+      renderAdmin();
+
+      await screen.findByText('Intact');
+      const entries = within(section('Journal')).getAllByRole('listitem');
+      expect(entries[0]).toHaveTextContent('Passkey retirée du compte administrateur');
+      expect(entries[1]).toHaveTextContent('Passkey ajoutée au compte administrateur');
+      expect(entries[2]).toHaveTextContent('Action inconnue');
+      for (const entry of entries) expect(entry).not.toHaveTextContent('Session ouverte');
     });
 
     it('says where the chain is broken', async () => {

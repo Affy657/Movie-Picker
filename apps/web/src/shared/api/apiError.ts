@@ -17,21 +17,32 @@ export const API_ERROR_REASONS = {
   listNameTaken: 'list_name_taken',
 } as const satisfies Record<string, keyof Locale['apiErrors']>;
 
+export type ApiErrorParams = Readonly<Record<string, string | number>>;
+
 export class ApiError extends Error {
   readonly code?: number;
 
   readonly reason?: string;
 
+  readonly params?: ApiErrorParams;
+
   readonly retryAfterMs?: number;
 
   constructor(
     message: string,
-    options?: { code?: number; reason?: string; retryAfterMs?: number; cause?: unknown }
+    options?: {
+      code?: number;
+      reason?: string;
+      params?: ApiErrorParams;
+      retryAfterMs?: number;
+      cause?: unknown;
+    }
   ) {
     super(message, options?.cause === undefined ? undefined : { cause: options.cause });
     this.name = 'ApiError';
     this.code = options?.code;
     this.reason = options?.reason;
+    this.params = options?.params;
     this.retryAfterMs = options?.retryAfterMs;
   }
 

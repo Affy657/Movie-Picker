@@ -3819,6 +3819,9 @@ export const fr = {
       'Par sécurité, déconnectez-vous puis reconnectez-vous avant de réessayer.',
     admin_passkey_required:
       'La console d’administration ne s’ouvre qu’avec une session ouverte par passkey. Déconnectez-vous puis reconnectez-vous avec votre passkey.',
+    admin_passkey_change_requires_passkey:
+      'Sur un compte administrateur, ajoutez ou retirez une passkey depuis une session ouverte par passkey.',
+    json_body_required: 'Cette requête doit être envoyée en JSON.',
     invalid_participant: 'Participant invalide pour cette soirée',
     participant_required: 'Participant requis.',
     participant_id_required: 'Le paramètre participantId est requis.',
@@ -4994,8 +4997,13 @@ export const fr = {
     sessionError: 'La console n’a pas pu être ouverte.',
     gate: {
       title: 'Reconnectez-vous avec une passkey',
-      message:
-        'Cette session n’a pas été ouverte par passkey. La console n’accepte que les sessions ouvertes par passkey.',
+      message: '{{opened}} La console n’accepte que les sessions ouvertes par passkey.',
+      openedBy: {
+        email: 'Cette session a été ouverte par mot de passe.',
+        google: 'Cette session a été ouverte par Google.',
+        github: 'Cette session a été ouverte par GitHub.',
+      },
+      openedOtherwise: 'Cette session n’a pas été ouverte par passkey.',
       action: 'Me reconnecter par passkey',
     },
     usage: {
@@ -5046,8 +5054,7 @@ export const fr = {
       guest: 'Invité',
       unverified: 'Adresse non confirmée',
       detail: '{{name}}, {{email}}',
-      guestDetail: 'Invitation à « {{event}} », sans adresse',
-      guestDetailWithoutEvent: 'Sans adresse',
+      guestDetail: 'Invité, sans adresse',
       methods: {
         passkey: 'Passkey',
         password: 'Mot de passe',
@@ -5074,7 +5081,10 @@ export const fr = {
       brokenSomewhere: 'Chaîne rompue',
       actions: {
         console_access_denied: 'Accès refusé à la console',
+        admin_passkey_added: 'Passkey ajoutée au compte administrateur',
+        admin_passkey_removed: 'Passkey retirée du compte administrateur',
       },
+      unknownAction: 'Action inconnue',
       sessionMethods: {
         email: 'Session ouverte par mot de passe',
         google: 'Session ouverte par Google',
