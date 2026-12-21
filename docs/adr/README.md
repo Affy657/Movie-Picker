@@ -19,6 +19,7 @@ Les contraintes de détail (ce qui casse en silence si on y touche) restent dans
 | [0011](0011-promotion-sans-retour-automatique.md) | Promotion après sondes, retour arrière à la main | Acceptée |
 | [0012](0012-notifications-dans-la-requete.md) | Notifications envoyées pendant la requête | Acceptée |
 | [0013](0013-temps-reel-par-change-stream.md) | Temps réel et révocation de session par un change stream ouvert à la demande | Acceptée |
+| [0014](0014-environnement-local-aspire.md) | Environnement local décrit par Aspire, sans aller jusqu'au déploiement | Acceptée |
 
 ## Format
 

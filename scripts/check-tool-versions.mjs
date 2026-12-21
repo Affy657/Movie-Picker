@@ -139,8 +139,14 @@ const tools = [
   },
   {
     name: 'mongo image (tag 8)',
-    pins: [{ file: 'scripts/mongo-replica-set.mjs', pattern: /'mongo:8@(sha256:[0-9a-f]+)'/ }],
-    latest: () => dockerHubDigest('library/mongo', '8'),
+    pins: [
+      { file: 'scripts/mongo-replica-set.mjs', pattern: /'mongo:8@sha256:([0-9a-f]+)'/ },
+      {
+        file: 'apps/api-dotnet/MoviePicker.AppHost/AppHost.cs',
+        pattern: /WithImageSHA256\("([0-9a-f]+)"\)/,
+      },
+    ],
+    latest: async () => (await dockerHubDigest('library/mongo', '8')).replace('sha256:', ''),
   },
   // The binary `deploy.yml` installs for its image scan (`skip-setup-trivy` on every
   // `trivy-action` step) and the image of the lockfile audit, run by the CI and the workstation:

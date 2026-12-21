@@ -11,6 +11,7 @@ MoviePicker.Api.Tests/
 MoviePicker.Api.IntegrationTests/
 MoviePicker.Api.TestSupport/
 MoviePicker.Api.DevelopmentSeed/
+MoviePicker.AppHost/
 MoviePicker.slnx
 dotnet-tools.json
 stryker-config.json

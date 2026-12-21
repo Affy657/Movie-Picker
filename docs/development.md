@@ -12,8 +12,8 @@ respecter en écrivant du code sont dans [`AGENTS.md`](../AGENTS.md).
   docker de `verify:local` (Gitleaks, lint des workflows, Terraform, Trivy) et pour lancer
   Terraform, qui n'est pas installé sur le poste (voir [`infra/README.md`](../infra/README.md)).
 
-MongoDB est un prérequis : l'API refuse de démarrer sans `MONGODB_URI`. Docker suffit à en lancer
-une, la section suivante dit comment.
+MongoDB est un prérequis : l'API refuse de démarrer sans `MONGODB_URI`. Docker suffit : `pnpm
+dev:aspire` lance la base avec le reste, et la section suivante dit comment en lancer une à part.
 
 Contrôle rapide : `node scripts/check-prereqs.js` et `dotnet --version`.
 
@@ -105,7 +105,48 @@ En Development, `localhost` et `127.0.0.1` sont autorisés sans configuration CO
 dans l'image Docker, l'API exige `ALLOWED_ORIGINS`, les origines du front séparées par des virgules
 et sans slash final.
 
-### Lancer
+### Lancer tout avec Aspire
+
+```bash
+pnpm dev:aspire
+```
+
+L'AppHost [Aspire](https://aspire.dev) (`apps/api-dotnet/MoviePicker.AppHost/AppHost.cs`) décrit
+l'environnement local : MongoDB en replica set dans Docker, l'API en Debug sur
+`http://localhost:4000` une fois la base prête, puis `pnpm install --frozen-lockfile` et le front sur
+`http://localhost:5173` une fois `/health/ready` au vert. Aucun `MONGODB_URI` à poser : l'AppHost
+fournit le sien à l'API, qui passe devant celui du `.env` ; les autres variables du `.env` (TMDB,
+OAuth) restent lues. Ctrl+C arrête l'ensemble.
+
+- **Le premier lancement télécharge la CLI Aspire** (180 Mo, par `dnx`, à la version des paquets de
+  l'AppHost) : elle porte l'orchestrateur et le tableau de bord. Un poste qui a déjà la commande
+  `aspire` s'en sert. Elle envoie des statistiques d'usage à Microsoft, que coupe la variable
+  d'environnement `ASPIRE_CLI_TELEMETRY_OPTOUT=true` ; le tableau de bord n'en envoie pas, le profil
+  de lancement le règle.
+- **Le tableau de bord** est sur `http://localhost:15180`, le lien affiché au lancement porte son
+  jeton de connexion. L'API y envoie ses traces (toutes, sans échantillonnage), ses métriques et ses
+  journaux, chaque journal relié à sa trace. La page des traces montre aussi les lectures de fond de
+  MongoDB (change stream, passes de rappel) : le filtre « Type » sur HTTP ne garde que les requêtes.
+- **Les données** vivent dans un volume Docker propre à chaque copie du dépôt et survivent à l'arrêt.
+  Pour repartir de zéro, arrêter l'environnement puis supprimer le volume
+  `moviepicker.apphost-…-mongodb-data` (`docker volume ls`). Le mot de passe de la base est tiré au
+  premier lancement et rangé dans `~/.aspire/secrets/` : si ce dossier disparaît, supprimer aussi le
+  volume.
+- **Deux worktrees à la fois** : `dnx aspire.cli run --isolated` dans le second prend des ports libres
+  et sa propre base. La connexion Google ou GitHub demande les ports habituels.
+- **En ligne de commande**, avec la CLI installée (`dotnet tool install --global Aspire.Cli`),
+  `aspire start` et `aspire stop` lancent et arrêtent en arrière-plan, `aspire logs api` lit les
+  journaux et `aspire otel traces api --has-error` les traces en erreur.
+
+L'export suit la variable standard `OTEL_EXPORTER_OTLP_ENDPOINT`, que pose Aspire
+(`OpenTelemetrySetup`) : n'importe quel collecteur OTLP la reçoit de la même façon. En production et
+en recette, cette variable est absente et l'API envoie à Google Cloud.
+
+Pourquoi Aspire s'arrête au poste : [`docs/adr/0014-environnement-local-aspire.md`](adr/0014-environnement-local-aspire.md).
+
+### Lancer sans Aspire
+
+Sur la base de `MONGODB_URI`, celle du conteneur de test ou un cluster Atlas de développement :
 
 ```bash
 pnpm dev:full          # les deux ensemble
@@ -173,7 +214,8 @@ Tous se lancent à la racine du dépôt.
 
 | Script | Rôle |
 | --- | --- |
-| `pnpm dev:full`, `pnpm dev:web`, `pnpm dev:api-dotnet` | Démarrage local |
+| `pnpm dev:aspire` | Démarrage local complet par Aspire : MongoDB, API, front et tableau de bord des traces |
+| `pnpm dev:full`, `pnpm dev:web`, `pnpm dev:api-dotnet` | Démarrage local sans Aspire, sur la base de `MONGODB_URI` |
 | `pnpm build` | Build du front par Turbo |
 | `pnpm lint`, `pnpm run lint:eslint` | Types puis règles ESLint côté front ; la seconde forme ne joue que les règles |
 | `pnpm run check:static` | Toutes les portes statiques : architecture, tests des scripts, accord des secrets montés, compatibilité du contrat avec la version publiée, `pnpm lint`, Prettier, knip ; c'est le hook pre-push, le job `lint-web` et la voie node de `verify:local` |
@@ -347,8 +389,9 @@ movie-picker/
 │  ├─ web/            Front React, Vite, TypeScript, PWA
 │  └─ api-dotnet/     API ASP.NET Core, solution MoviePicker.slnx : MoviePicker.Api, ses tests
 │                     unitaires (MoviePicker.Api.Tests) et d'intégration (MoviePicker.Api.IntegrationTests),
-│                     les doublures en mémoire qu'ils partagent (MoviePicker.Api.TestSupport) et le
-│                     seed de démonstration, compilé dans l'API en Debug seulement
+│                     les doublures en mémoire qu'ils partagent (MoviePicker.Api.TestSupport),
+│                     l'AppHost Aspire de l'environnement local (MoviePicker.AppHost) et le seed
+│                     de démonstration, compilé dans l'API en Debug seulement
 │                     (MoviePicker.Api.DevelopmentSeed)
 ├─ archive/           Application Expo du cursus et documents gelés, plus construits
 ├─ artifacts/         Contrat OpenAPI, rapports Lighthouse et Stryker, généré et ignoré par git

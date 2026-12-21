@@ -139,7 +139,7 @@ Autour de ce parcours :
 | API | ASP.NET Core sur .NET 10, architecture hexagonale, conteneur sur Cloud Run déployé par digest |
 | Données | MongoDB Atlas, transactions par `IUnitOfWork`, migrations versionnées en base |
 | Services | TMDB (films et affiches, proxifiées par l’API), Resend (mails), Sentry, PostHog |
-| Outillage | pnpm et Turbo, Vitest, xUnit, NetArchTest, Playwright, Stryker.NET, SonarCloud, Lighthouse, Trivy |
+| Outillage | pnpm et Turbo, Aspire (environnement local), Vitest, xUnit, NetArchTest, Playwright, Stryker.NET, SonarCloud, Lighthouse, Trivy |
 
 ```mermaid
 flowchart LR
@@ -194,18 +194,16 @@ Node 20.19+, 22.13+ ou 24+, pnpm, le SDK .NET 10, et Docker pour la base MongoDB
 
 ```bash
 pnpm install
-node scripts/mongo-replica-set.mjs --container movie-picker-mongo-test --port 27018
-pnpm dev:full     # API sur :4000, front sur :5173
+pnpm dev:aspire   # MongoDB, API sur :4000, front sur :5173, tableau de bord sur :15180
 ```
 
-L’API ne tourne que sur MongoDB : copier `.env.example` en `.env` et y poser
-`MONGODB_URI=mongodb://127.0.0.1:27018/moviepicker_local?directConnection=true`, la base du
-conteneur lancé juste au-dessus. Sans `MONGODB_URI`, elle refuse de démarrer et dit comment lancer
-ce conteneur. Au premier démarrage, elle sème comptes et soirées de démonstration : l’application
-est cliquable immédiatement, la page de connexion offrant un accès direct au compte de
-démonstration. La recherche de films demande en plus `TMDB_READ_ACCESS_TOKEN` (ou `TMDB_API_KEY`)
-dans le même fichier. Le reste (identifiants de démonstration, catalogue des scripts, structure du
-dépôt) est dans [`docs/development.md`](docs/development.md).
+Un AppHost [Aspire](https://aspire.dev) démarre la base, attend qu’elle réponde, lance l’API puis le
+front, et sert un tableau de bord où se lisent les traces, les métriques et les journaux de l’API.
+Au premier démarrage, l’API sème comptes et soirées de démonstration : l’application est cliquable
+immédiatement, la page de connexion offrant un accès direct au compte de démonstration. La recherche
+de films demande `TMDB_READ_ACCESS_TOKEN` (ou `TMDB_API_KEY`) dans un fichier `.env` à la racine,
+copié de `.env.example`. Le reste (lancement sans Aspire sur une base de son choix, identifiants de
+démonstration, catalogue des scripts, structure du dépôt) est dans [`docs/development.md`](docs/development.md).
 
 ## Qualité
 

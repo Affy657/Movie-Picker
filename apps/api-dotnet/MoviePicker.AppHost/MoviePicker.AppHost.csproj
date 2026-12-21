@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>movie-picker-apphost</UserSecretsId>
+    <!-- Local only, so the experimental replica set and certificate options are fine to use. -->
+    <NoWarn>$(NoWarn);ASPIREMONGODB001;ASPIRECERTIFICATES001</NoWarn>
+  </PropertyGroup>
+
+  <!-- A build looks for the orchestrator and the dashboard in the Aspire CLI and downloads it when
+       it is missing (180 MB, 380 MB once unpacked). The CI compiles this project and never runs it:
+       any path given here skips that search. -->
+  <PropertyGroup Condition="'$(CI)' == 'true'">
+    <DcpDir>$(BaseIntermediateOutputPath)</DcpDir>
+    <AspireDashboardDir>$(BaseIntermediateOutputPath)</AspireDashboardDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.MongoDB" Version="17.0.2" />
+  </ItemGroup>
+
+</Project>
