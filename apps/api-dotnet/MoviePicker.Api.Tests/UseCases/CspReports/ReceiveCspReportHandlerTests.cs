@@ -24,6 +24,7 @@ public sealed class ReceiveCspReportHandlerTests
     [InlineData("chrome-extension://abcdef/content.css", "")]
     [InlineData("inline", "moz-extension://abcdef/inject.js")]
     [InlineData("safari-web-extension://abcdef/x.js", "")]
+    [InlineData("inline", "webkit-masked-url://hidden/")]
     public void Handle_DropsWhatABrowserExtensionInjects(string blockedUri, string sourceFile)
     {
         var sink = new Mock<ICspViolationSink>();

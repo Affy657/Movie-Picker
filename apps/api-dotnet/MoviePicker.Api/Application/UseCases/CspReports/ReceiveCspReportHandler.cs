@@ -5,7 +5,7 @@ namespace MoviePicker.Api.Application.UseCases.CspReports;
 public sealed class ReceiveCspReportHandler : IReceiveCspReportHandler
 {
     private static readonly string[] ExtensionSchemes =
-        ["chrome-extension:", "moz-extension:", "safari-web-extension:", "safari-extension:"];
+        ["chrome-extension:", "moz-extension:", "safari-web-extension:", "safari-extension:", "webkit-masked-url:"];
 
     private readonly ICspViolationSink _sink;
 

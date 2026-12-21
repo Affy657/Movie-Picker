@@ -10,11 +10,12 @@ namespace MoviePicker.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status500InternalServerError)]
 public sealed class CspReportsController : ControllerBase
 {
-    public const int MaxReportBytes = 64 * 1024;
+    public const int MaxReportBytes = 512 * 1024;
 
     [HttpPost]
     [EndpointSummary("Receive the content security policy violations a browser reports")]
     [EnableRateLimiting(RateLimitingExtensions.CspReportPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.CspReportCeilingPolicy)]
     [SharedRateLimit(RateLimitingExtensions.CspReportPolicy)]
     [RequestSizeLimit(MaxReportBytes)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
