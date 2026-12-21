@@ -17,6 +17,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
     private readonly IMovieRatingRepository _ratingRepository;
     private readonly IMovieReactionRepository _reactionRepository;
     private readonly IUserNotificationRepository _notifications;
+    private readonly INotificationOutboxRepository _outbox;
     private readonly EventAudienceNotifier _audience;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<DeleteEventHandler> _logger;
@@ -31,6 +32,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
         IMovieRatingRepository ratingRepository,
         IMovieReactionRepository reactionRepository,
         IUserNotificationRepository notifications,
+        INotificationOutboxRepository outbox,
         EventAudienceNotifier audience,
         IUnitOfWork unitOfWork,
         ILogger<DeleteEventHandler> logger,
@@ -44,6 +46,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
         _ratingRepository = ratingRepository;
         _reactionRepository = reactionRepository;
         _notifications = notifications;
+        _outbox = outbox;
         _audience = audience;
         _unitOfWork = unitOfWork;
         _logger = logger;
@@ -76,10 +79,14 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
                     _movieRepository,
                     _participantRepository,
                     _notifications,
+                    _outbox,
                     evt.Id,
                     token);
                 await EndTheSeriesThatLeadsHereAsync(evt, token);
                 cascade.EventDeleted = await _eventRepository.DeleteAsync(evt.Id, token);
+                cascade.Announcement = cascade.EventDeleted
+                    ? await _audience.QueueForUsersAsync(participantUserIds, EventDeletedMessage(evt), token)
+                    : null;
             },
             ct);
 
@@ -92,7 +99,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
         }
 
         var children = cascade.Children;
-        await _audience.NotifyUsersAsync(participantUserIds, EventDeletedMessage(evt), CancellationToken.None);
+        await _audience.SendAsync(cascade.Announcement);
 
         _logger.LogInformation(
             "Event deleted: {EventId} (slug={Slug}, by={UserId}, cascadedVotes={Votes}, seenMarks={Seen}, movies={Movies}, participants={Participants})",
@@ -136,6 +143,7 @@ public sealed class DeleteEventHandler : IDeleteEventHandler
     {
         public EventChildCounts Children { get; set; } = new(0, 0, 0, 0, 0);
         public bool EventDeleted { get; set; }
+        public QueuedNotification? Announcement { get; set; }
     }
 
     private static EventAudienceMessage EventDeletedMessage(Event evt) => new(

@@ -4,7 +4,7 @@ using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.UseCases.Auth;
 
-public sealed record HostHandover(Event Night, string HeirUserId);
+public sealed record HostHandover(Event Night, string HeirUserId, QueuedNotification? Notice = null);
 
 public sealed class HostedNightsHandover
 {
@@ -44,16 +44,14 @@ public sealed class HostedNightsHandover
             var handedOver = await _events.UpdateAsync(
                 night.WithoutCoHost(heir) with { CreatorUserId = heir, UpdatedAt = now },
                 ct);
-            handovers.Add(new HostHandover(handedOver, heir));
+            var notice = await _audience.QueueForUsersAsync([heir], HostRoleMessage(handedOver), ct);
+            handovers.Add(new HostHandover(handedOver, heir, notice));
         }
         return handovers;
     }
 
-    public async Task AnnounceAsync(IReadOnlyList<HostHandover> handovers)
-    {
-        foreach (var handover in handovers)
-            await _audience.NotifyUsersAsync([handover.HeirUserId], HostRoleMessage(handover.Night), CancellationToken.None);
-    }
+    public Task AnnounceAsync(IReadOnlyList<HostHandover> handovers) =>
+        _audience.SendAsync(handovers.Select(handover => handover.Notice));
 
     private async Task<string?> OldestRemainingParticipantAsync(string eventId, string leavingUserId, CancellationToken ct)
     {

@@ -8,6 +8,10 @@ public sealed record EventAudienceMessage(string EventId, UserNotification Inbox
 
 public sealed class EventAudienceNotifier
 {
+    public static readonly TimeSpan InlineDeliveryLease = TimeSpan.FromMinutes(2);
+
+    private readonly INotificationOutboxRepository _outbox;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IParticipantRepository _participants;
     private readonly IUserRepository _users;
     private readonly IPushSubscriptionRepository _subscriptions;
@@ -17,6 +21,8 @@ public sealed class EventAudienceNotifier
     private readonly TimeProvider _clock;
 
     public EventAudienceNotifier(
+        INotificationOutboxRepository outbox,
+        IUnitOfWork unitOfWork,
         IParticipantRepository participants,
         IUserRepository users,
         IPushSubscriptionRepository subscriptions,
@@ -25,6 +31,8 @@ public sealed class EventAudienceNotifier
         ILogger<EventAudienceNotifier> logger,
         TimeProvider clock)
     {
+        _outbox = outbox;
+        _unitOfWork = unitOfWork;
         _participants = participants;
         _users = users;
         _subscriptions = subscriptions;
@@ -34,86 +42,142 @@ public sealed class EventAudienceNotifier
         _clock = clock;
     }
 
-    public async Task NotifyParticipantsAsync(
+    public Task<QueuedNotification> QueueForParticipantsAsync(
         EventAudienceMessage message,
-        string? exceptUserId = null,
-        CancellationToken ct = default)
-    {
-        try
-        {
-            var participants = await _participants.ListByEventIdAsync(message.EventId, ct);
-            var userIds = participants
-                .Where(p => !string.IsNullOrEmpty(p.UserId) && p.UserId != exceptUserId)
-                .Select(p => p.UserId!)
-                .Distinct()
-                .ToList();
-            await DeliverAsync(userIds, message, ct);
-        }
-        catch (Exception ex)
-        {
-            LogFailure(ex, message);
-        }
-    }
+        string? exceptUserId,
+        CancellationToken ct = default) =>
+        QueueAsync(message, recipientUserIds: null, exceptUserId, ct);
 
-    public async Task NotifyUsersAsync(
+    public async Task<QueuedNotification?> QueueForUsersAsync(
         IReadOnlyCollection<string> userIds,
         EventAudienceMessage message,
         CancellationToken ct = default)
     {
+        var recipients = userIds.Where(userId => !string.IsNullOrEmpty(userId)).Distinct(StringComparer.Ordinal).ToList();
+        if (recipients.Count == 0)
+            return null;
+        return await QueueAsync(message, recipients, exceptUserId: null, ct);
+    }
+
+    public async Task SendAsync(QueuedNotification? queued)
+    {
+        if (queued is null)
+            return;
+
         try
         {
-            await DeliverAsync(userIds, message, ct);
+            await DeliverAsync(queued, CancellationToken.None);
         }
         catch (Exception ex)
         {
-            LogFailure(ex, message);
+            _logger.LogWarning(
+                ex,
+                "{Type} notification for movie night {EventId} stays in the outbox until the next pass",
+                queued.Inbox.Type,
+                queued.EventId);
         }
     }
 
-    private void LogFailure(Exception ex, EventAudienceMessage message) =>
-        _logger.LogWarning(ex, "{Type} notification failed for movie night {EventId}", message.Inbox.Type, message.EventId);
+    public async Task SendAsync(IEnumerable<QueuedNotification?> queued)
+    {
+        foreach (var notification in queued)
+            await SendAsync(notification);
+    }
 
-    private async Task DeliverAsync(IReadOnlyCollection<string> userIds, EventAudienceMessage message, CancellationToken ct)
+    public async Task DeliverAsync(QueuedNotification queued, CancellationToken ct)
+    {
+        var notifiable = await NotifiableRecipientsAsync(queued, ct);
+        var reached = notifiable.Count == 0 ? [] : await AddToInboxesOnceAsync(queued, notifiable, ct);
+        await PushAsync(reached, queued, ct);
+        await _outbox.DeleteAsync(queued.Id, ct);
+    }
+
+    private Task<QueuedNotification> QueueAsync(
+        EventAudienceMessage message,
+        IReadOnlyList<string>? recipientUserIds,
+        string? exceptUserId,
+        CancellationToken ct)
+    {
+        var now = _clock.GetUtcNow();
+        return _outbox.AddAsync(
+            new QueuedNotification
+            {
+                EventId = message.EventId,
+                RecipientUserIds = recipientUserIds,
+                ExceptUserId = exceptUserId,
+                Inbox = message.Inbox,
+                Push = message.Push,
+                CreatedAt = now,
+                AvailableAt = now + InlineDeliveryLease
+            },
+            ct);
+    }
+
+    private async Task<IReadOnlyList<string>> NotifiableRecipientsAsync(QueuedNotification queued, CancellationToken ct)
+    {
+        var recipients = await RecipientsAsync(queued, ct);
+        if (recipients.Count == 0)
+            return [];
+
+        var users = await _users.ListByIdsAsync(recipients, ct);
+        return users.Where(user => user.NotifiesOn(queued.Inbox.Type)).Select(user => user.Id).ToList();
+    }
+
+    private async Task<IReadOnlyList<string>> RecipientsAsync(QueuedNotification queued, CancellationToken ct)
+    {
+        if (queued.RecipientUserIds is { } explicitRecipients)
+            return explicitRecipients;
+
+        var participants = await _participants.ListByEventIdAsync(queued.EventId, ct);
+        return participants
+            .Where(p => !string.IsNullOrEmpty(p.UserId) && p.UserId != queued.ExceptUserId)
+            .Select(p => p.UserId!)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+    }
+
+    private async Task<IReadOnlyList<string>> AddToInboxesOnceAsync(
+        QueuedNotification queued,
+        IReadOnlyList<string> notifiable,
+        CancellationToken ct)
+    {
+        IReadOnlyList<string> reached = [];
+        await _unitOfWork.ExecuteAsync(
+            async token =>
+            {
+                var current = await _outbox.GetAsync(queued.Id, token);
+                if (current is null)
+                {
+                    reached = [];
+                    return;
+                }
+
+                var delivered = current.DeliveredUserIds.ToHashSet(StringComparer.Ordinal);
+                var pending = notifiable.Where(userId => !delivered.Contains(userId)).ToList();
+                foreach (var userId in pending)
+                    await _notifications.AddAsync(queued.Inbox with { UserId = userId, CreatedAt = queued.CreatedAt }, token);
+                await _outbox.MarkDeliveredAsync(queued.Id, pending, token);
+                reached = pending;
+            },
+            ct);
+        return reached;
+    }
+
+    private async Task PushAsync(IReadOnlyList<string> userIds, QueuedNotification queued, CancellationToken ct)
     {
         if (userIds.Count == 0)
             return;
 
-        var users = await _users.ListByIdsAsync(userIds, ct);
-        var notifiableIds = users.Where(u => u.NotifiesOn(message.Inbox.Type)).Select(u => u.Id).ToHashSet();
-        if (notifiableIds.Count == 0)
-            return;
-
-        await PushAsync(notifiableIds, message, ct);
-        await AddToInboxesAsync(notifiableIds, message, ct);
-    }
-
-    private async Task PushAsync(HashSet<string> userIds, EventAudienceMessage message, CancellationToken ct)
-    {
         try
         {
-            var subscriptions = await _subscriptions.ListByUserIdsAsync(userIds, ct);
+            var recipients = userIds.ToHashSet(StringComparer.Ordinal);
+            var subscriptions = await _subscriptions.ListByUserIdsAsync(recipients, ct);
             if (subscriptions.Count > 0)
-                await PushFanOut.SendToAllAsync(_sender, subscriptions.Where(s => userIds.Contains(s.UserId)), message.Push, ct);
+                await PushFanOut.SendToAllAsync(_sender, subscriptions.Where(s => recipients.Contains(s.UserId)), queued.Push, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "{Type} push failed for movie night {EventId}, the inboxes still go out", message.Inbox.Type, message.EventId);
-        }
-    }
-
-    private async Task AddToInboxesAsync(HashSet<string> userIds, EventAudienceMessage message, CancellationToken ct)
-    {
-        var now = _clock.GetUtcNow();
-        foreach (var userId in userIds)
-        {
-            try
-            {
-                await _notifications.AddAsync(message.Inbox with { UserId = userId, CreatedAt = now }, ct);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogWarning(ex, "{Type} inbox entry failed for user {UserId} on movie night {EventId}", message.Inbox.Type, userId, message.EventId);
-            }
+            _logger.LogWarning(ex, "{Type} push failed for movie night {EventId}, the inboxes already went out", queued.Inbox.Type, queued.EventId);
         }
     }
 }

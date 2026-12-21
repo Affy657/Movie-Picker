@@ -16,6 +16,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
     private readonly Mock<IMovieRepository> _movieRepo = new();
     private readonly Mock<ICurrentUserAccessor> _currentUserAccessor = new();
     private readonly Mock<IWinnerAnnouncer> _winnerAnnouncer = new();
+    private readonly RecordingUnitOfWork _unitOfWork = new();
     private readonly List<Movie> _movies = [];
     private readonly AnnounceWheelWinnerHandler _sut;
 
@@ -66,6 +67,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
                 _eventRepo.Object,
                 _movieRepo.Object,
                 _winnerAnnouncer.Object,
+                _unitOfWork,
                 NullLogger<WheelWinnerAnnouncement>.Instance,
                 TimeProvider.System));
     }
@@ -86,8 +88,43 @@ public sealed class AnnounceWheelWinnerHandlerTests
 
         await Assert.ThrowsAsync<ForbiddenException>(() => _sut.HandleAsync("evt1"));
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_QueuesTheAnnouncementInTheTransactionThatStampsTheNight_ThenSendsIt()
+    {
+        _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(WheelEvent());
+        _movies.Add(Winner());
+        var stampedInTransaction = false;
+        var queuedInTransaction = false;
+        var queued = new QueuedNotification
+        {
+            EventId = "evt1",
+            Inbox = new UserNotification { Type = UserNotificationType.MoviePicked },
+            Push = new PushMessage("Titre", "Corps"),
+            CreatedAt = PickedAt,
+            AvailableAt = PickedAt
+        };
+        _eventRepo.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
+            .Callback(() => stampedInTransaction = _unitOfWork.IsExecuting)
+            .ReturnsAsync((Event e, CancellationToken _) => e);
+        _winnerAnnouncer
+            .Setup(a => a.QueueAsync(It.IsAny<Event>(), "Winner", WinnerPickMethod.Wheel, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Callback(() => queuedInTransaction = _unitOfWork.IsExecuting)
+            .ReturnsAsync(queued);
+        IEnumerable<QueuedNotification?>? sent = null;
+        _winnerAnnouncer
+            .Setup(a => a.SendAsync(It.IsAny<IEnumerable<QueuedNotification?>>()))
+            .Callback((IEnumerable<QueuedNotification?> batch) => sent = batch.ToList())
+            .Returns(Task.CompletedTask);
+
+        await _sut.HandleAsync("evt1");
+
+        Assert.True(stampedInTransaction);
+        Assert.True(queuedInTransaction);
+        Assert.Equal([queued], sent);
     }
 
     [Fact]
@@ -103,7 +140,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
         await _sut.HandleAsync("evt1");
 
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), "Winner", WinnerPickMethod.Wheel, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), "Winner", WinnerPickMethod.Wheel, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Once);
         Assert.NotNull(captured);
         Assert.NotNull(captured.WinnerAnnouncedAt);
@@ -120,7 +157,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
         await _sut.HandleAsync("evt1");
 
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Never);
         _eventRepo.Verify(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -135,7 +172,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
         await _sut.HandleAsync("evt1");
 
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), "Winner", WinnerPickMethod.Wheel, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), "Winner", WinnerPickMethod.Wheel, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -160,7 +197,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
         await _sut.HandleAsync("evt1");
 
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
@@ -182,10 +219,10 @@ public sealed class AnnounceWheelWinnerHandlerTests
         await _sut.HandleAsync("evt1");
 
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), "Winner", WinnerPickMethod.Wheel, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), "Winner", WinnerPickMethod.Wheel, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Once);
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), "Manual", It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), "Manual", It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
@@ -206,9 +243,9 @@ public sealed class AnnounceWheelWinnerHandlerTests
         _movies.Add(Winner() with { Id = "mov2", Title = "Second" });
         var announced = new List<string>();
         _winnerAnnouncer
-            .Setup(a => a.AnnounceAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Setup(a => a.QueueAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
             .Callback<Event, string, WinnerPickMethod, string?, CancellationToken>((_, title, _, _, _) => announced.Add(title))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync((QueuedNotification)null!);
 
         await _sut.HandleAsync("evt1");
 
@@ -224,7 +261,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
         await _sut.HandleAsync("evt1");
 
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Never);
         _eventRepo.Verify(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -238,7 +275,7 @@ public sealed class AnnounceWheelWinnerHandlerTests
         await _sut.HandleAsync("evt1");
 
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), It.IsAny<string>(), It.IsAny<WinnerPickMethod>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 }

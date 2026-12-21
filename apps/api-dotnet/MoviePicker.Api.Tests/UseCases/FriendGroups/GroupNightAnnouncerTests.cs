@@ -15,6 +15,8 @@ public sealed class GroupNightAnnouncerTests : FriendGroupTestBase
 
     private GroupNightAnnouncer Announcer(IUserRepository? users = null) => new(
         new EventAudienceNotifier(
+            Kit.Outbox,
+            new InMemoryUnitOfWork(),
             new InMemoryParticipantRepository(),
             Kit.Users,
             Kit.PushSubscriptions,
@@ -26,6 +28,12 @@ public sealed class GroupNightAnnouncerTests : FriendGroupTestBase
         Kit.Notifications,
         _quota,
         NullLogger<GroupNightAnnouncer>.Instance);
+
+    private static async Task AnnounceAsync(GroupNightAnnouncer announcer, Event night, FriendGroup group, string hostUserId)
+    {
+        var announcement = await announcer.PrepareAsync(group, hostUserId, night);
+        await announcer.SendAsync(await announcer.QueueAsync(announcement, night));
+    }
 
     private async Task<FriendGroup> GroupOfThreeAsync()
     {
@@ -47,7 +55,7 @@ public sealed class GroupNightAnnouncerTests : FriendGroupTestBase
         var summary = await SharedGroupAsync(FriendGroupTestKit.Member, FriendGroupTestKit.Invitee);
         var group = (await Kit.Groups.FindAsync(summary.Id))!;
 
-        await Announcer().AnnounceAsync(Night(group.Id), group, FriendGroupTestKit.Member);
+        await AnnounceAsync(Announcer(), Night(group.Id), group, FriendGroupTestKit.Member);
 
         foreach (var recipient in new[] { FriendGroupTestKit.Owner, FriendGroupTestKit.Invitee })
         {
@@ -67,8 +75,8 @@ public sealed class GroupNightAnnouncerTests : FriendGroupTestBase
     {
         var group = await GroupOfThreeAsync();
 
-        await Announcer().AnnounceAsync(Night(group.Id), group, FriendGroupTestKit.Member);
-        await Announcer().AnnounceAsync(Night(group.Id), group, FriendGroupTestKit.Member);
+        await AnnounceAsync(Announcer(), Night(group.Id), group, FriendGroupTestKit.Member);
+        await AnnounceAsync(Announcer(), Night(group.Id), group, FriendGroupTestKit.Member);
 
         Assert.Single(await Kit.Notifications.ListByUserIdAsync(FriendGroupTestKit.Owner));
         Assert.Single(await Kit.Notifications.ListByUserIdAsync(FriendGroupTestKit.Invitee));
@@ -81,7 +89,7 @@ public sealed class GroupNightAnnouncerTests : FriendGroupTestBase
         var group = await GroupOfThreeAsync();
         _quota.Allows = false;
 
-        await Announcer().AnnounceAsync(Night(group.Id), group, FriendGroupTestKit.Member);
+        await AnnounceAsync(Announcer(), Night(group.Id), group, FriendGroupTestKit.Member);
 
         Assert.Empty(await Kit.Notifications.ListByUserIdAsync(FriendGroupTestKit.Owner));
         var call = Assert.Single(_quota.Calls);
@@ -98,7 +106,7 @@ public sealed class GroupNightAnnouncerTests : FriendGroupTestBase
         users.Setup(u => u.GetByIdAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("mongo down"));
 
-        await Announcer(users.Object).AnnounceAsync(Night(group.Id), group, FriendGroupTestKit.Member);
+        await AnnounceAsync(Announcer(users.Object), Night(group.Id), group, FriendGroupTestKit.Member);
 
         Assert.Empty(await Kit.Notifications.ListByUserIdAsync(FriendGroupTestKit.Owner));
     }
@@ -124,7 +132,7 @@ public sealed class GroupNightAnnouncerTests : FriendGroupTestBase
         var group = await GroupOfThreeAsync();
         var night = Night(group.Id).KeepingOut(FriendGroupTestKit.Invitee);
 
-        await Announcer().AnnounceAsync(night, group, FriendGroupTestKit.Member);
+        await AnnounceAsync(Announcer(), night, group, FriendGroupTestKit.Member);
 
         Assert.Single(await Kit.Notifications.ListByUserIdAsync(FriendGroupTestKit.Owner));
         Assert.Empty(await Kit.Notifications.ListByUserIdAsync(FriendGroupTestKit.Invitee));

@@ -138,6 +138,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IYearReviewFreezePass, YearReviewFreezePass>();
         services.AddScoped<IStreamingArrivalPass, StreamingArrivalPass>();
         services.AddScoped<IRatingReminderPass, RatingReminderPass>();
+        services.AddScoped<INotificationOutboxPass, NotificationOutboxPass>();
         services.AddScoped<IRecurringEventPass, RecurringEventPass>();
         services.AddScoped<IFinishedEventWatchlistPass, FinishedEventWatchlistPass>();
         services.AddHttpClient(HttpWebShellSource.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(3));

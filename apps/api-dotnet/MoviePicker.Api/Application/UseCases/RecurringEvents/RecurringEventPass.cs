@@ -200,6 +200,8 @@ public sealed class RecurringEventPass : IRecurringEventPass
         };
 
         Event occurrence = null!;
+        QueuedNotification? groupAnnouncement = null;
+        var announcement = group is null ? null : await _groupNightAnnouncer.PrepareAsync(group, host.Id, existingNight: null, ct);
         try
         {
             await _unitOfWork.ExecuteAsync(
@@ -220,6 +222,7 @@ public sealed class RecurringEventPass : IRecurringEventPass
                     await _events.UpdateAsync(
                         parent with { NextOccurrenceEventId = occurrence.Id, UpdatedAt = now },
                         token);
+                    groupAnnouncement = await _groupNightAnnouncer.QueueAsync(announcement, occurrence, token);
                 },
                 ct);
         }
@@ -248,8 +251,7 @@ public sealed class RecurringEventPass : IRecurringEventPass
             parent.Id,
             next.Date);
 
-        if (group is not null)
-            await _groupNightAnnouncer.AnnounceAsync(occurrence, group, host.Id, ct);
+        await _groupNightAnnouncer.SendAsync(groupAnnouncement);
 
         return OccurrenceOutcome.Created;
     }

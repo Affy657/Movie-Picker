@@ -15,6 +15,7 @@ public sealed class WheelWinnerAnnouncement : IWheelWinnerAnnouncement
     private readonly IEventRepository _eventRepository;
     private readonly IMovieRepository _movieRepository;
     private readonly IWinnerAnnouncer _winnerAnnouncer;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<WheelWinnerAnnouncement> _logger;
     private readonly TimeProvider _clock;
 
@@ -22,12 +23,14 @@ public sealed class WheelWinnerAnnouncement : IWheelWinnerAnnouncement
         IEventRepository eventRepository,
         IMovieRepository movieRepository,
         IWinnerAnnouncer winnerAnnouncer,
+        IUnitOfWork unitOfWork,
         ILogger<WheelWinnerAnnouncement> logger,
         TimeProvider clock)
     {
         _eventRepository = eventRepository;
         _movieRepository = movieRepository;
         _winnerAnnouncer = winnerAnnouncer;
+        _unitOfWork = unitOfWork;
         _logger = logger;
         _clock = clock;
     }
@@ -56,14 +59,20 @@ public sealed class WheelWinnerAnnouncement : IWheelWinnerAnnouncement
             return 0;
 
         var now = _clock.GetUtcNow();
-        await _eventRepository.UpdateAsync(evt with { WinnerAnnouncedAt = now, UpdatedAt = now }, ct);
+        var announcements = new List<QueuedNotification>();
+        await _unitOfWork.ExecuteAsync(
+            async token =>
+            {
+                announcements.Clear();
+                await _eventRepository.UpdateAsync(evt with { WinnerAnnouncedAt = now, UpdatedAt = now }, token);
+                foreach (var winner in winners)
+                    announcements.Add(await _winnerAnnouncer.QueueAsync(evt, winner.Title, WinnerPickMethod.Wheel, pickedBy, token));
+            },
+            ct);
 
+        await _winnerAnnouncer.SendAsync(announcements);
         foreach (var winner in winners)
-        {
-            await _winnerAnnouncer.AnnounceAsync(evt, winner.Title, WinnerPickMethod.Wheel, pickedBy, CancellationToken.None);
-            _logger.LogInformation(
-                "Wheel winner announced for event {EventId}, winner: {MovieId}", evt.Id, winner.Id);
-        }
+            _logger.LogInformation("Wheel winner announced for event {EventId}, winner: {MovieId}", evt.Id, winner.Id);
 
         return winners.Count;
     }

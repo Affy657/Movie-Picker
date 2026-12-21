@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Notifications de soirée plus fiables** : une notification qui n’a pas pu partir (film proposé, film tiré, soirée déplacée ou annulée, nouvelle soirée du groupe) est renvoyée quelques minutes plus tard, sans jamais arriver deux fois.
+
 ## [1.84.2] - 2026-12-21
 
 ### Changed

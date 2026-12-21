@@ -7,7 +7,29 @@ namespace MoviePicker.Api.Application.UseCases.Shared;
 
 public interface IGroupNightAnnouncer
 {
-    Task AnnounceAsync(Event night, FriendGroup group, string hostUserId, CancellationToken ct = default);
+    Task<GroupNightAnnouncement?> PrepareAsync(FriendGroup group, string hostUserId, Event? existingNight, CancellationToken ct = default);
+
+    Task<QueuedNotification?> QueueAsync(GroupNightAnnouncement? announcement, Event night, CancellationToken ct = default);
+
+    Task SendAsync(QueuedNotification? queued);
+}
+
+public sealed record GroupNightAnnouncement(FriendGroup Group, IReadOnlyList<string> Recipients, User? Host)
+{
+    public EventAudienceMessage MessageFor(Event night) => new(
+        night.Id,
+        new UserNotification
+        {
+            Type = UserNotificationType.GroupNight,
+            EventId = night.Id,
+            EventSlug = night.Slug,
+            EventTitle = night.Title,
+            GroupId = Group.Id,
+            GroupName = Group.Name,
+            IsRead = false
+        }.WithActor(Host),
+        ServerCopy.Push.GroupNight(Host?.DisplayName, night.Title, Group.Name)
+            .ToMessage(tag: $"group-night-{night.Id}", url: FrontRoutes.EventDetail(night.Slug)));
 }
 
 public sealed class GroupNightAnnouncer : IGroupNightAnnouncer
@@ -38,26 +60,38 @@ public sealed class GroupNightAnnouncer : IGroupNightAnnouncer
         _logger = logger;
     }
 
-    public async Task AnnounceAsync(Event night, FriendGroup group, string hostUserId, CancellationToken ct = default)
+    public async Task<GroupNightAnnouncement?> PrepareAsync(
+        FriendGroup group,
+        string hostUserId,
+        Event? existingNight,
+        CancellationToken ct = default)
     {
         try
         {
-            await AnnounceOnceAsync(night, group, hostUserId, ct);
+            return await AdmitAsync(group, hostUserId, existingNight, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Group {GroupId} was not told about movie night {EventId}", group.Id, night.Id);
+            _logger.LogWarning(ex, "Group {GroupId} will not be told about movie night {EventId}", group.Id, existingNight?.Id);
+            return null;
         }
     }
 
-    private async Task AnnounceOnceAsync(Event night, FriendGroup group, string hostUserId, CancellationToken ct)
+    public async Task<QueuedNotification?> QueueAsync(GroupNightAnnouncement? announcement, Event night, CancellationToken ct = default) =>
+        announcement is null ? null : await _notifier.QueueForUsersAsync(announcement.Recipients, announcement.MessageFor(night), ct);
+
+    public Task SendAsync(QueuedNotification? queued) => _notifier.SendAsync(queued);
+
+    private async Task<GroupNightAnnouncement?> AdmitAsync(FriendGroup group, string hostUserId, Event? existingNight, CancellationToken ct)
     {
-        var told = await _notifications.ListUserIdsByTypeAndEventAsync(UserNotificationType.GroupNight, night.Id, ct);
+        IReadOnlySet<string> told = existingNight is null
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : await _notifications.ListUserIdsByTypeAndEventAsync(UserNotificationType.GroupNight, existingNight.Id, ct);
         var recipients = Recipients(group, hostUserId)
-            .Where(userId => !told.Contains(userId) && !night.HasRemoved(userId))
+            .Where(userId => !told.Contains(userId) && existingNight?.HasRemoved(userId) != true)
             .ToList();
         if (recipients.Count == 0)
-            return;
+            return null;
         if (!await _quota.TryConsumeAsync(
                 HostQuotaScope, $"{hostUserId}|{group.Id}", MaxAnnouncementsPerHostPerGroupPerDay, HostQuotaWindow, ct))
         {
@@ -65,24 +99,11 @@ public sealed class GroupNightAnnouncer : IGroupNightAnnouncer
                 "Host {UserId} reached the daily announcements of group {GroupId}",
                 LogText.SingleLine(hostUserId),
                 group.Id);
-            return;
+            return null;
         }
 
         var host = await _users.GetByIdAsync(hostUserId, ct);
-        var inbox = new UserNotification
-        {
-            Type = UserNotificationType.GroupNight,
-            EventId = night.Id,
-            EventSlug = night.Slug,
-            EventTitle = night.Title,
-            GroupId = group.Id,
-            GroupName = group.Name,
-            IsRead = false
-        }.WithActor(host);
-        var push = ServerCopy.Push.GroupNight(host?.DisplayName, night.Title, group.Name)
-            .ToMessage(tag: $"group-night-{night.Id}", url: FrontRoutes.EventDetail(night.Slug));
-
-        await _notifier.NotifyUsersAsync(recipients, new EventAudienceMessage(night.Id, inbox, push), ct);
+        return new GroupNightAnnouncement(group, recipients, host);
     }
 
     public static IReadOnlyList<string> Recipients(FriendGroup group, string hostUserId) =>

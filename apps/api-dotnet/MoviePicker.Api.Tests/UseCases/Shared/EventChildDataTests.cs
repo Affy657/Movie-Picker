@@ -14,6 +14,7 @@ public sealed class EventChildDataTests
     private readonly Mock<IMovieRepository> _movies = new();
     private readonly Mock<IParticipantRepository> _participants = new();
     private readonly Mock<IUserNotificationRepository> _notifications = new();
+    private readonly Mock<INotificationOutboxRepository> _outbox = new();
 
     private static IReadOnlyCollection<string> Exactly(params string[] expected) =>
         It.Is<IReadOnlyCollection<string>>(ids => ids.Order(StringComparer.Ordinal).SequenceEqual(expected));
@@ -67,11 +68,13 @@ public sealed class EventChildDataTests
             _movies.Object,
             _participants.Object,
             _notifications.Object,
+            _outbox.Object,
             "evt1",
             CancellationToken.None);
 
         Assert.Equal(new EventChildCounts(Votes: 5, SeenMarks: 4, Ratings: 3, Movies: 2, Participants: 1), counts);
         _notifications.Verify(r => r.DeleteByEventIdAsync("evt1", It.IsAny<CancellationToken>()), Times.Once);
+        _outbox.Verify(r => r.DeleteByEventIdAsync("evt1", It.IsAny<CancellationToken>()), Times.Once);
         _reactions.Verify(r => r.DeleteByEventIdAsync("evt1", It.IsAny<CancellationToken>()), Times.Once);
     }
 }

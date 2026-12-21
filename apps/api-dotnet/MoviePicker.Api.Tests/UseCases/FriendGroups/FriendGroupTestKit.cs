@@ -57,6 +57,8 @@ internal sealed class FriendGroupTestKit
 
     public InMemoryPushSubscriptionRepository PushSubscriptions { get; } = new();
 
+    public InMemoryNotificationOutboxRepository Outbox { get; } = new();
+
     public Mock<IPushNotificationSender> Push { get; } = new();
 
     public Mock<ITmdbMovieSearch> Tmdb { get; } = new();
@@ -88,6 +90,8 @@ internal sealed class FriendGroupTestKit
     public GetFriendGroupHandler GetHandler(IEventRepository? events = null) => new(Groups, Users, NightsReader(events), Clock);
 
     public EventAudienceNotifier Notifier() => new(
+        Outbox,
+        new InMemoryUnitOfWork(),
         new InMemoryParticipantRepository(),
         Users,
         PushSubscriptions,
@@ -97,7 +101,7 @@ internal sealed class FriendGroupTestKit
         Clock);
 
     public OpenGroupAvailabilityPollHandler OpenPollHandler() =>
-        new(Groups, Users, Notifier(), Quota, NullLogger<OpenGroupAvailabilityPollHandler>.Instance, Clock);
+        new(Groups, Users, Notifier(), Quota, new InMemoryUnitOfWork(), NullLogger<OpenGroupAvailabilityPollHandler>.Instance, Clock);
 
     public AnswerGroupAvailabilityPollHandler AnswerPollHandler() => new(Groups, Users, Clock);
 
