@@ -126,6 +126,21 @@ public sealed class SchedulerController : ControllerBase
         CancellationToken ct) =>
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.DeliveryFailures > 0, ct);
 
+    [HttpPost("notification-outbox")]
+    [EndpointSummary("Send the notifications left in the outbox (scheduler)")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.SchedulerPolicy)]
+    [SharedRateLimit(RateLimitingExtensions.SchedulerPolicy)]
+    [ProducesResponseType(typeof(NotificationOutboxPassResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(NotificationOutboxPassResult), StatusCodes.Status503ServiceUnavailable)]
+    public Task<IActionResult> RunNotificationOutbox(
+        [FromServices] ISchedulerCallerAuthenticator authenticator,
+        [FromServices] INotificationOutboxPass pass,
+        CancellationToken ct) =>
+        RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.Abandoned > 0, ct);
+
     private const string BearerPrefix = "Bearer ";
 
     private SchedulerCallerCredentials PresentedCredentials()

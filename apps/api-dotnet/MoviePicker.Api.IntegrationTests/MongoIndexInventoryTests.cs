@@ -120,6 +120,9 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
         new("push_dedup_markers", "push_dedup_markers_channel_unique", Unique: true),
         new("push_dedup_markers", "push_dedup_markers_createdAt_ttl_8d", ExpireAfterSeconds: EightDays),
 
+        new("notification_outbox", "notification_outbox_availableAt"),
+        new("notification_outbox", "notification_outbox_eventId"),
+
         new("rate_limit_counters", "rate_limit_counters_expiresAt_ttl", ExpireAfterSeconds: 0),
 
         new("shared_cache", "shared_cache_expiresAt_ttl", ExpireAfterSeconds: 0),

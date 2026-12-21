@@ -80,6 +80,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureUserNotificationIndexes(plan);
         EnsureKofiWebhookLogIndexes(plan);
         EnsurePushDedupIndexes(plan);
+        EnsureNotificationOutboxIndexes(plan);
         EnsureRateLimitCounterIndexes(plan);
         EnsureSharedCacheIndexes(plan);
         EnsurePosterCacheIndexes(plan);
@@ -570,6 +571,17 @@ public sealed class MongoIndexInitializer : IHostedService
             Builders<PushDedupMarkerDocument>.IndexKeys.Ascending(x => x.CreatedAt),
             new CreateIndexOptions { Name = "push_dedup_markers_createdAt_ttl_8d", ExpireAfter = TimeSpan.FromDays(8) });
         plan.Create("push_dedup_markers", unique, ttl);
+    }
+
+    private static void EnsureNotificationOutboxIndexes(MongoIndexPlan plan)
+    {
+        var due = new CreateIndexModel<NotificationOutboxDocument>(
+            Builders<NotificationOutboxDocument>.IndexKeys.Ascending(x => x.AvailableAt),
+            new CreateIndexOptions { Name = "notification_outbox_availableAt" });
+        var byEvent = new CreateIndexModel<NotificationOutboxDocument>(
+            Builders<NotificationOutboxDocument>.IndexKeys.Ascending(x => x.EventId),
+            new CreateIndexOptions { Name = "notification_outbox_eventId" });
+        plan.Create(MongoNotificationOutboxRepository.CollectionName, due, byEvent);
     }
 
     private static void EnsureRateLimitCounterIndexes(MongoIndexPlan plan)

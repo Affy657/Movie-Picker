@@ -96,6 +96,8 @@ public sealed class CreateEventHandler : ICreateEventHandler
 
         Event created = null!;
         Participant createdParticipant = null!;
+        QueuedNotification? groupAnnouncement = null;
+        var announcement = group is null ? null : await _groupNightAnnouncer.PrepareAsync(group, ownerId, existingNight: null, ct);
 
         try
         {
@@ -114,6 +116,7 @@ public sealed class CreateEventHandler : ICreateEventHandler
                             UpdatedAt = now
                         },
                         token);
+                    groupAnnouncement = await _groupNightAnnouncer.QueueAsync(announcement, created, token);
                 },
                 ct);
         }
@@ -128,7 +131,7 @@ public sealed class CreateEventHandler : ICreateEventHandler
         {
             if (keptPollId is not null)
                 await CloseKeptPollAsync(group.Id, keptPollId);
-            await _groupNightAnnouncer.AnnounceAsync(created, group, ownerId, CancellationToken.None);
+            await _groupNightAnnouncer.SendAsync(groupAnnouncement);
         }
 
         return ToResponse(created, createdParticipant);

@@ -16,6 +16,12 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Compte créé depuis une place d’invité** : vous restez connecté, l’application ne vous déconnecte plus quelques instants après la création du compte.
 
+## [1.85.4] - 2026-12-21
+
+### Fixed
+
+- **Notifications de soirée plus fiables** : une notification qui n’a pas pu partir (film proposé, film tiré, soirée déplacée ou annulée, nouvelle soirée du groupe) est renvoyée quelques minutes plus tard, sans jamais arriver deux fois.
+
 ## [1.85.3] - 2026-12-21
 
 ### Changed
@@ -1979,7 +1985,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.85.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.85.4...HEAD
+[1.85.4]: https://github.com/Affy657/Movie-Picker/compare/v1.85.3...v1.85.4
 [1.85.3]: https://github.com/Affy657/Movie-Picker/compare/v1.85.2...v1.85.3
 [1.85.2]: https://github.com/Affy657/Movie-Picker/compare/v1.85.1...v1.85.2
 [1.85.1]: https://github.com/Affy657/Movie-Picker/compare/v1.85.0...v1.85.1

@@ -20,6 +20,7 @@ public sealed class DeleteEventHandlerNotificationTests
     private readonly Mock<IPushSubscriptionRepository> _pushSubRepo = new();
     private readonly Mock<IPushNotificationSender> _pushSender = new();
     private readonly Mock<IUserNotificationRepository> _notifications = new();
+    private readonly InMemoryNotificationOutboxRepository _outbox = new();
     private readonly DeleteEventHandler _sut;
 
     public DeleteEventHandlerNotificationTests()
@@ -48,7 +49,8 @@ public sealed class DeleteEventHandlerNotificationTests
         _sut = new DeleteEventHandler(
             _eventRepo.Object, _participantRepo.Object, _movieRepo.Object, _voteRepo.Object,
             _seenMarkRepo.Object, ratingRepo.Object, new Mock<IMovieReactionRepository>().Object, _notifications.Object,
-            TestAudienceNotifier.Over(_participantRepo.Object, _userRepo.Object, _pushSubRepo.Object, _pushSender.Object, _notifications.Object),
+            _outbox,
+            TestAudienceNotifier.Over(_participantRepo.Object, _userRepo.Object, _pushSubRepo.Object, _pushSender.Object, _notifications.Object, _outbox),
             new InMemoryUnitOfWork(),
             NullLogger<DeleteEventHandler>.Instance,
             TimeProvider.System);
@@ -80,6 +82,31 @@ public sealed class DeleteEventHandlerNotificationTests
         _pushSender.Verify(
             s => s.SendAsync(It.Is<PushSubscription>(x => x.UserId == "u2"), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()),
             Times.Once);
+        _notifications.Verify(
+            n => n.AddAsync(It.Is<UserNotification>(u => u.UserId == "u2" && u.Type == UserNotificationType.EventDeleted), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_DropsWhatTheNightStillHadToSay_ButSendsItsCancellation()
+    {
+        Participants("u2");
+        _userRepo.Setup(r => r.ListByIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new() { Id = "u2", NotificationPreferences = new Dictionary<UserNotificationType, bool> { [UserNotificationType.EventDeleted] = true, [UserNotificationType.MovieAdded] = true } }]);
+        await _outbox.AddAsync(new QueuedNotification
+        {
+            EventId = "evt1",
+            ExceptUserId = "creator",
+            Inbox = new UserNotification { Type = UserNotificationType.MovieAdded, EventId = "evt1" },
+            Push = new PushMessage("Nouveau film", "Alien"),
+            CreatedAt = DateTimeOffset.UtcNow,
+            AvailableAt = DateTimeOffset.UtcNow
+        });
+
+        await _sut.HandleAsync("creator", "evt1");
+
+        Assert.Empty(_outbox.Pending);
+        _notifications.Verify(n => n.AddAsync(It.Is<UserNotification>(u => u.Type == UserNotificationType.MovieAdded), It.IsAny<CancellationToken>()), Times.Never);
         _notifications.Verify(
             n => n.AddAsync(It.Is<UserNotification>(u => u.UserId == "u2" && u.Type == UserNotificationType.EventDeleted), It.IsAny<CancellationToken>()),
             Times.Once);

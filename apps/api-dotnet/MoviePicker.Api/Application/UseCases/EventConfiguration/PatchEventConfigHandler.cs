@@ -114,17 +114,21 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         };
 
         var participantLimit = request.MaxParticipants.HasValue ? nextConfig.MaxParticipants : null;
-        var saved = await SaveAsync(evt, updated, participantLimit, ct);
+        var groupAnnouncement = chosenGroup is not null && chosenGroup.Id != evt.GroupId && !updated.IsFinished(now)
+            ? await _groupNightAnnouncer.PrepareAsync(chosenGroup, userId!, evt, ct)
+            : null;
+        var announcements = new NightAnnouncements(
+            TellsTheParticipants: (date != evt.Date || time != evt.Time) && request.NotifyParticipantsOfDateChange == true,
+            ChangedBy: userId,
+            Group: groupAnnouncement);
+        var (saved, queued) = await SaveAsync(evt, updated, participantLimit, announcements, ct);
 
-        var dateChanged = date != evt.Date || time != evt.Time;
-        if (dateChanged && request.NotifyParticipantsOfDateChange == true)
-            await _audience.NotifyParticipantsAsync(DateChangedMessage(saved), userId, CancellationToken.None);
-
-        if (chosenGroup is not null && chosenGroup.Id != evt.GroupId && !saved.IsFinished(now))
-            await _groupNightAnnouncer.AnnounceAsync(saved, chosenGroup, userId!, CancellationToken.None);
+        await _audience.SendAsync(queued);
 
         return EventConfigResponse.FromEvent(saved);
     }
+
+    private sealed record NightAnnouncements(bool TellsTheParticipants, string? ChangedBy, GroupNightAnnouncement? Group);
 
     private async Task<FriendGroup?> ResolveChosenGroupAsync(
         Event evt,
@@ -267,12 +271,32 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
                 "maxParticipants")
             : current;
 
-    private Task<Event> SaveAsync(Event evt, Event updated, int? participantLimit, CancellationToken ct)
+    private async Task<(Event Saved, IReadOnlyList<QueuedNotification?> Queued)> SaveAsync(
+        Event evt,
+        Event updated,
+        int? participantLimit,
+        NightAnnouncements announcements,
+        CancellationToken ct)
     {
         var changesAnonymity = evt.HasAnonymousProposals != updated.HasAnonymousProposals;
-        return participantLimit is not null || changesAnonymity
-            ? SaveUnderEventLockAsync(updated, participantLimit, changesAnonymity, ct)
-            : _events.UpdateAsync(updated, ct);
+        var saved = updated;
+        IReadOnlyList<QueuedNotification?> queued = [];
+        await _unitOfWork.ExecuteAsync(
+            async token =>
+            {
+                saved = participantLimit is not null || changesAnonymity
+                    ? await SaveUnderEventLockAsync(updated, participantLimit, changesAnonymity, token)
+                    : await _events.UpdateAsync(updated, token);
+                queued =
+                [
+                    announcements.TellsTheParticipants
+                        ? await _audience.QueueForParticipantsAsync(DateChangedMessage(saved), announcements.ChangedBy, token)
+                        : null,
+                    await _groupNightAnnouncer.QueueAsync(announcements.Group, saved, token)
+                ];
+            },
+            ct);
+        return (saved, queued);
     }
 
     private async Task<Event> SaveUnderEventLockAsync(
@@ -281,23 +305,16 @@ public sealed partial class PatchEventConfigHandler : IPatchEventConfigHandler
         bool changesAnonymity,
         CancellationToken ct)
     {
-        var saved = updated;
-        await _unitOfWork.ExecuteAsync(
-            async token =>
-            {
-                await _events.LockForWriteAsync(updated.Id, token);
-                if (participantLimit is { } limit)
-                {
-                    var currentCount = await _participants.CountByEventIdAsync(updated.Id, token);
-                    if (limit < currentCount)
-                        throw Errors.ParticipantLimitBelowCurrent(limit, currentCount);
-                }
-                if (changesAnonymity && await _movies.CountByEventIdAsync(updated.Id, token) > 0)
-                    throw Errors.AnonymousProposalsLocked();
-                saved = await _events.UpdateAsync(updated, token);
-            },
-            ct);
-        return saved;
+        await _events.LockForWriteAsync(updated.Id, ct);
+        if (participantLimit is { } limit)
+        {
+            var currentCount = await _participants.CountByEventIdAsync(updated.Id, ct);
+            if (limit < currentCount)
+                throw Errors.ParticipantLimitBelowCurrent(limit, currentCount);
+        }
+        if (changesAnonymity && await _movies.CountByEventIdAsync(updated.Id, ct) > 0)
+            throw Errors.AnonymousProposalsLocked();
+        return await _events.UpdateAsync(updated, ct);
     }
 
     private static string ResolveTitle(PatchEventConfigRequest request, string current)

@@ -50,6 +50,7 @@ internal static class EventChildData
         IMovieRepository movies,
         IParticipantRepository participants,
         IUserNotificationRepository notifications,
+        INotificationOutboxRepository outbox,
         string eventId,
         CancellationToken ct)
     {
@@ -60,6 +61,7 @@ internal static class EventChildData
         var movieCount = await movies.DeleteByEventIdAsync(eventId, ct);
         var participantCount = await participants.DeleteByEventIdAsync(eventId, ct);
         await notifications.DeleteByEventIdAsync(eventId, ct);
+        await outbox.DeleteByEventIdAsync(eventId, ct);
         return new EventChildCounts(voteCount, seenMarkCount, ratingCount, movieCount, participantCount);
     }
 }

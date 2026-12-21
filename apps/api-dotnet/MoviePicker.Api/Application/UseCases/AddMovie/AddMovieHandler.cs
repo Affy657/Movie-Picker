@@ -110,10 +110,11 @@ public sealed class AddMovieHandler : IAddMovieHandler
             UpdatedAt = now
         };
 
-        var (created, night) = await InsertWithinProposalLimitAsync(slug, evt.Id, participant, movie, lookup.Details, ct);
+        var (created, night, announcement) = await InsertWithinProposalLimitAsync(
+            slug, evt.Id, participant, new ProposedMovie(movie, lookup.Details, proposer), ct);
         await _seenMarks.MarkProposalAsync(night, created, CancellationToken.None);
 
-        await _audience.NotifyParticipantsAsync(MovieAddedMessage(night, created.Title, proposer), participant.UserId, CancellationToken.None);
+        await _audience.SendAsync(announcement);
 
         var key = (created.TmdbId, created.MediaType);
         var enrichments = await TmdbEnrichments.LoadAsync([key], _tmdb, _options, CatalogLanguage.French, ct);
@@ -125,16 +126,17 @@ public sealed class AddMovieHandler : IAddMovieHandler
             enrichments.GetValueOrDefault(key));
     }
 
-    private async Task<(Movie Created, Event Night)> InsertWithinProposalLimitAsync(
+    private async Task<(Movie Created, Event Night, QueuedNotification Announcement)> InsertWithinProposalLimitAsync(
         string slug,
         string eventId,
         Participant participant,
-        Movie movie,
-        TmdbMovieDetails? details,
+        ProposedMovie proposed,
         CancellationToken ct)
     {
+        var (movie, details, proposer) = proposed;
         Movie created = movie;
         Event? night = null;
+        QueuedNotification? announcement = null;
         await _unitOfWork.ExecuteAsync(
             async token =>
             {
@@ -154,9 +156,11 @@ public sealed class AddMovieHandler : IAddMovieHandler
                 created = night.HasAnonymousProposals
                     ? await _movieRepository.InsertWithUntimedIdAsync(movie, token)
                     : await _movieRepository.InsertAsync(movie, token);
+                announcement = await _audience.QueueForParticipantsAsync(
+                    MovieAddedMessage(night, created.Title, proposer), participant.UserId, token);
             },
             ct);
-        return (created, night!);
+        return (created, night!, announcement!);
     }
 
     private static void EnsureAllowedByTheHost(Event night, Movie movie, TmdbMovieDetails? details)
@@ -207,6 +211,8 @@ public sealed class AddMovieHandler : IAddMovieHandler
     private sealed record TmdbLookup(bool Answered, TmdbMovieDetails? Details);
 
     private sealed record ProposedFacts(string Title, string? Year, string? PosterPath);
+
+    private sealed record ProposedMovie(Movie Movie, TmdbMovieDetails? Details, User? Proposer);
 
     private static EventAudienceMessage MovieAddedMessage(Event evt, string movieTitle, User? proposer) => new(
         evt.Id,

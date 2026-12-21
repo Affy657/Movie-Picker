@@ -31,6 +31,10 @@ public sealed class PersistedReferenceInventoryTests
 
     private const string ExpiresWithinEightDays = "expires by TTL eight days after the push it deduplicates (push_dedup_markers_createdAt_ttl_8d)";
 
+    private const string OutboxIsShortLived = "a notification waiting to be sent, delivered within minutes and dropped after 24 hours at most; a deleted account is skipped at delivery";
+
+    private const string OutboxIsBookkeeping = "delivery bookkeeping, nothing the user wrote or chose; the notification itself is exported once it reaches the inbox";
+
     private const string AvailabilityIsShortLived = "a scheduling hint shown to the group while its poll is open, gone once the poll closes";
 
     private static readonly Dictionary<string, Handling> EventScoped = new(StringComparer.Ordinal)
@@ -51,6 +55,7 @@ public sealed class PersistedReferenceInventoryTests
         ["MovieRatingDocument.ParticipantId"] = Handling.Through<IMovieRatingRepository>(),
         ["ParticipantDocument.EventId"] = Handling.Through<IParticipantRepository>(),
         ["UserNotificationDocument.EventId"] = Handling.Through<IUserNotificationRepository>(),
+        ["NotificationOutboxDocument.EventId"] = Handling.Through<INotificationOutboxRepository>(),
         ["EventWinnerDocument.MovieId"] = Handling.Exempt(
             "embedded in its event, which goes with it; a movie that won can be neither deleted nor taken away with its proposer (wheel lock)"),
         ["EventDocument.NextOccurrenceEventId"] = Handling.Exempt(
@@ -130,6 +135,15 @@ public sealed class PersistedReferenceInventoryTests
         ["MovieListItemDocument.AddedByUserId"] = new(
             Handling.Through<IMovieListRepository>(),
             Handling.Through<IMovieListRepository>()),
+        ["NotificationOutboxDocument.RecipientUserIds"] = new(
+            Handling.Exempt(OutboxIsShortLived),
+            Handling.Exempt(OutboxIsBookkeeping)),
+        ["NotificationOutboxDocument.ExceptUserId"] = new(
+            Handling.Exempt(OutboxIsShortLived),
+            Handling.Exempt(OutboxIsBookkeeping)),
+        ["NotificationOutboxDocument.DeliveredUserIds"] = new(
+            Handling.Exempt(OutboxIsShortLived),
+            Handling.Exempt(OutboxIsBookkeeping)),
         ["ParticipantDocument.UserId"] = new(
             Handling.Through<IParticipantRepository>(),
             Handling.Through<IParticipantRepository>()),

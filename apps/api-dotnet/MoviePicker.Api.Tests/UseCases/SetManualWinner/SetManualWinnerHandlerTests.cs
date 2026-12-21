@@ -18,6 +18,7 @@ public sealed class SetManualWinnerHandlerTests
     private readonly Mock<ICurrentUserAccessor> _currentUserAccessor = new();
     private readonly Mock<IPosterImageStore> _posterStore = new();
     private readonly Mock<IWinnerAnnouncer> _winnerAnnouncer = new();
+    private readonly RecordingUnitOfWork _unitOfWork = new();
     private readonly Mock<IWinnerRuntimes> _runtimes = new();
     private readonly Mock<IAgeLimitedTitles> _ageLimitedTitles = new();
     private readonly SetManualWinnerHandler _sut;
@@ -64,6 +65,7 @@ public sealed class SetManualWinnerHandlerTests
             _winnerAnnouncer.Object,
             _runtimes.Object,
             _ageLimitedTitles.Object,
+            _unitOfWork,
             NullLogger<SetManualWinnerHandler>.Instance,
             TimeProvider.System);
     }
@@ -178,8 +180,10 @@ public sealed class SetManualWinnerHandlerTests
         Assert.Equal("mov1", winner.MovieId);
         Assert.Equal(WinnerPickMethod.Manual, winner.Method);
         _winnerAnnouncer.Verify(
-            a => a.AnnounceAsync(It.IsAny<Event>(), "Choisi", WinnerPickMethod.Manual, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            a => a.QueueAsync(It.IsAny<Event>(), "Choisi", WinnerPickMethod.Manual, It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Once);
+        Assert.Equal(1, _unitOfWork.Executions);
+        _winnerAnnouncer.Verify(a => a.SendAsync(It.IsAny<IEnumerable<QueuedNotification?>>()), Times.Once);
     }
 
     [Fact]
