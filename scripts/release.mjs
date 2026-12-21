@@ -349,6 +349,10 @@ function prepare(forceMajor) {
     APP_VERSION_SOURCE,
     withAppVersion(readFileSync(APP_VERSION_SOURCE, 'utf8'), version)
   );
+  execFileSync('node', ['apps/web/scripts/generate-tech-metrics.mjs', '--readme'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
   console.log(
     `Released ${version} (${kind}, from ${previous}). Commit it as "chore(release): ${version}".`
   );
