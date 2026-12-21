@@ -1,6 +1,5 @@
 import { useRef, type ReactNode } from 'react';
 import type { MovieData } from '@/shared/types/movie';
-import type { RatingScale } from '@/shared/types/theme';
 import { useTranslation } from '@/shared/i18n';
 import { EventMovieCard } from '@/features/events/components/EventMovieCard';
 import { EventMovieRow, EventMovieRowHeader } from '@/features/events/components/EventMovieRow';
@@ -37,7 +36,6 @@ interface MovieListProps {
   onActionError: (message: string) => void;
   participantAvatars?: ParticipantFaces;
   participantAvatarsByPseudo?: ParticipantFaces;
-  ratingScale?: RatingScale;
   ratingOf?: (movie: MovieData) => number | null;
   letterboxdRatings?: boolean;
   viewMode?: 'grid' | 'list';
@@ -75,7 +73,6 @@ export default function MovieList({
   onActionError,
   participantAvatars,
   participantAvatarsByPseudo,
-  ratingScale,
   ratingOf,
   letterboxdRatings = false,
   viewMode = 'list',
@@ -137,7 +134,6 @@ export default function MovieList({
     onActionError,
     participantAvatars,
     participantAvatarsByPseudo,
-    ratingScale,
     shownRating: ratingOf ? ratingOf(m) : m.voteAverage,
     letterboxdRatings,
     isInWatchlist: isInWatchlist?.(m),

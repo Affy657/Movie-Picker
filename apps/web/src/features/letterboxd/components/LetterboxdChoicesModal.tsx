@@ -6,12 +6,12 @@ import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useLocale, useTranslation } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
 import { posterImageSrc, tmdbPosterSrcForListDisplay } from '@/shared/utils/posterUrl';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
 import { formatShortDate } from '@/shared/utils/formatMyEventsListDate';
 import { formatRating } from '@/shared/utils/formatRating';
-import { metaGenresLabel, movieMetaLine } from '@/shared/utils/movieMetaLine';
+import { metaGenresLabel } from '@/shared/utils/movieMetaLine';
 import { toTitleSummary } from '@/shared/utils/titleSummary';
-import { useAuth } from '@/features/auth/contexts/AuthContext';
+import { useAuth, useRatingScale } from '@/features/auth/contexts/AuthContext';
+import { movieFacts } from '@/features/movies/utils/movieFacts';
 import {
   confirmLetterboxdChoices,
   type LetterboxdCandidate,
@@ -116,9 +116,10 @@ export default function LetterboxdChoicesModal({
   onConfirmed,
   fromExport = false,
 }: Readonly<LetterboxdChoicesModalProps>) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { tmdbLanguage } = useLocale();
   const { track } = useAnalytics();
+  const ratingScale = useRatingScale();
   const titleId = useId();
 
   const [index, setIndex] = useState(0);
@@ -246,9 +247,12 @@ export default function LetterboxdChoicesModal({
           {current.candidates.map((candidate) => {
             const posterRaw = posterImageSrc(candidate.posterPath);
             const posterSrc = posterRaw ? tmdbPosterSrcForListDisplay(posterRaw) : undefined;
-            const genresLabel = metaGenresLabel(candidate.genreIds, tmdbLanguage);
-            const runtimeLabel = formatRuntimeMinutes(candidate.runtimeMinutes);
-            const metaLine = movieMetaLine(candidate.year, genresLabel, runtimeLabel);
+            const metaLine = [
+              ...movieFacts(candidate, ratingScale, locale).map((fact) => fact.label),
+              metaGenresLabel(candidate.genreIds, tmdbLanguage),
+            ]
+              .filter(Boolean)
+              .join(', ');
             return (
               <ChoiceCard
                 key={candidate.tmdbId}

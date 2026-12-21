@@ -25,7 +25,8 @@ Le canvas sert à dessiner une page ou un changement d'interface avant de le dé
   - le cyan, couleur secondaire de l'application, pour les surtitres et le compte à rebours ;
   - une couleur par statut : vert pour le vote ouvert, cyan pour une soirée à venir, orange pour une soirée en suspens, gris pour une soirée terminée, indigo pour l'hôte, rouge pour le direct.
 - **La roue** reprend les couleurs de l'application (`--color-wheel-*`), avec des parts proportionnelles aux chances de chaque film.
-- **Notes sur 5**, l'échelle par défaut de l'application, suivies d'une étoile, sans cadre TMDB. Les notes restent blanches ; seules les étoiles de sa propre note sont bleues.
+- **Année, durée, note** : un film montré avec son année et sa durée porte aussi sa note, dans cet ordre et au format de l'application (`2024, 2h12, 3,9/5`), par `facts()`, `facts_text()` ou `fact_labels()`. `build_canvas.py` refuse une durée de film écrite à la main. Seule la fiche du film garde sa note dans sa propre rangée.
+- **Notes des participants sur 5**, l'échelle par défaut de l'application, suivies d'une étoile, sans cadre TMDB. Les notes restent blanches ; seules les étoiles de sa propre note sont bleues.
 - **Pas de titre de film sous une affiche** : l'affiche le porte déjà.
 - **Pas de titre de page quand un onglet actif le dit déjà** (barre de navigation, onglets d'Explorer, menu des réglages). Le titre reste pour les lecteurs d'écran, avec `<h1 class="vh">`.
 - **Accessibilité** : cibles tactiles de 44 px sur téléphone ; texte de 12 px au moins, 11 px pour les capitales espacées.
@@ -64,7 +65,8 @@ Les briques communes à reprendre plutôt qu'à refaire :
 - `event_bar()` et `event_actions()` pour la barre d'actions d'une soirée, identique dans tous ses états.
 - `crowd()` pour une pile d'avatars : quatre au plus, puis « +N ».
 - La classe `util` sur le titre d'une page utilitaire (réglages, notifications, pages légales), plus petit que celui d'un écran principal.
-- `rating()` pour une note TMDB (convertie sur 5, suivie d'une étoile), `on5()` pour convertir une note sur 10.
+- `facts(fid)` pour l'année, la durée et la note d'un film en `<span>`, `facts_text(fid, *après)` pour une phrase (`2024, 2h12, 3,9/5, Science-fiction`), `fact_labels(fid)` pour ranger chaque fait dans sa colonne.
+- `rating()` pour une note étoilée hors de ces faits (fiche du film, notes de la soirée), `on5()` pour convertir une note sur 10.
 - La classe `est` (avec `vote`, `soon` ou `wait`) pour le statut d'une soirée, et les classes `st-live`, `st-soon`, `st-wait`, `st-done` et `st-host` pour colorer une pastille existante.
 - `wheel()` pour la roue, `wheel_face()` pour la dessiner ailleurs (page d'accueil).
 

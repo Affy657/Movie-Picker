@@ -103,7 +103,6 @@ function WatchedPreviewRow({
           <MovieBrowseCard
             key={`${item.tmdbId}|${item.mediaType}|${item.watchedAt}`}
             item={item}
-            ratingScale={ratingScale}
             hasHover={library.hasHover}
             isLoggedIn={library.isLoggedIn}
             inWatchlist={library.has(item)}
@@ -170,7 +169,6 @@ export default function ProfileMoviesSection({
           isMobile={isMobile}
           wide={!showFavorites}
           library={library}
-          ratingScale={user?.ratingScale}
           onOpenDetails={(item) => openMoviePage(item)}
         />
       </div>
@@ -191,7 +189,6 @@ export default function ProfileMoviesSection({
               favorites={favorites}
               isOwnProfile={isOwnProfile}
               library={library}
-              ratingScale={user?.ratingScale}
               onOpenDetails={(item) => openMoviePage(item)}
             />
           )}

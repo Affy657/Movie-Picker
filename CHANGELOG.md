@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Note des films toujours visible** : partout où un film montre son année et sa durée, sa note suit, dans le même ordre et au même format (« 2021, 2h35, 4,1/5 »), y compris sur l’accueil et à l’import Letterboxd.
+
 ## [1.84.2] - 2026-12-21
 
 ### Changed

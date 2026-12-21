@@ -49,6 +49,7 @@ function serveCatalogs(byProvider: Record<string, string[]>, asked: string[] = [
           title: 'Le Mans',
           overview: 'Une course de vingt-quatre heures.',
           runtimeMinutes: 124,
+          voteAverage: 7.2,
           director: 'Jane Doe',
           genres: ['Drame', 'Action', 'Histoire'],
           videos: [{ key: 'trailer-key', name: 'Bande-annonce', type: 'Trailer', language: 'fr' }],
@@ -87,7 +88,9 @@ describe('HomeSpotlight', () => {
 
     expect(await screen.findByRole('heading', { name: 'Le Mans', level: 2 })).toBeInTheDocument();
     expect(screen.getByText('Récent sur Prime Video')).toBeInTheDocument();
-    expect(await screen.findByText('2026, 2h04, Drame, Action, de Jane Doe')).toBeInTheDocument();
+    expect(
+      await screen.findByText('2026, 2h04, 3,6/5, Drame, Action, de Jane Doe')
+    ).toBeInTheDocument();
     expect(screen.getByText('Une course de vingt-quatre heures.')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Bande-annonce de «\u00a0Le Mans\u00a0»' })

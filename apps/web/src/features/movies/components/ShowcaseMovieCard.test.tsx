@@ -37,13 +37,10 @@ describe('ShowcaseMovieCard', () => {
     expect(screen.getByTitle(/durée du film/i)).toBeInTheDocument();
   });
 
-  it('lets the meta slot replace the year, vote and runtime', () => {
-    renderCard({ meta: 'Dans 3 soirées', voteAverage: 8.1, runtimeMinutes: 155 });
+  it('writes the year, the runtime then the rating out of its scale', () => {
+    renderCard({ voteAverage: 8.1, runtimeMinutes: 155 });
 
-    expect(screen.getByText('Dans 3 soirées')).toBeInTheDocument();
-    expect(screen.queryByText('2021')).toBeNull();
-    expect(screen.queryByTitle(/note moyenne tmdb/i)).toBeNull();
-    expect(screen.queryByTitle(/durée du film/i)).toBeNull();
+    expect(screen.getByText('2021').parentElement).toHaveTextContent(/^20212h354,1\/5$/);
   });
 
   it('forwards the eager hint to the poster image', () => {

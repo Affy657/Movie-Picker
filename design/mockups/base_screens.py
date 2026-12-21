@@ -56,9 +56,21 @@ def rating(r, size=12):
     return f'<span class="tm">{on5(r)}{star(size)}</span>'
 
 
-def meta(fid):
+def rating_label(r):
+    return f"{on5(r)}/5"
+
+
+def fact_labels(fid):
     f = FILMS[fid]
-    return f'<span>{f["y"]}</span><span>{f["d"]}</span>{rating(f["r"])}'
+    return [f["y"], f["d"], rating_label(f["r"])]
+
+
+def facts(fid):
+    return "".join(f"<span>{label}</span>" for label in fact_labels(fid))
+
+
+def facts_text(fid, *after):
+    return ", ".join([*fact_labels(fid), *after])
 
 
 def poster(fid, cls=""):
@@ -223,7 +235,7 @@ def d_explorer(light=False):
     rail = ""
     for k in ["phare", "volets", "sable", "brume", "kyoto", "verre", "marseille", "km"]:
         if k == "brume":
-            rail += (f'<div class="pc hov">{poster(k)}<div class="ovl"><b>{FILMS[k]["t"]}</b><div class="om">{meta(k)}</div><div class="oa">'
+            rail += (f'<div class="pc hov">{poster(k)}<div class="ovl"><b>{FILMS[k]["t"]}</b><div class="om">{facts(k)}</div><div class="oa">'
                      f'<a class="mini" aria-label="Proposer à une soirée"{href("02-soiree")}>{ic("plus", 14)}</a><span class="mini">{ic("bookmark", 14)}</span>'
                      f'<a class="mini" aria-label="Voir la fiche"{href("04-fiche-film")}>{ic("info", 14)}</a></div></div></div>')
         else:
@@ -235,7 +247,7 @@ def d_explorer(light=False):
     return f'''<div class="{cls}">{hdr(0, solid=light)}
 <div class="{hero_cls}">{hero_bd()}
 <div class="hc"><div class="ov">En tête du vote, soirée chez Léa</div><h1 class="disp">Orbite basse</h1>
-<div class="hm">{rating("7,8")}<span>2024</span><span>2h12</span><span>Science-fiction</span></div>
+<div class="hm">{facts("orbite")}<span>Science-fiction</span></div>
 <p class="hs">Une astronaute coincée en orbite capte chaque nuit la voix d’un enfant qui n’existe pas.</p>
 <div class="hb"><a class="btn"{href("02-soiree")}>{ic("plus", 16)}Proposer à une soirée</a>{save_btn("btn gl")}</div></div>
 <a class="cd"{href("02-soiree")}><div><div class="cdl">Soirée chez Léa</div><div class="cds">Commence dans</div></div><div class="v">4 J 06 H</div>{stack(["lea", "nico", "ines"], 24)}</a>
@@ -276,10 +288,11 @@ def ev_list():
         seen = EV_SEEN.get(fid, "")
         seen_cell = (f'<button type="button" class="elseen{" on" if fid == "kyoto" else ""}" aria-label="Déjà vu" aria-pressed="{"true" if fid == "kyoto" else "false"}">{ic("eye", 16)}</button>'
                      + (f'<small>{seen}</small>' if seen else ""))
+        cols = "".join(f'<span class="end">{x}</span>' for x in reversed(fact_labels(fid)))
         rows += (f'<div class="elr{" lead" if i == 1 else ""}"><span class="elrk">{i}</span>'
                  f'<div class="eltt"><a class="elpo"{href("04-fiche-film")}>{poster(fid)}</a><div><a class="elt"{href("04-fiche-film")}>{f["t"]}</a>'
                  f'<span class="elby">{av(by, 16)}{PEOPLE[by][0]}</span></div></div>'
-                 f'<span class="end">{rating(f["r"])}</span><span class="end">{f["d"]}</span><span class="end">{f["y"]}</span>'
+                 f'{cols}'
                  f'<span class="wprov">{chips}</span><div class="elsc">{seen_cell}</div>'
                  f'<div class="elv">{vote(up, down, mine, i - 1)}</div><span class="end">{score(sc, i - 1, "sc")}</span></div>')
     return f'<div class="elist">{head}{rows}</div>'
@@ -385,11 +398,11 @@ def d_watchlist():
                     + when("menu", f'<div class="wmenu"><a{href("04-fiche-film")}>{ic("info", 15)}Voir les détails</a><button type="button">{ic("trash", 15)}Retirer de ma liste</button>'
                                    f'<a{href("02-soiree")}>{ic("plus", 15)}Proposer dans une soirée</a><i class="sep"></i><a>{ic("link", 15)}Ouvrir sur Letterboxd</a></div>'))
         cell = (f'<div class="wlc{hov}"><a class="pw"{href("04-fiche-film")}>{poster(k)}{badge}</a>{menu}'
-                f'<div class="m"><span>{f["y"]}</span>{rating(f["r"])}<span>{f["d"]}</span></div></div>')
+                f'<div class="m">{facts(k)}</div></div>')
         cells += when(f"c{i}", cell)
         prov = WL_PROV[i % len(WL_PROV)]
         chips = "".join(f'<span class="pv">{x}</span>' for x in prov[:2]) + (f'<span class="wplus">+{len(prov) - 2}</span>' if len(prov) > 2 else "")
-        rows += when(f"c{i}", f'<a class="wlr"{href("04-fiche-film")}><span class="wlt"><span class="hp">{poster(k)}</span><span><b>{f["t"]}</b><small>{"Série" if i in WL_SERIE else "Film"}</small></span></span>{rating(f["r"])}<span>{f["d"]}</span><span>{f["y"]}</span><span class="wprov">{chips}</span></a>')
+        rows += when(f"c{i}", f'<a class="wlr"{href("04-fiche-film")}><span class="wlt"><span class="hp">{poster(k)}</span><span><b>{f["t"]}</b><small>{"Série" if i in WL_SERIE else "Film"}</small></span></span>{"".join(f"<span>{x}</span>" for x in reversed(fact_labels(k)))}<span class="wprov">{chips}</span></a>')
     sorts = "".join(f'<button type="button" class="wso {hole(f"so{j}", "on" if j == 0 else "")}"{on(f"ss{j}")}>{lab}'
                     + when(f"soa{j}", f'<span class="sarr {hole("sdir", "")}">{ic("chevd", 13)}</span>', j == 0) + '</button>' for j, lab in enumerate(WL_SORTS))
     types = "".join(f'<button type="button" class="chip {hole(f"ty{j}", "")}"{on(f"sty{j}")}>{lab}</button>' for j, lab in [(1, "Films"), (2, "Séries")])
@@ -486,7 +499,7 @@ def m_explorer():
     trend = "".join(f'<a class="pc"{href("17-m-fiche-film")}>{poster(k)}</a>' for k in ["orbite", "km", "verre", "projo"])
     return f'''<div class="S mob frame scroll"><div class="mhero">{hero_bd()}{sbar()}
 <div class="mhd2"><div class="logo">Movie Picker<i></i></div><div class="hr"><a class="bell" aria-label="Notifications"{href("68-m-notifications")}>{ic("bell", 19)}<b></b></a><a class="me" aria-label="Mon profil"{href("18-m-profil")}>{av("adrien", 30)}</a></div></div>
-<div class="mhc2"><div class="ov">En tête du vote, chez Léa</div><h1 class="disp">Orbite basse</h1><div class="hm">{rating("7,8")}<span>2024</span><span>2h12</span></div>
+<div class="mhc2"><div class="ov">En tête du vote, chez Léa</div><h1 class="disp">Orbite basse</h1><div class="hm">{facts("orbite")}</div>
 <div class="hb"><a class="btn sm"{href("12-m-soiree")}>{ic("plus", 15)}Proposer</a>{save_btn("btn gl sm", 15)}</div></div></div>
 <a class="mcd"{href("12-m-soiree")}><div><div class="cdl">Soirée chez Léa</div><div class="cds">Commence dans <b>4 j 06 h</b></div></div>{stack(["lea", "nico", "ines"], 22)}{ic("right", 16)}</a>
 <div class="msrow"><a class="sfield"{href("42-m-recherche")}>{ic("search", 17)}<span>Titre, réalisateur, acteur</span></a></div>
@@ -524,7 +537,7 @@ def m_win():
     f = FILMS["orbite"]
     return f'''<div class="S mob frame"><div class="wbg"></div>{sbar()}{m_top("Soirée chez Léa", "12-m-soiree", (("cal", None, "Ajouter au calendrier"), ("share", "57-m-partager", "Partager")))}
 <div class="wc"><div class="ov">Ce soir, vous regardez</div><div class="pw">{poster("orbite")}</div>
-<h1 class="disp">{f["t"]}</h1><div class="wm">{rating(f["r"])}<span>{f["y"]}</span><span>{f["d"]}</span></div>
+<h1 class="disp">{f["t"]}</h1><div class="wm">{facts("orbite")}</div>
 <div class="wby">{av("hugo", 20)}Proposé par Hugo, 3 votes pour</div></div>
 <div class="wbtns one"><a class="btn gl"{href("17-m-fiche-film")}>{ic("info", 17)}Voir la fiche du film</a></div>
 {mnav(1)}</div>'''

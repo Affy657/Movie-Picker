@@ -281,7 +281,6 @@ export default function AddMovieForm({
       <MovieSearchRow
         key={itemKey(item)}
         item={item}
-        ratingScale={user?.ratingScale}
         showAvailability={showWatchProviders}
         status={aside?.status}
         action={

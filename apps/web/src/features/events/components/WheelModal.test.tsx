@@ -10,6 +10,11 @@ import buttonStyles from '@/shared/components/Button.module.css';
 import WheelModal, { confettiPalettes } from './WheelModal';
 import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 
+vi.mock('@/features/auth/contexts/AuthContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/auth/contexts/AuthContext')>()),
+  useRatingScale: () => 'ten',
+}));
+
 vi.mock('canvas-confetti', () => ({
   default: Object.assign(vi.fn(), {
     create: vi.fn(() => vi.fn()),
@@ -484,7 +489,6 @@ describe('WheelModal', () => {
         winner={drawn}
         wheelKey={1}
         onClose={vi.fn()}
-        ratingScale="ten"
       />
     );
     fireEvent.click(screen.getByTestId('spin-done-trigger'));
@@ -510,7 +514,6 @@ describe('WheelModal', () => {
             winner={drawn}
             wheelKey={1}
             onClose={vi.fn()}
-            ratingScale="ten"
             letterboxdRatings
           />
         </LocaleProvider>

@@ -37,6 +37,7 @@ import {
 } from '@/features/movies/components/MovieTable';
 import { posterImageSrc, tmdbPosterSrcSetForList } from '@/shared/utils/posterUrl';
 import { yearFromDate } from '@/shared/utils/formatReleaseDate';
+import { movieFactLabel } from '@/features/movies/utils/movieFacts';
 import cardPartsStyles from './eventMovieCardParts.module.css';
 import table from '@/features/movies/components/MovieTable.module.css';
 import styles from './EventMovieRow.module.css';
@@ -281,8 +282,8 @@ function EventMovieRowDesktop({
             />
           </div>
         </div>
-        <span className={table.cellEnd}>{s.voteValue}</span>
-        <span className={table.cellEnd}>{s.runtimeLabel}</span>
+        <span className={table.cellEnd}>{movieFactLabel(s.facts, 'rating')}</span>
+        <span className={table.cellEnd}>{movieFactLabel(s.facts, 'length')}</span>
         <span className={table.cellEnd}>{releaseDateLabel}</span>
         <div className={table.availabilityCol}>
           <EventProviderLogos
@@ -356,7 +357,6 @@ export const EventMovieRow = memo(function EventMovieRow({
   t,
   participantAvatars,
   participantAvatarsByPseudo,
-  ratingScale,
   shownRating,
   eager = false,
   isInWatchlist,
@@ -379,7 +379,6 @@ export const EventMovieRow = memo(function EventMovieRow({
     wheelLocked,
     isHost,
     participantAvatars,
-    ratingScale,
     shownRating,
     refresh,
     onRemove,
@@ -409,7 +408,6 @@ export const EventMovieRow = memo(function EventMovieRow({
       t,
       participantAvatars,
       participantAvatarsByPseudo,
-      ratingScale,
       eager,
       isInWatchlist,
       onToggleWatchlist,

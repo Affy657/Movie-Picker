@@ -3,9 +3,8 @@ import clsx from 'clsx';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from '@/shared/i18n';
 import { posterImageSrc, tmdbPosterSrcSetForList } from '@/shared/utils/posterUrl';
-import { formatTmdbVote } from '@/shared/utils/formatTmdbVote';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
-import type { RatingScale } from '@/shared/types/theme';
+import { useMovieFacts } from '@/features/movies/components/MovieFacts';
+import { movieFactLabel, type MovieFact } from '@/features/movies/utils/movieFacts';
 import {
   MovieTableHeader,
   MovieTablePoster,
@@ -68,7 +67,6 @@ interface LibraryMovieRowProps {
   year?: string;
   posterPath: string | null;
   voteAverage?: number | null;
-  ratingScale?: RatingScale;
   runtimeMinutes?: number | null;
   genres?: string[];
   badge?: ReactNode;
@@ -92,23 +90,19 @@ function LibraryRowMeta({ badge, genres }: Readonly<{ badge?: ReactNode; genres:
 }
 
 function MobileFacts({
-  year,
-  runtimeLabel,
-  voteLabel,
+  facts,
   availability,
   contributor,
 }: Readonly<{
-  year?: string;
-  runtimeLabel: string | null;
-  voteLabel: string | null;
+  facts: readonly MovieFact[];
   availability?: ReactNode;
   contributor?: ReactNode;
 }>) {
   return (
     <div className={table.mobileFacts}>
-      {year ? <span>{year}</span> : null}
-      {runtimeLabel ? <span>{runtimeLabel}</span> : null}
-      {voteLabel ? <span>{voteLabel}</span> : null}
+      {facts.map((fact) => (
+        <span key={fact.kind}>{fact.label}</span>
+      ))}
       {contributor ? <span>{contributor}</span> : null}
       {availability ? <span className={styles.aboveTrigger}>{availability}</span> : null}
     </div>
@@ -120,7 +114,6 @@ export default function LibraryMovieRow({
   year,
   posterPath,
   voteAverage,
-  ratingScale,
   runtimeMinutes,
   genres = [],
   badge,
@@ -134,11 +127,12 @@ export default function LibraryMovieRow({
   flipKey,
 }: Readonly<LibraryMovieRowProps>) {
   const hasContributorColumn = contributor !== undefined;
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const posterSrc = posterImageSrc(posterPath);
   const posterSrcSet = tmdbPosterSrcSetForList(posterSrc);
-  const voteLabel = formatTmdbVote(voteAverage, ratingScale, locale);
-  const runtimeLabel = formatRuntimeMinutes(runtimeMinutes);
+  const facts = useMovieFacts({ year, runtimeMinutes, voteAverage });
+  const voteLabel = movieFactLabel(facts, 'rating');
+  const runtimeLabel = movieFactLabel(facts, 'length');
   const hasMeta = badge != null || genres.length > 0;
 
   const trigger = (
@@ -167,13 +161,7 @@ export default function LibraryMovieRow({
         </div>
         <div className={table.mobileContent}>
           <div className={table.mobileTitleRow}>{heading}</div>
-          <MobileFacts
-            year={year}
-            runtimeLabel={runtimeLabel}
-            voteLabel={voteLabel}
-            availability={availability}
-            contributor={contributor}
-          />
+          <MobileFacts facts={facts} availability={availability} contributor={contributor} />
           {meta ? <div className={clsx(table.metaRow, styles.mobileMeta)}>{meta}</div> : null}
         </div>
         <span className={table.disclosure} aria-hidden>

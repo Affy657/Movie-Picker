@@ -48,6 +48,7 @@ import {
 } from '@/features/auth/utils/accountQueryStore';
 import { endOnboarding, startOnboarding } from '@/features/auth/welcome';
 import type { UserProfile } from '@/features/auth/types';
+import type { RatingScale } from '@/shared/types/theme';
 import { forgetGuestReturnToken, rememberGuestReturnToken } from '@/shared/utils/guestReturnLink';
 
 export type GuestIdentity = { userId: string; displayName: string };
@@ -459,4 +460,8 @@ export function useAuth(): AuthContextValue {
 
 export function useSignedInUserId(): string | undefined {
   return useContext(AuthContext)?.user?.userId;
+}
+
+export function useRatingScale(): RatingScale {
+  return useContext(AuthContext)?.user?.ratingScale ?? 'five';
 }

@@ -10,6 +10,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { MovieData } from '@/shared/types/movie';
 
+const reader = vi.hoisted(() => ({ scale: 'five' as 'five' | 'ten' }));
+
+vi.mock('@/features/auth/contexts/AuthContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/auth/contexts/AuthContext')>()),
+  useRatingScale: () => reader.scale,
+}));
+
 vi.mock('@/features/movies/components/TriggerWarnings', () => ({
   default: ({ tmdbId, mediaType }: { tmdbId: number; mediaType: string }) => (
     <div data-testid="trigger-warnings">{`${tmdbId} ${mediaType}`}</div>
@@ -64,6 +71,7 @@ function renderSummary(ui: React.ReactElement) {
 
 describe('EventWinnerSummary', () => {
   beforeEach(() => {
+    reader.scale = 'five';
     localStorage.setItem('moviepicker-locale', 'fr');
   });
 
@@ -119,6 +127,7 @@ describe('EventWinnerSummary', () => {
   });
 
   it('gives the TMDB rating of the movie next to its year and runtime, on the reader scale', () => {
+    reader.scale = 'ten';
     renderSummary(
       <EventWinnerSummary
         winners={[movie({ voteAverage: 7.6 })]}
@@ -132,6 +141,7 @@ describe('EventWinnerSummary', () => {
   });
 
   it('gives the Letterboxd rating of the movie when the night shows Letterboxd ratings', () => {
+    reader.scale = 'ten';
     const client = new QueryClient();
     client.setQueryData(queryKeys.movies.letterboxdRating(42), {
       average: 3.9,

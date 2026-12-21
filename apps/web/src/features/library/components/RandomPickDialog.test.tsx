@@ -7,6 +7,8 @@ import type { LibraryEntry } from '@/features/library/hooks/useLibraryToolbar';
 import modalStyles from '@/shared/components/Modal.module.css';
 import RandomPickDialog from './RandomPickDialog';
 
+vi.mock('@/features/auth/contexts/AuthContext', () => ({ useRatingScale: () => 'ten' }));
+
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 function film(tmdbId: number, title: string, extra: Partial<LibraryEntry> = {}): LibraryEntry {
@@ -34,7 +36,6 @@ function renderDialog(props: Partial<Parameters<typeof RandomPickDialog>[0]> = {
       <RandomPickDialog
         items={[BEETLEJUICE, NOPE, WHIPLASH]}
         scope="list"
-        ratingScale="ten"
         pickIndex={() => 0}
         {...handlers}
         {...props}
@@ -178,7 +179,6 @@ describe('RandomPickDialog, list changing while it is open', () => {
         <RandomPickDialog
           items={items}
           scope="list"
-          ratingScale="ten"
           pickIndex={() => 0}
           onClose={onClose}
           onPropose={vi.fn()}

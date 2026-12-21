@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import clsx from 'clsx';
-import { Film, Star } from 'lucide-react';
+import { Film } from 'lucide-react';
 import { MovieCardKebab, WatchlistBadge } from '@/features/movies/components/movieCardParts';
 import { CardCornerRank } from '@/features/movies/components/LetterboxdRank';
 import EventProviderLogos from '@/features/events/components/EventProviderLogos';
@@ -23,6 +23,7 @@ import {
   OutOfTheDrawNote,
 } from '@/features/events/components/eventMovieCardParts';
 import ContentWarningChips from '@/features/movies/components/ContentWarningChips';
+import { useFactTitle } from '@/features/movies/components/MovieFacts';
 import { warningsBesideAgeLimit } from '@/features/movies/utils/contentWarnings';
 import SeenButton from '@/features/events/components/SeenButton';
 import {
@@ -81,21 +82,14 @@ function CardFacts({
   letterboxdRatings,
   t,
 }: Readonly<{ m: MovieData; s: CardState; letterboxdRatings: boolean; t: Translate }>) {
+  const titleOf = useFactTitle(letterboxdRatings ? 'letterboxd' : 'tmdb');
   return (
     <p className={styles.facts}>
-      {m.year ? <span>{m.year}</span> : null}
-      {s.runtimeLabel ? <span title={t('movies.list.runtimeTitle')}>{s.runtimeLabel}</span> : null}
-      {s.voteValue ? (
-        <span
-          className={styles.rating}
-          title={t(
-            letterboxdRatings ? 'movies.list.letterboxdVoteTitle' : 'movies.list.tmdbVoteTitle'
-          )}
-        >
-          <Star aria-hidden size={ICON_SIZE.xs} className={styles.star} />
-          {s.voteValue}
+      {s.facts.map((fact) => (
+        <span key={fact.kind} title={titleOf(fact)}>
+          {fact.label}
         </span>
-      ) : null}
+      ))}
       {m.mediaType === 'tv' ? <span className={styles.tag}>{t('movies.list.tvBadge')}</span> : null}
     </p>
   );
@@ -195,7 +189,6 @@ export const EventMovieCard = memo(function EventMovieCard({
   t,
   participantAvatars,
   participantAvatarsByPseudo,
-  ratingScale,
   shownRating,
   letterboxdRatings = false,
   eager = false,
@@ -218,7 +211,6 @@ export const EventMovieCard = memo(function EventMovieCard({
     wheelLocked,
     isHost,
     participantAvatars,
-    ratingScale,
     shownRating,
     refresh,
     onRemove,

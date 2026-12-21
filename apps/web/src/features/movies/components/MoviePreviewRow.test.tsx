@@ -37,7 +37,7 @@ function renderRow(itemCount: number) {
                 key={index}
                 title={`Film ${index}`}
                 posterPath={null}
-                meta="2024"
+                year="2024"
                 onOpenDetails={() => undefined}
               />
             ))}
@@ -149,7 +149,7 @@ describe('MoviePreviewRow', () => {
               <ShowcaseMovieCard
                 title="Film"
                 posterPath={null}
-                meta="2024"
+                year="2024"
                 onOpenDetails={() => undefined}
                 badges={<span>Rang 1</span>}
               />

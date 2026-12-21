@@ -7,6 +7,8 @@ import LibraryMovieRow, {
 } from '@/features/movies/components/LibraryMovieRow';
 import { LocaleProvider } from '@/shared/i18n';
 
+vi.mock('@/features/auth/contexts/AuthContext', () => ({ useRatingScale: () => 'ten' }));
+
 type RowProps = ComponentProps<typeof LibraryMovieRow>;
 
 function renderRow(props: Partial<RowProps> = {}) {
@@ -18,7 +20,6 @@ function renderRow(props: Partial<RowProps> = {}) {
           year="2021"
           posterPath="/dune.jpg"
           voteAverage={8.1}
-          ratingScale="ten"
           runtimeMinutes={155}
           onOpenDetails={() => undefined}
           {...props}

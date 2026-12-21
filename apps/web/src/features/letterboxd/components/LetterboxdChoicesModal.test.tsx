@@ -304,6 +304,12 @@ describe('LetterboxdChoicesModal (MSW)', () => {
     expect(screen.getByText('Vu le 12 oct. 2019, noté 4/5')).toBeInTheDocument();
   });
 
+  it('describes each candidate by its year, runtime and rating, then its genres', () => {
+    renderModal([WATCHED_CHOICE]);
+
+    expect(screen.getByText('1979, 1h57, 4,1/5, Horreur, Science-fiction')).toBeInTheDocument();
+  });
+
   it.each([
     { what: 'a date only', rating: null, watchedOn: '2019-10-12', shown: 'Vu le 12 oct. 2019' },
     { what: 'a rating only', rating: 7, watchedOn: null, shown: 'Noté 3,5/5' },

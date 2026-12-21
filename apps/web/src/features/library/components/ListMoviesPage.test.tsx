@@ -11,6 +11,7 @@ import ListMoviesPage from './ListMoviesPage';
 
 vi.mock('@/features/auth/contexts/AuthContext', () => ({
   useAuth: () => ({ user: null, isLoading: false }),
+  useRatingScale: () => 'five',
 }));
 
 vi.mock('@/shared/hooks/useAnalytics', () => ({

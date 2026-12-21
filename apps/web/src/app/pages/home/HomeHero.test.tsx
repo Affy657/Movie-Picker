@@ -114,7 +114,7 @@ const odysseyDetailsHandler = http.get(`${TEST_API_V1}/movies/tmdb/1033462/detai
     genres: [],
     releaseDate: null,
     trailerUrl: null,
-    voteAverage: null,
+    voteAverage: 7.6,
     posterPath: null,
     backdropPath: 'https://image.tmdb.org/t/p/w1280/odyssey-still.jpg',
     seasonCount: null,
@@ -367,7 +367,7 @@ describe('HomeHero', () => {
     expect(screen.queryByRole('link', { name: 'Inviter' })).not.toBeInTheDocument();
   });
 
-  it('a film chosen: the film of the night with its year and length, and Ouvrir la soirée', async () => {
+  it('a film chosen: the film of the night with its year, length and rating, and Ouvrir la soirée', async () => {
     server.use(
       authedUserHandler,
       trendingHandler,
@@ -378,7 +378,7 @@ describe('HomeHero', () => {
 
     expect(await screen.findByText('Le film de la soirée')).toBeInTheDocument();
     expect(screen.getByText('L’Odyssée')).toBeInTheDocument();
-    expect(await screen.findByText('2026, 2h52')).toBeInTheDocument();
+    expect(await screen.findByText('2026, 2h52, 3,8/5')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ouvrir la soirée' })).toHaveAttribute(
       'href',
       '/e/vendredi'

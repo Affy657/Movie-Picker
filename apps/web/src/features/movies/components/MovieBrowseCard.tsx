@@ -20,7 +20,6 @@ import { ICON_SIZE } from '@/shared/components/iconSize';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { useLocale, useTranslation, type Translate } from '@/shared/i18n';
 import type { TitleSummary, WatchProviderOffer } from '@/shared/types/movie';
-import type { RatingScale } from '@/shared/types/theme';
 import { genreLabel } from '@/shared/utils/tmdbGenres';
 import { LetterboxdInlineRank, LetterboxdPosterRank } from './LetterboxdRank';
 import { useLetterboxdCardRank } from '@/features/movies/hooks/useLetterboxdTop';
@@ -57,8 +56,6 @@ interface MovieBrowseCardProps {
   removeFromList?: { label: string; ariaLabel: string; onSelect: () => void };
   dimmed?: boolean;
   leadingBadge?: ReactNode;
-  ratingScale?: RatingScale;
-  meta?: ReactNode;
   eager?: boolean;
   rank?: number;
   letterboxdRank?: number | null;
@@ -198,7 +195,6 @@ function BrowseMovieRow({
   onOpenAvailability,
   removeFromList,
   dimmed,
-  ratingScale,
   eager,
   contributor,
   letterboxdRank,
@@ -230,7 +226,6 @@ function BrowseMovieRow({
       year={item.year}
       posterPath={item.posterPath}
       voteAverage={item.voteAverage}
-      ratingScale={ratingScale}
       runtimeMinutes={item.runtimeMinutes}
       genres={rowGenres(item.genreIds, tmdbLanguage)}
       badge={rowBadge(item, topRank, t)}
@@ -268,8 +263,6 @@ function BrowseMoviePoster({
   onProposeToEvent,
   onOpenDetails,
   leadingBadge,
-  ratingScale,
-  meta,
   eager,
   rank,
   showListBadge = true,
@@ -292,9 +285,7 @@ function BrowseMoviePoster({
       year={item.year}
       posterPath={item.posterPath}
       voteAverage={item.voteAverage}
-      ratingScale={ratingScale}
       runtimeMinutes={item.runtimeMinutes}
-      meta={meta}
       eager={eager}
       rank={rank}
       rankLabel={rank != null ? t('showcase.rank', { rank }) : undefined}

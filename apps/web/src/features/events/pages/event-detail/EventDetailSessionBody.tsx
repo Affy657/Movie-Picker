@@ -6,7 +6,6 @@ import EventMoviesSection from '@/features/events/pages/event-detail/EventMovies
 import EventClosedWithoutMovieState from '@/features/events/pages/event-detail/EventClosedWithoutMovieState';
 import ViewModeToggle from '@/shared/components/ViewModeToggle';
 import { useTranslation } from '@/shared/i18n';
-import { useAuth } from '@/features/auth/contexts/AuthContext';
 import type { EventData } from '@/features/events/types';
 import type { MovieData } from '@/shared/types/movie';
 import styles from './EventDetailSession.module.css';
@@ -22,7 +21,6 @@ function EventWheelModalGate({
   wheel,
   letterboxdRatings,
 }: Readonly<{ wheel: WheelApi; letterboxdRatings: boolean }>) {
-  const { user } = useAuth();
   if (!wheel.isModalOpen || wheel.winnerIndex < 0 || !wheel.spinWinner) return null;
   return (
     <Suspense fallback={null}>
@@ -42,7 +40,6 @@ function EventWheelModalGate({
         skipSpin={wheel.manualReveal}
         winnerCount={wheel.winnerCount}
         remainingDraws={wheel.remainingDraws}
-        ratingScale={user?.ratingScale}
         letterboxdRatings={letterboxdRatings}
         spunHere={wheel.spunHere}
       />

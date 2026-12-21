@@ -26,8 +26,7 @@ import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { getParticipantId } from '@/shared/utils/movieParticipant';
 import { posterImageSrc, tmdbPosterSrcSetForList } from '@/shared/utils/posterUrl';
 import ScoreBar from '@/features/events/components/ScoreBar';
-import { formatTmdbVote } from '@/shared/utils/formatTmdbVote';
-import { formatRuntimeMinutes } from '@/shared/utils/formatRuntime';
+import { useMovieFacts } from '@/features/movies/components/MovieFacts';
 import { useNightMovieActions } from '@/features/events/hooks/useNightMovieActions';
 import { useMovieReactions } from '@/features/events/hooks/useMovieReactions';
 import type { NightMovieRules } from '@/features/events/lib/nightRules';
@@ -35,8 +34,7 @@ import { ageRatingLabel } from '@/features/events/lib/ageLimits';
 import type { CardKebabRemoveAction } from '@/features/movies/components/MovieCardKebab';
 import { othersAlreadySeenHint } from '@/features/events/utils/seenHint';
 import { MovieNote } from '@/features/events/components/MovieNote';
-import type { RatingScale } from '@/shared/types/theme';
-import { useLocale, type Translate } from '@/shared/i18n';
+import type { Translate } from '@/shared/i18n';
 import { withElision } from '@/shared/i18n/withElision';
 import styles from './eventMovieCardParts.module.css';
 import type { ParticipantFaces } from '@/features/events/lib/participantFaces';
@@ -103,7 +101,6 @@ export interface MovieCardCommonProps {
   t: Translate;
   participantAvatars?: ParticipantFaces;
   participantAvatarsByPseudo?: ParticipantFaces;
-  ratingScale?: RatingScale;
   shownRating?: number | null;
   letterboxdRatings?: boolean;
   eager?: boolean;
@@ -185,7 +182,6 @@ export function useMovieCardState({
   wheelLocked = false,
   isHost,
   participantAvatars,
-  ratingScale,
   shownRating = m.voteAverage,
   refresh,
   onRemove,
@@ -201,14 +197,12 @@ export function useMovieCardState({
   wheelLocked?: boolean;
   isHost: boolean;
   participantAvatars?: ParticipantFaces;
-  ratingScale?: RatingScale;
   shownRating?: number | null;
   refresh: () => void;
   onRemove: (movie: MovieData) => void;
   onActionError: (message: string) => void;
   t: Translate;
 }>) {
-  const { locale } = useLocale();
   const actions = useNightMovieActions({
     slug,
     movie: m,
@@ -234,8 +228,11 @@ export function useMovieCardState({
   const votingAvailable = canVote ?? actions.canAct;
   const others = (m.seenByPseudos ?? []).filter((p) => p !== participantPseudo);
   const othersHint = othersAlreadySeenHint(m.seenByPseudos, participantPseudo, t);
-  const voteValue = formatTmdbVote(shownRating, ratingScale, locale, false);
-  const runtimeLabel = formatRuntimeMinutes(m.runtimeMinutes);
+  const facts = useMovieFacts({
+    year: m.year,
+    runtimeMinutes: m.runtimeMinutes,
+    voteAverage: shownRating,
+  });
   const posterSrc = posterImageSrc(m.posterPath);
   const posterSrcSet = tmdbPosterSrcSetForList(posterSrc);
 
@@ -261,9 +258,7 @@ export function useMovieCardState({
     seenAutomatically: actions.seenAutomatically,
     others,
     othersHint,
-    voteValue,
-    runtimeLabel,
-    ratingScale,
+    facts,
     posterSrc,
     posterSrcSet,
     seenPending: actions.seenPending,

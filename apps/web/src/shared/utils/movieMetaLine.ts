@@ -9,12 +9,3 @@ export function metaGenresLabel(genreIds: number[] | undefined, locale: string):
     .map((id) => genreLabel(id, locale))
     .join(', ');
 }
-
-export function movieMetaLine(
-  year: string | undefined,
-  genresLabel: string | null,
-  runtimeLabel: string | null
-): string | null {
-  const parts = [year, genresLabel, runtimeLabel].filter((part): part is string => !!part);
-  return parts.length ? parts.join(', ') : null;
-}

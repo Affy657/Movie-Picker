@@ -1,3 +1,4 @@
+import ast
 import json
 import shutil
 import pathlib
@@ -9,6 +10,31 @@ import canvas_lib as cl
 import base_screens as b
 import importlib
 import manifest
+
+FACTS_HOME = "fact_labels"
+
+
+def is_film(node):
+    return (isinstance(node, ast.Name) and node.id == "f") or (
+        isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id == "FILMS")
+
+
+def raw_runtime_writes():
+    found = []
+    for path in sorted(cl.HERE.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        allowed = {id(n) for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef) and fn.name == FACTS_HOME for n in ast.walk(fn)}
+        for node in ast.walk(tree):
+            if (isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant) and node.slice.value == "d"
+                    and is_film(node.value) and id(node) not in allowed):
+                found.append(f"{path.name}:{node.lineno}")
+    return found
+
+
+RAW_RUNTIMES = raw_runtime_writes()
+if RAW_RUNTIMES:
+    sys.exit("a film runtime written without its year and rating, use facts(), facts_text() or fact_labels() of base_screens.py: "
+             + ", ".join(RAW_RUNTIMES))
 
 ROOT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else b.OUT / "canvas"
 RUNTIME = cl.HERE / "tools" / "dc-runtime.js"
