@@ -49,4 +49,10 @@
     <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
   </ItemGroup>
 
+  <Target Name="LeaveTheSentryBuildPropertyGeneratorOutOfMutationRuns" AfterTargets="ResolveLockFileAnalyzers" Condition="'$(MutationTestingRun)' == 'true'">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Sentry.Compiler.Extensions'" />
+    </ItemGroup>
+  </Target>
+
 </Project>

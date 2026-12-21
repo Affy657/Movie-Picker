@@ -36,7 +36,7 @@ export const techFr = {
     frontValue:
       'React {{react}}, TypeScript {{typescript}}, Vite {{vite}}, React Router, TanStack Query, PWA',
     tests: 'Tests',
-    testsValue: 'xUnit, Moq, Stryker.NET, Vitest, Testing Library, MSW, Playwright',
+    testsValue: 'xUnit, Moq, CsCheck, Stryker.NET, Vitest, Testing Library, MSW, Playwright',
     infrastructure: 'Infrastructure',
     infrastructureValue:
       'Google Cloud (Cloud Run, Firebase Hosting, Secret Manager, Cloud Scheduler), Docker, Terraform',
@@ -232,6 +232,9 @@ export const techFr = {
     accessibilityLabel: 'score d’accessibilité Lighthouse exigé sur {{pages}} pages',
     sonar: 'A',
     sonarLabel: 'SonarCloud sur toute la branche : aucune issue, 0 % de duplication',
+    mutation: '{{floor}} %',
+    mutationLabel: 'score de mutation exigé sur le domaine, Stryker.NET chaque semaine',
+    propertiesLabel: 'propriétés du domaine vérifiées sur 100 cas tirés à chaque passage',
   },
   choices: {
     title: 'Choix techniques',

@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mutationFloor, STRYKER_CONFIG } from '../../../scripts/check-mutation-score.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '../../..');
@@ -57,6 +58,7 @@ function computeMetrics() {
     countIn(files, /^\s*\[Fact[\]( ]/gm) + countIn(files, /^\s*\[InlineData/gm);
   const webTestCases = countIn(webTests, /^\s*(?:it|test)(?:\.\w+)?\(/gm);
   const apiTestCases = xunitCases(apiTests);
+  const propertyTests = xunitCases(apiTests.filter((file) => file.endsWith('PropertyTests.cs')));
   const integrationTestCases = xunitCases(
     apiTests.filter((file) => file.includes('MoviePicker.Api.IntegrationTests'))
   );
@@ -154,6 +156,8 @@ function computeMetrics() {
     ).length,
     lighthouseAccessibility: budgets.minimumScores.accessibility,
     rateLimitPolicies,
+    mutationScoreFloor: mutationFloor(JSON.parse(readText(STRYKER_CONFIG))),
+    propertyTests,
   };
   for (const [name, value] of Object.entries(metrics)) {
     if (!Number.isFinite(value) || value === 0) throw new Error(`empty measurement: ${name}`);

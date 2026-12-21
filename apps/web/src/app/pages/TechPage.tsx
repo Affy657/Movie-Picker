@@ -243,6 +243,18 @@ export default function TechPage() {
             <span className={styles.thresholdValue}>{t('tech.thresholds.sonar')}</span>
             <span className={styles.thresholdLabel}>{t('tech.thresholds.sonarLabel')}</span>
           </li>
+          <li className={styles.threshold}>
+            <span className={styles.thresholdValue}>
+              {t('tech.thresholds.mutation', { floor: TECH_METRICS.mutationScoreFloor })}
+            </span>
+            <span className={styles.thresholdLabel}>{t('tech.thresholds.mutationLabel')}</span>
+          </li>
+          <li className={styles.threshold}>
+            <span className={styles.thresholdValue}>
+              {format.number(TECH_METRICS.propertyTests)}
+            </span>
+            <span className={styles.thresholdLabel}>{t('tech.thresholds.propertiesLabel')}</span>
+          </li>
         </ul>
       </Section>
 
