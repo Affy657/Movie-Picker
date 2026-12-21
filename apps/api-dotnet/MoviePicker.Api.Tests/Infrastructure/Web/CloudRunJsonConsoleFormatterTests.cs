@@ -1,8 +1,11 @@
+using System.Diagnostics;
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
+using MoviePicker.Api.Infrastructure.Observability;
 using MoviePicker.Api.Infrastructure.Web;
 using Xunit;
 
@@ -19,13 +22,24 @@ public sealed class CloudRunJsonConsoleFormatterTests
         public IDisposable? OnChange(Action<JsonConsoleFormatterOptions, string?> listener) => null;
     }
 
-    private static JsonElement Format(LogLevel level, Exception? exception = null, IExternalScopeProvider? scopes = null)
+    private static IConfiguration GoogleProject(string? projectId) =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(projectId is null ? [] : [new KeyValuePair<string, string?>(TelemetryExport.ProjectIdKey, projectId)])
+            .Build();
+
+    private static JsonElement Format(
+        LogLevel level,
+        Exception? exception = null,
+        IExternalScopeProvider? scopes = null,
+        string? projectId = null)
     {
-        var formatter = new CloudRunJsonConsoleFormatter(new FixedOptions(new JsonConsoleFormatterOptions
-        {
-            IncludeScopes = true,
-            TimestampFormat = "O"
-        }));
+        var formatter = new CloudRunJsonConsoleFormatter(
+            new FixedOptions(new JsonConsoleFormatterOptions
+            {
+                IncludeScopes = true,
+                TimestampFormat = "O"
+            }),
+            GoogleProject(projectId));
         IReadOnlyList<KeyValuePair<string, object?>> state =
         [
             new("UserId", "u1"),
@@ -69,6 +83,34 @@ public sealed class CloudRunJsonConsoleFormatterTests
     }
 
     [Fact]
+    public void Write_InsideATrace_LinksTheEntryToItInCloudLogging()
+    {
+        using var activity = new Activity("request").SetIdFormat(ActivityIdFormat.W3C).Start();
+        activity.ActivityTraceFlags = ActivityTraceFlags.Recorded;
+
+        var entry = Format(LogLevel.Information, projectId: "movie-picker-test");
+
+        Assert.Equal(
+            $"projects/movie-picker-test/traces/{activity.TraceId.ToHexString()}",
+            entry.GetProperty("logging.googleapis.com/trace").GetString());
+        Assert.Equal(activity.SpanId.ToHexString(), entry.GetProperty("logging.googleapis.com/spanId").GetString());
+        Assert.True(entry.GetProperty("logging.googleapis.com/trace_sampled").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, "movie-picker-test")]
+    public void Write_WithoutAProjectOrATrace_WritesNoTraceLink(bool insideATrace, string? projectId)
+    {
+        using var activity = insideATrace ? new Activity("request").SetIdFormat(ActivityIdFormat.W3C).Start() : null;
+
+        var entry = Format(LogLevel.Information, projectId: projectId);
+
+        Assert.False(entry.TryGetProperty("logging.googleapis.com/trace", out _));
+        Assert.False(entry.TryGetProperty("logging.googleapis.com/spanId", out _));
+    }
+
+    [Fact]
     public void Write_Exception_IsSerializedWithTheEntry()
     {
         var entry = Format(LogLevel.Error, new InvalidOperationException("boom"));
@@ -93,7 +135,9 @@ public sealed class CloudRunJsonConsoleFormatterTests
     public void Write_MasksTheInviteTokenOfAJoinPath_InTheMessageTheStateAndTheRequestScope(string resource)
     {
         var path = $"/api/v1/{resource}/join/SECRET-TOKEN";
-        var formatter = new CloudRunJsonConsoleFormatter(new FixedOptions(new JsonConsoleFormatterOptions { IncludeScopes = true }));
+        var formatter = new CloudRunJsonConsoleFormatter(
+            new FixedOptions(new JsonConsoleFormatterOptions { IncludeScopes = true }),
+            GoogleProject(null));
         var scopes = new LoggerExternalScopeProvider();
         using var _ = scopes.Push(new HostingLikeRequestScope(path));
         IReadOnlyList<KeyValuePair<string, object?>> state =

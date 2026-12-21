@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using MoviePicker.Api.Application.Observability;
 
 namespace MoviePicker.Api.Application.Caching;
 
@@ -16,5 +17,6 @@ public static class CacheTelemetry
         using var lookup = Source.StartActivity(LookupOperation);
         lookup?.SetTag(KeyTag, key);
         lookup?.SetTag(HitTag, hit);
+        ApiMetrics.RecordCacheLookup(key, hit);
     }
 }

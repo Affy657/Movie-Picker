@@ -1,10 +1,12 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using MoviePicker.Api.Application.Observability;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.LaunchWheel;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Tests.Application.Observability;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
@@ -113,9 +115,11 @@ public sealed class LaunchWheelHandlerTests
         var evt = ActiveEvent();
         _eventRepo.Setup(r => r.GetBySlugAsync("evt1", It.IsAny<CancellationToken>())).ReturnsAsync(evt);
         _movieRepo.Setup(r => r.ListByEventIdAsync(evt.Id, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        using var metrics = new ApiMetricsRecorder();
 
         var ex = await Assert.ThrowsAsync<BadRequestException>(() => _sut.HandleAsync("evt1"));
         Assert.Equal(ErrorCodes.NoMovieProposed, ex.Reason);
+        Assert.Empty(metrics.Of(ApiMetrics.DrawsInstrument));
     }
 
     [Fact]
@@ -272,9 +276,12 @@ public sealed class LaunchWheelHandlerTests
         _eventRepo.Setup(r => r.UpdateAsync(It.IsAny<Event>(), It.IsAny<CancellationToken>()))
             .Callback<Event, CancellationToken>((e, _) => captured = e)
             .ReturnsAsync((Event e, CancellationToken _) => e);
+        using var metrics = new ApiMetricsRecorder();
 
         var result = await _sut.HandleAsync("evt1");
 
+        var draw = Assert.Single(metrics.Of(ApiMetrics.DrawsInstrument));
+        Assert.Equal("strict_random", draw.Tags[ApiMetrics.DrawModeTag]);
         Assert.NotNull(result.Winner);
         Assert.Equal("mov1", result.Winner.Id);
         Assert.Equal("Winner", result.Winner.Title);

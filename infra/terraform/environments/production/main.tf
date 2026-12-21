@@ -35,11 +35,13 @@ resource "google_project_service" "platform" {
   for_each = toset([
     "artifactregistry.googleapis.com",
     "cloudscheduler.googleapis.com",
+    "cloudtrace.googleapis.com",
     "iam.googleapis.com",
     "iamcredentials.googleapis.com",
     "people.googleapis.com",
     "run.googleapis.com",
     "secretmanager.googleapis.com",
+    "telemetry.googleapis.com",
   ])
 
   project            = var.project_id
@@ -52,6 +54,16 @@ resource "google_service_account" "api_runtime" {
   account_id   = var.api_runtime_service_account_name
   display_name = "Movie Picker API runtime"
   description  = "Runtime identity of the Cloud Run revisions: reads the secrets mounted by deploy.yml, nothing else"
+}
+
+resource "google_project_iam_member" "api_runtime_telemetry" {
+  for_each = toset(["roles/telemetry.metricsWriter", "roles/telemetry.tracesWriter"])
+
+  project = var.project_id
+  role    = each.value
+  member  = "serviceAccount:${local.api_runtime_service_account_email}"
+
+  depends_on = [google_project_service.platform]
 }
 
 resource "google_service_account" "scheduler" {

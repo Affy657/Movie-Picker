@@ -1,9 +1,11 @@
 using Moq;
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Observability;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.VoteMovie;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Tests.Application.Observability;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
@@ -91,9 +93,11 @@ public sealed class VoteMovieHandlerTests
         _participantRepo.Setup(r => r.FindByIdAndEventIdAsync(participant.Id, evt.Id, It.IsAny<CancellationToken>())).ReturnsAsync(participant);
         _voteRepo.Setup(r => r.UpsertAsync(It.IsAny<Vote>(), It.IsAny<CancellationToken>())).ReturnsAsync(savedVote);
         var request = new VoteRequest { ParticipantId = participant.Id, Value = 1 };
+        using var metrics = new ApiMetricsRecorder();
 
         var result = await _sut.HandleAsync(OwnerUserId, "evt1", "mov1", request);
 
+        Assert.Single(metrics.Of(ApiMetrics.VotesInstrument));
         Assert.Equal("v1", result.Id);
         Assert.Equal(1, result.Value);
         Assert.Equal(movie.Id, result.MovieId);
@@ -144,10 +148,12 @@ public sealed class VoteMovieHandlerTests
         var movie = new Movie { Id = "mov3", EventId = evt.Id, ParticipantId = "p0", TmdbId = 3, Title = "Z", Year = "2020", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow };
         var participant = new Participant { Id = "p123456789012345678901234", EventId = evt.Id, Pseudo = "Alice", UserId = OwnerUserId, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow };
         GivenVotableMovie(evt, movie, participant, new Dictionary<string, int> { ["mov1"] = 1, ["mov2"] = -1 });
+        using var metrics = new ApiMetricsRecorder();
 
         var ex = await Assert.ThrowsAsync<ConflictException>(() =>
             _sut.HandleAsync(OwnerUserId, "evt1", "mov3", new VoteRequest { ParticipantId = participant.Id, Value = 1 }));
 
+        Assert.Empty(metrics.Of(ApiMetrics.VotesInstrument));
         Assert.Equal(ErrorCodes.VoteLimitReached, ex.Reason);
         Assert.Equal(2, ex.Parameters!["max"]);
         Assert.Equal(VoteMovieHandler.VoteLimitReachedReason, ex.Reason);
