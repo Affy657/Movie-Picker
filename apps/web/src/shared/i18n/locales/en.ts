@@ -4736,6 +4736,22 @@ export const en: BaseLocale = {
       loadError: 'The history could not load.',
       retry: 'Try again',
     },
+    objectives: {
+      title: 'Objectives over 28 days',
+      availability: {
+        name: 'Availability',
+        goal: 'Goal: {{goal}} of requests succeed',
+      },
+      latency: {
+        name: 'Speed',
+        goal: 'Goal: {{goal}} of requests under {{threshold}} ms',
+      },
+      remaining: '{{percent}} left',
+      exhausted: 'Used up',
+      measured: '{{percent}} measured',
+      windowStart: '28 days ago',
+      budgetAxis: 'Error budget left',
+    },
   },
   pwaInstall: {
     trigger: 'Install the app',

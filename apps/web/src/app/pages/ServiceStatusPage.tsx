@@ -34,6 +34,7 @@ import {
   type ServiceOverall,
 } from './status/serviceStatus';
 import ServiceHistoryStrip from './status/ServiceHistoryStrip';
+import ServiceObjectivesSection from './status/ServiceObjectivesSection';
 import {
   ServiceHistoryLegend,
   ServiceIncidentList,
@@ -226,12 +227,9 @@ export default function ServiceStatusPage() {
           {t('serviceStatus.checkNow')}
         </Button>
       </div>
-      {history.data ? (
-        <>
-          <ServiceLatencyChart days={history.data.days} />
-          <ServiceIncidentList incidents={history.data.incidents} />
-        </>
-      ) : null}
+      {history.data ? <ServiceLatencyChart days={history.data.days} /> : null}
+      <ServiceObjectivesSection />
+      {history.data ? <ServiceIncidentList incidents={history.data.incidents} /> : null}
       {history.isError ? (
         <InlineError
           className={styles.historyError}
