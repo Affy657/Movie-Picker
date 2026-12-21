@@ -13,6 +13,7 @@ public sealed class AuthTicketCache
     private readonly IMemoryCache _cache;
     private readonly TimeSpan _ttl;
     private readonly ConcurrentDictionary<string, long> _userGenerations = new();
+    private long _lastTicketCachedAt = long.MinValue;
 
     public AuthTicketCache(IMemoryCache cache, TimeSpan? ttl = null)
     {
@@ -34,17 +35,27 @@ public sealed class AuthTicketCache
 
     public void Set(string key, AuthenticationTicket ticket)
     {
+        if (_cache.TryGetValue(CacheKey(key), out object? current) && current is RevokedTicket)
+            return;
         var userId = UserIdOf(ticket);
         var entry = new CachedTicket(Clone(ticket), userId, GenerationOf(userId));
         _cache.Set(CacheKey(key), entry, _ttl);
+        Volatile.Write(ref _lastTicketCachedAt, Environment.TickCount64);
     }
 
+    public bool MayHoldTickets =>
+        Volatile.Read(ref _lastTicketCachedAt) is var cachedAt
+        && cachedAt != long.MinValue
+        && Environment.TickCount64 - cachedAt < (long)_ttl.TotalMilliseconds;
+
     public bool IsKnownMissing(string key) =>
-        _cache.TryGetValue(CacheKey(key), out object? entry) && entry is MissingTicket;
+        _cache.TryGetValue(CacheKey(key), out object? entry) && entry is MissingTicket or RevokedTicket;
 
     public void SetMissing(string key) => _cache.Set(CacheKey(key), MissingTicket.Instance, _ttl);
 
     public void Remove(string key) => _cache.Remove(CacheKey(key));
+
+    public void Revoke(string key) => _cache.Set(CacheKey(key), RevokedTicket.Instance, _ttl);
 
     public void InvalidateUser(string userId)
     {
@@ -69,6 +80,11 @@ public sealed class AuthTicketCache
     private sealed class MissingTicket
     {
         public static readonly MissingTicket Instance = new();
+    }
+
+    private sealed class RevokedTicket
+    {
+        public static readonly RevokedTicket Instance = new();
     }
 }
 

@@ -38,8 +38,8 @@ public sealed class EventPresenceRepositoryContractTests : IClassFixture<MoviePi
 
             Assert.Equal(
                 [new ParticipantPresence(participantId, Proposing: false)],
-                await presence.ListActiveAsync(eventId, Now));
-            Assert.Empty(await presence.ListActiveAsync(eventId, Now.AddSeconds(31)));
+                (await presence.ReadActiveAsync(eventId, Now)).Participants);
+            Assert.Empty((await presence.ReadActiveAsync(eventId, Now.AddSeconds(31))).Participants);
         });
     }
 
@@ -56,7 +56,7 @@ public sealed class EventPresenceRepositoryContractTests : IClassFixture<MoviePi
 
             Assert.Equal(
                 [new ParticipantPresence(participantId, Proposing: true)],
-                await presence.ListActiveAsync(eventId, Now.AddSeconds(10)));
+                (await presence.ReadActiveAsync(eventId, Now.AddSeconds(10))).Participants);
         });
     }
 
@@ -72,7 +72,7 @@ public sealed class EventPresenceRepositoryContractTests : IClassFixture<MoviePi
 
             Assert.Equal(
                 [new ParticipantPresence(participantId, Proposing: false)],
-                await presence.ListActiveAsync(eventId, Now.AddSeconds(45)));
+                (await presence.ReadActiveAsync(eventId, Now.AddSeconds(45))).Participants);
         });
     }
 
@@ -87,12 +87,12 @@ public sealed class EventPresenceRepositoryContractTests : IClassFixture<MoviePi
             await presence.SetProposingAsync(eventId, participantId, Now.AddSeconds(30), Now.AddSeconds(30));
             await presence.SetProposingAsync(eventId, participantId, Now.AddSeconds(30), null);
 
-            Assert.False(Assert.Single(await presence.ListActiveAsync(eventId, Now)).Proposing);
+            Assert.False(Assert.Single((await presence.ReadActiveAsync(eventId, Now)).Participants).Proposing);
         });
     }
 
     [Fact]
-    public async Task ListActive_OnlyReturnsTheRequestedEvent_InParticipantOrder()
+    public async Task ReadActive_OnlyReturnsTheRequestedEvent_InParticipantOrder()
     {
         var eventId = NewId();
         var otherEventId = NewId();
@@ -107,7 +107,37 @@ public sealed class EventPresenceRepositoryContractTests : IClassFixture<MoviePi
 
             Assert.Equal(
                 [first, second],
-                (await presence.ListActiveAsync(eventId, Now)).Select(p => p.ParticipantId));
+                ((await presence.ReadActiveAsync(eventId, Now)).Participants).Select(p => p.ParticipantId));
         });
+    }
+
+    [Fact]
+    public async Task ReadActive_ChangesAtTheEarliestPresenceOrProposingDeadline()
+    {
+        var eventId = NewId();
+
+        await WithRepositoryAsync(async presence =>
+        {
+            await presence.TouchAsync(eventId, NewId(), Now.AddSeconds(30));
+            await presence.SetProposingAsync(eventId, NewId(), Now.AddSeconds(40), Now.AddSeconds(20));
+
+            Assert.Equal(Now.AddSeconds(20), (await presence.ReadActiveAsync(eventId, Now)).ChangesAt);
+            Assert.Equal(Now.AddSeconds(30), (await presence.ReadActiveAsync(eventId, Now.AddSeconds(25))).ChangesAt);
+        });
+    }
+
+    [Fact]
+    public async Task ReadActive_WithNobodyPresent_NeverChanges()
+    {
+        var snapshot = await ReadAsync(NewId());
+
+        Assert.Empty(snapshot.Participants);
+        Assert.Null(snapshot.ChangesAt);
+    }
+
+    private async Task<PresenceSnapshot> ReadAsync(string eventId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<IEventPresenceRepository>().ReadActiveAsync(eventId, Now);
     }
 }

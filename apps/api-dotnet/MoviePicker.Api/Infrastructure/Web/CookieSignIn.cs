@@ -10,7 +10,7 @@ public static class CookieSignIn
     public static async Task SignInAsync(HttpContext http, string userId, string displayName, string method, TimeProvider clock)
     {
         if (GuestPrincipal.UserIdOf(http.User) is { } guestUserId)
-            await http.RequestServices.GetRequiredService<IGuestHandover>().HandOverAsync(guestUserId, userId, http.RequestAborted);
+            await http.RequestServices.GetRequiredService<IGuestHandover>().HandOverAsync(guestUserId, userId, AuthSessionKey.Of(http), http.RequestAborted);
 
         var now = clock.GetUtcNow();
         await http.SignInAsync(

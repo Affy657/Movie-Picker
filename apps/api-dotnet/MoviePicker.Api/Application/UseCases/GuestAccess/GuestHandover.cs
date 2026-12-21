@@ -7,7 +7,7 @@ namespace MoviePicker.Api.Application.UseCases.GuestAccess;
 
 public interface IGuestHandover
 {
-    Task HandOverAsync(string guestUserId, string accountUserId, CancellationToken ct = default);
+    Task HandOverAsync(string guestUserId, string accountUserId, string? keptSessionKey, CancellationToken ct = default);
 }
 
 public sealed class GuestHandover : IGuestHandover
@@ -50,7 +50,7 @@ public sealed class GuestHandover : IGuestHandover
         _logger = logger;
     }
 
-    public async Task HandOverAsync(string guestUserId, string accountUserId, CancellationToken ct = default)
+    public async Task HandOverAsync(string guestUserId, string accountUserId, string? keptSessionKey, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(guestUserId) || guestUserId == accountUserId)
             return;
@@ -65,7 +65,7 @@ public sealed class GuestHandover : IGuestHandover
             await HandOverPlaceAsync(place, accountUserId, ct);
 
         await _users.DeleteAsync(guestUserId, ct);
-        await _sessions.InvalidateAllForUserAsync(guestUserId, ct);
+        await _sessions.InvalidateOthersForUserAsync(guestUserId, keptSessionKey, ct);
         _logger.LogInformation("Guest {GuestUserId} handed over to account {UserId}", guestUserId, accountUserId);
     }
 

@@ -30,18 +30,26 @@ public sealed class InMemoryEventPresenceRepository : IEventPresenceRepository
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<ParticipantPresence>> ListActiveAsync(
+    public Task<PresenceSnapshot> ReadActiveAsync(
         string eventId,
         DateTimeOffset now,
         CancellationToken ct = default)
     {
-        IReadOnlyList<ParticipantPresence> active = _entries.Values
+        var active = _entries.Values
             .Where(e => e.EventId == eventId && e.ExpiresAt > now)
             .OrderBy(e => e.ParticipantId, StringComparer.Ordinal)
+            .ToList();
+        var participants = active
             .Select(e => new ParticipantPresence(e.ParticipantId, e.ProposingUntil is { } until && until > now))
             .ToList();
-        return Task.FromResult(active);
+        DateTimeOffset? changesAt = active.Count == 0 ? null : active.Min(e => NextChange(e, now));
+        return Task.FromResult(new PresenceSnapshot(participants, changesAt));
     }
+
+    private static DateTimeOffset NextChange(Entry entry, DateTimeOffset now) =>
+        entry.ProposingUntil is { } until && until > now && until < entry.ExpiresAt
+            ? until
+            : entry.ExpiresAt;
 
     private static string Key(string eventId, string participantId) => $"{eventId}:{participantId}";
 }

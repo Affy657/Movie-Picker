@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Soirées en direct plus réactives** : une soirée ouverte se met à jour dès qu’un ami agit, et « Déconnecter les autres appareils » prend effet plus vite.
+
+### Fixed
+
+- **Compte créé depuis une place d’invité** : vous restez connecté, l’application ne vous déconnecte plus quelques instants après la création du compte.
+
 ## [1.85.3] - 2026-12-21
 
 ### Changed

@@ -183,4 +183,56 @@ public sealed class CachedAuthTicketStoreTests
         Assert.NotNull(cached);
         inner.Verify(s => s.RetrieveAsync(It.IsAny<string>()), Times.Never);
     }
+
+    [Fact]
+    public void MayHoldTickets_FalseUntilATicketIsCached()
+    {
+        var (_, _, cache) = Build();
+        cache.SetMissing("dead");
+
+        Assert.False(cache.MayHoldTickets);
+
+        cache.Set("k1", Ticket("u1"));
+
+        Assert.True(cache.MayHoldTickets);
+    }
+
+    [Fact]
+    public async Task MayHoldTickets_FalseOnceTheLastCachedTicketHasExpired()
+    {
+        var (_, _, cache) = Build(TimeSpan.FromMilliseconds(50));
+        cache.Set("k1", Ticket("u1"));
+
+        await Task.Delay(120);
+
+        Assert.False(cache.MayHoldTickets);
+    }
+
+    [Fact]
+    public async Task Revoke_ServesNoTicketAndSkipsTheStore()
+    {
+        var (store, inner, cache) = Build();
+        cache.Set("k1", Ticket("u1"));
+
+        cache.Revoke("k1");
+
+        Assert.Null(await store.RetrieveAsync("k1"));
+        inner.Verify(s => s.RetrieveAsync(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Revoke_BeforeALoadFinishes_KeepsTheStaleTicketOutOfTheCache()
+    {
+        var (store, inner, cache) = Build();
+        var loading = new TaskCompletionSource<AuthenticationTicket?>();
+        inner.Setup(s => s.RetrieveAsync("k1")).Returns(loading.Task);
+
+        var retrieval = store.RetrieveAsync("k1");
+        cache.Revoke("k1");
+        loading.SetResult(Ticket("u1"));
+        await retrieval;
+
+        Assert.Null(cache.TryGet("k1"));
+        Assert.True(cache.IsKnownMissing("k1"));
+    }
 }

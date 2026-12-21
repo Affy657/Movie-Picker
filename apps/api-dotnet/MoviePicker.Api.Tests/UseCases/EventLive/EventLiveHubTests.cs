@@ -26,11 +26,11 @@ public sealed class EventLiveHubTests : IAsyncLifetime
     public EventLiveHubTests()
     {
         _presence
-            .Setup(r => r.ListActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.ReadActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() =>
             {
                 Interlocked.Increment(ref _presenceReads);
-                return _present;
+                return new PresenceSnapshot(_present, null);
             });
 
         var services = new ServiceCollection();
@@ -41,6 +41,7 @@ public sealed class EventLiveHubTests : IAsyncLifetime
         _sut = new EventLiveHub(
             _services.GetRequiredService<IServiceScopeFactory>(),
             TimeProvider.System,
+            new ScriptedStoreChangeFeed(),
             Options.Create(new EventLiveOptions { PollInterval = TimeSpan.FromMilliseconds(20) }),
             NullLogger<EventLiveHub>.Instance);
     }
@@ -171,10 +172,10 @@ public sealed class EventLiveHubTests : IAsyncLifetime
     {
         var calls = 0;
         _presence
-            .Setup(r => r.ListActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.ReadActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => Interlocked.Increment(ref calls) == 1
                 ? throw new OperationCanceledException("driver gave up")
-                : (IReadOnlyList<ParticipantPresence>)[new ParticipantPresence("p-carla", false)]);
+                : new PresenceSnapshot([new ParticipantPresence("p-carla", false)], null));
 
         using var subscription = _sut.Subscribe(_event.Id, _event.Slug);
 
@@ -218,6 +219,7 @@ public sealed class EventLiveHubTests : IAsyncLifetime
         var hub = new EventLiveHub(
             _services.GetRequiredService<IServiceScopeFactory>(),
             clock,
+            new ScriptedStoreChangeFeed(),
             Options.Create(new EventLiveOptions { PollInterval = TimeSpan.FromMilliseconds(20) }),
             NullLogger<EventLiveHub>.Instance);
         using var subscription = hub.Subscribe(drawn.Id, drawn.Slug);
@@ -234,14 +236,38 @@ public sealed class EventLiveHubTests : IAsyncLifetime
     {
         var calls = 0;
         _presence
-            .Setup(r => r.ListActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.ReadActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => Interlocked.Increment(ref calls) == 1
                 ? throw new TimeoutException("mongo hiccup")
-                : (IReadOnlyList<ParticipantPresence>)[new ParticipantPresence("p-bob", false)]);
+                : new PresenceSnapshot([new ParticipantPresence("p-bob", false)], null));
 
         using var subscription = _sut.Subscribe(_event.Id, _event.Slug);
 
         var presence = await NextAsync<EventPresenceSignal>(subscription);
         Assert.Equal("p-bob", Assert.Single(presence.Participants).ParticipantId);
+    }
+
+    [Fact]
+    public async Task Poll_RepositoryFailingEveryTime_RetriesOncePerInterval()
+    {
+        var calls = 0;
+        _presence
+            .Setup(r => r.ReadActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                Interlocked.Increment(ref calls);
+                throw new TimeoutException("mongo down");
+            });
+        var hub = new EventLiveHub(
+            _services.GetRequiredService<IServiceScopeFactory>(),
+            TimeProvider.System,
+            new ScriptedStoreChangeFeed { IsLive = true },
+            Options.Create(new EventLiveOptions { PollInterval = TimeSpan.FromMilliseconds(100) }),
+            NullLogger<EventLiveHub>.Instance);
+
+        using var subscription = hub.Subscribe(_event.Id, _event.Slug);
+        await Task.Delay(450);
+
+        Assert.InRange(Volatile.Read(ref calls), 1, 8);
     }
 }

@@ -13,5 +13,5 @@ public interface IEventPresenceRepository
         DateTimeOffset? proposingUntil,
         CancellationToken ct = default);
 
-    Task<IReadOnlyList<ParticipantPresence>> ListActiveAsync(string eventId, DateTimeOffset now, CancellationToken ct = default);
+    Task<PresenceSnapshot> ReadActiveAsync(string eventId, DateTimeOffset now, CancellationToken ct = default);
 }
