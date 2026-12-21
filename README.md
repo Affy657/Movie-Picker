@@ -43,7 +43,7 @@ Movie Picker est mon projet personnel, conçu, développé et exploité seul, en
 2026. Mon groupe d’amis s’en sert presque chaque semaine depuis avril : plus de 40 soirées à ce
 jour.
 
-| 10 800 tests | 86 % de couverture exigée | 95 versions en production | 0 issue SonarCloud |
+| 12 500 tests | 94 % de couverture exigée | 163 versions en production | 0 issue SonarCloud |
 | :---: | :---: | :---: | :---: |
 
 Ce qu’il montre de mon travail :
@@ -56,6 +56,8 @@ Ce qu’il montre de mon travail :
 - un front React et TypeScript tenu aux mêmes exigences (design system, accessibilité, iPhone).
 
 [Dossier technique](https://www.movie-picker.fr/tech)
+&nbsp;&nbsp;&nbsp;
+[Décisions d’architecture](docs/adr/README.md)
 &nbsp;&nbsp;&nbsp;
 [LinkedIn](https://www.linkedin.com/in/adrien-morand/)
 
@@ -275,6 +277,7 @@ seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
 | --- | --- |
 | [Dossier technique](https://www.movie-picker.fr/tech) | La version longue de tout ce qui précède, publiée dans l’application |
 | [`AGENTS.md`](AGENTS.md) | Règles du dépôt : conventions, design system, portes de qualité, workflow |
+| [`docs/adr/`](docs/adr/README.md) | Décisions d’architecture : contexte, choix, alternatives écartées, ce que le choix coûte |
 | [`docs/development.md`](docs/development.md) | Installation détaillée, seed, scripts, tests, structure |
 | [`docs/design-system.md`](docs/design-system.md) | Jetons et composants partagés du front, props, états et garanties d’accessibilité |
 | [`CHANGELOG.md`](CHANGELOG.md) | Journal des versions, Keep a Changelog et SemVer |

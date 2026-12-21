@@ -7,6 +7,8 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '../../..');
 const outputDir = join(repoRoot, 'apps/web/src/app/pages/tech/generated');
 const outputFile = join(outputDir, 'techMetrics.ts');
+const readmeFile = join(repoRoot, 'README.md');
+const README_FIGURES_ROW = /^\| [\d ]+ tests \| .* \|$/m;
 
 const SKIPPED_DIRS = new Set(['node_modules', 'bin', 'obj', 'dist', 'coverage', '.git']);
 
@@ -45,6 +47,34 @@ export function workflowJobs(workflow) {
   const start = workflow.search(/^jobs:$/m);
   if (start === -1) return 0;
   return (workflow.slice(start).match(/^ {2}[a-z][a-z0-9-]*:$/gm) ?? []).length;
+}
+
+function withThousandsSeparator(value) {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+export function readmeMetricsRow({ testCases, coverageFloor, releases }) {
+  const roundedTests = Math.floor(testCases / 100) * 100;
+  return [
+    `${withThousandsSeparator(roundedTests)} tests`,
+    `${coverageFloor} % de couverture exigée`,
+    `${withThousandsSeparator(releases)} versions en production`,
+    '0 issue SonarCloud',
+  ]
+    .map((cell) => `| ${cell} `)
+    .join('')
+    .concat('|');
+}
+
+export function withReadmeMetrics(readme, row) {
+  if (!README_FIGURES_ROW.test(readme)) {
+    throw new Error('README.md has no figures row ("| N tests | ... |") to rewrite');
+  }
+  return readme.replace(README_FIGURES_ROW, row);
+}
+
+export function sonarCoverageFloor(checkSonarSource) {
+  return Number(checkSonarSource.match(/^const COVERAGE_FLOOR = (\d+);$/m)?.[1] ?? 0);
 }
 
 function computeMetrics() {
@@ -165,7 +195,20 @@ function computeMetrics() {
   return metrics;
 }
 
+function writeReadmeFigures() {
+  const metrics = computeMetrics();
+  const coverageFloor = sonarCoverageFloor(readText(join(repoRoot, 'scripts/check-sonar.mjs')));
+  if (coverageFloor === 0) throw new Error('empty measurement: coverageFloor');
+  const row = readmeMetricsRow({ ...metrics, coverageFloor });
+  writeFileSync(readmeFile, withReadmeMetrics(readText(readmeFile), row), 'utf8');
+  process.stdout.write(`readme figures -> ${row}\n`);
+}
+
 function main() {
+  if (process.argv.includes('--readme')) {
+    writeReadmeFigures();
+    return;
+  }
   const metrics = computeMetrics();
   const buildDate = new Date().toISOString().slice(0, 10);
 
