@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Moins d’erreurs quand un service de films flanche** : quand la base de films, Letterboxd ou l’envoi d’e-mails répond mal un court instant, l’application réessaie d’elle-même au lieu d’afficher une erreur, sans jamais envoyer deux fois le même e-mail.
+
 ## [1.85.0] - 2026-12-21
 
 ### Added

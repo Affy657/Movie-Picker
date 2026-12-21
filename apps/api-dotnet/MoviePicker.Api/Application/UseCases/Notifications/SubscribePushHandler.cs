@@ -56,16 +56,19 @@ public static class PushEndpointPolicy
         "push.apple.com"
     ];
 
-    public static bool IsKnownPushServiceEndpoint(string? endpoint)
+    public static bool IsKnownPushServiceEndpoint(string? endpoint) =>
+        Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) && KnownPushServiceOf(uri) is not null;
+
+    public static string? KnownPushServiceOf(Uri? uri)
     {
-        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri))
-            return false;
+        if (uri is null || !uri.IsAbsoluteUri)
+            return null;
         if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
-            return false;
+            return null;
         if (uri.HostNameType != UriHostNameType.Dns || !uri.IsDefaultPort || uri.UserInfo.Length > 0)
-            return false;
+            return null;
         var host = uri.IdnHost;
-        return KnownPushServiceDomains.Any(domain =>
+        return KnownPushServiceDomains.FirstOrDefault(domain =>
             string.Equals(host, domain, StringComparison.OrdinalIgnoreCase)
             || host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase));
     }

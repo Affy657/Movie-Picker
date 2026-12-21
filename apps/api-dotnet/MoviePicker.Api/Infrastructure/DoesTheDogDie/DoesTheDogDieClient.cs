@@ -19,6 +19,8 @@ public sealed class DoesTheDogDieClient : ITriggerWarningSource
     private const int CallsPerMinute = 25;
     private const int CallsPerDay = 160;
 
+    public static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(5);
+
     private readonly HttpClient _http;
     private readonly MoviePickerOptions _options;
     private readonly ISharedQuota _quota;

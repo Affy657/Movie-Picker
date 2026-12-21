@@ -125,7 +125,8 @@ public sealed class ServiceCollectionExtensionsBranchTests
         while (handler is DelegatingHandler delegating)
             handler = delegating.InnerHandler!;
 
-        Assert.Equal(TimeSpan.FromSeconds(5), client.Timeout);
+        Assert.Equal(TimeSpan.FromSeconds(5), LetterboxdRatingClient.AttemptTimeout);
+        Assert.Equal(TimeSpan.FromSeconds(12), client.Timeout);
         Assert.False(Assert.IsType<SocketsHttpHandler>(handler).AllowAutoRedirect);
     }
 
@@ -509,7 +510,7 @@ public sealed class ServiceCollectionExtensionsBranchTests
 
         var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(WebPushSender.HttpClientName);
 
-        Assert.Equal(TimeSpan.FromSeconds(15), client.Timeout);
+        Assert.Equal(TimeSpan.FromSeconds(16), client.Timeout);
     }
 
     [Fact]
@@ -520,7 +521,7 @@ public sealed class ServiceCollectionExtensionsBranchTests
         var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ITriggerWarningSource));
 
         Assert.Equal(new Uri("https://www.doesthedogdie.com/"), client.BaseAddress);
-        Assert.Equal(TimeSpan.FromSeconds(5), client.Timeout);
+        Assert.Equal(TimeSpan.FromSeconds(6), client.Timeout);
     }
 
     [Fact]

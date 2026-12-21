@@ -52,6 +52,30 @@ public sealed class TmdbAuthenticationHandlerTests
         Assert.Equal("?language=fr-FR&api_key=v3%20key%2F%2B", request.RequestUri!.Query);
     }
 
+    private sealed class ReplayingHandler(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            (await base.SendAsync(request, cancellationToken)).Dispose();
+            return await base.SendAsync(request, cancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task ApiKeyAlone_ARetriedRequestCarriesTheKeyOnce()
+    {
+        var inner = new CapturingHandler();
+        var authentication = new TmdbAuthenticationHandler(Options.Create(new MoviePickerOptions { TmdbApiKey = "v3-key" }))
+        {
+            InnerHandler = inner,
+        };
+        using var client = new HttpClient(new ReplayingHandler(authentication));
+
+        using var _ = await client.GetAsync("https://api.themoviedb.org/3/movie/550?language=fr-FR");
+
+        Assert.Equal("?language=fr-FR&api_key=v3-key", inner.Request!.RequestUri!.Query);
+    }
+
     [Fact]
     public async Task ApiKeyAlone_OnAnUrlWithoutQuery_StartsTheQueryString()
     {

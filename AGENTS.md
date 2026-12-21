@@ -276,6 +276,22 @@ Toute suite d'écritures qui doit être tout-ou-rien passe par `IUnitOfWork.Exec
 
 **Compte supprimé.** Toute écriture qui crée un document appartenant à un compte appelle `AccountPresence.RequireAccountAsync` juste avant d'écrire : une session encore en cache 30 s sur une autre instance (C14) ou une synchronisation Letterboxd en cours ne doit rien recréer après `DELETE /me`.
 
+## Appels sortants
+
+Tout client HTTP qui appelle un service tiers passe par `AddOutboundResilience` (`Infrastructure/Web/OutboundResilience.cs`, Polly 8 par `Microsoft.Extensions.Http.Resilience`) : délai total, nouvel essai à délai exponentiel avec gigue, disjoncteur, puis `RequestTimeoutHandler` pour le délai de chaque tentative, qui lit le corps de la réponse avant de rendre la main : un corps qui traîne après ses en-têtes compte comme une tentative échouée, alors qu'un délai Polly s'arrête aux en-têtes. `OutboundFailureTranslationHandler` rend un disjoncteur ouvert ou un délai dépassé sous la forme d'une `HttpRequestException` (503, 504), pour que les replis existants des adaptateurs (cache, enrichissement absent, erreur métier) jouent sans connaître Polly. Règles :
+
+- seul un appel rejouable se rejoue : `GET`, `HEAD`, `OPTIONS`, ou une requête qui porte un en-tête `Idempotency-Key` que le service sait dédupliquer (Resend) ; un `POST` sans clé (Web Push) ne repart jamais, une notification renvoyée après un délai dépassé arriverait deux fois ;
+- seule une panne passagère se rejoue et compte pour le disjoncteur : réseau, délai dépassé, 408, 500, 502, 503, 504 ; un 429 ne se rejoue que si la politique le dit (`RetriesTooManyRequests`, Resend), celui de TMDB reste à `TmdbThrottleHandler`, et il n'ouvre jamais le disjoncteur ;
+- un service facturé à l'appel ou à quota mensuel (Movie of the Night, DoesTheDogDie) prend `MaxRetryAttempts: 0` ;
+- un service joint sous plusieurs hôtes prend un disjoncteur par service (`AddOutboundResiliencePerService`) : Web Push range chaque point de terminaison sous son domaine connu (`PushEndpointPolicy.KnownPushServiceOf`), jamais sous son hôte, que l'abonné choisit et qui ferait naître un pipeline par sous-domaine ;
+- un client qui plafonne lui-même la taille du corps (affiches, `ReadAtMostAsync`) prend `AttemptReadsTheWholeBody: false` : sa tentative s'arrête aux en-têtes et le corps reste sous son propre délai ;
+- `client.Timeout` vient de la politique (`OutboundPolicy.ClientTimeout`, une seconde après le délai total), jamais d'une valeur posée à la main : `HttpClient` lève une `TaskCanceledException` que les adaptateurs ne rattrapent pas, il ne doit donc jamais trancher avant Polly ;
+- TMDB pose le pipeline devant `TmdbThrottleHandler` (`OutboundPolicy.TimedByAnInnerHandler`, sans délai Polly ni `client.Timeout`) : chaque nouvel essai reprend un jeton du budget de 35 requêtes par seconde, un disjoncteur ouvert refuse l'appel avant la file, et c'est `RequestTimeoutHandler`, après la file et la pause d'un 429, qui mesure chaque tentative, corps compris ; il est plafonné à 10 secondes (`TMDB_HTTP_TIMEOUT_SECONDS`) ; aucun délai total ne s'y ajoute, parce qu'il compterait l'attente dans la file des passes de fond (enrichissement d'un import Letterboxd, préchauffage du catalogue), et une requête d'utilisateur reste bornée par son propre délai de 30 secondes (`RequestTimeoutPolicies`) ;
+- un 409 ne se rejoue pas, même sous une clé d'idempotence : Resend le répond (`concurrent_idempotent_requests`) tant qu'une tentative abandonnée sur délai est encore en cours chez lui, et rien ne garantit qu'elle aboutira ; `ResendEmailSender` le rend donc en `EmailDeliveryException`, comme tout échec ;
+- un délégué qui réécrit la requête (`TmdbAuthenticationHandler`) le fait de façon idempotente : chaque tentative repasse par lui avec la même `HttpRequestMessage`.
+
+`OutboundClientsResilienceTests` liste les clients concernés et refuse un client sans pipeline ; un client sortant nouveau s'y ajoute. La sonde de la page de statut (`HttpServiceEndpointProbe`) en reste exclue exprès : elle mesure une panne, elle ne doit pas la masquer. `OutboundResilienceTests` prouve la politique par injection de pannes (stratégies de chaos de Polly) : TMDB à 30 % d'erreurs, plus de 95 % des lectures aboutissent.
+
 ## Stack
 
 Monorepo pnpm + Turbo :

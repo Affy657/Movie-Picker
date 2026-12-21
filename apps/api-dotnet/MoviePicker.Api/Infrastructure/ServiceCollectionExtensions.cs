@@ -103,10 +103,10 @@ public static class ServiceCollectionExtensions
                 PosterFetchHttp.ClientName,
                 client =>
                 {
-                    client.Timeout = TimeSpan.FromSeconds(20);
                     client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
                     PreferHttp2(client);
                 })
+            .AddOutboundResilience(new OutboundPolicy(PosterFetchHttp.AttemptTimeout, AttemptReadsTheWholeBody: false))
             .ConfigurePrimaryHttpMessageHandler(
                 static () => PooledTmdbHandler(System.Net.DecompressionMethods.None, allowAutoRedirect: false))
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
@@ -123,7 +123,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISecretSealer, DataProtectionSecretSealer>();
         services.AddEmailSender(configuration, environment);
         services
-            .AddHttpClient(WebPushSender.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(15))
+            .AddHttpClient(WebPushSender.HttpClientName)
+            .AddOutboundResiliencePerService(
+                new OutboundPolicy(WebPushSender.AttemptTimeout, MaxRetryAttempts: 0),
+                WebPushSender.PushServiceOf)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddSingleton<IPushNotificationSender, WebPushSender>();
         services.AddSingleton<IConfigurationManager<OpenIdConnectConfiguration>>(_ =>
@@ -407,7 +410,8 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddHttpClient<ILetterboxdWatchlistClient, LetterboxdWatchlistClient>(
-            LetterboxdWatchlistClient.ConfigureHttpClient);
+                LetterboxdWatchlistClient.ConfigureHttpClient)
+            .AddOutboundResilience(new OutboundPolicy(LetterboxdWatchlistClient.AttemptTimeout));
     }
 
     private static void RegisterLetterboxdRatingSource(IServiceCollection services, IConfiguration configuration)
@@ -419,6 +423,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddHttpClient<ILetterboxdRatingSource, LetterboxdRatingClient>(LetterboxdRatingClient.ConfigureHttpClient)
+            .AddOutboundResilience(new OutboundPolicy(LetterboxdRatingClient.AttemptTimeout))
             .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,
@@ -435,6 +440,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddHttpClient<ILetterboxdTopSource, LetterboxdTopClient>(LetterboxdTopClient.ConfigureHttpClient)
+            .AddOutboundResilience(new OutboundPolicy(LetterboxdTopClient.AttemptTimeout))
             .ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,
@@ -471,9 +477,8 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<ITriggerWarningSource, DoesTheDogDieClient>(static (sp, client) =>
         {
             client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.DoesTheDogDieApiBaseUrl);
-            client.Timeout = TimeSpan.FromSeconds(5);
             client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
-        });
+        }).AddOutboundResilience(new OutboundPolicy(DoesTheDogDieClient.AttemptTimeout, MaxRetryAttempts: 0));
     }
 
     private static void RegisterStreamingLinkSource(IServiceCollection services, IConfiguration configuration)
@@ -487,9 +492,8 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<IStreamingLinkSource, MovieOfTheNightClient>(static (sp, client) =>
         {
             client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.MovieOfTheNightApiBaseUrl);
-            client.Timeout = TimeSpan.FromSeconds(5);
             client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
-        });
+        }).AddOutboundResilience(new OutboundPolicy(MovieOfTheNightClient.AttemptTimeout, MaxRetryAttempts: 0));
     }
 
     private static void RegisterTmdbSearch(IServiceCollection services, IConfiguration configuration)
@@ -502,14 +506,11 @@ public static class ServiceCollectionExtensions
 
         services.AddTransient<TmdbAuthenticationHandler>();
         services.AddSingleton(static _ => TmdbRequestBudget.Default());
-        services.AddHttpClient(nameof(TmdbMovieSearch), static client =>
-            {
-                client.Timeout = Timeout.InfiniteTimeSpan;
-                PreferHttp2(client);
-            })
+        services.AddHttpClient(nameof(TmdbMovieSearch), PreferHttp2)
+            .AddOutboundResilience(OutboundPolicy.TimedByAnInnerHandler())
             .AddHttpMessageHandler(static sp => new TmdbThrottleHandler(sp.GetRequiredService<TmdbRequestBudget>()))
-            .AddHttpMessageHandler(static sp => new RequestTimeoutHandler(TimeSpan.FromSeconds(
-                Math.Clamp(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.TmdbHttpTimeoutSeconds, 1, 30))))
+            .AddHttpMessageHandler(static sp => new RequestTimeoutHandler(
+                TmdbAttemptTimeout(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value)))
             .AddHttpMessageHandler<TmdbAuthenticationHandler>()
             .ConfigurePrimaryHttpMessageHandler(static () => PooledTmdbHandler(
                 System.Net.DecompressionMethods.GZip
@@ -525,6 +526,11 @@ public static class ServiceCollectionExtensions
                 sp.GetRequiredService<SingleFlight>(),
                 sp.GetRequiredService<ILogger<TmdbMovieSearch>>()));
     }
+
+    private const int LongestTmdbAttemptSeconds = 10;
+
+    internal static TimeSpan TmdbAttemptTimeout(MoviePickerOptions options) =>
+        TimeSpan.FromSeconds(Math.Clamp(options.TmdbHttpTimeoutSeconds, 1, LongestTmdbAttemptSeconds));
 
     private static void RegisterPosterStore(IServiceCollection services, IConfiguration configuration)
     {

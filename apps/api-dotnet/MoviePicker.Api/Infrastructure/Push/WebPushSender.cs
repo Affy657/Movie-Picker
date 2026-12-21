@@ -13,6 +13,13 @@ public sealed class WebPushSender : IPushNotificationSender
 {
     public const string HttpClientName = "web-push";
 
+    public static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(15);
+
+    private const string UnknownPushService = "unknown";
+
+    internal static string PushServiceOf(HttpRequestMessage request) =>
+        PushEndpointPolicy.KnownPushServiceOf(request.RequestUri) ?? UnknownPushService;
+
     private static readonly TimeSpan DefaultTimeToLive = TimeSpan.FromDays(2);
 
     private static readonly TimeSpan MinimumTimeToLive = TimeSpan.FromMinutes(1);
