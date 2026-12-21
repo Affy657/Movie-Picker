@@ -1,0 +1,42 @@
+# Weekly mutation testing of the domain: Stryker.NET mutates every rule of `Domain/` and replays
+# the unit suite against each mutant, so a test that runs a line without checking what it does
+# lets its mutant survive. The run fails when the score drops under `thresholds.break` of
+# `apps/api-dotnet/stryker-config.json`, the floor /tech publishes, and leaves a notice to raise it
+# once the score climbs two points above. Weekly rather than on each commit: the pass takes about
+# twenty minutes on four cores, longer than the whole CI it would hold back. Same entry point as
+# the workstation, `pnpm run test:api:mutation`.
+
+name: 🧬 Mutation testing (scheduled)
+
+on:
+  schedule:
+    - cron: "41 4 * * 1" # Monday 04:41 UTC, started hours late by GitHub like every schedule here
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: 🧬 Stryker.NET on the domain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-web
+        with:
+          install-dependencies: "false"
+      - uses: ./.github/actions/setup-dotnet-cache
+      - name: Mutation testing of Domain/ and floor gate
+        run: pnpm run test:api:mutation
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: mutation-report
+          path: artifacts/stryker/reports
+          if-no-files-found: warn
+          retention-days: 30

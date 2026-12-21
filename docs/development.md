@@ -190,7 +190,7 @@ Tous se lancent à la racine du dépôt.
 | `pnpm test`, `pnpm run test:coverage` | Tests front, Vitest |
 | `pnpm run test:changed` | Tests front touchés par le diff depuis `origin/master`, la boucle d'avant push |
 | `pnpm run test:api:mongo` | Tests d'intégration API contre une vraie MongoDB, avec la porte de couverture des adaptateurs Mongo, puis les tests des scripts qui interrogent MongoDB (`scripts/mongo-tests/`, la requête de `pnpm run usage` et le retrait de `pnpm run photo:remove` sur des documents semés) ; joué tel quel par le job `test-api` |
-| `pnpm run test:api:mutation` | Passe Stryker.NET, rapport dans `artifacts/stryker` |
+| `pnpm run test:api:mutation` | Passe Stryker.NET sur `Domain/`, rapport dans `artifacts/stryker`, puis porte du score contre `thresholds.break` de `stryker-config.json` ; jouée chaque lundi par `mutation.yml` |
 | `pnpm run test:e2e`, `pnpm run test:e2e:ci` | Playwright, la seconde forme construisant le front avec un stub TMDB ; l'API tourne sur la base de `E2E_MONGODB_URI`, que le job `e2e` pose et sans laquelle elle refuse de démarrer |
 | `pnpm run test:e2e:local` | La suite Playwright depuis le poste, serveurs de dev allumés : API de test en Release sur 5010, sur MongoDB (le conteneur de test sur 27018, base `moviepicker_e2e` vidée à chaque run, ou `E2E_MONGODB_URI`), front construit contre elle |
 | `pnpm run openapi:sync` | Régénère le contrat OpenAPI (`openapi:export`), les types du front (`openapi:types`) puis la copie publiée (`openapi:publish`), à committer avec le changement d'API qui les a fait bouger |
