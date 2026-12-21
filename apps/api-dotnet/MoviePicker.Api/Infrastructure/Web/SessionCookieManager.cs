@@ -35,14 +35,14 @@ public sealed class SessionCookieManager : ICookieManager
         ExpireTheWholeSiteCookie(context, key, options);
         context.Response.Cookies.Append(key, value ?? string.Empty, options);
         if (!FirebaseHostingRelay.Carries(context))
-            ForTheApiHostOnly(options, hostOnly => context.Response.Cookies.Append(AuthConstants.LegacyCookieName, value ?? string.Empty, hostOnly));
+            ForTheLegacyCookie(context, options, hostOnly => context.Response.Cookies.Append(AuthConstants.LegacyCookieName, value ?? string.Empty, hostOnly));
     }
 
     public void DeleteCookie(HttpContext context, string key, CookieOptions options)
     {
         ExpireTheWholeSiteCookie(context, key, options);
         context.Response.Cookies.Delete(key, options);
-        ForTheApiHostOnly(options, hostOnly => context.Response.Cookies.Delete(AuthConstants.LegacyCookieName, hostOnly));
+        ForTheLegacyCookie(context, options, hostOnly => context.Response.Cookies.Delete(AuthConstants.LegacyCookieName, hostOnly));
     }
 
     private static bool Opens(ISecureDataFormat<AuthenticationTicket>? format, string value) =>
@@ -70,6 +70,13 @@ public sealed class SessionCookieManager : ICookieManager
             options.Path = path;
         }
     }
+
+    private static void ForTheLegacyCookie(HttpContext context, CookieOptions options, Action<CookieOptions> write) =>
+        ForTheApiHostOnly(options, hostOnly =>
+        {
+            ExpireTheWholeSiteCookie(context, AuthConstants.LegacyCookieName, hostOnly);
+            write(hostOnly);
+        });
 
     private static void ForTheApiHostOnly(CookieOptions options, Action<CookieOptions> write)
     {

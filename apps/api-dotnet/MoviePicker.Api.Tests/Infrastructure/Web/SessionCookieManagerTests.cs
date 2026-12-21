@@ -176,4 +176,28 @@ public sealed class SessionCookieManagerTests
         Assert.Contains(expired, c => c.Path == "/api/v1");
         Assert.Contains(expired, c => c.Path == "/");
     }
+
+    [Fact]
+    public void DeletedOnTheApiHost_AlsoExpiresTheLegacyCookieOnceWrittenForTheWholeSite()
+    {
+        var http = RequestWithCookies(string.Empty);
+
+        Manager.DeleteCookie(http, AuthConstants.CookieName, ApiPathCookieOptions());
+
+        var expired = SetCookiesOf(http).Where(c => c.Name == AuthConstants.LegacyCookieName && c.Expires < DateTimeOffset.UtcNow).ToList();
+        Assert.Contains(expired, c => c.Path == "/api/v1" && c.Domain.Length == 0);
+        Assert.Contains(expired, c => c.Path == "/" && c.Domain.Length == 0);
+    }
+
+    [Fact]
+    public void WrittenOnTheApiHost_AlsoExpiresTheLegacyCookieOnceWrittenForTheWholeSite()
+    {
+        var http = RequestWithCookies(string.Empty);
+
+        Manager.AppendResponseCookie(http, AuthConstants.CookieName, OurTicket, ApiPathCookieOptions());
+
+        var legacy = SetCookiesOf(http).Where(c => c.Name == AuthConstants.LegacyCookieName).ToList();
+        Assert.Contains(legacy, c => c.Path == "/api/v1" && c.Value == OurTicket && c.Domain.Length == 0);
+        Assert.Contains(legacy, c => c.Path == "/" && c.Domain.Length == 0 && c.Expires < DateTimeOffset.UtcNow);
+    }
 }
