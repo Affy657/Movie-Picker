@@ -10,7 +10,7 @@ internal static class ShareDocumentResults
         var headers = controller.Response.Headers;
         headers.CacheControl = "public, max-age=60";
         headers.ContentSecurityPolicy = "frame-ancestors 'none'";
-        headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        headers["Referrer-Policy"] = "strict-origin";
         return new ContentResult
         {
             StatusCode = document.StatusCode,
