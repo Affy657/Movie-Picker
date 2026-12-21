@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Tests.Builders;
@@ -275,5 +277,17 @@ public sealed class GuestParticipationEndpointsTests : IClassFixture<MoviePicker
         Assert.Equal(HttpStatusCode.Conflict, join.StatusCode);
         Assert.False(join.Headers.TryGetValues("Set-Cookie", out var cookies)
             && cookies.Any(c => c.StartsWith(Infrastructure.Web.AuthConstants.CookieName + "=", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task CreatingAnAccountAsAGuest_StaysSignedInOnceTheSessionCacheIsEmpty()
+    {
+        var night = await NightWithAMovieAsync("Rester connecté");
+        var hugo = await JoinAsGuestAsync(night.Slug, "Hugo");
+        (await RegisterAsync(hugo.Client, "Hugo")).EnsureSuccessStatusCode();
+
+        ((MemoryCache)_factory.Services.GetRequiredService<IMemoryCache>()).Compact(1.0);
+
+        Assert.False((await MeAsync(hugo.Client)).GetProperty("isGuest").GetBoolean());
     }
 }

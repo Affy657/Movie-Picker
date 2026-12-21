@@ -52,6 +52,7 @@ public sealed class MongoStoreChangeFeed : BackgroundService, IStoreChangeFeed
     private readonly List<IStoreChangeListener> _listeners = [];
     private readonly WakeSignal _demand = new();
     private volatile bool _live;
+    private bool _failing;
 
     public MongoStoreChangeFeed(
         IMongoDatabase database,
@@ -104,7 +105,11 @@ public sealed class MongoStoreChangeFeed : BackgroundService, IStoreChangeFeed
         catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
         {
             _live = false;
-            _logger.LogWarning(ex, "Change feed unavailable, live views and session revocation fall back to polling.");
+            _logger.Log(
+                _failing ? LogLevel.Information : LogLevel.Warning,
+                ex,
+                "Change feed unavailable, live views and session revocation fall back to polling.");
+            _failing = true;
             await Task.Delay(_options.RetryDelay, _clock, stoppingToken);
         }
     }
@@ -114,6 +119,7 @@ public sealed class MongoStoreChangeFeed : BackgroundService, IStoreChangeFeed
         var options = new ChangeStreamOptions { MaxAwaitTime = _options.AwaitTime };
         using var cursor = await _database.WatchAsync(Pipeline, options, stoppingToken);
         _live = true;
+        _failing = false;
         _logger.LogInformation("Change feed opened.");
         Notify(listener => listener.OnFeedRestarted());
         try
@@ -145,6 +151,9 @@ public sealed class MongoStoreChangeFeed : BackgroundService, IStoreChangeFeed
             case MongoEventPresenceRepository.CollectionName:
                 var eventId = id.Split(PresenceIdSeparator)[0];
                 Notify(listener => listener.OnPresenceChanged(eventId));
+                break;
+            case SessionsCollection when change.OperationType == ChangeStreamOperationType.Delete:
+                _tickets.Revoke(id);
                 break;
             case SessionsCollection when change.OperationType != ChangeStreamOperationType.Insert:
                 _tickets.Remove(id);

@@ -157,7 +157,25 @@ public sealed class MongoStoreChangeFeedTests : IClassFixture<MoviePickerApplica
 
         await sessions.DeleteOneAsync(Builders<BsonDocument>.Filter.Eq("_id", key));
 
+        await EventuallyAsync(() => _tickets.IsKnownMissing(key), "the session to read as revoked");
+        Assert.Null(_tickets.TryGet(key));
+    }
+
+    [Fact]
+    public async Task SessionRenewedElsewhere_DropsTheCachedTicketWithoutRevokingIt()
+    {
+        var sessions = _database.GetCollection<BsonDocument>("auth_sessions");
+        var key = ObjectId.GenerateNewId().ToString();
+        await sessions.InsertOneAsync(new BsonDocument { ["_id"] = key, ["userId"] = "user-renewed" });
+        _tickets.Set(key, Ticket("user-renewed"));
+        await EventuallyAsync(() => _feed.IsLive, "the feed to open on session demand");
+
+        await sessions.UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", key),
+            Builders<BsonDocument>.Update.Set("lastSeenAtUtc", DateTime.UtcNow));
+
         await EventuallyAsync(() => _tickets.TryGet(key) is null, "the cached ticket to drop");
+        Assert.False(_tickets.IsKnownMissing(key));
     }
 
     [Fact]

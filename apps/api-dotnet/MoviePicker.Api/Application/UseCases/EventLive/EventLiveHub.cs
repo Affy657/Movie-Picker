@@ -150,7 +150,10 @@ public sealed class EventLiveHub : IEventLiveFeed, IStoreChangeListener
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             lock (_gate)
-                MarkAll(watch);
+            {
+                watch.EventDirty = true;
+                watch.PresenceDirty = true;
+            }
             _logger.LogWarning(ex, "Live feed poll failed for event {EventId}.", watch.EventId);
         }
     }

@@ -246,4 +246,28 @@ public sealed class EventLiveHubTests : IAsyncLifetime
         var presence = await NextAsync<EventPresenceSignal>(subscription);
         Assert.Equal("p-bob", Assert.Single(presence.Participants).ParticipantId);
     }
+
+    [Fact]
+    public async Task Poll_RepositoryFailingEveryTime_RetriesOncePerInterval()
+    {
+        var calls = 0;
+        _presence
+            .Setup(r => r.ReadActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                Interlocked.Increment(ref calls);
+                throw new TimeoutException("mongo down");
+            });
+        var hub = new EventLiveHub(
+            _services.GetRequiredService<IServiceScopeFactory>(),
+            TimeProvider.System,
+            new ScriptedStoreChangeFeed { IsLive = true },
+            Options.Create(new EventLiveOptions { PollInterval = TimeSpan.FromMilliseconds(100) }),
+            NullLogger<EventLiveHub>.Instance);
+
+        using var subscription = hub.Subscribe(_event.Id, _event.Slug);
+        await Task.Delay(450);
+
+        Assert.InRange(Volatile.Read(ref calls), 1, 8);
+    }
 }
