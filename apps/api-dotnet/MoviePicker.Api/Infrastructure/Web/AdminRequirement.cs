@@ -11,12 +11,15 @@ public sealed class AdminRequirementHandler(IAdminDirectory directory) : Authori
 {
     protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, AdminRequirement requirement)
     {
-        if (IsSiteSessionOfAnAdmin(context.User))
+        if (AdminSessions.IsSiteSessionOfAnAdmin(context.User, directory))
             context.Succeed(requirement);
         return Task.CompletedTask;
     }
+}
 
-    private bool IsSiteSessionOfAnAdmin(ClaimsPrincipal user)
+public static class AdminSessions
+{
+    public static bool IsSiteSessionOfAnAdmin(ClaimsPrincipal user, IAdminDirectory directory)
     {
         var identity = user.Identity;
         if (identity is not { IsAuthenticated: true }

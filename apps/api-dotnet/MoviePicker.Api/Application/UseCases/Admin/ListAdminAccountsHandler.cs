@@ -20,8 +20,8 @@ public interface IListAdminAccountsHandler
 
 public sealed class ListAdminAccountsHandler : IListAdminAccountsHandler
 {
-    public const int DefaultLimit = 20;
-    public const int MaxLimit = 50;
+    public const int DefaultLimit = AdminAccountsSearchRequest.DefaultLimit;
+    public const int MaxLimit = AdminAccountsSearchRequest.MaxLimit;
 
     private readonly IAdminAccountRepository _accounts;
     private readonly TimeProvider _clock;

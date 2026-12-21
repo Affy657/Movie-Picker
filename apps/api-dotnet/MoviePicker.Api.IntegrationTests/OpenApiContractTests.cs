@@ -263,7 +263,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(OAuthProviders, ItemsEnumOf(schemas, "OAuthProvidersResponse", "providers"));
         Assert.Equal(OAuthProviders, ItemsEnumOf(schemas, "UserProfileResponse", "linkedProviders"));
         Assert.Equal(["intact", "broken"], EnumOf(schemas, "AdminAuditPageResponse", "chain"));
-        Assert.Equal(["console_access_denied"], EnumOf(schemas, "AdminAuditEntryResponse", "action"));
+        Assert.Equal(["console_access_denied", "admin_passkey_added", "admin_passkey_removed"], EnumOf(schemas, "AdminAuditEntryResponse", "action"));
         Assert.Equal(["browser", "server"], EnumOf(schemas, "AdminFunnelStepResponse", "source"));
         Assert.Contains("passkey", EnumOf(schemas, "AdminSessionResponse", "authMethod"));
     }
@@ -286,6 +286,9 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(OAuthProviders, ParameterEnumOf(contract, "/api/v1/auth/oauth/{provider}/start", "get", "provider"));
         Assert.Equal(OAuthProviders, ParameterEnumOf(contract, "/api/v1/auth/oauth/{provider}/callback", "get", "provider"));
         Assert.Equal(OAuthProviders, ParameterEnumOf(contract, "/api/v1/auth/me/identities/{provider}", "delete", "provider"));
+        Assert.Equal(["all", "members", "guests"], EnumOf(schemas, "AdminAccountsSearchRequest", "kind"));
+        Assert.Equal(["7d", "30d", "all"], EnumOf(schemas, "AdminAccountsSearchRequest", "createdWithin"));
+        Assert.Equal(["newest", "last_seen"], EnumOf(schemas, "AdminAccountsSearchRequest", "sort"));
     }
 
     [Fact]
@@ -411,6 +414,8 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(["admin_passkey_required", "forbidden"], console["403"]);
         Assert.Equal(["not_found"], console["404"]);
         Assert.DoesNotContain("401", console.Keys);
+        Assert.DoesNotContain("400", console.Keys);
+        Assert.Contains("json_body_required", ErrorReasons(operations[OperationKey("POST", "/api/v1/admin/accounts/search")])["400"]);
 
         var knownCodes = typeof(ErrorCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(field => field.IsLiteral)

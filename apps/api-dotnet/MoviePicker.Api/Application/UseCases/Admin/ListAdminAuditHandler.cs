@@ -15,27 +15,19 @@ public sealed class ListAdminAuditHandler : IListAdminAuditHandler
     public const int MaxLimit = 100;
 
     private readonly IAdminAuditRepository _audit;
-    private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _clock;
 
-    public ListAdminAuditHandler(IAdminAuditRepository audit, IUnitOfWork unitOfWork, TimeProvider clock)
+    public ListAdminAuditHandler(IAdminAuditRepository audit, TimeProvider clock)
     {
         _audit = audit;
-        _unitOfWork = unitOfWork;
         _clock = clock;
     }
 
     public async Task<AdminAuditPageResponse> HandleAsync(long? beforeSeq, int limit, CancellationToken ct = default)
     {
-        IReadOnlyList<AdminAuditEntry> page = [];
-        var verification = AdminAuditVerification.Intact;
-        await _unitOfWork.ExecuteAsync(async token =>
-        {
-            page = await _audit.ListNewestFirstAsync(beforeSeq, limit + 1, token);
-            var head = await _audit.GetHeadAsync(token);
-            var all = await _audit.ListOldestFirstAsync(token);
-            verification = AdminAuditChain.Verify(all, head, _clock.GetUtcNow());
-        }, ct);
+        var head = await _audit.GetHeadAsync(ct);
+        var page = await _audit.ListNewestFirstAsync(beforeSeq, limit + 1, ct);
+        var verification = await VerifyAsync(head, ct);
 
         var items = page.Take(limit).ToList();
         return new AdminAuditPageResponse
@@ -45,5 +37,13 @@ public sealed class ListAdminAuditHandler : IListAdminAuditHandler
             Chain = verification.IsIntact ? AdminAuditPageResponse.IntactChain : AdminAuditPageResponse.BrokenChain,
             BrokenAtSeq = verification.BrokenAtSeq
         };
+    }
+
+    private async Task<AdminAuditVerification> VerifyAsync(AdminAuditHead? head, CancellationToken ct)
+    {
+        var verifier = new AdminAuditChainVerifier(_clock.GetUtcNow());
+        await foreach (var entry in _audit.StreamOldestFirstAsync(head?.LastSeq ?? long.MaxValue, ct))
+            verifier.Add(entry);
+        return verifier.Complete(head);
     }
 }

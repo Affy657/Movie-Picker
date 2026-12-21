@@ -11,7 +11,7 @@ public sealed class InMemoryAdminAccountRepositoryTests : AdminAccountRepository
 
     protected override Task SeedAsync(AdminAccountSeed seed)
     {
-        _accounts.Add(seed.User, seed.SessionSeenAt, seed.DeviceSeenAt, seed.GuestEventTitle);
+        _accounts.Add(seed.User, seed.SessionSeenAt, seed.DeviceSeenAt);
         return Task.CompletedTask;
     }
 }

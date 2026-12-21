@@ -71,6 +71,7 @@ builder.Services
         o.Filters.Add<ValidationErrorFilter>();
         o.Filters.Add<MoviePickerExceptionFilter>();
         o.Filters.Add<SharedRateLimitFilter>();
+        o.Filters.Add<AdminJsonBodyFilter>();
         o.Filters.Add<AdminConsoleGateFilter>();
         o.Filters.Add<UserProfileAdminFlagFilter>();
     })
@@ -121,6 +122,7 @@ app.UseCors(MoviePicker.Api.Infrastructure.ServiceCollectionExtensions.CorsPolic
 app.UseExceptionHandler(errorApp => errorApp.Run(UnhandledExceptionResponse.WriteAsync));
 app.UseRequestTimeouts();
 app.UseAuthentication();
+app.UseMiddleware<AdminConsoleConcealmentMiddleware>();
 app.UseWhen(
     context => context.Request.Path.StartsWithSegments(AssistantEndpoints.McpPath),
     branch => branch.UseMiddleware<AssistantMcpGate>());

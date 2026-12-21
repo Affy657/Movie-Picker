@@ -10,5 +10,5 @@ public interface IAdminAuditRepository
 
     Task<IReadOnlyList<AdminAuditEntry>> ListNewestFirstAsync(long? beforeSeq, int limit, CancellationToken ct = default);
 
-    Task<IReadOnlyList<AdminAuditEntry>> ListOldestFirstAsync(CancellationToken ct = default);
+    IAsyncEnumerable<AdminAuditEntry> StreamOldestFirstAsync(long upToSeq, CancellationToken ct = default);
 }

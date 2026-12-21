@@ -23,8 +23,6 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
     private const string UserIdVariable = "$$userId";
     private const string SeenBySession = "seenBySession";
     private const string SeenByDevice = "seenByDevice";
-    private const string GuestEvent = "guestEvent";
-    private const string Title = "title";
     private const string At = "at";
     private const string Match = "$match";
     private const string Expr = "$expr";
@@ -61,7 +59,6 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         var stages = query.Sort == AdminAccountSort.LastSeen
             ? LastSeenFirstStages(filter, query)
             : NewestFirstStages(filter, query);
-        stages.Add(GuestEventStage());
         stages.Add(Projection());
 
         var pipeline = PipelineDefinition<BsonDocument, AccountRow>.Create(stages);
@@ -178,40 +175,6 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
             { "as", alias }
         });
 
-    private static BsonDocument GuestEventStage() =>
-        new(Lookup, new BsonDocument
-        {
-            { "from", "participants" },
-            {
-                "let", new BsonDocument
-                {
-                    { UserId, "$" + IdField },
-                    { "isGuest", new BsonDocument(Ne, new BsonArray { new BsonDocument(IfNull, new BsonArray { "$" + GuestExpiresAtField, BsonNull.Value }), BsonNull.Value }) }
-                }
-            },
-            {
-                "pipeline", new BsonArray
-                {
-                    new BsonDocument(Match, new BsonDocument(Expr, new BsonDocument("$and", new BsonArray
-                    {
-                        "$$isGuest",
-                        new BsonDocument(Eq, new BsonArray { "$" + UserId, UserIdVariable })
-                    }))),
-                    new BsonDocument("$sort", new BsonDocument(CreatedAtField, 1)),
-                    new BsonDocument("$limit", 1),
-                    new BsonDocument(Lookup, new BsonDocument
-                    {
-                        { "from", "events" },
-                        { "localField", "eventId" },
-                        { "foreignField", IdField },
-                        { "as", "event" }
-                    }),
-                    new BsonDocument("$project", new BsonDocument { { IdField, 0 }, { Title, new BsonDocument(First, "$event." + Title) } })
-                }
-            },
-            { "as", GuestEvent }
-        });
-
     private static BsonDocument Projection() =>
         new("$project", new BsonDocument
         {
@@ -239,8 +202,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
             { LastSeenAtField, 1 },
             { "avatarId", 1 },
             { "avatarPhoto", 1 },
-            { "avatarFrame", 1 },
-            { "guestEventTitle", new BsonDocument(First, "$" + GuestEvent + "." + Title) }
+            { "avatarFrame", 1 }
         });
 
     private static BsonDocument AllOf(params BsonDocument[] clauses)
@@ -300,9 +262,6 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         [BsonElement("avatarFrame")]
         public string? AvatarFrame { get; set; }
 
-        [BsonElement("guestEventTitle")]
-        public string? GuestEventTitle { get; set; }
-
         public AdminAccountSummary ToSummary() => new()
         {
             Id = Id,
@@ -319,8 +278,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
             AvatarId = Domain.Entities.AvatarPhoto.DisplayedAvatarIdOf(
                 AvatarId ?? string.Empty,
                 UserDocumentMapper.ToAvatarPhotoDomain(AvatarPhoto)),
-            AvatarFrame = UserDocumentMapper.ParseAvatarFrame(AvatarFrame),
-            GuestEventTitle = GuestEventTitle
+            AvatarFrame = UserDocumentMapper.ParseAvatarFrame(AvatarFrame)
         };
 
         private static DateTimeOffset AsUtc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));

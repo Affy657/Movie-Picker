@@ -13,7 +13,7 @@ public sealed class InMemoryAdminAccountRepository : IAdminAccountRepository
 
     public AdminAccountQuery? LastQuery { get; private set; }
 
-    public void Add(User user, DateTimeOffset? sessionSeenAt = null, DateTimeOffset? deviceSeenAt = null, string? guestEventTitle = null) =>
+    public void Add(User user, DateTimeOffset? sessionSeenAt = null, DateTimeOffset? deviceSeenAt = null) =>
         _accounts[user.Id] = new AdminAccountSummary
         {
             Id = user.Id,
@@ -28,8 +28,7 @@ public sealed class InMemoryAdminAccountRepository : IAdminAccountRepository
             CreatedAt = user.CreatedAt,
             LastSeenAt = AdminAccountLastSeen.Latest(sessionSeenAt, deviceSeenAt, user.GuestExpiresAt),
             AvatarId = user.DisplayedAvatarId,
-            AvatarFrame = user.AvatarFrame,
-            GuestEventTitle = user.IsGuest ? guestEventTitle : null
+            AvatarFrame = user.AvatarFrame
         };
 
     public Task<AdminAccountPage> ListAsync(AdminAccountQuery query, CancellationToken ct = default)

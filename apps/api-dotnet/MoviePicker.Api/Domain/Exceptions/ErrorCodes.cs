@@ -133,6 +133,8 @@ public static class ErrorCodes
     public const string ConfirmationIncorrect = "confirmation_incorrect";
     public const string ReauthenticationRequired = "reauthentication_required";
     public const string AdminPasskeyRequired = "admin_passkey_required";
+    public const string AdminPasskeyChangeRequiresPasskey = "admin_passkey_change_requires_passkey";
+    public const string JsonBodyRequired = "json_body_required";
     public const string TwoFactorCodeInvalid = "two_factor_code_invalid";
     public const string TwoFactorChallengeExpired = "two_factor_challenge_expired";
     public const string TwoFactorTooManyAttempts = "two_factor_too_many_attempts";

@@ -181,13 +181,51 @@ public sealed class AdminAuditChainTests
     {
         var names = Enum.GetValues<AdminAction>().Select(AdminActionNames.Of).ToList();
 
-        Assert.Equal("console_access_denied", AdminActionNames.Of(AdminAction.ConsoleAccessDenied));
+        Assert.Equal(
+            ["console_access_denied", "admin_passkey_added", "admin_passkey_removed"],
+            names);
         Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
-        Assert.All(Enum.GetValues<AdminAction>(), action =>
+    }
+
+    [Fact]
+    public void HashOf_KeepsTheCanonicalFormOfTheFirstRevision()
+    {
+        var entry = new AdminAuditEntry
         {
-            Assert.True(AdminActionNames.TryParse(AdminActionNames.Of(action), out var parsed));
-            Assert.Equal(action, parsed);
-        });
-        Assert.False(AdminActionNames.TryParse("account_deleted", out _));
+            Seq = 1,
+            At = new DateTimeOffset(2026, 12, 21, 18, 42, 0, TimeSpan.Zero),
+            ActorUserId = Admin,
+            Action = "console_access_denied",
+            Reason = "email",
+            PreviousHash = AdminAuditChain.GenesisHash
+        };
+
+        Assert.Equal("33ac9d9231c4d652e45269488cb3a3c257aa125ec9926cc7fa930d9e409f49c5", AdminAuditChain.HashOf(entry));
+    }
+
+    [Fact]
+    public void Verify_AnActionThisRevisionDoesNotKnow_StillVerifies()
+    {
+        var unknown = new AdminAuditEntry
+        {
+            Seq = 1,
+            At = Start,
+            ActorUserId = Admin,
+            Action = "account_suspended",
+            TargetUserId = "65f0c0ffee0000000000b002",
+            PreviousHash = AdminAuditChain.GenesisHash
+        };
+        unknown = unknown with { Hash = AdminAuditChain.HashOf(unknown) };
+        var next = AdminAuditChain.Next(AdminAuditChain.HeadOf(unknown), Denial(), Start.AddMinutes(1), null);
+
+        Assert.True(AdminAuditChain.Verify([unknown, next], AdminAuditChain.HeadOf(next), Start.AddDays(1)).IsIntact);
+    }
+
+    [Fact]
+    public void Next_ReplacesAHalfSurrogateThatUtf8CannotStore()
+    {
+        var entry = AdminAuditChain.Next(null, Denial("a\uD83Cb\uDF7F"), Start, null);
+
+        Assert.Equal("a\uFFFDb\uFFFD", entry.Reason);
     }
 }

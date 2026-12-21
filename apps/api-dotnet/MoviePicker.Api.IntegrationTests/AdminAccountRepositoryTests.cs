@@ -48,8 +48,6 @@ public sealed class AdminAccountRepositoryTests
                     FirstSeenAt = deviceSeenAt.AddDays(-1),
                     LastSeenAt = deviceSeenAt
                 }));
-        if (seed.GuestEventTitle is { } title)
-            await SeedGuestEventAsync(user, title);
     }
 
     private static AuthSessionDocument Session(string userId, DateTime createdAt, DateTime? lastSeenAt) => new()
@@ -60,18 +58,6 @@ public sealed class AdminAccountRepositoryTests
         ExpiresAtUtc = FarFuture,
         LastSeenAtUtc = lastSeenAt
     };
-
-    private async Task SeedGuestEventAsync(User guest, string title)
-    {
-        var joined = new EventDocument { Id = NewId(), Slug = "admin-accounts-" + NewId(), Title = title, CreatedAt = guest.CreatedAt.UtcDateTime };
-        var later = new EventDocument { Id = NewId(), Slug = "admin-accounts-" + NewId(), Title = "Plus tard", CreatedAt = guest.CreatedAt.UtcDateTime };
-        await _database.GetCollection<EventDocument>("events").InsertManyAsync([joined, later]);
-        await _database.GetCollection<ParticipantDocument>("participants").InsertManyAsync(
-        [
-            new ParticipantDocument { Id = NewId(), EventId = later.Id, UserId = guest.Id, Pseudo = "p-" + NewId(), CreatedAt = guest.CreatedAt.UtcDateTime.AddHours(1) },
-            new ParticipantDocument { Id = NewId(), EventId = joined.Id, UserId = guest.Id, Pseudo = "p-" + NewId(), CreatedAt = guest.CreatedAt.UtcDateTime }
-        ]);
-    }
 
     [Fact]
     public void ProductionRepository_IsTheMongoBackedOne() =>

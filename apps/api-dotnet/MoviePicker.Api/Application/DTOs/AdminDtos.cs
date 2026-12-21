@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain.Admin;
@@ -80,7 +81,7 @@ public sealed class AdminAuditEntryResponse
         Seq = entry.Seq,
         At = entry.At,
         ActorUserId = entry.ActorUserId,
-        Action = AdminActionNames.Of(entry.Action),
+        Action = entry.Action,
         TargetUserId = entry.TargetUserId,
         Reason = entry.Reason,
         TraceId = entry.TraceId,
@@ -118,7 +119,6 @@ public sealed class AdminAccountResponse
     public DateTimeOffset? GuestExpiresAt { get; init; }
     public string AvatarId { get; init; } = string.Empty;
     public AvatarFrame? AvatarFrame { get; init; }
-    public string? GuestEventTitle { get; init; }
 
     public static AdminAccountResponse From(AdminAccountSummary account) => new()
     {
@@ -133,7 +133,30 @@ public sealed class AdminAccountResponse
         LastSeenAt = account.LastSeenAt,
         GuestExpiresAt = account.GuestExpiresAt,
         AvatarId = account.AvatarId,
-        AvatarFrame = account.AvatarFrame,
-        GuestEventTitle = account.GuestEventTitle
+        AvatarFrame = account.AvatarFrame
     };
+}
+
+public sealed class AdminAccountsSearchRequest
+{
+    public const int DefaultLimit = 20;
+    public const int MaxLimit = 50;
+
+    [AllowedValues(AdminAccountKinds.All, AdminAccountKinds.Members, AdminAccountKinds.Guests)]
+    public string Kind { get; init; } = AdminAccountKinds.All;
+
+    [AllowedValues(AdminAccountCreatedWithin.SevenDays, AdminAccountCreatedWithin.ThirtyDays, AdminAccountCreatedWithin.All)]
+    public string CreatedWithin { get; init; } = AdminAccountCreatedWithin.All;
+
+    [AllowedValues(AdminAccountSorts.Newest, AdminAccountSorts.LastSeen)]
+    public string Sort { get; init; } = AdminAccountSorts.Newest;
+
+    [StringLength(AdminAccountSearch.MaxLength)]
+    public string? Q { get; init; }
+
+    [StringLength(AdminAccountCursor.MaxEncodedLength)]
+    public string? Cursor { get; init; }
+
+    [Range(1, MaxLimit)]
+    public int Limit { get; init; } = DefaultLimit;
 }

@@ -39,7 +39,12 @@ public sealed class PasskeysController : ControllerBase
         [FromServices] TimeProvider clock,
         [CurrentUserId] string userId,
         CancellationToken ct) =>
-        Ok(await handler.StartAsync(userId, request, RecentAuthentication.IsRecent(User, clock.GetUtcNow()), ct));
+        Ok(await handler.StartAsync(
+            userId,
+            request,
+            RecentAuthentication.IsRecent(User, clock.GetUtcNow()),
+            SessionAuthMethod.IsPasskey(User),
+            ct));
 
     [HttpPost]
     [EndpointSummary("Add a passkey to the account")]
@@ -86,7 +91,12 @@ public sealed class PasskeysController : ControllerBase
         [CurrentUserId] string userId,
         CancellationToken ct)
     {
-        await handler.DeleteAsync(userId, passkeyId, RecentAuthentication.IsRecent(User, clock.GetUtcNow()), ct);
+        await handler.DeleteAsync(
+            userId,
+            passkeyId,
+            RecentAuthentication.IsRecent(User, clock.GetUtcNow()),
+            SessionAuthMethod.IsPasskey(User),
+            ct);
         return NoContent();
     }
 

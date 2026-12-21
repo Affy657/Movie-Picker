@@ -1,4 +1,5 @@
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
@@ -16,7 +17,7 @@ public sealed class ListAdminAuditHandlerTests
     private readonly InMemoryAdminAuditRepository _audit = new();
     private readonly RecordingUnitOfWork _unitOfWork = new();
 
-    private ListAdminAuditHandler Handler() => new(_audit, _unitOfWork, new MovableClock(Now));
+    private ListAdminAuditHandler Handler() => new(_audit, new MovableClock(Now));
 
     private async Task RecordAsync(int count)
     {
@@ -73,14 +74,49 @@ public sealed class ListAdminAuditHandlerTests
         Assert.Equal(2, page.BrokenAtSeq);
     }
 
+    private sealed class AppendingRightAfterTheHead(InMemoryAdminAuditRepository inner, Func<Task> append) : IAdminAuditRepository
+    {
+        public async Task<AdminAuditHead?> GetHeadAsync(CancellationToken ct = default)
+        {
+            var head = await inner.GetHeadAsync(ct);
+            await append();
+            return head;
+        }
+
+        public Task AppendAsync(AdminAuditEntry entry, CancellationToken ct = default) => inner.AppendAsync(entry, ct);
+
+        public Task<IReadOnlyList<AdminAuditEntry>> ListNewestFirstAsync(long? beforeSeq, int limit, CancellationToken ct = default) =>
+            inner.ListNewestFirstAsync(beforeSeq, limit, ct);
+
+        public IAsyncEnumerable<AdminAuditEntry> StreamOldestFirstAsync(long upToSeq, CancellationToken ct = default) =>
+            inner.StreamOldestFirstAsync(upToSeq, ct);
+    }
+
     [Fact]
-    public async Task HandleAsync_ReadsTheJournalAndItsHeadInOneSnapshot()
+    public async Task HandleAsync_AnEntryAppendedOnceTheHeadIsRead_DoesNotBreakTheChain()
+    {
+        await RecordAsync(2);
+        var racing = new AppendingRightAfterTheHead(_audit, () => RecordAsync(1));
+
+        var page = await new ListAdminAuditHandler(racing, new MovableClock(Now)).HandleAsync(null, 20);
+
+        Assert.Equal(AdminAuditPageResponse.IntactChain, page.Chain);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AnEntryThisRevisionDoesNotKnow_IsListedAsStoredAndVerifies()
     {
         await RecordAsync(1);
-        var executionsBefore = _unitOfWork.Executions;
+        var head = await _audit.GetHeadAsync();
+        var future = AdminAuditChain.Next(head, new AdminAuditRecord(Admin, AdminAction.ConsoleAccessDenied), Now, null) with
+        {
+            Action = "account_suspended"
+        };
+        await _audit.AppendAsync(future with { Hash = AdminAuditChain.HashOf(future) });
 
-        await Handler().HandleAsync(null, 20);
+        var page = await Handler().HandleAsync(null, 20);
 
-        Assert.Equal(executionsBefore + 1, _unitOfWork.Executions);
+        Assert.Equal("account_suspended", page.Items[0].Action);
+        Assert.Equal(AdminAuditPageResponse.IntactChain, page.Chain);
     }
 }

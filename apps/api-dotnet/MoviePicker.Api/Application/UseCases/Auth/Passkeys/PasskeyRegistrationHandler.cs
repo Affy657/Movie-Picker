@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Shared;
+using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
@@ -14,6 +15,7 @@ public interface IPasskeyRegistrationHandler
         string userId,
         StartPasskeyRegistrationRequest request,
         bool recentlyAuthenticated,
+        bool openedByPasskey = false,
         CancellationToken ct = default);
 
     Task<PasskeyResponse> FinishAsync(
@@ -29,6 +31,7 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
     private readonly IPasswordHasher _passwordHasher;
     private readonly IPasskeyCeremony _ceremony;
     private readonly PasskeyCeremonyTokens _tokens;
+    private readonly AdminPasskeyChanges _adminPasskeys;
     private readonly TimeProvider _clock;
     private readonly ILogger<PasskeyRegistrationHandler> _logger;
 
@@ -37,6 +40,7 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         IPasswordHasher passwordHasher,
         IPasskeyCeremony ceremony,
         PasskeyCeremonyTokens tokens,
+        AdminPasskeyChanges adminPasskeys,
         TimeProvider clock,
         ILogger<PasskeyRegistrationHandler> logger)
     {
@@ -44,6 +48,7 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         _passwordHasher = passwordHasher;
         _ceremony = ceremony;
         _tokens = tokens;
+        _adminPasskeys = adminPasskeys;
         _clock = clock;
         _logger = logger;
     }
@@ -52,12 +57,13 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         string userId,
         StartPasskeyRegistrationRequest request,
         bool recentlyAuthenticated,
+        bool openedByPasskey = false,
         CancellationToken ct = default)
     {
         var user = await _users.GetByIdAsync(userId, ct) ?? throw Errors.UserNotFound();
         if (user.Passkeys.Count >= PasskeyRules.MaxPerAccount)
             throw Errors.PasskeyLimitReached();
-        ConfirmIdentity(user, request.CurrentPassword, recentlyAuthenticated);
+        ConfirmIdentity(user, request.CurrentPassword, recentlyAuthenticated, openedByPasskey);
 
         var userHandle = user.PasskeyUserHandle ?? PasskeyMapping.NewUserHandle();
         var start = _ceremony.StartRegistration(
@@ -94,12 +100,17 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
 
         var now = _clock.GetUtcNow();
         var passkey = PasskeyMapping.NewPasskey(registered, userAgent, now);
-        await _users.UpdateAsync(user with
-        {
-            Passkeys = [.. user.Passkeys, passkey],
-            PasskeyUserHandle = ticket.UserHandle,
-            UpdatedAt = now
-        }, ct);
+        await _adminPasskeys.SaveAsync(
+            user,
+            AdminAction.AdminPasskeyAdded,
+            passkey.Id,
+            token => _users.UpdateAsync(user with
+            {
+                Passkeys = [.. user.Passkeys, passkey],
+                PasskeyUserHandle = ticket.UserHandle,
+                UpdatedAt = now
+            }, token),
+            ct);
 
         _logger.LogInformation(
             "Passkey added for {UserId} ({Authenticator})",
@@ -108,10 +119,13 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         return PasskeyMapping.ToResponse(passkey);
     }
 
-    private void ConfirmIdentity(User user, string? currentPassword, bool recentlyAuthenticated)
+    private void ConfirmIdentity(User user, string? currentPassword, bool recentlyAuthenticated, bool openedByPasskey)
     {
+        _adminPasskeys.RequirePasskeySession(user, openedByPasskey);
         if (recentlyAuthenticated)
             return;
+        if (_adminPasskeys.GuardsTheConsole(user))
+            throw Errors.ReauthenticationRequired();
         if (string.IsNullOrEmpty(user.PasswordHash))
             throw Errors.ReauthenticationRequired();
         if (_passwordHasher.Verify(user.PasswordHash, currentPassword ?? string.Empty) == PasswordVerification.Failed)

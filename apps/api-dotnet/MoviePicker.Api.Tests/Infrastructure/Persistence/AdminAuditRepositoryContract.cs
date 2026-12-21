@@ -52,15 +52,37 @@ public abstract class AdminAuditRepositoryContract
     }
 
     [Fact]
-    public async Task ListOldestFirstAsync_ReturnsTheWholeChainInOrder_WhichVerifies()
+    public async Task StreamOldestFirstAsync_ReturnsTheChainInOrderUpToASeq_WhichVerifies()
     {
-        await AppendAsync(3);
+        var before = (await Journal.GetHeadAsync())?.LastSeq ?? 0;
+        var appended = await AppendAsync(3);
 
-        var all = await Journal.ListOldestFirstAsync();
+        var all = await Journal.StreamOldestFirstAsync(long.MaxValue).ToListAsync();
+        var upToTheSecond = await Journal.StreamOldestFirstAsync(appended[1].Seq).ToListAsync();
         var verification = AdminAuditChain.Verify(all, await Journal.GetHeadAsync(), all[^1].At);
 
+        Assert.Equal(appended, all.Where(entry => entry.Seq > before));
+        Assert.Equal(appended.Take(2), upToTheSecond.Where(entry => entry.Seq > before));
         Assert.Equal(all.Select(entry => entry.Seq).Order(), all.Select(entry => entry.Seq));
         Assert.True(verification.IsIntact);
+    }
+
+    [Fact]
+    public async Task AnActionThisRevisionDoesNotKnow_IsReadBackAsStored()
+    {
+        var head = await Journal.GetHeadAsync();
+        var at = (head?.LastAt ?? FirstAt).AddMinutes(1);
+        var future = AdminAuditChain.Next(head, new AdminAuditRecord(AdminId, AdminAction.ConsoleAccessDenied), at, null) with
+        {
+            Action = "account_suspended"
+        };
+        future = future with { Hash = AdminAuditChain.HashOf(future) };
+        await Journal.AppendAsync(future);
+
+        var stored = await Journal.StreamOldestFirstAsync(long.MaxValue).ToListAsync();
+
+        Assert.Equal(future, stored[^1]);
+        Assert.True(AdminAuditChain.Verify(stored, await Journal.GetHeadAsync(), at).IsIntact);
     }
 
     [Fact]

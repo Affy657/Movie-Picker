@@ -221,15 +221,6 @@ export interface paths {
                         "application/json": components["schemas"]["ApiErrorResponse"];
                     };
                 };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiErrorResponse"];
-                    };
-                };
                 /** @description Too Many Requests */
                 429: {
                     headers: {
@@ -258,29 +249,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/accounts": {
+    "/api/v1/admin/accounts/search": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List the accounts, newest or last seen first, with their e-mail masked */
-        get: {
+        get?: never;
+        put?: never;
+        /** Search the accounts, newest or last seen first, with their e-mail masked */
+        post: {
             parameters: {
-                query?: {
-                    kind?: "all" | "members" | "guests";
-                    createdWithin?: "7d" | "30d" | "all";
-                    sort?: "newest" | "last_seen";
-                    q?: string;
-                    cursor?: string;
-                    limit?: number;
-                };
+                query?: never;
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AdminAccountsSearchRequest"];
+                    "text/json": components["schemas"]["AdminAccountsSearchRequest"];
+                    "application/*+json": components["schemas"]["AdminAccountsSearchRequest"];
+                };
+            };
             responses: {
                 /** @description OK */
                 200: {
@@ -340,8 +332,6 @@ export interface paths {
                 };
             };
         };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19113,7 +19103,6 @@ export interface components {
             guestExpiresAt: string | null;
             avatarId: string;
             avatarFrame: components["schemas"]["AvatarFrame"] | null;
-            guestEventTitle: string | null;
         };
         AdminAccountsFigures: {
             /** Format: int64 */
@@ -19128,6 +19117,18 @@ export interface components {
             counts: components["schemas"]["AdminAccountCountsResponse"];
             nextCursor: string | null;
         };
+        AdminAccountsSearchRequest: {
+            /** @enum {string} */
+            kind?: "all" | "members" | "guests";
+            /** @enum {string} */
+            createdWithin?: "7d" | "30d" | "all";
+            /** @enum {string} */
+            sort?: "newest" | "last_seen";
+            q?: string | null;
+            cursor?: string | null;
+            /** Format: int32 */
+            limit?: number;
+        };
         AdminAuditEntryResponse: {
             /** Format: int64 */
             seq: number;
@@ -19135,7 +19136,7 @@ export interface components {
             at: string;
             actorUserId: string;
             /** @enum {string} */
-            action: "console_access_denied";
+            action: "console_access_denied" | "admin_passkey_added" | "admin_passkey_removed";
             targetUserId: string | null;
             reason: string | null;
             traceId: string | null;

@@ -82,6 +82,12 @@ public sealed class ServedStringValuesSchemaFilter : ISchemaFilter
         {
             [nameof(AdminAccountResponse.SignInMethods)] = ServedValues.StringConstantsOf(typeof(AdminAccountSignInMethods))
         },
+        [typeof(AdminAccountsSearchRequest)] = new()
+        {
+            [nameof(AdminAccountsSearchRequest.Kind)] = ServedValues.StringConstantsOf(typeof(AdminAccountKinds)),
+            [nameof(AdminAccountsSearchRequest.CreatedWithin)] = ServedValues.StringConstantsOf(typeof(AdminAccountCreatedWithin)),
+            [nameof(AdminAccountsSearchRequest.Sort)] = ServedValues.StringConstantsOf(typeof(AdminAccountSorts))
+        },
         [typeof(AdminAuditEntryResponse)] = new() { [nameof(AdminAuditEntryResponse.Action)] = [.. AdminActionNames.All] },
         [typeof(AdminAuditPageResponse)] = new()
         {

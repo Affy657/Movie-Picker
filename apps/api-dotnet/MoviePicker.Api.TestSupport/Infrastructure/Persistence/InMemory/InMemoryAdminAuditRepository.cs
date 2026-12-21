@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Admin;
 
@@ -39,7 +40,22 @@ public sealed class InMemoryAdminAuditRepository : IAdminAuditRepository
         }
     }
 
-    public Task<IReadOnlyList<AdminAuditEntry>> ListOldestFirstAsync(CancellationToken ct = default)
+    public async IAsyncEnumerable<AdminAuditEntry> StreamOldestFirstAsync(
+        long upToSeq,
+        [EnumeratorCancellation] CancellationToken ct = default)
+    {
+        List<AdminAuditEntry> snapshot;
+        lock (_gate)
+            snapshot = _entries.Values.Where(entry => entry.Seq <= upToSeq).ToList();
+        foreach (var entry in snapshot)
+        {
+            ct.ThrowIfCancellationRequested();
+            yield return entry;
+        }
+        await Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<AdminAuditEntry>> ListOldestFirstAsync()
     {
         lock (_gate)
         {

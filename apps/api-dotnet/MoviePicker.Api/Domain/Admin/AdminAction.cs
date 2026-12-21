@@ -2,5 +2,7 @@ namespace MoviePicker.Api.Domain.Admin;
 
 public enum AdminAction
 {
-    ConsoleAccessDenied
+    ConsoleAccessDenied,
+    AdminPasskeyAdded,
+    AdminPasskeyRemoved
 }

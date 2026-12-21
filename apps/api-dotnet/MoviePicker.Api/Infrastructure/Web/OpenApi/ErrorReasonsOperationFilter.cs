@@ -39,7 +39,7 @@ public sealed class ErrorReasonsOperationFilter : IOperationFilter
         var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
         var reasons = new List<ErrorReason>(ReachableErrors.Api.From(context.MethodInfo));
         if (AuthPolicies.RequiresAdmin(metadata))
-            reasons.AddRange(AdminConsoleReasons(metadata));
+            reasons.AddRange(AdminConsoleReasons(metadata, context.ApiDescription.HttpMethod));
         else if (metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any())
             reasons.Add(new ErrorReason(StatusCodes.Status401Unauthorized, ErrorCodes.Unauthorized));
         if (metadata.OfType<EnableRateLimitingAttribute>().Any() || metadata.OfType<SharedRateLimitAttribute>().Any())
@@ -49,8 +49,10 @@ public sealed class ErrorReasonsOperationFilter : IOperationFilter
         return reasons;
     }
 
-    private static IEnumerable<ErrorReason> AdminConsoleReasons(IList<object> metadata)
+    private static IEnumerable<ErrorReason> AdminConsoleReasons(IList<object> metadata, string? httpMethod)
     {
+        if (AdminJsonBodyFilter.RequiresJsonBody(httpMethod))
+            yield return new ErrorReason(StatusCodes.Status400BadRequest, ErrorCodes.JsonBodyRequired);
         yield return new ErrorReason(StatusCodes.Status404NotFound, ErrorCodes.NotFound);
         yield return new ErrorReason(StatusCodes.Status403Forbidden, ErrorCodes.Forbidden);
         yield return new ErrorReason(StatusCodes.Status403Forbidden, ErrorCodes.AdminPasskeyRequired);

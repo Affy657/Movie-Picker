@@ -324,6 +324,47 @@ public static class ServerCopy
             new SignInAlertLabels(BrowserOnSystem, SystemOnly, UnrecognisedDevice, ParisDate, EmailMethod, GoogleMethod, GitHubMethod, PasskeyMethod));
     }
 
+    public static class AdminPasskeyEmail
+    {
+        public const string AddedSubject = "Passkey ajoutée à votre compte administrateur Movie Picker";
+        public const string RemovedSubject = "Passkey retirée de votre compte administrateur Movie Picker";
+
+        private const string SecurityPrompt = "Vos passkeys se gèrent dans Paramètres, Sécurité :";
+        private const string ButtonLabel = "Voir mes passkeys";
+        private const string IfItWasNotYou =
+            "Si ce n’était pas vous, quelqu’un d’autre a ouvert votre compte : changez votre mot de passe, puis vérifiez vos passkeys depuis une session ouverte par passkey.";
+
+        private static readonly AccountEmail Added = new(
+            AccountEmailVoice.InFrench,
+            AddedSubject,
+            Heading: "Passkey ajoutée",
+            HtmlLead: "Une passkey vient d’être ajoutée à votre compte, qui ouvre la console d’administration. Si c’était bien vous, vous n’avez rien à faire.",
+            TextLead: "Une passkey vient d’être ajoutée à votre compte, qui ouvre la console d’administration. Si c’était bien vous, vous n’avez rien à faire.",
+            TextLinkPrompt: SecurityPrompt,
+            ButtonLabel: ButtonLabel,
+            Outro: IfItWasNotYou);
+
+        private static readonly AccountEmail Removed = new(
+            AccountEmailVoice.InFrench,
+            RemovedSubject,
+            Heading: "Passkey retirée",
+            HtmlLead: "Une passkey vient d’être retirée de votre compte, qui ouvre la console d’administration. Si c’était bien vous, vous n’avez rien à faire.",
+            TextLead: "Une passkey vient d’être retirée de votre compte, qui ouvre la console d’administration. Si c’était bien vous, vous n’avez rien à faire.",
+            TextLinkPrompt: SecurityPrompt,
+            ButtonLabel: ButtonLabel,
+            Outro: IfItWasNotYou);
+
+        public static string AddedHtmlBody(string siteUrl) => Added.HtmlBody(SecurityUrl(siteUrl), siteUrl);
+
+        public static string AddedTextBody(string siteUrl) => Added.TextBody(SecurityUrl(siteUrl));
+
+        public static string RemovedHtmlBody(string siteUrl) => Removed.HtmlBody(SecurityUrl(siteUrl), siteUrl);
+
+        public static string RemovedTextBody(string siteUrl) => Removed.TextBody(SecurityUrl(siteUrl));
+
+        private static string SecurityUrl(string siteUrl) => siteUrl.TrimEnd('/') + FrontRoutes.AccountSecurity;
+    }
+
     public static class English
     {
         public static class VerificationEmail

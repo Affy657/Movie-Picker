@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Admin;
@@ -9,7 +10,18 @@ public sealed class MongoAdminAuditRepository : IAdminAuditRepository
     public const string EntriesCollectionName = "admin_audit";
     public const string HeadCollectionName = "admin_audit_head";
 
-    private const AdminAction UnreadableAction = (AdminAction)(-1);
+    private static readonly ProjectionDefinition<AdminAuditEntryDocument> HashedFields =
+        Builders<AdminAuditEntryDocument>.Projection
+            .Include(x => x.Seq)
+            .Include(x => x.At)
+            .Include(x => x.ActorUserId)
+            .Include(x => x.Action)
+            .Include(x => x.TargetUserId)
+            .Include(x => x.Reason)
+            .Include(x => x.TraceId)
+            .Include(x => x.PreviousAt)
+            .Include(x => x.PreviousHash)
+            .Include(x => x.Hash);
 
     private readonly TransactionalCollection<AdminAuditEntryDocument> _entries;
     private readonly TransactionalCollection<AdminAuditHeadDocument> _head;
@@ -53,12 +65,19 @@ public sealed class MongoAdminAuditRepository : IAdminAuditRepository
         return documents.Select(ToEntry).ToList();
     }
 
-    public async Task<IReadOnlyList<AdminAuditEntry>> ListOldestFirstAsync(CancellationToken ct = default)
+    public async IAsyncEnumerable<AdminAuditEntry> StreamOldestFirstAsync(
+        long upToSeq,
+        [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var documents = await _entries.Find(Builders<AdminAuditEntryDocument>.Filter.Empty)
+        using var cursor = await _entries.Find(Builders<AdminAuditEntryDocument>.Filter.Lte(x => x.Seq, upToSeq))
+            .Project<AdminAuditEntryDocument>(HashedFields)
             .Sort(Builders<AdminAuditEntryDocument>.Sort.Ascending(x => x.Seq))
-            .ToListAsync(ct);
-        return documents.Select(ToEntry).ToList();
+            .ToCursorAsync(ct);
+        while (await cursor.MoveNextAsync(ct))
+        {
+            foreach (var document in cursor.Current)
+                yield return ToEntry(document);
+        }
     }
 
     private static AdminAuditEntryDocument ToDocument(AdminAuditEntry entry) => new()
@@ -66,7 +85,7 @@ public sealed class MongoAdminAuditRepository : IAdminAuditRepository
         Seq = entry.Seq,
         At = entry.At.UtcDateTime,
         ActorUserId = entry.ActorUserId,
-        Action = AdminActionNames.Of(entry.Action),
+        Action = entry.Action,
         TargetUserId = entry.TargetUserId,
         Reason = entry.Reason,
         TraceId = entry.TraceId,
@@ -80,7 +99,7 @@ public sealed class MongoAdminAuditRepository : IAdminAuditRepository
         Seq = document.Seq,
         At = AsUtc(document.At),
         ActorUserId = document.ActorUserId,
-        Action = AdminActionNames.TryParse(document.Action, out var action) ? action : UnreadableAction,
+        Action = document.Action,
         TargetUserId = document.TargetUserId,
         Reason = document.Reason,
         TraceId = document.TraceId,

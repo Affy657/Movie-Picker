@@ -48,7 +48,7 @@ public sealed class AdminAuditJournal : IAdminAuditJournal
         _logger.LogInformation(
             "AdminAudit seq={AdminAuditSeq} action={AdminAuditAction} hash={AdminAuditHash}",
             entry.Seq,
-            AdminActionNames.Of(entry.Action),
+            entry.Action,
             entry.Hash);
         return entry;
     }

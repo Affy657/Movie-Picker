@@ -29,5 +29,4 @@ public sealed record AdminAccountSummary
     public DateTimeOffset? LastSeenAt { get; init; }
     public string AvatarId { get; init; } = string.Empty;
     public AvatarFrame? AvatarFrame { get; init; }
-    public string? GuestEventTitle { get; init; }
 }

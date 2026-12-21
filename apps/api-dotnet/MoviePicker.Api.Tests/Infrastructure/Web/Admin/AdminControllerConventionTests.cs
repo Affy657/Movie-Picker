@@ -27,6 +27,11 @@ public sealed class AdminControllerConventionTests
         [Authorize(Policy = AuthPolicies.Admin)]
         [AdminWrite]
         public OkObjectResult Write([FromBody] object request) => Ok(request);
+
+        [HttpPost("search")]
+        [Authorize(Policy = AuthPolicies.Admin)]
+        [AdminReadThroughPost]
+        public OkObjectResult Search([FromBody] object request) => Ok(request);
     }
 
     private static IEnumerable<string> Violations(Type controller)
@@ -44,7 +49,7 @@ public sealed class AdminControllerConventionTests
                 yield return $"{action.Name}: allows anonymous callers";
             if (verbs.All(ReadMethods.Contains))
                 continue;
-            if (action.GetCustomAttribute<AdminWriteAttribute>() is null)
+            if (action.GetCustomAttribute<AdminWriteAttribute>() is null && action.GetCustomAttribute<AdminReadThroughPostAttribute>() is null)
                 yield return $"{action.Name}: writes without [AdminWrite]";
             if (!action.GetParameters().Any(parameter => parameter.GetCustomAttribute<FromBodyAttribute>() is not null))
                 yield return $"{action.Name}: writes without a JSON body";

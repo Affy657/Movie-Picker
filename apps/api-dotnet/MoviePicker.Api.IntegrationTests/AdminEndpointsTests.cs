@@ -20,7 +20,8 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
     private const string UsagePath = "/api/v1/admin/usage";
     private const string AuditPath = "/api/v1/admin/audit";
     private const string SessionPath = "/api/v1/admin/session";
-    private const string AccountsPath = "/api/v1/admin/accounts";
+    private const string AccountsPath = "/api/v1/admin/accounts/search";
+    private const string PasskeysPath = "/api/v1/auth/me/passkeys";
     private const string MePath = "/api/v1/auth/me";
     private const string FetchSiteHeader = "Sec-Fetch-Site";
     private static readonly Guid WindowsHello = Guid.Parse("08987058-cadc-4b81-b6e1-30de50dcbe96");
@@ -63,14 +64,17 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
 
     private async Task<(HttpClient Client, string UserId)> AdminWithPasskeyAsync()
     {
-        var (client, userId) = await AdminWithPasswordAsync();
+        var (client, userId, _) = await AdminWithPasskeyAndPasswordAsync();
+        return (client, userId);
+    }
+
+    private async Task<(HttpClient Client, string UserId, string Email)> AdminWithPasskeyAndPasswordAsync()
+    {
+        var email = $"u{Guid.NewGuid():N}@test.local";
+        var (client, userId) = await RegisterAsync(email);
+        _admins.Add(userId);
         using var authenticator = new SoftwareAuthenticator(WebOrigin, WindowsHello);
-        var start = await client.PostAsJsonAsync("/api/v1/auth/me/passkeys/options", new StartPasskeyRegistrationRequest());
-        var registration = (await start.Content.ReadFromJsonAsync<PasskeyOptionsResponse>())!;
-        var added = await client.PostAsJsonAsync(
-            "/api/v1/auth/me/passkeys",
-            new FinishPasskeyCeremonyRequest { Token = registration.Token, Credential = authenticator.Create(registration.Options) });
-        Assert.Equal(HttpStatusCode.Created, added.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await EnrolAsync(client, authenticator)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/v1/auth/logout", null)).StatusCode);
 
         var signInStart = await client.PostAsync("/api/v1/auth/passkeys/sign-in/options", null);
@@ -79,8 +83,21 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
             "/api/v1/auth/passkeys/sign-in",
             new FinishPasskeyCeremonyRequest { Token = assertion.Token, Credential = authenticator.Get(assertion.Options) });
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
-        return (client, userId);
+        return (client, userId, email);
     }
+
+    private static async Task<HttpResponseMessage> EnrolAsync(HttpClient client, SoftwareAuthenticator authenticator)
+    {
+        var start = await client.PostAsJsonAsync(PasskeysPath + "/options", new StartPasskeyRegistrationRequest());
+        if (!start.IsSuccessStatusCode)
+            return start;
+        var registration = (await start.Content.ReadFromJsonAsync<PasskeyOptionsResponse>())!;
+        return await client.PostAsJsonAsync(
+            PasskeysPath,
+            new FinishPasskeyCeremonyRequest { Token = registration.Token, Credential = authenticator.Create(registration.Options) });
+    }
+
+    private static Task<HttpResponseMessage> SearchAsync(HttpClient client, object body) => client.PostAsJsonAsync(AccountsPath, body);
 
     private static async Task<JsonDocument> ReadJsonAsync(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -97,8 +114,25 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
 
     private static string[] FieldsOf(JsonElement element) => [.. element.EnumerateObject().Select(property => property.Name)];
 
-    [Fact]
-    public async Task AnyoneButAnAdministrator_IsAnsweredAsIfTheConsoleDidNotExist()
+    public static TheoryData<string, string> ConsoleRequests => new()
+    {
+        { "GET", SessionPath },
+        { "GET", UsagePath },
+        { "GET", AuditPath },
+        { "GET", AccountsPath },
+        { "GET", "/api/v1/admin/accounts" },
+        { "GET", "/api/v1/admin" },
+        { "POST", AccountsPath },
+        { "POST", SessionPath },
+        { "PUT", SessionPath },
+        { "DELETE", AuditPath },
+        { "PATCH", UsagePath },
+        { "OPTIONS", SessionPath }
+    };
+
+    [Theory]
+    [MemberData(nameof(ConsoleRequests))]
+    public async Task AnyoneButAnAdministrator_IsAnsweredAsIfTheConsoleDidNotExist(string method, string path)
     {
         var anonymous = _factory.CreateClient();
         var (member, _) = await RegisterAsync();
@@ -107,8 +141,23 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
         Assert.Equal(HttpStatusCode.NotFound, unknownRoute.Status);
         foreach (var client in new[] { anonymous, member })
         {
-            foreach (var path in new[] { SessionPath, UsagePath, AuditPath, AccountsPath })
-                Assert.Equal(unknownRoute, await ErrorOf(await client.GetAsync(path)));
+            using var request = new HttpRequestMessage(new HttpMethod(method), path)
+            {
+                Content = method == "GET" ? null : JsonContent.Create(new { })
+            };
+            Assert.Equal(unknownRoute, await ErrorOf(await client.SendAsync(request)));
+        }
+    }
+
+    [Fact]
+    public async Task AHeadRequest_FromAnyoneButAnAdministrator_IsNotFoundToo()
+    {
+        var (member, _) = await RegisterAsync();
+
+        foreach (var client in new[] { _factory.CreateClient(), member })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Head, SessionPath);
+            Assert.Equal(HttpStatusCode.NotFound, (await client.SendAsync(request)).StatusCode);
         }
     }
 
@@ -121,10 +170,12 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
 
         Assert.Equal(HttpStatusCode.Forbidden, refused.Status);
         Assert.Equal(ErrorCodes.AdminPasskeyRequired, refused.Reason);
+        using (var body = await ReadJsonAsync(await byPassword.GetAsync(SessionPath)))
+            Assert.Equal("email", body.RootElement.GetProperty("params").GetProperty("method").GetString());
         var (byPasskey, _) = await AdminWithPasskeyAsync();
-        using var journal = await ReadJsonAsync(await byPasskey.GetAsync(AuditPath));
+        using var journal = await ReadJsonAsync(await byPasskey.GetAsync(AuditPath + "?limit=100"));
         var denial = journal.RootElement.GetProperty("items").EnumerateArray()
-            .Single(item => item.GetProperty("actorUserId").GetString() == adminId);
+            .First(item => item.GetProperty("actorUserId").GetString() == adminId);
         Assert.Equal("console_access_denied", denial.GetProperty("action").GetString());
         Assert.Equal("email", denial.GetProperty("reason").GetString());
         Assert.Equal("intact", journal.RootElement.GetProperty("chain").GetString());
@@ -166,7 +217,7 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
         var (_, memberId) = await RegisterAsync(email);
         var (admin, _) = await AdminWithPasskeyAsync();
 
-        var response = await admin.GetAsync(AccountsPath + "?q=" + Uri.EscapeDataString(email.ToUpperInvariant()));
+        var response = await SearchAsync(admin, new { q = email.ToUpperInvariant() });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var raw = await response.Content.ReadAsStringAsync();
@@ -179,7 +230,7 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
         Assert.Equal(
             [
                 "id", "handle", "displayName", "maskedEmail", "emailVerified", "signInMethods", "isGuest", "createdAt",
-                "lastSeenAt", "guestExpiresAt", "avatarId", "avatarFrame", "guestEventTitle"
+                "lastSeenAt", "guestExpiresAt", "avatarId", "avatarFrame"
             ],
             FieldsOf(item));
         Assert.Equal(memberId, item.GetProperty("id").GetString());
@@ -194,9 +245,9 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
         var (admin, adminId) = await AdminWithPasskeyAsync();
         var (_, newestId) = await RegisterAsync();
 
-        using var first = await ReadJsonAsync(await admin.GetAsync(AccountsPath + "?kind=members&createdWithin=7d&limit=1"));
+        using var first = await ReadJsonAsync(await SearchAsync(admin, new { kind = "members", createdWithin = "7d", limit = 1 }));
         var cursor = first.RootElement.GetProperty("nextCursor").GetString()!;
-        using var second = await ReadJsonAsync(await admin.GetAsync(AccountsPath + "?kind=members&createdWithin=7d&limit=1&cursor=" + cursor));
+        using var second = await ReadJsonAsync(await SearchAsync(admin, new { kind = "members", createdWithin = "7d", limit = 1, cursor }));
 
         Assert.Equal(newestId, first.RootElement.GetProperty("items")[0].GetProperty("id").GetString());
         Assert.Equal(adminId, second.RootElement.GetProperty("items")[0].GetProperty("id").GetString());
@@ -204,22 +255,22 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
 
     public static TheoryData<string> AccountQueriesOutOfBounds =>
     [
-        AccountsPath + "?limit=51",
-        AccountsPath + "?limit=0",
-        AccountsPath + "?kind=suspended",
-        AccountsPath + "?sort=oldest",
-        AccountsPath + "?createdWithin=1y",
-        AccountsPath + "?q=" + new string('a', 101),
-        AccountsPath + "?cursor=garbage"
+        """{"limit":51}""",
+        """{"limit":0}""",
+        """{"kind":"suspended"}""",
+        """{"sort":"oldest"}""",
+        """{"createdWithin":"1y"}""",
+        "{\"q\":\"" + new string('a', 101) + "\"}",
+        """{"cursor":"garbage"}"""
     ];
 
     [Theory]
     [MemberData(nameof(AccountQueriesOutOfBounds))]
-    public async Task AnAccountQueryOutOfBounds_IsRefused(string path)
+    public async Task AnAccountQueryOutOfBounds_IsRefused(string body)
     {
         var (client, _) = await AdminWithPasskeyAsync();
 
-        var refused = await ErrorOf(await client.GetAsync(path));
+        var refused = await ErrorOf(await client.PostAsync(AccountsPath, new StringContent(body, System.Text.Encoding.UTF8, "application/json")));
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         Assert.Equal(ErrorCodes.ValidationFailed, refused.Reason);
@@ -238,6 +289,53 @@ public sealed class AdminEndpointsTests : IClassFixture<MoviePickerApplicationFa
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         Assert.Equal(ErrorCodes.ValidationFailed, refused.Reason);
+    }
+
+    [Theory]
+    [InlineData("text/plain")]
+    [InlineData("application/x-www-form-urlencoded")]
+    [InlineData("multipart/form-data; boundary=x")]
+    public async Task ASearchWithoutAJsonBody_IsRefused(string contentType)
+    {
+        var (client, _) = await AdminWithPasskeyAsync();
+        using var content = new StringContent("{}");
+        content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType);
+
+        var refused = await ErrorOf(await client.PostAsync(AccountsPath, content));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
+        Assert.Equal(ErrorCodes.JsonBodyRequired, refused.Reason);
+    }
+
+    [Fact]
+    public async Task AnAdministratorWithAPasskey_CannotAddAnotherFromAPasswordSession()
+    {
+        var (client, _, email) = await AdminWithPasskeyAndPasswordAsync();
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/v1/auth/logout", null)).StatusCode);
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest { Email = email, Password = Password });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+
+        var refused = await ErrorOf(await client.PostAsJsonAsync(PasskeysPath + "/options", new StartPasskeyRegistrationRequest()));
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.Status);
+        Assert.Equal(ErrorCodes.AdminPasskeyChangeRequiresPasskey, refused.Reason);
+    }
+
+    [Fact]
+    public async Task AnAdministratorSignedInByPasskey_AddsAnother_AndTheJournalSaysSo()
+    {
+        var (client, adminId) = await AdminWithPasskeyAsync();
+        using var second = new SoftwareAuthenticator(WebOrigin, WindowsHello);
+
+        Assert.Equal(HttpStatusCode.Created, (await EnrolAsync(client, second)).StatusCode);
+
+        using var journal = await ReadJsonAsync(await client.GetAsync(AuditPath + "?limit=100"));
+        var added = journal.RootElement.GetProperty("items").EnumerateArray()
+            .Where(item => item.GetProperty("actorUserId").GetString() == adminId)
+            .Select(item => item.GetProperty("action").GetString())
+            .ToList();
+        Assert.Equal(["admin_passkey_added", "admin_passkey_added"], added);
+        Assert.Equal("intact", journal.RootElement.GetProperty("chain").GetString());
     }
 
     [Fact]

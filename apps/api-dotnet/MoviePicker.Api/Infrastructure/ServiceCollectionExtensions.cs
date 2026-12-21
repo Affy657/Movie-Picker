@@ -599,6 +599,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
         services.AddScoped<IAdminAuditJournal, AdminAuditJournal>();
+        services.AddScoped<AdminPasskeyChanges>();
         services.AddSingleton<ICspViolationSink>(provider =>
             new SentryCspViolationSink(provider.GetService<IHub>() ?? HubAdapter.Instance, provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();

@@ -9,8 +9,7 @@ namespace MoviePicker.Api.Tests.Infrastructure.Persistence;
 public sealed record AdminAccountSeed(
     User User,
     DateTimeOffset? SessionSeenAt = null,
-    DateTimeOffset? DeviceSeenAt = null,
-    string? GuestEventTitle = null);
+    DateTimeOffset? DeviceSeenAt = null);
 
 public abstract class AdminAccountRepositoryContract
 {
@@ -200,7 +199,7 @@ public abstract class AdminAccountRepositoryContract
         };
         var guest = Guest(Start.AddHours(1), Start.AddDays(90));
         await SeedAsync(new AdminAccountSeed(member));
-        await SeedAsync(new AdminAccountSeed(guest, GuestEventTitle: "Soirée horreur"));
+        await SeedAsync(new AdminAccountSeed(guest));
 
         var page = await Accounts.ListAsync(Query());
 
@@ -211,10 +210,9 @@ public abstract class AdminAccountRepositoryContract
             (memberRow.Id, memberRow.Handle, memberRow.DisplayName, memberRow.Email, memberRow.EmailVerified, memberRow.HasPassword,
                 memberRow.HasPasskey, memberRow.IsGuest, memberRow.CreatedAt, memberRow.AvatarId, memberRow.AvatarFrame.GetValueOrDefault()));
         Assert.Equal(["google"], memberRow.IdentityProviders);
-        Assert.Null(memberRow.GuestEventTitle);
         Assert.Equal(
-            (guest.Id, true, false, false, (string?)null, guest.GuestExpiresAt, "Soirée horreur"),
-            (guestRow.Id, guestRow.IsGuest, guestRow.HasPassword, guestRow.EmailVerified, guestRow.Email, guestRow.GuestExpiresAt, guestRow.GuestEventTitle));
+            (guest.Id, true, false, false, (string?)null, guest.GuestExpiresAt),
+            (guestRow.Id, guestRow.IsGuest, guestRow.HasPassword, guestRow.EmailVerified, guestRow.Email, guestRow.GuestExpiresAt));
         Assert.True(string.IsNullOrEmpty(guestRow.Handle));
     }
 }

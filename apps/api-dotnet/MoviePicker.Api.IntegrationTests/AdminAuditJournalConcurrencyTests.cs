@@ -34,7 +34,7 @@ public sealed class AdminAuditJournalConcurrencyTests : IClassFixture<MoviePicke
 
         using var scope = _factory.Services.CreateScope();
         var repository = scope.ServiceProvider.GetRequiredService<IAdminAuditRepository>();
-        var entries = await repository.ListOldestFirstAsync();
+        var entries = await repository.StreamOldestFirstAsync(long.MaxValue).ToListAsync();
         var head = await repository.GetHeadAsync();
 
         Assert.Equal(Enumerable.Range(1, ConcurrentAppends).Select(seq => (long)seq), entries.Select(entry => entry.Seq));

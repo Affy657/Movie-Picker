@@ -56,7 +56,7 @@ public sealed class ListAdminAccountsHandlerTests
     public async Task HandleAsync_AGuest_HasNoEmailNoHandleNoSignInMethod_AndWasLastSeenAtItsLatestRenewal()
     {
         var expiresAt = Now.AddDays(80);
-        _accounts.Add(Guest(expiresAt), guestEventTitle: "Soirée horreur");
+        _accounts.Add(Guest(expiresAt));
 
         var item = Assert.Single((await Handler().HandleAsync(new AdminAccountsFilter())).Items);
 
@@ -66,7 +66,6 @@ public sealed class ListAdminAccountsHandlerTests
         Assert.Empty(item.SignInMethods);
         Assert.Equal(expiresAt, item.GuestExpiresAt);
         Assert.Equal(expiresAt.AddDays(-90), item.LastSeenAt);
-        Assert.Equal("Soirée horreur", item.GuestEventTitle);
     }
 
     [Theory]

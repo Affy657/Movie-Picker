@@ -376,8 +376,19 @@ public static class Errors
     public static ForbiddenException ReauthenticationRequired() =>
         new("A recent sign-in is required", ErrorCodes.ReauthenticationRequired);
 
-    public static ForbiddenException AdminPasskeyRequired() =>
-        new("The administration console requires a session opened with a passkey", ErrorCodes.AdminPasskeyRequired);
+    public static ForbiddenException AdminPasskeyRequired(string sessionMethod) =>
+        new(
+            "The administration console requires a session opened with a passkey",
+            ErrorCodes.AdminPasskeyRequired,
+            Params(("method", sessionMethod)));
+
+    public static ForbiddenException AdminPasskeyChangeRequiresPasskey() =>
+        new(
+            "On an administrator account, passkeys are added or removed from a session opened with a passkey",
+            ErrorCodes.AdminPasskeyChangeRequiresPasskey);
+
+    public static BadRequestException JsonBodyRequired() =>
+        new("This route only accepts a JSON body (Content-Type: application/json)", ErrorCodes.JsonBodyRequired);
 
     public static BadRequestException AdminAccountsCursorInvalid() =>
         new("This page cursor is unknown or belongs to another sort order", ErrorCodes.ValidationFailed);

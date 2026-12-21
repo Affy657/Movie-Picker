@@ -2,14 +2,17 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
+using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Tests.Builders;
+using MsOptions = Microsoft.Extensions.Options.Options;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 
@@ -31,6 +34,9 @@ internal sealed class PasskeyTestKit
     public DataProtectionSecretSealer Sealer { get; }
     public FakePasskeyCeremony Ceremony { get; } = new();
     public PasskeyCeremonyTokens Tokens { get; }
+    public HashSet<string> AdminIds { get; } = new(StringComparer.Ordinal);
+    public InMemoryAdminAuditRepository Audit { get; } = new();
+    public Mock<IEmailSender> Email { get; } = new();
 
     public PasskeyTestKit()
     {
@@ -42,7 +48,15 @@ internal sealed class PasskeyTestKit
     }
 
     public PasskeyRegistrationHandler Registration() =>
-        new(Users, Hasher.Object, Ceremony, Tokens, Clock, NullLogger<PasskeyRegistrationHandler>.Instance);
+        new(Users, Hasher.Object, Ceremony, Tokens, AdminPasskeys(), Clock, NullLogger<PasskeyRegistrationHandler>.Instance);
+
+    public AdminPasskeyChanges AdminPasskeys() =>
+        new(
+            new ListedAdmins(AdminIds),
+            new AdminAuditJournal(Audit, new InMemoryUnitOfWork(), Clock, NullLogger<AdminAuditJournal>.Instance),
+            Email.Object,
+            MsOptions.Create(new MoviePickerOptions { PublicWebBaseUrl = "https://www.movie-picker.fr" }),
+            NullLogger<AdminPasskeyChanges>.Instance);
 
     public PasskeySignInHandler SignIn() =>
         new(Users, Ceremony, Tokens, Clock, NullLogger<PasskeySignInHandler>.Instance);
@@ -51,7 +65,7 @@ internal sealed class PasskeyTestKit
         new(Users, Ceremony, Tokens, Mailer.Object, Clock, NullLogger<PasskeySignUpHandler>.Instance);
 
     public ManagePasskeysHandler Manage() =>
-        new(Users, Clock, NullLogger<ManagePasskeysHandler>.Instance);
+        new(Users, AdminPasskeys(), Clock, NullLogger<ManagePasskeysHandler>.Instance);
 
     public Task<User> AddUserAsync(
         bool withPassword = true,
@@ -84,6 +98,11 @@ internal sealed class PasskeyTestKit
     };
 
     public async Task<User> StoredUserAsync(string id = UserId) => (await Users.GetByIdAsync(id))!;
+}
+
+internal sealed class ListedAdmins(HashSet<string> ids) : IAdminDirectory
+{
+    public bool IsAdmin(string? userId) => userId is not null && ids.Contains(userId);
 }
 
 internal sealed class FakePasskeyCeremony : IPasskeyCeremony

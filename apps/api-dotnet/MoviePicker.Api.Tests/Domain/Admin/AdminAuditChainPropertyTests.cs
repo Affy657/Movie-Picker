@@ -1,3 +1,4 @@
+using System.Text;
 using CsCheck;
 using MoviePicker.Api.Domain.Admin;
 using Xunit;
@@ -55,7 +56,7 @@ public sealed class AdminAuditChainPropertyTests
         Field.Seq => entry with { Seq = entry.Seq + 100 },
         Field.At => entry with { At = entry.At.AddMilliseconds(1) },
         Field.Actor => entry with { ActorUserId = Changed(entry.ActorUserId) },
-        Field.Action => entry with { Action = entry.Action + 1 },
+        Field.Action => entry with { Action = Changed(entry.Action) },
         Field.Target => entry with { TargetUserId = Changed(entry.TargetUserId) },
         Field.Reason => entry with { Reason = Changed(entry.Reason) },
         Field.TraceId => entry with { TraceId = Changed(entry.TraceId) },
@@ -102,5 +103,19 @@ public sealed class AdminAuditChainPropertyTests
             var retained = journal.Entries.Skip(expired + 1).ToList();
 
             Assert.True(AdminAuditChain.Verify(retained, journal.Head, later).IsIntact);
+        });
+
+    [Fact]
+    public void Next_AnyReason_IsStoredAsOneWellFormedLineWithoutControlCharacters() =>
+        Gen.String[Gen.Char, 0, 600].Sample(typed =>
+        {
+            var reason = AdminAuditChain.Next(null, new AdminAuditRecord("a", AdminAction.ConsoleAccessDenied, Reason: typed), Start, null).Reason;
+
+            if (reason is null)
+                return;
+            Assert.True(reason.Length <= AdminAuditChain.ReasonMaxLength);
+            Assert.DoesNotContain(reason, char.IsControl);
+            var strict = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+            Assert.Equal(reason, strict.GetString(strict.GetBytes(reason)));
         });
 }

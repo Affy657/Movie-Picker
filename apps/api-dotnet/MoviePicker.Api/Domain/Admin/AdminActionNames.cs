@@ -4,9 +4,15 @@ namespace MoviePicker.Api.Domain.Admin;
 
 public static class AdminActionNames
 {
+    public const string ConsoleAccessDenied = "console_access_denied";
+    public const string PasskeyAdded = "admin_passkey_added";
+    public const string PasskeyRemoved = "admin_passkey_removed";
+
     private static readonly Dictionary<AdminAction, string> Names = new()
     {
-        [AdminAction.ConsoleAccessDenied] = "console_access_denied"
+        [AdminAction.ConsoleAccessDenied] = ConsoleAccessDenied,
+        [AdminAction.AdminPasskeyAdded] = PasskeyAdded,
+        [AdminAction.AdminPasskeyRemoved] = PasskeyRemoved
     };
 
     public static IReadOnlyCollection<string> All => Names.Values;
@@ -15,18 +21,4 @@ public static class AdminActionNames
         Names.TryGetValue(action, out var name)
             ? name
             : "#" + ((int)action).ToString(CultureInfo.InvariantCulture);
-
-    public static bool TryParse(string? name, out AdminAction action)
-    {
-        foreach (var (known, knownName) in Names)
-        {
-            if (string.Equals(knownName, name, StringComparison.Ordinal))
-            {
-                action = known;
-                return true;
-            }
-        }
-        action = default;
-        return false;
-    }
 }
