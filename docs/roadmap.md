@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-21T15:45:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-21T18:10:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -45,11 +45,8 @@ Aucune entrée : la suivante est la première de Prochainement.
 7. `M` **OpenTelemetry, SLO et budget d'erreur** : traces, métriques métier et journaux corrélés par OpenTelemetry vers Cloud Trace et Cloud Monitoring, SLO de disponibilité et de latence en Terraform, alertes par consommation du budget, budget restant affiché sur /statut.
 8. `M` **Temps réel par change streams MongoDB** : une soirée se met à jour dès qu'un ami agit, sans relire la base chaque seconde : un change stream par instance remplace le sondage, et une session révoquée tombe aussitôt sur toutes les instances. Dépend du palier du cluster Atlas.
 9. `S` **Environnement local par Aspire** : un AppHost Aspire lance d'une commande MongoDB, l'API et le front, avec le tableau de bord des traces en local. Après OpenTelemetry.
-10. `M` **Outbox transactionnelle des notifications** : une notification ne se perd plus quand l'envoi échoue après l'écriture : l'intention s'écrit dans la même transaction et un travailleur l'envoie au moins une fois, dédupliquée. Rouvre E4 du registre pour la vitrine.
-11. `S` **Tests de propriétés et score de mutation** : tests de propriétés sur les règles du domaine (tirage pondéré, récurrence, horaires, score Pop-corn) et passe Stryker hebdomadaire sur le domaine, avec un seuil et le score affiché sur /tech.
-12. `M` **CSP stricte, CodeQL et scan dynamique** : Content-Security-Policy par empreintes sur le site avec rapports dans Sentry, CodeQL sur C# et TypeScript, scan OWASP ZAP de la recette chaque semaine.
-13. `L` **API découpée en projets par couche** : Domain, Application, Infrastructure et Api deviennent des projets distincts : le compilateur refuse une dépendance interdite. À faire en dernier, seul sur l'API, sans déplacer AesGcmXmlDecryptor d'assembly.
-14. `M` **Back-office d'administration** : une console réservée à l'administrateur et protégée par passkey : indicateurs d'usage, modération des comptes et des contenus signalés, notifications en échec à relancer, et un journal d'audit de chaque action. Après l'outbox des notifications et OpenTelemetry.
+10. `L` **API découpée en projets par couche** : Domain, Application, Infrastructure et Api deviennent des projets distincts : le compilateur refuse une dépendance interdite. À faire en dernier, seul sur l'API, sans déplacer AesGcmXmlDecryptor d'assembly.
+11. `M` **Back-office d'administration** : une console réservée à l'administrateur et protégée par passkey : indicateurs d'usage, modération des comptes et des contenus signalés, notifications en échec à relancer, et un journal d'audit de chaque action. Après l'outbox des notifications et OpenTelemetry.
 
 ---
 
