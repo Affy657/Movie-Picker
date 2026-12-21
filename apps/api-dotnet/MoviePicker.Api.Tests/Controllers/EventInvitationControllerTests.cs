@@ -40,6 +40,6 @@ public sealed class EventInvitationControllerTests
         Assert.Contains("id=\"root\"", content.Content);
         Assert.Equal("public, max-age=60", _sut.Response.Headers.CacheControl.ToString());
         Assert.Equal("frame-ancestors 'none'", _sut.Response.Headers.ContentSecurityPolicy.ToString());
-        Assert.Equal("strict-origin-when-cross-origin", _sut.Response.Headers["Referrer-Policy"].ToString());
+        Assert.Equal("strict-origin", _sut.Response.Headers["Referrer-Policy"].ToString());
     }
 }

@@ -41,6 +41,22 @@ describe('firebase-hosting.json headers', () => {
   });
 });
 
+describe('firebase-hosting.json referrer policy', () => {
+  it('sends only the origin as Referer, even to the API the site relays, so no invitation or reset token leaves in it', () => {
+    for (const path of [
+      '/',
+      '/l/AbC123/rejoindre',
+      '/g/AbC123/rejoindre',
+      '/reset',
+      '/verify-email',
+      '/login',
+      '/e/soiree-horreur',
+    ]) {
+      assert.equal(servedHeader(path, 'Referrer-Policy'), 'strict-origin', path);
+    }
+  });
+});
+
 describe('firebase-hosting.json cache headers', () => {
   it('asks browsers to revalidate every file and page the site serves itself', () => {
     for (const path of [
