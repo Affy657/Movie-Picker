@@ -16,6 +16,25 @@ public sealed class GroupNightCreationTests : FriendGroupTestBase
     private readonly InMemoryEventRepository _events = new();
     private readonly InMemoryParticipantRepository _participants = new();
     private readonly Mock<IGroupNightAnnouncer> _announcer = new();
+    private readonly GroupNightAnnouncement _announcement = new(new FriendGroup { Id = "announced", OwnerId = "owner", Name = "Annonce" }, ["owner"], null);
+    private readonly QueuedNotification _queuedAnnouncement = new()
+    {
+        EventId = "announced",
+        Inbox = new UserNotification { Type = UserNotificationType.GroupNight },
+        Push = new PushMessage("title", "body"),
+        CreatedAt = FriendGroupTestKit.Start,
+        AvailableAt = FriendGroupTestKit.Start
+    };
+
+    public GroupNightCreationTests()
+    {
+        _announcer
+            .Setup(a => a.PrepareAsync(It.IsAny<FriendGroup>(), It.IsAny<string>(), It.IsAny<Event?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(_announcement);
+        _announcer
+            .Setup(a => a.QueueAsync(_announcement, It.IsAny<Event>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(_queuedAnnouncement);
+    }
 
     private CreateEventHandler Handler() => new(
         _events,
@@ -45,12 +64,16 @@ public sealed class GroupNightCreationTests : FriendGroupTestBase
         var stored = await _events.GetBySlugAsync(created.Slug);
         Assert.Equal(group.Id, stored!.GroupId);
         _announcer.Verify(
-            a => a.AnnounceAsync(
-                It.Is<Event>(e => e.Id == stored.Id),
+            a => a.PrepareAsync(
                 It.Is<FriendGroup>(g => g.Id == group.Id),
                 FriendGroupTestKit.Member,
+                null,
                 It.IsAny<CancellationToken>()),
             Times.Once);
+        _announcer.Verify(
+            a => a.QueueAsync(_announcement, It.Is<Event>(e => e.Id == stored.Id), It.IsAny<CancellationToken>()),
+            Times.Once);
+        _announcer.Verify(a => a.SendAsync(_queuedAnnouncement), Times.Once);
     }
 
     [Fact]
@@ -63,7 +86,7 @@ public sealed class GroupNightCreationTests : FriendGroupTestBase
 
         Assert.Equal(ErrorCodes.GroupNotFound, ex.Reason);
         Assert.Empty(await _events.ListAllByCreatorUserIdAsync(FriendGroupTestKit.Stranger));
-        _announcer.VerifyNoOtherCalls();
+        AssertNothingAnnounced();
     }
 
     [Fact]
@@ -74,7 +97,7 @@ public sealed class GroupNightCreationTests : FriendGroupTestBase
         var created = await Handler().HandleAsync(Night(null), FriendGroupTestKit.Owner);
 
         Assert.Null((await _events.GetBySlugAsync(created.Slug))!.GroupId);
-        _announcer.VerifyNoOtherCalls();
+        AssertNothingAnnounced();
     }
 
     private async Task<(string GroupId, string PollId)> PollAsync()
@@ -137,4 +160,9 @@ public sealed class GroupNightCreationTests : FriendGroupTestBase
         Assert.Equal(ErrorCodes.AvailabilityPollNotFound, closed.Reason);
         Assert.Equal(ErrorCodes.AvailabilityPollNotFound, groupless.Reason);
     }
+
+    private void AssertNothingAnnounced() =>
+        _announcer.Verify(
+            a => a.PrepareAsync(It.IsAny<FriendGroup>(), It.IsAny<string>(), It.IsAny<Event?>(), It.IsAny<CancellationToken>()),
+            Times.Never);
 }

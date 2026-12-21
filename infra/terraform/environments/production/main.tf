@@ -244,6 +244,32 @@ resource "google_cloud_scheduler_job" "service_status" {
   depends_on = [google_project_service.platform]
 }
 
+resource "google_cloud_scheduler_job" "notification_outbox" {
+  project          = var.project_id
+  region           = var.region
+  name             = "movie-picker-notification-outbox"
+  description      = "Sends the movie night notifications whose delivery right after their write did not finish. No retry: the next minute takes them again."
+  schedule         = "* * * * *"
+  time_zone        = "Europe/Paris"
+  attempt_deadline = "60s"
+
+  retry_config {
+    retry_count = 0
+  }
+
+  http_target {
+    http_method = "POST"
+    uri         = "${local.scheduled_pass_uri}/notification-outbox"
+
+    oidc_token {
+      service_account_email = google_service_account.scheduler.email
+      audience              = local.scheduler_oidc_audience
+    }
+  }
+
+  depends_on = [google_project_service.platform]
+}
+
 data "google_project" "this" {
   project_id = var.project_id
 }

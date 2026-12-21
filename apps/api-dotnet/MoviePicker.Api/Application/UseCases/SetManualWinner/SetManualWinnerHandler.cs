@@ -16,6 +16,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
     private readonly IWinnerAnnouncer _winnerAnnouncer;
     private readonly IWinnerRuntimes _winnerRuntimes;
     private readonly IAgeLimitedTitles _ageLimitedTitles;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<SetManualWinnerHandler> _logger;
     private readonly TimeProvider _clock;
 
@@ -27,6 +28,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         IWinnerAnnouncer winnerAnnouncer,
         IWinnerRuntimes winnerRuntimes,
         IAgeLimitedTitles ageLimitedTitles,
+        IUnitOfWork unitOfWork,
         ILogger<SetManualWinnerHandler> logger,
         TimeProvider clock)
     {
@@ -37,6 +39,7 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
         _winnerAnnouncer = winnerAnnouncer;
         _winnerRuntimes = winnerRuntimes;
         _ageLimitedTitles = ageLimitedTitles;
+        _unitOfWork = unitOfWork;
         _logger = logger;
         _clock = clock;
     }
@@ -84,10 +87,17 @@ public sealed class SetManualWinnerHandler : ISetManualWinnerHandler
             UpdatedAt = now
         };
 
-        await _eventRepository.UpdateAsync(updated, ct);
+        QueuedNotification? announcement = null;
+        await _unitOfWork.ExecuteAsync(
+            async token =>
+            {
+                await _eventRepository.UpdateAsync(updated, token);
+                announcement = await _winnerAnnouncer.QueueAsync(evt, winner.Title, WinnerPickMethod.Manual, userId, token);
+            },
+            ct);
         _logger.LogInformation("Manual winner set for event {EventId}, winner: {MovieId}", evt.Id, winner.Id);
 
-        await _winnerAnnouncer.AnnounceAsync(evt, winner.Title, WinnerPickMethod.Manual, userId, CancellationToken.None);
+        await _winnerAnnouncer.SendAsync([announcement]);
 
         var winnerPoster = _posterImageStore.ToPublicPosterPath(winner.PosterPath);
 

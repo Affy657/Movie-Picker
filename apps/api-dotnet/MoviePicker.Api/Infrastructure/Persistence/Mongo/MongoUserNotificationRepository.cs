@@ -16,31 +16,7 @@ public sealed class MongoUserNotificationRepository : IUserNotificationRepositor
 
     public async Task AddAsync(UserNotification notification, CancellationToken ct = default)
     {
-        var doc = new UserNotificationDocument
-        {
-            Id = ObjectId.GenerateNewId().ToString(),
-            UserId = notification.UserId,
-            Type = (int)notification.Type,
-            ActorHandle = notification.ActorHandle,
-            ActorDisplayName = notification.ActorDisplayName,
-            ActorAvatarId = notification.ActorAvatarId,
-            EventId = notification.EventId,
-            EventSlug = notification.EventSlug,
-            EventTitle = notification.EventTitle,
-            MovieTitle = notification.MovieTitle,
-            ListId = notification.ListId,
-            ListName = notification.ListName,
-            GroupId = notification.GroupId,
-            GroupName = notification.GroupName,
-            TmdbId = notification.TmdbId,
-            MediaType = notification.MediaType is { } mediaType ? MovieMapper.MediaTypeToString(mediaType) : null,
-            Providers = notification.Providers.Count == 0
-                ? null
-                : [.. notification.Providers.Select(provider => new StreamingProviderDocument { Name = provider.Name, LogoPath = provider.LogoPath })],
-            IsRead = false,
-            IsWithheld = notification.IsWithheld,
-            CreatedAt = notification.CreatedAt.UtcDateTime
-        };
+        var doc = UserNotificationDocumentMapper.ToDocument(notification with { IsRead = false }, ObjectId.GenerateNewId().ToString());
         await _collection.InsertOneAsync(doc, cancellationToken: ct);
     }
 
@@ -53,28 +29,7 @@ public sealed class MongoUserNotificationRepository : IUserNotificationRepositor
             .Skip(offset)
             .Limit(limit)
             .ToListAsync(ct);
-        return docs.ConvertAll(d => new UserNotification
-        {
-            Id = d.Id,
-            UserId = d.UserId,
-            Type = (UserNotificationType)d.Type,
-            ActorHandle = d.ActorHandle,
-            ActorDisplayName = d.ActorDisplayName,
-            ActorAvatarId = d.ActorAvatarId,
-            EventId = d.EventId,
-            EventSlug = d.EventSlug,
-            EventTitle = d.EventTitle,
-            MovieTitle = d.MovieTitle,
-            ListId = d.ListId,
-            ListName = d.ListName,
-            GroupId = d.GroupId,
-            GroupName = d.GroupName,
-            TmdbId = d.TmdbId,
-            MediaType = d.MediaType is null ? null : MovieMapper.ParseMediaType(d.MediaType),
-            Providers = d.Providers is null ? [] : [.. d.Providers.Select(provider => new StreamingProvider(provider.Name, provider.LogoPath))],
-            IsRead = d.IsRead,
-            CreatedAt = new DateTimeOffset(d.CreatedAt, TimeSpan.Zero)
-        });
+        return docs.ConvertAll(UserNotificationDocumentMapper.ToNotification);
     }
 
     public async Task<int> GetUnreadCountAsync(string userId, CancellationToken ct = default)

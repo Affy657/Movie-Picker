@@ -18,7 +18,7 @@ public sealed class WinnerAnnouncer : IWinnerAnnouncer
         _clock = clock;
     }
 
-    public Task AnnounceAsync(
+    public Task<QueuedNotification> QueueAsync(
         Event evt,
         string winnerTitle,
         WinnerPickMethod method,
@@ -43,11 +43,13 @@ public sealed class WinnerAnnouncer : IWinnerAnnouncer
                 Tag: $"wheel-{evt.Id}",
                 Url: FrontRoutes.EventDetail(evt.Slug)));
 
-        return _audience.NotifyParticipantsAsync(
+        return _audience.QueueForParticipantsAsync(
             message,
             exceptUserId: string.IsNullOrEmpty(pickedBy) ? evt.CreatorUserId : pickedBy,
-            ct: ct);
+            ct);
     }
+
+    public Task SendAsync(IEnumerable<QueuedNotification?> queued) => _audience.SendAsync(queued);
 
     private string PushBody(Event evt, string winnerTitle)
     {

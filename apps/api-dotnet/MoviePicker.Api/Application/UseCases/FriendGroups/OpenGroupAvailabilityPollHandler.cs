@@ -20,6 +20,7 @@ public sealed class OpenGroupAvailabilityPollHandler : IOpenGroupAvailabilityPol
     private readonly IUserRepository _users;
     private readonly EventAudienceNotifier _notifier;
     private readonly ISharedQuota _quota;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<OpenGroupAvailabilityPollHandler> _logger;
     private readonly TimeProvider _clock;
 
@@ -28,6 +29,7 @@ public sealed class OpenGroupAvailabilityPollHandler : IOpenGroupAvailabilityPol
         IUserRepository users,
         EventAudienceNotifier notifier,
         ISharedQuota quota,
+        IUnitOfWork unitOfWork,
         ILogger<OpenGroupAvailabilityPollHandler> logger,
         TimeProvider clock)
     {
@@ -35,6 +37,7 @@ public sealed class OpenGroupAvailabilityPollHandler : IOpenGroupAvailabilityPol
         _users = users;
         _notifier = notifier;
         _quota = quota;
+        _unitOfWork = unitOfWork;
         _logger = logger;
         _clock = clock;
     }
@@ -62,28 +65,42 @@ public sealed class OpenGroupAvailabilityPollHandler : IOpenGroupAvailabilityPol
             CreatedAt = now,
             ClosesAt = AvailabilityPoll.ClosingTimeOf(slots)
         };
-        if (!await _groups.OpenAvailabilityPollAsync(group.Id, poll, now, ct))
+        var announcement = await PrepareAnnouncementAsync(group, poll, ct);
+        var opened = false;
+        QueuedNotification? queued = null;
+        await _unitOfWork.ExecuteAsync(
+            async token =>
+            {
+                opened = await _groups.OpenAvailabilityPollAsync(group.Id, poll, now, token);
+                queued = opened && announcement is not null
+                    ? await _notifier.QueueForUsersAsync(announcement.Recipients, announcement.Message, token)
+                    : null;
+            },
+            ct);
+        if (!opened)
         {
             _ = await FriendGroupPolicy.RequireAsync(_groups, userId, groupId, ct);
             throw Errors.AvailabilityPollAlreadyOpen();
         }
 
-        await AnnounceAsync(group, poll, ct);
+        await _notifier.SendAsync(queued);
         return GroupAvailabilityPollResponse.From(group, poll, userId, now);
     }
 
-    private async Task AnnounceAsync(FriendGroup group, AvailabilityPoll poll, CancellationToken ct)
+    private sealed record PollAnnouncement(IReadOnlyList<string> Recipients, EventAudienceMessage Message);
+
+    private async Task<PollAnnouncement?> PrepareAnnouncementAsync(FriendGroup group, AvailabilityPoll poll, CancellationToken ct)
     {
         try
         {
             var recipients = GroupNightAnnouncer.Recipients(group, poll.AuthorUserId);
             if (recipients.Count == 0)
-                return;
+                return null;
             if (!await _quota.TryConsumeAsync(
                     AuthorQuotaScope, $"{poll.AuthorUserId}|{group.Id}", MaxAnnouncementsPerAuthorPerGroupPerDay, AuthorQuotaWindow, ct))
             {
                 _logger.LogInformation("Poll {PollId} of group {GroupId} was opened past the daily announcements", poll.Id, group.Id);
-                return;
+                return null;
             }
 
             var author = await _users.GetByIdAsync(poll.AuthorUserId, ct);
@@ -96,11 +113,12 @@ public sealed class OpenGroupAvailabilityPollHandler : IOpenGroupAvailabilityPol
             }.WithActor(author);
             var push = ServerCopy.Push.GroupPoll(author?.DisplayName, group.Name, poll.Slots.Count)
                 .ToMessage(tag: $"group-poll-{poll.Id}", url: FrontRoutes.Group(group.Id));
-            await _notifier.NotifyUsersAsync(recipients, new EventAudienceMessage(poll.Id, inbox, push), ct);
+            return new PollAnnouncement(recipients, new EventAudienceMessage(poll.Id, inbox, push));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "Group {GroupId} was not told about availability poll {PollId}", group.Id, poll.Id);
+            _logger.LogWarning(ex, "Group {GroupId} will not be told about availability poll {PollId}", group.Id, poll.Id);
+            return null;
         }
     }
 }

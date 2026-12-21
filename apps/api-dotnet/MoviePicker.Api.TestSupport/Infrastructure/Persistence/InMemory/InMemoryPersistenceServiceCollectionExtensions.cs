@@ -40,6 +40,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IYearReviewSnapshotRepository, InMemoryYearReviewSnapshotRepository>(services);
         Replace<IUsageCountRepository, InMemoryUsageCountRepository>(services);
         Replace<INotificationDedupRepository, InMemoryNotificationDedupRepository>(services);
+        Replace<INotificationOutboxRepository, InMemoryNotificationOutboxRepository>(services);
         Replace<IRateLimitCounterStore, InMemoryRateLimitCounterStore>(services);
         Replace<IDatabaseHealthProbe, InMemoryDatabaseHealthProbe>(services);
         Replace<IMigrationHistoryRepository, InMemoryMigrationHistoryRepository>(services);

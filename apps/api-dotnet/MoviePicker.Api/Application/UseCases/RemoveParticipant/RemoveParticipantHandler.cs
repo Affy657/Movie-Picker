@@ -75,9 +75,8 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
 
         EnsureMayRemoveFrom(evt);
         var keptOutUserId = isHost && !isSelfConnected ? participant.UserId : null;
-        var movieIds = await RemoveWithItsMoviesAsync(slug, evt.Id, participant, keptOutUserId, EnsureMayRemoveFrom, ct);
-        if (!string.IsNullOrEmpty(keptOutUserId))
-            await _audience.NotifyUsersAsync([keptOutUserId], RemovedMessage(evt), CancellationToken.None);
+        var (movieIds, notice) = await RemoveWithItsMoviesAsync(slug, evt.Id, participant, keptOutUserId, EnsureMayRemoveFrom, ct);
+        await _audience.SendAsync(notice);
 
         _logger.LogInformation(
             "Participant removed: {ParticipantId} from event {EventId} (byHost={IsHost}, selfConnected={IsSelf}, cascadedMovies={MovieCount})",
@@ -115,7 +114,7 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
             throw Errors.ParticipantsLockedWheel();
     }
 
-    private async Task<IReadOnlyList<string>> RemoveWithItsMoviesAsync(
+    private async Task<(IReadOnlyList<string> MovieIds, QueuedNotification? Notice)> RemoveWithItsMoviesAsync(
         string slug,
         string eventId,
         Participant participant,
@@ -124,6 +123,7 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
         CancellationToken ct)
     {
         IReadOnlyList<string> movieIds = [];
+        QueuedNotification? notice = null;
         await _unitOfWork.ExecuteAsync(
             async token =>
             {
@@ -145,9 +145,12 @@ public sealed class RemoveParticipantHandler : IRemoveParticipantHandler
                 var updated = (string.IsNullOrEmpty(keptOutUserId) ? current : current.KeepingOut(keptOutUserId))
                     .WithoutCoHost(participant.UserId);
                 await _eventRepository.UpdateAsync(updated with { UpdatedAt = _clock.GetUtcNow() }, token);
+                notice = string.IsNullOrEmpty(keptOutUserId)
+                    ? null
+                    : await _audience.QueueForUsersAsync([keptOutUserId], RemovedMessage(current), token);
             },
             ct);
-        return movieIds;
+        return (movieIds, notice);
     }
 
     private static EventAudienceMessage RemovedMessage(Event evt) => new(
