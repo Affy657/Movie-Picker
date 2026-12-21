@@ -7,6 +7,7 @@ using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure.Web;
 
+[Collection(ActivityListenerCollection.Name)]
 public sealed class CacheSentrySpansTests : IDisposable
 {
     private static readonly AsyncLocal<bool> LookupFromThisTest = new();

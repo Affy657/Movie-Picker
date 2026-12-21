@@ -9,6 +9,7 @@ using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure.Observability;
 
+[Collection(ActivityListenerCollection.Name)]
 public sealed class OpenTelemetrySetupTests
 {
     private static IConfiguration ConfigurationOf(params (string Key, string Value)[] values) =>
