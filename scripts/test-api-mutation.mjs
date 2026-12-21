@@ -26,10 +26,15 @@ const stryker = spawnSync(
     'stryker-config.json',
     '--output',
     outputDirectory,
+    '--log-to-file',
     ...strykerArgs,
     ...(measuresAnotherZone ? ['--break-at', '0'] : []),
   ],
-  { cwd: apiDirectory, stdio: 'inherit', env: { ...process.env, MutationTestingRun: 'true' } }
+  {
+    cwd: apiDirectory,
+    stdio: 'inherit',
+    env: { ...process.env, MutationTestingRun: 'true', DOTNET_ROLL_FORWARD: 'LatestMajor' },
+  }
 );
 if (stryker.status === null) process.exit(1);
 if (measuresAnotherZone) process.exit(stryker.status);
