@@ -120,7 +120,9 @@ OAuth) restent lues. Ctrl+C arrête l'ensemble.
 
 - **Le premier lancement télécharge la CLI Aspire** (180 Mo, par `dnx`, à la version des paquets de
   l'AppHost) : elle porte l'orchestrateur et le tableau de bord. Un poste qui a déjà la commande
-  `aspire` s'en sert.
+  `aspire` s'en sert. Elle envoie des statistiques d'usage à Microsoft, que coupe la variable
+  d'environnement `ASPIRE_CLI_TELEMETRY_OPTOUT=true` ; le tableau de bord n'en envoie pas, le profil
+  de lancement le règle.
 - **Le tableau de bord** est sur `http://localhost:15180`, le lien affiché au lancement porte son
   jeton de connexion. L'API y envoie ses traces (toutes, sans échantillonnage), ses métriques et ses
   journaux, chaque journal relié à sa trace. La page des traces montre aussi les lectures de fond de
