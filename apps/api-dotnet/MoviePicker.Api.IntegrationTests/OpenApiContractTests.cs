@@ -24,7 +24,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
     [
         "newfollower", "movieadded", "moviepicked", "participantjoined", "eventdeleted", "eventreminder1h",
         "eventreminder24h", "eventinvitation", "eventpending", "moviepickedmanually",
-        "letterboxdreconciliationpending", "eventdatechanged", "ratingreminder", "listinvitation", "groupinvitation", "groupnight", "removedfromevent", "hostrolereceived", "grouppoll", "yearreview", "streamingarrival"
+        "letterboxdreconciliationpending", "eventdatechanged", "ratingreminder", "listinvitation", "groupinvitation", "groupnight", "removedfromevent", "hostrolereceived", "grouppoll", "yearreview", "streamingarrival", "photoreported", "accountcreated"
     ];
 
     private static readonly string[] Lifecycles = ["upcoming", "live", "pending", "finished"];
@@ -278,6 +278,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
             ],
             EnumOf(schemas, "AdminAuditEntryResponse", "action"));
         Assert.Equal(["avatar", "banner"], EnumOf(schemas, "AdminPhotoReportResponse", "photo"));
+        Assert.Equal(["avatar", "banner"], EnumOf(schemas, "UserNotificationItem", "reportedPhoto"));
         Assert.Equal(NotificationTypes, EnumOf(schemas, "AdminFailedNotificationResponse", "type"));
         Assert.Equal(["timeout", "conflict", "unreachable", "unexpected"], EnumOf(schemas, "AdminFailedNotificationResponse", "lastError"));
         Assert.Equal(["browser", "server"], EnumOf(schemas, "AdminFunnelStepResponse", "source"));

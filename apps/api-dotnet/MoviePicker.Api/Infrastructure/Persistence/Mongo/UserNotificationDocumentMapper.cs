@@ -1,4 +1,5 @@
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 
 namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 
@@ -22,6 +23,7 @@ public static class UserNotificationDocumentMapper
         GroupName = notification.GroupName,
         TmdbId = notification.TmdbId,
         MediaType = notification.MediaType is { } mediaType ? MovieMapper.MediaTypeToString(mediaType) : null,
+        ReportedPhoto = notification.ReportedPhoto is { } photo ? ReportedPhotos.CodeOf(photo) : null,
         Providers = notification.Providers.Count == 0
             ? null
             : [.. notification.Providers.Select(provider => new StreamingProviderDocument { Name = provider.Name, LogoPath = provider.LogoPath })],
@@ -48,6 +50,7 @@ public static class UserNotificationDocumentMapper
         GroupName = document.GroupName,
         TmdbId = document.TmdbId,
         MediaType = document.MediaType is null ? null : MovieMapper.ParseMediaType(document.MediaType),
+        ReportedPhoto = ReportedPhotos.Parse(document.ReportedPhoto),
         Providers = document.Providers is null ? [] : [.. document.Providers.Select(provider => new StreamingProvider(provider.Name, provider.LogoPath))],
         IsRead = document.IsRead,
         IsWithheld = document.IsWithheld,

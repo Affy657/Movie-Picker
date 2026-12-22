@@ -599,6 +599,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<GroupWatchlistReader>();
         services.AddScoped<IUsageRecorder, UsageRecorder>();
         services.AddScoped<IAdminAuditJournal, AdminAuditJournal>();
+        services.AddScoped<IAdminAlerts, AdminAlerts>();
         services.AddScoped<AdminPasskeyChanges>();
         services.AddScoped<ModerationNotices>();
         services.AddSingleton<ICspViolationSink>(provider =>

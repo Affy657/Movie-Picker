@@ -74,6 +74,7 @@ public sealed class PasskeySignUpHandlerTests
         Assert.Equal(PasskeyAuthenticator.ICloudKeychain, passkey.Authenticator);
         Assert.Equal("Chrome", passkey.Browser);
         _kit.Mailer.Verify(m => m.SendAsync(It.Is<User>(u => u.Id == user.Id), "en", It.IsAny<CancellationToken>()), Times.Once);
+        _kit.AdminAlerts.Verify(a => a.AccountCreatedAsync(It.Is<User>(u => u.Id == user.Id), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -96,6 +97,7 @@ public sealed class PasskeySignUpHandlerTests
         await Assert.ThrowsAsync<BadRequestException>(() => Finish(options.Token, "garbage"));
 
         Assert.Null(await _kit.Users.GetByEmailAsync("nina@example.com"));
+        _kit.AdminAlerts.VerifyNoOtherCalls();
     }
 
     [Fact]

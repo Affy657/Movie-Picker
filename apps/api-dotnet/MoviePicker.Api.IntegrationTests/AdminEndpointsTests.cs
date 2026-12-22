@@ -36,6 +36,8 @@ public sealed partial class AdminEndpointsTests : IClassFixture<MoviePickerAppli
     {
         private readonly ConcurrentDictionary<string, bool> _ids = new(StringComparer.Ordinal);
 
+        public IReadOnlyCollection<string> AdminUserIds => [.. _ids.Keys];
+
         public void Add(string userId) => _ids[userId] = true;
 
         public bool IsAdmin(string? userId) => userId is not null && _ids.ContainsKey(userId);

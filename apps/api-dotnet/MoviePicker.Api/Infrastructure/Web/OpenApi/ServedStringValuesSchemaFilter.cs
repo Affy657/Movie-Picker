@@ -30,7 +30,11 @@ public sealed class ServedStringValuesSchemaFilter : ISchemaFilter
 
     private static readonly Dictionary<Type, Dictionary<string, string[]>> ValuesByMember = new()
     {
-        [typeof(UserNotificationItem)] = new() { [nameof(UserNotificationItem.Type)] = NotificationTypes },
+        [typeof(UserNotificationItem)] = new()
+        {
+            [nameof(UserNotificationItem.Type)] = NotificationTypes,
+            [nameof(UserNotificationItem.ReportedPhoto)] = [ReportedPhotos.Avatar, ReportedPhotos.Banner]
+        },
         [typeof(NotificationTypePreference)] = new() { [nameof(NotificationTypePreference.Type)] = NotificationTypes },
         [typeof(NotificationTypePreferencePatch)] = new() { [nameof(NotificationTypePreferencePatch.Type)] = NotificationTypes },
         [typeof(ExportedNotification)] = new() { [nameof(ExportedNotification.Type)] = NotificationTypes },

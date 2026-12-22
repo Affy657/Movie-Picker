@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Avatars;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.Shared;
@@ -19,6 +20,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
     private readonly IAuthSessionInvalidator _sessions;
     private readonly IPushSubscriptionRepository _pushSubscriptions;
     private readonly IAdminDirectory _admins;
+    private readonly IAdminAlerts _adminAlerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<OAuthLoginHandler> _logger;
 
@@ -29,7 +31,8 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         IPushSubscriptionRepository pushSubscriptions,
         IAdminDirectory admins,
         TimeProvider clock,
-        ILogger<OAuthLoginHandler> logger)
+        ILogger<OAuthLoginHandler> logger,
+        IAdminAlerts adminAlerts)
     {
         _users = users;
         _photoImporter = photoImporter;
@@ -38,6 +41,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         _admins = admins;
         _clock = clock;
         _logger = logger;
+        _adminAlerts = adminAlerts;
     }
 
     public async Task<OAuthOutcome> HandleAsync(ExternalLoginInfo info, string? accessToken = null, CancellationToken ct = default)
@@ -110,6 +114,8 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
             createdUser = await _photoImporter.ImportAsync(createdUser, info, accessToken, ct);
         _logger.LogInformation(
             "OAuth login: created account via {Provider} (userId={UserId})", info.Provider, createdUser.Id);
+        if (isNewAccount)
+            await _adminAlerts.AccountCreatedAsync(createdUser, ct);
         return new OAuthOutcome { Kind = OAuthOutcomeKind.SignedIn, User = createdUser, IsNewAccount = isNewAccount };
     }
 

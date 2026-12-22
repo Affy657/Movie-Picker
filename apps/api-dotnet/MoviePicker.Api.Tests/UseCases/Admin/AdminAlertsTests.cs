@@ -1,0 +1,254 @@
+using Microsoft.Extensions.Logging;
+using Moq;
+using MoviePicker.Api.Application;
+using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
+using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
+using MoviePicker.Api.Infrastructure.Persistence.InMemory;
+using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.Logging;
+using Xunit;
+
+namespace MoviePicker.Api.Tests.UseCases.Admin;
+
+public sealed class AdminAlertsTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 22, 11, 0, 0, TimeSpan.Zero);
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    private sealed class ListedAdmins(params string[] ids) : IAdminDirectory
+    {
+        public IReadOnlyCollection<string> AdminUserIds { get; } = ids;
+
+        public bool IsAdmin(string? userId) => userId is not null && ids.Contains(userId);
+    }
+
+    private readonly InMemoryUserRepository _users = new();
+    private readonly InMemoryUserNotificationRepository _notifications = new();
+    private readonly InMemoryPushSubscriptionRepository _pushSubscriptions = new();
+    private readonly Mock<IPushNotificationSender> _push = new();
+    private readonly List<PushMessage> _pushed = [];
+    private readonly RecordingSharedQuota _quota = new();
+    private readonly CapturingLogger<AdminAlerts> _logs = new();
+
+    public AdminAlertsTests()
+    {
+        _push.Setup(p => p.SendAsync(It.IsAny<PushSubscription>(), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()))
+            .Callback<PushSubscription, PushMessage, CancellationToken>((_, message, _) => _pushed.Add(message))
+            .ReturnsAsync(true);
+    }
+
+    private AdminAlerts Alerts(params string[] adminIds) => new(
+        new ListedAdmins(adminIds),
+        _users,
+        _notifications,
+        _pushSubscriptions,
+        _push.Object,
+        new InMemoryNotificationDedupRepository(),
+        _quota,
+        new FixedClock(Now),
+        _logs);
+
+    private async Task<User> UserAsync(
+        string handle,
+        string displayName,
+        Dictionary<UserNotificationType, bool>? preferences = null,
+        DateTimeOffset? guestExpiresAt = null)
+    {
+        var user = await _users.AddAsync(new User
+        {
+            Email = handle + "@example.test",
+            DisplayName = displayName,
+            Handle = handle,
+            AvatarId = "bolt",
+            IsProfilePublic = true,
+            GuestExpiresAt = guestExpiresAt,
+            NotificationPreferences = preferences ?? [],
+            CreatedAt = Now,
+            UpdatedAt = Now
+        });
+        await _pushSubscriptions.UpsertAsync(new PushSubscription
+        {
+            UserId = user.Id,
+            Endpoint = "https://push.example.test/" + user.Id,
+            P256dh = "key",
+            Auth = "auth",
+            CreatedAt = Now
+        });
+        return user;
+    }
+
+    private async Task<UserNotification> SingleNotificationOfAsync(User user) =>
+        Assert.Single(await _notifications.ListByUserIdAsync(user.Id));
+
+    [Fact]
+    public async Task PhotoReported_TellsEveryAdministratorInTheInboxAndByPush()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var owner = await UserAsync("marco_b", "Marco B.");
+
+        await Alerts(admin.Id).PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
+
+        var notification = await SingleNotificationOfAsync(admin);
+        Assert.Equal(UserNotificationType.PhotoReported, notification.Type);
+        Assert.Equal("marco_b", notification.ActorHandle);
+        Assert.Equal("Marco B.", notification.ActorDisplayName);
+        Assert.Equal(ReportedPhotoKind.Avatar, notification.ReportedPhoto);
+        Assert.False(notification.IsRead);
+        Assert.Equal(Now, notification.CreatedAt);
+        var pushed = Assert.Single(_pushed);
+        Assert.Equal("Photo signalée", pushed.Title);
+        Assert.Equal("La photo de profil de @marco_b a été signalée.", pushed.Body);
+        Assert.Equal(FrontRoutes.Admin, pushed.Url);
+    }
+
+    [Fact]
+    public async Task PhotoReported_Banner_NamesTheBanner()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var owner = await UserAsync("marco_b", "Marco B.");
+
+        await Alerts(admin.Id).PhotoReportedAsync(owner, ReportedPhotoKind.Banner, "report-1");
+
+        Assert.Equal(ReportedPhotoKind.Banner, (await SingleNotificationOfAsync(admin)).ReportedPhoto);
+        Assert.Equal("La bannière de @marco_b a été signalée.", Assert.Single(_pushed).Body);
+    }
+
+    [Fact]
+    public async Task PhotoReported_TheSameReportTwice_TellsOnlyOnce()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var owner = await UserAsync("marco_b", "Marco B.");
+        var alerts = Alerts(admin.Id);
+
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
+
+        await SingleNotificationOfAsync(admin);
+        Assert.Single(_pushed);
+    }
+
+    [Fact]
+    public async Task AccountCreated_TellsEveryAdministratorWhoSignedUp()
+    {
+        var first = await UserAsync("ad", "AD");
+        var second = await UserAsync("co", "Co-admin");
+        var account = await UserAsync("lea_m", "Léa Moreau");
+
+        await Alerts(first.Id, second.Id).AccountCreatedAsync(account);
+
+        foreach (var admin in new[] { first, second })
+        {
+            var notification = await SingleNotificationOfAsync(admin);
+            Assert.Equal(UserNotificationType.AccountCreated, notification.Type);
+            Assert.Equal("lea_m", notification.ActorHandle);
+            Assert.Null(notification.ReportedPhoto);
+        }
+        Assert.All(_pushed, pushed =>
+        {
+            Assert.Equal("Nouveau compte", pushed.Title);
+            Assert.Equal("Léa Moreau a créé un compte.", pushed.Body);
+            Assert.Equal(FrontRoutes.Admin, pushed.Url);
+        });
+        Assert.Equal(2, _pushed.Count);
+    }
+
+    [Fact]
+    public async Task AccountCreated_Guest_TellsNobody()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var guest = await UserAsync("invite", "Invité", guestExpiresAt: Now.AddDays(90));
+
+        await Alerts(admin.Id).AccountCreatedAsync(guest);
+
+        Assert.Empty(await _notifications.ListByUserIdAsync(admin.Id));
+        Assert.Empty(_pushed);
+        Assert.Empty(_quota.Calls);
+    }
+
+    [Fact]
+    public async Task AccountCreated_TheAdministratorThemselves_IsNotToldAboutTheirOwnAccount()
+    {
+        var admin = await UserAsync("ad", "AD");
+
+        await Alerts(admin.Id).AccountCreatedAsync(admin);
+
+        Assert.Empty(await _notifications.ListByUserIdAsync(admin.Id));
+        Assert.Empty(_pushed);
+    }
+
+    [Fact]
+    public async Task Alert_AdministratorWhoTurnedTheTypeOff_GetsNothing()
+    {
+        var admin = await UserAsync("ad", "AD", new Dictionary<UserNotificationType, bool>
+        {
+            [UserNotificationType.AccountCreated] = false
+        });
+        var owner = await UserAsync("marco_b", "Marco B.");
+
+        var alerts = Alerts(admin.Id);
+        await alerts.AccountCreatedAsync(owner);
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
+
+        var notification = await SingleNotificationOfAsync(admin);
+        Assert.Equal(UserNotificationType.PhotoReported, notification.Type);
+    }
+
+    [Fact]
+    public async Task Alert_AdministratorIdWithoutAccount_IsSkipped()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var account = await UserAsync("lea_m", "Léa Moreau");
+
+        await Alerts("665f000000000000000000ff", admin.Id).AccountCreatedAsync(account);
+
+        await SingleNotificationOfAsync(admin);
+    }
+
+    [Fact]
+    public async Task Alert_NoAdministrator_ConsumesNoQuota()
+    {
+        var account = await UserAsync("lea_m", "Léa Moreau");
+
+        await Alerts().AccountCreatedAsync(account);
+
+        Assert.Empty(_quota.Calls);
+    }
+
+    [Fact]
+    public async Task Alert_IsCappedPerKindAndPerDay()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var account = await UserAsync("lea_m", "Léa Moreau");
+        _quota.Allows = false;
+
+        await Alerts(admin.Id).AccountCreatedAsync(account);
+
+        var call = Assert.Single(_quota.Calls);
+        Assert.Equal(AdminAlerts.QuotaScope, call.Scope);
+        Assert.Equal("accountcreated", call.Subject);
+        Assert.Equal(AdminAlerts.MaxAlertsPerDayAndKind, call.Limit);
+        Assert.Equal(TimeSpan.FromDays(1), call.Window);
+        Assert.Empty(await _notifications.ListByUserIdAsync(admin.Id));
+        Assert.Contains(_logs.Entries, entry => entry.Level == LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task Alert_FailingPush_IsLoggedAndNeverThrown()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var account = await UserAsync("lea_m", "Léa Moreau");
+        _push.Setup(p => p.SendAsync(It.IsAny<PushSubscription>(), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("push service down"));
+
+        await Alerts(admin.Id).AccountCreatedAsync(account);
+
+        await SingleNotificationOfAsync(admin);
+        Assert.Contains(_logs.Entries, entry => entry.Level == LogLevel.Error);
+    }
+}

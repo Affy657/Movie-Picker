@@ -66,6 +66,7 @@ function announcedYear(item: UserNotificationItem): number {
 }
 
 function notifDestination(item: UserNotificationItem): string | null {
+  if (item.type === 'photoreported' || item.type === 'accountcreated') return ROUTES.admin;
   if (item.type === 'newfollower')
     return item.actorHandle ? ROUTES.profile(item.actorHandle) : null;
   if (item.type === 'listinvitation') return ROUTES.lists;
@@ -81,6 +82,7 @@ function notifDestination(item: UserNotificationItem): string | null {
 
 const NOTIFICATION_TEXT_KEYS = {
   newfollower: { plain: 'notifications.newFollowerText' },
+  accountcreated: { plain: 'notifications.accountCreatedText' },
   participantjoined: {
     plain: 'notifications.participantJoinedText',
     grouped: 'notifications.participantJoinedGroupedText',
@@ -142,6 +144,10 @@ function streamingArrivalTitle(item: UserNotificationItem) {
 }
 
 function textKey(item: UserNotificationItem, withinEventGroup: boolean): TranslationKey | null {
+  if (item.type === 'photoreported')
+    return item.reportedPhoto === 'banner'
+      ? 'notifications.bannerReportedText'
+      : 'notifications.avatarReportedText';
   if (item.type === 'streamingarrival')
     return item.groupId
       ? 'notifications.streamingArrivalGroupText'
@@ -163,6 +169,7 @@ function notifText(
 
   return renderNotificationText(t(key), {
     name: item.actorDisplayName ?? '',
+    handle: item.actorHandle ? `@${item.actorHandle}` : (item.actorDisplayName ?? ''),
     movie: item.movieTitle ?? '',
     eventTitle: item.eventTitle ?? '',
     listName: item.listName ?? '',
@@ -175,7 +182,7 @@ function notifText(
 }
 
 function NotifIcon({ item }: Readonly<{ item: UserNotificationItem }>) {
-  if (item.actorDisplayName)
+  if (item.actorDisplayName && item.type !== 'photoreported')
     return (
       <Avatar
         avatarId={item.actorAvatarId ?? undefined}

@@ -8,6 +8,8 @@ public sealed class ConfiguredAdminDirectory(IOptions<MoviePickerOptions> option
 {
     private readonly IReadOnlySet<string> _adminUserIds = options.Value.AdminUserIds;
 
+    public IReadOnlyCollection<string> AdminUserIds { get; } = [.. options.Value.AdminUserIds.Order(StringComparer.Ordinal)];
+
     public bool IsAdmin(string? userId) => !string.IsNullOrEmpty(userId) && _adminUserIds.Contains(userId);
 
     public static IReadOnlySet<string> ParseIds(string? configured) =>

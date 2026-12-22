@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Alertes d’administration** : le compte administrateur reçoit une notification quand une photo est signalée ou qu’un compte est créé, et peut couper chacune dans ses réglages.
+
 ## [1.91.0] - 2026-12-22
 
 ### Added

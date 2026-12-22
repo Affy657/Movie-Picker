@@ -4,6 +4,7 @@ using MongoDB.Bson;
 using MoviePicker.Api.Application.Avatars;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth.OAuth;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -250,7 +251,8 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
             scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>(),
             scope.ServiceProvider.GetRequiredService<IAdminDirectory>(),
             TimeProvider.System,
-            NullLogger<OAuthLoginHandler>.Instance);
+            NullLogger<OAuthLoginHandler>.Instance,
+            scope.ServiceProvider.GetRequiredService<IAdminAlerts>());
 
         var outcome = await loser.HandleAsync(GoogleSignIn(subject, winner.Email));
 
@@ -277,7 +279,8 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
             scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>(),
             scope.ServiceProvider.GetRequiredService<IAdminDirectory>(),
             TimeProvider.System,
-            NullLogger<OAuthLoginHandler>.Instance);
+            NullLogger<OAuthLoginHandler>.Instance,
+            scope.ServiceProvider.GetRequiredService<IAdminAlerts>());
 
         var outcome = await loser.HandleAsync(GoogleSignIn(subject, winner.Email));
 

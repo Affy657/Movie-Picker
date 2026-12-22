@@ -28,6 +28,12 @@ vi.mock('@/features/notifications/api/notificationsApi', () => ({
   patchNotificationPreferences: vi.fn(),
 }));
 
+const authState = vi.hoisted(() => ({ isAdmin: false }));
+
+vi.mock('@/features/auth/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { isAdmin: authState.isAdmin } }),
+}));
+
 vi.mock('@/shared/hooks/usePwaInstall', () => ({
   usePwaInstallClick: vi.fn(),
   isIosRuntime: vi.fn(() => false),
@@ -86,11 +92,14 @@ const allPrefs: NotificationPreferences = {
     { type: 'letterboxdreconciliationpending', enabled: true },
     { type: 'ratingreminder', enabled: true },
     { type: 'streamingarrival', enabled: true },
+    { type: 'photoreported', enabled: true },
+    { type: 'accountcreated', enabled: false },
   ],
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  authState.isAdmin = false;
   mockInstallClick.mockReturnValue(installState());
   mockFetchPrefs.mockResolvedValue(allPrefs);
   vi.mocked(isIosRuntime).mockReturnValue(false);
@@ -102,6 +111,36 @@ afterEach(() => {
 });
 
 describe('NotificationsSection', () => {
+  it('keeps the administration preferences away from members', async () => {
+    mockUsePush.mockReturnValue(pushState());
+
+    render(<NotificationsSection />);
+
+    await screen.findByRole('switch', { name: 'notifications.prefNewFollower' });
+    expect(
+      screen.queryByRole('heading', { name: 'notifications.groupAdmin' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('switch', { name: 'notifications.prefPhotoReported' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('offers an administrator a last group for reported photos and new accounts', async () => {
+    authState.isAdmin = true;
+    mockUsePush.mockReturnValue(pushState());
+
+    render(<NotificationsSection />);
+
+    expect(
+      await screen.findByRole('switch', { name: 'notifications.prefPhotoReported' })
+    ).toBeChecked();
+    expect(
+      screen.getByRole('switch', { name: 'notifications.prefAccountCreated' })
+    ).not.toBeChecked();
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings.at(-1)).toBe('notifications.groupAdmin');
+  });
+
   it('shows the unsupported hint instead of the push toggle when push is unavailable', () => {
     mockUsePush.mockReturnValue(pushState({ supported: false, permission: 'unsupported' }));
 

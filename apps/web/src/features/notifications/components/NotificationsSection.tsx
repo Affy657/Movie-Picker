@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import clsx from 'clsx';
 import { AlertTriangle, Bell, BellOff } from 'lucide-react';
+import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
 import {
   fetchNotificationPreferences,
@@ -45,6 +46,8 @@ const PREF_LABEL_KEYS: Readonly<Record<NotificationTypeKey, TranslationKey>> = {
   hostrolereceived: 'notifications.prefHostRoleReceived',
   newfollower: 'notifications.prefNewFollower',
   letterboxdreconciliationpending: 'notifications.prefLetterboxdReconciliationPending',
+  photoreported: 'notifications.prefPhotoReported',
+  accountcreated: 'notifications.prefAccountCreated',
 };
 
 interface PrefGroup {
@@ -85,6 +88,11 @@ const PREF_GROUPS: readonly PrefGroup[] = [
     ],
   },
 ];
+
+const ADMIN_PREF_GROUP: PrefGroup = {
+  legendKey: 'notifications.groupAdmin',
+  types: ['photoreported', 'accountcreated'],
+};
 
 function NotificationsUnsupported() {
   const { t } = useTranslation();
@@ -189,6 +197,7 @@ export default function NotificationsSection({ onSaved }: Readonly<{ onSaved?: (
     subscribe,
     unsubscribe,
   } = usePushNotifications();
+  const { user } = useAuth();
 
   const [prefs, setPrefs] = useState<Preferences | null>(null);
   const [saving, setSaving] = useState(false);
@@ -272,7 +281,7 @@ export default function NotificationsSection({ onSaved }: Readonly<{ onSaved?: (
       )}
 
       {prefs &&
-        PREF_GROUPS.map((group) => (
+        (user?.isAdmin ? [...PREF_GROUPS, ADMIN_PREF_GROUP] : PREF_GROUPS).map((group) => (
           <PreferenceGroup
             key={group.legendKey}
             group={group}

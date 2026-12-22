@@ -72,6 +72,10 @@ public sealed class UserNotificationDocument
     [BsonIgnoreIfNull]
     public List<StreamingProviderDocument>? Providers { get; set; }
 
+    [BsonElement("reportedPhoto")]
+    [BsonIgnoreIfNull]
+    public string? ReportedPhoto { get; set; }
+
     [BsonElement("isRead")]
     public bool IsRead { get; set; }
 

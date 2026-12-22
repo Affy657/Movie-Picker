@@ -22,6 +22,7 @@ function item(overrides: Partial<UserNotificationItem>): UserNotificationItem {
     movieTmdbId: null,
     movieMediaType: null,
     providers: [],
+    reportedPhoto: null,
     isRead: false,
     createdAt: '2026-01-01T00:00:00Z',
     ...overrides,

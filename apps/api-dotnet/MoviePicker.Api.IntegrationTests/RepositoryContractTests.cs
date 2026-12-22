@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using Xunit;
 
 namespace MoviePicker.Api.IntegrationTests;
@@ -20,6 +21,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     private static readonly DateTimeOffset Now = new(2026, 9, 15, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset NotifiedAt = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero).AddHours(-12);
 
     private static Event NewEvent(string title) => new()
     {
@@ -336,11 +338,31 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             UserId = userId,
             Type = UserNotificationType.EventPending,
             EventId = eventId,
-            CreatedAt = Now.AddDays(-7)
+            CreatedAt = NotifiedAt.AddDays(-7)
         });
 
-        Assert.True(await notifications.ExistsSinceAsync(userId, UserNotificationType.EventPending, eventId, Now.AddDays(-8)));
-        Assert.False(await notifications.ExistsSinceAsync(userId, UserNotificationType.EventPending, eventId, Now.AddDays(-1)));
+        Assert.True(await notifications.ExistsSinceAsync(userId, UserNotificationType.EventPending, eventId, NotifiedAt.AddDays(-8)));
+        Assert.False(await notifications.ExistsSinceAsync(userId, UserNotificationType.EventPending, eventId, NotifiedAt.AddDays(-1)));
+    }
+
+    [Fact]
+    public async Task PhotoReportedNotifications_KeepWhichPhotoWasReported()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<IUserNotificationRepository>();
+        var userId = ObjectId.GenerateNewId().ToString();
+        await notifications.AddAsync(new UserNotification
+        {
+            UserId = userId,
+            Type = UserNotificationType.PhotoReported,
+            ActorHandle = "marco_b",
+            ReportedPhoto = ReportedPhotoKind.Banner,
+            CreatedAt = NotifiedAt
+        });
+
+        var stored = Assert.Single(await notifications.ListByUserIdAsync(userId));
+
+        Assert.Equal((UserNotificationType.PhotoReported, ReportedPhotoKind.Banner), (stored.Type, stored.ReportedPhoto));
     }
 
     [Fact]
@@ -357,7 +379,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             TmdbId = 95396,
             MediaType = MovieMediaType.Tv,
             Providers = [new StreamingProvider("Apple TV+", "https://image.tmdb.org/t/p/w92/apple.png"), new StreamingProvider("Canal+", null)],
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         });
 
         var stored = Assert.Single(await notifications.ListByUserIdAsync(userId));
@@ -444,7 +466,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             Type = UserNotificationType.ListInvitation,
             ListId = list,
             ListName = "Halloween",
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         };
         await notifications.AddAsync(Invitation(lea, listId));
         await notifications.AddAsync(Invitation(sam, listId));
@@ -476,7 +498,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             Type = UserNotificationType.ListInvitation,
             ListId = list,
             ListName = "Halloween",
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         };
         await notifications.AddAsync(Invitation(lea, first));
         await notifications.AddAsync(Invitation(sam, second));
@@ -503,7 +525,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             Type = UserNotificationType.GroupInvitation,
             GroupId = group,
             GroupName = "Les cinéphiles",
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         };
         await notifications.AddAsync(Invitation(lea, groupId));
         await notifications.AddAsync(Invitation(sam, groupId));
@@ -515,7 +537,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             Type = UserNotificationType.ListInvitation,
             ListId = groupId,
             ListName = "Halloween",
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         });
 
         var stored = Assert.Single(await notifications.ListByUserIdAsync(lea));
@@ -546,7 +568,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             Type = UserNotificationType.GroupInvitation,
             GroupId = group,
             GroupName = "Les cinéphiles",
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         };
         await notifications.AddAsync(Invitation(lea, first));
         await notifications.AddAsync(Invitation(sam, second));
@@ -572,14 +594,14 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             Type = UserNotificationType.EventInvitation,
             EventId = eventId,
             IsWithheld = true,
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         });
         await notifications.AddAsync(new UserNotification
         {
             UserId = deliveredTo,
             Type = UserNotificationType.EventInvitation,
             EventId = eventId,
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         });
 
         Assert.Empty(await notifications.ListByUserIdAsync(withheldFor));
@@ -605,7 +627,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             UserId = userId,
             Type = UserNotificationType.NewFollower,
             ActorHandle = actor,
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         });
 
         Assert.True(await notifications.ExistsFromActorAsync(userId, UserNotificationType.NewFollower, actor));
@@ -1650,7 +1672,7 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
             ActorHandle = handle,
             ActorDisplayName = "Parti",
             ActorAvatarId = "fox",
-            CreatedAt = Now
+            CreatedAt = NotifiedAt
         });
 
         Assert.Equal(1, await notifications.AnonymizeActorAsync(handle, "Compte supprimé"));
