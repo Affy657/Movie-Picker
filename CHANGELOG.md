@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Des affiches de la même taille sur l’accueil** : toutes les rangées de films montrent leurs affiches à la même taille, et « Les plus proposés » se présente comme le Top 10.
+
 ## [1.90.0] - 2026-12-22
 
 ### Added

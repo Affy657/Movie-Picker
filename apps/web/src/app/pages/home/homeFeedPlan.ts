@@ -32,8 +32,6 @@ export interface HeadingWords {
 
 export type Heading = (words: HeadingWords) => string;
 
-export type RailFormat = 'large' | 'medium' | 'small';
-
 export interface RecommendationSeed {
   tmdbId: number;
   mediaType?: MovieMediaType;
@@ -48,7 +46,6 @@ export interface ShowcaseRowPlan extends RowBase {
   kind: 'showcase';
   query: ShowcaseQuery;
   heading: Heading;
-  format: RailFormat;
   numbered?: boolean;
   cover?: boolean;
   seeAllTo?: string;
@@ -188,14 +185,13 @@ function spotlight(
   };
 }
 
-function themeRow(theme: ShowcaseTheme, format: RailFormat, cover = false): ShowcaseRowPlan {
+function themeRow(theme: ShowcaseTheme, cover = false): ShowcaseRowPlan {
   return {
     kind: 'showcase',
     key: `theme-${theme}`,
     query: { section: 'theme', theme },
     heading: ({ theme: label }) => label(theme),
-    format,
-    cover: cover && format !== 'large',
+    cover,
     seeAllTo: ROUTES.showcaseTheme(theme),
   };
 }
@@ -206,19 +202,17 @@ function providerRow(provider: ShowcaseProvider, cover = true): ShowcaseRowPlan 
     key: `provider-${provider}`,
     query: { section: 'provider', provider },
     heading: ({ t, provider: label }) => t('home.feed.onProvider', { provider: label(provider) }),
-    format: 'medium',
     cover,
     seeAllTo: homeWith({ provider }),
   };
 }
 
-function genreRow(genre: number, format: RailFormat = 'medium'): ShowcaseRowPlan {
+function genreRow(genre: number): ShowcaseRowPlan {
   return {
     kind: 'showcase',
     key: `genre-${genre}`,
     query: { section: 'trending', genreIds: [genre] },
     heading: ({ genre: label }) => label(genre),
-    format,
     seeAllTo: homeWith({ genre }),
   };
 }
@@ -236,7 +230,6 @@ function recommendationRow(seed: RecommendationSeed, index: number): ShowcaseRow
       seed.title
         ? t('showcase.sections.becauseYouLiked', { title: seed.title })
         : t('showcase.sections.recommendedTab'),
-    format: 'medium',
     seeAllTo: ROUTES.showcaseRecommendations(seed.tmdbId, seed.mediaType),
   };
 }
@@ -312,7 +305,6 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
       key: 'now-playing',
       query: { section: 'now-playing' },
       heading: ({ t }) => t('showcase.sections.nowPlayingTitle'),
-      format: 'large',
       seeAllTo: ROUTES.showcaseNowPlaying,
     },
     spotlight(`spotlight-${headProvider!}`, [headProvider!], {}),
@@ -326,7 +318,7 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
           } satisfies PersonalRowPlan,
         ]
       : []),
-    themeRow(season ?? headTheme!, 'medium', true),
+    themeRow(season ?? headTheme!, true),
     ...(personal.hasFriends
       ? [
           {
@@ -343,7 +335,6 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
       key: 'most-proposed',
       query: { section: 'most-proposed' },
       heading: ({ t }) => t('showcase.sections.mostProposedTitle'),
-      format: 'small',
       numbered: true,
       seeAllTo: ROUTES.showcaseMostProposed,
     },
@@ -355,14 +346,13 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
       heading: ({ t }) => t('letterboxdTop.title'),
       filters: {},
     },
-    themeRow('classiques', 'large'),
+    themeRow('classiques'),
     { kind: 'sagaFans', key: 'saga-fans' },
   ];
 
-  const formats: readonly RailFormat[] = ['medium', 'small', 'medium', 'large'];
   const catalog = shuffledForDay(
     [...(season ? [headTheme!] : []), ...otherThemes].map((theme, index) =>
-      themeRow(theme, formats[index % formats.length]!, index % 3 === 0)
+      themeRow(theme, index % 3 === 0)
     ),
     `${seed}:catalog-themes`
   );
@@ -376,7 +366,6 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
         key: `recent-${provider}`,
         query: discoverQuery({ provider }, { recent: true }),
         heading: ({ t, provider: label }) => t('home.feed.recentOn', { provider: label(provider) }),
-        format: 'small',
         seeAllTo: homeWith({ provider }),
       })),
       ...TOP_RATED_GENRES.map((genre): ShowcaseRowPlan => ({
@@ -384,7 +373,6 @@ export function planHomeFeed(date: Date, personal: PersonalSources): HomeRowPlan
         key: `top-rated-${genre}`,
         query: discoverQuery({ genre }, { sort: 'top-rated' }),
         heading: ({ t, genre: label }) => t('home.feed.topRatedIn', { genre: label(genre) }),
-        format: 'large',
         seeAllTo: homeWith({ genre }),
       })),
     ],
@@ -407,14 +395,12 @@ function filteredRows(filters: HomeFilters): HomeRowPlan[] {
       key: 'recent',
       query: discoverQuery(filters, { recent: true }),
       heading: ({ t }) => t('home.feed.recent'),
-      format: 'medium',
     },
     {
       kind: 'showcase',
       key: 'top-rated',
       query: discoverQuery(filters, { sort: 'top-rated' }),
       heading: ({ t }) => t('home.feed.topRated'),
-      format: 'large',
     },
   ];
   if (filters.genre !== undefined && filters.theme === undefined) {
@@ -425,7 +411,6 @@ function filteredRows(filters: HomeFilters): HomeRowPlan[] {
         key: `theme-${theme}`,
         query: discoverQuery(themed),
         heading: ({ theme: label }) => label(theme),
-        format: 'medium',
         cover: true,
         seeAllTo: homeWith(themed),
       });
@@ -440,20 +425,18 @@ function filteredRows(filters: HomeFilters): HomeRowPlan[] {
         query: discoverQuery(onProvider),
         heading: ({ t, provider: label }) =>
           t('home.feed.onProvider', { provider: label(provider) }),
-        format: 'medium',
         seeAllTo: homeWith(onProvider),
       });
     }
   }
   if (filters.decade === undefined) {
-    SHOWCASE_DECADES.forEach((decade, index) => {
+    SHOWCASE_DECADES.forEach((decade) => {
       const inDecade = narrowed('decade', decade);
       rows.push({
         kind: 'showcase',
         key: `decade-${decade}`,
         query: discoverQuery(inDecade),
         heading: ({ decade: label }) => label(decade),
-        format: index % 2 === 0 ? 'medium' : 'small',
         seeAllTo: homeWith(inDecade),
       });
     });
@@ -466,7 +449,6 @@ function filteredRows(filters: HomeFilters): HomeRowPlan[] {
         key: `genre-${genre}`,
         query: discoverQuery(inGenre),
         heading: ({ genre: label }) => label(genre),
-        format: 'medium',
         seeAllTo: homeWith(inGenre),
       });
     }

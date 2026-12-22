@@ -1,6 +1,6 @@
 .spotlight {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: var(--poster-column-md) minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
   gap: var(--space-8);
 }
@@ -80,7 +80,7 @@
 
 @media (max-width: 63.9375rem) {
   .spotlight {
-    grid-template-columns: 8rem minmax(0, 1fr);
+    grid-template-columns: var(--poster-column-md) minmax(0, 1fr);
   }
 
   .backdrop {
