@@ -68,6 +68,7 @@ public sealed record UserNotificationItem
     public int? MovieTmdbId { get; init; }
     public MovieMediaType? MovieMediaType { get; init; }
     public IReadOnlyList<StreamingProviderResponse> Providers { get; init; } = [];
+    public string? ReportedPhoto { get; init; }
     public bool IsRead { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
 }

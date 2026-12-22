@@ -32,6 +32,15 @@ public static class ServerCopy
         public static PushText NewFollower(string followerName) =>
             new("Nouvel abonné", $"{followerName} vous suit.");
 
+        public static PushText AvatarPhotoReported(string handle) =>
+            new("Photo signalée", $"La photo de profil de @{handle} a été signalée.");
+
+        public static PushText BannerPhotoReported(string handle) =>
+            new("Photo signalée", $"La bannière de @{handle} a été signalée.");
+
+        public static PushText AccountCreated(string displayName) =>
+            new("Nouveau compte", $"{displayName} a créé un compte.");
+
         public static PushText EventInvitation(string? inviterName, string eventTitle) =>
             new("Invitation", $"{inviterName} vous invite à rejoindre {eventTitle}.");
 
@@ -236,64 +245,6 @@ public static class ServerCopy
         public static string HtmlBody(string url, string siteUrl) => Copy.HtmlBody(url, siteUrl);
 
         public static string TextBody(string url) => Copy.TextBody(url);
-    }
-
-    public static class PhotoReportEmail
-    {
-        public const string AvatarPhoto = "Photo de profil";
-        public const string BannerPhoto = "Bannière";
-
-        private const string Intro = "Un membre l’a signalée depuis le profil public. Elle reste affichée tant qu’elle n’est pas retirée.";
-
-        public static string Subject(string photo, string handle) => $"[modération] {photo} signalée : @{handle}";
-
-        public static string HtmlBody(
-            string photo,
-            string handle,
-            string profileUrl,
-            string imageUrl,
-            string reporterId,
-            string consoleUrl,
-            string siteUrl) => BrandedEmailHtml.Render(new BrandedEmail(
-            Lang: "fr",
-            Title: Subject(photo, handle),
-            Heading: Heading(photo, handle),
-            Intro: [Intro, ImageLine(imageUrl)],
-            ButtonLabel: "Voir le profil",
-            ButtonUrl: profileUrl,
-            FallbackIntro: "Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :",
-            Outro: [ReporterLine(reporterId), ConsoleLine(consoleUrl)],
-            Signature: "Movie Picker",
-            SiteUrl: siteUrl));
-
-        public static string TextBody(
-            string photo,
-            string handle,
-            string profileUrl,
-            string imageUrl,
-            string reporterId,
-            string consoleUrl) => $"""
-            {Heading(photo, handle)}
-
-            {Intro}
-
-            Profil : {profileUrl}
-            {ImageLine(imageUrl)}
-
-            {ReporterLine(reporterId)}
-
-            {ConsoleLine(consoleUrl)}
-            """;
-
-        private static string Heading(string photo, string handle) => $"{photo} de @{handle} signalée";
-
-        private static string ImageLine(string imageUrl) => $"Image signalée : {imageUrl}";
-
-        private static string ReporterLine(string reporterId) =>
-            $"Signalement envoyé par le compte {reporterId}, seule donnée transmise sur son auteur.";
-
-        private static string ConsoleLine(string consoleUrl) =>
-            $"Pour la retirer ou la laisser en ligne, ouvrez la console d’administration : {consoleUrl} (procédure dans docs/runbook-photo-moderation.md).";
     }
 
     public static class ModerationEmail

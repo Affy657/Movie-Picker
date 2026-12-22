@@ -31,6 +31,7 @@ internal sealed class PasskeyTestKit
     public InMemoryUserRepository Users { get; } = new();
     public Mock<IPasswordHasher> Hasher { get; } = new();
     public Mock<IEmailVerificationMailer> Mailer { get; } = new();
+    public Mock<IAdminAlerts> AdminAlerts { get; } = new();
     public InMemoryRateLimitCounterStore Counters { get; }
     public DataProtectionSecretSealer Sealer { get; }
     public FakePasskeyCeremony Ceremony { get; } = new();
@@ -64,7 +65,7 @@ internal sealed class PasskeyTestKit
         new(Users, Ceremony, Tokens, Clock, NullLogger<PasskeySignInHandler>.Instance);
 
     public PasskeySignUpHandler SignUp() =>
-        new(Users, Ceremony, Tokens, Mailer.Object, Clock, NullLogger<PasskeySignUpHandler>.Instance);
+        new(Users, Ceremony, Tokens, Mailer.Object, AdminAlerts.Object, Clock, NullLogger<PasskeySignUpHandler>.Instance);
 
     public ManagePasskeysHandler Manage() =>
         new(Users, AdminPasskeys(), Clock, NullLogger<ManagePasskeysHandler>.Instance);
@@ -104,6 +105,8 @@ internal sealed class PasskeyTestKit
 
 internal sealed class ListedAdmins(HashSet<string> ids) : IAdminDirectory
 {
+    public IReadOnlyCollection<string> AdminUserIds => ids;
+
     public bool IsAdmin(string? userId) => userId is not null && ids.Contains(userId);
 }
 

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Domain.Entities;
@@ -15,19 +16,22 @@ public sealed class RegisterUserHandler : IRegisterUserHandler
     private readonly ILogger<RegisterUserHandler> _logger;
     private readonly TimeProvider _clock;
     private readonly IEmailVerificationMailer _verificationMailer;
+    private readonly IAdminAlerts _adminAlerts;
 
     public RegisterUserHandler(
         IUserRepository users,
         IPasswordHasher passwordHasher,
         ILogger<RegisterUserHandler> logger,
         TimeProvider clock,
-        IEmailVerificationMailer verificationMailer)
+        IEmailVerificationMailer verificationMailer,
+        IAdminAlerts adminAlerts)
     {
         _users = users;
         _passwordHasher = passwordHasher;
         _logger = logger;
         _clock = clock;
         _verificationMailer = verificationMailer;
+        _adminAlerts = adminAlerts;
     }
 
     public async Task<RegisterResponse> HandleAsync(RegisterRequest request, CancellationToken ct = default)
@@ -70,6 +74,7 @@ public sealed class RegisterUserHandler : IRegisterUserHandler
 
         _logger.LogInformation("User registered: {UserId}", created.Id);
         await SendConfirmationEmailAsync(created, request.Locale, ct);
+        await _adminAlerts.AccountCreatedAsync(created, ct);
         return new RegisterResponse { UserId = created.Id, DisplayName = created.DisplayName };
     }
 

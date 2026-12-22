@@ -1,6 +1,6 @@
 # Runbook : retirer une photo signalée
 
-Un membre connecté peut signaler la photo de profil ou la bannière d'un autre membre depuis son profil public (bouton « Plus d’actions » à côté de « Partager »). L'API (`POST /api/v1/users/{handle}/photo-reports`) garde alors le signalement et envoie un courriel à l'adresse de contact. Ce runbook dit quoi en faire. Le geste de tous les jours est la console d'administration (`/admin`, [`runbook-admin.md`](runbook-admin.md)), qui retire la photo ou la laisse en ligne et prévient les personnes concernées ; la commande `pnpm run photo:remove` reste en secours, quand la console n'est pas joignable.
+Un membre connecté peut signaler la photo de profil ou la bannière d'un autre membre depuis son profil public (bouton « Plus d’actions » à côté de « Partager »). L'API (`POST /api/v1/users/{handle}/photo-reports`) garde alors le signalement et prévient chaque administrateur par une notification. Ce runbook dit quoi en faire. Le geste de tous les jours est la console d'administration (`/admin`, [`runbook-admin.md`](runbook-admin.md)), qui retire la photo ou la laisse en ligne et prévient les personnes concernées ; la commande `pnpm run photo:remove` reste en secours, quand la console n'est pas joignable.
 
 ## Le signalement gardé
 
@@ -8,13 +8,12 @@ Chaque image signalée a un document dans la collection `photo_reports`, un seul
 
 Un signalement vit 400 jours après le dernier signalement (index TTL `photo_reports_lastReportedAt_ttl`, `PhotoReport.Retention`). La suppression d'un compte efface les signalements de ses images et le retire de la liste des comptes qui ont signalé (`DeleteAccountHandler`) ; il n'apparaît pas dans l'export RGPD.
 
-## Le courriel
+## La notification
 
-- Destinataire : `CONTACT_EMAIL_ADDRESS`, `contact@movie-picker.fr` (l'adresse de `SECURITY.md`) quand la variable n'est pas posée. Envoyé par Resend comme la réinitialisation de mot de passe ; en développement, `LogEmailSender` l'écrit seulement dans le journal de l'API.
-- Objet : `[modération] Photo de profil signalée : @<handle>` ou `[modération] Bannière signalée : @<handle>`.
-- Contenu : un bouton vers le profil, l'adresse directe de l'image signalée, l'identifiant interne du compte qui signale (rien d'autre sur lui : ni nom, ni adresse, ni handle) et le lien vers la console (`/admin`).
-- Volume : un seul courriel par image et par 24 heures, quel que soit le nombre de signalements, et 20 au plus par jour pour toutes les images (`ReportProfilePhotoHandler`, compteurs partagés de `ISharedQuota`) ; chaque compte peut signaler 5 fois par heure (`ProfilePhotoReportPolicy`). Au-delà, aucun courriel ne part, mais le signalement est gardé et la console le montre : c'est elle qu'il faut regarder, pas la boîte de contact. Une image dont le signalement est déjà décidé et que le même compte signale de nouveau ne déclenche aucun courriel.
-- Un courriel que Resend refuse laisse une erreur `PhotoReport: the moderation e-mail about the ...` dans les journaux et dans Sentry : le signalement n'est pas perdu, la console le montre.
+- Destinataires : chaque compte de `ADMIN_USER_IDS` ([`runbook-admin.md`](runbook-admin.md)), dans sa boîte de réception et par push s'il a activé les notifications push. Chacun peut la couper dans Paramètres / Notifications, groupe « Administration » (« Une photo est signalée »).
+- Texte : « La photo de profil de @<handle> a été signalée » ou « La bannière de @<handle> a été signalée ». Rien sur le compte qui signale. La notification ouvre la console (`/admin`).
+- Volume : une notification quand un signalement s'ouvre, au premier signalement de l'image ou quand un nouveau compte signale une image laissée en ligne ; les signalements suivants ne font que monter son compte dans la console. Un administrateur qui signale lui-même une image n'est pas prévenu de son propre signalement. Au plus 50 par jour pour toutes les images (`AdminAlerts`, compteur partagé de `ISharedQuota`) ; chaque compte peut signaler 5 fois par heure (`ProfilePhotoReportPolicy`). Au-delà, rien ne part mais le signalement est gardé et la console le montre. Une image dont le signalement est déjà décidé et que le même compte signale de nouveau ne prévient personne.
+- Une notification qui ne peut pas s'écrire laisse une erreur `AdminAlert: the photoreported alert about ...` dans les journaux et dans Sentry : le signalement n'est pas perdu, la console le montre.
 
 ## La console
 

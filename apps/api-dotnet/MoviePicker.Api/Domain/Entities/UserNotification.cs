@@ -1,3 +1,5 @@
+using MoviePicker.Api.Domain.Moderation;
+
 namespace MoviePicker.Api.Domain.Entities;
 
 public enum UserNotificationType
@@ -22,7 +24,9 @@ public enum UserNotificationType
     HostRoleReceived = 18,
     GroupPoll = 19,
     YearReview = 20,
-    StreamingArrival = 21
+    StreamingArrival = 21,
+    PhotoReported = 22,
+    AccountCreated = 23
 }
 
 public sealed record UserNotification
@@ -46,6 +50,7 @@ public sealed record UserNotification
     public int? TmdbId { get; init; }
     public MovieMediaType? MediaType { get; init; }
     public IReadOnlyList<StreamingProvider> Providers { get; init; } = [];
+    public ReportedPhotoKind? ReportedPhoto { get; init; }
     public bool IsRead { get; init; }
     public bool IsWithheld { get; init; }
     public DateTimeOffset CreatedAt { get; init; }

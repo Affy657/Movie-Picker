@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.Shared;
@@ -22,6 +23,7 @@ public sealed class PasskeySignUpHandler : IPasskeySignUpHandler
     private readonly IPasskeyCeremony _ceremony;
     private readonly PasskeyCeremonyTokens _tokens;
     private readonly IEmailVerificationMailer _verificationMailer;
+    private readonly IAdminAlerts _adminAlerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<PasskeySignUpHandler> _logger;
 
@@ -30,6 +32,7 @@ public sealed class PasskeySignUpHandler : IPasskeySignUpHandler
         IPasskeyCeremony ceremony,
         PasskeyCeremonyTokens tokens,
         IEmailVerificationMailer verificationMailer,
+        IAdminAlerts adminAlerts,
         TimeProvider clock,
         ILogger<PasskeySignUpHandler> logger)
     {
@@ -37,6 +40,7 @@ public sealed class PasskeySignUpHandler : IPasskeySignUpHandler
         _ceremony = ceremony;
         _tokens = tokens;
         _verificationMailer = verificationMailer;
+        _adminAlerts = adminAlerts;
         _clock = clock;
         _logger = logger;
     }
@@ -97,6 +101,7 @@ public sealed class PasskeySignUpHandler : IPasskeySignUpHandler
 
         _logger.LogInformation("User registered with a passkey: {UserId}", LogText.SingleLine(created.Id));
         await SendConfirmationEmailAsync(created, request.Locale, ct);
+        await _adminAlerts.AccountCreatedAsync(created, ct);
         return new RegisterResponse { UserId = created.Id, DisplayName = created.DisplayName };
     }
 

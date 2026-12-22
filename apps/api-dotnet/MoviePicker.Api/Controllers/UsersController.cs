@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.Sessions;
@@ -17,7 +16,6 @@ using MoviePicker.Api.Application.UseCases.SearchUsers;
 using MoviePicker.Api.Application.UseCases.UserMovies;
 using MoviePicker.Api.Application.UseCases.UserStats;
 using MoviePicker.Api.Application.UseCases.YearReviews;
-using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Web;
 
@@ -610,11 +608,10 @@ public sealed class UsersController : ControllerBase
         string handle,
         [FromBody] ReportProfilePhotoRequest request,
         [FromServices] IReportProfilePhotoHandler handler,
-        [FromServices] IOptions<MoviePickerOptions> options,
         [CurrentUserId] string userId,
         CancellationToken ct)
     {
-        await handler.HandleAsync(userId, handle, request, options.Value.ResolvedApiBaseUrl(), ct);
+        await handler.HandleAsync(userId, handle, request, ct);
         return NoContent();
     }
 

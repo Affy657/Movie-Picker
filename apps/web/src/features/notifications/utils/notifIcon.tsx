@@ -8,6 +8,7 @@ import {
   Clock,
   Crown,
   Film,
+  Flag,
   GalleryVerticalEnd,
   Hourglass,
   ListPlus,
@@ -68,6 +69,10 @@ export function notifIcon(type: string, size = ICON_SIZE.lg): ReactNode {
       return <Tv size={size} aria-hidden />;
     case 'ratingreminder':
       return <Star size={size} aria-hidden />;
+    case 'photoreported':
+      return <Flag size={size} aria-hidden />;
+    case 'accountcreated':
+      return <UserPlus size={size} aria-hidden />;
     default:
       return <Bell size={size} aria-hidden />;
   }

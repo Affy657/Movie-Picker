@@ -2,6 +2,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 
 namespace MoviePicker.Api.Application.UseCases.Notifications;
 
@@ -75,6 +76,7 @@ public sealed class GetInboxHandler : IGetInboxHandler
                 MovieTmdbId = n.TmdbId,
                 MovieMediaType = n.MediaType,
                 Providers = [.. n.Providers.Select(provider => new StreamingProviderResponse { Name = provider.Name, LogoPath = provider.LogoPath })],
+                ReportedPhoto = n.ReportedPhoto is { } photo ? ReportedPhotos.CodeOf(photo) : null,
                 IsRead = n.IsRead,
                 CreatedAt = n.CreatedAt
             }).ToList(),

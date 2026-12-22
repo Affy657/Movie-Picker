@@ -88,6 +88,7 @@ function inboxItem(
     movieTmdbId: null,
     movieMediaType: null,
     providers: [],
+    reportedPhoto: null,
     isRead: false,
     createdAt: '2026-06-03T10:00:00Z',
     ...item,
@@ -240,6 +241,54 @@ describe('NotificationsPage (MSW)', () => {
     renderPage();
 
     expect(await screen.findByRole('button', { name: 'Voir l’autre' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['avatar', 'La photo de profil de @marco_b a été signalée'],
+    ['banner', 'La bannière de @marco_b a été signalée'],
+  ] as const)(
+    'tells an administrator that a %s was reported and leads to the console',
+    async (photo, text) => {
+      server.use(
+        authedUserHandler,
+        serveTypedInbox([
+          inboxItem({
+            ...base,
+            id: 'r1',
+            type: 'photoreported',
+            actorHandle: 'marco_b',
+            actorDisplayName: 'Marco B.',
+            reportedPhoto: photo,
+          }),
+        ])
+      );
+
+      renderPage();
+
+      const link = await screen.findByRole('link', { name: new RegExp(text) });
+      expect(link).toHaveAttribute('href', ROUTES.admin);
+      expect(link.querySelector('svg.lucide-flag')).not.toBeNull();
+    }
+  );
+
+  it('tells an administrator who created an account and leads to the console', async () => {
+    server.use(
+      authedUserHandler,
+      serveTypedInbox([
+        inboxItem({
+          ...base,
+          id: 'a1',
+          type: 'accountcreated',
+          actorHandle: 'lea_m',
+          actorDisplayName: 'Léa Moreau',
+        }),
+      ])
+    );
+
+    renderPage();
+
+    const link = await screen.findByRole('link', { name: /Léa Moreau a créé un compte/ });
+    expect(link).toHaveAttribute('href', ROUTES.admin);
   });
 
   it('un lien follower pointe vers le profil, et le clic marque la notif comme lue', async () => {

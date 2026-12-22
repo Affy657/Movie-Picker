@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Domain.Entities;
@@ -28,7 +29,7 @@ public sealed class RegisterUserHandlerTests
                 UpdatedAt = DateTimeOffset.UtcNow
             });
         var hasher = new Mock<IPasswordHasher>();
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
 
         await Assert.ThrowsAsync<ConflictException>(() =>
             handler.HandleAsync(
@@ -42,7 +43,7 @@ public sealed class RegisterUserHandlerTests
         users.Setup(x => x.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((User?)null);
         var hasher = new Mock<IPasswordHasher>();
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
 
         await Assert.ThrowsAsync<BadRequestException>(() =>
             handler.HandleAsync(
@@ -56,7 +57,7 @@ public sealed class RegisterUserHandlerTests
         users.Setup(x => x.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((User?)null);
         var hasher = new Mock<IPasswordHasher>();
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
 
         await Assert.ThrowsAsync<BadRequestException>(() =>
             handler.HandleAsync(
@@ -67,7 +68,7 @@ public sealed class RegisterUserHandlerTests
     public async Task HandleAsync_EmailWithoutTopLevelDomain_IsRefusedBeforeAnyLookup()
     {
         var users = new Mock<IUserRepository>();
-        var handler = new RegisterUserHandler(users.Object, Mock.Of<IPasswordHasher>(), NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, Mock.Of<IPasswordHasher>(), NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
 
         var ex = await Assert.ThrowsAsync<BadRequestException>(() =>
             handler.HandleAsync(
@@ -87,7 +88,7 @@ public sealed class RegisterUserHandlerTests
             .ReturnsAsync((User u, CancellationToken _) => u with { Id = "new" });
         var hasher = new Mock<IPasswordHasher>();
         hasher.Setup(h => h.Hash(It.IsAny<string>())).Returns("hash");
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
 
         var res = await handler.HandleAsync(
             new RegisterRequest { Email = "rtl@b.co", Password = "abcd1234", DisplayName = "\u202Eecila" });
@@ -102,7 +103,7 @@ public sealed class RegisterUserHandlerTests
         users.Setup(x => x.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((User?)null);
         var hasher = new Mock<IPasswordHasher>();
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
 
         await Assert.ThrowsAsync<BadRequestException>(() =>
             handler.HandleAsync(
@@ -137,7 +138,7 @@ public sealed class RegisterUserHandlerTests
             .Setup(x => x.Hash("abcd1234"))
             .Returns("HASH_FROM_HASHER");
 
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
         var res = await handler.HandleAsync(
             new RegisterRequest { Email = "new@b.co", Password = "abcd1234", DisplayName = "Neo" });
 
@@ -166,7 +167,7 @@ public sealed class RegisterUserHandlerTests
         var hasher = new Mock<IPasswordHasher>();
         hasher.Setup(x => x.Hash(It.IsAny<string>())).Returns("HASH");
 
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
         await handler.HandleAsync(
             new RegisterRequest { Email = "jean@b.co", Password = "abcd1234", DisplayName = "Jean Dupont" });
 
@@ -193,7 +194,7 @@ public sealed class RegisterUserHandlerTests
         var hasher = new Mock<IPasswordHasher>();
         hasher.Setup(x => x.Hash(It.IsAny<string>())).Returns("HASH");
 
-        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>());
+        var handler = new RegisterUserHandler(users.Object, hasher.Object, NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, Mock.Of<IEmailVerificationMailer>(), Mock.Of<IAdminAlerts>());
         await handler.HandleAsync(
             new RegisterRequest { Email = "alice@b.co", Password = "abcd1234", DisplayName = "Alice" });
 
@@ -211,8 +212,42 @@ public sealed class RegisterUserHandlerTests
         return users;
     }
 
-    private static RegisterUserHandler HandlerSendingThrough(IUserRepository users, IEmailVerificationMailer mailer) =>
-        new(users, Mock.Of<IPasswordHasher>(h => h.Hash(It.IsAny<string>()) == "HASH"), NullLogger<RegisterUserHandler>.Instance, TimeProvider.System, mailer);
+    private static RegisterUserHandler HandlerSendingThrough(
+        IUserRepository users,
+        IEmailVerificationMailer mailer,
+        IAdminAlerts? alerts = null) =>
+        new(
+            users,
+            Mock.Of<IPasswordHasher>(h => h.Hash(It.IsAny<string>()) == "HASH"),
+            NullLogger<RegisterUserHandler>.Instance,
+            TimeProvider.System,
+            mailer,
+            alerts ?? Mock.Of<IAdminAlerts>());
+
+    [Fact]
+    public async Task HandleAsync_NewAccount_AlertsTheAdministrators()
+    {
+        var alerts = new Mock<IAdminAlerts>();
+
+        await HandlerSendingThrough(AcceptingUsers().Object, Mock.Of<IEmailVerificationMailer>(), alerts.Object).HandleAsync(
+            new RegisterRequest { Email = "neo@b.co", Password = "abcd1234", DisplayName = "Neo" });
+
+        alerts.Verify(a => a.AccountCreatedAsync(It.Is<User>(u => u.Id == "created-id"), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleAsync_RefusedRegistration_AlertsNobody()
+    {
+        var users = AcceptingUsers();
+        users.Setup(x => x.GetByEmailAsync("neo@b.co", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new User { Id = "occupant", Email = "neo@b.co" });
+        var alerts = new Mock<IAdminAlerts>();
+
+        await Assert.ThrowsAsync<ConflictException>(() => HandlerSendingThrough(users.Object, Mock.Of<IEmailVerificationMailer>(), alerts.Object).HandleAsync(
+            new RegisterRequest { Email = "neo@b.co", Password = "abcd1234", DisplayName = "Neo" }));
+
+        alerts.VerifyNoOtherCalls();
+    }
 
     [Fact]
     public async Task HandleAsync_NewAccount_StartsUnconfirmedAndIsSentAConfirmationEmailInTheAskedLanguage()

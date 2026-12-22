@@ -27,6 +27,8 @@ internal static class AdminTestPrincipals
 
     public sealed class ListedAdmins(params string[] admins) : IAdminDirectory
     {
+        public IReadOnlyCollection<string> AdminUserIds => admins;
+
         public bool IsAdmin(string? userId) => userId is not null && admins.Contains(userId);
     }
 }

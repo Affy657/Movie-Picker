@@ -583,49 +583,6 @@ resource "google_monitoring_alert_policy" "api_latency" {
   depends_on = [google_logging_metric.api_user_latencies]
 }
 
-resource "google_monitoring_alert_policy" "new_user" {
-  project               = var.project_id
-  display_name          = "Nouveau compte utilisateur"
-  combiner              = "OR"
-  severity              = "WARNING"
-  notification_channels = local.channels
-
-  alert_strategy {
-    auto_close = "1800s"
-
-    notification_rate_limit {
-      period = "300s"
-    }
-  }
-
-  conditions {
-    display_name = "Création de compte journalisée par l'API"
-
-    condition_matched_log {
-      filter = "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${var.api_service_name}\" AND (jsonPayload.State.\"{OriginalFormat}\"=\"User registered: {UserId}\" OR jsonPayload.State.\"{OriginalFormat}\"=\"OAuth login: created account via {Provider} (userId={UserId})\")"
-
-      label_extractors = {
-        handler = "EXTRACT(jsonPayload.Category)"
-        user_id = "EXTRACT(jsonPayload.State.UserId)"
-      }
-    }
-  }
-
-  documentation {
-    mime_type = "text/markdown"
-    content = chomp(<<-EOT
-      **Indicateur** : une ligne de journal structuré (`jsonPayload.State.{OriginalFormat}`) du service Cloud Run `${var.api_service_name}` signalant la création d'un compte, par mot de passe (`User registered: {UserId}`, `RegisterUserHandler`) ou par OAuth (`OAuth login: created account via {Provider} (userId={UserId})`, `OAuthLoginHandler`).
-
-      **Déclencheur** : chaque ligne correspondante, avec au plus une notification toutes les 5 minutes (plusieurs inscriptions rapprochées donnent un seul e-mail) et fermeture automatique après 30 minutes. Ce n'est pas une alerte d'incident mais une notification d'activité : rien à corriger.
-
-      **Contenu** : l'identifiant Mongo du compte et l'heure. Les journaux ne portent ni e-mail ni pseudo (zéro PII), le profil se lit dans la collection `users` du cluster Atlas.
-
-      **Conduite à tenir** : aucune. Si l'e-mail devient trop fréquent, passer la période de `notificationRateLimit` à une heure ou remplacer cette politique par un résumé quotidien.
-    EOT
-    )
-  }
-}
-
 resource "google_monitoring_alert_policy" "backup_stale" {
   project               = var.project_id
   display_name          = "Sauvegarde MongoDB en retard"
