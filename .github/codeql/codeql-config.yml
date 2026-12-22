@@ -3,9 +3,19 @@
 # the TypeScript and JavaScript extraction, which reads files as they are. The tests, the archived
 # mobile app, the generated OpenAPI types and the design mockups ship nothing to users: an alert
 # there would be noise the Security tab keeps forever.
+# Two queries are left out: `js/file-access-to-http` and `js/http-to-file-access` report any file
+# content sent over the network and any response written to disk, the trace of a backdoor in a
+# published package. Here only the build and deploy scripts touch the disk, and those two moves are
+# their job: publishing `dist` to Hosting, writing the sitemap the API answers, handing the commit
+# a rollback serves to the next step (its label is checked to be a full SHA first).
 name: Movie Picker
 queries:
   - uses: security-extended
+query-filters:
+  - exclude:
+      id:
+        - js/file-access-to-http
+        - js/http-to-file-access
 paths-ignore:
   - archive
   - design

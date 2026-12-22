@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickRollbackTarget } from './rollback-front-firebase.mjs';
+import { deployedVersions, pickRollbackTarget } from './rollback-front-firebase.mjs';
 
 const OLDEST = '9999999ffffffffffffffffffffffffffffffff0';
 const OLDER = 'aaaaaaa1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
@@ -18,6 +18,31 @@ function version(name, commit) {
 function served(name) {
   return { version: name, created: createdAt(name) };
 }
+
+describe('deployedVersions', () => {
+  function release(name, commit) {
+    return {
+      releaseTime: `time of ${name}`,
+      version: { name, createTime: createdAt(name), labels: { commit, run_id: '1' } },
+    };
+  }
+
+  it('reads the versions labelled with the commit that built them', () => {
+    assert.deepEqual(deployedVersions([release('versions/v1', OLDEST)]), [
+      version('versions/v1', OLDEST),
+    ]);
+  });
+
+  it('leaves out a version whose label is not a full commit SHA', () => {
+    const releases = [
+      { releaseTime: 'unlabelled', version: { name: 'versions/v3' } },
+      release('versions/v2', `${OLDER}\nsha=${NEWER}`),
+      release('versions/v1', 'main'),
+    ];
+
+    assert.deepEqual(deployedVersions(releases), []);
+  });
+});
 
 describe('pickRollbackTarget', () => {
   it('takes the most recent version of a commit deployed twice', () => {
