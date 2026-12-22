@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LAYER_RULES, apiLayerViolations } from './architecture/apiLayers.mjs';
+import { controllerLayerViolations } from './architecture/apiLayers.mjs';
 import {
   FRONT_ROUTES_CS,
   GENERIC_API_ERRORS_CS,
@@ -51,7 +51,9 @@ import {
 } from './architecture/tsTokens.mjs';
 
 const API_PROJECT = 'apps/api-dotnet/MoviePicker.Api/';
-const API_LAYERS = ['Domain', 'Application', 'Infrastructure'].map((layer) => `apps/api-dotnet/MoviePicker.Api.${layer}/`);
+const API_LAYERS = ['Domain', 'Application', 'Infrastructure'].map(
+  (layer) => `apps/api-dotnet/MoviePicker.Api.${layer}/`
+);
 
 function only(texts, ...extensions) {
   return new Map([...texts].filter(([file]) => extensions.some((ext) => file.endsWith(ext))));
@@ -123,16 +125,15 @@ function collectViolations(sources) {
   const deadClasses = deadModuleClassViolations(sheets, scripts);
   violations.push(...deadClasses.violations);
   violations.push(...deadGlobalClassViolations(sheets, markup));
-  for (const { layer } of LAYER_RULES)
-    eachPath(underDirectory(api, `${API_PROJECT}${layer}/`), (path, text) =>
-      apiLayerViolations(layer, path, text)
-    );
+  eachPath(underDirectory(api, `${API_PROJECT}Controllers/`), controllerLayerViolations);
   const application = underDirectory(api, APPLICATION_DIR);
   violations.push(
     ...writeSeqViolations(new Map([...application].map(([file, text]) => [rel(file), text])))
   );
   const apiSources = new Map(
-    [API_PROJECT, ...API_LAYERS].flatMap((project) => [...underDirectory(api, project)]).map(([file, text]) => [rel(file), text])
+    [API_PROJECT, ...API_LAYERS]
+      .flatMap((project) => [...underDirectory(api, project)])
+      .map(([file, text]) => [rel(file), text])
   );
   violations.push(...frontPathViolations(apiSources, apiSources.get(FRONT_ROUTES_CS) ?? ''));
   violations.push(

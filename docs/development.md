@@ -387,7 +387,8 @@ movie-picker/
 │                     analyse de sécurité) et actions/, les actions composites qu'ils partagent
 ├─ apps/
 │  ├─ web/            Front React, Vite, TypeScript, PWA
-│  └─ api-dotnet/     API ASP.NET Core, solution MoviePicker.slnx : MoviePicker.Api, ses tests
+│  └─ api-dotnet/     API ASP.NET Core, solution MoviePicker.slnx : MoviePicker.Api et ses trois
+│                     couches (MoviePicker.Api.Infrastructure, .Application, .Domain), ses tests
 │                     unitaires (MoviePicker.Api.Tests) et d'intégration (MoviePicker.Api.IntegrationTests),
 │                     les doublures en mémoire qu'ils partagent (MoviePicker.Api.TestSupport),
 │                     l'AppHost Aspire de l'environnement local (MoviePicker.AppHost) et le seed
@@ -418,15 +419,16 @@ deux : table des routes, coquille, pages qui assemblent plusieurs domaines (`app
 importer qui se lit dans `FEATURE_EDGES` (`scripts/architecture/featureEdges.mjs`), seule
 description du graphe des features.
 
-L'API suit un découpage hexagonal : `Domain` porte les entités et les règles sans dépendance au
+L'API suit un découpage hexagonal, un projet par couche ([ADR 0016](adr/0016-un-projet-par-couche.md)),
+et une dépendance interdite ne compile pas : `Domain` porte les entités et les règles sans dépendance au
 framework, `Application` les cas d'usage (`UseCases/`, un dossier par cas, `UseCases/Shared/` pour
 ce que plusieurs partagent), les ports et les DTOs, `Infrastructure` les implémentations concrètes
-(MongoDB, TMDB, Letterboxd, push, e-mail, cookies), `Controllers` la
-traduction HTTP.
+(MongoDB, TMDB, Letterboxd, push, e-mail), et `MoviePicker.Api` la traduction HTTP (`Controllers`,
+`Infrastructure/Web`) et le démarrage.
 
-`check:architecture` fait respecter ces deux découpages. `scripts/check-architecture.mjs` n'en est
-que le point d'entrée : les règles vivent dans `scripts/architecture/`, un module par famille
-(couches de l'API, `writeSeq`, imports du front, valeurs CSS, primitives, CSS mort), chacun avec
+`check:architecture` fait respecter le découpage du front et ce que le compilateur ne voit pas côté
+API. `scripts/check-architecture.mjs` n'en est que le point d'entrée : les règles vivent dans `scripts/architecture/`, un module par famille
+(contrôleurs de l'API, `writeSeq`, imports du front, valeurs CSS, primitives, CSS mort), chacun avec
 son `*.test.mjs` joué par `pnpm run test:scripts`. Les règles sont expliquées dans `AGENTS.md` et `.claude/rules/`.
 
 ## Deux pièges de build

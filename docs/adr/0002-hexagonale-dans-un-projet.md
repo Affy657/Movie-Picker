@@ -1,6 +1,6 @@
 # 0002 Architecture hexagonale dans un seul projet, vérifiée par des tests
 
-- Statut : Acceptée, à revoir par le ticket « API découpée en projets par couche »
+- Statut : Remplacée par [0016](0016-un-projet-par-couche.md)
 - Date : 2026-11-23, règles reprises sur l'assembly compilé par NetArchTest
 
 ## Contexte

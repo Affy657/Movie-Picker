@@ -5,7 +5,11 @@ paths:
 
 # API
 
-Architecture hexagonale : `Domain` ne connaît rien, `Application` connaît `Domain`, `Infrastructure` et `Controllers` connaissent les deux. `check:architecture` refuse un espace de noms ou un type implicite du SDK Web au mauvais étage (`scripts/architecture/apiLayers.mjs`).
+Un projet par couche, chacun ne référence que celui du dessous : `MoviePicker.Api` (contrôleurs, `Infrastructure/Web`, démarrage), `MoviePicker.Api.Infrastructure`, `MoviePicker.Api.Application`, `MoviePicker.Api.Domain`. Dans ces règles, `Application/…` désigne le dossier du projet `MoviePicker.Api.Application`, et de même pour les autres.
+
+- Un service s'enregistre dans son projet : `AddApplication`, `AddInfrastructure` (avec `AddMongoPersistence` et `AddOutboundClients`), sinon `AddMoviePicker`.
+- Un contrôleur ne nomme ni MongoDB ni la persistance. Seul un test l'arrête, le compilateur laisse passer.
+- Changer un paquet d'un des projets demande de régénérer le verrou : `dotnet restore MoviePicker.Api/MoviePicker.Api.csproj -p:RestoreLockedMode=false --force-evaluate`.
 
 ## Identité et droits
 
