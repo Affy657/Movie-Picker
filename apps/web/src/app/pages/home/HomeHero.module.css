@@ -199,6 +199,52 @@
   letter-spacing: var(--tracking-tight);
 }
 
+.winnersLabel {
+  margin-bottom: var(--space-3);
+}
+
+.winners {
+  --winner-item-poster: 14rem;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manyWinners {
+  --winner-item-poster: 9rem;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.winnerItem {
+  display: grid;
+  grid-template-columns: var(--winner-item-poster) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.winnerItemTitle {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-extrabold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.manyWinners .winnerItemTitle {
+  font-size: var(--font-size-xl);
+}
+
+.winnerItemTrailer {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+}
+
 .facts {
   margin: 0;
   font-size: var(--font-size-sm);
@@ -266,6 +312,24 @@
 @media (hover: hover) {
   .trailer:hover .trailerPlay {
     background: var(--color-on-poster-scrim-strong);
+  }
+}
+
+@media (max-width: 63.9375rem) {
+  .winners {
+    --winner-item-poster: 7rem;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .winnerItem {
+    gap: var(--space-4);
+  }
+
+  .winnerItemTitle,
+  .manyWinners .winnerItemTitle {
+    font-size: var(--font-size-xl);
   }
 }
 
@@ -343,5 +407,16 @@
 
   .winnerTitle {
     font-size: var(--font-size-2xl);
+  }
+
+  .winners {
+    --winner-item-poster: var(--space-16);
+
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .winnerItem {
+    grid-template-columns: var(--winner-item-poster) minmax(0, 1fr) auto;
   }
 }
