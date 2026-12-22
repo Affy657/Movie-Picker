@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -65,6 +66,7 @@ public sealed class PasskeySignInHandler : IPasskeySignInHandler
             user.PasskeyUserHandle,
             ct);
 
+        SuspendedAccounts.RefuseSignIn(user);
         var now = _clock.GetUtcNow();
         var used = passkey with { SignCount = signCount, LastUsedAt = now };
         await _users.UpdateAsync(user with

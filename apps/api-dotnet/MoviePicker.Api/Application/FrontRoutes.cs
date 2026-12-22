@@ -21,6 +21,7 @@ public static class FrontRoutes
     public const string Tech = "/tech";
     public const string Donate = "/soutenir";
     public const string Groups = "/groupes";
+    public const string Admin = "/admin";
 
     public const string EventDetailPattern = "/e/:slug";
     public const string NightRecapPattern = "/r/:slug";

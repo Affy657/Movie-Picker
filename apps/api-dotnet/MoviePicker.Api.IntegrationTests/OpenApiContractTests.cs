@@ -263,7 +263,19 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(OAuthProviders, ItemsEnumOf(schemas, "OAuthProvidersResponse", "providers"));
         Assert.Equal(OAuthProviders, ItemsEnumOf(schemas, "UserProfileResponse", "linkedProviders"));
         Assert.Equal(["intact", "broken"], EnumOf(schemas, "AdminAuditPageResponse", "chain"));
-        Assert.Equal(["console_access_denied", "admin_passkey_added", "admin_passkey_removed", "admin_password_reset"], EnumOf(schemas, "AdminAuditEntryResponse", "action"));
+        Assert.Equal(
+            [
+                "console_access_denied",
+                "admin_passkey_added",
+                "admin_passkey_removed",
+                "admin_password_reset",
+                "admin_photo_removed",
+                "admin_photo_dismissed",
+                "admin_account_suspended",
+                "admin_account_reactivated"
+            ],
+            EnumOf(schemas, "AdminAuditEntryResponse", "action"));
+        Assert.Equal(["avatar", "banner"], EnumOf(schemas, "AdminPhotoReportResponse", "photo"));
         Assert.Equal(["browser", "server"], EnumOf(schemas, "AdminFunnelStepResponse", "source"));
         Assert.Contains("passkey", EnumOf(schemas, "AdminSessionResponse", "authMethod"));
     }
@@ -289,6 +301,12 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(["all", "members", "guests"], EnumOf(schemas, "AdminAccountsSearchRequest", "kind"));
         Assert.Equal(["7d", "30d", "all"], EnumOf(schemas, "AdminAccountsSearchRequest", "createdWithin"));
         Assert.Equal(["newest", "last_seen"], EnumOf(schemas, "AdminAccountsSearchRequest", "sort"));
+        Assert.Equal(
+            ["violent_sexual_hateful", "person_without_consent", "impersonation", "illegal"],
+            EnumOf(schemas, "AdminRemovePhotoRequest", "rule"));
+        Assert.Equal(
+            ["violent_sexual_hateful", "person_without_consent", "impersonation", "illegal", "spam_or_bot"],
+            EnumOf(schemas, "AdminSuspendAccountRequest", "rule"));
     }
 
     [Fact]

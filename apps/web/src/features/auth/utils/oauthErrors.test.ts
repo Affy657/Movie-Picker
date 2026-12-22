@@ -14,6 +14,10 @@ describe('resolveOAuthErrorKey', () => {
     );
   });
 
+  it('tells a suspended member why Google or GitHub cannot sign them in', () => {
+    expect(resolveOAuthErrorKey('account_suspended')).toBe('auth.oauth.errors.accountSuspended');
+  });
+
   it('tells that an account unlinked from the profile needs to be linked again by hand', () => {
     expect(resolveOAuthErrorKey('identity_unlinked')).toBe('auth.oauth.errors.identityUnlinked');
   });

@@ -12,13 +12,20 @@ import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useTranslation } from '@/shared/i18n';
 import AdminSection from './AdminSection';
-import AdminAccountRow from './AdminAccountRow';
+import AdminAccountRow, { type AccountDecision } from './AdminAccountRow';
+import AdminConfirmDialog from './AdminConfirmDialog';
+import AdminDecisionDialog from './AdminDecisionDialog';
 import {
+  ACCOUNT_RULES,
   ADMIN_ACCOUNT_SEARCH_MAX_LENGTH,
   ADMIN_PAGE_SIZE,
   fetchAdminAccounts,
+  reactivateAccount,
+  suspendAccount,
+  type AdminAccount,
   type AdminAccountAge,
   type AdminAccountFilters,
   type AdminAccountKind,
@@ -84,11 +91,51 @@ function ListFoot({
 
 type AdminAccountsQuery = ReturnType<typeof useAdminAccounts>;
 
+function handleOf(account: AdminAccount): string {
+  return `@${account.handle ?? account.displayName}`;
+}
+
+function DecisionDialog({
+  decision,
+  onClose,
+}: Readonly<{ decision: AccountDecision; onClose: () => void }>) {
+  const { t } = useTranslation();
+  const { account } = decision;
+  const handle = handleOf(account);
+  if (decision.kind === 'reactivate') {
+    return (
+      <AdminConfirmDialog
+        title={t('admin.accounts.reactivateTitle', { handle })}
+        message={t('admin.accounts.reactivateMessage', { handle })}
+        confirmLabel={t('admin.accounts.reactivate')}
+        write={() => reactivateAccount(account.id)}
+        onClose={onClose}
+      />
+    );
+  }
+  return (
+    <AdminDecisionDialog
+      title={t('admin.accounts.suspendTitle', { handle })}
+      intro={t('admin.accounts.suspendIntro', { handle })}
+      rules={ACCOUNT_RULES}
+      confirmLabel={t('admin.accounts.suspend')}
+      write={(chosen) => suspendAccount(account.id, chosen)}
+      onClose={onClose}
+    />
+  );
+}
+
 function AccountsList({
   accounts,
   byEmail,
-}: Readonly<{ accounts: AdminAccountsQuery; byEmail: boolean }>) {
+  onDecide,
+}: Readonly<{
+  accounts: AdminAccountsQuery;
+  byEmail: boolean;
+  onDecide: (decision: AccountDecision) => void;
+}>) {
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   if (accounts.isPending) {
     return (
@@ -125,7 +172,12 @@ function AccountsList({
     <>
       <ul className={styles.accountList}>
         {items.map((account) => (
-          <AdminAccountRow key={account.id} account={account} />
+          <AdminAccountRow
+            key={account.id}
+            account={account}
+            actionable={!account.isGuest && account.id !== user?.userId}
+            onDecide={onDecide}
+          />
         ))}
       </ul>
       <ListFoot
@@ -150,6 +202,7 @@ export default function AdminAccountsSection() {
   const filters = useMemo(() => ({ kind, createdWithin, sort, q }), [kind, createdWithin, sort, q]);
   const accounts = useAdminAccounts(filters);
   const counts = accounts.data?.pages[0]?.counts;
+  const [decision, setDecision] = useState<AccountDecision | null>(null);
 
   return (
     <AdminSection
@@ -204,7 +257,12 @@ export default function AdminAccountsSection() {
           </div>
         </div>
       </div>
-      <AccountsList accounts={accounts} byEmail={isExactEmail(q) && !accounts.isPlaceholderData} />
+      <AccountsList
+        accounts={accounts}
+        byEmail={isExactEmail(q) && !accounts.isPlaceholderData}
+        onDecide={setDecision}
+      />
+      {decision ? <DecisionDialog decision={decision} onClose={() => setDecision(null)} /> : null}
     </AdminSection>
   );
 }

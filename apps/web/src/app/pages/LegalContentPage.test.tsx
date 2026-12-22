@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react';
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import LegalNoticePage from '@/app/pages/LegalNoticePage';
 import PrivacyPolicyPage from '@/app/pages/PrivacyPolicyPage';
 import { fr } from '@/shared/i18n/locales/fr';
+import { SUPPORT_EMAIL } from '@/shared/support/supportMailto';
 
 function descriptionOf(page: ReactElement): string | null {
   render(
@@ -59,5 +60,39 @@ describe('LegalContentPage', () => {
     expect(section).toHaveTextContent(/30 jours sans usage/);
     expect(section).toHaveTextContent(/comme Claude ou ChatGPT/);
     expect(section).toHaveTextContent(/Anthropic pour Claude, OpenAI pour ChatGPT/);
+  });
+
+  it('lists the photo rules under the anchor the moderation e-mails link to', () => {
+    descriptionOf(<LegalNoticePage />);
+
+    const title = screen.getByRole('heading', { name: 'Règles des photos', level: 2 });
+    const rules = title.closest('section');
+    if (!rules) throw new Error('rules section not found');
+    expect(rules).toHaveAttribute('id', 'regles');
+    expect(rules.querySelectorAll('ol > li')).toHaveLength(4);
+    expect(rules).toHaveTextContent(/s’il sert au spam ou est piloté par un robot \(règle 5\)/);
+    expect(within(rules).getByRole('link', { name: SUPPORT_EMAIL })).toHaveAttribute(
+      'href',
+      `mailto:${SUPPORT_EMAIL}`
+    );
+  });
+
+  it('brings the section named by the address into view, as the e-mails link to it', () => {
+    const scrolled: Element[] = [];
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockImplementation(function record(this: Element) {
+        scrolled.push(this);
+      });
+    render(
+      <AppTestProviders>
+        <MemoryRouter initialEntries={['/mentions-legales#regles']}>
+          <LegalNoticePage />
+        </MemoryRouter>
+      </AppTestProviders>
+    );
+
+    expect(scrolled.map((element) => element.id)).toEqual(['regles']);
+    scrollIntoView.mockRestore();
   });
 });

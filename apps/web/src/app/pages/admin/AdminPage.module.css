@@ -209,7 +209,7 @@
 
 .accountMeta {
   display: grid;
-  grid-template-columns: 9.5rem 14rem;
+  grid-template-columns: 9.5rem 14rem 7rem;
   align-items: center;
   gap: var(--space-4);
   font-size: var(--font-size-sm);
@@ -296,6 +296,161 @@
   overflow-wrap: anywhere;
 }
 
+.todoList {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border-subtle);
+  list-style: none;
+}
+
+.todoItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.thumbSlot {
+  display: flex;
+  justify-content: center;
+  width: var(--space-16);
+}
+
+.thumb {
+  display: block;
+  object-fit: cover;
+  background: var(--color-surface-hover);
+}
+
+.thumbRound {
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-pill);
+}
+
+.thumbWide {
+  width: var(--space-16);
+  height: var(--space-9);
+  border-radius: var(--radius-sm);
+}
+
+.todoMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.todoTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+
+.todoOwner {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .todoOwner:hover {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+.todoSub {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+}
+
+.todoActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.todoEmpty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+}
+
+.todoEmptyIcon {
+  flex: none;
+  color: var(--color-success);
+}
+
+.decision {
+  display: flex;
+  flex-direction: column;
+}
+
+.decisionIntro {
+  margin: 0 0 var(--space-5);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+
+.ruleSelect {
+  position: relative;
+  display: block;
+}
+
+.ruleInput {
+  appearance: none;
+  padding-right: var(--space-10);
+  cursor: pointer;
+}
+
+.ruleChevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  color: var(--color-text-muted);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.optional {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.noteInput {
+  resize: vertical;
+}
+
+.rowMenu {
+  position: relative;
+  display: inline-flex;
+}
+
+.accountAction {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reactivation {
+  white-space: nowrap;
+}
+
 .gateError {
   margin: 0;
   font-size: var(--font-size-sm);
@@ -356,6 +511,31 @@
   .accountRow > :last-child {
     flex-basis: 100%;
     padding-left: calc(var(--avatar-md) + var(--space-3));
+  }
+
+  .todoItem {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+
+  .todoActions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .accountRow {
+    position: relative;
+    padding-right: var(--tap-target-min);
+  }
+
+  .accountAction {
+    position: absolute;
+    top: var(--space-2);
+    right: 0;
+  }
+
+  .accountRow:has(.reactivation) {
+    padding-right: calc(var(--space-24) + var(--space-2));
   }
 
   .accountMeta {

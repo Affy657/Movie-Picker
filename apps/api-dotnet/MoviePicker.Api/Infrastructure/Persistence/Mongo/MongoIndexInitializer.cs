@@ -5,6 +5,7 @@ using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Posters;
 
 namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
@@ -90,6 +91,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureEventPresenceIndexes(plan);
         EnsureServiceStatusIndexes(plan);
         EnsureAdminAuditIndexes(plan);
+        EnsurePhotoReportIndexes(plan);
         return plan;
     }
 
@@ -657,6 +659,28 @@ public sealed class MongoIndexInitializer : IHostedService
             Builders<AdminAuditEntryDocument>.IndexKeys.Ascending(x => x.At),
             new CreateIndexOptions { Name = "admin_audit_at_ttl", ExpireAfter = AdminAuditChain.Retention });
         plan.Create(MongoAdminAuditRepository.EntriesCollectionName, ttl);
+    }
+
+    private static void EnsurePhotoReportIndexes(MongoIndexPlan plan)
+    {
+        var keys = Builders<PhotoReportDocument>.IndexKeys;
+        plan.Create(
+            MongoPhotoReportRepository.CollectionName,
+            new CreateIndexModel<PhotoReportDocument>(
+                keys.Ascending(report => report.PhotoKey),
+                new CreateIndexOptions { Name = "photo_reports_photoKey_unique", Unique = true }),
+            new CreateIndexModel<PhotoReportDocument>(
+                keys.Ascending(report => report.Status).Descending(report => report.LastReportedAt).Descending(report => report.Id),
+                new CreateIndexOptions { Name = "photo_reports_status_lastReportedAt" }),
+            new CreateIndexModel<PhotoReportDocument>(
+                keys.Ascending(report => report.OwnerUserId),
+                new CreateIndexOptions { Name = "photo_reports_ownerUserId" }),
+            new CreateIndexModel<PhotoReportDocument>(
+                keys.Ascending(PhotoReportDocument.ReportersElement + "." + PhotoReporterDocument.UserIdElement),
+                new CreateIndexOptions { Name = "photo_reports_reporters_userId" }),
+            new CreateIndexModel<PhotoReportDocument>(
+                keys.Ascending(report => report.LastReportedAt),
+                new CreateIndexOptions { Name = "photo_reports_lastReportedAt_ttl", ExpireAfter = PhotoReport.Retention }));
     }
 
     private static void EnsureServiceStatusIndexes(MongoIndexPlan plan)

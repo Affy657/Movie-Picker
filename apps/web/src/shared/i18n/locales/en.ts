@@ -885,6 +885,8 @@ export const en: BaseLocale = {
           'An account from this provider is already linked to your profile. Unlink it first to link another one.',
         reauthenticationRequired:
           'To link an account, log out and log in again first: this step protects your profile if someone else is using your session.',
+        accountSuspended:
+          'This account is suspended. An e-mail gave you the reason and the address to appeal.',
         generic: 'Sign-in failed. Please try again.',
       },
     },
@@ -3772,6 +3774,17 @@ export const en: BaseLocale = {
     admin_passkey_change_requires_passkey:
       'On an administrator account, add or remove a passkey from a session opened with a passkey.',
     json_body_required: 'This request must be sent as JSON.',
+    account_suspended:
+      'This account is suspended. An e-mail gave you the reason and the address to appeal.',
+    photo_report_not_found: 'This report no longer exists.',
+    photo_report_decided: 'This report has already been handled.',
+    reported_photo_changed:
+      'The member changed this photo since it was reported: nothing was removed.',
+    cannot_suspend_self: 'You cannot suspend your own account.',
+    cannot_suspend_admin: 'An administrator account cannot be suspended from the console.',
+    cannot_suspend_guest: 'A guest account cannot be suspended.',
+    account_already_suspended: 'This account is already suspended.',
+    account_not_suspended: 'This account is not suspended.',
     invalid_participant: 'Invalid participant for this movie night',
     participant_required: 'Participant required.',
     participant_id_required: 'The participantId parameter is required.',
@@ -4049,6 +4062,16 @@ export const en: BaseLocale = {
       'Donations made through Ko-fi are voluntary and come with nothing in return: they grant no goods, services or functional benefit on Movie Picker. Movie Picker is not a registered non-profit, so donations do not qualify for any tax deduction and no tax receipt is issued. They are received by Adrien Morand personally and go towards the hosting and running costs of the service.',
     noticeContactTitle: 'Contact',
     noticeContactBody: 'For any question, write to {{email}}.',
+    rulesTitle: 'Photo rules',
+    rulesBody: 'A profile photo or a banner is removed if it:',
+    rulesViolent: 'shows a violent, sexual or hateful image;',
+    rulesPerson: 'shows a person without their consent, or personal data (address, phone number);',
+    rulesImpersonation: 'impersonates someone else, a member or Movie Picker;',
+    rulesIllegal: 'is banned by law.',
+    rulesSuspension:
+      'An account can be suspended if it posts a removed photo again, or if it is used for spam or run by a bot (rule 5).',
+    rulesDecision:
+      'Each decision is made by a person. The member concerned gets the reason by e-mail and can appeal it by writing to {{email}}.',
     backToApp: '← Back to Movie Picker',
     privacyTitle: 'Privacy policy',
     privacyIntro:
@@ -5015,7 +5038,61 @@ export const en: BaseLocale = {
       foundByEmail: '1 account found by the exact address. The address stays masked.',
       noneByEmail: 'No account with this address',
       none: 'No account matches',
+      actionsFor: 'Actions for {{handle}}',
+      viewProfile: 'View profile',
+      suspend: 'Suspend',
+      suspended: 'Suspended',
+      suspendedOn: 'Suspended on {{date}}',
+      reactivate: 'Reactivate',
+      suspendTitle: 'Suspend {{handle}}',
+      suspendIntro:
+        'Their sessions end right away and signing in is refused until reactivation. Their nights, lists and ratings stay in place. {{handle}} gets an e-mail with the reason and the address to appeal.',
+      reactivateTitle: 'Reactivate {{handle}}?',
+      reactivateMessage: 'Signing in is allowed again. {{handle}} gets an e-mail.',
       loadError: 'The accounts could not be loaded.',
+    },
+    rules: {
+      violent_sexual_hateful: '1. Violent, sexual or hateful image',
+      person_without_consent: '2. Person shown without consent, or personal data',
+      impersonation: '3. Impersonates someone else',
+      illegal: '4. Content banned by law',
+      spam_or_bot: '5. Spam or automated account',
+    },
+    decision: {
+      ruleLabel: 'Rule broken',
+      ruleHint: 'Quoted in the e-mail sent to the member.',
+      noteLabel: 'Note',
+      noteOptional: 'optional',
+      noteHint: 'Written to the journal, visible only to you.',
+      failed: 'The action failed. Try again.',
+      reauth: 'Console actions need a passkey used less than 10 minutes ago.',
+    },
+    reports: {
+      title: 'To handle',
+      avatarOf: 'Profile photo of',
+      bannerOf: 'Banner of',
+      reportedOnce: 'Reported once, on {{date}}',
+      reportedMany: 'Reported {{count}} times, last on {{date}}',
+      dismiss: 'Dismiss',
+      removeAvatar: 'Remove the photo',
+      removeBanner: 'Remove the banner',
+      removeAvatarTitle: 'Remove the profile photo of {{handle}}',
+      removeBannerTitle: 'Remove the banner of {{handle}}',
+      removeAvatarIntroOne:
+        'The photo is erased right away. {{handle}} gets an e-mail with the reason and the address to appeal, and the member who reported it learns it was removed.',
+      removeAvatarIntroMany:
+        'The photo is erased right away. {{handle}} gets an e-mail with the reason and the address to appeal, and the {{count}} members who reported it learn it was removed.',
+      removeBannerIntroOne:
+        'The banner is erased right away. {{handle}} gets an e-mail with the reason and the address to appeal, and the member who reported it learns it was removed.',
+      removeBannerIntroMany:
+        'The banner is erased right away. {{handle}} gets an e-mail with the reason and the address to appeal, and the {{count}} members who reported it learn it was removed.',
+      dismissTitle: 'Dismiss this report?',
+      dismissAvatarMessage:
+        'The photo stays online. The members who reported it learn it was reviewed and kept.',
+      dismissBannerMessage:
+        'The banner stays online. The members who reported it learn it was reviewed and kept.',
+      empty: 'Nothing to handle.',
+      loadError: 'The reports could not be loaded.',
     },
     journal: {
       title: 'Journal',
@@ -5027,7 +5104,16 @@ export const en: BaseLocale = {
         admin_passkey_added: 'Passkey added to the administrator account',
         admin_passkey_removed: 'Passkey removed from the administrator account',
         admin_password_reset: 'Password reset on the administrator account',
+        admin_photo_removed: 'Photo removed',
+        admin_photo_dismissed: 'Report dismissed',
+        admin_account_suspended: 'Account suspended',
+        admin_account_reactivated: 'Account reactivated',
       },
+      photoKinds: {
+        avatar: 'Profile photo',
+        banner: 'Banner',
+      },
+      note: 'Note: {{note}}',
       unknownAction: 'Unknown action',
       sessionMethods: {
         email: 'Session opened with a password',

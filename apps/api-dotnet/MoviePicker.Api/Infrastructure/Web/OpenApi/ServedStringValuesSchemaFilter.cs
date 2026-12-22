@@ -12,6 +12,7 @@ using MoviePicker.Api.Application.UseCases.SavedLists;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using MvcJsonOptions = Microsoft.AspNetCore.Mvc.JsonOptions;
 
@@ -88,6 +89,12 @@ public sealed class ServedStringValuesSchemaFilter : ISchemaFilter
             [nameof(AdminAccountsSearchRequest.CreatedWithin)] = ServedValues.StringConstantsOf(typeof(AdminAccountCreatedWithin)),
             [nameof(AdminAccountsSearchRequest.Sort)] = ServedValues.StringConstantsOf(typeof(AdminAccountSorts))
         },
+        [typeof(AdminPhotoReportResponse)] = new()
+        {
+            [nameof(AdminPhotoReportResponse.Photo)] = [ReportedPhotos.Avatar, ReportedPhotos.Banner]
+        },
+        [typeof(AdminRemovePhotoRequest)] = new() { [nameof(AdminRemovePhotoRequest.Rule)] = [.. ModerationRules.PhotoCodes] },
+        [typeof(AdminSuspendAccountRequest)] = new() { [nameof(AdminSuspendAccountRequest.Rule)] = [.. ModerationRules.AccountCodes] },
         [typeof(AdminAuditEntryResponse)] = new() { [nameof(AdminAuditEntryResponse.Action)] = [.. AdminActionNames.All] },
         [typeof(AdminAuditPageResponse)] = new()
         {

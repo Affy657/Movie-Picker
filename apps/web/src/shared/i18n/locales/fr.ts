@@ -897,6 +897,8 @@ export const fr = {
           'Un compte de ce fournisseur est d\u00e9j\u00e0 li\u00e9 \u00e0 votre profil. D\u00e9liez-le d\u2019abord pour en lier un autre.',
         reauthenticationRequired:
           'Pour lier un compte, d\u00e9connectez-vous puis reconnectez-vous d\u2019abord : cette \u00e9tape prot\u00e8ge votre profil si quelqu\u2019un d\u2019autre utilise votre session.',
+        accountSuspended:
+          'Ce compte est suspendu. Un e-mail vous en a donné le motif et l’adresse pour contester.',
         generic: 'Connexion impossible. R\u00e9essayez.',
       },
     },
@@ -3823,6 +3825,17 @@ export const fr = {
     admin_passkey_change_requires_passkey:
       'Sur un compte administrateur, ajoutez ou retirez une passkey depuis une session ouverte par passkey.',
     json_body_required: 'Cette requête doit être envoyée en JSON.',
+    account_suspended:
+      'Ce compte est suspendu. Un e-mail vous en a donné le motif et l’adresse pour contester.',
+    photo_report_not_found: 'Ce signalement n’existe plus.',
+    photo_report_decided: 'Ce signalement a déjà été traité.',
+    reported_photo_changed:
+      'Le membre a changé cette photo depuis le signalement : rien n’a été retiré.',
+    cannot_suspend_self: 'Vous ne pouvez pas suspendre votre propre compte.',
+    cannot_suspend_admin: 'Un compte administrateur ne se suspend pas depuis la console.',
+    cannot_suspend_guest: 'Un compte invité ne peut pas être suspendu.',
+    account_already_suspended: 'Ce compte est déjà suspendu.',
+    account_not_suspended: 'Ce compte n’est pas suspendu.',
     invalid_participant: 'Participant invalide pour cette soirée',
     participant_required: 'Participant requis.',
     participant_id_required: 'Le paramètre participantId est requis.',
@@ -4104,6 +4117,17 @@ export const fr = {
       'Les dons versés via Ko-fi sont libres et sans contrepartie : ils ne donnent droit à aucun bien, service ou avantage fonctionnel sur Movie Picker. Movie Picker n’étant pas un organisme d’intérêt général, ces dons n’ouvrent droit à aucune réduction d’impôt et aucun reçu fiscal n’est délivré. Ils sont perçus par Adrien Morand à titre personnel et servent à couvrir les frais d’hébergement et de fonctionnement du service.',
     noticeContactTitle: 'Contact',
     noticeContactBody: 'Pour toute question, écrivez à {{email}}.',
+    rulesTitle: 'Règles des photos',
+    rulesBody: 'Une photo de profil ou une bannière est retirée si elle :',
+    rulesViolent: 'montre une image violente, sexuelle ou haineuse ;',
+    rulesPerson:
+      'montre une personne sans son accord, ou une donnée personnelle (adresse, téléphone) ;',
+    rulesImpersonation: 'se fait passer pour quelqu’un d’autre, membre ou Movie Picker ;',
+    rulesIllegal: 'est interdite par la loi.',
+    rulesSuspension:
+      'Un compte peut être suspendu s’il publie de nouveau une photo retirée, ou s’il sert au spam ou est piloté par un robot (règle 5).',
+    rulesDecision:
+      'Chaque décision est prise par une personne. Le membre concerné reçoit le motif par e-mail et peut la contester en écrivant à {{email}}.',
     backToApp: '← Retour à Movie Picker',
     privacyTitle: 'Politique de confidentialité',
     privacyIntro:
@@ -5081,7 +5105,62 @@ export const fr = {
       foundByEmail: '1 compte trouvé par l’adresse exacte. L’adresse reste masquée.',
       noneByEmail: 'Aucun compte avec cette adresse',
       none: 'Aucun compte ne correspond',
+      actionsFor: 'Actions pour {{handle}}',
+      viewProfile: 'Voir le profil',
+      suspend: 'Suspendre',
+      suspended: 'Suspendu',
+      suspendedOn: 'Suspendu le {{date}}',
+      reactivate: 'Réactiver',
+      suspendTitle: 'Suspendre {{handle}}',
+      suspendIntro:
+        'Ses sessions sont fermées tout de suite et la connexion lui est refusée jusqu’à la réactivation. Ses soirées, listes et notes restent en place. {{handle}} reçoit un e-mail avec le motif et l’adresse pour contester.',
+      reactivateTitle: 'Réactiver {{handle}} ?',
+      reactivateMessage: 'La connexion lui est de nouveau permise. {{handle}} reçoit un e-mail.',
       loadError: 'Les comptes n’ont pas pu être chargés.',
+    },
+    rules: {
+      violent_sexual_hateful: '1. Image violente, sexuelle ou haineuse',
+      person_without_consent: '2. Personne montrée sans son accord, ou donnée personnelle',
+      impersonation: '3. Se fait passer pour quelqu’un d’autre',
+      illegal: '4. Contenu interdit par la loi',
+      spam_or_bot: '5. Compte de spam ou automatisé',
+    },
+    decision: {
+      ruleLabel: 'Règle enfreinte',
+      ruleHint: 'Citée dans l’e-mail envoyé au membre.',
+      noteLabel: 'Note',
+      noteOptional: 'facultative',
+      noteHint: 'Inscrite au journal, visible par vous seul.',
+      failed: 'L’action n’a pas abouti. Réessayez.',
+      reauth:
+        'Les actions de la console demandent une passkey utilisée il y a moins de 10 minutes.',
+    },
+    reports: {
+      title: 'À traiter',
+      avatarOf: 'Photo de profil de',
+      bannerOf: 'Bannière de',
+      reportedOnce: 'Signalée 1 fois, le {{date}}',
+      reportedMany: 'Signalée {{count}} fois, la dernière le {{date}}',
+      dismiss: 'Classer',
+      removeAvatar: 'Retirer la photo',
+      removeBanner: 'Retirer la bannière',
+      removeAvatarTitle: 'Retirer la photo de profil de {{handle}}',
+      removeBannerTitle: 'Retirer la bannière de {{handle}}',
+      removeAvatarIntroOne:
+        'La photo est effacée tout de suite. {{handle}} reçoit un e-mail avec le motif et l’adresse pour contester, et le membre qui l’a signalée apprend qu’elle a été retirée.',
+      removeAvatarIntroMany:
+        'La photo est effacée tout de suite. {{handle}} reçoit un e-mail avec le motif et l’adresse pour contester, et les {{count}} membres qui l’ont signalée apprennent qu’elle a été retirée.',
+      removeBannerIntroOne:
+        'La bannière est effacée tout de suite. {{handle}} reçoit un e-mail avec le motif et l’adresse pour contester, et le membre qui l’a signalée apprend qu’elle a été retirée.',
+      removeBannerIntroMany:
+        'La bannière est effacée tout de suite. {{handle}} reçoit un e-mail avec le motif et l’adresse pour contester, et les {{count}} membres qui l’ont signalée apprennent qu’elle a été retirée.',
+      dismissTitle: 'Classer ce signalement ?',
+      dismissAvatarMessage:
+        'La photo reste en ligne. Les membres qui l’ont signalée apprennent qu’elle a été examinée et gardée.',
+      dismissBannerMessage:
+        'La bannière reste en ligne. Les membres qui l’ont signalée apprennent qu’elle a été examinée et gardée.',
+      empty: 'Rien à traiter.',
+      loadError: 'Les signalements n’ont pas pu être chargés.',
     },
     journal: {
       title: 'Journal',
@@ -5093,7 +5172,16 @@ export const fr = {
         admin_passkey_added: 'Passkey ajoutée au compte administrateur',
         admin_passkey_removed: 'Passkey retirée du compte administrateur',
         admin_password_reset: 'Mot de passe réinitialisé sur le compte administrateur',
+        admin_photo_removed: 'Photo retirée',
+        admin_photo_dismissed: 'Signalement classé',
+        admin_account_suspended: 'Compte suspendu',
+        admin_account_reactivated: 'Compte réactivé',
       },
+      photoKinds: {
+        avatar: 'Photo de profil',
+        banner: 'Bannière',
+      },
+      note: 'Note : {{note}}',
       unknownAction: 'Action inconnue',
       sessionMethods: {
         email: 'Session ouverte par mot de passe',

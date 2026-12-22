@@ -117,6 +117,7 @@ public sealed class AdminAccountResponse
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset? LastSeenAt { get; init; }
     public DateTimeOffset? GuestExpiresAt { get; init; }
+    public DateTimeOffset? SuspendedAt { get; init; }
     public string AvatarId { get; init; } = string.Empty;
     public AvatarFrame? AvatarFrame { get; init; }
 
@@ -132,6 +133,7 @@ public sealed class AdminAccountResponse
         CreatedAt = account.CreatedAt,
         LastSeenAt = account.LastSeenAt,
         GuestExpiresAt = account.GuestExpiresAt,
+        SuspendedAt = account.SuspendedAt,
         AvatarId = account.AvatarId,
         AvatarFrame = account.AvatarFrame
     };

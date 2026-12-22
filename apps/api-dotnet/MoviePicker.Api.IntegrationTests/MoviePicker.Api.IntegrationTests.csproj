@@ -39,6 +39,7 @@
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\NotificationOutboxContract.cs" Link="Contracts\NotificationOutboxContract.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\AdminAuditRepositoryContract.cs" Link="Contracts\AdminAuditRepositoryContract.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\AdminAccountRepositoryContract.cs" Link="Contracts\AdminAccountRepositoryContract.cs" />
+    <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\PhotoReportRepositoryContract.cs" Link="Contracts\PhotoReportRepositoryContract.cs" />
   </ItemGroup>
 
 </Project>

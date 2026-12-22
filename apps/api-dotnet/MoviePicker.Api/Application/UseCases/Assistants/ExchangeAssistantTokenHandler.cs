@@ -13,6 +13,7 @@ public sealed class ExchangeAssistantTokenHandler(
 {
     private const string InvalidRequest = "invalid_request";
     private const string InvalidGrant = "invalid_grant";
+    private const string ConnectionNoLongerActive = "The connection is no longer active.";
 
     public Task<AssistantTokenOutcome> HandleAsync(AssistantTokenRequest request, CancellationToken ct = default) =>
         request.GrantType switch
@@ -47,7 +48,7 @@ public sealed class ExchangeAssistantTokenHandler(
             || !string.Equals(authorization.ClientId, request.ClientId, StringComparison.Ordinal)
             || !string.Equals(authorization.RedirectUri, request.RedirectUri, StringComparison.Ordinal)
             || !Pkce.Verifies(request.CodeVerifier, authorization.CodeChallenge)
-            || await users.GetByIdAsync(authorization.UserId, ct) is null)
+            || await users.GetByIdAsync(authorization.UserId, ct) is not { Suspension: null })
             return AssistantTokenOutcome.Refused(InvalidGrant, "Invalid authorization code.");
 
         var connection = await connections.AddConnectionAsync(new AssistantConnection
@@ -61,7 +62,7 @@ public sealed class ExchangeAssistantTokenHandler(
             ExpiresAt = now + AssistantEndpoints.ConnectionLifetime
         }, ct);
         await requests.AttachConnectionAsync(authorization.Id, connection.Id, ct);
-        return AssistantTokenOutcome.Issued(await IssueAsync(connection, connection.Scopes, now, ct));
+        return await IssueUnlessSuspendedMeanwhileAsync(connection, connection.Scopes, now, ct);
     }
 
     private async Task<AssistantTokenOutcome> RefreshAsync(AssistantTokenRequest request, CancellationToken ct)
@@ -83,8 +84,9 @@ public sealed class ExchangeAssistantTokenHandler(
         var connection = await connections.GetConnectionAsync(refresh.ConnectionId, ct);
         if (connection is null
             || connection.ExpiresAt <= now
-            || !string.Equals(connection.ClientId, request.ClientId, StringComparison.Ordinal))
-            return AssistantTokenOutcome.Refused(InvalidGrant, "The connection is no longer active.");
+            || !string.Equals(connection.ClientId, request.ClientId, StringComparison.Ordinal)
+            || await users.GetByIdAsync(connection.UserId, ct) is not { Suspension: null })
+            return AssistantTokenOutcome.Refused(InvalidGrant, ConnectionNoLongerActive);
 
         var scopes = connection.Scopes;
         if (!string.IsNullOrWhiteSpace(request.Scope))
@@ -96,7 +98,17 @@ public sealed class ExchangeAssistantTokenHandler(
         }
 
         await connections.TouchConnectionAsync(connection.Id, now, now + AssistantEndpoints.ConnectionLifetime, ct);
-        return AssistantTokenOutcome.Issued(await IssueAsync(connection, scopes, now, ct));
+        return await IssueUnlessSuspendedMeanwhileAsync(connection, scopes, now, ct);
+    }
+
+    private async Task<AssistantTokenOutcome> IssueUnlessSuspendedMeanwhileAsync(
+        AssistantConnection connection, IReadOnlyList<string> scopes, DateTimeOffset now, CancellationToken ct)
+    {
+        var issued = await IssueAsync(connection, scopes, now, ct);
+        if (await users.GetByIdAsync(connection.UserId, ct) is { Suspension: null })
+            return AssistantTokenOutcome.Issued(issued);
+        await connections.DeleteConnectionAsync(connection.UserId, connection.Id, CancellationToken.None);
+        return AssistantTokenOutcome.Refused(InvalidGrant, ConnectionNoLongerActive);
     }
 
     private async Task<AssistantIssuedTokens> IssueAsync(

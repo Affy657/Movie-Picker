@@ -27,6 +27,7 @@ public sealed record AdminAccountSummary
     public bool IsGuest => GuestExpiresAt is not null;
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset? LastSeenAt { get; init; }
+    public DateTimeOffset? SuspendedAt { get; init; }
     public string AvatarId { get; init; } = string.Empty;
     public AvatarFrame? AvatarFrame { get; init; }
 }

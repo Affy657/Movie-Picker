@@ -92,6 +92,7 @@ public static class RateLimitingExtensions
     public const string AssistantOAuthPolicy = "assistant-oauth";
     public const string AssistantMcpPolicy = "assistant-mcp";
     public const string AdminReadPolicy = "admin-read";
+    public const string AdminWritePolicy = "admin-write";
 
     private const string ProxiedPartition = "proxied";
     private const string EndpointPartition = "endpoint";
@@ -188,7 +189,8 @@ public static class RateLimitingExtensions
         new(CspReportCeilingPolicy, 600, 1, QuotaScope.Endpoint),
         new(AssistantOAuthPolicy, 120, 1, QuotaScope.Address),
         new(AssistantMcpPolicy, 120, 1),
-        new(AdminReadPolicy, 60, 1)
+        new(AdminReadPolicy, 60, 1),
+        new(AdminWritePolicy, 30, 1)
     ];
 
     public static IServiceCollection AddMoviePickerRateLimiter(

@@ -334,6 +334,39 @@ public sealed class AuthControllerTests
     }
 
     [Fact]
+    public async Task OAuthCallback_AccountSuspendedWhenTheSessionIsWritten_GoesBackToTheLoginPage()
+    {
+        var loginHandler = new Mock<IOAuthLoginHandler>();
+        loginHandler
+            .Setup(h => h.HandleAsync(It.IsAny<ExternalLoginInfo>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new OAuthOutcome { Kind = OAuthOutcomeKind.SignedIn, User = new User { Id = "u9", DisplayName = "Neo" } });
+        var authentication = ExternalSignIn(OAuthProviders.GitHub, "/e/abc123");
+        authentication
+            .Setup(a => a.SignInAsync(It.IsAny<HttpContext>(), CookieAuthenticationDefaults.AuthenticationScheme, It.IsAny<ClaimsPrincipal>(), It.IsAny<AuthenticationProperties?>()))
+            .ThrowsAsync(Errors.AccountSuspended());
+        var usage = new Mock<IUsageRecorder>();
+
+        var result = await new AuthController()
+            .WithContext(authentication: authentication.Object)
+            .OAuthCallback(
+                OAuthProviders.GitHub,
+                loginHandler.Object,
+                new Mock<IOAuthLinkHandler>().Object,
+                usage.Object,
+                GoogleAndGitHubEnabled(),
+                Options(),
+                Sealer,
+                Clock,
+                NullLogger<AuthController>.Instance,
+                Viewer(null),
+                CancellationToken.None);
+
+        var redirect = Assert.IsType<RedirectResult>(result);
+        Assert.Equal($"{WebBase}/login?oauthError=account_suspended&returnTo=%2Fe%2Fabc123", redirect.Url);
+        usage.Verify(x => x.RecordAsync(It.IsAny<UsageCount>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task OAuthCallback_LinkToTheSignedInAccount_CountsNoSignIn()
     {
         var usage = new Mock<IUsageRecorder>();

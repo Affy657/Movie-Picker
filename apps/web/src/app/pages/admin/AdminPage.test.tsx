@@ -1,14 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
 import { http } from 'msw';
 import accountSearchSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Admin/AdminAccountSearch.cs?raw';
-import AdminPage from '@/app/pages/admin/AdminPage';
 import { ADMIN_ACCOUNT_SEARCH_MAX_LENGTH } from '@/app/pages/admin/adminApi';
 import progressStyles from '@/shared/components/ProgressBar.module.css';
-import { AppTestProviders } from '@/test-utils/queryWrapper';
-import { buildUserProfile } from '@/test-utils/userProfile';
 import {
   buildAdminAccount,
   buildAdminAccountsPage,
@@ -16,6 +12,19 @@ import {
   buildAdminAuditPage,
   buildAdminUsage,
 } from '@/test-utils/admin';
+import {
+  ADMIN,
+  accounts,
+  adminCalls as calls,
+  audit,
+  passkeySession,
+  renderAdmin,
+  reports,
+  resetAdminCalls,
+  section,
+  signedIn,
+  usage as usageAnswer,
+} from '@/test-utils/adminConsole';
 import {
   fakeAssertion,
   installFakeWebAuthn,
@@ -27,84 +36,14 @@ import { server } from '@/mocks/server';
 import { clearSessionHint, setSessionHint } from '@/features/auth/session-hint';
 import type { ApiSchemas } from '@/shared/api/contract';
 
-const ADMIN = `${TEST_API_V1}/admin`;
-
 type AdminAuditAction = ApiSchemas['AdminAuditEntryResponse']['action'];
 
-type AccountSearch = ApiSchemas['AdminAccountsSearchRequest'];
-
-type AccountSearchCall = { body: AccountSearch; url: URL; contentType: string | null };
-
-type Calls = { session: number; usage: number; accounts: AccountSearchCall[]; audit: URL[] };
-
-let calls: Calls;
-
-function signedIn(isAdmin = true) {
-  return http.get(`${TEST_API_V1}/auth/me`, () =>
-    apiJson<'UserProfileResponse'>(buildUserProfile({ isAdmin }))
-  );
-}
-
-function passkeySession(writableUntil: string | null = null) {
-  return http.get(`${ADMIN}/session`, () => {
-    calls.session++;
-    return apiJson<'AdminSessionResponse'>({ authMethod: 'passkey', writableUntil });
-  });
-}
-
 function usage(payload: ApiSchemas['AdminUsageResponse'] = buildAdminUsage()) {
-  return http.get(`${ADMIN}/usage`, () => {
-    calls.usage++;
-    return apiJson<'AdminUsageResponse'>(payload);
-  });
-}
-
-function accounts(
-  answer: (body: AccountSearch) => ApiSchemas['AdminAccountsPageResponse'] = () =>
-    buildAdminAccountsPage([buildAdminAccount()])
-) {
-  return http.post(`${ADMIN}/accounts/search`, async ({ request }) => {
-    const body = (await request.json()) as AccountSearch;
-    calls.accounts.push({
-      body,
-      url: new URL(request.url),
-      contentType: request.headers.get('content-type'),
-    });
-    return apiJson<'AdminAccountsPageResponse'>(answer(body));
-  });
-}
-
-function audit(
-  answer: (url: URL) => ApiSchemas['AdminAuditPageResponse'] = () => buildAdminAuditPage([])
-) {
-  return http.get(`${ADMIN}/audit`, ({ request }) => {
-    const url = new URL(request.url);
-    calls.audit.push(url);
-    return apiJson<'AdminAuditPageResponse'>(answer(url));
-  });
+  return usageAnswer(payload);
 }
 
 function openConsole(...overrides: Parameters<typeof server.use>) {
-  server.use(...overrides, signedIn(), passkeySession(), usage(), accounts(), audit());
-}
-
-function renderAdmin() {
-  return render(
-    <AppTestProviders>
-      <MemoryRouter initialEntries={['/admin']}>
-        <Routes>
-          <Route path="/admin" element={<AdminPage />} />
-        </Routes>
-      </MemoryRouter>
-    </AppTestProviders>
-  );
-}
-
-function section(name: string) {
-  const heading = screen.getByRole('heading', { name: new RegExp(`^${name}`) });
-  const region = heading.closest('section');
-  if (!region) throw new Error(`section ${name} not found`);
-  return region;
+  server.use(...overrides, signedIn(), passkeySession(), usage(), reports(), accounts(), audit());
 }
 
 describe('AdminPage', () => {
@@ -113,7 +52,7 @@ describe('AdminPage', () => {
     vi.setSystemTime(new Date(2026, 11, 21, 12, 0));
     localStorage.setItem('moviepicker-locale', 'fr');
     setSessionHint();
-    calls = { session: 0, usage: 0, accounts: [], audit: [] };
+    resetAdminCalls();
   });
 
   afterEach(() => {
@@ -168,6 +107,7 @@ describe('AdminPage', () => {
         signedIn(),
         http.get(`${ADMIN}/session`, () => apiErrorJson(403, 'admin_passkey_required')),
         usage(),
+        reports(),
         accounts(),
         audit()
       );
@@ -184,6 +124,7 @@ describe('AdminPage', () => {
       ).toBeInTheDocument();
       expect(screen.getByRole('heading', { level: 1, name: 'Administration' })).toBeInTheDocument();
       expect(calls.usage).toBe(0);
+      expect(calls.reports).toBe(0);
       expect(calls.accounts).toHaveLength(0);
       expect(calls.audit).toHaveLength(0);
     });
@@ -213,6 +154,7 @@ describe('AdminPage', () => {
           });
         }),
         usage(),
+        reports(),
         accounts(),
         audit()
       );

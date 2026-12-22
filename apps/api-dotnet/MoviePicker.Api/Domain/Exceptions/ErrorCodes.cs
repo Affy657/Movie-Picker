@@ -135,6 +135,15 @@ public static class ErrorCodes
     public const string AdminPasskeyRequired = "admin_passkey_required";
     public const string AdminPasskeyChangeRequiresPasskey = "admin_passkey_change_requires_passkey";
     public const string JsonBodyRequired = "json_body_required";
+    public const string AccountSuspended = "account_suspended";
+    public const string PhotoReportNotFound = "photo_report_not_found";
+    public const string PhotoReportDecided = "photo_report_decided";
+    public const string ReportedPhotoChanged = "reported_photo_changed";
+    public const string CannotSuspendSelf = "cannot_suspend_self";
+    public const string CannotSuspendAdmin = "cannot_suspend_admin";
+    public const string CannotSuspendGuest = "cannot_suspend_guest";
+    public const string AccountAlreadySuspended = "account_already_suspended";
+    public const string AccountNotSuspended = "account_not_suspended";
     public const string TwoFactorCodeInvalid = "two_factor_code_invalid";
     public const string TwoFactorChallengeExpired = "two_factor_challenge_expired";
     public const string TwoFactorTooManyAttempts = "two_factor_too_many_attempts";

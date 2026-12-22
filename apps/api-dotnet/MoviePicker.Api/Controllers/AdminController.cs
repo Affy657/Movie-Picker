@@ -17,6 +17,8 @@ namespace MoviePicker.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status500InternalServerError)]
 public sealed class AdminController : ControllerBase
 {
+    private const string ObjectIdRoute = "{id:regex(^[[0-9a-f]]{{24}}$)}";
+
     [HttpGet("session")]
     [EndpointSummary("Describe the administrator's console session")]
     [SharedRateLimit(RateLimitingExtensions.AdminReadPolicy)]
@@ -65,4 +67,87 @@ public sealed class AdminController : ControllerBase
         Ok(await handler.HandleAsync(
             new AdminAccountsFilter(request.Kind, request.CreatedWithin, request.Sort, request.Q, request.Cursor, request.Limit),
             ct));
+
+    [HttpGet("reports")]
+    [EndpointSummary("List the open photo reports whose photo is still shown, last reported first")]
+    [SharedRateLimit(RateLimitingExtensions.AdminReadPolicy)]
+    [ProducesResponseType(typeof(AdminPhotoReportsResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> PhotoReports([FromServices] IListPhotoReportsHandler handler, CancellationToken ct = default) =>
+        Ok(await handler.HandleAsync(ct));
+
+    [HttpPost("reports/" + ObjectIdRoute + "/remove")]
+    [AdminWrite]
+    [EndpointSummary("Take down a reported photo under a rule, then tell its owner and its reporters")]
+    [EnableRateLimiting(RateLimitingExtensions.AdminWritePolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AdminWritePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RemoveReportedPhoto(
+        string id,
+        [FromBody] AdminRemovePhotoRequest request,
+        [FromServices] IRemoveReportedPhotoHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct = default)
+    {
+        await handler.HandleAsync(userId, id, request, ct);
+        return NoContent();
+    }
+
+    [HttpPost("reports/" + ObjectIdRoute + "/dismiss")]
+    [AdminWrite]
+    [EndpointSummary("Keep a reported photo online, then tell its reporters")]
+    [EnableRateLimiting(RateLimitingExtensions.AdminWritePolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AdminWritePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DismissPhotoReport(
+        string id,
+        [FromBody] AdminDismissPhotoReportRequest request,
+        [FromServices] IDismissPhotoReportHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct = default)
+    {
+        await handler.HandleAsync(userId, id, request, ct);
+        return NoContent();
+    }
+
+    [HttpPost("accounts/" + ObjectIdRoute + "/suspend")]
+    [AdminWrite]
+    [EndpointSummary("Suspend an account under a rule: its sessions and assistant access end and signing in is refused")]
+    [EnableRateLimiting(RateLimitingExtensions.AdminWritePolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AdminWritePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> SuspendAccount(
+        string id,
+        [FromBody] AdminSuspendAccountRequest request,
+        [FromServices] ISuspendAccountHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct = default)
+    {
+        await handler.HandleAsync(userId, id, request, ct);
+        return NoContent();
+    }
+
+    [HttpPost("accounts/" + ObjectIdRoute + "/reactivate")]
+    [AdminWrite]
+    [EndpointSummary("Lift the suspension of an account")]
+    [EnableRateLimiting(RateLimitingExtensions.AdminWritePolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AdminWritePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ReactivateAccount(
+        string id,
+        [FromBody] AdminReactivateAccountRequest request,
+        [FromServices] IReactivateAccountHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct = default)
+    {
+        await handler.HandleAsync(userId, id, request, ct);
+        return NoContent();
+    }
 }

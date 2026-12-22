@@ -5,6 +5,8 @@ import { ROUTES } from '@/app/routes';
 import { SUPPORT_EMAIL } from '@/shared/support/supportMailto';
 import { LEGAL_LAST_UPDATED } from '@/app/pages/legalMeta';
 
+const PHOTO_RULES_ANCHOR = 'regles';
+
 const STREAMING_AVAILABILITY_URL = 'https://www.movieofthenight.com/about/api';
 
 export default function LegalNoticePage() {
@@ -35,6 +37,19 @@ export default function LegalNoticePage() {
         {
           title: t('legal.noticeContactTitle'),
           body: t('legal.noticeContactBody', { email: SUPPORT_EMAIL }),
+        },
+        {
+          id: PHOTO_RULES_ANCHOR,
+          title: t('legal.rulesTitle'),
+          body: t('legal.rulesBody'),
+          items: [
+            t('legal.rulesViolent'),
+            t('legal.rulesPerson'),
+            t('legal.rulesImpersonation'),
+            t('legal.rulesIllegal'),
+          ],
+          numbered: true,
+          closing: [t('legal.rulesSuspension'), t('legal.rulesDecision', { email: SUPPORT_EMAIL })],
         },
       ]}
     />

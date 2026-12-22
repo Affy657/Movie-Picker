@@ -253,7 +253,7 @@ public static class ServerCopy
             string profileUrl,
             string imageUrl,
             string reporterId,
-            string removal,
+            string consoleUrl,
             string siteUrl) => BrandedEmailHtml.Render(new BrandedEmail(
             Lang: "fr",
             Title: Subject(photo, handle),
@@ -262,7 +262,7 @@ public static class ServerCopy
             ButtonLabel: "Voir le profil",
             ButtonUrl: profileUrl,
             FallbackIntro: "Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :",
-            Outro: [ReporterLine(reporterId), RemovalLine(removal)],
+            Outro: [ReporterLine(reporterId), ConsoleLine(consoleUrl)],
             Signature: "Movie Picker",
             SiteUrl: siteUrl));
 
@@ -272,7 +272,7 @@ public static class ServerCopy
             string profileUrl,
             string imageUrl,
             string reporterId,
-            string removal) => $"""
+            string consoleUrl) => $"""
             {Heading(photo, handle)}
 
             {Intro}
@@ -282,7 +282,7 @@ public static class ServerCopy
 
             {ReporterLine(reporterId)}
 
-            {RemovalLine(removal)}
+            {ConsoleLine(consoleUrl)}
             """;
 
         private static string Heading(string photo, string handle) => $"{photo} de @{handle} signalée";
@@ -292,8 +292,170 @@ public static class ServerCopy
         private static string ReporterLine(string reporterId) =>
             $"Signalement envoyé par le compte {reporterId}, seule donnée transmise sur son auteur.";
 
-        private static string RemovalLine(string removal) =>
-            $"Pour la retirer : {removal} (procédure dans docs/runbook-photo-moderation.md).";
+        private static string ConsoleLine(string consoleUrl) =>
+            $"Pour la retirer ou la laisser en ligne, ouvrez la console d’administration : {consoleUrl} (procédure dans docs/runbook-photo-moderation.md).";
+    }
+
+    public static class ModerationEmail
+    {
+        public const string PhotoRemovedSubject = "Votre photo de profil a été retirée de Movie Picker";
+        public const string BannerRemovedSubject = "Votre bannière a été retirée de Movie Picker";
+        public const string SuspendedSubject = "Votre compte Movie Picker est suspendu";
+        public const string ReactivatedSubject = "Votre compte Movie Picker est réactivé";
+        public const string ReportHandledSubject = "Votre signalement sur Movie Picker a été traité";
+
+        private const string ReportHandledHeading = "Votre signalement a été traité";
+        private const string ByAPerson = "Cette décision a été prise par une personne, sans outil automatique.";
+        private const string PhotoRulesPath = FrontRoutes.LegalNotice + "#regles";
+        private const string RulesButton = "Lire les règles des photos";
+        private const string PhotoRulesName = "des règles des photos de Movie Picker";
+        private const string AccountRulesName = "des règles de Movie Picker";
+
+        private static readonly CultureInfo French = new("fr-FR");
+
+        public static string RuleLabel(int rule) => rule switch
+        {
+            1 => "image violente, sexuelle ou haineuse",
+            2 => "personne montrée sans son accord, ou donnée personnelle",
+            3 => "se fait passer pour quelqu’un d’autre",
+            4 => "contenu interdit par la loi",
+            5 => "compte de spam ou piloté par un robot",
+            _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "Unknown moderation rule")
+        };
+
+        public static string PhotoRemovedSubjectOf(string photo) => IsBanner(photo) ? BannerRemovedSubject : PhotoRemovedSubject;
+
+        public static string PhotoRemovedHtmlBody(string photo, string date, int rule, string contact, string siteUrl) =>
+            PhotoRemoved(photo, date, rule, contact, siteUrl).Html(siteUrl);
+
+        public static string PhotoRemovedTextBody(string photo, string date, int rule, string contact, string siteUrl) =>
+            PhotoRemoved(photo, date, rule, contact, siteUrl).Text();
+
+        public static string SuspendedHtmlBody(string handle, string date, int rule, string contact, string siteUrl) =>
+            Suspended(handle, date, rule, contact, siteUrl).Html(siteUrl);
+
+        public static string SuspendedTextBody(string handle, string date, int rule, string contact, string siteUrl) =>
+            Suspended(handle, date, rule, contact, siteUrl).Text();
+
+        public static string ReactivatedHtmlBody(string handle, string date, string siteUrl) =>
+            Reactivated(handle, date, siteUrl).Html(siteUrl);
+
+        public static string ReactivatedTextBody(string handle, string date, string siteUrl) =>
+            Reactivated(handle, date, siteUrl).Text();
+
+        public static string ReportRemovedHtmlBody(string photo, string handle, string reportedOn, string removedOn, int rule, string siteUrl) =>
+            ReportRemoved(photo, handle, reportedOn, removedOn, rule, siteUrl).Html(siteUrl);
+
+        public static string ReportRemovedTextBody(string photo, string handle, string reportedOn, string removedOn, int rule, string siteUrl) =>
+            ReportRemoved(photo, handle, reportedOn, removedOn, rule, siteUrl).Text();
+
+        public static string ReportKeptHtmlBody(string photo, string handle, string reportedOn, string examinedOn, string contact, string siteUrl) =>
+            ReportKept(photo, handle, reportedOn, examinedOn, contact, siteUrl).Html(siteUrl);
+
+        public static string ReportKeptTextBody(string photo, string handle, string reportedOn, string examinedOn, string contact, string siteUrl) =>
+            ReportKept(photo, handle, reportedOn, examinedOn, contact, siteUrl).Text();
+
+        internal static string DateOf(DateTimeOffset at)
+        {
+            var paris = TimeZoneInfo.ConvertTime(at, Domain.EventSchedule.ParisTimeZone);
+            var day = paris.Day == 1 ? "1er" : paris.Day.ToString(CultureInfo.InvariantCulture);
+            return $"{day} {paris.ToString("MMMM yyyy", French)}";
+        }
+
+        private static bool IsBanner(string photo) => photo == Domain.Moderation.ReportedPhotos.Banner;
+
+        private static string Url(string siteUrl, string path) => siteUrl.TrimEnd('/') + path;
+
+        private static string Reason(int rule, string rules) => $"Motif : {RuleLabel(rule)} (règle {rule} {rules}).";
+
+        private static string Appeal(string contact) =>
+            $"Vous pensez que c’est une erreur ? Écrivez à {contact} dans les six mois en indiquant votre pseudo : une personne réexaminera la décision et vous répondra.";
+
+        private static string ReportedPhoto(string photo, string handle) =>
+            IsBanner(photo) ? $"la bannière de @{handle}" : $"la photo de profil de @{handle}";
+
+        private static ModerationLetter PhotoRemoved(string photo, string date, int rule, string contact, string siteUrl) => new(
+            PhotoRemovedSubjectOf(photo),
+            IsBanner(photo) ? "Votre bannière a été retirée" : "Votre photo de profil a été retirée",
+            [
+                $"{(IsBanner(photo) ? "Votre bannière" : "Votre photo de profil")} a été retirée le {date} après le signalement d’un membre. Le reste de votre profil et votre compte ne changent pas.",
+                Reason(rule, PhotoRulesName),
+                ByAPerson
+            ],
+            "Choisir une autre photo",
+            Url(siteUrl, FrontRoutes.AccountProfile),
+            [Appeal(contact)]);
+
+        private static ModerationLetter Suspended(string handle, string date, int rule, string contact, string siteUrl) => new(
+            SuspendedSubject,
+            "Votre compte est suspendu",
+            [
+                $"Votre compte @{handle} est suspendu depuis le {date}. Vos sessions ont été fermées et la connexion vous est refusée tant que la suspension n’est pas levée.",
+                Reason(rule, AccountRulesName),
+                $"Rien n’est supprimé : vos soirées, listes et notes restent en place. Pour recevoir une copie de vos données ou supprimer votre compte, écrivez à {contact}.",
+                ByAPerson
+            ],
+            RulesButton,
+            Url(siteUrl, PhotoRulesPath),
+            [Appeal(contact)]);
+
+        private static ModerationLetter Reactivated(string handle, string date, string siteUrl) => new(
+            ReactivatedSubject,
+            "Votre compte est réactivé",
+            [$"La suspension de votre compte @{handle} est levée depuis le {date}. Vous pouvez de nouveau vous connecter, et tout est resté à sa place."],
+            "Me connecter",
+            Url(siteUrl, FrontRoutes.Login),
+            []);
+
+        private static ModerationLetter ReportRemoved(string photo, string handle, string reportedOn, string removedOn, int rule, string siteUrl) => new(
+            ReportHandledSubject,
+            ReportHandledHeading,
+            [
+                $"Vous avez signalé {ReportedPhoto(photo, handle)} le {reportedOn}. Elle a été retirée le {removedOn}.",
+                Reason(rule, PhotoRulesName),
+                $"@{handle} ne sait pas qui l’a signalée.",
+                ByAPerson
+            ],
+            "Voir le profil",
+            Url(siteUrl, FrontRoutes.Profile(handle)),
+            ["Merci d’avoir pris le temps de la signaler."]);
+
+        private static ModerationLetter ReportKept(string photo, string handle, string reportedOn, string examinedOn, string contact, string siteUrl) => new(
+            ReportHandledSubject,
+            ReportHandledHeading,
+            [
+                $"Vous avez signalé {ReportedPhoto(photo, handle)} le {reportedOn}. Elle a été examinée le {examinedOn} et reste en ligne : elle ne va contre aucune des règles des photos de Movie Picker.",
+                ByAPerson
+            ],
+            RulesButton,
+            Url(siteUrl, PhotoRulesPath),
+            [$"Vous n’êtes pas d’accord ? Écrivez à {contact} dans les six mois : une personne réexaminera la décision et vous répondra."]);
+    }
+
+    private sealed record ModerationLetter(
+        string Subject,
+        string Heading,
+        IReadOnlyList<string> Paragraphs,
+        string ButtonLabel,
+        string ButtonUrl,
+        IReadOnlyList<string> Outro)
+    {
+        private static readonly AccountEmailVoice Voice = AccountEmailVoice.InFrench;
+
+        public string Html(string siteUrl) => BrandedEmailHtml.Render(new BrandedEmail(
+            Lang: Voice.Lang,
+            Title: Subject,
+            Heading: Heading,
+            Intro: [Voice.Greeting, .. Paragraphs],
+            ButtonLabel: ButtonLabel,
+            ButtonUrl: ButtonUrl,
+            FallbackIntro: Voice.FallbackIntro,
+            Outro: Outro,
+            Signature: Voice.Signature,
+            SiteUrl: siteUrl));
+
+        public string Text() =>
+            string.Join("\n\n", [Voice.Greeting, .. Paragraphs, $"{ButtonLabel} : {ButtonUrl}", .. Outro, Voice.Signature]);
     }
 
     public static class NewSignInEmail

@@ -27,6 +27,7 @@ public sealed class InMemoryAdminAccountRepository : IAdminAccountRepository
             GuestExpiresAt = user.GuestExpiresAt,
             CreatedAt = user.CreatedAt,
             LastSeenAt = AdminAccountLastSeen.Latest(sessionSeenAt, deviceSeenAt, user.GuestExpiresAt),
+            SuspendedAt = user.Suspension?.Since,
             AvatarId = user.DisplayedAvatarId,
             AvatarFrame = user.AvatarFrame
         };

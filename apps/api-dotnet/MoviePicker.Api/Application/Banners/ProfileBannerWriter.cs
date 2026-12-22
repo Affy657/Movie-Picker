@@ -77,7 +77,13 @@ public sealed class ProfileBannerWriter
         return saved!;
     }
 
-    public async Task<User> DeletePhotoAsync(string userId, CancellationToken ct = default)
+    public Task<User> DeletePhotoAsync(string userId, CancellationToken ct = default) =>
+        DeleteStoredPhotoAsync(userId, reportedKey: null, ct);
+
+    public Task<User> DeleteReportedPhotoAsync(string userId, string reportedKey, CancellationToken ct = default) =>
+        DeleteStoredPhotoAsync(userId, reportedKey, ct);
+
+    private async Task<User> DeleteStoredPhotoAsync(string userId, string? reportedKey, CancellationToken ct)
     {
         var now = _clock.GetUtcNow();
         User? saved = null;
@@ -85,6 +91,8 @@ public sealed class ProfileBannerWriter
             async token =>
             {
                 var current = await _users.GetByIdAsync(userId, token) ?? throw Errors.UserNotFound();
+                if (reportedKey is not null && current.BannerPhoto?.Key != reportedKey)
+                    throw Errors.ReportedPhotoChanged();
                 if (current.BannerPhoto is not { } photo)
                 {
                     saved = current;

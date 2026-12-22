@@ -2,6 +2,7 @@ using System.Text.Json;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Domain.Passkeys;
 using MoviePicker.Api.Domain.TriggerWarnings;
 
@@ -65,6 +66,7 @@ public static class UserDocumentMapper
             PopcornWeekBest = doc.PopcornWeekBest,
             GuestExpiresAt = doc.GuestExpiresAt is { } guestExpiresAt ? new DateTimeOffset(guestExpiresAt, TimeSpan.Zero) : null,
             GuestReturnTokenHash = doc.GuestReturnTokenHash,
+            Suspension = ToSuspensionDomain(doc.Suspension),
             CreatedAt = new DateTimeOffset(doc.CreatedAt, TimeSpan.Zero),
             UpdatedAt = new DateTimeOffset(doc.UpdatedAt, TimeSpan.Zero),
             Version = doc.Version
@@ -130,10 +132,23 @@ public static class UserDocumentMapper
             PopcornWeekBest = user.PopcornWeekBest,
             GuestExpiresAt = user.GuestExpiresAt?.UtcDateTime,
             GuestReturnTokenHash = user.GuestReturnTokenHash,
+            Suspension = ToSuspensionDocument(user.Suspension),
             CreatedAt = user.CreatedAt.UtcDateTime,
             UpdatedAt = user.UpdatedAt.UtcDateTime,
             Version = user.Version
         };
+
+    private static AccountSuspension? ToSuspensionDomain(AccountSuspensionDocument? doc) =>
+        doc is null
+            ? null
+            : new AccountSuspension(new DateTimeOffset(doc.Since, TimeSpan.Zero), ModerationRules.Parse(doc.Rule));
+
+    private static AccountSuspensionDocument? ToSuspensionDocument(AccountSuspension? suspension) =>
+        suspension is null
+            ? null
+            : new AccountSuspensionDocument { Since = suspension.Since.UtcDateTime, Rule = CodeOf(suspension.Rule) };
+
+    private static string? CodeOf(ModerationRule? rule) => rule is { } known ? ModerationRules.CodeOf(known) : null;
 
     internal static string ListSyncKey(LetterboxdImportTarget list) =>
         JsonNamingPolicy.CamelCase.ConvertName(list.ToString());

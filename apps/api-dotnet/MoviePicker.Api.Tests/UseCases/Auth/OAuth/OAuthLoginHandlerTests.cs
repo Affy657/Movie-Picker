@@ -7,6 +7,7 @@ using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.OAuth;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
@@ -59,6 +60,43 @@ public sealed class OAuthLoginHandlerTests
 
         Assert.True(outcome.IsNewAccount);
         Assert.Equal(withPhoto, outcome.User!.AvatarPhoto);
+    }
+
+    [Fact]
+    public async Task HandleAsync_KnownIdentityOfASuspendedAccount_IsRefused()
+    {
+        var f = new Fixture();
+        await f.Users.AddAsync(new User
+        {
+            Email = "known@example.com",
+            Handle = "known",
+            Identities = [new LinkedIdentity { Provider = "github", Subject = "sub-known", Email = "known@example.com", LinkedAt = TestEpoch }],
+            Suspension = new AccountSuspension(TestEpoch, ModerationRule.SpamOrBot)
+        });
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(() => f.CreateHandler().HandleAsync(
+            new ExternalLoginInfo { Provider = "github", Subject = "sub-known", Email = "known@example.com", EmailVerified = true }));
+
+        Assert.Equal(ErrorCodes.AccountSuspended, ex.Reason);
+    }
+
+    [Fact]
+    public async Task HandleAsync_VerifiedEmailOfASuspendedAccount_IsRefusedWithoutLinkingTheIdentity()
+    {
+        var f = new Fixture();
+        var suspended = await f.Users.AddAsync(new User
+        {
+            Email = "spam@example.com",
+            Handle = "spam",
+            EmailVerifiedAt = TestEpoch,
+            Suspension = new AccountSuspension(TestEpoch, ModerationRule.SpamOrBot)
+        });
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(() => f.CreateHandler().HandleAsync(
+            new ExternalLoginInfo { Provider = "google", Subject = "sub-spam", Email = "spam@example.com", EmailVerified = true }));
+
+        Assert.Equal(ErrorCodes.AccountSuspended, ex.Reason);
+        Assert.Empty((await f.Users.GetByIdAsync(suspended.Id))!.Identities);
     }
 
     [Fact]

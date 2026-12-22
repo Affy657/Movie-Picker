@@ -1,3 +1,3 @@
-export const LEGAL_LAST_UPDATED = '2026-12-11';
+export const LEGAL_LAST_UPDATED = '2026-12-22';
 
 export const PRIVACY_LAST_UPDATED = '2026-12-18';

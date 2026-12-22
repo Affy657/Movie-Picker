@@ -198,6 +198,10 @@ public sealed class UserDocument
     [BsonIgnoreIfNull]
     public string? GuestReturnTokenHash { get; set; }
 
+    [BsonElement("suspension")]
+    [BsonIgnoreIfNull]
+    public AccountSuspensionDocument? Suspension { get; set; }
+
     [BsonElement("notificationPreferences")]
     [BsonIgnoreIfNull]
     public List<NotificationPreferenceEntryDocument>? NotificationPreferences { get; set; }
@@ -218,6 +222,17 @@ public sealed class UserDocument
 
     [BsonElement("version")]
     public long Version { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class AccountSuspensionDocument
+{
+    [BsonElement("since")]
+    public DateTime Since { get; set; }
+
+    [BsonElement("rule")]
+    [BsonIgnoreIfNull]
+    public string? Rule { get; set; }
 }
 
 [BsonIgnoreExtraElements]
