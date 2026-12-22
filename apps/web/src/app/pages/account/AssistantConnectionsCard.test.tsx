@@ -96,16 +96,17 @@ describe('Connected assistants in Connexion et sécurité', () => {
 
     expect(await within(card).findByText('Aucun assistant connecté.')).toBeVisible();
     expect(within(card).getByText(`${apiBaseUrl()}/mcp`)).toBeVisible();
+    expect(within(card).getByText('Adresse à ajouter dans Claude ou ChatGPT')).toBeVisible();
   });
 
-  it('links to the page that explains how to connect Claude', async () => {
+  it('links to the page that explains how to connect Claude or ChatGPT', async () => {
     server.use(signedIn, listing());
 
     renderSecurity();
     const card = await assistantsCard();
 
     expect(
-      await within(card).findByRole('link', { name: 'Comment connecter Claude' })
+      await within(card).findByRole('link', { name: 'Comment connecter Claude ou ChatGPT' })
     ).toHaveAttribute('href', '/assistants');
   });
 

@@ -1041,10 +1041,10 @@ export const en: BaseLocale = {
         'Access for {{name}} could not be removed. Check your connection, then try again.',
       assistantsEmpty: 'No connected assistant.',
       assistantsLoadError: 'The list of your assistants could not be loaded.',
-      assistantsServerLabel: 'Address to add in Claude',
+      assistantsServerLabel: 'Address to add in Claude or ChatGPT',
       assistantsCopy: 'Copy',
       assistantsCopied: 'Copied',
-      assistantsGuideLink: 'How to connect Claude',
+      assistantsGuideLink: 'How to connect Claude or ChatGPT',
       accentColorLabel: 'Accent color',
       accentColorHint:
         'Choose the dominant colour of buttons and highlights. Applies to both light and dark modes.',
@@ -1436,7 +1436,7 @@ export const en: BaseLocale = {
       approve: 'Authorize',
       deny: 'Deny',
       expiredTitle: 'This link has expired',
-      expiredDescription: 'Start the connection again from Claude.',
+      expiredDescription: 'Start the connection again from your assistant.',
       fallbackError: 'The request could not be sent. Try again.',
     },
     logout: {
@@ -3668,7 +3668,7 @@ export const en: BaseLocale = {
     session_not_found: 'This device is already signed out.',
     assistant_client_not_allowed: 'This assistant cannot connect to Movie Picker.',
     assistant_authorization_expired:
-      'This link has expired. Start the connection again from Claude.',
+      'This link has expired. Start the connection again from your assistant.',
     assistant_authorization_other_browser:
       'Open this link in the browser where the connection started.',
     assistant_connection_not_found: 'This assistant is already disconnected.',
@@ -4070,11 +4070,11 @@ export const en: BaseLocale = {
     privacyOAuthBody:
       'If you choose to sign in with Google or GitHub, Movie Picker receives your identifier, your email address (if verified by the provider) and your display name. An account created with Google also takes your Google photo as its profile photo, which you can replace or delete at any time. No other data from the provider is requested or stored. You can link or unlink these accounts at any time from the Settings page.',
     privacyAssistantsTitle: 'Connected assistants',
-    privacyAssistantsBody: 'If you connect an assistant such as Claude to your account:',
+    privacyAssistantsBody: 'If you connect an assistant such as Claude or ChatGPT to your account:',
     privacyAssistantsKept:
       'For each connection, Movie Picker keeps the assistant’s name, the rights granted (read only, or read and act), the dates it was authorized and last used, and a fingerprint of its access tokens, never the tokens themselves.',
     privacyAssistantsShared:
-      'The assistant only receives the answers to the requests you make to it (movie nights, groups, lists, movies). What it does with them falls under its publisher’s policy, Anthropic for Claude.',
+      'The assistant only receives the answers to the requests you make to it (movie nights, groups, lists, movies). What it does with them falls under its publisher’s policy: Anthropic for Claude, OpenAI for ChatGPT.',
     privacyAssistantsRetention:
       'An unfinished authorization request is erased after 10 minutes, a connection after 30 days without use. You can remove an access at any time in Settings, and deleting your account erases all its connections.',
     privacyDonationsTitle: 'Donations through Ko-fi',
@@ -4136,11 +4136,11 @@ export const en: BaseLocale = {
   },
 
   assistantsPage: {
-    title: 'Movie Picker in Claude',
+    title: 'Movie Picker in Claude and ChatGPT',
     seoDescription:
-      'Connect Claude to your Movie Picker account: it reads your movie nights and lists, searches for movies and, if you allow it, proposes, votes and rates for you.',
+      'Connect Claude or ChatGPT to your Movie Picker account: it reads your movie nights and lists, searches for movies and, if you allow it, proposes, votes and rates for you.',
     intro:
-      'Claude reads your movie nights and lists, searches for movies and, if you allow it, proposes, votes and rates for you.',
+      'Claude or ChatGPT reads your movie nights and lists, searches for movies and, if you allow it, proposes, votes and rates for you.',
     exampleCaption: 'Example in Claude',
     exampleQuestion: 'What has been proposed for the movie night at Léa’s?',
     exampleAnswer:
@@ -4150,8 +4150,15 @@ export const en: BaseLocale = {
     exampleConfirmAction: 'Vote for Parasite',
     exampleDeny: 'Deny',
     exampleAllow: 'Allow',
-    connectTitle: 'Connect Claude',
+    connectTitle: 'Connect your assistant',
+    connectTabsLabel: 'Assistant',
+    connectTabClaude: 'Claude',
+    connectTabChatGpt: 'ChatGPT',
     connectStepSettings: 'In Claude, open Settings / Connectors and choose “Add custom connector”.',
+    chatGptStepSettings:
+      'In ChatGPT, open Settings / Apps / Advanced settings, turn on developer mode, then choose “Create app”.',
+    chatGptStepAuthorize:
+      'Sign in to Movie Picker, choose whether ChatGPT may act on your behalf, then allow.',
     connectStepAddress: 'Paste this address:',
     connectStepAuthorize:
       'Sign in to Movie Picker, choose whether Claude may act on your behalf, then allow.',
@@ -4163,7 +4170,7 @@ export const en: BaseLocale = {
     commandCopied: 'Command copied',
     claudeCodeTitle: 'With Claude Code',
     claudeCodeHint: 'Then type /mcp in Claude Code to sign in.',
-    capabilitiesTitle: 'What Claude can do',
+    capabilitiesTitle: 'What the assistant can do',
     readTitle: 'Read',
     readEvents: 'Your movie nights: proposed movies, votes, watched movies, winner',
     readGroups: 'Your groups and their movie nights',
@@ -4174,7 +4181,7 @@ export const en: BaseLocale = {
     actVote: 'Vote for or against a movie',
     actSeen: 'Flag a proposed movie you have already seen',
     actRate: 'Rate the movie of a finished movie night, from 0.5 to 5 stars',
-    actConfirm: 'Claude asks you before each action. Nothing is ever deleted.',
+    actConfirm: 'The assistant asks you before each action. Nothing is ever deleted.',
     examplesTitle: 'Example requests',
     exampleVoters: '“Who has already voted for Saturday’s movie night?”',
     examplePropose: '“I’d like to propose Heat for the movie night at Léa’s.”',
@@ -4182,7 +4189,7 @@ export const en: BaseLocale = {
     exampleRate: '“For last night’s movie night, I give the movie 4 stars.”',
     dataTitle: 'Your data',
     dataBody:
-      'Claude only receives what it reads to answer your requests. Access ends after 30 days without use, and you can remove it at any time in Settings / Sign-in and security.',
+      'The assistant only receives what it reads to answer your requests. Access ends after 30 days without use, and you can remove it at any time in Settings / Sign-in and security.',
     dataPrivacyLead: 'The details are in the',
     dataPrivacyLink: 'privacy policy',
     helpTitle: 'Need help',

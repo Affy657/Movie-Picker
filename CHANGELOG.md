@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Movie Picker dans ChatGPT** : ChatGPT peut maintenant se connecter à votre compte, comme Claude. La page des assistants donne les étapes pour l’un et pour l’autre.
+
 ## [1.87.0] - 2026-12-22
 
 ### Added

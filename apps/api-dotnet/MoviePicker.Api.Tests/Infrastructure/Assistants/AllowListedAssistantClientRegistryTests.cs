@@ -10,6 +10,7 @@ namespace MoviePicker.Api.Tests.Infrastructure.Assistants;
 public sealed class AllowListedAssistantClientRegistryTests
 {
     private const string ClaudeAi = "https://claude.ai/oauth/mcp-oauth-client-metadata";
+    private const string ChatGpt = "https://chatgpt.com/oauth/client.json";
 
     private sealed class Server(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
@@ -45,7 +46,12 @@ public sealed class AllowListedAssistantClientRegistryTests
     [InlineData("https://claude.ai.evil.example/oauth/client", false)]
     [InlineData("https://user@claude.ai/oauth/client", false)]
     [InlineData("not a url", false)]
-    public void OnlyHttpsDocumentsOfClaudeAreAllowed(string clientId, bool allowed)
+    [InlineData(ChatGpt, true)]
+    [InlineData("https://chatgpt.com/oauth/callback/abc/client.json", true)]
+    [InlineData("http://chatgpt.com/oauth/client.json", false)]
+    [InlineData("https://chatgpt.com.evil.example/oauth/client.json", false)]
+    [InlineData("https://openai.com/oauth/client.json", false)]
+    public void OnlyHttpsDocumentsOfClaudeAndChatGptAreAllowed(string clientId, bool allowed)
     {
         Assert.Equal(allowed, AllowListedAssistantClientRegistry.IsAllowedClientId(clientId, out _));
     }
@@ -73,6 +79,19 @@ public sealed class AllowListedAssistantClientRegistryTests
         var client = await Registry(new Server(_ => Json(Document(id, "http://127.0.0.1/callback")))).ResolveAsync(id);
 
         Assert.Equal("Claude Code", client!.DisplayName);
+    }
+
+    [Fact]
+    public async Task Resolve_NamesChatGptAndKeepsOnlyItsOwnHttpsRedirects()
+    {
+        var server = new Server(_ => Json(Document(ChatGpt,
+            "https://chatgpt.com/connector_platform_oauth_redirect", "https://claude.ai/api/mcp/auth_callback", "http://localhost/callback")));
+
+        var client = await Registry(server).ResolveAsync(ChatGpt);
+
+        Assert.NotNull(client);
+        Assert.Equal("ChatGPT", client.DisplayName);
+        Assert.Equal(["https://chatgpt.com/connector_platform_oauth_redirect"], client.RedirectUris);
     }
 
     [Theory]

@@ -1060,10 +1060,10 @@ export const fr = {
         'L’accès de {{name}} n’a pas pu être retiré. Vérifiez votre connexion, puis réessayez.',
       assistantsEmpty: 'Aucun assistant connecté.',
       assistantsLoadError: 'La liste de vos assistants n’a pas pu être chargée.',
-      assistantsServerLabel: 'Adresse à ajouter dans Claude',
+      assistantsServerLabel: 'Adresse à ajouter dans Claude ou ChatGPT',
       assistantsCopy: 'Copier',
       assistantsCopied: 'Copiée',
-      assistantsGuideLink: 'Comment connecter Claude',
+      assistantsGuideLink: 'Comment connecter Claude ou ChatGPT',
       accentColorLabel: 'Couleur d\u2019accent',
       accentColorSaveError:
         'La couleur {{color}} n\u2019a pas pu \u00eatre enregistr\u00e9e, {{previous}} a \u00e9t\u00e9 r\u00e9tabli. R\u00e9essayez.',
@@ -1457,7 +1457,7 @@ export const fr = {
       approve: 'Autoriser',
       deny: 'Refuser',
       expiredTitle: 'Ce lien a expiré',
-      expiredDescription: 'Relancez la connexion depuis Claude.',
+      expiredDescription: 'Relancez la connexion depuis votre assistant.',
       fallbackError: 'La demande n’a pas pu être envoyée. Réessayez.',
     },
     logout: {
@@ -3712,7 +3712,8 @@ export const fr = {
     event_template_not_found: 'Modèle de soirée introuvable',
     session_not_found: 'Cet appareil est déjà déconnecté.',
     assistant_client_not_allowed: 'Cet assistant ne peut pas se connecter à Movie Picker.',
-    assistant_authorization_expired: 'Ce lien a expiré. Relancez la connexion depuis Claude.',
+    assistant_authorization_expired:
+      'Ce lien a expiré. Relancez la connexion depuis votre assistant.',
     assistant_authorization_other_browser:
       'Ouvrez ce lien dans le navigateur où la connexion a commencé.',
     assistant_connection_not_found: 'Cet assistant est déjà déconnecté.',
@@ -4124,11 +4125,12 @@ export const fr = {
     privacyOAuthBody:
       'Si vous choisissez de vous connecter via Google ou GitHub, Movie Picker reçoit votre identifiant, votre adresse e-mail (si vérifiée par le fournisseur) et votre nom affiché. Un compte créé avec Google reprend aussi votre photo Google comme photo de profil, que vous pouvez remplacer ou supprimer à tout moment. Aucune autre donnée du fournisseur n’est demandée ni stockée. Vous pouvez lier ou délier ces comptes à tout moment depuis la page Paramètres.',
     privacyAssistantsTitle: 'Assistants connectés',
-    privacyAssistantsBody: 'Si vous connectez un assistant comme Claude à votre compte :',
+    privacyAssistantsBody:
+      'Si vous connectez un assistant comme Claude ou ChatGPT à votre compte :',
     privacyAssistantsKept:
       'Movie Picker garde pour chaque connexion le nom de l’assistant, les droits accordés (lecture seule, ou lecture et actions), la date d’autorisation et celle de la dernière utilisation, et une empreinte des jetons d’accès, jamais les jetons eux-mêmes.',
     privacyAssistantsShared:
-      'L’assistant ne reçoit que les réponses aux demandes que vous lui faites (soirées, groupes, listes, films). Ce qu’il en fait relève de la politique de son éditeur, Anthropic pour Claude.',
+      'L’assistant ne reçoit que les réponses aux demandes que vous lui faites (soirées, groupes, listes, films). Ce qu’il en fait relève de la politique de son éditeur : Anthropic pour Claude, OpenAI pour ChatGPT.',
     privacyAssistantsRetention:
       'Une demande d’autorisation non terminée s’efface après 10 minutes, une connexion après 30 jours sans usage. Vous pouvez retirer un accès à tout moment dans Paramètres, et la suppression du compte efface toutes ses connexions.',
     privacyDonationsTitle: 'Dons via Ko-fi',
@@ -4190,11 +4192,11 @@ export const fr = {
   },
 
   assistantsPage: {
-    title: 'Movie Picker dans Claude',
+    title: 'Movie Picker dans Claude et ChatGPT',
     seoDescription:
-      'Connectez Claude à votre compte Movie Picker : il lit vos soirées et vos listes, cherche des films et, si vous l’autorisez, propose, vote et note à votre place.',
+      'Connectez Claude ou ChatGPT à votre compte Movie Picker : il lit vos soirées et vos listes, cherche des films et, si vous l’autorisez, propose, vote et note à votre place.',
     intro:
-      'Claude lit vos soirées et vos listes, cherche des films et, si vous l’autorisez, propose, vote et note à votre place.',
+      'Claude ou ChatGPT lit vos soirées et vos listes, cherche des films et, si vous l’autorisez, propose, vote et note à votre place.',
     exampleCaption: 'Exemple dans Claude',
     exampleQuestion: 'Qu’est-ce qui est proposé pour la soirée chez Léa ?',
     exampleAnswer:
@@ -4204,9 +4206,16 @@ export const fr = {
     exampleConfirmAction: 'Voter pour Parasite',
     exampleDeny: 'Refuser',
     exampleAllow: 'Autoriser',
-    connectTitle: 'Connecter Claude',
+    connectTitle: 'Connecter votre assistant',
+    connectTabsLabel: 'Assistant',
+    connectTabClaude: 'Claude',
+    connectTabChatGpt: 'ChatGPT',
     connectStepSettings:
       'Dans Claude, ouvrez Paramètres / Connecteurs et choisissez « Ajouter un connecteur personnalisé ».',
+    chatGptStepSettings:
+      'Dans ChatGPT, ouvrez Paramètres / Applications / Paramètres avancés, activez le mode développeur, puis choisissez « Créer une application ».',
+    chatGptStepAuthorize:
+      'Connectez-vous à Movie Picker, choisissez si ChatGPT peut agir en votre nom, puis autorisez.',
     connectStepAddress: 'Collez cette adresse :',
     connectStepAuthorize:
       'Connectez-vous à Movie Picker, choisissez si Claude peut agir en votre nom, puis autorisez.',
@@ -4218,7 +4227,7 @@ export const fr = {
     commandCopied: 'Commande copiée',
     claudeCodeTitle: 'Avec Claude Code',
     claudeCodeHint: 'Puis tapez /mcp dans Claude Code pour vous connecter.',
-    capabilitiesTitle: 'Ce que Claude peut faire',
+    capabilitiesTitle: 'Ce que l’assistant peut faire',
     readTitle: 'Lire',
     readEvents: 'Vos soirées : films proposés, votes, films vus, gagnant',
     readGroups: 'Vos groupes et leurs soirées',
@@ -4229,7 +4238,7 @@ export const fr = {
     actVote: 'Voter pour ou contre un film',
     actSeen: 'Signaler un film proposé que vous avez déjà vu',
     actRate: 'Noter le film d’une soirée terminée, de 0,5 à 5 étoiles',
-    actConfirm: 'Claude vous demande avant chaque action. Rien n’est jamais supprimé.',
+    actConfirm: 'L’assistant vous demande avant chaque action. Rien n’est jamais supprimé.',
     examplesTitle: 'Exemples de demandes',
     exampleVoters: '« Qui a déjà voté pour la soirée de samedi ? »',
     examplePropose: '« Je voudrais proposer Heat dans la soirée chez Léa. »',
@@ -4237,7 +4246,7 @@ export const fr = {
     exampleRate: '« Pour la soirée d’hier, je mets 4 étoiles au film. »',
     dataTitle: 'Vos données',
     dataBody:
-      'Claude ne reçoit que ce qu’il lit pour répondre à vos demandes. L’accès s’arrête après 30 jours sans usage, et vous pouvez le retirer à tout moment dans Paramètres / Connexion et sécurité.',
+      'L’assistant ne reçoit que ce qu’il lit pour répondre à vos demandes. L’accès s’arrête après 30 jours sans usage, et vous pouvez le retirer à tout moment dans Paramètres / Connexion et sécurité.',
     dataPrivacyLead: 'Le détail est dans la',
     dataPrivacyLink: 'politique de confidentialité',
     helpTitle: 'Besoin d’aide',

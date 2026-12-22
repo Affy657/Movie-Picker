@@ -14,7 +14,8 @@ public sealed class AllowListedAssistantClientRegistry(
     public const string ClaudeCodeClientId = "https://claude.ai/oauth/claude-code-client-metadata";
 
     private const int MaxDocumentBytes = 16 * 1024;
-    private static readonly string[] AllowedHosts = ["claude.ai", "claude.com"];
+    private static readonly string[] ClaudeHosts = ["claude.ai", "claude.com"];
+    private const string ChatGptHost = "chatgpt.com";
     private static readonly TimeSpan KnownClientLifetime = TimeSpan.FromHours(1);
     private static readonly TimeSpan UnknownClientLifetime = TimeSpan.FromMinutes(1);
 
@@ -39,7 +40,7 @@ public sealed class AllowListedAssistantClientRegistry(
             && string.IsNullOrEmpty(clientUri.UserInfo)
             && string.IsNullOrEmpty(clientUri.Fragment)
             && clientUri.AbsolutePath.Length > 1
-            && AllowedHosts.Contains(clientUri.Host, StringComparer.OrdinalIgnoreCase);
+            && (IsClaude(clientUri) || IsChatGpt(clientUri));
     }
 
     public static AssistantClient? ReadDocument(Uri clientUri, string json)
@@ -59,12 +60,24 @@ public sealed class AllowListedAssistantClientRegistry(
             .ToList();
         if (allowed.Count == 0)
             return null;
-        var name = string.Equals(clientUri.OriginalString, ClaudeCodeClientId, StringComparison.Ordinal) ? "Claude Code" : "Claude";
-        return new AssistantClient(clientUri.OriginalString, name, allowed);
+        return new AssistantClient(clientUri.OriginalString, DisplayNameOf(clientUri), allowed);
+    }
+
+    private static bool IsClaude(Uri clientUri) =>
+        ClaudeHosts.Contains(clientUri.Host, StringComparer.OrdinalIgnoreCase);
+
+    private static bool IsChatGpt(Uri clientUri) =>
+        string.Equals(clientUri.Host, ChatGptHost, StringComparison.OrdinalIgnoreCase);
+
+    private static string DisplayNameOf(Uri clientUri)
+    {
+        if (IsChatGpt(clientUri))
+            return "ChatGPT";
+        return string.Equals(clientUri.OriginalString, ClaudeCodeClientId, StringComparison.Ordinal) ? "Claude Code" : "Claude";
     }
 
     private static bool IsAcceptableRedirect(Uri clientUri, string redirect) =>
-        AssistantRedirectUri.IsLoopback(redirect)
+        (IsClaude(clientUri) && AssistantRedirectUri.IsLoopback(redirect))
         || (Uri.TryCreate(redirect, UriKind.Absolute, out var parsed)
             && parsed.Scheme == Uri.UriSchemeHttps
             && string.Equals(parsed.Authority, clientUri.Authority, StringComparison.OrdinalIgnoreCase)
