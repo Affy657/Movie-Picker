@@ -3,6 +3,7 @@ import {
   avatarToneOf,
   canVote,
   initialsOf,
+  knownWinners,
   nightWhen,
   scoreText,
   shownMovies,
@@ -16,6 +17,7 @@ import {
   type RatingScaleName,
   type SearchCard,
   type SearchResult,
+  AVATAR_TONES,
   FINISHED,
   LOCALE_TAG,
 } from './cardData';
@@ -132,10 +134,20 @@ function header(
   );
 }
 
+function freeTone(name: string, taken: Set<number>): number {
+  let tone = avatarToneOf(name);
+  for (let tries = 1; taken.has(tone) && tries < AVATAR_TONES; tries += 1) {
+    tone = (tone + 1) % AVATAR_TONES;
+  }
+  taken.add(tone);
+  return tone;
+}
+
 function faces(names: string[]): HTMLElement {
   const row = el('span', 'faces');
+  const taken = new Set<number>();
   for (const name of names) {
-    const face = el('span', `face tone${avatarToneOf(name)}`, initialsOf(name));
+    const face = el('span', `face tone${freeTone(name, taken)}`, initialsOf(name));
     face.setAttribute('title', name);
     row.append(face);
   }
@@ -302,10 +314,114 @@ function rateSection(
   );
 }
 
+const EMPTY_POSTER_SLOTS = 4;
+
+function emptyNight(card: NightCard, copy: CardCopy): Child[] {
+  const slots = Array.from({ length: EMPTY_POSTER_SLOTS }, () => el('div', 'ghost', icon('film')));
+  const told =
+    card.group && card.group.members.length > 0
+      ? el('p', 'told', faces(card.group.members), copy.groupTold(card.group.name))
+      : null;
+  return [
+    el('div', 'ghosts', ...slots),
+    el('div', 'lead', el('strong', null, copy.noMovies), el('span', null, copy.noMoviesHint)),
+    told,
+  ];
+}
+
+function howItWon(card: NightCard, movie: NightMovie, copy: CardCopy): string | null {
+  if (movie.wonBy === 'host') return copy.wonByHost;
+  if (movie.wonBy === 'draw' && card.drawPool > 1) return copy.wonByDraw(card.drawPool);
+  return null;
+}
+
+function winnerHero(card: NightCard, movie: NightMovie, view: CardView, copy: CardCopy) {
+  const ratingTitle = card.ratingSource === 'letterboxd' ? copy.letterboxdRating : copy.tmdbRating;
+  const how = howItWon(card, movie, copy);
+  return el(
+    'div',
+    'hero',
+    poster(movie.posterUrl, 'hero-poster'),
+    el(
+      'div',
+      'hero-details',
+      el('p', 'overline', icon('trophy'), copy.winner),
+      el('h3', null, movie.title),
+      facts(
+        {
+          year: movie.year,
+          runtimeMinutes: movie.runtimeMinutes,
+          rating: movie.ratingOutOf10,
+          ratingTitle,
+        },
+        card.ratingScale,
+        view,
+        copy
+      ),
+      el(
+        'p',
+        'by',
+        movie.votesUp > 0
+          ? copy.proposedWithVotes(movie.proposedBy, movie.votesUp)
+          : copy.proposedBy(movie.proposedBy)
+      ),
+      how ? el('p', 'how', how) : null
+    )
+  );
+}
+
+function otherMovieRow(card: NightCard, movie: NightMovie, view: CardView, copy: CardCopy) {
+  const ratingTitle = card.ratingSource === 'letterboxd' ? copy.letterboxdRating : copy.tmdbRating;
+  return el(
+    'div',
+    'row',
+    poster(movie.posterUrl, 'row-poster'),
+    el(
+      'div',
+      'row-details',
+      el('strong', null, movie.title),
+      facts(
+        {
+          year: movie.year,
+          runtimeMinutes: movie.runtimeMinutes,
+          rating: movie.ratingOutOf10,
+          ratingTitle,
+        },
+        card.ratingScale,
+        view,
+        copy
+      )
+    ),
+    el(
+      'span',
+      ['row-score', scoreTone(movie.score)].filter(Boolean).join(' '),
+      scoreText(movie.score)
+    )
+  );
+}
+
+function decidedNight(
+  card: NightCard,
+  winners: NightMovie[],
+  view: CardView,
+  copy: CardCopy
+): Child[] {
+  const others = shownMovies(card).filter((movie) => !movie.winner);
+  return [
+    ...winners.map((movie) => winnerHero(card, movie, view, copy)),
+    others.length > 0 ? el('p', 'section-label', copy.otherMovies) : null,
+    others.length > 0
+      ? el('div', 'others', ...others.map((movie) => otherMovieRow(card, movie, view, copy)))
+      : null,
+  ];
+}
+
 function nightBody(card: NightCard, view: CardView, actions: CardActions, copy: CardCopy): Child[] {
   const toRate = winnerToRate(card);
   if (toRate) return [rateSection(card, toRate, view, actions, copy)];
-  if (card.movies.length === 0) return [el('p', 'empty', copy.noMovies)];
+  if (card.movies.length === 0) return emptyNight(card, copy);
+  const winners = knownWinners(card);
+  if (winners.length > 0) return decidedNight(card, winners, view, copy);
   const shown = shownMovies(card);
   const hidden = card.movies.length - shown.length;
   const showsQuota = canVote(card) && card.maxVotesPerPerson != null;

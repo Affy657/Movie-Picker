@@ -35,7 +35,8 @@ public sealed record NightMovie(
     int? RuntimeMinutes,
     double? RatingOutOf10,
     bool SeenByMe,
-    bool MySeenAutomatic);
+    bool MySeenAutomatic,
+    string? WonBy);
 
 public sealed record NightDetail(
     string Slug,
@@ -51,7 +52,11 @@ public sealed record NightDetail(
     string Url,
     string RatingSource,
     string RatingScale,
-    int? MaxVotesPerPerson);
+    int? MaxVotesPerPerson,
+    int DrawPool,
+    NightGroup? Group);
+
+public sealed record NightGroup(string Name, IReadOnlyList<string> Members);
 
 public sealed record GroupSummary(string Id, string Name, string MyRole, int Members);
 

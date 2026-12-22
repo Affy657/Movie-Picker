@@ -23,7 +23,7 @@ const EXAMPLES_TITLE_ID = 'assistants-examples-title';
 type AssistantTab = 'claude' | 'chatgpt';
 
 const READ_KEYS = ['readEvents', 'readGroups', 'readWatchlist', 'readMovies'] as const;
-const ACT_KEYS = ['actPropose', 'actVote', 'actSeen', 'actRate'] as const;
+const ACT_KEYS = ['actPropose', 'actVote', 'actSeen', 'actRate', 'actCreate', 'actDraw'] as const;
 const EXAMPLE_KEYS = [
   'exampleVoters',
   'examplePropose',
