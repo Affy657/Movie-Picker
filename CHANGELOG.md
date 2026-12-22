@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.89.0] - 2026-12-22
+
 ### Added
 
 - **Modération des photos** : la console d’administration liste les photos de profil et les bannières signalées, qui se retirent ou se classent en indiquant la règle enfreinte, et permet de suspendre un compte ; le membre concerné reçoit le motif par e-mail, et les règles des photos sont publiées dans les mentions légales.
@@ -2015,7 +2017,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.88.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.89.0...HEAD
+[1.89.0]: https://github.com/Affy657/Movie-Picker/compare/v1.88.0...v1.89.0
 [1.88.0]: https://github.com/Affy657/Movie-Picker/compare/v1.87.0...v1.88.0
 [1.87.0]: https://github.com/Affy657/Movie-Picker/compare/v1.86.2...v1.87.0
 [1.86.2]: https://github.com/Affy657/Movie-Picker/compare/v1.86.1...v1.86.2

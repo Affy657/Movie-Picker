@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-21T23:15:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-22T09:30:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -30,7 +30,7 @@ Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuit
 
 ## 🚧 En cours
 
-- `M` **Back-office d'administration** : la console /admin est en ligne (usage, comptes masqués, journal chaîné, passkey exigée). Restent : les photos signalées à traiter et la suspension d'un compte avec un e-mail motivé au membre, puis les notifications abandonnées à relancer.
+- `M` **Back-office d'administration** : la console /admin est en ligne : usage, comptes masqués, journal chaîné, photos signalées à retirer ou classer, suspension d'un compte avec un e-mail motivé au membre, passkey exigée. Reste : les notifications abandonnées à relancer.
 
 ---
 
