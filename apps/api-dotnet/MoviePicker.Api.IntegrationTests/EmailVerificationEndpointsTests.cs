@@ -100,13 +100,14 @@ public sealed partial class EmailVerificationEndpointsTests : IClassFixture<Movi
     }
 
     [Fact]
-    public async Task Resend_WithinAMinuteOfTheFirstEmail_IsAcceptedWithoutSendingASecond()
+    public async Task Resend_WithinAMinuteOfTheFirstEmail_SaysSoWithoutSendingASecond()
     {
         var (client, email) = await RegisterAsync();
 
         var resend = await client.PostAsJsonAsync("/api/v1/auth/me/email-verification", new EmailVerificationRequest { Locale = "fr" });
 
-        Assert.Equal(HttpStatusCode.Accepted, resend.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, resend.StatusCode);
+        Assert.Contains(ErrorCodes.EmailConfirmationJustSent, await resend.Content.ReadAsStringAsync());
         Assert.Single(ConfirmationEmailsTo(email));
     }
 

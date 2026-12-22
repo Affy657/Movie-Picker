@@ -175,7 +175,7 @@ public sealed class ConfirmPasswordResetHandlerTests
         Assert.Equal(admin.Id, entry.TargetUserId);
         var alert = Assert.Single(guard.Sent);
         Assert.Equal(admin.Email, alert.ToEmail);
-        Assert.Equal(ServerCopy.AdminPasskeyEmail.ResetSubject, alert.Subject);
+        Assert.Equal("Mot de passe réinitialisé sur votre compte administrateur", alert.Subject);
         Assert.Equal(AdminPasskeyChanges.ResetEmailTag, alert.Tag);
     }
 

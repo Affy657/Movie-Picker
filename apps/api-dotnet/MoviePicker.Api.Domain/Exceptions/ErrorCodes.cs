@@ -181,6 +181,9 @@ public static class ErrorCodes
     public const string PopcornScoreImplausible = "popcorn_score_implausible";
     public const string InvalidResetToken = "invalid_reset_token";
     public const string InvalidEmailVerificationToken = "invalid_email_verification_token";
+    public const string EmailConfirmationJustSent = "email_confirmation_just_sent";
+    public const string EmailConfirmationDailyLimit = "email_confirmation_daily_limit";
+    public const string EmailNotDelivered = "email_not_delivered";
     public const string LetterboxdUsernameInvalid = "letterboxd_username_invalid";
     public const string LetterboxdUsernameMissing = "letterboxd_username_missing";
     public const string LetterboxdSyncFailed = "letterboxd_sync_failed";

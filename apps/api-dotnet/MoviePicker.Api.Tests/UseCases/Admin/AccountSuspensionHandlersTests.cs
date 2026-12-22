@@ -62,7 +62,7 @@ public sealed class AccountSuspensionHandlersTests
     }
 
     private ModerationNotices Notices() =>
-        new(_users, _email.Object, Options.Create(_options), NullLogger<ModerationNotices>.Instance);
+        new(_users, _email.Object, Mock.Of<IAdminAlerts>(), Options.Create(_options), NullLogger<ModerationNotices>.Instance);
 
     private SuspendAccountHandler Suspend() => new(
         _users,
@@ -108,7 +108,7 @@ public sealed class AccountSuspensionHandlersTests
             (admin.Id, AdminActionNames.AccountSuspended, member.Id, "rule=spam_or_bot note=200 accounts in an hour"),
             (entry.ActorUserId, entry.Action, entry.TargetUserId, entry.Reason));
         var told = Assert.Single(_sent);
-        Assert.Equal(("bot@example.test", ServerCopy.ModerationEmail.SuspendedSubject, ModerationNotices.AccountSuspendedTag), (told.ToEmail, told.Subject, told.Tag));
+        Assert.Equal(("bot@example.test", "Votre compte est suspendu", ModerationNotices.AccountSuspendedTag), (told.ToEmail, told.Subject, told.Tag));
         Assert.Contains("22 décembre 2026", told.TextBody);
     }
 
@@ -196,7 +196,7 @@ public sealed class AccountSuspensionHandlersTests
             (AdminActionNames.AccountReactivated, member.Id, "note=appeal accepted"),
             (entry.Action, entry.TargetUserId, entry.Reason));
         var told = Assert.Single(_sent);
-        Assert.Equal(("bot@example.test", ServerCopy.ModerationEmail.ReactivatedSubject), (told.ToEmail, told.Subject));
+        Assert.Equal(("bot@example.test", "Votre compte est réactivé"), (told.ToEmail, told.Subject));
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { KeyRound, Mail, TriangleAlert } from 'lucide-react';
+import { API_ERROR_REASONS, ApiError } from '@/shared/api/apiError';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
 import { useTranslation } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
@@ -251,26 +252,35 @@ function PasswordRow({ user }: Readonly<{ user: UserProfile }>) {
   );
 }
 
-function useConfirmationResend() {
+function isEmailJustSent(error: unknown): error is ApiError {
+  return ApiError.is(error) && error.reason === API_ERROR_REASONS.emailConfirmationJustSent;
+}
+
+function useConfirmationResend(email: string) {
   const { t, locale } = useTranslation();
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
   const resendAction = useCallback(async () => {
-    setSent(false);
-    await postEmailVerificationResend(locale);
-    setSent(true);
-  }, [locale]);
+    setStatus(null);
+    try {
+      await postEmailVerificationResend(locale);
+      setStatus(t('auth.account.emailConfirmationSent', { email }));
+    } catch (error) {
+      if (!isEmailJustSent(error)) throw error;
+      setStatus(error.message);
+    }
+  }, [email, locale, t]);
   const { run, loading, error } = useAsyncAction(
     resendAction,
     t('auth.account.emailConfirmationResendError')
   );
-  return { sent, resend: run, resending: loading, resendError: error };
+  return { status, resend: run, resending: loading, resendError: error };
 }
 
 function EmailRow({ user }: Readonly<{ user: UserProfile }>) {
   const { t } = useTranslation();
   const email = user.email ?? user.emailMasked;
   const unconfirmed = user.emailVerifiedAt === null;
-  const { sent, resend, resending, resendError } = useConfirmationResend();
+  const { status, resend, resending, resendError } = useConfirmationResend(email);
 
   return (
     <>
@@ -294,11 +304,7 @@ function EmailRow({ user }: Readonly<{ user: UserProfile }>) {
           </Button>
         ) : null}
       </div>
-      {unconfirmed ? (
-        <output className={styles.resendStatus}>
-          {sent ? t('auth.account.emailConfirmationSent', { email }) : null}
-        </output>
-      ) : null}
+      {unconfirmed ? <output className={styles.resendStatus}>{status}</output> : null}
       {resendError && (
         <p className="error" role="alert">
           {resendError}

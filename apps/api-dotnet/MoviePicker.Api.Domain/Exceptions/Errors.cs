@@ -280,6 +280,15 @@ public static class Errors
     public static TooManyRequestsException InvitationLimitReached() =>
         new("Too many invitations sent to this user today", ErrorCodes.InvitationLimitReached);
 
+    public static TooManyRequestsException EmailConfirmationJustSent() =>
+        new("A confirmation email was sent less than a minute ago", ErrorCodes.EmailConfirmationJustSent);
+
+    public static TooManyRequestsException EmailConfirmationDailyLimit(int max) =>
+        new($"At most {max} confirmation emails are sent per day", ErrorCodes.EmailConfirmationDailyLimit, Params(("max", max)));
+
+    public static ServiceUnavailableException EmailNotDelivered() =>
+        new("The email could not be sent, please retry in a moment", ErrorCodes.EmailNotDelivered);
+
     public static TooManyRequestsException TooManySignInAttempts() =>
         new("Too many failed sign-in attempts for this account, retry in a few minutes", ErrorCodes.RateLimited);
 

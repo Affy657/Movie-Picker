@@ -94,6 +94,7 @@ const allPrefs: NotificationPreferences = {
     { type: 'streamingarrival', enabled: true },
     { type: 'photoreported', enabled: true },
     { type: 'accountcreated', enabled: false },
+    { type: 'moderationemailfailed', enabled: true },
   ],
 };
 
@@ -125,7 +126,7 @@ describe('NotificationsSection', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('offers an administrator a last group for reported photos and new accounts', async () => {
+  it('offers an administrator a last group for reported photos, new accounts and unsent emails', async () => {
     authState.isAdmin = true;
     mockUsePush.mockReturnValue(pushState());
 
@@ -137,6 +138,9 @@ describe('NotificationsSection', () => {
     expect(
       screen.getByRole('switch', { name: 'notifications.prefAccountCreated' })
     ).not.toBeChecked();
+    expect(
+      screen.getByRole('switch', { name: 'notifications.prefModerationEmailFailed' })
+    ).toBeChecked();
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(headings.at(-1)).toBe('notifications.groupAdmin');
   });

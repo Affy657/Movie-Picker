@@ -79,7 +79,7 @@ public sealed class AdminPasskeyChangesTests
         Assert.Equal(added.Id, entry.Reason);
         var email = Assert.Single(_sent);
         Assert.Equal("lea@example.com", email.ToEmail);
-        Assert.Equal(ServerCopy.AdminPasskeyEmail.AddedSubject, email.Subject);
+        Assert.Equal("Passkey ajoutée à votre compte administrateur", email.Subject);
         Assert.Contains("https://www.movie-picker.fr/settings/securite", email.TextBody, StringComparison.Ordinal);
     }
 
@@ -133,7 +133,7 @@ public sealed class AdminPasskeyChangesTests
         var entry = Assert.Single(await _kit.Audit.ListOldestFirstAsync());
         Assert.Equal(AdminActionNames.PasskeyRemoved, entry.Action);
         Assert.Equal("pk1", entry.Reason);
-        Assert.Equal(ServerCopy.AdminPasskeyEmail.RemovedSubject, Assert.Single(_sent).Subject);
+        Assert.Equal("Passkey supprimée de votre compte administrateur", Assert.Single(_sent).Subject);
     }
 
     [Fact]

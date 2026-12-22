@@ -10,19 +10,9 @@ public static class EmailVerificationEmailFactory
     {
         var url = confirmationUrl.AbsoluteUri;
         var siteUrl = confirmationUrl.GetLeftPart(UriPartial.Authority);
-        var inEnglish = string.Equals((locale ?? "").Trim(), "en", StringComparison.OrdinalIgnoreCase);
-        return inEnglish
-            ? new EmailMessage(
-                toEmail,
-                ServerCopy.English.VerificationEmail.Subject,
-                ServerCopy.English.VerificationEmail.HtmlBody(url, siteUrl),
-                ServerCopy.English.VerificationEmail.TextBody(url),
-                Tag)
-            : new EmailMessage(
-                toEmail,
-                ServerCopy.EmailVerificationEmail.Subject,
-                ServerCopy.EmailVerificationEmail.HtmlBody(url, siteUrl),
-                ServerCopy.EmailVerificationEmail.TextBody(url),
-                Tag);
+        var email = EmailLocales.IsEnglish(locale)
+            ? ServerCopy.English.VerificationEmail.Compose(url, siteUrl)
+            : ServerCopy.EmailVerificationEmail.Compose(url, siteUrl);
+        return email.To(toEmail, Tag);
     }
 }

@@ -948,7 +948,7 @@ export const fr = {
       successMessage: 'Merci, votre adresse e-mail est confirmée.',
       invalidTitle: 'Lien invalide ou expiré',
       invalidMessage:
-        'Ce lien de confirmation n’est plus valable. Un nouveau courriel se demande depuis Connexion et sécurité, dans vos paramètres.',
+        'Ce lien de confirmation n’est plus valable. Un nouvel e-mail se demande depuis Connexion et sécurité, dans vos paramètres.',
       missingTokenMessage: 'Ce lien est incomplet. Ouvrez en entier le lien reçu par e-mail.',
       errorMessage: 'La confirmation n’a pas abouti. Réessayez dans quelques instants.',
       retry: 'Réessayer',
@@ -977,12 +977,11 @@ export const fr = {
       savedChip: 'Enregistré',
       attentionSuffix: ', action requise',
       emailUnconfirmed: 'Adresse non confirmée : ouvrez le lien reçu par e-mail pour la confirmer.',
-      emailConfirmationResend: 'Renvoyer le courriel',
+      emailConfirmationResend: 'Renvoyer l’e-mail',
       emailConfirmationResending: 'Envoi…',
-      emailConfirmationSent:
-        'Courriel envoyé à {{email}}. Pensez à regarder dans les indésirables.',
+      emailConfirmationSent: 'E-mail envoyé à {{email}}. Pensez à regarder dans les indésirables.',
       emailConfirmationResendError:
-        'Impossible d’envoyer le courriel. Réessayez dans quelques instants.',
+        'Impossible d’envoyer l’e-mail. Réessayez dans quelques instants.',
       profileVisibilityHint:
         'Votre pseudo, votre bio et vos films sont visibles à l’adresse {{url}}. Votre e-mail n’apparaît jamais.',
       themeLabel: 'Thème de l\u2019interface',
@@ -3929,6 +3928,11 @@ export const fr = {
     search_unavailable: 'Recherche films temporairement indisponible',
     suggestion_unavailable:
       'Impossible de créer la suggestion pour le moment. Réessayez dans un instant.',
+    email_confirmation_just_sent:
+      'Un e-mail est parti il y a moins d’une minute. Attendez un peu avant d’en redemander un.',
+    email_confirmation_daily_limit:
+      'Vous avez déjà demandé {{max}} e-mails de confirmation aujourd’hui. Réessayez demain.',
+    email_not_delivered: 'L’e-mail n’est pas parti. Réessayez dans quelques instants.',
   },
 
   errors: {
@@ -4012,6 +4016,7 @@ export const fr = {
     prefNewFollower: 'Quelqu’un vous suit',
     prefPhotoReported: 'Une photo est signalée',
     prefAccountCreated: 'Un compte est créé',
+    prefModerationEmailFailed: 'Un e-mail de modération n’est pas parti',
     prefEventPending: 'Soirée terminée sans film choisi',
     prefLetterboxdReconciliationPending: 'Films Letterboxd à confirmer',
     inboxAriaLabel: 'Notifications',
@@ -4033,6 +4038,7 @@ export const fr = {
     avatarReportedText: 'La photo de profil de **{{handle}}** a été signalée',
     bannerReportedText: 'La bannière de **{{handle}}** a été signalée',
     accountCreatedText: '**{{name}}** a créé un compte',
+    moderationEmailFailedText: 'L’e-mail de modération pour **{{handle}}** n’est pas parti',
     participantJoinedText: '{{name}} a rejoint **{{eventTitle}}**',
     movieAddedText: '**{{movie}}** a été ajouté à la soirée **{{eventTitle}}**',
     moviePickedText: 'Film choisi pour **{{eventTitle}}**\u00a0: **{{movie}}**',
@@ -5222,6 +5228,7 @@ export const fr = {
         streamingarrival: 'Arrivée en streaming',
         photoreported: 'Photo signalée',
         accountcreated: 'Nouveau compte',
+        moderationemailfailed: 'E-mail de modération non envoyé',
       },
       dismiss: 'Écarter',
       dismissTitle: 'Écarter cette notification ?',

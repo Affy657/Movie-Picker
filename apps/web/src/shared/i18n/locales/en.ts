@@ -3877,6 +3877,11 @@ export const en: BaseLocale = {
     search_unavailable: 'Movie search temporarily unavailable',
     suggestion_unavailable:
       'The suggestion cannot be created right now. Please try again in a moment.',
+    email_confirmation_just_sent:
+      'An email went out less than a minute ago. Wait a little before asking for another.',
+    email_confirmation_daily_limit:
+      'You have already asked for {{max}} confirmation emails today. Try again tomorrow.',
+    email_not_delivered: 'The email did not go out. Please try again in a moment.',
   },
 
   errors: {
@@ -3958,6 +3963,7 @@ export const en: BaseLocale = {
     prefNewFollower: 'Someone follows you',
     prefPhotoReported: 'A photo is reported',
     prefAccountCreated: 'An account is created',
+    prefModerationEmailFailed: 'A moderation email did not go out',
     prefEventPending: 'Event finished with no movie picked',
     prefLetterboxdReconciliationPending: 'Letterboxd films to confirm',
     inboxAriaLabel: 'Notifications',
@@ -3979,6 +3985,7 @@ export const en: BaseLocale = {
     avatarReportedText: 'The profile photo of **{{handle}}** was reported',
     bannerReportedText: 'The banner of **{{handle}}** was reported',
     accountCreatedText: '**{{name}}** created an account',
+    moderationEmailFailedText: 'The moderation email to **{{handle}}** did not go out',
     participantJoinedText: '{{name}} joined **{{eventTitle}}**',
     movieAddedText: '**{{movie}}** was added to the event **{{eventTitle}}**',
     moviePickedText: 'Film picked for **{{eventTitle}}**: **{{movie}}**',
@@ -5154,6 +5161,7 @@ export const en: BaseLocale = {
         streamingarrival: 'Now streaming',
         photoreported: 'Photo reported',
         accountcreated: 'New account',
+        moderationemailfailed: 'Moderation email not sent',
       },
       dismiss: 'Dismiss',
       dismissTitle: 'Dismiss this notification?',

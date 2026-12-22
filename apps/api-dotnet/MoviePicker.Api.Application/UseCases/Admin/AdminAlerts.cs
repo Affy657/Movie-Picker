@@ -12,6 +12,8 @@ public interface IAdminAlerts
     Task PhotoReportedAsync(User owner, ReportedPhotoKind photo, string reportId, string reporterId, CancellationToken ct = default);
 
     Task AccountCreatedAsync(User account, CancellationToken ct = default);
+
+    Task ModerationEmailFailedAsync(User recipient, string notice, CancellationToken ct = default);
 }
 
 public sealed class AdminAlerts : IAdminAlerts
@@ -67,6 +69,13 @@ public sealed class AdminAlerts : IAdminAlerts
             return Task.CompletedTask;
         var push = ServerCopy.Push.AccountCreated(account.DisplayName);
         return AlertAsync(new Alert(UserNotificationType.AccountCreated, account.Id, account, null, null, push, "account-created"), ct);
+    }
+
+    public Task ModerationEmailFailedAsync(User recipient, string notice, CancellationToken ct = default)
+    {
+        var failure = $"{notice}:{recipient.Id}:{_clock.GetUtcNow().ToUnixTimeMilliseconds()}";
+        var push = ServerCopy.Push.ModerationEmailFailed(recipient.Handle);
+        return AlertAsync(new Alert(UserNotificationType.ModerationEmailFailed, failure, recipient, null, null, push, "moderation-email-failed"), ct);
     }
 
     private async Task AlertAsync(Alert alert, CancellationToken ct)

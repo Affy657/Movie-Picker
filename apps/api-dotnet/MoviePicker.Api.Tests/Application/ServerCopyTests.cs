@@ -131,6 +131,7 @@ public sealed class ServerCopyTests
     {
         string text => [text],
         PushText push => [push.Title, push.Body],
+        BrandedEmail email => [email.Subject, email.Preheader, BrandedEmailText.Render(email)],
         _ => throw new InvalidOperationException($"ServerCopy returned an unexpected {copy?.GetType().Name ?? "null"}")
     };
 }

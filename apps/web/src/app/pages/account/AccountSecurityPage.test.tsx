@@ -105,9 +105,9 @@ describe('AccountSecurityPage, address confirmation', () => {
     const user = userEvent.setup();
 
     renderSecurity();
-    await user.click(await screen.findByRole('button', { name: /renvoyer le courriel/i }));
+    await user.click(await screen.findByRole('button', { name: /renvoyer l’e-mail/i }));
 
-    expect(await screen.findByText(/courriel envoyé à lea@test\.local/i)).toBeInTheDocument();
+    expect(await screen.findByText(/e-mail envoyé à lea@test\.local/i)).toBeInTheDocument();
     expect(body).toEqual({ locale: 'fr' });
   });
 
@@ -120,29 +120,44 @@ describe('AccountSecurityPage, address confirmation', () => {
     const liveRegion = 'output, [role="status"], [aria-live]';
 
     renderSecurity();
-    const resend = await screen.findByRole('button', { name: /renvoyer le courriel/i });
+    const resend = await screen.findByRole('button', { name: /renvoyer l’e-mail/i });
     expect(resend.closest(liveRegion)).toBeNull();
     expect(screen.getByText(/adresse non confirmée/i).closest(liveRegion)).toBeNull();
     const statusesBeforeSending = screen.queryAllByRole('status');
 
     await user.click(resend);
 
-    const sent = await screen.findByText(/courriel envoyé à lea@test\.local/i);
+    const sent = await screen.findByText(/e-mail envoyé à lea@test\.local/i);
     expect(statusesBeforeSending).toContain(sent.closest(liveRegion));
   });
 
   it('says so when the email could not be sent', async () => {
     server.use(
       signedInAs(null),
-      http.post(RESEND_URL, () => apiErrorJson(503, 'service_unavailable'))
+      http.post(RESEND_URL, () => apiErrorJson(503, 'email_not_delivered'))
     );
     const user = userEvent.setup();
 
     renderSecurity();
-    await user.click(await screen.findByRole('button', { name: /renvoyer le courriel/i }));
+    await user.click(await screen.findByRole('button', { name: /renvoyer l’e-mail/i }));
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByText(/courriel envoyé/i)).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/l’e-mail n’est pas parti/i);
+    expect(screen.queryByText(/e-mail envoyé/i)).not.toBeInTheDocument();
+  });
+
+  it('asks me to wait, without an alarm, when an email has only just gone out', async () => {
+    server.use(
+      signedInAs(null),
+      http.post(RESEND_URL, () => apiErrorJson(429, 'email_confirmation_just_sent'))
+    );
+    const user = userEvent.setup();
+
+    renderSecurity();
+    await user.click(await screen.findByRole('button', { name: /renvoyer l’e-mail/i }));
+
+    const notice = await screen.findByText(/parti il y a moins d’une minute/i);
+    expect(notice.closest('output')).not.toBeNull();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows no reminder once the address is confirmed', async () => {

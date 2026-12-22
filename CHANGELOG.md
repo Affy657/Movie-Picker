@@ -8,8 +8,15 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Des e-mails plus clairs** : tous les e-mails de Movie Picker ont une nouvelle présentation, plus lisible sur téléphone, et suivent le mode sombre de votre messagerie.
+- **Mot de passe oublié** : l’e-mail prévient que la connexion avec Google ou GitHub et vos passkeys seront retirées, avant que vous ne choisissiez un nouveau mot de passe.
+
 ### Fixed
 
+- **« Renvoyer l’e-mail » dit ce qui se passe** : si l’e-mail de confirmation n’est pas parti, ou s’il est trop tôt pour en redemander un, la page le dit au lieu d’annoncer un envoi.
+- **Alertes d’administration** : le compte administrateur est prévenu quand un e-mail de modération n’est pas parti.
 - **Le badge de soutien n’est plus perdu** : un don fait avant d’avoir confirmé l’adresse e-mail du compte est gardé, et le badge apparaît dès que l’adresse est confirmée. Un compte relié à Google avec sa propre adresse Gmail n’a plus rien à confirmer.
 
 ## [1.92.0] - 2026-12-22
