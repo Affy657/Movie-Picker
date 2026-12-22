@@ -55,6 +55,8 @@ beforeEach(() => {
   localStorage.removeItem('mp.session-hint');
 });
 
+const MEMBER_PAGES = ['Mes soirées', 'Nouvelle soirée', 'Mes listes', 'Mes groupes', 'Paramètres'];
+
 describe('Footer release notes', () => {
   it('links the release notes next to the version, for every visitor', () => {
     renderFooter();
@@ -78,6 +80,47 @@ describe('Footer service status', () => {
   });
 });
 
+describe('Footer movies', () => {
+  it('links every public selection of films, for every visitor', () => {
+    renderFooter();
+
+    const movies = screen.getByText('Films').parentElement!;
+    const links = within(movies)
+      .getAllByRole('link')
+      .map((link) => [link.textContent, link.getAttribute('href')]);
+    expect(links).toEqual([
+      ['Au cinéma', '/films/au-cinema'],
+      ['Les plus proposés', '/films/les-plus-proposes'],
+      ['Thèmes', '/films/themes'],
+      ['Sagas et collections', '/films/collections'],
+      ['Top 500 Letterboxd', '/films/top-500-letterboxd'],
+    ]);
+  });
+});
+
+describe('Footer assistants', () => {
+  it('links the assistants page from the help column, for every visitor', () => {
+    renderFooter();
+
+    const help = screen.getByText('Aide').parentElement!;
+    expect(within(help).getByRole('link', { name: 'Claude et ChatGPT' })).toHaveAttribute(
+      'href',
+      '/assistants'
+    );
+  });
+});
+
+describe('Footer data sources', () => {
+  it.each([
+    ['TMDB', /TMDB/, 'https://www.themoviedb.org/'],
+    ['JustWatch', /JustWatch/, 'https://www.justwatch.com/'],
+  ])('credits %s with a link to its site', (_source, name, href) => {
+    renderFooter();
+
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+  });
+});
+
 describe('Footer navigation', () => {
   const member = {
     userId: 'u1',
@@ -98,7 +141,7 @@ describe('Footer navigation', () => {
       'href',
       '/login'
     );
-    for (const memberPage of ['Mes soirées', 'Nouvelle soirée', 'Mes listes', 'Paramètres']) {
+    for (const memberPage of MEMBER_PAGES) {
       expect(within(nav).queryByRole('link', { name: memberPage })).not.toBeInTheDocument();
     }
   });
@@ -137,7 +180,7 @@ describe('Footer navigation', () => {
     renderFooter(member);
 
     const nav = screen.getByText('Navigation').parentElement!;
-    for (const memberPage of ['Mes soirées', 'Nouvelle soirée', 'Mes listes', 'Paramètres']) {
+    for (const memberPage of MEMBER_PAGES) {
       expect(within(nav).getByRole('link', { name: memberPage })).toBeInTheDocument();
     }
     expect(within(nav).queryByRole('link', { name: 'Créer un compte' })).not.toBeInTheDocument();

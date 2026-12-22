@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Pied de page à jour** : il gagne une colonne Films (au cinéma, les plus proposés, thèmes, sagas, top 500 Letterboxd), les liens vers Mes groupes et vers la page Claude et ChatGPT, et cite JustWatch, la source des disponibilités en streaming.
+
 ## [1.90.1] - 2026-12-22
 
 ### Changed
