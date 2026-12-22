@@ -177,7 +177,7 @@ jobs:
             gh issue create --label letterboxd-canary \
               --title "Letterboxd markup changed, every sync or rating now fails" \
               --body "$(printf '%s\n\nRun: %s\nFile: %s' "$body" "$RUN_URL" \
-                apps/api-dotnet/MoviePicker.Api/Infrastructure/Letterboxd/)"
+                apps/api-dotnet/MoviePicker.Api.Infrastructure/Letterboxd/)"
           fi
         env:
           GH_TOKEN: ${{ github.token }}

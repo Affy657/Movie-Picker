@@ -102,9 +102,9 @@ function computeMetrics() {
     walk(join(apiRoot, 'Controllers'), (name) => name.endsWith('Controller.cs')),
     /\[Http(Get|Post|Put|Patch|Delete)/g
   );
-  const ports = walk(join(apiRoot, 'Application/Ports'), (name) => /^I[A-Z].*\.cs$/.test(name));
+  const ports = walk(join(repoRoot, 'apps/api-dotnet/MoviePicker.Api.Application/Ports'), (name) => /^I[A-Z].*\.cs$/.test(name));
   const useCases = walk(
-    join(apiRoot, 'Application/UseCases'),
+    join(repoRoot, 'apps/api-dotnet/MoviePicker.Api.Application/UseCases'),
     (name) => /Handler\.cs$/.test(name) && !/^I[A-Z]/.test(name)
   );
   const doubledRepositories = walk(
@@ -139,7 +139,7 @@ function computeMetrics() {
     /^\s+new\([A-Za-z]+Policy,/gm
   );
 
-  const infrastructureDir = join(apiRoot, 'Infrastructure');
+  const infrastructureDir = join(repoRoot, 'apps/api-dotnet/MoviePicker.Api.Infrastructure');
   const collections = new Set();
   for (const file of walk(infrastructureDir, (name) => name.endsWith('.cs'))) {
     const source = readText(file);

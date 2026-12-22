@@ -51,6 +51,7 @@ import {
 } from './architecture/tsTokens.mjs';
 
 const API_PROJECT = 'apps/api-dotnet/MoviePicker.Api/';
+const API_LAYERS = ['Domain', 'Application', 'Infrastructure'].map((layer) => `apps/api-dotnet/MoviePicker.Api.${layer}/`);
 
 function only(texts, ...extensions) {
   return new Map([...texts].filter(([file]) => extensions.some((ext) => file.endsWith(ext))));
@@ -131,7 +132,7 @@ function collectViolations(sources) {
     ...writeSeqViolations(new Map([...application].map(([file, text]) => [rel(file), text])))
   );
   const apiSources = new Map(
-    [...underDirectory(api, API_PROJECT)].map(([file, text]) => [rel(file), text])
+    [API_PROJECT, ...API_LAYERS].flatMap((project) => [...underDirectory(api, project)]).map(([file, text]) => [rel(file), text])
   );
   violations.push(...frontPathViolations(apiSources, apiSources.get(FRONT_ROUTES_CS) ?? ''));
   violations.push(

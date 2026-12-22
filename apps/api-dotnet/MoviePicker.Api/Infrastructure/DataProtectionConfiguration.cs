@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
 using MoviePicker.Api.Infrastructure.Security;
 
@@ -24,6 +25,7 @@ public static class DataProtectionConfiguration
         if (string.IsNullOrWhiteSpace(builder.Configuration["MONGODB_URI"]))
             return;
 
+        builder.Services.AddScoped<IDataMigration, SealDataProtectionKeysMigration>();
         builder.Services.AddHostedService(sp =>
             new DataProtectionKeyRingGuard(sp.GetService<MongoCollectionFactory>(), encryptionKey));
         builder.Services.AddSingleton<IConfigureOptions<KeyManagementOptions>>(sp =>

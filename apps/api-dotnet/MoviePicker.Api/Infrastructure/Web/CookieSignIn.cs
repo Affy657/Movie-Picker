@@ -69,7 +69,7 @@ public static class CookieSignIn
         var properties = new AuthenticationProperties
         {
             IsPersistent = true,
-            ExpiresUtc = now.Add(AuthConstants.SessionLifetime),
+            ExpiresUtc = now.Add(SessionWindow.SlidingLifetime),
             AllowRefresh = true
         };
         if (method is not null)

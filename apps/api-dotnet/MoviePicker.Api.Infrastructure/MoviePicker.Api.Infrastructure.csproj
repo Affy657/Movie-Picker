@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MoviePicker.Api" />
+    <InternalsVisibleTo Include="MoviePicker.Api.Tests" />
+    <InternalsVisibleTo Include="MoviePicker.Api.IntegrationTests" />
+    <InternalsVisibleTo Include="MoviePicker.Api.TestSupport" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="System.Net.Http.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Fido2" Version="4.3.3" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="WebPush" Version="1.0.13" />
+    <!-- Pinned MongoDB.Driver transitives: Snappier fixes GHSA-pggp-6c3x-2xmx;
+         SharpCompress stays on its latest version (GHSA-6c8g-7p36-r338 has no upstream fix,
+         suppressed in ../Directory.Build.props). -->
+    <PackageReference Include="Snappier" Version="1.3.2" />
+    <PackageReference Include="SharpCompress" Version="0.50.10" />
+    <!-- Pinned Microsoft.IdentityModel.Tokens transitive: 10.0.16 fixes CVE-2026-128145, the token
+         libraries still require 10.0.2. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MoviePicker.Api.Application\MoviePicker.Api.Application.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "apps/api-dotnet/**/Application/**/*.cs"
+  - "apps/api-dotnet/MoviePicker.Api.Application/**/*.cs"
   - "apps/api-dotnet/**/UseCases/**/*.cs"
   - "apps/api-dotnet/**/Persistence/**/*.cs"
   - "apps/api-dotnet/**/*Mongo*.cs"

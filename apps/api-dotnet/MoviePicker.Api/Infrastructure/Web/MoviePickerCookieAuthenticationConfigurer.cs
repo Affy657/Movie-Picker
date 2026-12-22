@@ -31,7 +31,7 @@ public sealed class MoviePickerCookieAuthenticationConfigurer : IConfigureNamedO
         options.Cookie.HttpOnly = true;
         options.Cookie.Path = "/";
         options.CookieManager = new SessionCookieManager(() => options.TicketDataFormat);
-        options.ExpireTimeSpan = AuthConstants.SessionLifetime;
+        options.ExpireTimeSpan = SessionWindow.SlidingLifetime;
         options.SlidingExpiration = true;
 
         if (_environment.IsDevelopment())

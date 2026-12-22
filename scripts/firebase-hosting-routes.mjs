@@ -8,7 +8,7 @@ export const HOSTING_CONFIG = 'infra/firebase-hosting.json';
 export const FRONT_ROUTES = 'apps/web/src/app/routes.ts';
 export const FRONT_ROUTER = 'apps/web/src/app/App.tsx';
 export const PRERENDERED_ROUTES = 'apps/web/src/app/prerenderRoutes.ts';
-export const API_FRONT_ROUTES = 'apps/api-dotnet/MoviePicker.Api/Application/FrontRoutes.cs';
+export const API_FRONT_ROUTES = 'apps/api-dotnet/MoviePicker.Api.Application/FrontRoutes.cs';
 export const NOT_FOUND_PAGE = '/404.html';
 
 export function readRepositoryFile(file) {

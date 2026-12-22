@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { apiLayerViolations } from './apiLayers.mjs';
 
 describe('API layers', () => {
-  const file = 'apps/api-dotnet/MoviePicker.Api/Application/Probe.cs';
+  const file = 'apps/api-dotnet/MoviePicker.Api.Application/Probe.cs';
 
   it('refuses a plain, static and global using', () => {
     const text = [
@@ -71,8 +71,8 @@ describe('API layers', () => {
 });
 
 describe('implicit usings of the Web SDK', () => {
-  const application = 'apps/api-dotnet/MoviePicker.Api/Application/Probe.cs';
-  const domain = 'apps/api-dotnet/MoviePicker.Api/Domain/Probe.cs';
+  const application = 'apps/api-dotnet/MoviePicker.Api.Application/Probe.cs';
+  const domain = 'apps/api-dotnet/MoviePicker.Api.Domain/Probe.cs';
   const namesIn = (found) => found.map((violation) => violation.split(' ')[1]);
 
   it('refuses an ASP.NET Core type reached without any using', () => {

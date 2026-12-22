@@ -8,7 +8,7 @@
         "days": 30
       },
       "exists": {
-        "path": "apps/api-dotnet/MoviePicker.Api/Application/DTOs/LetterboxdImportDtos.cs",
+        "path": "apps/api-dotnet/MoviePicker.Api.Application/DTOs/LetterboxdImportDtos.cs",
         "pattern": "class LetterboxdSyncResponse\\b(?:(?!\\n\\})[\\s\\S])*\\bpublic int (?:Watched)?Added\\b"
       }
     },
@@ -20,7 +20,7 @@
         "days": 30
       },
       "exists": {
-        "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Persistence/Mongo/UserDocument.cs",
+        "path": "apps/api-dotnet/MoviePicker.Api.Infrastructure/Persistence/Mongo/UserDocument.cs",
         "pattern": "\\[BsonElement\\(\"letterboxdLastSync(?:At|Error)\"\\)\\]"
       }
     },
@@ -44,7 +44,7 @@
         "days": 30
       },
       "exists": {
-        "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Migrations/DataMigrationServiceCollectionExtensions.cs",
+        "path": "apps/api-dotnet/MoviePicker.Api.Infrastructure/Migrations/DataMigrationServiceCollectionExtensions.cs",
         "pattern": "(?<![\\s\\S])(?![\\s\\S]*\\bRemoveEventHostTokensMigration\\b)"
       }
     },
@@ -56,7 +56,7 @@
         "days": 30
       },
       "exists": {
-        "path": "apps/api-dotnet/MoviePicker.Api/Application/UseCases/Shared/EventConfigLimits.cs",
+        "path": "apps/api-dotnet/MoviePicker.Api.Application/UseCases/Shared/EventConfigLimits.cs",
         "pattern": "\\bLegacyHideAdultTitles\\b"
       }
     },
@@ -68,7 +68,7 @@
         "days": 30
       },
       "exists": {
-        "path": "apps/api-dotnet/MoviePicker.Api/Domain/AvatarCatalog.cs",
+        "path": "apps/api-dotnet/MoviePicker.Api.Domain/AvatarCatalog.cs",
         "pattern": "Selectable\\s*=\\s*\\[\\.\\. Characters, \\.\\. LegacyGenerated\\]"
       }
     },
@@ -80,7 +80,7 @@
         "days": 30
       },
       "exists": {
-        "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Push/WebPushPayload.cs",
+        "path": "apps/api-dotnet/MoviePicker.Api.Infrastructure/Push/WebPushPayload.cs",
         "pattern": "JsonPropertyName\\(\"url\"\\)"
       }
     },

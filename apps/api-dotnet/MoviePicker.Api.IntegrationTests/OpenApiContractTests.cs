@@ -37,6 +37,8 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
 
     private static readonly string[] OAuthProviders = ["google", "github"];
 
+    private static readonly Assembly[] ContractAssemblies = [typeof(AddMovieRequest).Assembly, typeof(Program).Assembly];
+
     private readonly MoviePickerApplicationFactory _factory;
     private readonly HttpClient _client;
 
@@ -196,14 +198,18 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.True(IsNullable(export.GetProperty("properties").GetProperty("avatarPhoto")));
     }
 
+    private static Dictionary<string, Type> RequestTypesByName()
+        => ContractAssemblies
+            .SelectMany(assembly => assembly.GetTypes())
+            .GroupBy(type => type.Name, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+
     [Fact]
     public async Task RequestSchemas_RequireOnlyTheFieldsTheServerValidatesAsRequired()
     {
         using var contract = await ContractAsync();
         var schemas = Schemas(contract);
-        var dtoTypes = typeof(AddMovieRequest).Assembly.GetTypes()
-            .GroupBy(type => type.Name, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var dtoTypes = RequestTypesByName();
 
         var requiredWithoutValidation = (
             from name in RequestSchemas(contract)
@@ -319,9 +325,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
     {
         using var contract = await ContractAsync();
         var schemas = Schemas(contract);
-        var dtoTypes = typeof(AddMovieRequest).Assembly.GetTypes()
-            .GroupBy(type => type.Name, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var dtoTypes = RequestTypesByName();
 
         var describedAsFree = (
             from name in RequestSchemas(contract)

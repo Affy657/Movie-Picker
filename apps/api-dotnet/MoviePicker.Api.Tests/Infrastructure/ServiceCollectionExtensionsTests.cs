@@ -42,7 +42,7 @@ public sealed class ServiceCollectionExtensionsTests
     public void AddMoviePicker_RegistersEveryHandlerInterfaceOfTheUseCasesNamespace()
     {
         var services = Wire([], Environments.Development);
-        var handlerInterfaces = typeof(MoviePicker.Api.Infrastructure.ServiceCollectionExtensions).Assembly.GetTypes()
+        var handlerInterfaces = typeof(IEventRepository).Assembly.GetTypes()
             .Where(t => t.IsInterface
                 && t.Namespace is not null
                 && t.Namespace.StartsWith("MoviePicker.Api.Application.UseCases", StringComparison.Ordinal)

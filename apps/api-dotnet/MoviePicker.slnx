@@ -2,6 +2,9 @@
   <Project Path="MoviePicker.Api.IntegrationTests/MoviePicker.Api.IntegrationTests.csproj" />
   <Project Path="MoviePicker.Api.Tests/MoviePicker.Api.Tests.csproj" />
   <Project Path="MoviePicker.Api.TestSupport/MoviePicker.Api.TestSupport.csproj" />
+  <Project Path="MoviePicker.Api.Application/MoviePicker.Api.Application.csproj" />
+  <Project Path="MoviePicker.Api.Domain/MoviePicker.Api.Domain.csproj" />
+  <Project Path="MoviePicker.Api.Infrastructure/MoviePicker.Api.Infrastructure.csproj" />
   <Project Path="MoviePicker.Api/MoviePicker.Api.csproj" />
   <Project Path="MoviePicker.AppHost/MoviePicker.AppHost.csproj" />
 </Solution>

@@ -15,10 +15,11 @@ import {
 const root = resolve(import.meta.dirname, '..');
 const SCHEDULE = 'scripts/removal-schedule.json';
 const API_ROOT = 'apps/api-dotnet';
-const API = `${API_ROOT}/MoviePicker.Api`;
-const MIGRATIONS = `${API}/Infrastructure/Migrations`;
-const PORTS = `${API}/Application/Ports`;
-const PERSISTENCE = `${API}/Infrastructure/Persistence`;
+const API_LAYERS = ['Domain', 'Application', 'Infrastructure'].map((layer) => `${API_ROOT}/MoviePicker.Api.${layer}`);
+const API_SOURCES = [`${API_ROOT}/MoviePicker.Api`, ...API_LAYERS];
+const MIGRATIONS = `${API_ROOT}/MoviePicker.Api.Infrastructure/Migrations`;
+const PORTS = `${API_ROOT}/MoviePicker.Api.Application/Ports`;
+const PERSISTENCE = `${API_ROOT}/MoviePicker.Api.Infrastructure/Persistence`;
 const BACKUP_TERRAFORM = 'infra/terraform/environments/production/main.tf';
 const SECONDS_PER_DAY = 86_400;
 const LIFECYCLE_PASSES_DAYS = 3;
@@ -78,7 +79,7 @@ export function migrationsOf(repo) {
 
 export function migrationOnlyPortMethods(repo, migration) {
   const ports = sourcesIn(repo, PORTS).map((file) => repo.read(file));
-  const elsewhere = sourcesIn(repo, API)
+  const elsewhere = API_SOURCES.flatMap((dir) => sourcesIn(repo, dir))
     .filter(
       (file) =>
         file !== migration.file &&

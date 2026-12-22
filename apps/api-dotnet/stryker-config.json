@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-net/master/src/Stryker.Core/Stryker.Core/Schemas/stryker-config.json",
   "stryker-config": {
-    "project": "MoviePicker.Api.csproj",
+    "project": "MoviePicker.Api.Domain.csproj",
     "test-case-filter": "FullyQualifiedName!~MoviePicker.Api.IntegrationTests",
-    "mutate": ["**/Domain/**/*.cs", "!**/Domain/Exceptions/Errors.cs", "!**/*.g.cs", "!**/obj/**"],
+    "mutate": ["**/*.cs", "!**/Exceptions/Errors.cs", "!**/*.g.cs", "!**/obj/**"],
     "reporters": ["html", "dots", "json"],
     "thresholds": { "high": 95, "low": 90, "break": 90 },
     "concurrency": 4,

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import eventScheduleSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/EventSchedule.cs?raw';
-import imposedThemeSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Entities/ImposedTheme.cs?raw';
-import eventSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Entities/Event.cs?raw';
-import eventTemplateSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Entities/EventTemplate.cs?raw';
-import ageRatingSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/ContentWarnings/AgeRating.cs?raw';
+import eventScheduleSource from '../../../../../api-dotnet/MoviePicker.Api.Domain/EventSchedule.cs?raw';
+import imposedThemeSource from '../../../../../api-dotnet/MoviePicker.Api.Domain/Entities/ImposedTheme.cs?raw';
+import eventSource from '../../../../../api-dotnet/MoviePicker.Api.Domain/Entities/Event.cs?raw';
+import eventTemplateSource from '../../../../../api-dotnet/MoviePicker.Api.Domain/Entities/EventTemplate.cs?raw';
+import ageRatingSource from '../../../../../api-dotnet/MoviePicker.Api.Domain/ContentWarnings/AgeRating.cs?raw';
 import { AGE_LIMITS } from '@/features/events/lib/ageLimits';
 import {
   AUTO_CLOSE_DELAY_MS,

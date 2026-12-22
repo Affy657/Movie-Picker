@@ -1,4 +1,4 @@
-export const APPLICATION_DIR = 'apps/api-dotnet/MoviePicker.Api/Application/';
+export const APPLICATION_DIR = 'apps/api-dotnet/MoviePicker.Api.Application/';
 
 export const WRITE_SEQ_EXEMPTIONS = new Map([
   [

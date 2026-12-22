@@ -11,8 +11,8 @@ import {
 } from './check-removal-schedule.mjs';
 
 const API = 'apps/api-dotnet/MoviePicker.Api';
-const MIGRATIONS = `${API}/Infrastructure/Migrations`;
-const DTOS = `${API}/Application/DTOs/SyncDtos.cs`;
+const MIGRATIONS = `${API}.Infrastructure/Migrations`;
+const DTOS = `${API}.Application/DTOs/SyncDtos.cs`;
 
 const TERRAFORM = `resource "google_storage_bucket" "state" {
   soft_delete_policy {
@@ -64,9 +64,9 @@ const ASSIGN_HANDLES = `public sealed class AssignHandlesMigration : IDataMigrat
 }`;
 
 const FILES = {
-  [`${API}/Application/Ports/IDataMigration.cs`]:
+  [`${API}.Application/Ports/IDataMigration.cs`]:
     'public interface IDataMigration\n{\n    string Id { get; }\n}\n\npublic interface IRepeatableDataMigration : IDataMigration;',
-  [`${API}/Application/Ports/IUserRepository.cs`]: [
+  [`${API}.Application/Ports/IUserRepository.cs`]: [
     'public interface IUserRepository',
     '{',
     '    Task UpdateAsync(User user, CancellationToken ct = default);',
@@ -81,11 +81,11 @@ const FILES = {
     'public static class BackfillSteps\n{\n    public static Task<long> RunBatchesAsync() => Task.FromResult(0L);\n}',
   [`${MIGRATIONS}/DataMigrationServiceCollectionExtensions.cs`]:
     'services.AddScoped<IDataMigration, AssignHandlesMigration>();',
-  [`${API}/Infrastructure/Persistence/Mongo/MongoUserRepository.cs`]:
+  [`${API}.Infrastructure/Persistence/Mongo/MongoUserRepository.cs`]:
     'public Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct) => _users.Find(x => x.Handle == null).ToListAsync(ct);',
-  [`${API}/Application/UseCases/Profile/PatchProfileHandler.cs`]:
+  [`${API}.Application/UseCases/Profile/PatchProfileHandler.cs`]:
     'await _users.UpdateAsync(user with { DisplayName = name }, ct);',
-  [`${API}/Application/UseCases/Avatar/AvatarSweep.cs`]:
+  [`${API}.Application/UseCases/Avatar/AvatarSweep.cs`]:
     'var users = await _users.ListMissingAvatarAsync(100, ct);',
   [`${API}/obj/Debug/net10.0/Generated.cs`]: 'ListMissingHandleAsync AssignHandlesMigration',
   ['apps/api-dotnet/MoviePicker.Api.Tests/Migrations/AssignHandlesMigrationTests.cs']:
@@ -249,7 +249,7 @@ describe('evaluateSchedule', () => {
     assert.match(report.text, /The front of 1\.31\.1 reads them/);
     assert.match(
       report.text,
-      /\/public int WatchedAdded\\b\/ still matches apps\/api-dotnet\/MoviePicker\.Api\/Application\/DTOs\/SyncDtos\.cs/
+      /\/public int WatchedAdded\\b\/ still matches apps\/api-dotnet\/MoviePicker\.Api\.Application\/DTOs\/SyncDtos\.cs/
     );
     assert.match(report.text, /then delete this entry from scripts\/removal-schedule\.json/);
   });
@@ -373,7 +373,7 @@ describe('evaluateSchedule', () => {
     );
     assert.match(
       report.text,
-      /MoviePicker\.Api\/Infrastructure\/Persistence\/Mongo\/MongoUserRepository\.cs/
+      /MoviePicker\.Api\.Infrastructure\/Persistence\/Mongo\/MongoUserRepository\.cs/
     );
     assert.doesNotMatch(report.text, /obj\/Debug/);
     assert.doesNotMatch(report.text, /PatchProfileHandler/);

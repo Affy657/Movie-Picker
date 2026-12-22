@@ -13,13 +13,13 @@ import { techFr } from '@/shared/i18n/locales/techFr';
 import { techEn } from '@/shared/i18n/locales/techEn';
 import { SITE_URL } from '@/shared/seo/siteMeta';
 import { ROUTES } from '@/app/routes';
-import deleteAccountHandler from '../../../../api-dotnet/MoviePicker.Api/Application/UseCases/Auth/DeleteAccountHandler.cs?raw';
+import deleteAccountHandler from '../../../../api-dotnet/MoviePicker.Api.Application/UseCases/Auth/DeleteAccountHandler.cs?raw';
 
 const REPOSITORY_FILES = new Set(
   Object.keys(
     import.meta.glob(
       [
-        '../../../../../apps/api-dotnet/MoviePicker.Api/Application/UseCases/**/*.cs',
+        '../../../../../apps/api-dotnet/MoviePicker.Api.Application/UseCases/**/*.cs',
         '../../../../../apps/api-dotnet/MoviePicker.Api.IntegrationTests/*.cs',
         '../../../../../apps/api-dotnet/MoviePicker.Api.Tests/**/*.cs',
         '../../../../../apps/web/src/shared/api/*.ts',

@@ -41,7 +41,7 @@ dotnet_diagnostic.S107.severity = none
 dotnet_diagnostic.S3267.severity = none
 
 # SonarCloud runs these Sonar way rules, which SonarAnalyzer.CSharp leaves off without a SonarLint.xml: on here, so the Release build (-warnaserror) stops them before a push.
-[MoviePicker.Api/**/*.cs]
+[{MoviePicker.Api,MoviePicker.Api.Domain,MoviePicker.Api.Application,MoviePicker.Api.Infrastructure}/**/*.cs]
 dotnet_diagnostic.S110.severity = warning
 dotnet_diagnostic.S1192.severity = warning
 dotnet_diagnostic.S1479.severity = warning
@@ -65,5 +65,5 @@ dotnet_diagnostic.S1075.severity = none
 dotnet_diagnostic.S1075.severity = none
 
 # RFC 6238 TOTP: authenticator apps only compute HMAC-SHA1 codes, the algorithm is set by the protocol, not chosen here.
-[**/Domain/TwoFactor/Totp.cs]
+[**/TwoFactor/Totp.cs]
 dotnet_diagnostic.S4790.severity = none

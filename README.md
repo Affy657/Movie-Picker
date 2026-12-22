@@ -65,8 +65,8 @@ Ce qu’il montre de mon travail :
 
 | Fichier | Ce qu’il montre |
 | --- | --- |
-| [`JoinEventHandler.cs`](apps/api-dotnet/MoviePicker.Api/Application/UseCases/JoinEvent/JoinEventHandler.cs) | Un cas d’usage complet : transaction, plafond de participants, conflit de pseudo rejoué hors transaction |
-| [`HostedEvent.cs`](apps/api-dotnet/MoviePicker.Api/Application/UseCases/Shared/HostedEvent.cs) | Une règle métier écrite à un seul endroit : qui peut agir en hôte, et sur quelle soirée |
+| [`JoinEventHandler.cs`](apps/api-dotnet/MoviePicker.Api.Application/UseCases/JoinEvent/JoinEventHandler.cs) | Un cas d’usage complet : transaction, plafond de participants, conflit de pseudo rejoué hors transaction |
+| [`HostedEvent.cs`](apps/api-dotnet/MoviePicker.Api.Application/UseCases/Shared/HostedEvent.cs) | Une règle métier écrite à un seul endroit : qui peut agir en hôte, et sur quelle soirée |
 | [`LayerDependencyTests.cs`](apps/api-dotnet/MoviePicker.Api.Tests/Architecture/LayerDependencyTests.cs) | Les couches de l’architecture hexagonale vérifiées sur l’assembly compilé |
 | [`EventCapacityRaceTests.cs`](apps/api-dotnet/MoviePicker.Api.IntegrationTests/EventCapacityRaceTests.cs) | Inscriptions, propositions et votes simultanés qui ne dépassent jamais leur plafond, rejoués contre une vraie MongoDB |
 | [`deploy.yml`](.github/workflows/deploy.yml) | La mise en production : recette d’abord, révision sans trafic, sondes, puis promotion |

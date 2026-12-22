@@ -1,5 +1,5 @@
 export const API_SOURCE_DIR = 'apps/api-dotnet/MoviePicker.Api/';
-export const FRONT_ROUTES_CS = `${API_SOURCE_DIR}Application/FrontRoutes.cs`;
+export const FRONT_ROUTES_CS = `apps/api-dotnet/MoviePicker.Api.Application/FrontRoutes.cs`;
 export const GENERIC_API_ERRORS_CS = `${API_SOURCE_DIR}Infrastructure/Web/GenericApiErrors.cs`;
 
 const CONST_STRING_RE = /\bconst\s+string\s+\w+\s*=\s*"((?:[^"\\\n]|\\.)*)"\s*;/g;

@@ -33,7 +33,7 @@ public sealed class MoviePickerCookieAuthenticationConfigurerTests
 
         Assert.Equal(AuthConstants.CookieName, options.Cookie.Name);
         Assert.True(options.Cookie.HttpOnly);
-        Assert.Equal(AuthConstants.SessionLifetime, options.ExpireTimeSpan);
+        Assert.Equal(SessionWindow.SlidingLifetime, options.ExpireTimeSpan);
         Assert.True(options.SlidingExpiration);
         Assert.NotNull(options.SessionStore);
     }

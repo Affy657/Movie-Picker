@@ -1,8 +1,7 @@
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Infrastructure.Persistence.Mongo;
-using MoviePicker.Api.Infrastructure.Security;
 
-namespace MoviePicker.Api.Infrastructure.Migrations;
+namespace MoviePicker.Api.Infrastructure.Security;
 
 public sealed class SealDataProtectionKeysMigration : IRepeatableDataMigration
 {

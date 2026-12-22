@@ -48,7 +48,7 @@ public sealed class AuthenticationExtensionsTests
 
         Assert.Equal(AuthConstants.CookieName, options.Cookie.Name);
         Assert.IsType<CachedAuthTicketStore>(options.SessionStore);
-        Assert.Equal(AuthConstants.SessionLifetime, options.ExpireTimeSpan);
+        Assert.Equal(SessionWindow.SlidingLifetime, options.ExpireTimeSpan);
     }
 
     [Fact]

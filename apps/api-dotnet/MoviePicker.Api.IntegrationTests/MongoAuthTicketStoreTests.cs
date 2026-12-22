@@ -36,15 +36,15 @@ public sealed class MongoAuthTicketStoreTests : IClassFixture<MoviePickerApplica
     {
         var store = Store();
         var now = DateTimeOffset.UtcNow;
-        var key = await store.StoreAsync(Ticket(now, now + AuthConstants.SessionLifetime));
+        var key = await store.StoreAsync(Ticket(now, now + SessionWindow.SlidingLifetime));
         var renewedAt = now.AddDays(16);
 
-        await store.RenewAsync(key, Ticket(renewedAt, renewedAt + AuthConstants.SessionLifetime));
+        await store.RenewAsync(key, Ticket(renewedAt, renewedAt + SessionWindow.SlidingLifetime));
         var retrieved = await store.RetrieveAsync(key);
 
         Assert.NotNull(retrieved);
         var window = retrieved!.Properties.ExpiresUtc!.Value - retrieved.Properties.IssuedUtc!.Value;
-        Assert.True(window <= AuthConstants.SessionLifetime + TimeSpan.FromSeconds(1), $"window {window}");
+        Assert.True(window <= SessionWindow.SlidingLifetime + TimeSpan.FromSeconds(1), $"window {window}");
     }
 
     [Fact]
@@ -52,10 +52,10 @@ public sealed class MongoAuthTicketStoreTests : IClassFixture<MoviePickerApplica
     {
         var store = Store();
         var now = DateTimeOffset.UtcNow;
-        var key = await store.StoreAsync(Ticket(now, now + AuthConstants.SessionLifetime));
+        var key = await store.StoreAsync(Ticket(now, now + SessionWindow.SlidingLifetime));
         await store.RemoveAsync(key);
 
-        await store.RenewAsync(key, Ticket(now, now + AuthConstants.SessionLifetime));
+        await store.RenewAsync(key, Ticket(now, now + SessionWindow.SlidingLifetime));
 
         Assert.Null(await store.RetrieveAsync(key));
     }
@@ -109,7 +109,7 @@ public sealed class MongoAuthTicketStoreTests : IClassFixture<MoviePickerApplica
         var now = DateTimeOffset.UtcNow;
         return new AuthenticationTicket(
             new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, userId)], CookieAuthenticationDefaults.AuthenticationScheme)),
-            new AuthenticationProperties { IsPersistent = true, IssuedUtc = now, ExpiresUtc = now + AuthConstants.SessionLifetime },
+            new AuthenticationProperties { IsPersistent = true, IssuedUtc = now, ExpiresUtc = now + SessionWindow.SlidingLifetime },
             CookieAuthenticationDefaults.AuthenticationScheme);
     }
 
