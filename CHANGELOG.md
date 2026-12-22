@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.91.0] - 2026-12-22
+
 ### Added
 
 - **Notifications en échec** : la console d’administration liste les notifications de soirée qui n’ont pas pu partir, qui se relancent ou s’écartent d’un clic.
@@ -2045,7 +2047,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.91.0...HEAD
+[1.91.0]: https://github.com/Affy657/Movie-Picker/compare/v1.90.3...v1.91.0
 [1.90.3]: https://github.com/Affy657/Movie-Picker/compare/v1.90.2...v1.90.3
 [1.90.2]: https://github.com/Affy657/Movie-Picker/compare/v1.90.1...v1.90.2
 [1.90.1]: https://github.com/Affy657/Movie-Picker/compare/v1.90.0...v1.90.1
