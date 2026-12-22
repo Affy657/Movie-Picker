@@ -27,6 +27,7 @@ Architecture hexagonale : `Domain` ne connaît rien, `Application` connaît `Dom
 Après un changement de DTO, de route ou de filtre : `pnpm run openapi:sync`, et committer ensemble le contrat, les types du front et `apps/web/public/openapi-v1.json`.
 
 - Le contrat décrit le JSON réellement écrit (filtres de `Infrastructure/Web/OpenApi/`) : une propriété toujours écrite est requise, avec `| null` au besoin ; une chaîne à valeurs fermées est une énumération ; une requête ne requiert que les champs `[Required]`.
+- Un tag nouveau se range dans `GROUP_TAGS` (`apps/web/src/app/pages/apiDocs/apiReference.ts`), sinon `apiReference.test.ts` échoue en CI sans que `test:changed` le voie.
 - Chaque route porte un `[EndpointSummary]` en anglais. Une lecture publique à essayer dans la documentation porte `[ParameterExample]`.
 - Les raisons d'erreur (`x-error-reasons`) se déduisent du code par les fabriques `Errors.<Cas>()` : une erreur levée autrement n'y figure pas.
 - `check:contract-compat` refuse la disparition d'une route ou d'un champ de réponse servi par la dernière version. Un retrait voulu se déclare, daté, dans `ALLOWED_REMOVALS`.
