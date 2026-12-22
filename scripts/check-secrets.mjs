@@ -3,7 +3,7 @@
  * The CI `gitleaks` job and `verify:local` both run this script. Without the local run, a
  * secret-shaped string was only discovered in CI, and that happened on 2026-09-10: the
  * `curl-auth-user` rule fires on `curl -u "$TOKEN:"` even when the value is a variable name
- * (AGENTS.md lists the other traps). `.gitleaks.toml` allowlists the local `.env` only.
+ * (.claude/rules/ci-and-deploy.md lists the other traps). `.gitleaks.toml` allowlists the local `.env` only.
  */
 import { dockerRun, fail, requireDocker } from './docker-gate.mjs';
 

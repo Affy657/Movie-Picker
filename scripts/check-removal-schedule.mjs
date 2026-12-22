@@ -269,7 +269,7 @@ export function formatReport({ due, dead, waiting, warnings, errors }) {
   const lines = [
     ok
       ? `Removal schedule (${SCHEDULE}): nothing due, ${waiting.length} waiting.`
-      : `Removal schedule (${SCHEDULE}, AGENTS.md "Migrations de données") fails.`,
+      : `Removal schedule (${SCHEDULE}, .claude/rules/data-migrations.md) fails.`,
   ];
   if (errors.length > 0) lines.push('Cannot be checked:', ...errors.map((error) => `  - ${error}`));
   if (due.length > 0) {

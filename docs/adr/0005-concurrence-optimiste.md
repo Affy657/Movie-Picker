@@ -21,5 +21,5 @@ Une soirée est éditée par plusieurs personnes à la fois : l'hôte change un 
 ## Conséquences
 
 - `EventCapacityRaceTests` lance des inscriptions, propositions et votes simultanés contre une vraie MongoDB et vérifie qu'aucun plafond n'est dépassé.
-- Aucune erreur MongoDB ne doit être interceptée sous une transaction : le pilote rejouerait le délégué jusqu'à épuiser son budget de 15 s (`AGENTS.md`, section « Écritures multi-documents »).
+- Aucune erreur MongoDB ne doit être interceptée sous une transaction : le pilote rejouerait le délégué jusqu'à épuiser son budget de 15 s (`.claude/rules/api-data.md`).
 - `check:architecture` refuse un fichier d'`Application/` qui écrit dans les collections d'une soirée sans faire avancer `writeSeq`.

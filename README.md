@@ -179,13 +179,13 @@ session, et les actions d’hôte sont réservées au compte qui a créé la soi
 Ce dépôt est développé avec Claude Code, un agent IA, et l’historique le montre : la plupart des
 commits portent sa co-signature, et les branches `claude/...` sont les siennes. Le partage est
 simple : je décide du produit, de l’architecture, de ce qui est accepté et de ce qui part en
-production ; l’agent exécute, sous des règles écrites. [`AGENTS.md`](AGENTS.md) les rassemble, et
-chacune qui peut l’être est vérifiée par une porte automatique plutôt que par la relecture :
+production ; l’agent exécute, sous des règles écrites. [`AGENTS.md`](AGENTS.md) porte les règles
+générales, [`.claude/rules/`](.claude/rules/) celles de chaque zone du code, et chacune qui peut l’être est vérifiée par une porte automatique plutôt que par la relecture :
 `check:architecture`, les tests d’architecture .NET, SonarCloud à zéro issue, les seuils de
 couverture, les tests contre une vraie MongoDB. Les procédures répétées (livrer une fonctionnalité,
 vérifier un changement, la maintenance) sont des skills de [`.claude/skills/`](.claude/skills/).
-Une seule passe agit sans me demander : la maintenance quotidienne, dans les garde-fous écrits de
-son skill. Le point [Développement assisté par agents IA](https://www.movie-picker.fr/tech#point-agents) du
+Une seule passe agit sans me demander : la maintenance autonome, que je lance à la main, dans les
+garde-fous écrits de son skill. Le point [Développement assisté par agents IA](https://www.movie-picker.fr/tech#point-agents) du
 dossier technique détaille ce fonctionnement.
 
 ## Démarrer
@@ -226,8 +226,8 @@ seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
   créés à la liste attendue.
 - **Toute la suite Playwright tourne avec navigateur réel et base réelle ensemble**, Chromium et
   WebKit pour les mises en page iPhone.
-- **Les seuils de couverture sont des portes** : front 84 % d’instructions et 86 % de lignes, API
-  90 % de lignes, adaptateurs Mongo 86 % de lignes, mesurés séparément.
+- **Les seuils de couverture sont des portes** : front 93 % d’instructions et 94 % de lignes, API
+  91 % de lignes, adaptateurs Mongo 94 % de lignes, mesurés séparément.
 - **SonarCloud reste à zéro issue et à A partout** sur toute la branche, pas seulement sur le
   nouveau code.
 - **Sécurité** : Gitleaks sur l’arbre de travail, `actionlint`, `shellcheck` et `zizmor` sur les
@@ -274,7 +274,7 @@ seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
 | Document | Contenu |
 | --- | --- |
 | [Dossier technique](https://www.movie-picker.fr/tech) | La version longue de tout ce qui précède, publiée dans l’application |
-| [`AGENTS.md`](AGENTS.md) | Règles du dépôt : conventions, design system, portes de qualité, workflow |
+| [`AGENTS.md`](AGENTS.md) | Règles du dépôt pour les agents, et la table de celles de chaque zone ([`.claude/rules/`](.claude/rules/)) |
 | [`docs/adr/`](docs/adr/README.md) | Décisions d’architecture : contexte, choix, alternatives écartées, ce que le choix coûte |
 | [`docs/development.md`](docs/development.md) | Installation détaillée, seed, scripts, tests, structure |
 | [`docs/design-system.md`](docs/design-system.md) | Jetons et composants partagés du front, props, états et garanties d’accessibilité |

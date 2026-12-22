@@ -47,7 +47,7 @@ export function hoverAndMotionViolations(path, text) {
   for (const selector of moving)
     if (!subjectClassListsOf(selector).every(covered))
       found.push(
-        `${path}: ${selector} animates or transitions a transform without its ${REDUCED_MOTION} counterpart (AGENTS.md)`
+        `${path}: ${selector} animates or transitions a transform without its ${REDUCED_MOTION} counterpart (.claude/rules/web-interface.md)`
       );
   return found;
 }
