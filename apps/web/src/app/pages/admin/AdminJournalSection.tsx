@@ -28,7 +28,7 @@ type SessionMethod = (typeof SESSION_METHODS)[number];
 type KnownAction = (typeof KNOWN_ACTIONS)[number];
 
 function isSessionMethod(reason: string | null): reason is SessionMethod {
-  return SESSION_METHODS.some((method) => method === reason);
+  return reason !== null && (SESSION_METHODS as readonly string[]).includes(reason);
 }
 
 function knownActionOf(entry: AdminAuditEntry): KnownAction | null {
