@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Notifications en échec** : la console d’administration liste les notifications de soirée qui n’ont pas pu partir, qui se relancent ou s’écartent d’un clic.
+
 ## [1.90.3] - 2026-12-22
 
 ### Fixed

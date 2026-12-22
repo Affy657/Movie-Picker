@@ -10,6 +10,8 @@ public sealed class MongoNotificationOutboxRepository : INotificationOutboxRepos
 
     private static readonly FilterDefinitionBuilder<NotificationOutboxDocument> Filter = Builders<NotificationOutboxDocument>.Filter;
     private static readonly UpdateDefinitionBuilder<NotificationOutboxDocument> Update = Builders<NotificationOutboxDocument>.Update;
+    private static readonly FilterDefinition<NotificationOutboxDocument> Pending = Filter.Eq(x => x.FailedAt, null);
+    private static readonly FilterDefinition<NotificationOutboxDocument> Failed = Filter.Ne(x => x.FailedAt, null);
 
     private readonly TransactionalCollection<NotificationOutboxDocument> _collection;
 
@@ -36,7 +38,7 @@ public sealed class MongoNotificationOutboxRepository : INotificationOutboxRepos
     public async Task<QueuedNotification?> ClaimNextDueAsync(DateTimeOffset now, TimeSpan lease, CancellationToken ct = default)
     {
         var claimed = await _collection.FindOneAndUpdateAsync(
-            Filter.Lte(x => x.AvailableAt, now.UtcDateTime),
+            Pending & Filter.Lte(x => x.AvailableAt, now.UtcDateTime),
             Update.Set(x => x.AvailableAt, (now + lease).UtcDateTime).Inc(x => x.Attempts, 1),
             new FindOneAndUpdateOptions<NotificationOutboxDocument>
             {
@@ -47,14 +49,74 @@ public sealed class MongoNotificationOutboxRepository : INotificationOutboxRepos
         return claimed is null ? null : ToQueued(claimed);
     }
 
-    public async Task PostponeAsync(string id, DateTimeOffset availableAt, CancellationToken ct = default)
+    public async Task PostponeAsync(string id, DateTimeOffset availableAt, string? lastError = null, CancellationToken ct = default)
+    {
+        if (!ObjectId.TryParse(id, out _))
+            return;
+        var postponed = Update.Set(x => x.AvailableAt, availableAt.UtcDateTime);
+        await _collection.UpdateOneAsync(
+            Filter.Eq(x => x.Id, id),
+            lastError is null ? postponed : postponed.Set(x => x.LastError, lastError),
+            cancellationToken: ct);
+    }
+
+    public async Task RecordLastErrorAsync(string id, string lastError, CancellationToken ct = default)
+    {
+        if (!ObjectId.TryParse(id, out _))
+            return;
+        await _collection.UpdateOneAsync(
+            Pending & Filter.Eq(x => x.Id, id),
+            Update.Set(x => x.LastError, lastError),
+            cancellationToken: ct);
+    }
+
+    public async Task MarkFailedAsync(string id, DateTimeOffset failedAt, int attempts, CancellationToken ct = default)
     {
         if (!ObjectId.TryParse(id, out _))
             return;
         await _collection.UpdateOneAsync(
             Filter.Eq(x => x.Id, id),
-            Update.Set(x => x.AvailableAt, availableAt.UtcDateTime),
+            Update.Set(x => x.FailedAt, failedAt.UtcDateTime)
+                .Set(x => x.Attempts, attempts)
+                .Set(x => x.AvailableAt, QueuedNotification.NeverDue.UtcDateTime),
             cancellationToken: ct);
+    }
+
+    public async Task<IReadOnlyList<QueuedNotification>> ListFailedAsync(int limit, CancellationToken ct = default)
+    {
+        var documents = await _collection.Find(Failed)
+            .Sort(Builders<NotificationOutboxDocument>.Sort.Descending(x => x.FailedAt))
+            .Limit(limit)
+            .ToListAsync(ct);
+        return documents.Select(ToQueued).ToList();
+    }
+
+    public async Task<QueuedNotification?> RequeueFailedAsync(
+        string id,
+        DateTimeOffset queuedAt,
+        DateTimeOffset availableAt,
+        CancellationToken ct = default)
+    {
+        if (!ObjectId.TryParse(id, out _))
+            return null;
+        var requeued = await _collection.FindOneAndUpdateAsync(
+            Failed & Filter.Eq(x => x.Id, id),
+            Update.Unset(x => x.FailedAt)
+                .Unset(x => x.LastError)
+                .Set(x => x.Attempts, 0)
+                .Set(x => x.CreatedAt, queuedAt.UtcDateTime)
+                .Set(x => x.AvailableAt, availableAt.UtcDateTime),
+            new FindOneAndUpdateOptions<NotificationOutboxDocument> { ReturnDocument = ReturnDocument.After },
+            ct);
+        return requeued is null ? null : ToQueued(requeued);
+    }
+
+    public async Task<bool> DeleteFailedAsync(string id, CancellationToken ct = default)
+    {
+        if (!ObjectId.TryParse(id, out _))
+            return false;
+        var result = await _collection.DeleteOneAsync(Failed & Filter.Eq(x => x.Id, id), ct);
+        return result.DeletedCount > 0;
     }
 
     public async Task MarkDeliveredAsync(string id, IReadOnlyCollection<string> userIds, CancellationToken ct = default)
@@ -98,7 +160,9 @@ public sealed class MongoNotificationOutboxRepository : INotificationOutboxRepos
         },
         CreatedAt = notification.CreatedAt.UtcDateTime,
         AvailableAt = notification.AvailableAt.UtcDateTime,
-        Attempts = notification.Attempts
+        Attempts = notification.Attempts,
+        LastError = notification.LastError,
+        FailedAt = notification.FailedAt?.UtcDateTime
     };
 
     private static QueuedNotification ToQueued(NotificationOutboxDocument document) => new()
@@ -117,6 +181,8 @@ public sealed class MongoNotificationOutboxRepository : INotificationOutboxRepos
             document.Push.TimeToLiveSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null),
         CreatedAt = new DateTimeOffset(document.CreatedAt, TimeSpan.Zero),
         AvailableAt = new DateTimeOffset(document.AvailableAt, TimeSpan.Zero),
-        Attempts = document.Attempts
+        Attempts = document.Attempts,
+        LastError = document.LastError,
+        FailedAt = document.FailedAt is { } failedAt ? new DateTimeOffset(failedAt, TimeSpan.Zero) : null
     };
 }

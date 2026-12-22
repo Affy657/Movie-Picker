@@ -6,6 +6,7 @@ type AdminAccountsPage = ApiSchemas['AdminAccountsPageResponse'];
 type AdminAuditEntry = ApiSchemas['AdminAuditEntryResponse'];
 type AdminAuditPage = ApiSchemas['AdminAuditPageResponse'];
 type AdminPhotoReport = ApiSchemas['AdminPhotoReportResponse'];
+type AdminFailedNotification = ApiSchemas['AdminFailedNotificationResponse'];
 
 export function buildAdminUsage(overrides: Partial<AdminUsage> = {}): AdminUsage {
   return {
@@ -99,6 +100,24 @@ export function buildAdminPhotoReport(overrides: Partial<AdminPhotoReport> = {})
     reportCount: 2,
     firstReportedAt: '2026-12-15T10:00:00Z',
     lastReportedAt: '2026-12-17T10:00:00Z',
+    ...overrides,
+  };
+}
+
+export function buildAdminFailedNotification(
+  overrides: Partial<AdminFailedNotification> = {}
+): AdminFailedNotification {
+  return {
+    id: 'notif-alien',
+    type: 'movieadded',
+    eventId: 'evt-horreur',
+    eventSlug: 'soiree-horreur',
+    eventTitle: 'Soirée horreur',
+    groupName: null,
+    attempts: 6,
+    failedAt: '2026-12-19T21:30:00Z',
+    lastError: 'timeout',
+    recipientsLeft: 3,
     ...overrides,
   };
 }

@@ -190,7 +190,9 @@ public sealed class AdminAuditChainTests
                 "admin_photo_removed",
                 "admin_photo_dismissed",
                 "admin_account_suspended",
-                "admin_account_reactivated"
+                "admin_account_reactivated",
+                "admin_notification_resent",
+                "admin_notification_dismissed"
             ],
             names);
         Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());

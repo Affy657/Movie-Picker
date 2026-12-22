@@ -21,6 +21,8 @@ public sealed class NotificationOutboxPass : INotificationOutboxPass
 
     public static readonly TimeSpan MaxAge = TimeSpan.FromHours(24);
 
+    public static readonly TimeSpan FailedRetention = TimeSpan.FromDays(30);
+
     private readonly INotificationOutboxRepository _outbox;
     private readonly EventAudienceNotifier _audience;
     private readonly ILogger<NotificationOutboxPass> _logger;
@@ -55,7 +57,7 @@ public sealed class NotificationOutboxPass : INotificationOutboxPass
 
             if (queued.Attempts > MaxAttempts || now - queued.CreatedAt > MaxAge)
             {
-                await AbandonAsync(queued, ct);
+                await AbandonAsync(queued, now, ct);
                 abandoned++;
             }
             else if (await TryDeliverAsync(queued, now, ct))
@@ -87,19 +89,21 @@ public sealed class NotificationOutboxPass : INotificationOutboxPass
                 queued.EventId,
                 queued.Attempts,
                 retryAt);
-            await _outbox.PostponeAsync(queued.Id, retryAt, ct);
+            await _outbox.PostponeAsync(queued.Id, retryAt, NotificationFailures.CodeOf(ex), ct);
             return false;
         }
     }
 
-    private async Task AbandonAsync(QueuedNotification queued, CancellationToken ct)
+    private async Task AbandonAsync(QueuedNotification queued, DateTimeOffset now, CancellationToken ct)
     {
+        var attempts = queued.Attempts - 1;
         _logger.LogError(
-            "{Type} notification for movie night {EventId} abandoned after {Attempts} attempts, queued at {QueuedAt}",
+            "{Type} notification for movie night {EventId} abandoned after {Attempts} attempts ({LastError}), queued at {QueuedAt}, kept for the administration console",
             queued.Inbox.Type,
             queued.EventId,
-            queued.Attempts - 1,
+            attempts,
+            queued.LastError,
             queued.CreatedAt);
-        await _outbox.DeleteAsync(queued.Id, ct);
+        await _outbox.MarkFailedAsync(queued.Id, now, attempts, ct);
     }
 }

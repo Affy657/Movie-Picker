@@ -31,7 +31,7 @@ L'`ETag` des lectures d'une soirée et le flux temps réel dépendent de `writeS
 
 - Les enfants d'une soirée ne se purgent que par `EventChildData`. Supprimer une soirée purge ses intentions de notification en attente avant d'écrire l'annonce de suppression.
 - `PersistedReferenceInventoryTests` refuse un champ `EventId`, `MovieId`, `ParticipantId` ou de compte qui n'est ni purgé, ni effacé et exporté avec le compte, ni exempté avec sa raison : une collection nouvelle s'y déclare dans le même commit.
-- Prévenir les participants passe par `EventAudienceNotifier`, une outbox. Écrire l'intention (`QueueForParticipantsAsync`, `QueueForUsersAsync`) dans la même transaction que l'écriture métier, envoyer (`SendAsync`) après. Ce qui passe par `ISharedQuota` ou lit hors transaction se prépare avant le délégué. Un envoi raté est repris par `NotificationOutboxPass`.
+- Prévenir les participants passe par `EventAudienceNotifier`, une outbox. Écrire l'intention (`QueueForParticipantsAsync`, `QueueForUsersAsync`) dans la même transaction que l'écriture métier, envoyer (`SendAsync`) après. Ce qui passe par `ISharedQuota` ou lit hors transaction se prépare avant le délégué. Un envoi raté est repris par `NotificationOutboxPass`, puis abandonné après six essais ou 24 heures : l'entrée reste 30 jours en échec (`failedAt`, index TTL `notification_outbox_failedAt_ttl`) et se relance ou s'écarte depuis la console d'administration (`docs/runbook-admin.md`). Une relance garde `DeliveredUserIds`.
 - Une clé de déduplication de notification qui change de forme continue de lire l'ancienne, bornée à la fenêtre en cours (`WasClaimedSinceAsync`), sinon un déploiement renvoie un rappel déjà parti.
 
 ## Index

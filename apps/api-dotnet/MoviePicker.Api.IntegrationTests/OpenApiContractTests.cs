@@ -272,10 +272,14 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
                 "admin_photo_removed",
                 "admin_photo_dismissed",
                 "admin_account_suspended",
-                "admin_account_reactivated"
+                "admin_account_reactivated",
+                "admin_notification_resent",
+                "admin_notification_dismissed"
             ],
             EnumOf(schemas, "AdminAuditEntryResponse", "action"));
         Assert.Equal(["avatar", "banner"], EnumOf(schemas, "AdminPhotoReportResponse", "photo"));
+        Assert.Equal(NotificationTypes, EnumOf(schemas, "AdminFailedNotificationResponse", "type"));
+        Assert.Equal(["timeout", "conflict", "unreachable", "unexpected"], EnumOf(schemas, "AdminFailedNotificationResponse", "lastError"));
         Assert.Equal(["browser", "server"], EnumOf(schemas, "AdminFunnelStepResponse", "source"));
         Assert.Contains("passkey", EnumOf(schemas, "AdminSessionResponse", "authMethod"));
     }

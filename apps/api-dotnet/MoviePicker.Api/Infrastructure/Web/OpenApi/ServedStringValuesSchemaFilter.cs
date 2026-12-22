@@ -8,6 +8,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
+using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Application.UseCases.SavedLists;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Admin;
@@ -92,6 +93,11 @@ public sealed class ServedStringValuesSchemaFilter : ISchemaFilter
         [typeof(AdminPhotoReportResponse)] = new()
         {
             [nameof(AdminPhotoReportResponse.Photo)] = [ReportedPhotos.Avatar, ReportedPhotos.Banner]
+        },
+        [typeof(AdminFailedNotificationResponse)] = new()
+        {
+            [nameof(AdminFailedNotificationResponse.Type)] = NotificationTypes,
+            [nameof(AdminFailedNotificationResponse.LastError)] = [.. NotificationFailures.All]
         },
         [typeof(AdminRemovePhotoRequest)] = new() { [nameof(AdminRemovePhotoRequest.Rule)] = [.. ModerationRules.PhotoCodes] },
         [typeof(AdminSuspendAccountRequest)] = new() { [nameof(AdminSuspendAccountRequest.Rule)] = [.. ModerationRules.AccountCodes] },

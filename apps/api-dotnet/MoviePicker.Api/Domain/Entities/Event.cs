@@ -85,6 +85,9 @@ public sealed record Event
         && TryGetEndUtc(out var endUtc)
         && (promptedAt is null || promptedAt < endUtc);
 
+    public bool HasStarted(DateTimeOffset utcNow) =>
+        EventSchedule.TryGetStartUtc(Date, Time, out var startUtc) && utcNow >= startUtc;
+
     public bool IsFinished(DateTimeOffset utcNow) => Lifecycle(utcNow) == EventLifecycle.Finished;
 
     public bool IsRatingOpen(DateTimeOffset utcNow) =>

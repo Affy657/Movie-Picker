@@ -19,6 +19,7 @@ type AdminCalls = {
   session: number;
   usage: number;
   reports: number;
+  notifications: number;
   accounts: AccountSearchCall[];
   audit: URL[];
 };
@@ -27,6 +28,7 @@ export const adminCalls: AdminCalls = {
   session: 0,
   usage: 0,
   reports: 0,
+  notifications: 0,
   accounts: [],
   audit: [],
 };
@@ -35,6 +37,7 @@ export function resetAdminCalls() {
   adminCalls.session = 0;
   adminCalls.usage = 0;
   adminCalls.reports = 0;
+  adminCalls.notifications = 0;
   adminCalls.accounts = [];
   adminCalls.audit = [];
 }
@@ -65,6 +68,15 @@ export function reports(
   return http.get(`${ADMIN}/reports`, () => {
     adminCalls.reports++;
     return apiJson<'AdminPhotoReportsResponse'>(answer());
+  });
+}
+
+export function failedNotifications(
+  answer: () => ApiSchemas['AdminFailedNotificationsResponse'] = () => ({ items: [] })
+) {
+  return http.get(`${ADMIN}/notifications/failed`, () => {
+    adminCalls.notifications++;
+    return apiJson<'AdminFailedNotificationsResponse'>(answer());
   });
 }
 

@@ -11,11 +11,14 @@ export type AdminAuditPage = ApiSchemas['AdminAuditPageResponse'];
 export type AdminAuditEntry = ApiSchemas['AdminAuditEntryResponse'];
 export type AdminPhotoReport = ApiSchemas['AdminPhotoReportResponse'];
 type AdminPhotoReports = ApiSchemas['AdminPhotoReportsResponse'];
+export type AdminFailedNotification = ApiSchemas['AdminFailedNotificationResponse'];
+type AdminFailedNotifications = ApiSchemas['AdminFailedNotificationsResponse'];
 type AdminAccountsSearch = ApiSchemas['AdminAccountsSearchRequest'];
 type AdminRemovePhoto = ApiSchemas['AdminRemovePhotoRequest'];
 type AdminSuspendAccount = ApiSchemas['AdminSuspendAccountRequest'];
 
 export type PhotoRule = AdminRemovePhoto['rule'];
+type NotificationType = AdminFailedNotification['type'];
 export type AccountRule = AdminSuspendAccount['rule'];
 
 export type AdminDecision<Rule extends AccountRule> = { rule: Rule; note: string };
@@ -47,6 +50,30 @@ export const ACCOUNT_RULES = [
   ...PHOTO_RULES,
   'spam_or_bot',
 ] as const satisfies readonly AccountRule[];
+
+export const NOTIFICATION_TYPES = [
+  'newfollower',
+  'movieadded',
+  'moviepicked',
+  'participantjoined',
+  'eventdeleted',
+  'eventreminder1h',
+  'eventreminder24h',
+  'eventinvitation',
+  'eventpending',
+  'moviepickedmanually',
+  'letterboxdreconciliationpending',
+  'eventdatechanged',
+  'ratingreminder',
+  'listinvitation',
+  'groupinvitation',
+  'groupnight',
+  'removedfromevent',
+  'hostrolereceived',
+  'grouppoll',
+  'yearreview',
+  'streamingarrival',
+] as const satisfies readonly NotificationType[];
 
 export function fetchAdminSession(): Promise<AdminSession> {
   return fetchApi<AdminSession>('/admin/session');
@@ -101,6 +128,18 @@ export function removeReportedPhoto(id: string, decision: AdminDecision<PhotoRul
 
 export function dismissReport(id: string): Promise<void> {
   return postDecision(apiPath('admin', 'reports', id, 'dismiss'), '{}');
+}
+
+export function fetchFailedNotifications(): Promise<AdminFailedNotifications> {
+  return fetchApi<AdminFailedNotifications>('/admin/notifications/failed');
+}
+
+export function resendNotification(id: string): Promise<void> {
+  return postDecision(apiPath('admin', 'notifications', id, 'resend'), '{}');
+}
+
+export function dismissNotification(id: string): Promise<void> {
+  return postDecision(apiPath('admin', 'notifications', id, 'dismiss'), '{}');
 }
 
 export function suspendAccount(id: string, decision: AdminDecision<AccountRule>): Promise<void> {

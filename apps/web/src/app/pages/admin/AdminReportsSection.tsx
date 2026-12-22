@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, X } from 'lucide-react';
 import clsx from 'clsx';
 import { ROUTES } from '@/app/routes';
 import { apiUrl } from '@/shared/api/client';
 import Button from '@/shared/components/Button';
 import CountBadge from '@/shared/components/CountBadge';
+import IconButton from '@/shared/components/IconButton';
 import InlineError from '@/shared/components/InlineError';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -15,13 +16,17 @@ import { useTranslation } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import AdminConfirmDialog from './AdminConfirmDialog';
 import AdminDecisionDialog from './AdminDecisionDialog';
+import AdminNotificationRow from './AdminNotificationRow';
 import AdminSection from './AdminSection';
 import { formatAdminDay } from './adminDates';
 import {
   PHOTO_RULES,
+  dismissNotification,
   dismissReport,
   fetchAdminReports,
+  fetchFailedNotifications,
   removeReportedPhoto,
+  type AdminFailedNotification,
   type AdminPhotoReport,
 } from './adminApi';
 import styles from './AdminPage.module.css';
@@ -29,6 +34,8 @@ import styles from './AdminPage.module.css';
 type ReportDecision = { kind: 'remove' | 'dismiss'; report: AdminPhotoReport };
 
 type ReportsQuery = ReturnType<typeof useAdminReports>;
+
+type NotificationsQuery = ReturnType<typeof useFailedNotifications>;
 
 const COPY = {
   avatar: {
@@ -51,6 +58,13 @@ const COPY = {
 
 function useAdminReports() {
   return useQuery({ queryKey: queryKeys.admin.reports, queryFn: fetchAdminReports });
+}
+
+function useFailedNotifications() {
+  return useQuery({
+    queryKey: queryKeys.admin.failedNotifications,
+    queryFn: fetchFailedNotifications,
+  });
 }
 
 function handleOf(report: AdminPhotoReport): string {
@@ -118,41 +132,91 @@ function ReportRow({ report, onDecide }: Readonly<ReportRowProps>) {
   );
 }
 
-function ReportsBody({
-  reports,
-  onDecide,
-}: Readonly<{ reports: ReportsQuery; onDecide: (decision: ReportDecision) => void }>) {
+type TodoBodyProps = {
+  reports: ReportsQuery;
+  notifications: NotificationsQuery;
+  problem: string | null;
+  onProblem: (problem: string | null) => void;
+  onDecide: (decision: ReportDecision) => void;
+  onDismissNotification: (notification: AdminFailedNotification) => void;
+};
+
+function TodoProblem({ problem, onClose }: Readonly<{ problem: string; onClose: () => void }>) {
   const { t } = useTranslation();
-  if (reports.isPending) {
+  return (
+    <div className={styles.todoProblem}>
+      <p className={styles.todoError} role="alert">
+        {problem}
+      </p>
+      <IconButton size="sm" ariaLabel={t('common.close')} onClick={onClose}>
+        <X size={ICON_SIZE.md} aria-hidden />
+      </IconButton>
+    </div>
+  );
+}
+
+function TodoBody({
+  reports,
+  notifications,
+  problem,
+  onProblem,
+  onDecide,
+  onDismissNotification,
+}: Readonly<TodoBodyProps>) {
+  const { t } = useTranslation();
+  if (reports.isPending && notifications.isPending) {
     return (
       <SkeletonScreen label={t('admin.loading')} className={styles.skeleton}>
         <Skeleton variant="text" className={styles.skeletonLine} />
       </SkeletonScreen>
     );
   }
-  if (reports.isError) {
-    return (
-      <InlineError
-        message={t('admin.reports.loadError')}
-        retryLabel={t('common.retry')}
-        onRetry={() => void reports.refetch()}
-      />
-    );
-  }
-  if (reports.data.items.length === 0) {
-    return (
-      <p className={styles.todoEmpty}>
-        <CircleCheck size={ICON_SIZE.md} aria-hidden className={styles.todoEmptyIcon} />
-        {t('admin.reports.empty')}
-      </p>
-    );
-  }
+  const reportItems = reports.data?.items ?? [];
+  const notificationItems = notifications.data?.items ?? [];
+  const nothingToHandle =
+    reports.isSuccess &&
+    notifications.isSuccess &&
+    reportItems.length === 0 &&
+    notificationItems.length === 0;
   return (
-    <ul className={styles.todoList} aria-label={t('admin.reports.title')}>
-      {reports.data.items.map((report) => (
-        <ReportRow key={report.id} report={report} onDecide={onDecide} />
-      ))}
-    </ul>
+    <>
+      {reports.isError ? (
+        <InlineError
+          message={t('admin.reports.loadError')}
+          retryLabel={t('common.retry')}
+          onRetry={() => void reports.refetch()}
+        />
+      ) : null}
+      {notifications.isError ? (
+        <InlineError
+          message={t('admin.notifications.loadError')}
+          retryLabel={t('common.retry')}
+          onRetry={() => void notifications.refetch()}
+        />
+      ) : null}
+      {problem ? <TodoProblem problem={problem} onClose={() => onProblem(null)} /> : null}
+      {nothingToHandle ? (
+        <p className={styles.todoEmpty}>
+          <CircleCheck size={ICON_SIZE.md} aria-hidden className={styles.todoEmptyIcon} />
+          {t('admin.reports.empty')}
+        </p>
+      ) : null}
+      {reportItems.length + notificationItems.length > 0 ? (
+        <ul className={styles.todoList} aria-label={t('admin.reports.title')}>
+          {reportItems.map((report) => (
+            <ReportRow key={report.id} report={report} onDecide={onDecide} />
+          ))}
+          {notificationItems.map((notification) => (
+            <AdminNotificationRow
+              key={notification.id}
+              notification={notification}
+              onDismiss={onDismissNotification}
+              onProblem={onProblem}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }
 
@@ -191,16 +255,38 @@ function DecisionDialog({
 export default function AdminReportsSection() {
   const { t } = useTranslation();
   const reports = useAdminReports();
+  const notifications = useFailedNotifications();
   const [decision, setDecision] = useState<ReportDecision | null>(null);
-  const count = reports.data?.items.length ?? 0;
+  const [dismissal, setDismissal] = useState<AdminFailedNotification | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const count = (reports.data?.items.length ?? 0) + (notifications.data?.items.length ?? 0);
 
   return (
     <AdminSection
       title={t('admin.reports.title')}
       badge={count > 0 ? <CountBadge value={count} /> : null}
     >
-      <ReportsBody reports={reports} onDecide={setDecision} />
+      <TodoBody
+        reports={reports}
+        notifications={notifications}
+        problem={problem}
+        onProblem={setProblem}
+        onDecide={setDecision}
+        onDismissNotification={(notification) => {
+          setProblem(null);
+          setDismissal(notification);
+        }}
+      />
       {decision ? <DecisionDialog decision={decision} onClose={() => setDecision(null)} /> : null}
+      {dismissal ? (
+        <AdminConfirmDialog
+          title={t('admin.notifications.dismissTitle')}
+          message={t('admin.notifications.dismissMessage')}
+          confirmLabel={t('admin.notifications.dismiss')}
+          write={() => dismissNotification(dismissal.id)}
+          onClose={() => setDismissal(null)}
+        />
+      ) : null}
     </AdminSection>
   );
 }

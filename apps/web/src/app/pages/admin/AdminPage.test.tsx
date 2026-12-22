@@ -17,6 +17,7 @@ import {
   accounts,
   adminCalls as calls,
   audit,
+  failedNotifications,
   passkeySession,
   renderAdmin,
   reports,
@@ -43,7 +44,16 @@ function usage(payload: ApiSchemas['AdminUsageResponse'] = buildAdminUsage()) {
 }
 
 function openConsole(...overrides: Parameters<typeof server.use>) {
-  server.use(...overrides, signedIn(), passkeySession(), usage(), reports(), accounts(), audit());
+  server.use(
+    ...overrides,
+    signedIn(),
+    passkeySession(),
+    usage(),
+    reports(),
+    failedNotifications(),
+    accounts(),
+    audit()
+  );
 }
 
 describe('AdminPage', () => {
@@ -108,6 +118,7 @@ describe('AdminPage', () => {
         http.get(`${ADMIN}/session`, () => apiErrorJson(403, 'admin_passkey_required')),
         usage(),
         reports(),
+        failedNotifications(),
         accounts(),
         audit()
       );
@@ -155,6 +166,7 @@ describe('AdminPage', () => {
         }),
         usage(),
         reports(),
+        failedNotifications(),
         accounts(),
         audit()
       );

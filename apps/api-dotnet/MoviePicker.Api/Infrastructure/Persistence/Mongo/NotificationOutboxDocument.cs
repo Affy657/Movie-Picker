@@ -38,6 +38,14 @@ public sealed class NotificationOutboxDocument
 
     [BsonElement("attempts")]
     public int Attempts { get; set; }
+
+    [BsonElement("lastError")]
+    [BsonIgnoreIfNull]
+    public string? LastError { get; set; }
+
+    [BsonElement("failedAt")]
+    [BsonIgnoreIfNull]
+    public DateTime? FailedAt { get; set; }
 }
 
 [BsonIgnoreExtraElements]

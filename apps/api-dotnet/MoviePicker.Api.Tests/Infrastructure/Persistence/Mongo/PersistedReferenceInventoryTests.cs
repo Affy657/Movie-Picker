@@ -31,7 +31,7 @@ public sealed class PersistedReferenceInventoryTests
 
     private const string ExpiresWithinEightDays = "expires by TTL eight days after the push it deduplicates (push_dedup_markers_createdAt_ttl_8d)";
 
-    private const string OutboxIsShortLived = "a notification waiting to be sent, delivered within minutes and dropped after 24 hours at most; a deleted account is skipped at delivery";
+    private const string OutboxIsShortLived = "a notification waiting to be sent, delivered within minutes or set aside as failed after 24 hours, then dropped 30 days later at most; a deleted account is skipped at delivery";
 
     private const string OutboxIsBookkeeping = "delivery bookkeeping, nothing the user wrote or chose; the notification itself is exported once it reaches the inbox";
 

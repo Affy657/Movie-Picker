@@ -9,5 +9,7 @@ public enum AdminAction
     AdminPhotoRemoved,
     AdminPhotoDismissed,
     AdminAccountSuspended,
-    AdminAccountReactivated
+    AdminAccountReactivated,
+    AdminNotificationResent,
+    AdminNotificationDismissed
 }

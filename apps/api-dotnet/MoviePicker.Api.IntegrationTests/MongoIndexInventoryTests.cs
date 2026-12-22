@@ -19,6 +19,7 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
 
     private const double NinetyDays = 90 * 24 * 60 * 60;
     private const double EightDays = 8 * 24 * 60 * 60;
+    private const double ThirtyDays = 30 * 24 * 60 * 60;
     private const double OneYear = 365 * 24 * 60 * 60;
     private const double NinetyOneDays = 91 * 24 * 60 * 60;
     private const double FourHundredDays = 400 * 24 * 60 * 60;
@@ -123,6 +124,7 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
 
         new("notification_outbox", "notification_outbox_availableAt"),
         new("notification_outbox", "notification_outbox_eventId"),
+        new("notification_outbox", "notification_outbox_failedAt_ttl", ExpireAfterSeconds: ThirtyDays),
 
         new("rate_limit_counters", "rate_limit_counters_expiresAt_ttl", ExpireAfterSeconds: 0),
 

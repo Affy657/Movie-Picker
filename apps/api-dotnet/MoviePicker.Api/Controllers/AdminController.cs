@@ -113,6 +113,53 @@ public sealed class AdminController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("notifications/failed")]
+    [EndpointSummary("List the movie night notifications given up on after their last attempt, last failed first")]
+    [SharedRateLimit(RateLimitingExtensions.AdminReadPolicy)]
+    [ProducesResponseType(typeof(AdminFailedNotificationsResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> FailedNotifications(
+        [FromServices] IListFailedNotificationsHandler handler,
+        CancellationToken ct = default) =>
+        Ok(await handler.HandleAsync(ct));
+
+    [HttpPost("notifications/" + ObjectIdRoute + "/resend")]
+    [AdminWrite]
+    [EndpointSummary("Send a failed notification again to the recipients it has not reached yet")]
+    [EnableRateLimiting(RateLimitingExtensions.AdminWritePolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AdminWritePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ResendFailedNotification(
+        string id,
+        [FromBody] AdminNotificationDecisionRequest request,
+        [FromServices] IResendFailedNotificationHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct = default)
+    {
+        await handler.HandleAsync(userId, id, request, ct);
+        return NoContent();
+    }
+
+    [HttpPost("notifications/" + ObjectIdRoute + "/dismiss")]
+    [AdminWrite]
+    [EndpointSummary("Drop a failed notification for good")]
+    [EnableRateLimiting(RateLimitingExtensions.AdminWritePolicy)]
+    [SharedRateLimit(RateLimitingExtensions.AdminWritePolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DismissFailedNotification(
+        string id,
+        [FromBody] AdminNotificationDecisionRequest request,
+        [FromServices] IDismissFailedNotificationHandler handler,
+        [CurrentUserId] string userId,
+        CancellationToken ct = default)
+    {
+        await handler.HandleAsync(userId, id, request, ct);
+        return NoContent();
+    }
+
     [HttpPost("accounts/" + ObjectIdRoute + "/suspend")]
     [AdminWrite]
     [EndpointSummary("Suspend an account under a rule: its sessions and assistant access end and signing in is refused")]

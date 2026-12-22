@@ -144,17 +144,33 @@ public sealed class NotificationOutboxPassTests
     }
 
     [Fact]
-    public async Task RunAsync_GivesUpAfterTheLastAttempt_AndDropsTheEntry()
+    public async Task RunAsync_FailedDelivery_RemembersWhyItFailed()
+    {
+        await QueueAsync("u1");
+        _notifications.Setup(n => n.AddAsync(It.IsAny<UserNotification>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException("server selection"));
+        _clock.Advance(TimeSpan.FromMinutes(3));
+
+        await _sut.RunAsync();
+
+        Assert.Equal(NotificationFailures.Timeout, Assert.Single(_outbox.Pending()).LastError);
+    }
+
+    [Fact]
+    public async Task RunAsync_GivesUpAfterTheLastAttempt_AndKeepsTheEntryAsFailed()
     {
         var queued = await QueueAsync("u1");
-        await _outbox.PostponeAsync(queued!.Id, QueuedAt);
+        await _outbox.PostponeAsync(queued!.Id, QueuedAt, NotificationFailures.Timeout);
         for (var attempt = 0; attempt < NotificationOutboxPass.MaxAttempts; attempt++)
             await _outbox.ClaimNextDueAsync(QueuedAt, TimeSpan.Zero);
 
         var result = await _sut.RunAsync();
 
         Assert.Equal(new NotificationOutboxPassResult(0, 0, 1), result);
-        Assert.Empty(_outbox.Pending());
+        var failed = Assert.Single(_outbox.Pending());
+        Assert.Equal(
+            ((DateTimeOffset?)QueuedAt, NotificationOutboxPass.MaxAttempts, NotificationFailures.Timeout),
+            (failed.FailedAt, failed.Attempts, failed.LastError));
         VerifyInbox("u1", Times.Never());
     }
 
@@ -167,7 +183,22 @@ public sealed class NotificationOutboxPassTests
         var result = await _sut.RunAsync();
 
         Assert.Equal(new NotificationOutboxPassResult(0, 0, 1), result);
-        Assert.Empty(_outbox.Pending());
+        var failed = Assert.Single(_outbox.Pending());
+        Assert.Equal(((DateTimeOffset?)_clock.GetUtcNow(), 0), (failed.FailedAt, failed.Attempts));
+        VerifyInbox("u1", Times.Never());
+    }
+
+    [Fact]
+    public async Task RunAsync_NeverTakesAFailedEntryAgain()
+    {
+        await QueueAsync("u1");
+        _clock.Advance(NotificationOutboxPass.MaxAge + TimeSpan.FromMinutes(1));
+        await _sut.RunAsync();
+
+        _clock.Advance(TimeSpan.FromDays(2));
+        var result = await _sut.RunAsync();
+
+        Assert.Equal(new NotificationOutboxPassResult(0, 0, 0), result);
         VerifyInbox("u1", Times.Never());
     }
 

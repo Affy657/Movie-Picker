@@ -10,6 +10,7 @@ const REAUTHENTICATION_REQUIRED = 'reauthentication_required';
 
 const VIEWS_A_DECISION_CHANGES = [
   queryKeys.admin.reports,
+  queryKeys.admin.failedNotifications,
   queryKeys.admin.accountsAll,
   queryKeys.admin.audit,
 ] as const;
@@ -20,6 +21,10 @@ function showsAStaleView(error: unknown): boolean {
   return ApiError.is(error) && STALE_VIEW_STATUSES.has(error.code);
 }
 
+function asksForAFreshPasskey(error: unknown): boolean {
+  return ApiError.is(error) && error.reason === REAUTHENTICATION_REQUIRED;
+}
+
 export type AdminWriteStatus = {
   pending: boolean;
   error: string | null;
@@ -27,7 +32,11 @@ export type AdminWriteStatus = {
   passkey: ReturnType<typeof usePasskeySignIn>;
 };
 
-export function useAdminWrite<Input>(write: (input: Input) => Promise<void>, onDone: () => void) {
+export function useAdminWrite<Input>(
+  write: (input: Input) => Promise<void>,
+  onDone: () => void,
+  onFailed?: (problem: string) => void
+) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const readTheViewsAgain = useCallback(() => {
@@ -43,6 +52,9 @@ export function useAdminWrite<Input>(write: (input: Input) => Promise<void>, onD
     },
     onError: (error) => {
       if (showsAStaleView(error)) readTheViewsAgain();
+      if (!asksForAFreshPasskey(error)) {
+        onFailed?.(getErrorMessage(error, t('admin.decision.failed')));
+      }
     },
   });
   const { reset } = mutation;
@@ -51,8 +63,7 @@ export function useAdminWrite<Input>(write: (input: Input) => Promise<void>, onD
     void queryClient.invalidateQueries({ queryKey: queryKeys.admin.session });
   }, [queryClient, reset]);
   const passkey = usePasskeySignIn(ROUTES.admin, false, reopenActions);
-  const needsPasskey =
-    ApiError.is(mutation.error) && mutation.error.reason === REAUTHENTICATION_REQUIRED;
+  const needsPasskey = asksForAFreshPasskey(mutation.error);
 
   return {
     submit: mutation.mutate,

@@ -9,12 +9,13 @@ import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation, type Translate } from '@/shared/i18n';
+import { notificationTypeLabel } from './AdminNotificationRow';
 import AdminSection from './AdminSection';
 import { formatAdminDateTime } from './adminDates';
 import {
   ACCOUNT_RULES,
+  NOTIFICATION_TYPES,
   fetchAdminAudit,
-  type AccountRule,
   type AdminAuditEntry,
   type AdminAuditPage,
 } from './adminApi';
@@ -31,6 +32,8 @@ const KNOWN_ACTIONS = [
   'admin_photo_dismissed',
   'admin_account_suspended',
   'admin_account_reactivated',
+  'admin_notification_resent',
+  'admin_notification_dismissed',
 ] as const satisfies readonly AdminAuditEntry['action'][];
 
 const DECISIONS: ReadonlySet<KnownAction> = new Set([
@@ -38,18 +41,23 @@ const DECISIONS: ReadonlySet<KnownAction> = new Set([
   'admin_photo_dismissed',
   'admin_account_suspended',
   'admin_account_reactivated',
+  'admin_notification_resent',
+  'admin_notification_dismissed',
 ]);
 
 const PHOTO_KINDS = ['avatar', 'banner'] as const;
 
-const NOTE_FIELD = 'note=';
+const DISMISSAL_CAUSES = ['event_gone'] as const;
 
-type SessionMethod = (typeof SESSION_METHODS)[number];
+const NOTE_FIELD = 'note=';
 
 type KnownAction = (typeof KNOWN_ACTIONS)[number];
 
-function isSessionMethod(reason: string | null): reason is SessionMethod {
-  return reason !== null && (SESSION_METHODS as readonly string[]).includes(reason);
+function isOneOf<Value extends string>(
+  list: readonly Value[],
+  value: string | null | undefined
+): value is Value {
+  return value !== null && value !== undefined && (list as readonly string[]).includes(value);
 }
 
 function knownActionOf(entry: AdminAuditEntry): KnownAction | null {
@@ -61,17 +69,7 @@ function titleOf(entry: AdminAuditEntry, t: Translate): string {
   return action ? t(`admin.journal.actions.${action}`) : t('admin.journal.unknownAction');
 }
 
-type PhotoKind = (typeof PHOTO_KINDS)[number];
-
 type DecisionReason = { fields: ReadonlyMap<string, string>; note: string | null };
-
-function isPhotoKind(value: string | undefined): value is PhotoKind {
-  return value !== undefined && (PHOTO_KINDS as readonly string[]).includes(value);
-}
-
-function isRule(value: string | undefined): value is AccountRule {
-  return value !== undefined && (ACCOUNT_RULES as readonly string[]).includes(value);
-}
 
 function decisionReasonOf(reason: string): DecisionReason {
   const noteAt = reason.startsWith(NOTE_FIELD) ? 0 : reason.indexOf(` ${NOTE_FIELD}`);
@@ -89,9 +87,15 @@ function decisionReasonOf(reason: string): DecisionReason {
 function decisionDetailOf(reason: DecisionReason, t: Translate): string | null {
   const kind = reason.fields.get('kind');
   const rule = reason.fields.get('rule');
+  const notificationType = reason.fields.get('type');
+  const cause = reason.fields.get('cause');
   const parts = [
-    isPhotoKind(kind) ? t(`admin.journal.photoKinds.${kind}`) : null,
-    isRule(rule) ? t(`admin.rules.${rule}`) : null,
+    isOneOf(PHOTO_KINDS, kind) ? t(`admin.journal.photoKinds.${kind}`) : null,
+    isOneOf(ACCOUNT_RULES, rule) ? t(`admin.rules.${rule}`) : null,
+    isOneOf(NOTIFICATION_TYPES, notificationType)
+      ? notificationTypeLabel(notificationType, t)
+      : null,
+    isOneOf(DISMISSAL_CAUSES, cause) ? t(`admin.journal.causes.${cause}`) : null,
   ].filter((part) => part !== null);
   return parts.length > 0 ? parts.join(', ') : null;
 }
@@ -101,7 +105,7 @@ type EntryDetail = { detail: string | null; note: string | null };
 function detailOf(entry: AdminAuditEntry, t: Translate): EntryDetail {
   const action = knownActionOf(entry);
   if (action === 'console_access_denied') {
-    const method = isSessionMethod(entry.reason) ? entry.reason : 'unknown';
+    const method = isOneOf(SESSION_METHODS, entry.reason) ? entry.reason : 'unknown';
     return { detail: t(`admin.journal.sessionMethods.${method}`), note: null };
   }
   if (action === null || !DECISIONS.has(action) || !entry.reason) {
