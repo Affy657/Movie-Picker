@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Tous les films de la soirée sur l’accueil** : quand une soirée a plusieurs films gagnants, l’accueil les montre tous, chacun avec son affiche, sa durée, sa note et sa bande-annonce, au lieu du premier seulement.
+
 ## [1.91.1] - 2026-12-22
 
 ### Changed

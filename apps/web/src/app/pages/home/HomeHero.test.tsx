@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { CreateEventDialogContext } from '@/features/events/components/create-event/createEventDialogContext';
 import { http } from 'msw';
+import type { ApiSchemas } from '@/shared/api/contract';
 import type { MyEventSummary } from '@/features/events/types';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { TEST_API_V1 } from '@/mocks/handlers';
@@ -101,45 +102,65 @@ const odyssey = buildMyEventWinner({
   year: '2026',
 });
 
+const odysseyDetails: ApiSchemas['MovieDetailsResponse'] = {
+  tmdbId: 1033462,
+  mediaType: 'movie',
+  title: 'L’Odyssée',
+  overview: null,
+  tagline: null,
+  director: null,
+  cast: [],
+  runtimeMinutes: 172,
+  genres: [],
+  releaseDate: null,
+  trailerUrl: null,
+  voteAverage: 7.6,
+  posterPath: null,
+  backdropPath: 'https://image.tmdb.org/t/p/w1280/odyssey-still.jpg',
+  seasonCount: null,
+  episodeCount: null,
+  watchProviders: [],
+  tmdbWatchPageUrl: null,
+  originalTitle: null,
+  originalLanguage: null,
+  productionCountries: [],
+  budget: null,
+  voteCount: null,
+  certification: null,
+  collection: null,
+  directorId: null,
+  castMembers: [],
+  crew: [],
+  contentWarnings: [],
+  ageRating: null,
+  frenchReleaseDate: null,
+  revenue: null,
+  productionCompanies: [],
+  networks: [],
+  seriesStatus: null,
+  nextEpisode: null,
+  videos: [{ key: 'odyssey-trailer', name: 'Bande-annonce', type: 'Trailer', language: 'fr' }],
+};
+
 const odysseyDetailsHandler = http.get(`${TEST_API_V1}/movies/tmdb/1033462/details`, () =>
+  apiJson<'MovieDetailsResponse'>(odysseyDetails)
+);
+
+const gauze = buildMyEventWinner({
+  title: 'Gauze',
+  posterPath: 'https://image.tmdb.org/t/p/w500/gauze.jpg',
+  tmdbId: 1576988,
+  year: '2025',
+});
+
+const gauzeDetailsHandler = http.get(`${TEST_API_V1}/movies/tmdb/1576988/details`, () =>
   apiJson<'MovieDetailsResponse'>({
-    tmdbId: 1033462,
-    mediaType: 'movie',
-    title: 'L’Odyssée',
-    overview: null,
-    tagline: null,
-    director: null,
-    cast: [],
-    runtimeMinutes: 172,
-    genres: [],
-    releaseDate: null,
-    trailerUrl: null,
-    voteAverage: 7.6,
-    posterPath: null,
-    backdropPath: 'https://image.tmdb.org/t/p/w1280/odyssey-still.jpg',
-    seasonCount: null,
-    episodeCount: null,
-    watchProviders: [],
-    tmdbWatchPageUrl: null,
-    originalTitle: null,
-    originalLanguage: null,
-    productionCountries: [],
-    budget: null,
-    voteCount: null,
-    certification: null,
-    collection: null,
-    directorId: null,
-    castMembers: [],
-    crew: [],
-    contentWarnings: [],
-    ageRating: null,
-    frenchReleaseDate: null,
-    revenue: null,
-    productionCompanies: [],
-    networks: [],
-    seriesStatus: null,
-    nextEpisode: null,
-    videos: [{ key: 'odyssey-trailer', name: 'Bande-annonce', type: 'Trailer', language: 'fr' }],
+    ...odysseyDetails,
+    tmdbId: 1576988,
+    title: 'Gauze',
+    runtimeMinutes: 8,
+    voteAverage: 9,
+    videos: [{ key: 'gauze-trailer', name: 'Gauze', type: 'Trailer', language: 'en' }],
   })
 );
 
@@ -415,6 +436,90 @@ describe('HomeHero', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Bande-annonce' }));
     expect(await screen.findByRole('dialog', { name: 'L’Odyssée' })).toBeInTheDocument();
+  });
+
+  it('several films chosen: every film with its year, length and rating', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      gauzeDetailsHandler,
+      eventsHandler([night({ slug: 'vendredi', winnerMovies: [odyssey, gauze] })])
+    );
+    renderHero();
+
+    const films = await screen.findByRole('list', { name: 'Les films de la soirée' });
+    const [first, second, ...others] = within(films).getAllByRole('listitem');
+    expect(others).toHaveLength(0);
+    expect(within(first!).getByRole('heading', { name: 'L’Odyssée' })).toBeInTheDocument();
+    expect(within(second!).getByRole('heading', { name: 'Gauze' })).toBeInTheDocument();
+    expect(await within(second!).findByText('2025, 8min, 4,5/5')).toBeInTheDocument();
+    expect(screen.queryByText('Le film de la soirée')).not.toBeInTheDocument();
+  });
+
+  it('several films chosen, on a computer: each film plays its own trailer', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      gauzeDetailsHandler,
+      eventsHandler([night({ slug: 'vendredi', winnerMovies: [odyssey, gauze] })])
+    );
+    renderHero();
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Bande-annonce de «\sGauze\s»$/ })
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByTitle(/bande-annonce/i)).toHaveAttribute(
+      'src',
+      expect.stringContaining('gauze-trailer')
+    );
+  });
+
+  it('several films chosen, on a phone: one trailer button per film, none next to Ouvrir la soirée', async () => {
+    onPhone();
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      gauzeDetailsHandler,
+      eventsHandler([night({ slug: 'vendredi', winnerMovies: [odyssey, gauze] })])
+    );
+    renderHero();
+
+    expect(
+      await screen.findByRole('button', { name: /^Bande-annonce de «\sL’Odyssée\s»$/ })
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /^Bande-annonce de «\sGauze\s»$/ })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Bande-annonce' })).not.toBeInTheDocument();
+  });
+
+  it('a past night with several films still to rate: Noter les films', async () => {
+    server.use(
+      authedUserHandler,
+      trendingHandler,
+      odysseyDetailsHandler,
+      gauzeDetailsHandler,
+      eventsHandler(
+        [],
+        [
+          night({
+            slug: 'mardi',
+            date: isoDay(-2),
+            lifecycle: 'finished',
+            hasWinnerToRate: true,
+            winnerMovies: [odyssey, gauze],
+          }),
+        ]
+      )
+    );
+    renderHero();
+
+    expect(await screen.findByRole('link', { name: 'Noter les films' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Les films de la soirée' })).toBeInTheDocument();
   });
 
   it('a night on hold, for its host: Lancer la roue, and Clôturer asks first', async () => {

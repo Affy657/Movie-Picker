@@ -11,6 +11,7 @@ import { Link } from 'react-router';
 import clsx from 'clsx';
 import { Play, Plus, UserPlus } from 'lucide-react';
 import Button, { buttonClass } from '@/shared/components/Button';
+import IconButton from '@/shared/components/IconButton';
 import AvatarStack from '@/shared/components/AvatarStack';
 import EventLifecyclePill from '@/shared/components/EventLifecyclePill';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -238,7 +239,7 @@ function PrimaryAction({
   if (stage === 'rate') {
     return (
       <Link to={ROUTES.eventDetailRating(event.slug)} className={className}>
-        {t('home.night.rate')}
+        {t((event.winnerMovies?.length ?? 0) > 1 ? 'home.night.rateMany' : 'home.night.rate')}
       </Link>
     );
   }
@@ -346,11 +347,82 @@ function useWinnerTrailer(winner: MyEventWinnerMovie | null) {
   };
 }
 
+function WinnerListItem({
+  winner,
+  wide,
+  withTrailer,
+}: Readonly<{ winner: MyEventWinnerMovie; wide: boolean; withTrailer: boolean }>) {
+  const { t } = useTranslation();
+  const { details, trailer, modal } = useWinnerTrailer(winner);
+  const poster = posterSrcAtSize(posterImageSrc(winner.posterPath), 'w342');
+  const facts = useWinnerFacts(winner, details);
+  const trailerName = t('home.feed.trailerFor', { title: winner.title });
+
+  return (
+    <li className={styles.winnerItem}>
+      <span className={styles.winnerPoster}>
+        {poster ? <img src={poster} alt="" className={styles.cover} decoding="async" /> : null}
+      </span>
+      <div className={styles.winnerText}>
+        <h3 className={styles.winnerItemTitle}>{winner.title}</h3>
+        {facts ? <p className={styles.facts}>{facts}</p> : null}
+        {wide && trailer ? (
+          <Button
+            size="sm"
+            className={styles.winnerItemTrailer}
+            aria-label={trailerName}
+            onClick={trailer.open}
+          >
+            <Play size={ICON_SIZE.sm} aria-hidden />
+            {t('home.night.trailer')}
+          </Button>
+        ) : null}
+      </div>
+      {!wide && withTrailer && trailer ? (
+        <IconButton ariaLabel={trailerName} onClick={trailer.open}>
+          <Play size={ICON_SIZE.md} aria-hidden />
+        </IconButton>
+      ) : null}
+      {modal}
+    </li>
+  );
+}
+
+function WinnerList({
+  winners,
+  wide,
+  withTrailers,
+}: Readonly<{ winners: readonly MyEventWinnerMovie[]; wide: boolean; withTrailers: boolean }>) {
+  const { t } = useTranslation();
+  const labelId = useId();
+  return (
+    <div>
+      <h2 id={labelId} className={clsx(styles.winnerLabel, styles.winnersLabel)}>
+        {t('home.night.winners')}
+      </h2>
+      <ul
+        className={clsx(styles.winners, winners.length > 2 && styles.manyWinners)}
+        aria-labelledby={labelId}
+      >
+        {winners.map((winner, index) => (
+          <WinnerListItem
+            key={`${index}-${winner.title}`}
+            winner={winner}
+            wide={wide}
+            withTrailer={withTrailers}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function NightHero({ event }: Readonly<{ event: MyEventSummary }>) {
   const isMobile = useIsMobile();
   const actions = useMyEventsActions();
   const stage = homeNightStage(event);
-  const winner = STAGES_WITH_WINNER.has(stage) ? (event.winnerMovies?.[0] ?? null) : null;
+  const winners = STAGES_WITH_WINNER.has(stage) ? (event.winnerMovies ?? []) : [];
+  const winner = winners.length === 1 ? winners[0]! : null;
   const { details, trailer, modal } = useWinnerTrailer(winner);
   const muted = stage === 'pending';
   const closeNight = () =>
@@ -359,7 +431,9 @@ function NightHero({ event }: Readonly<{ event: MyEventSummary }>) {
       : actions.handleCloseWithoutMovie(event.slug, event.title);
 
   let films: ReactNode = null;
-  if (winner) {
+  if (winners.length > 1) {
+    films = <WinnerList winners={winners} wide={!isMobile} withTrailers={stage === 'winner'} />;
+  } else if (winner) {
     films = <WinnerFilm winner={winner} details={details} trailer={trailer} wide={!isMobile} />;
   } else if (STAGES_WITH_FILMS.has(stage)) {
     films = isMobile ? (
