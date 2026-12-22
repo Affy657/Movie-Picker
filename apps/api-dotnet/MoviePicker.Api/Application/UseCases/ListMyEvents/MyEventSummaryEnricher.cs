@@ -187,6 +187,8 @@ public sealed class MyEventSummaryEnricher
                 TmdbId = m.TmdbId,
                 MediaType = m.MediaType,
                 Year = m.Year,
+                AverageRating = rating.ByWinnerId[m.Id].Average,
+                MyRating = rating.ByWinnerId[m.Id].MyRating,
             }),
             AverageRating = rating.Average,
             MyRating = rating.MyRating,

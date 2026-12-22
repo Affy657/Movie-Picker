@@ -84,4 +84,8 @@ public sealed class MyEventWinnerMovieDto
     public MovieMediaType MediaType { get; init; } = MovieMediaType.Movie;
 
     public string Year { get; init; } = string.Empty;
+
+    public double? AverageRating { get; init; }
+
+    public double? MyRating { get; init; }
 }

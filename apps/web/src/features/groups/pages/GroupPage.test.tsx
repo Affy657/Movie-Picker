@@ -99,7 +99,14 @@ const PAST = buildMyEventSummary({
   title: 'Soirée phare',
   date: '2026-11-19',
   lifecycle: 'finished',
-  winnerMovies: [buildMyEventWinner({ title: 'Les Enfants du phare', posterPath: '/phare.jpg' })],
+  winnerMovies: [
+    buildMyEventWinner({
+      title: 'Les Enfants du phare',
+      posterPath: '/phare.jpg',
+      averageRating: 8.2,
+      myRating: 8,
+    }),
+  ],
   averageRating: 8.2,
   myRating: 8,
   groupId: 'g1',
@@ -111,7 +118,9 @@ const TO_RATE = buildMyEventSummary({
   title: 'Soirée Kyoto',
   date: '2026-11-12',
   lifecycle: 'finished',
-  winnerMovies: [buildMyEventWinner({ title: 'Minuit à Kyoto', posterPath: null })],
+  winnerMovies: [
+    buildMyEventWinner({ title: 'Minuit à Kyoto', posterPath: null, averageRating: 9 }),
+  ],
   averageRating: 9,
   hasWinnerToRate: true,
   groupId: 'g1',
@@ -636,6 +645,67 @@ describe('GroupPage', () => {
     expect(within(history).getByRole('link', { name: /Soirée Kyoto/ })).toHaveTextContent(
       'À noter'
     );
+  });
+
+  it('gives each film of a night its poster and its own ratings, and the night once', async () => {
+    const doubleBill = buildMyEventSummary({
+      id: 'e6',
+      slug: 'double',
+      title: 'Double séance',
+      date: '2026-11-17',
+      lifecycle: 'finished',
+      participantCount: 3,
+      winnerMovies: [
+        buildMyEventWinner({
+          title: 'Le Phare',
+          posterPath: '/un.jpg',
+          averageRating: 7,
+          myRating: 8,
+        }),
+        buildMyEventWinner({ title: 'La Digue', posterPath: '/deux.jpg', averageRating: 9 }),
+      ],
+      averageRating: 8,
+      myRating: 8,
+      hasWinnerToRate: true,
+      groupId: 'g1',
+    });
+    server.use(
+      signedInAs(ALICE),
+      ...createGroupsHandlers([{ ...JEUDIS, pastNights: [doubleBill, PAST] }])
+    );
+    renderPage();
+
+    const history = await screen.findByRole('region', { name: 'Historique' });
+    expect(within(history).getAllByRole('listitem')).toHaveLength(2);
+    const night = within(history).getByRole('link', { name: /Double séance/ });
+    expect(night).toHaveTextContent(
+      /Le Phare.*Double séance.*3,5\/5.*Vous 4\/5.*La Digue.*4,5\/5.*À noter/
+    );
+    expect(night.textContent.match(/Double séance/g)).toHaveLength(1);
+    expect(night.textContent.match(/À noter/g)).toHaveLength(1);
+    expect(Array.from(night.querySelectorAll('img'), (image) => image.getAttribute('src'))).toEqual(
+      [expect.stringContaining('un.jpg'), expect.stringContaining('deux.jpg')]
+    );
+  });
+
+  it('leaves an unrated film without a mention once the ratings are out of reach', async () => {
+    const missed = buildMyEventSummary({
+      ...PAST,
+      isParticipant: false,
+      winnerMovies: [
+        buildMyEventWinner({ title: 'Le Phare', averageRating: 7 }),
+        buildMyEventWinner({ title: 'La Digue' }),
+      ],
+      myRating: null,
+    });
+    server.use(signedInAs(ALICE), ...createGroupsHandlers([{ ...JEUDIS, pastNights: [missed] }]));
+    renderPage();
+
+    const history = await screen.findByRole('region', { name: 'Historique' });
+    const night = within(history).getByRole('link', { name: /Soirée phare/ });
+    expect(night).toHaveTextContent('La Digue');
+    expect(night).not.toHaveTextContent('À noter');
+    expect(night).not.toHaveTextContent('Vous');
   });
 
   it('links the review of each year of the group from its history', async () => {

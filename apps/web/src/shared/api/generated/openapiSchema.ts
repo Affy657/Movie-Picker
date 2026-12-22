@@ -21728,6 +21728,10 @@ export interface components {
             tmdbId: number;
             mediaType: components["schemas"]["MovieMediaType"];
             year: string;
+            /** Format: double */
+            averageRating: number | null;
+            /** Format: double */
+            myRating: number | null;
         };
         MyEventsListResponse: {
             events: components["schemas"]["MyEventSummaryDto"][];

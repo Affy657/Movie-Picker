@@ -2,7 +2,13 @@ using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.UseCases.ListMyEvents;
 
-internal sealed record MyEventRatingSummary(double? Average, double? MyRating, bool HasWinnerToRate);
+internal sealed record WinnerRatingSummary(double? Average, double? MyRating);
+
+internal sealed record MyEventRatingSummary(
+    IReadOnlyDictionary<string, WinnerRatingSummary> ByWinnerId,
+    double? Average,
+    double? MyRating,
+    bool HasWinnerToRate);
 
 internal sealed class MyEventRatings
 {
@@ -26,20 +32,27 @@ internal sealed class MyEventRatings
 
     public MyEventRatingSummary SummaryOf(string eventId, IReadOnlyCollection<string> winnerIds)
     {
-        var winnerRatings = _ratingsByEventId[eventId].Where(r => winnerIds.Contains(r.MovieId)).ToList();
+        var ratingsByWinnerId = _ratingsByEventId[eventId].ToLookup(r => r.MovieId, StringComparer.Ordinal);
         var myParticipantId = _myParticipantIdByEventId.GetValueOrDefault(eventId);
-        var ratedByMe = winnerRatings.Where(r => r.ParticipantId == myParticipantId).Select(r => r.MovieId);
+        var byWinnerId = winnerIds
+            .Distinct(StringComparer.Ordinal)
+            .ToDictionary(
+                winnerId => winnerId,
+                winnerId => SummaryOfWinner(ratingsByWinnerId[winnerId].ToList(), myParticipantId),
+                StringComparer.Ordinal);
         var hasWinnerToRate = myParticipantId is not null
             && _ratingOpenEventIds.Contains(eventId)
-            && winnerIds.Except(ratedByMe).Any();
+            && byWinnerId.Values.Any(winner => winner.MyRating is null);
 
-        var namedWinnerId = winnerIds.FirstOrDefault();
-        var namedWinnerRatings = winnerRatings.Where(r => r.MovieId == namedWinnerId).ToList();
-        var mine = namedWinnerRatings.Find(r => r.ParticipantId == myParticipantId);
-
-        return new MyEventRatingSummary(AverageOf(namedWinnerRatings), mine?.Value, hasWinnerToRate);
+        return new MyEventRatingSummary(
+            byWinnerId,
+            byWinnerId.Values.Average(winner => winner.Average),
+            byWinnerId.Values.Average(winner => winner.MyRating),
+            hasWinnerToRate);
     }
 
-    private static double? AverageOf(List<MovieRating> ratings) =>
-        ratings.Count == 0 ? null : ratings.Average(r => r.Value);
+    private static WinnerRatingSummary SummaryOfWinner(List<MovieRating> ratings, string? myParticipantId) =>
+        new(
+            ratings.Count == 0 ? null : ratings.Average(r => r.Value),
+            ratings.Find(r => r.ParticipantId == myParticipantId)?.Value);
 }
