@@ -87,7 +87,7 @@
 }
 .framed {
   composes: framed from '@/shared/components/avatarFrameGap.module.css';
-  --avatar-gap-face: var(--avatar-xs);
+  --avatar-gap-face: var(--avatar-sm);
   --avatar-gap-ring: var(--color-bg);
   margin-block: var(--avatar-frame-overhang);
 }
@@ -97,11 +97,8 @@
 .framed[data-self]::before {
   box-shadow: inset 0 0 0 2px var(--color-primary);
 }
-.framed + .person {
-  margin-top: var(--space-0-5);
-}
 .person + .framed {
-  margin-top: calc(var(--avatar-frame-overhang) + var(--space-1));
+  margin-top: calc(var(--avatar-frame-overhang) - var(--space-4));
 }
 
 .more {
@@ -114,16 +111,7 @@
 
 .axis[data-framed] {
   --line-y: var(--space-20);
-  height: calc(var(--line-y) + var(--space-8));
-}
-.axis[data-framed='tall'] {
-  --line-y: 7rem;
-}
-.axis[data-framed] .mark {
-  bottom: calc(100% - var(--line-y) - var(--space-3));
-}
-.axis[data-framed] .person:not(.framed) + .person:not(.framed) {
-  margin-top: calc(var(--space-2) * -1);
+  height: calc(var(--space-20) + var(--space-8));
 }
 .axis[data-dense] {
   --line-y: var(--space-24);

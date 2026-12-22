@@ -10,7 +10,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ### Fixed
 
-- **Cadres de profil entiers** : le cadre d’une photo de profil n’est plus coupé dans la liste des films d’une soirée, dans les fenêtres d’invitation, sur l’échelle des notes ni par la photo voisine quand plusieurs personnes sont côte à côte.
+- **Cadres de profil entiers** : le bord du cadre d’une photo de profil n’est plus rogné dans la fenêtre « Inviter des amis », dans la recherche de membres d’une liste ou d’un groupe, ni dans la liste des films d’une soirée.
 
 ## [1.89.0] - 2026-12-22
 

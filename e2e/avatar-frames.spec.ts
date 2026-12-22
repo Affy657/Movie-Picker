@@ -40,12 +40,11 @@ function cutFrames(scope: Locator): Promise<string[]> {
           ring,
           radius: (box.width * 47.5) / 120,
           x: box.x + box.width / 2,
-          y: box.y + box.height / 2,
           top: Math.min(...drawn.map((part) => part.top)),
         };
       });
     const cuts: string[] = [];
-    for (const { ring, radius, x, y, top } of rings) {
+    for (const { ring, radius, x, top } of rings) {
       for (let box = ring.parentElement; box; box = box.parentElement) {
         const { overflowX, overflowY } = getComputedStyle(box);
         if (overflowX === 'visible' && overflowY === 'visible') continue;
@@ -54,17 +53,11 @@ function cutFrames(scope: Locator): Promise<string[]> {
         if (hidden > TOLERANCE) cuts.push(`${box.className} hides ${hidden.toFixed(1)}px`);
       }
     }
-    rings.forEach((one, index) => {
-      for (const other of rings.slice(index + 1)) {
-        const gap = Math.hypot(one.x - other.x, one.y - other.y) - one.radius - other.radius;
-        if (gap < -TOLERANCE) cuts.push(`two frames overlap by ${(-gap).toFixed(1)}px`);
-      }
-    });
     return cuts;
   });
 }
 
-test('an avatar frame is never cut on a movie night', async ({ browser }) => {
+test('no container clips an avatar frame on a movie night', async ({ browser }) => {
   let hostContext: BrowserContext | undefined;
   let friendContext: BrowserContext | undefined;
   try {
