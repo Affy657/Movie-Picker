@@ -8,12 +8,10 @@ import styles from './MoviePreviewRow.module.css';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import IconButton from '@/shared/components/IconButton';
 
-export type MoviePreviewRowSize = 'sm' | 'md' | 'lg' | 'wide' | 'ranked' | 'fan';
+export type MoviePreviewRowSize = 'md' | 'wide' | 'ranked' | 'fan';
 
 const RAIL_SIZE_CLASS: Record<MoviePreviewRowSize, string | undefined> = {
-  sm: undefined,
-  md: styles.railMd,
-  lg: styles.railLg,
+  md: undefined,
   wide: styles.railWide,
   ranked: styles.railRanked,
   fan: styles.railFan,
@@ -26,7 +24,7 @@ interface RailProps {
   children: ReactNode;
 }
 
-export function MoviePreviewRail({ size = 'sm', itemCount, label, children }: Readonly<RailProps>) {
+export function MoviePreviewRail({ size = 'md', itemCount, label, children }: Readonly<RailProps>) {
   const { t } = useTranslation();
   const railRef = useRef<HTMLUListElement>(null);
   const { canScrollBack, canScrollForward, scrollByPage } = useRailScroll(railRef, itemCount);
@@ -36,8 +34,6 @@ export function MoviePreviewRail({ size = 'sm', itemCount, label, children }: Re
     <div
       className={clsx(
         styles.railViewport,
-        (size === 'md' || size === 'ranked') && styles.railViewportMd,
-        size === 'lg' && styles.railViewportLg,
         size === 'wide' && styles.railViewportWide,
         size === 'fan' && styles.railViewportFan
       )}

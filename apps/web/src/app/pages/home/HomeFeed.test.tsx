@@ -25,7 +25,6 @@ function themeRows(count: number): HomeRowPlan[] {
     key: `row-${index}`,
     query: { section: 'discover', genreIds: [index + 1] },
     heading: () => `Rangée ${index + 1}`,
-    format: 'medium',
   }));
 }
 
@@ -228,6 +227,40 @@ describe('HomeFeed', () => {
     await screen.findByText('Film 3.1');
     expect(screen.queryByRole('heading', { name: 'Rangée 2' })).not.toBeInTheDocument();
     expect(screen.queryByText('Film 2.1')).not.toBeInTheDocument();
+  });
+
+  it('shows the posters of every row at one size, numbered rows laid out like the top ten', async () => {
+    serveDiscover(() => 12);
+    renderFeed([
+      {
+        kind: 'top10',
+        key: 'top10',
+        query: { section: 'discover', genreIds: [1] },
+        heading: () => 'Top 10',
+      },
+      {
+        kind: 'showcase',
+        key: 'plain',
+        query: { section: 'discover', genreIds: [2] },
+        heading: () => 'Horreur',
+      },
+      {
+        kind: 'showcase',
+        key: 'numbered',
+        query: { section: 'discover', genreIds: [3] },
+        heading: () => 'Les plus proposés',
+        numbered: true,
+      },
+    ]);
+
+    await screen.findByText('Film 1.1');
+    await revealRows();
+    await screen.findByText('Film 3.1');
+    const [topTen, themed, numbered] = screen
+      .getAllByTestId('movie-preview-rail')
+      .map((rail) => rail.className);
+    expect(numbered).toBe(topTen);
+    expect(themed).not.toBe(topTen);
   });
 
   it('offers to clear the filters when nothing matches them', async () => {
