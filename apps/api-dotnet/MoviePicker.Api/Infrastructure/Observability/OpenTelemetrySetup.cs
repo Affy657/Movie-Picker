@@ -54,12 +54,12 @@ internal static class OpenTelemetrySetup
             .WithTracing(tracing => tracing
                 .SetSampler(new TraceIdRatioBasedSampler(export.TraceSampleRatio))
                 .Instrument()
-                .AddOtlpExporter(options => SendToGoogle(options, "v1/traces")))
+                .AddOtlpExporter(options => SendToGoogle(options, "v1/traces", GoogleClient)))
             .WithMetrics(metrics => metrics
                 .Instrument()
                 .AddOtlpExporter((options, reader) =>
                 {
-                    SendToGoogle(options, "v1/metrics");
+                    SendToGoogle(options, "v1/metrics", GoogleMetricsClient);
                     reader.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = MetricExportIntervalMilliseconds;
                 }));
         return services;
@@ -82,15 +82,24 @@ internal static class OpenTelemetrySetup
     private static bool IsTracedCall(HttpRequestMessage request) =>
         request.RequestUri?.Host != GoogleMetadataAccessTokenHandler.MetadataHost;
 
-    private static void SendToGoogle(OtlpExporterOptions options, string signalPath)
+    internal static HttpClient GoogleClient(HttpMessageHandler network) => WithExportTimeout(Signed(network));
+
+    internal static HttpClient GoogleMetricsClient(HttpMessageHandler network) =>
+        WithExportTimeout(new OtlpMetricsBatchingHandler { InnerHandler = Signed(network) });
+
+    private static HttpClient WithExportTimeout(HttpMessageHandler handler) => new(handler)
+    {
+        Timeout = TimeSpan.FromMilliseconds(ExportTimeoutMilliseconds),
+    };
+
+    private static GoogleMetadataAccessTokenHandler Signed(HttpMessageHandler network) =>
+        new(TimeProvider.System) { InnerHandler = network };
+
+    private static void SendToGoogle(OtlpExporterOptions options, string signalPath, Func<HttpMessageHandler, HttpClient> client)
     {
         options.Endpoint = new Uri($"{TelemetryEndpoint}/{signalPath}");
         options.Protocol = OtlpExportProtocol.HttpProtobuf;
         options.TimeoutMilliseconds = ExportTimeoutMilliseconds;
-        options.HttpClientFactory = () => new HttpClient(
-            new GoogleMetadataAccessTokenHandler(TimeProvider.System) { InnerHandler = new SocketsHttpHandler() })
-        {
-            Timeout = TimeSpan.FromMilliseconds(ExportTimeoutMilliseconds),
-        };
+        options.HttpClientFactory = () => client(new SocketsHttpHandler());
     }
 }
