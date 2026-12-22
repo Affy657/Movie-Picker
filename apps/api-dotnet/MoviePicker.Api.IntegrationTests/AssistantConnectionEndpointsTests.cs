@@ -252,6 +252,27 @@ public sealed class AssistantConnectionEndpointsTests : IClassFixture<MoviePicke
     }
 
     [Fact]
+    public async Task ConnectedClaude_CreatesANightThenDrawsItsWinner()
+    {
+        var (_, tokens) = await ConnectAsync(allowActions: true);
+        var access = tokens.GetProperty("access_token").GetString()!;
+
+        var created = ToolPayload(await ResultOfAsync(await McpAsync(access, "tools/call",
+            new { name = "create_movie_night", arguments = new { title = "Soirée Claude", date = TestDates.Upcoming, time = "21:00" } })));
+        var slug = created.GetProperty("slug").GetString()!;
+        await ResultOfAsync(await McpAsync(access, "tools/call", new { name = "propose_movie", arguments = new { slug, tmdbId = 27205 } }));
+        var drawn = ToolPayload(await ResultOfAsync(await McpAsync(access, "tools/call",
+            new { name = "draw_winner", arguments = new { slug } })));
+
+        Assert.True(created.GetProperty("iAmHost").GetBoolean());
+        Assert.Empty(created.GetProperty("movies").EnumerateArray());
+        var winner = Assert.Single(drawn.GetProperty("movies").EnumerateArray());
+        Assert.True(winner.GetProperty("winner").GetBoolean());
+        Assert.Equal("draw", winner.GetProperty("wonBy").GetString());
+        Assert.Equal(1, drawn.GetProperty("drawPool").GetInt32());
+    }
+
+    [Fact]
     public async Task Refresh_RotatesAndAReplayDisconnectsTheAssistant()
     {
         var (browser, tokens) = await ConnectAsync(allowActions: true);

@@ -4262,6 +4262,8 @@ export const fr = {
     actVote: 'Voter pour ou contre un film',
     actSeen: 'Signaler un film proposé que vous avez déjà vu',
     actRate: 'Noter le film d’une soirée terminée, de 0,5 à 5 étoiles',
+    actCreate: 'Créer une soirée, seul ou dans un de vos groupes',
+    actDraw: 'Lancer le tirage d’une soirée dont vous êtes l’hôte',
     actConfirm: 'L’assistant vous demande avant chaque action. Rien n’est jamais supprimé.',
     examplesTitle: 'Exemples de demandes',
     exampleVoters: '« Qui a déjà voté pour la soirée de samedi ? »',

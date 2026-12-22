@@ -21,7 +21,10 @@ export type NightMovie = {
   ratingOutOf10: number | null;
   seenByMe: boolean;
   mySeenAutomatic: boolean;
+  wonBy: 'draw' | 'host' | null;
 };
+
+export type NightGroup = { name: string; members: string[] };
 
 export type NightCard = {
   kind: 'night';
@@ -37,6 +40,8 @@ export type NightCard = {
   ratingSource: string;
   ratingScale: RatingScaleName;
   maxVotesPerPerson: number | null;
+  drawPool: number;
+  group: NightGroup | null;
 };
 
 export type Platform = { name: string; logoUrl: string };
@@ -177,6 +182,11 @@ export function canVote(card: NightCard): boolean {
 
 export function voteLimitReached(card: NightCard): boolean {
   return card.maxVotesPerPerson != null && votesUsed(card) >= card.maxVotesPerPerson;
+}
+
+export function knownWinners(card: NightCard): NightMovie[] {
+  if (card.status === FINISHED) return [];
+  return card.movies.filter((movie) => movie.winner);
 }
 
 export function winnerToRate(card: NightCard): NightMovie | null {

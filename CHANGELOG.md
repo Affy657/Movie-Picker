@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Créer une soirée et lancer le tirage depuis Claude ou ChatGPT** : l’assistant crée une soirée, seul ou dans un de vos groupes qu’il prévient, puis tire le film gagnant d’une soirée dont vous êtes l’hôte, toujours après vous avoir demandé ; sa carte montre le film gagnant en grand, avec les autres films en dessous.
+
 ## [1.89.0] - 2026-12-22
 
 ### Added

@@ -229,9 +229,18 @@ public sealed class AssistantMcpAppTests
         Assert.Contains(AssistantToolNames.UnmarkMovieSeen, AssistantToolNames.Actions);
     }
 
+    [Fact]
+    public void HostTools_AreGatedLikeTheOtherActions()
+    {
+        Assert.Contains(AssistantToolNames.CreateMovieNight, AssistantToolNames.Actions);
+        Assert.Contains(AssistantToolNames.DrawWinner, AssistantToolNames.Actions);
+    }
+
     [Theory]
     [InlineData(AssistantToolNames.GetEvent)]
     [InlineData(AssistantToolNames.SearchMovies)]
+    [InlineData(AssistantToolNames.CreateMovieNight)]
+    [InlineData(AssistantToolNames.DrawWinner)]
     public void CardTools_PointToTheAppAndGiveStructuredContent(string name)
     {
         var method = ToolMethod(name);

@@ -23,7 +23,6 @@ public sealed class AssistantReadTools(AssistantToolContext context)
     private const int MaxSearchResults = 10;
     private const int MaxWatchlistItems = 50;
     private const int MaxPlatforms = 3;
-    private const double LetterboxdToTen = 2;
 
     [McpServerTool(Name = AssistantToolNames.ListMyEvents, Title = "List my movie nights", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Lists the Movie Picker movie nights the user hosts or joined. Upcoming and ongoing nights by default, past ones with finished=true.")]
@@ -55,66 +54,7 @@ public sealed class AssistantReadTools(AssistantToolContext context)
         IGetLetterboxdRatingHandler letterboxd,
         [Description("The slug of the movie night, from list_my_movie_nights")] string slug,
         CancellationToken ct = default) =>
-        AssistantToolContext.RunAsync(async () =>
-        {
-            var night = await details.HandleAsync(slug, ct);
-            var myParticipantId = night.MyParticipant?.Id;
-            var myPseudo = night.MyParticipant?.Pseudo;
-            var proposed = await movies.HandleAsync(slug, AssistantToolContext.Language, myParticipantId, ct);
-            var ratings = night.Config.LetterboxdRatings
-                ? await LetterboxdRatingsAsync(letterboxd, proposed, ct)
-                : proposed.ToDictionary(movie => movie.Id, movie => movie.VoteAverage, StringComparer.Ordinal);
-            var winners = night.Winners.Select(winner => winner.MovieId).ToHashSet(StringComparer.Ordinal);
-            return new NightDetail(
-                night.Slug,
-                night.Title,
-                night.Date,
-                night.Time,
-                night.Lifecycle,
-                night.IsHost,
-                myParticipantId is not null,
-                night.Config.Theme,
-                night.Participants.Select(participant => participant.Pseudo).ToList(),
-                proposed.Select(movie => new NightMovie(
-                    movie.Id,
-                    movie.TmdbId,
-                    AssistantToolContext.Name(movie.MediaType),
-                    movie.Title,
-                    movie.Year,
-                    movie.ProposerPseudo,
-                    movie.PitchNote,
-                    movie.Score,
-                    movie.Up,
-                    movie.Down,
-                    movie.MyVote,
-                    movie.SeenByPseudos,
-                    winners.Contains(movie.Id),
-                    movie.Ratings.FirstOrDefault(rating => rating.ParticipantId == myParticipantId)?.Value,
-                    context.ImageUrl(movie.PosterPath),
-                    movie.RuntimeMinutes,
-                    ratings[movie.Id] is > 0 and var rating ? rating : null,
-                    myPseudo is not null && movie.SeenByPseudos.Contains(myPseudo, StringComparer.Ordinal),
-                    movie.MySeenAutomatic)).ToList(),
-                context.Url(FrontRoutes.EventDetail(night.Slug)),
-                night.Config.LetterboxdRatings ? "letterboxd" : "tmdb",
-                await context.RatingScaleAsync(ct),
-                night.Config.MaxVotesPerParticipant);
-        });
-
-    private static async Task<Dictionary<string, double?>> LetterboxdRatingsAsync(
-        IGetLetterboxdRatingHandler letterboxd,
-        IReadOnlyList<MovieWithScoreResponse> movies,
-        CancellationToken ct)
-    {
-        var averages = await Task.WhenAll(movies.Select(async movie =>
-            (movie.Id, Average: movie.MediaType == MovieMediaType.Movie
-                ? (await letterboxd.HandleAsync(movie.TmdbId, ct)).Rating?.Average
-                : null)));
-        return averages.ToDictionary(
-            entry => entry.Id,
-            entry => entry.Average * LetterboxdToTen,
-            StringComparer.Ordinal);
-    }
+        AssistantToolContext.RunAsync(() => new AssistantNightCard(context, details, movies, letterboxd).ReadAsync(slug, group: null, ct));
 
     [McpServerTool(Name = AssistantToolNames.ListMyGroups, Title = "List my groups", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Lists the user's groups of friends and the next movie nights planned in them.")]

@@ -20,6 +20,7 @@ export function nightMovie(overrides: Partial<NightMovie> = {}): NightMovie {
     ratingOutOf10: null,
     seenByMe: false,
     mySeenAutomatic: false,
+    wonBy: null,
     ...overrides,
   };
 }
@@ -39,6 +40,8 @@ export function nightCard(overrides: Partial<NightCard> = {}): NightCard {
     ratingSource: 'tmdb',
     ratingScale: 'five',
     maxVotesPerPerson: null,
+    drawPool: 1,
+    group: null,
     ...overrides,
   };
 }

@@ -11,6 +11,12 @@ export type CardCopy = {
   markSeen: (title: string) => string;
   votesUsed: (used: number, max: number) => string;
   noMovies: string;
+  noMoviesHint: string;
+  groupTold: (group: string) => string;
+  wonByDraw: (movies: number) => string;
+  wonByHost: string;
+  proposedWithVotes: (pseudo: string, votes: number) => string;
+  otherMovies: string;
   moreMovies: (count: number) => string;
   winner: string;
   rateTitle: string;
@@ -44,7 +50,14 @@ const fr: CardCopy = {
   voteAgainst: (title) => `Voter contre ${title}`,
   markSeen: (title) => `J’ai déjà vu ${title}`,
   votesUsed: (used, max) => `Votes posés\u00a0: ${used} sur ${max}`,
-  noMovies: 'Aucun film pour l’instant',
+  noMovies: 'Aucun film proposé pour l’instant',
+  noMoviesHint: 'Partagez le lien de la soirée\u00a0: chacun pourra proposer ses films et voter.',
+  groupTold: (group) => `${group} est prévenu`,
+  wonByDraw: (movies) => `Tiré au sort parmi ${movies} films`,
+  wonByHost: 'Choisi par l’hôte',
+  proposedWithVotes: (pseudo, votes) =>
+    `Proposé par ${pseudo}, ${votes} ${votes > 1 ? 'votes' : 'vote'} pour`,
+  otherMovies: 'Les autres films',
   moreMovies: (count) => `Et ${count} autres dans la soirée`,
   winner: 'Film gagnant',
   rateTitle: 'Votre note',
@@ -78,7 +91,14 @@ const en: CardCopy = {
   voteAgainst: (title) => `Vote against ${title}`,
   markSeen: (title) => `I have seen ${title}`,
   votesUsed: (used, max) => `Votes cast: ${used} of ${max}`,
-  noMovies: 'No movies yet',
+  noMovies: 'No movies proposed yet',
+  noMoviesHint: 'Share the night’s link: everyone can propose their movies and vote.',
+  groupTold: (group) => `${group} has been told`,
+  wonByDraw: (movies) => `Drawn among ${movies} movies`,
+  wonByHost: 'Chosen by the host',
+  proposedWithVotes: (pseudo, votes) =>
+    `Proposed by ${pseudo}, ${votes} ${votes > 1 ? 'votes' : 'vote'} for`,
+  otherMovies: 'Other movies',
   moreMovies: (count) => `And ${count} more in the night`,
   winner: 'Winning movie',
   rateTitle: 'Your rating',
