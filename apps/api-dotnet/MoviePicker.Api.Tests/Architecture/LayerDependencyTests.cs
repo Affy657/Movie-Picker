@@ -17,6 +17,7 @@ public sealed class LayerDependencyTests
     private const string Host = "MoviePicker.Api";
     private const string Configuration = "MoviePicker.Api.Configuration";
     private const string BaseLibrary = "System";
+    private const string AddedByCoverageInstrumentation = "netstandard";
     private const string MongoDriver = "MongoDB";
     private const string AspNetCore = "Microsoft.AspNetCore";
 
@@ -27,7 +28,9 @@ public sealed class LayerDependencyTests
 
     [Fact]
     public void Domain_ReferencesTheBaseLibraryOnly()
-        => Assert.All(ReferencesOf(typeof(Errors).Assembly), name => Assert.StartsWith(BaseLibrary, name, StringComparison.Ordinal));
+        => Assert.All(
+            ReferencesOf(typeof(Errors).Assembly).Except([AddedByCoverageInstrumentation]),
+            name => Assert.StartsWith(BaseLibrary, name, StringComparison.Ordinal));
 
     [Fact]
     public void Application_ReferencesNeitherTheWebFrameworkNorTheDatabase()
