@@ -34,6 +34,14 @@ describe('LegalContentPage', () => {
     ).toHaveAttribute('href', 'https://www.movieofthenight.com/about/api');
   });
 
+  it('credits JustWatch for the streaming availability', () => {
+    descriptionOf(<LegalNoticePage />);
+
+    expect(
+      screen.getByText(/disponibilités en streaming viennent de JustWatch/)
+    ).toBeInTheDocument();
+  });
+
   it('names the streaming platforms whose logos it shows as their owners’ trademarks', () => {
     descriptionOf(<LegalNoticePage />);
 
