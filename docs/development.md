@@ -240,7 +240,7 @@ Tous se lancent à la racine du dépôt.
 | `node scripts/api-changelog.mjs [version]` | Réécrit l'historique des changements de l'API que montre `/tech/api` (routes et champs ajoutés ou retirés à chaque tag `v*`, plus l'arbre courant sous `version` si elle est donnée) ; `pnpm run release` le lance |
 | `pnpm run openapi:types:check` | Dérive des types générés et de la copie publiée par rapport au contrat exporté |
 | `pnpm run check:contract-compat [<ref>]` | Compare le contrat de la dernière version publiée (dernier tag `v*` d'`origin`, ou `<ref>`) à l'arbre courant : échoue si une route, une méthode ou une propriété de réponse lue par le front N-1 a disparu ou est devenue optionnelle, sauf retrait daté de `ALLOWED_REMOVALS` |
-| `pnpm run check:removal-schedule` | Échéancier des retraits datés (`scripts/removal-schedule.json` et migrations de données) : échoue quand une date est passée et que la chose existe encore, ou quand une ligne ne prouve plus rien ; règles dans la section « Migrations de données » d'`AGENTS.md` |
+| `pnpm run check:removal-schedule` | Échéancier des retraits datés (`scripts/removal-schedule.json` et migrations de données) : échoue quand une date est passée et que la chose existe encore, ou quand une ligne ne prouve plus rien ; règles dans `.claude/rules/data-migrations.md` |
 | `pnpm --filter web prerender` | Prérendu des routes publiques indexables, à lancer après un build |
 | `pnpm run lighthouse` | Lighthouse sur le build, demande Node 22+ et Chrome |
 | `pnpm run capture:screenshots` | Captures du README, sur l'application lancée en local |
@@ -427,7 +427,7 @@ traduction HTTP.
 `check:architecture` fait respecter ces deux découpages. `scripts/check-architecture.mjs` n'en est
 que le point d'entrée : les règles vivent dans `scripts/architecture/`, un module par famille
 (couches de l'API, `writeSeq`, imports du front, valeurs CSS, primitives, CSS mort), chacun avec
-son `*.test.mjs` joué par `pnpm run test:scripts`. La liste des règles est dans `AGENTS.md`.
+son `*.test.mjs` joué par `pnpm run test:scripts`. Les règles sont expliquées dans `AGENTS.md` et `.claude/rules/`.
 
 ## Deux pièges de build
 

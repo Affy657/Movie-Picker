@@ -54,7 +54,7 @@ export function writeSeqViolations(applicationFiles, exemptions = WRITE_SEQ_EXEM
     }
     if (!bumpsWriteSeq)
       found.push(
-        `${path}: ${writes.join(', ')} without LockForWriteAsync, MarkChangedAsync or UpdateAsync on IEventRepository, the event view keeps serving its stale ETag (AGENTS.md, writeSeq)`
+        `${path}: ${writes.join(', ')} without LockForWriteAsync, MarkChangedAsync or UpdateAsync on IEventRepository, the event view keeps serving its stale ETag (.claude/rules/api-data.md)`
       );
   }
   for (const path of exemptions.keys())

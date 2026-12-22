@@ -1,150 +1,71 @@
 ---
 name: weekly-maintenance
-description: Passe de maintenance hebdomadaire du repo Movie Picker : merge des PR Dependabot mergeables, correction des issues SonarCloud de master, triage Sentry, alertes de sécurité GitHub, métriques Google Cloud et MongoDB Atlas, le tout sur une branche unique, puis vérification que la production est réellement à jour. Déclenché avec « /weekly-maintenance ».
+description: Passe de maintenance accompagnée de Movie Picker, avec le go de l'utilisateur à chaque porte. PR Dependabot, alertes de sécurité, SonarCloud, Sentry, Google Cloud, MongoDB Atlas, Lighthouse, puis contrôle de la production. Déclenché avec « /weekly-maintenance ».
 ---
 
-# /weekly-maintenance : passe de maintenance hebdomadaire
+# /weekly-maintenance : passe de maintenance accompagnée
 
-Les règles de style et de workflow du repo (zéro commentaire, CI de master comme porte, jamais skip les hooks) sont dans [AGENTS.md](../../../AGENTS.md) : les respecter, ne pas les redéfinir ici.
+Règles du dépôt : [AGENTS.md](../../../AGENTS.md). Commandes de chaque source : [references/commands.md](references/commands.md).
 
-Les commandes brutes de chaque étape sont dans [references/commandes.md](references/commandes.md), à lire au moment de s'en servir.
+- Les PR Dependabot vertes et mineures se mergent directement sur `master`, une fois le rapport validé.
+- Tout le reste vit sur une branche unique, `chore/maintenance-<AAAA-MM-JJ>`, créée après ces merges, et part en une PR.
+- Rien de ce qui est écrit pendant la passe ne va sur `master` ni en production sans le go de l'utilisateur.
 
-**Trois règles qui structurent tout le flow :**
+Les bug reports se listent et se priorisent ; les traiter relève de `/dev-feature`.
 
-- **Les PR Dependabot déjà ouvertes et mergeables se mergent telles quelles, directement sur master, sans les rapatrier sur la branche de travail.** C'est le seul travail qui ne demande pas de go.
-- **Tout le reste vit sur une branche unique**, `chore/maintenance-<AAAA-MM-JJ>`, et part en une seule PR. Elle est créée **après** le merge des PR Dependabot, pour partir d'un master à jour.
-- Rien de ce qui est écrit pendant la passe ne va sur master sans le go de l'utilisateur.
+La lancer depuis `C:\dev\movie-picker` : le MCP `mongodb` n'est pas monté dans un worktree. La même passe sans aucun go est [/auto-maintenance](../auto-maintenance/SKILL.md).
 
-La même passe tourne aussi sans l'utilisateur, tous ses STOP retirés et le déploiement compris : c'est [/auto-maintenance](../auto-maintenance/SKILL.md), lancée à la main depuis que ses deux tâches planifiées locales sont désactivées (2026-11-25). Ce skill-ci reste la passe accompagnée, à la demande.
-
-Hors périmètre : corriger les bug reports GitHub. La passe les liste et les priorise, les traiter relève de `/dev-feature`.
-
-**Lancer la passe depuis `C:\dev\movie-picker`, jamais depuis un worktree.** Le serveur MCP `sonarqube` est déclaré par projet dans `~/.claude.json` sur ce chemin exact : depuis un worktree les outils `mcp__sonarqube__*` n'existent pas et l'étape SonarCloud est impossible. Docker Desktop doit tourner.
-
-## Étape 1 : collecte
+## 1. Collecter
 
 Sources indépendantes, à interroger en parallèle.
 
-**1. PR Dependabot ouvertes.** Dependabot est configuré en mensuel et groupé, une PR par écosystème (voir [.github/dependabot.yml](../../../.github/dependabot.yml)) : la plupart des semaines la liste est vide, c'est normal. Une PR groupée peut mélanger patch, mineure et **majeure**, donc lire le corps de la PR pour la liste réelle des bumps, jamais le titre. `typescript >= 7.0.0` est déjà neutralisé côté config.
+1. **PR Dependabot ouvertes.** Elles sont mensuelles et groupées, donc souvent absentes. Lire le corps pour la liste des montées : une PR groupée peut cacher une majeure.
+2. **Alertes de sécurité GitHub**, Dependabot et CodeQL, sans recompter celles qu'une PR ouverte couvre.
+3. **SonarCloud.** Regarder d'abord la date de la dernière analyse : plus ancienne que le dernier commit de `master`, elle est le premier point à traiter, et le vert affiché ne veut rien dire.
+4. **Sentry**, issues non résolues des 7 derniers jours, par utilisateurs touchés. « Content security policy violation » sur une ressource du site ou d'un service connu : une origine manque dans `contentSecurityPolicy.ts`. Le bruit (extension, réseau coupé, robot) se mute.
+5. **Google Cloud** : trafic par classe de code, latence, erreurs des journaux, révision active. Une erreur des journaux absente de Sentry signale un trou d'instrumentation.
+6. **MongoDB Atlas** : alertes, disque, et surtout le Performance Advisor, seul à signaler un index manquant.
+7. **Socle** : certificat, domaines, dernier statut des workflows planifiés, `pnpm run check:tools`, `pnpm run check:iam`. Rien d'autre ne montre leurs pannes.
+8. **Lighthouse** : les scores du dernier déploiement, avec leur date. `accessibility` et `best-practices` sont à 100, sans marge.
+9. **Retours et production** : issues `user-feedback`, trois derniers runs de `master`, écart entre `master` et ce que la production sert. Une livraison restée en route se traite en premier. Une idée reçue se propose comme ticket du backlog.
 
-**2. Alertes de sécurité GitHub.** Dependabot alerts et code scanning (CodeQL, `codeql.yml`). Croiser avec la source 1 : une alerte déjà couverte par une PR ouverte n'est pas une ligne de plus. Une alerte CodeQL se corrige dans le code ; la fermer comme faux positif demande sa raison écrite dans la fermeture.
+## 2. Rapporter
 
-**3. SonarCloud.** Vérifier **d'abord la date de la dernière analyse réussie** : un Quality Gate vert ne prouve pas que l'analyse a tourné, elle peut échouer côté serveur (c'est arrivé au plafond de lignes du palier gratuit, levé depuis que le projet est public) et la main reste verte sur une photo périmée. Si elle est plus ancienne que le dernier commit de master, c'est le premier point à traiter et le reste des chiffres ne veut rien dire.
+Une ligne par source, même sans rien à dire. Puis ce qui se merge tout de suite, le contenu prévu de la branche dans son ordre, et ce qui est signalé sans être traité, avec la raison. Si tout ne tient pas dans la passe, le dire avec un nombre et proposer où couper.
 
-Récupérer ensuite les issues ouvertes de `master`, **en séparant celles du new code period du reste** : ce sont elles qui pilotent le Quality Gate, et c'est cette distinction qui rend le volume traitable.
+**ARRÊT : attendre le go.**
 
-**4. Sentry.** Org et projets se relèvent dans la console Sentry ou dans les variables Actions `SENTRY_ORG` et `SENTRY_PROJECT`, région UE. Issues non résolues des 7 derniers jours, triées par utilisateurs touchés. Les rapports de la politique de sécurité du contenu (`Content-Security-Policy-Report-Only`) arrivent dans le projet de l'API, relayés par `POST /api/v1/csp-reports` sous le message « Content security policy violation » (journal `csp`, étiquettes `csp.directive` et `csp.blocked`) : un rapport sur une ressource du site ou d'un service connu dit qu'une origine manque dans `contentSecurityPolicy.ts`, ou qu'une empreinte de style manque au build. L'API écarte déjà ceux des extensions de navigateur. Une part des remontées ne vient pas de notre code (extension de navigateur, réseau coupé, bot) : celles-là se muent dans Sentry, elles n'entrent pas dans le périmètre de correction.
+## 3. Merger les PR Dependabot
 
-**5. Google Cloud.** Trafic par classe de code de réponse, latence p95, erreurs applicatives des logs Cloud Run, révision active. Croiser les erreurs de logs avec Sentry : une erreur présente ici et absente de Sentry signale un trou d'instrumentation.
+Une PR se merge si elle est mergeable, si tous ses checks sont verts et si elle ne contient que du patch et du mineur. Les autres basculent dans la branche. Puis mettre `master` à jour et créer la branche.
 
-**6. MongoDB Atlas.** Alertes ouvertes, occupation disque, et surtout le **Performance Advisor** : les index manquants s'accumulent silencieusement à mesure que les requêtes évoluent, et rien d'autre ne les signale.
+## 4. Travailler sur la branche
 
-**7. Socle.** Cinq vérifications courtes, invisibles autrement : expiration du certificat, joignabilité des domaines, dernier statut des workflows planifiés (`security-scan.yml`, `backup-mongo.yml`), les versions des outils épinglés à la main dans les workflows et les scripts (`pnpm run check:tools`), et les liaisons IAM que Terraform ne voit pas (`pnpm run check:iam`). Un job planifié qui échoue ne bloque rien et n'est donc vu par personne ; un outil épinglé à la main n'est suivi par aucun écosystème Dependabot, gitleaks avait six versions de règles de retard le 2026-09-17 sans que rien ne le dise ; Terraform lie les membres un par un, donc une liaison posée à la main ou héritée d'avant la description reste invisible au `plan`, le compte Compute par défaut lisait encore neuf secrets de production le 2026-09-20 avec un plan vide.
+Dans l'ordre : issues SonarCloud, erreurs Sentry de notre code avec un test qui les reproduit, montées restantes une à la fois après lecture de leurs changements incompatibles.
 
-**8. Scores Lighthouse.** Télécharger le dernier rapport archivé et lire les scores réels, pas seulement le vert ou le rouge. `accessibility` et `best-practices` sont à 100, donc **sans aucune marge** : lire les scores permet de voir venir la régression avant qu'elle ne bloque `deploy-front`. Le rapport vient du dernier run de `deploy.yml`, pas d'un run master : la porte est passée sur le chemin du déploiement le 2026-09-10. Noter sa date dans le rapport : une mesure qui date de plusieurs jours ne dit rien du master d'aujourd'hui.
+Une issue SonarCloud se corrige dans le code, y compris quand elle paraît fausse : l'accepter ou la classer dans l'interface la fait compter comme ouverte. Commits séparés par nature (`fix(sonar):`, `fix(sentry):`, `chore(deps):`).
 
-**9. Bug reports, idées et état de la prod.** Issues `user-feedback` ouvertes (bugs, idées et améliorations envoyés depuis l'application), les 3 derniers runs de master, et **l'écart entre `master` et ce qui est déployé** : chaque livraison part en production dans la journée, donc un écart est une livraison restée en route, que personne ne signale. Comparer le SHA de la révision Cloud Run active à `git rev-parse origin/master`, et le dernier tag à `APP_VERSION` de master. Une prod déjà en retard avant la passe se traite en premier. Une idée ou une amélioration se propose au rapport comme ticket du backlog du board de la roadmap (§ Board de la roadmap de `/dev-feature`), avec le numéro d'issue comme besoin qui la justifie ; ni l'entrée ni la fermeture de l'issue ne se font sans le go de l'utilisateur.
+## 5. Ouvrir la PR
 
-## Étape 2 : rapport
+Corps : ce qui est corrigé par source, ce qui est laissé. Attendre des checks verts. Un correctif que l'utilisateur constate a sa ligne au CHANGELOG et sa version (`pnpm run release`) ; une montée ou une issue SonarCloud n'en a pas.
 
-Rendu **dans le terminal**, rien de versionné, rien de publié.
+**ARRÊT : attendre le go avant de merger.**
 
-Une ligne d'état par source, y compris quand elle ne remonte rien. Pas de section vide.
+## 6. Déployer
 
-Puis, dans l'ordre :
+Une fois la CI du commit de merge verte. **ARRÊT : attendre le go**, puis recette et production, commandes dans AGENTS.md.
 
-1. ce qui part tout de suite sans go : les PR Dependabot mergeables, nommées ;
-2. ce que contiendra la branche, dans l'ordre de traitement de l'étape 4 ;
-3. ce qui est signalé mais pas traité : bug reports, dérives GCP ou Atlas, ressources orphelines, avec la raison.
+## 7. Vérifier le déploiement
 
-Donner les compteurs Sonar séparément pour le new code et le code historique. Si le volume historique ne tient pas dans une passe, le dire avec un nombre et proposer où couper, plutôt que promettre le total pour en livrer la moitié.
+Un run vert ne suffit pas :
 
-**STOP. Terminer le message et attendre. Ne rien merger, ne rien corriger tant que l'utilisateur n'a pas donné son go.**
+1. `deploy-guard` est vert : il attrape une cible demandée qui n'est pas partie.
+2. Aucun job de déploiement n'est en `skipped`. Un job `lighthouse` ou `image` rouge laisse la production périmée sans que le run paraisse en échec.
+3. La production sert le SHA de `master` : image de la révision Cloud Run active, et étape « domaine public + version servie » de `verify-front`. Une release Sentry absente ne prouve rien.
+4. Rien de neuf dans l'heure qui suit : issues Sentry apparues, journaux `severity>=ERROR`, part de 5xx.
 
-## Étape 3 : merger les PR Dependabot mergeables
+Un point qui échoue : ne pas annoncer un déploiement réussi, dire lequel, et proposer une relance ou un retour arrière.
 
-Directement sur master, sur GitHub, sans passer par la branche de maintenance. Une PR est mergeable quand les trois conditions sont réunies :
+## 8. Clore
 
-1. `mergeable` vaut `MERGEABLE` et `mergeStateStatus` n'est ni `BLOCKED` ni `DIRTY` ;
-2. tous les checks sont verts ;
-3. le corps de la PR ne contient que du patch et du mineur.
-
-Une PR qui échoue à l'une des trois n'est pas mergée : elle bascule dans le travail de la branche et on le dit.
-
-Puis resynchroniser avant de créer la branche : `git checkout master && rtk git pull`.
-
-## Étape 4 : la branche unique
-
-```bash
-git checkout -b chore/maintenance-<AAAA-MM-JJ>
-```
-
-Ordre de traitement, du plus rentable au moins rentable :
-
-1. **Issues SonarCloud du new code period.** Ce sont celles qui pilotent le Quality Gate.
-2. **Sentry**, les erreurs qui viennent de notre code, avec un test qui reproduit quand l'erreur est reproductible.
-3. **Issues SonarCloud historiques**, `BLOCKER` et `CRITICAL` d'abord. Le reste se compte et se laisse, un code smell `MINOR` de deux ans ne fait rougir aucun gate.
-4. **Montées de dépendances restantes** : majeures et PR écartées à l'étape 3, une à la fois, changelog des breaking changes lu avant de bumper.
-
-Une issue Sonar qui est un faux positif se marque comme telle **dans SonarCloud**, jamais par un contournement dans le code ni par une exclusion ajoutée au scanner pour faire tomber le compteur.
-
-Commits séparés par nature (`fix(sonar):`, `fix(sentry):`, `chore(deps):`) pour que l'historique reste lisible malgré la PR unique.
-
-Suivre AGENTS.md : zéro commentaire, réutiliser les primitives de `apps/web/src/shared/components/`, jetons de design, pas de valeur littérale dans les CSS modules.
-
-Pendant le dev, vérifications ciblées seulement : `tsc --noEmit`, `eslint`, `vitest run <chemin>`. Les suites complètes, c'est la CI.
-
-## Étape 5 : PR et merge
-
-Pas de `verify:local` : les checks de la PR rejouent toute la CI, ce sont eux qui font foi et qui se citent dans le rapport. Ne jamais annoncer vert sur une vérification partielle. Si le contrat OpenAPI est concerné, lancer `openapi:export` puis `openapi:types` avant de pousser.
-
-Pousser la branche, ouvrir la PR, corps listant ce qui a été corrigé par source et ce qui a été laissé.
-
-Attendre que les checks de la PR soient verts : ce sont eux que le déploiement exigera une fois sur master.
-
-Si la passe a corrigé quelque chose que l'utilisateur peut constater, sa ligne va sous `## [Non publié]` de `CHANGELOG.md` (`Fixed` ou `Security`), puis `pnpm run release` sur la branche à jour de `master` et commit `chore(release): X.Y.Z`. Une montée de dépendance ou une issue Sonar ne crée pas de version.
-
-**STOP. Attendre le go de l'utilisateur avant de merger sur master.**
-
-## Étape 6 : déclencher le déploiement
-
-**Merger ne déploie rien, mais la prod suit dans la journée.** Le déploiement est un geste déclenché, jamais automatique, et chaque livraison part seule, sans attendre d'en grouper d'autres. Attendre que le run `ci-cd.yml` du commit de merge soit **terminé et vert** (le workflow de déploiement le vérifie et refuse de partir sinon), puis :
-
-```bash
-rtk gh workflow run deploy.yml --ref master -f stage=staging -f target=all
-```
-
-Puis, la recette servant le commit, le même avec `-f stage=production` : la production refuse de partir avant.
-
-**STOP. Le déploiement met la production à jour : attendre le go de l'utilisateur avant de le déclencher.**
-
-En production, le job `publish-release` crée le tag et la release GitHub de la version quand `APP_VERSION` en annonce une nouvelle.
-
-## Étape 7 : vérifier que le déploiement s'est bien passé
-
-« La CI est verte » n'y suffit pas, et « le déploiement est vert » non plus.
-
-**1. Le run de `deploy.yml` est terminé et `deploy-guard` est vert.** Ce job échoue quand une cible demandée n'est pas partie : c'est lui qui attrape le déploiement resté en `skipped`.
-
-**2. Aucun job de déploiement en `skipped`.** `deploy-front` dépend de `lighthouse`, `deploy-api` dépend de `docker-api`, et les deux dépendent de `verify-ci`. Un seul de ces jobs rouge laisse le déploiement en `skipped` : le run n'apparaît pas en échec et la prod reste périmée en silence. C'est comme ça que le front est resté dix jours en retard. Les autres portes (gitleaks, lint, tests, E2E, Quality Gate Sonar) ne sont plus dans ce `needs:` : elles sont exigées en bloc par `verify-ci`, qui refuse un commit dont le run de CI n'est pas vert.
-
-**3. La production sert bien le SHA de master.** Côté API, le signal qui fait foi est l'image de la révision Cloud Run active : elle est taguée par le SHA du commit, à comparer avec `git rev-parse origin/master`.
-
-Côté front, lire les deux smoke tests de `verify-front` une par une plutôt que la conclusion du job, et en particulier « domaine public + version servie », le seul à comparer le point d'entrée haché de la version publiée sur Hosting à celui que `www.movie-picker.fr` sert réellement.
-
-Le pipeline enregistre aussi une release Sentry par déploiement, nommée d'après le SHA. Elle corrobore, elle ne prouve pas : les deux étapes qui la publient sont en `continue-on-error: true` et sortent sans rien faire quand `SENTRY_AUTH_TOKEN` est absent. Une release manquante ne veut donc pas dire que le déploiement a échoué.
-
-**4. Rien de neuf après le déploiement.** Sur Sentry, les issues **apparues** dans l'heure qui suit, sur les deux projets. Côté GCP, les logs `severity>=ERROR` sur la même heure et la part de 5xx. C'est le seul signal qui dit que la passe n'a pas cassé la prod : une nouvelle erreur à volume non nul se traite tout de suite, pas à la passe suivante.
-
-Si un de ces quatre points échoue, **ne pas conclure que c'est déployé.** Dire lequel, et proposer soit de relancer le pipeline en `workflow_dispatch` (en sachant qu'il force les deux lanes et fait sauter `sonar`, que les déploiements acceptent alors en `skipped`), soit le rollback API via le workflow `Rollback API (Cloud Run)`, révision cible vide pour revenir à la précédente.
-
-## Étape 8 : clôture
-
-Résumé final en terminal :
-
-- ce qui est parti en production, avec le SHA ;
-- l'état Sonar après la passe : issues restantes par sévérité, new code et historique séparés, date de la dernière analyse ;
-- ce que les métriques GCP, Atlas et Lighthouse ont montré, et ce qui mérite d'être suivi ;
-- ce qui reste pour la passe suivante, avec la raison.
-
-Si la passe a mis au jour une contrainte non documentée (un gate qui bloque sans le dire, une config qui a dérivé, un outil externe cassé), l'enregistrer en mémoire, conformément à la section « Mémoire inter-sessions » d'AGENTS.md.
+Ce qui est en production avec son SHA, l'état de SonarCloud et la date de l'analyse, ce que les métriques montrent, ce qui reste et pourquoi. Une contrainte découverte s'écrit dans `.claude/rules/` ou dans `docs/technical-debt.md`.
