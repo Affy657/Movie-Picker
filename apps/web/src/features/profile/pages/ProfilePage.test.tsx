@@ -770,12 +770,8 @@ describe('ProfilePage (MSW)', () => {
 
     await user.click(screen.getByRole('button', { name: /3.*abonnements/i }));
 
-    await waitFor(
-      () => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      },
-      { timeout: 20000 }
-    );
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 20000 });
+    expect(await within(dialog).findByText('Aucun abonnement')).toBeInTheDocument();
   });
 
   it('opens the followers modal when clicking the followers counter', async () => {
@@ -793,9 +789,8 @@ describe('ProfilePage (MSW)', () => {
 
     await user.click(screen.getByRole('button', { name: /7.*abonnés/i }));
 
-    await waitFor(() => {
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-    });
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('Aucun abonné')).toBeInTheDocument();
   });
 
   it('asks a signed-out visitor who wants to follow to create an account first', async () => {
