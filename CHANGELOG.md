@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.92.0] - 2026-12-22
+
 ### Added
 
 - **Alertes d’administration** : le compte administrateur reçoit une notification quand une photo est signalée ou qu’un compte est créé, et peut couper chacune dans ses réglages.
@@ -2073,7 +2075,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.91.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.92.0...HEAD
+[1.92.0]: https://github.com/Affy657/Movie-Picker/compare/v1.91.3...v1.92.0
 [1.91.3]: https://github.com/Affy657/Movie-Picker/compare/v1.91.2...v1.91.3
 [1.91.2]: https://github.com/Affy657/Movie-Picker/compare/v1.91.1...v1.91.2
 [1.91.1]: https://github.com/Affy657/Movie-Picker/compare/v1.91.0...v1.91.1
