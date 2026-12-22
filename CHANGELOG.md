@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.90.1] - 2026-12-22
+
 ### Changed
 
 - **Des affiches de la même taille sur l’accueil** : toutes les rangées de films montrent leurs affiches à la même taille, et « Les plus proposés » se présente comme le Top 10.
@@ -2027,7 +2029,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.1...HEAD
+[1.90.1]: https://github.com/Affy657/Movie-Picker/compare/v1.90.0...v1.90.1
 [1.90.0]: https://github.com/Affy657/Movie-Picker/compare/v1.89.0...v1.90.0
 [1.89.0]: https://github.com/Affy657/Movie-Picker/compare/v1.88.0...v1.89.0
 [1.88.0]: https://github.com/Affy657/Movie-Picker/compare/v1.87.0...v1.88.0
