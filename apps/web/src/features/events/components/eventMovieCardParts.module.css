@@ -5,6 +5,10 @@
   min-width: 0;
 }
 
+.proposerTooltip {
+  min-width: 0;
+}
+
 .proposerName {
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
@@ -89,14 +93,14 @@
 
 .winnerRibbon {
   position: absolute;
-  bottom: var(--space-1-5);
-  left: var(--space-1-5);
+  bottom: var(--space-1);
+  left: var(--space-1);
   z-index: var(--z-raised);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  max-width: calc(100% - var(--space-3));
-  padding: var(--space-1) var(--space-1-5);
+  max-width: calc(100% - var(--space-2));
+  padding: var(--space-1);
   border-radius: var(--radius-sm);
   background: var(--color-primary);
   color: var(--color-primary-contrast);

@@ -446,7 +446,7 @@ export function ProposerBadge({
     return <span className={styles.proposer}>{content}</span>;
   }
   return (
-    <Tooltip label={pseudo}>
+    <Tooltip label={pseudo} className={styles.proposerTooltip}>
       <Link
         to={ROUTES.profile(handle)}
         className={clsx(styles.proposer, styles.proposerLink)}

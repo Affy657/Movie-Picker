@@ -346,6 +346,15 @@ function MovieLoadError({
   );
 }
 
+function HomeBackLink({ overPicture }: Readonly<{ overPicture: boolean }>) {
+  const { t } = useTranslation();
+  return (
+    <BackLink to={ROUTES.home} tone={overPicture ? 'onPoster' : 'default'}>
+      {t('nav.home')}
+    </BackLink>
+  );
+}
+
 function MovieSynopsisBlock({
   detailsQuery,
   mediaType,
@@ -510,7 +519,7 @@ function MoviePageContent({
               scale={scale}
             />
           }
-          topLink={nightSlug ? null : <BackLink to={ROUTES.home}>{t('nav.home')}</BackLink>}
+          topLink={nightSlug ? null : <HomeBackLink overPicture={!!view.backdropSrc} />}
           triggerWarnings={
             <TriggerWarnings tmdbId={tmdbId} mediaType={mediaType} size="sm" layout="inline" />
           }

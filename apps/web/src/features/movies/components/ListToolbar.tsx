@@ -36,6 +36,15 @@ function ToolbarFrame({
   );
 }
 
+function Divider({ hiddenOnPhone }: Readonly<{ hiddenOnPhone: boolean }>) {
+  return (
+    <span
+      className={clsx(styles.divider, hiddenOnPhone && styles.slotDivider)}
+      aria-hidden="true"
+    />
+  );
+}
+
 function ToolbarSearch({
   aside,
   ...field
@@ -119,7 +128,6 @@ export default function ListToolbar<TSortKey extends string>({
   searchAside,
   hideSearch = false,
 }: Readonly<ListToolbarProps<TSortKey>>) {
-  const divider = <span className={styles.divider} aria-hidden="true" />;
   return (
     <ToolbarFrame appearance={appearance}>
       {hideSearch ? null : (
@@ -149,16 +157,14 @@ export default function ListToolbar<TSortKey extends string>({
               {activeFilterCount > 0 && <CountBadge value={activeFilterCount} aria-hidden="true" />}
             </Button>
 
-            {beforeSort || !hideSort ? divider : null}
+            {beforeSort || !hideSort ? <Divider hiddenOnPhone={!!beforeSort} /> : null}
           </>
         ) : null}
 
         {beforeSort ? (
           <>
             {beforeSort}
-            {hideSort ? null : (
-              <span className={clsx(styles.divider, styles.slotDivider)} aria-hidden="true" />
-            )}
+            {hideSort ? null : <Divider hiddenOnPhone />}
           </>
         ) : null}
 

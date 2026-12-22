@@ -1,5 +1,6 @@
 .hero {
   position: relative;
+  z-index: var(--z-base);
   isolation: isolate;
 }
 

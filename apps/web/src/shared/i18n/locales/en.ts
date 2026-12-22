@@ -3164,6 +3164,8 @@ export const en: BaseLocale = {
       missing: '{{names}} have not joined yet',
       missingWithYou: '{{names}} have not joined yet',
       proposedFilms: 'Proposed films',
+      moreFilmsOne: '1 more film',
+      moreFilms: '{{count}} more films',
       vote: 'Vote',
       propose: 'Propose a film',
       proposeShort: 'Propose',

@@ -45,6 +45,7 @@ import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import CountBadge from '@/shared/components/CountBadge';
 import { useIdlePrefetch } from '@/shared/hooks/useIdlePrefetch';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import CreateEventDialogProvider from '@/features/events/components/create-event/CreateEventDialogProvider';
 import {
   loadCreateEventDialog,
@@ -241,6 +242,7 @@ function preloadCreateEventDialog() {
   void loadCreateEventDialog();
 }
 
+const COMPACT_HEADER_QUERY = '(max-width: 63.9375rem)';
 const CREATE_EVENT_DIALOG_CHUNKS = [loadCreateEventDialog];
 
 function CreateEventDialogIdlePrefetch() {
@@ -248,7 +250,9 @@ function CreateEventDialogIdlePrefetch() {
   return null;
 }
 
-function CreateEventHeaderButton({ label }: Readonly<{ label: string }>) {
+function CreateEventHeaderButton() {
+  const { t } = useTranslation();
+  const compact = useMediaQuery(COMPACT_HEADER_QUERY);
   const openCreateEvent = useOpenCreateEvent();
   return (
     <Button
@@ -260,7 +264,7 @@ function CreateEventHeaderButton({ label }: Readonly<{ label: string }>) {
       onFocus={preloadCreateEventDialog}
     >
       <Plus size={ICON_SIZE.sm} aria-hidden />
-      {label}
+      {compact ? t('nav.createEventShort') : t('nav.createEvent')}
     </Button>
   );
 }
@@ -316,7 +320,7 @@ function HeaderNavActions({
   if (user) {
     return (
       <div className={styles.navActions}>
-        <CreateEventHeaderButton label={t('nav.createEvent')} />
+        <CreateEventHeaderButton />
         <InboxBell />
         <UserMenu user={user} />
       </div>
@@ -430,7 +434,7 @@ export default function AppShell() {
             <a href="#main-content" className={styles.skipLink}>
               {t('nav.skipToMain')}
             </a>
-            <header ref={headerRef} className={styles.header}>
+            <header ref={headerRef} className={styles.header} data-app-header>
               <div className={styles.headerInner}>
                 <HeaderBrand label={t('nav.brandLabel')} />
                 {isFocusRoute ? null : (

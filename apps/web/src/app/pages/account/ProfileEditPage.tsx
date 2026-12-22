@@ -253,7 +253,7 @@ export default function ProfileEditPage({ user }: Readonly<{ user: UserProfile }
                   }}
                   onBlur={() => void flush()}
                   maxLength={BIO_MAX_LENGTH}
-                  rows={2}
+                  rows={3}
                   aria-describedby={showBioHint ? 'profile-bio-hint' : undefined}
                 />
               )}

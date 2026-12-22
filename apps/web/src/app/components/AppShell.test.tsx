@@ -168,6 +168,16 @@ describe('AppShell', () => {
     expect(within(mobileNav!).queryByRole('link', { name: 'Profil' })).not.toBeInTheDocument();
   });
 
+  it('shortens the creation button where the top bar is narrow', async () => {
+    stubMatchMedia((query) => query === '(max-width: 63.9375rem)');
+    server.use(authedUserHandler);
+    renderShell('/groupes');
+
+    const header = await screen.findByRole('banner');
+    expect(await within(header).findByRole('button', { name: 'Créer' })).toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: 'Nouvelle soirée' })).toBeNull();
+  });
+
   it('counts the pending group invitations on the groups tab', async () => {
     server.use(
       authedUserHandler,

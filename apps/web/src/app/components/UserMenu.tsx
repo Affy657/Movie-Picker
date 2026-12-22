@@ -82,7 +82,7 @@ function ProfileHeader({ user, onClose }: Readonly<{ user: UserProfile; onClose:
   return (
     <MenuItem
       to={ownProfile.path}
-      icon={avatar}
+      icon={<span className={styles.avatar}>{avatar}</span>}
       trailing={menuIcon(ChevronRight)}
       onClick={onClose}
     >

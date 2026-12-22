@@ -6,7 +6,8 @@
   margin-bottom: var(--space-4);
 }
 
-.back {
+.top > .back {
+  align-self: center;
   margin-left: calc(var(--space-1-5) * -1);
 }
 
