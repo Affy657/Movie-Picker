@@ -4204,6 +4204,8 @@ export const en: BaseLocale = {
     actVote: 'Vote for or against a movie',
     actSeen: 'Flag a proposed movie you have already seen',
     actRate: 'Rate the movie of a finished movie night, from 0.5 to 5 stars',
+    actCreate: 'Create a movie night, alone or in one of your groups',
+    actDraw: 'Draw the winner of a movie night you host',
     actConfirm: 'The assistant asks you before each action. Nothing is ever deleted.',
     examplesTitle: 'Example requests',
     exampleVoters: '“Who has already voted for Saturday’s movie night?”',

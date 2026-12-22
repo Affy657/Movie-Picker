@@ -45,7 +45,7 @@ describe('front paths', () => {
 
   it('refuses a front path written again outside FrontRoutes', () => {
     assert.deepEqual(checkPaths('        var url = $"/e/{evt.Slug}";'), [
-      `${HANDLER}:1: "/e/{evt.Slug}" writes the front path /e/ again, build it from FrontRoutes (AGENTS.md, FrontRoutes)`,
+      `${HANDLER}:1: "/e/{evt.Slug}" writes the front path /e/ again, build it from FrontRoutes (.claude/rules/api.md)`,
     ]);
     assert.equal(checkPaths('        ("/e/", "event"),').length, 1);
     assert.equal(checkPaths('        return Redirect("/login?oauthError=x");').length, 1);
@@ -79,7 +79,7 @@ describe('front paths', () => {
 describe('generic error messages', () => {
   it('refuses a generic message written again outside its table', () => {
     assert.deepEqual(checkMessages('            "Access denied",'), [
-      `${HANDLER}:1: "Access denied" writes a generic error message again, take it from GenericApiErrors (AGENTS.md, GenericApiErrors)`,
+      `${HANDLER}:1: "Access denied" writes a generic error message again, take it from GenericApiErrors (.claude/rules/api.md)`,
     ]);
     assert.equal(
       checkMessages(

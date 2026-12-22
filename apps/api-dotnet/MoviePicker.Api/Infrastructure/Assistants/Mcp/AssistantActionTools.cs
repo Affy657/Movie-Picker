@@ -6,8 +6,14 @@ using ModelContextProtocol.Server;
 using MoviePicker.Api.Application;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.UseCases.AddMovie;
+using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
+using MoviePicker.Api.Application.UseCases.CreateEvent;
+using MoviePicker.Api.Application.UseCases.FriendGroups;
 using MoviePicker.Api.Application.UseCases.GetEventDetail;
 using MoviePicker.Api.Application.UseCases.GetMovieDetails;
+using MoviePicker.Api.Application.UseCases.LaunchWheel;
+using MoviePicker.Api.Application.UseCases.LetterboxdRatings;
+using MoviePicker.Api.Application.UseCases.ListMovies;
 using MoviePicker.Api.Application.UseCases.MovieRatings;
 using MoviePicker.Api.Application.UseCases.SeenMarks;
 using MoviePicker.Api.Application.UseCases.VoteMovie;
@@ -131,10 +137,71 @@ public sealed class AssistantActionTools(
             return Done("No longer marked as seen.", slug);
         });
 
-    private async Task<string> RequireActionsAndJoinedAsync(string slug, CancellationToken ct)
+    [McpServerTool(Name = AssistantToolNames.CreateMovieNight, Title = "Create a movie night", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
+    [McpMeta("ui", JsonValue = AssistantApp.CardMeta)]
+    [Description("Creates a movie night hosted by the user, alone or in one of their groups, whose members are then told about it. Ask the user before creating, with the title, date, time and group. Its settings can be changed later in Movie Picker. Claude and ChatGPT show the new night as a card; give the user its url to share.")]
+    public Task<NightDetail> CreateNightAsync(
+        ICreateEventHandler creator,
+        IGetFriendGroupHandler groups,
+        IListMoviesForEventHandler movies,
+        IGetLetterboxdRatingHandler letterboxd,
+        [Description("A short title, 200 characters at most, like Soirée chez Léa")] string title,
+        [Description("The day, as YYYY-MM-DD")] string date,
+        [Description("The start time, as HH:mm on 24 hours")] string time,
+        [Description("Optional id of one of the user's groups, from list_my_groups")] string? groupId = null,
+        CancellationToken ct = default) =>
+        AssistantToolContext.RunAsync(async () =>
+        {
+            RequireActions();
+            var request = new CreateEventRequest
+            {
+                Title = title.Trim(),
+                Date = date.Trim(),
+                Time = time.Trim(),
+                GroupId = string.IsNullOrWhiteSpace(groupId) ? null : groupId.Trim()
+            };
+            Validate(request);
+            var group = request.GroupId is null ? null : await GroupOfAsync(groups, request.GroupId, ct);
+            var created = await creator.HandleAsync(request, context.UserId, ct);
+            return await new AssistantNightCard(context, nights, movies, letterboxd).ReadAsync(created.Slug, group, ct);
+        });
+
+    [McpServerTool(Name = AssistantToolNames.DrawWinner, Title = "Draw the winner", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
+    [McpMeta("ui", JsonValue = AssistantApp.CardMeta)]
+    [Description("Draws the winning movie of a movie night the user hosts, among its proposed movies, then tells its participants. Ask the user before drawing. When the night expects several winners, each call draws the next one. Claude and ChatGPT show the night as a card with the winner.")]
+    public Task<NightDetail> DrawWinnerAsync(
+        ILaunchWheelHandler wheel,
+        IAnnounceWheelWinnerHandler announce,
+        IListMoviesForEventHandler movies,
+        IGetLetterboxdRatingHandler letterboxd,
+        [Description("The slug of the movie night")] string slug,
+        CancellationToken ct = default) =>
+        AssistantToolContext.RunAsync(async () =>
+        {
+            RequireActions();
+            var night = await nights.HandleAsync(slug, ct);
+            await wheel.HandleAsync(slug, night.Winners.Count, ct);
+            await announce.HandleAsync(slug, ct);
+            return await new AssistantNightCard(context, nights, movies, letterboxd).ReadAsync(slug, group: null, ct);
+        });
+
+    private async Task<NightGroup> GroupOfAsync(IGetFriendGroupHandler groups, string groupId, CancellationToken ct)
+    {
+        var group = await groups.HandleAsync(context.UserId, groupId, ct);
+        return new NightGroup(
+            group.Name,
+            group.Members.Where(member => member.UserId != context.UserId).Select(member => member.DisplayName).ToList());
+    }
+
+    private void RequireActions()
     {
         if (httpContext.HttpContext?.User is not { } user || !AssistantBearerHandler.Allows(user, AssistantScopes.Write))
             throw new McpException("The user only allowed reading. They can allow actions by connecting Movie Picker again.");
+    }
+
+    private async Task<string> RequireActionsAndJoinedAsync(string slug, CancellationToken ct)
+    {
+        RequireActions();
         var night = await nights.HandleAsync(slug, ct);
         return night.MyParticipant?.Id
             ?? throw new McpException("The user has not joined this movie night. They can join it from its link in Movie Picker.");

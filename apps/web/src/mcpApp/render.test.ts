@@ -138,12 +138,6 @@ describe('the card of a movie night', () => {
     expect(ui.getByText('Rejoignez la soirée sur Movie Picker pour voter')).toBeInTheDocument();
   });
 
-  it('says when no movie is proposed yet', () => {
-    const { ui } = show(nightCard({ movies: [] }));
-
-    expect(ui.getByText('Aucun film pour l’instant')).toBeInTheDocument();
-  });
-
   it('shows eight movies and counts the others', () => {
     const movies = Array.from({ length: 10 }, (_, index) =>
       nightMovie({ movieId: `m${index}`, title: `Film ${index}` })
@@ -175,6 +169,107 @@ describe('the card of a movie night', () => {
     expect(root).toHaveAttribute('aria-busy', 'true');
     expect(ui.getByRole('button', { name: 'Voter pour Parasite' })).toBeDisabled();
     expect(ui.getByRole('alert')).toHaveTextContent('L’action n’a pas abouti.');
+  });
+});
+
+describe('a night that has no movie yet', () => {
+  it('shows empty poster slots and says how friends propose theirs', () => {
+    const { root, ui } = show(nightCard({ movies: [] }));
+
+    expect(root.querySelectorAll('.ghost')).toHaveLength(4);
+    expect(ui.getByText('Aucun film proposé pour l’instant')).toBeInTheDocument();
+    expect(
+      ui.getByText(
+        'Partagez le lien de la soirée\u00a0: chacun pourra proposer ses films et voter.',
+        asWritten
+      )
+    ).toBeInTheDocument();
+    expect(ui.queryByText(/est prévenu/)).toBeNull();
+  });
+
+  it('shows the group that was told, with the faces of its members', () => {
+    const { ui } = show(
+      nightCard({ movies: [], group: { name: 'Ciné du jeudi', members: ['Léa', 'Tom'] } })
+    );
+
+    expect(ui.getByText('Ciné du jeudi est prévenu')).toBeInTheDocument();
+    expect(ui.getByTitle('Léa')).toHaveTextContent('L');
+    expect(ui.getByTitle('Tom')).toHaveTextContent('T');
+  });
+
+  it('gives each face of the row its own colour', () => {
+    const { root } = show(
+      nightCard({
+        movies: [],
+        group: { name: 'Ciné du jeudi', members: ['Léa', 'Antoine', 'Sarah', 'Tom'] },
+      })
+    );
+
+    const tones = [...root.querySelectorAll('.told .face')].map((face) => face.className);
+    expect(new Set(tones).size).toBe(4);
+  });
+
+  it('names no group when it has nobody else to tell', () => {
+    const { ui } = show(nightCard({ movies: [], group: { name: 'Solo', members: [] } }));
+
+    expect(ui.queryByText('Solo est prévenu')).toBeNull();
+  });
+});
+
+describe('a night whose winner is known', () => {
+  const won = nightMovie({
+    ...whiplash,
+    winner: true,
+    wonBy: 'draw',
+  });
+  const drawn = nightCard({ movies: [parasite, won], drawPool: 3 });
+
+  it('puts the winner first and large, with who proposed it and how it won', () => {
+    const { root, ui } = show(drawn);
+
+    const hero = root.querySelector('.hero') as HTMLElement;
+    expect(within(hero).getByText('Film gagnant')).toBeInTheDocument();
+    expect(within(hero).getByRole('heading', { level: 3, name: 'Whiplash' })).toBeInTheDocument();
+    expect(within(hero).getByText('Proposé par Léa, 4 votes pour')).toBeInTheDocument();
+    expect(within(hero).getByText('Tiré au sort parmi 3 films')).toBeInTheDocument();
+    expect(ui.queryByText(/Votes posés/)).toBeNull();
+  });
+
+  it('lists the other movies with their score and no vote button', () => {
+    const { root, ui } = show(drawn);
+
+    expect(ui.getByText('Les autres films')).toBeInTheDocument();
+    const rows = root.querySelectorAll('.row');
+    expect(rows).toHaveLength(1);
+    expect(within(rows[0] as HTMLElement).getByText('Parasite')).toBeInTheDocument();
+    expect(within(rows[0] as HTMLElement).getByText('-1')).toBeInTheDocument();
+    expect(ui.queryByRole('button', { name: /Voter/ })).toBeNull();
+  });
+
+  it('says when the host chose the winner, and counts a single vote', () => {
+    const chosen = nightMovie({ ...won, wonBy: 'host', votesUp: 1 });
+    const { ui } = show(nightCard({ movies: [chosen] }));
+
+    expect(ui.getByText('Choisi par l’hôte')).toBeInTheDocument();
+    expect(ui.getByText('Proposé par Léa, 1 vote pour')).toBeInTheDocument();
+    expect(ui.queryByText('Les autres films')).toBeNull();
+  });
+
+  it('leaves out the votes when nobody voted for the winner, and the draw of a single movie', () => {
+    const lone = nightMovie({ ...won, votesUp: 0 });
+    const { ui } = show(nightCard({ movies: [lone], drawPool: 1 }));
+
+    expect(ui.getByText('Proposé par Léa')).toBeInTheDocument();
+    expect(ui.queryByText(/Tiré au sort/)).toBeNull();
+  });
+
+  it('speaks English when the host does', () => {
+    const { ui } = show(drawn, { locale: 'en' });
+
+    expect(ui.getByText('Winning movie')).toBeInTheDocument();
+    expect(ui.getByText('Proposed by Léa, 4 votes for')).toBeInTheDocument();
+    expect(ui.getByText('Drawn among 3 movies')).toBeInTheDocument();
+    expect(ui.getByText('Other movies')).toBeInTheDocument();
   });
 });
 

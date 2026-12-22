@@ -1,56 +1,56 @@
 # Commandes de la passe hebdomadaire
 
-Référence lue à la demande depuis [SKILL.md](../SKILL.md). Repo `Affy657/Movie-Picker`, projet GCP `<PROJET_GCP>`, région `europe-west1`.
+Référence de [SKILL.md](../SKILL.md). Dépôt `Affy657/Movie-Picker`, projet GCP `<PROJET_GCP>`, région `europe-west1`.
 
-Commandes POSIX : les lancer via l'outil Bash, pas PowerShell, qui ne comprend ni `$(...)` ni `date -d`.
+Commandes POSIX, à lancer par l'outil Bash et non PowerShell. `gh` complet demande le poste : un fil cloud passe par `gh api`.
 
 ## GitHub
 
 ```bash
-rtk gh pr list --repo Affy657/Movie-Picker --author app/dependabot --state open --json number,title,mergeable,mergeStateStatus,statusCheckRollup
-rtk gh api "repos/Affy657/Movie-Picker/dependabot/alerts?state=open"
-rtk gh api "repos/Affy657/Movie-Picker/code-scanning/alerts?state=open"
-rtk gh issue list --repo Affy657/Movie-Picker --state open --label bug
-rtk gh run list --repo Affy657/Movie-Picker --branch master --limit 3
+gh pr list --repo Affy657/Movie-Picker --author app/dependabot --state open --json number,title,mergeable,mergeStateStatus,statusCheckRollup
+gh api "repos/Affy657/Movie-Picker/dependabot/alerts?state=open"
+gh api "repos/Affy657/Movie-Picker/code-scanning/alerts?state=open"
+gh issue list --repo Affy657/Movie-Picker --state open --label user-feedback
+gh run list --repo Affy657/Movie-Picker --branch master --limit 3
 ```
 
 Workflows planifiés, dernier statut :
 
 ```bash
-rtk gh run list --repo Affy657/Movie-Picker --workflow security-scan.yml --limit 1 --json conclusion,createdAt
+gh run list --repo Affy657/Movie-Picker --workflow security-scan.yml --limit 1 --json conclusion,createdAt
 ```
 
-`security-scan.yml` tourne le lundi à 04:17 UTC, `backup-mongo.yml` tous les jours à 02:31 UTC. GitHub démarre les runs planifiés de ce dépôt avec environ cinq heures de retard, c'est constant et ce n'est pas une panne.
+Même commande avec `backup-mongo.yml` (chaque jour) et `mutation.yml` (chaque lundi). GitHub démarre les runs planifiés de ce dépôt avec environ cinq heures de retard : ce n'est pas une panne.
 
 Outils épinglés à la main (gitleaks, actionlint, zizmor, SonarScanner, sentry-cli, mongo tools, images MongoDB et Trivy) contre leur dernière version publiée :
 
 ```bash
-rtk pnpm run check:tools
+pnpm run check:tools
 ```
 
-Une ligne par outil, `ok` ou `behind`, code de sortie 1 dès qu'un outil est en retard. La montée se fait dans les fichiers que le script cite, digest ou somme de contrôle compris, puis `pnpm run check:workflows` et la porte gitleaks de `verify:local` rejouent les nouvelles versions en local.
+La montée se fait dans les fichiers que le script cite, digest ou somme de contrôle compris, puis `pnpm run check:workflows` et `pnpm run check:secrets` rejouent les nouvelles versions.
 
 Liaisons IAM hors de ce que `infra/terraform` décrit (projet, buckets, secrets, comptes de service, dépôt d'images, services Cloud Run), clés de compte de service, comptes non décrits encore actifs, et secrets dont la dernière version a plus d'un an :
 
 ```bash
-rtk pnpm run check:iam
+pnpm run check:iam
 ```
 
-Une ligne par constat, code de sortie 1 dès qu'il y en a un. Une liaison de trop se retire à la main (`gcloud <ressource> remove-iam-policy-binding`), jamais en la décrivant pour la faire taire ; un secret trop vieux se fait tourner dans la console du fournisseur puis `gcloud secrets versions add`.
+Une liaison de trop se retire à la main (`gcloud <ressource> remove-iam-policy-binding`), jamais en la décrivant pour la faire taire ; un secret trop vieux se fait tourner dans la console du fournisseur puis `gcloud secrets versions add`.
 
 Merge d'une PR Dependabot :
 
 ```bash
-rtk gh pr merge <n> --repo Affy657/Movie-Picker --merge
+gh pr merge <n> --repo Affy657/Movie-Picker --merge
 ```
 
 ## Scores Lighthouse réels
 
-Le job vit dans `deploy.yml` depuis le 2026-09-10, et le déploiement est manuel : le dernier rapport n'est pas celui du dernier master, c'est celui de la dernière livraison. La porte tourne sur sept runners à la fois (`LH_SHARD`), un artefact `lighthouse-reports-<n>` par runner, retenus 7 jours, donc au-delà d'une semaine sans déploiement il n'y a **rien** à télécharger. Le noter dans le rapport plutôt que de conclure au vert.
+Les rapports viennent du dernier `deploy.yml`, pas du dernier `master` : noter leur date. Ils sont gardés 7 jours, un artefact par runner ; au-delà, il n'y a rien à lire, ce qui ne veut pas dire que tout va bien.
 
 ```bash
-RUN=$(rtk gh run list --workflow=deploy.yml --repo Affy657/Movie-Picker --limit 1 --json databaseId --jq '.[0].databaseId')
-rtk gh run download "$RUN" --repo Affy657/Movie-Picker --pattern 'lighthouse-reports-*' --dir "${TMPDIR:-/tmp}/lh"
+RUN=$(gh run list --workflow=deploy.yml --repo Affy657/Movie-Picker --limit 1 --json databaseId --jq '.[0].databaseId')
+gh run download "$RUN" --repo Affy657/Movie-Picker --pattern 'lighthouse-reports-*' --dir "${TMPDIR:-/tmp}/lh"
 ```
 
 Un fichier `lighthouse-reports-<n>/report-<slug>.json` par page, deux pages par runner. Lire `categories.performance.score`, `categories.accessibility.score`, `categories["best-practices"].score`, `categories.seo.score` (valeurs de 0 à 1, les seuils de [configs/lighthouse-budgets.json](../../../../configs/lighthouse-budgets.json) sont sur 100).
@@ -80,7 +80,7 @@ curl -sS -G -H "Authorization: Bearer $TOKEN" \
 
 Latence p95 : même requête avec `metric.type="run.googleapis.com/request_latencies"` et `aggregation.perSeriesAligner=ALIGN_PERCENTILE_95`.
 
-`gcloud alpha` n'est pas installé sur ce poste et ne peut pas l'être en mode non interactif : passer par l'API REST, pas par `gcloud alpha monitoring`.
+`gcloud alpha` n'est pas installé sur le poste : passer par l'API REST.
 
 Erreurs applicatives :
 
@@ -113,7 +113,7 @@ Le cluster dev et le cluster prod sont encore partagés (dette connue) : bien v�
 
 ## Domaine et certificat
 
-Le front est sur **`www.movie-picker.fr`** (Firebase Hosting), l'API sur **`api.movie-picker.fr`** (Cloud Run). `movie-picker.fr` et `web.movie-picker.fr` répondent `301` vers `www` depuis le 2026-09-20 : un `curl -I` sur ces deux hôtes doit rendre une redirection, pas un 200 ni un 000. Une exception voulue : `https://web.movie-picker.fr/sw.js` répond `200` avec le worker de départ (`infra/web-legacy/`), c'est lui qui désinstalle les anciens service workers ; un `301` sur ce chemin voudrait dire que le domaine est retombé sur le site principal.
+Front : `www.movie-picker.fr` (Firebase Hosting). API : `api.movie-picker.fr` (Cloud Run). `movie-picker.fr` et `web.movie-picker.fr` redirigent en `301` vers `www`, sauf `https://web.movie-picker.fr/sw.js`, qui répond `200` avec le worker qui désinstalle les anciens.
 
 ```bash
 for host in www.movie-picker.fr api.movie-picker.fr; do
@@ -124,17 +124,11 @@ curl -sS -o /dev/null -w "front %{http_code}\n" --max-time 15 https://www.movie-
 curl -sS -o /dev/null -w "api %{http_code}\n" --max-time 15 https://api.movie-picker.fr/health
 ```
 
-Le smoke test front de `deploy.yml` fait la même vérification au moment du déploiement ; entre deux déploiements, c'est ce `curl` qui en tient lieu.
-
 ## SonarCloud
 
-MCP `sonarqube`, organisation `affy657`, projet `Affy657_Movie-Picker`, branche `master`.
+```bash
+pnpm run check:sonar
+curl -sS "https://sonarcloud.io/api/project_analyses/search?project=Affy657_Movie-Picker&branch=master&ps=1"
+```
 
-Ordre des appels :
-
-1. date de la dernière analyse réussie ;
-2. issues du **new code period**, toutes sévérités ;
-3. issues du code historique, `BLOCKER` et `CRITICAL` d'abord ;
-4. hotspots de sécurité à revoir.
-
-Pagination comprise : ne pas s'arrêter à la première page et présenter le total comme complet.
+La première liste les issues, hotspots, notes et couverture de `master`, la seconde donne la date de la dernière analyse.

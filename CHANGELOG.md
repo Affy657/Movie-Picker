@@ -12,6 +12,12 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **Cadres de profil entiers** : le bord du cadre d’une photo de profil n’est plus rogné dans la fenêtre « Inviter des amis », dans la recherche de membres d’une liste ou d’un groupe, ni dans la liste des films d’une soirée.
 
+## [1.90.0] - 2026-12-22
+
+### Added
+
+- **Créer une soirée et lancer le tirage depuis Claude ou ChatGPT** : l’assistant crée une soirée, seul ou dans un de vos groupes qu’il prévient, puis tire le film gagnant d’une soirée dont vous êtes l’hôte, toujours après vous avoir demandé ; sa carte montre le film gagnant en grand, avec les autres films en dessous.
+
 ## [1.89.0] - 2026-12-22
 
 ### Added
@@ -2021,7 +2027,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.89.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.0...HEAD
+[1.90.0]: https://github.com/Affy657/Movie-Picker/compare/v1.89.0...v1.90.0
 [1.89.0]: https://github.com/Affy657/Movie-Picker/compare/v1.88.0...v1.89.0
 [1.88.0]: https://github.com/Affy657/Movie-Picker/compare/v1.87.0...v1.88.0
 [1.87.0]: https://github.com/Affy657/Movie-Picker/compare/v1.86.2...v1.87.0

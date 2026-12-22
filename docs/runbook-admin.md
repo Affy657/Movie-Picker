@@ -57,7 +57,7 @@ La liste ne s'écrit jamais dans le dépôt. Elle vit dans une variable GitHub d
 
 1. Relever l'identifiant du compte : connecté sur le site, ouvrir `https://www.movie-picker.fr/api/v1/auth/me` (`https://staging.movie-picker.fr/api/v1/auth/me` en recette) et copier `userId`, 24 caractères hexadécimaux en minuscules. Les comptes de recette et de production sont distincts : l'identifiant n'est pas le même d'une étape à l'autre.
 2. Dans GitHub, `Settings / Environments / production / Environment variables`, créer ou modifier `ADMIN_USER_IDS`. Plusieurs comptes se séparent par des virgules, sans espace. Même geste dans l'environnement `staging` pour la recette.
-3. Redéployer l'étape : la valeur n'est lue qu'au démarrage d'une révision. `gh workflow run deploy.yml --ref master -f stage=staging -f target=all`, puis la même commande avec `-f stage=production` une fois la recette vérifiée (règles de `AGENTS.md`, section Workflow).
+3. Redéployer l'étape : la valeur n'est lue qu'au démarrage d'une révision. `gh workflow run deploy.yml --ref master -f stage=staging -f target=all`, puis la même commande avec `-f stage=production` une fois la recette vérifiée (règles de `AGENTS.md`, section Déployer).
 
 `deploy.yml` refuse de déployer une valeur qui n'est pas une liste d'identifiants (`::error::ADMIN_USER_IDS must list account ids`). Une variable absente ou vide veut dire : personne.
 

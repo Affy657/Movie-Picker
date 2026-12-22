@@ -1,15 +1,15 @@
 ---
 name: demo-video
-description: Refaire ou faire évoluer la vidéo de présentation du README (tournage Playwright de l'application, montage image par image, encodage MP4 et WebP). Déclenché avec « /demo-video », ou quand une feature livrée doit entrer dans la vidéo ou que le montage doit changer.
+description: Refaire ou faire évoluer la vidéo de présentation du README (tournage Playwright, montage image par image, encodage). Déclenché avec « /demo-video », ou quand une feature livrée doit entrer dans la vidéo.
 ---
 
 # Vidéo de présentation du README
 
-La vidéo du README (`docs/screenshots/demo.webp`) se tourne dans l'application réelle, lancée en local, puis se monte image par image dans une page HTML. Rien n'est filmé à la main : refaire la vidéo, c'est relancer deux scripts, et la faire évoluer, c'est retoucher leur code. `docs/development.md` (section « Vidéo du README ») décrit l'installation ; ce skill dit comment travailler dessus.
+La vidéo (`docs/screenshots/demo.webp`) se tourne dans l'application réelle, lancée en local, puis se monte image par image dans une page HTML. La refaire, c'est relancer deux scripts ; la faire évoluer, c'est retoucher leur code. Installation, lancement des serveurs et commandes d'encodage : `docs/development.md`, section « Vidéo du README ».
 
 ## Ce que la vidéo doit être
 
-Choix de l'utilisateur au fil des versions (décembre 2026), à respecter sans les redemander :
+Choix de l'utilisateur, à respecter sans les redemander :
 
 - un format marketing rythmé, où il se passe toujours quelque chose, pas une visite passive ;
 - une soirée racontée en étapes numérotées, chacune avec une légende courte : un titre à un mot en couleur et une phrase dessous. Étapes actuelles : 1 créer la soirée, 2 inviter d'un lien (copié dans la fenêtre « Soirée créée », jamais dans une soirée vide), 3 la pioche filtrée (l'hôte propose un film depuis cette même fenêtre, pour que la soirée ne soit jamais montrée vide), 4 les amis qui arrivent un à un dans la liste des participants, 5 une invitée sans compte sur téléphone, 6 les propositions des amis, 7 les votes et les réactions, 8 la roue, 9 les logos des plateformes (un clic ouvre le film sur sa plateforme), 10 la note après le film ;
@@ -40,8 +40,9 @@ Tout vit dans `scripts/demo-video/` :
 
 ## Préparer
 
-1. Docker, MongoDB en replica set, l'API en Development avec une vraie clé TMDB (le faux TMDB n'a pas d'affiches ; la clé ne se commite jamais), le front servi sous `www.movie-picker.fr` : commandes dans `docs/development.md`. Dans le conteneur cloud : `nohup dockerd > /tmp/dockerd.log 2>&1 &`, puis `node scripts/mongo-replica-set.mjs --container mp-mongo --port 27017`, puis l'API et le front avec les variables de la section de `docs/development.md`.
-2. Rien d'autre à préparer à la main : `record.mjs` connecte l'hôte (le compte de démonstration, renommé Adrien), crée les comptes des amis s'ils n'existent pas, les fait tous entrer dans le groupe du seed, vide la liste d'envies de l'hôte et la remplit, et supprime les soirées du seed créées par l'hôte (elles s'afficheraient en « prochaine soirée » sur l'accueil). La soirée du groupe reste. `history.mjs` et `showcase.mjs` écrivent aussi directement dans la base de développement par `mongosh` (soirées passées, notes, notifications, titres des soirées du seed) : le conteneur s'appelle `mp-mongo` et la base `moviepicker_dev`, sinon `DEMO_MONGO_CONTAINER` et `DEMO_MONGO_DATABASE`. Ces écritures ne se rejouent pas si les soirées passées existent déjà.
+L'API demande une vraie clé TMDB, le faux n'a pas d'affiches ; la clé ne se commite jamais. `record.mjs` prépare les comptes, le groupe et les listes lui-même, et supprime les soirées du seed créées par l'hôte.
+
+`history.mjs` et `showcase.mjs` écrivent directement dans la base de développement par `mongosh` : conteneur `mp-mongo` et base `moviepicker_dev`, sinon `DEMO_MONGO_CONTAINER` et `DEMO_MONGO_DATABASE`. Ils ne rejouent rien si les soirées passées existent déjà.
 
 ## Tourner
 
@@ -53,7 +54,7 @@ Chaque plan est un dossier d'images JPEG et un `take.json` : l'instant de chaque
 ffmpeg -pattern_type glob -i 'artifacts/demo/takes/join/*.jpg' -vf "select='not(mod(n\,8))',scale=320:-1,tile=5x5" -frames:v 1 /tmp/join.jpg
 ```
 
-La capture se fait à 1,5 fois la taille de la page (`DEMO_SCALE`, par `--force-device-scale-factor`), pour que les gros plans restent nets en 1080p. À 2, Chromium ne suit plus dans le conteneur (une quinzaine d'images par seconde) ; à 1,5 il en garde environ 25.
+La capture se fait à 1,5 fois la taille de la page (`DEMO_SCALE`, par `--force-device-scale-factor`), pour que les gros plans restent nets en 1080p. À 2, Chromium ne suit plus dans le conteneur.
 
 ## Ajouter ou changer un plan
 
@@ -86,7 +87,7 @@ Vérifier : chaque zoom centré sur son sujet, chaque légende lisible assez lon
 
 ## Livrer
 
-- Trois fichiers pour l'utilisateur, déposés dans le dossier du projet : le MP4 1080p du montage, un MP4 720p (`ffmpeg -i artifacts/demo/movie-picker.mp4 -vf scale=1280:-2:flags=lanczos -c:v libx264 -crf 20 -preset slow -movflags +faststart movie-picker-720p.mp4`), et la version README. Un aperçu trop compressé a déjà été jugé « pas très ouf » : ne jamais descendre sous ces réglages.
+- Trois fichiers pour l'utilisateur, déposés dans le dossier du projet : le MP4 1080p du montage, un MP4 720p (`ffmpeg -i artifacts/demo/movie-picker.mp4 -vf scale=1280:-2:flags=lanczos -c:v libx264 -crf 20 -preset slow -movflags +faststart movie-picker-720p.mp4`), et la version README. Ne pas compresser davantage : l'utilisateur a refusé un aperçu trop dégradé.
 - Pour une vraie vidéo dans le README, GitHub ne lit que les vidéos glissées dans son éditeur web (10 Mo au plus sur un compte gratuit) ; un MP4 commité ne se lit pas. Ce dépôt ne peut se faire que par l'utilisateur, dans son navigateur.
 - README : WebP animé à 880 px et 12 images par seconde avec `libwebp_anim` (commande dans `docs/development.md`) ; il doit rester sous 10 Mo, au-delà desquels GitHub peut ne plus afficher l'image (qualité 42 pour 2 min 09, à baisser si le montage s'allonge). Mettre à jour le texte alternatif de l'image dans `README.md` quand les scènes changent.
 - Commit `docs(readme): ...` avec les scripts et `docs/screenshots/demo.webp`, sur une branche ; master seulement sur le go de l'utilisateur. Rien à déployer : seul le README change.

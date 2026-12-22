@@ -168,7 +168,7 @@ export function browserSupportViolations(path, raw, floor) {
     ({ safari, pattern }) => safari > floor && pattern.test(text)
   ).map(
     ({ feature, safari }) =>
-      `${path}: ${feature} needs ${formatSafari(safari)}, the floor is iOS ${floor}: leave it out or give it a fallback (AGENTS.md, iPhone et vieux Safari)`
+      `${path}: ${feature} needs ${formatSafari(safari)}, the floor is iOS ${floor}: leave it out or give it a fallback (.claude/rules/web-safari.md)`
   );
   return [...found, ...colorMixViolations(path, text, floor)];
 }
@@ -179,7 +179,7 @@ export function jsApiViolations(path, text, floor) {
       safari > floor && use.test(text) && !(detection && detection.test(text))
   ).map(
     ({ api, safari, detection }) =>
-      `${path}: ${api} needs ${formatSafari(safari)}, the floor is iOS ${floor}: ${detection ? 'detect it before the call' : 'leave it out or polyfill it'} (AGENTS.md, iPhone et vieux Safari)`
+      `${path}: ${api} needs ${formatSafari(safari)}, the floor is iOS ${floor}: ${detection ? 'detect it before the call' : 'leave it out or polyfill it'} (.claude/rules/web-safari.md)`
   );
 }
 

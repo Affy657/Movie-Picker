@@ -6,10 +6,13 @@ using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.AddMovie;
+using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
+using MoviePicker.Api.Application.UseCases.CreateEvent;
 using MoviePicker.Api.Application.UseCases.FriendGroups;
 using MoviePicker.Api.Application.UseCases.FriendGroupWatchlist;
 using MoviePicker.Api.Application.UseCases.GetEventDetail;
 using MoviePicker.Api.Application.UseCases.GetMovieDetails;
+using MoviePicker.Api.Application.UseCases.LaunchWheel;
 using MoviePicker.Api.Application.UseCases.LetterboxdRatings;
 using MoviePicker.Api.Application.UseCases.ListMovies;
 using MoviePicker.Api.Application.UseCases.ListMyEvents;
@@ -76,7 +79,7 @@ public sealed class AssistantMcpToolsTests
         IsHost = true,
         Config = new EventConfigResponse { Theme = "Noël" },
         MyParticipant = joined ? new ParticipantResponse { Id = ParticipantId, Pseudo = "Adrien" } : null,
-        Winners = [new EventWinnerResponse { MovieId = MovieId }],
+        Winners = [new EventWinnerResponse { MovieId = MovieId, PickMethod = "wheel" }],
         Participants = [new EventParticipantSummaryResponse { Id = ParticipantId, Pseudo = "Adrien" }]
     };
 
@@ -178,6 +181,47 @@ public sealed class AssistantMcpToolsTests
         Assert.False(series.Winner);
         Assert.Equal("tv", series.MediaType);
         Assert.Null(series.MyRatingOutOf10);
+        Assert.Equal("draw", heat.WonBy);
+        Assert.Null(series.WonBy);
+        Assert.Equal(2, night.DrawPool);
+        Assert.Null(night.Group);
+    }
+
+    [Theory]
+    [InlineData("wheel", "draw")]
+    [InlineData("manual", "host")]
+    public async Task GetNight_SaysWhetherTheWinnerWasDrawnOrChosenByTheHost(string pickMethod, string wonBy)
+    {
+        var night = Night(joined: true);
+        nights.Setup(handler => handler.HandleAsync(Slug, It.IsAny<CancellationToken>())).ReturnsAsync(new EventDetailResponse
+        {
+            Slug = night.Slug,
+            Title = night.Title,
+            Date = night.Date,
+            Time = night.Time,
+            Lifecycle = night.Lifecycle,
+            Config = night.Config,
+            MyParticipant = night.MyParticipant,
+            Participants = night.Participants,
+            Winners = [new EventWinnerResponse { MovieId = MovieId, PickMethod = pickMethod }]
+        });
+        var movies = MoviesOfTheNight(
+            new MovieWithScoreResponse { Id = MovieId, Title = "Heat" },
+            new MovieWithScoreResponse { Id = "movie-2", Title = "Ronin", ExcludedFromWheel = true });
+
+        var card = await ReadTools().GetNightAsync(nights.Object, movies.Object, Mock.Of<IGetLetterboxdRatingHandler>(), Slug);
+
+        Assert.Equal(wonBy, card.Movies[0].WonBy);
+        Assert.Equal(1, card.DrawPool);
+    }
+
+    private static Mock<IListMoviesForEventHandler> MoviesOfTheNight(params MovieWithScoreResponse[] proposed)
+    {
+        var movies = new Mock<IListMoviesForEventHandler>();
+        movies
+            .Setup(h => h.HandleAsync(Slug, AssistantToolContext.Language, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(proposed);
+        return movies;
     }
 
     [Fact]
@@ -458,5 +502,148 @@ public sealed class AssistantMcpToolsTests
 
         Assert.StartsWith("The user has not joined this movie night.", error.Message);
         handler.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task CreateNight_CreatesItInTheUsersNameWithinTheGroup_AndShowsItsCardWithTheOtherMembers()
+    {
+        var creator = new Mock<ICreateEventHandler>();
+        CreateEventRequest? sent = null;
+        creator
+            .Setup(h => h.HandleAsync(It.IsAny<CreateEventRequest>(), UserId, It.IsAny<CancellationToken>()))
+            .Callback<CreateEventRequest, string?, CancellationToken>((request, _, _) => sent = request)
+            .ReturnsAsync(new CreateEventResponse { Slug = Slug });
+        var groups = new Mock<IGetFriendGroupHandler>();
+        groups.Setup(h => h.HandleAsync(UserId, GroupId, It.IsAny<CancellationToken>())).ReturnsAsync(new FriendGroupDetailResponse
+        {
+            Id = GroupId,
+            Name = "Ciné du jeudi",
+            Members =
+            [
+                new FriendGroupMemberResponse { UserId = UserId, DisplayName = "Adrien" },
+                new FriendGroupMemberResponse { UserId = "user-2", DisplayName = "Léa" },
+                new FriendGroupMemberResponse { UserId = "user-3", DisplayName = "Tom" }
+            ]
+        });
+
+        var card = await ActionTools().CreateNightAsync(
+            creator.Object, groups.Object, MoviesOfTheNight().Object, Mock.Of<IGetLetterboxdRatingHandler>(),
+            "  Soirée du 26  ", " 2026-12-26 ", "21:00", $" {GroupId} ");
+
+        Assert.NotNull(sent);
+        Assert.Equal("Soirée du 26", sent.Title);
+        Assert.Equal("2026-12-26", sent.Date);
+        Assert.Equal("21:00", sent.Time);
+        Assert.Equal(GroupId, sent.GroupId);
+        Assert.Equal(Slug, card.Slug);
+        Assert.NotNull(card.Group);
+        Assert.Equal("Ciné du jeudi", card.Group.Name);
+        Assert.Equal(["Léa", "Tom"], card.Group.Members);
+        Assert.Contains(Slug, card.Url);
+    }
+
+    [Fact]
+    public async Task CreateNight_WithoutAGroup_ShowsNoGroup()
+    {
+        var creator = new Mock<ICreateEventHandler>();
+        creator
+            .Setup(h => h.HandleAsync(It.Is<CreateEventRequest>(request => request.GroupId == null), UserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CreateEventResponse { Slug = Slug });
+        var groups = new Mock<IGetFriendGroupHandler>();
+
+        var card = await ActionTools().CreateNightAsync(
+            creator.Object, groups.Object, MoviesOfTheNight().Object, Mock.Of<IGetLetterboxdRatingHandler>(),
+            "Soirée du 26", "2026-12-26", "21:00", "  ");
+
+        Assert.Null(card.Group);
+        groups.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task CreateNight_InAGroupTheUserCannotRead_CreatesNothing()
+    {
+        var creator = new Mock<ICreateEventHandler>();
+        var groups = new Mock<IGetFriendGroupHandler>();
+        groups.Setup(h => h.HandleAsync(UserId, GroupId, It.IsAny<CancellationToken>())).ThrowsAsync(Errors.FriendGroupNotFound());
+
+        await Assert.ThrowsAsync<McpException>(() => ActionTools().CreateNightAsync(
+            creator.Object, groups.Object, MoviesOfTheNight().Object, Mock.Of<IGetLetterboxdRatingHandler>(),
+            "Soirée du 26", "2026-12-26", "21:00", GroupId));
+
+        creator.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("Soirée", "26/12/2026", "21:00")]
+    [InlineData("Soirée", "2026-12-26", "21h")]
+    [InlineData("   ", "2026-12-26", "21:00")]
+    public async Task CreateNight_RefusesAMalformedNightBeforeCreatingIt(string title, string date, string time)
+    {
+        var creator = new Mock<ICreateEventHandler>();
+
+        await Assert.ThrowsAsync<McpException>(() => ActionTools().CreateNightAsync(
+            creator.Object, Mock.Of<IGetFriendGroupHandler>(), MoviesOfTheNight().Object, Mock.Of<IGetLetterboxdRatingHandler>(),
+            title, date, time));
+
+        creator.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task CreateNight_IsRefusedToAConnectionThatOnlyReads()
+    {
+        SignInWith(AssistantScopes.Read);
+        var creator = new Mock<ICreateEventHandler>();
+
+        var error = await Assert.ThrowsAsync<McpException>(() => ActionTools().CreateNightAsync(
+            creator.Object, Mock.Of<IGetFriendGroupHandler>(), MoviesOfTheNight().Object, Mock.Of<IGetLetterboxdRatingHandler>(),
+            "Soirée du 26", "2026-12-26", "21:00"));
+
+        Assert.StartsWith("The user only allowed reading.", error.Message);
+        creator.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task DrawWinner_DrawsTheNextWinnerThenTellsTheParticipants_AndShowsTheCard()
+    {
+        var wheel = new Mock<ILaunchWheelHandler>(MockBehavior.Strict);
+        var announce = new Mock<IAnnounceWheelWinnerHandler>(MockBehavior.Strict);
+        var order = new MockSequence();
+        wheel.InSequence(order).Setup(h => h.HandleAsync(Slug, 1, It.IsAny<CancellationToken>())).ReturnsAsync(new WheelResponse());
+        announce.InSequence(order).Setup(h => h.HandleAsync(Slug, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        var card = await ActionTools().DrawWinnerAsync(
+            wheel.Object, announce.Object, MoviesOfTheNight(new MovieWithScoreResponse { Id = MovieId, Title = "Heat" }).Object,
+            Mock.Of<IGetLetterboxdRatingHandler>(), Slug);
+
+        Assert.Equal("draw", Assert.Single(card.Movies).WonBy);
+        wheel.VerifyAll();
+        announce.VerifyAll();
+    }
+
+    [Fact]
+    public async Task DrawWinner_TellsNobodyWhenTheDrawIsRefused()
+    {
+        var wheel = new Mock<ILaunchWheelHandler>();
+        wheel.Setup(h => h.HandleAsync(Slug, It.IsAny<int?>(), It.IsAny<CancellationToken>())).ThrowsAsync(Errors.HostOnly());
+        var announce = new Mock<IAnnounceWheelWinnerHandler>();
+
+        var error = await Assert.ThrowsAsync<McpException>(() => ActionTools().DrawWinnerAsync(
+            wheel.Object, announce.Object, MoviesOfTheNight().Object, Mock.Of<IGetLetterboxdRatingHandler>(), Slug));
+
+        Assert.IsType<MoviePickerException>(error.InnerException, exactMatch: false);
+        announce.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task DrawWinner_IsRefusedToAConnectionThatOnlyReads()
+    {
+        SignInWith(AssistantScopes.Read);
+        var wheel = new Mock<ILaunchWheelHandler>();
+
+        var error = await Assert.ThrowsAsync<McpException>(() => ActionTools().DrawWinnerAsync(
+            wheel.Object, Mock.Of<IAnnounceWheelWinnerHandler>(), MoviesOfTheNight().Object, Mock.Of<IGetLetterboxdRatingHandler>(), Slug));
+
+        Assert.StartsWith("The user only allowed reading.", error.Message);
+        wheel.VerifyNoOtherCalls();
     }
 }

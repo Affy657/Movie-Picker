@@ -96,9 +96,15 @@ describe('AssistantsPage', () => {
     const reads = screen.getByRole('list', { name: 'Lire' });
     expect(within(reads).getAllByRole('listitem')).toHaveLength(4);
     const acts = screen.getByRole('list', { name: 'Agir en votre nom, si vous l’autorisez' });
-    expect(within(acts).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(acts).getAllByRole('listitem')).toHaveLength(6);
     expect(
       within(acts).getByText('Noter le film d’une soirée terminée, de 0,5 à 5 étoiles')
+    ).toBeVisible();
+    expect(
+      within(acts).getByText('Créer une soirée, seul ou dans un de vos groupes')
+    ).toBeVisible();
+    expect(
+      within(acts).getByText('Lancer le tirage d’une soirée dont vous êtes l’hôte')
     ).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Ce que l’assistant peut faire' })).toBeVisible();
     expect(screen.getByText(/L’assistant vous demande avant chaque action/)).toBeVisible();
