@@ -10,7 +10,7 @@ public sealed class SessionWindowTests
     [Fact]
     public void IssuedAt_FreshSession_IsItsCreation()
     {
-        Assert.Equal(Created, SessionWindow.IssuedAt(Created, Created + AuthConstants.SessionLifetime));
+        Assert.Equal(Created, SessionWindow.IssuedAt(Created, Created + SessionWindow.SlidingLifetime));
     }
 
     [Fact]
@@ -18,13 +18,13 @@ public sealed class SessionWindowTests
     {
         var renewedAt = Created.AddDays(16);
 
-        Assert.Equal(renewedAt, SessionWindow.IssuedAt(Created, renewedAt + AuthConstants.SessionLifetime));
+        Assert.Equal(renewedAt, SessionWindow.IssuedAt(Created, renewedAt + SessionWindow.SlidingLifetime));
     }
 
     [Fact]
     public void SlidingRenewals_NeverExtendTheWindowBeyondTheSessionLifetime()
     {
-        var expires = Created + AuthConstants.SessionLifetime;
+        var expires = Created + SessionWindow.SlidingLifetime;
         var now = Created;
 
         for (var day = 0; day < 200; day++)
@@ -36,7 +36,7 @@ public sealed class SessionWindowTests
             if (remaining < elapsed)
                 expires = now + (expires - issued);
 
-            Assert.True(expires - now <= AuthConstants.SessionLifetime);
+            Assert.True(expires - now <= SessionWindow.SlidingLifetime);
         }
     }
 

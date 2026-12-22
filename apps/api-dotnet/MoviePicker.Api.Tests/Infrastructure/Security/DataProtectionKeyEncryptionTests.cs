@@ -142,6 +142,7 @@ public sealed class DataProtectionKeyEncryptionTests
     public void TheDecryptorTypeName_NeverChanges_BecauseTheStoredKeysNameIt()
     {
         Assert.Equal("MoviePicker.Api.Infrastructure.Security.AesGcmXmlDecryptor", typeof(AesGcmXmlDecryptor).FullName);
+        Assert.Equal("MoviePicker.Api", typeof(AesGcmXmlDecryptor).Assembly.GetName().Name);
     }
 
     private sealed class MemoryKeyRing : IXmlRepository

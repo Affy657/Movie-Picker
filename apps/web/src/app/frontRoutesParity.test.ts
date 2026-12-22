@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import frontRoutesSource from '../../../api-dotnet/MoviePicker.Api/Application/FrontRoutes.cs?raw';
+import frontRoutesSource from '../../../api-dotnet/MoviePicker.Api.Application/FrontRoutes.cs?raw';
 import { SENSITIVE_QUERY_PARAMETERS } from '@/shared/utils/sensitiveUrl';
 import { ENTRY_ORIGIN_QUERY_PARAM } from '@/shared/analytics/entryOrigin';
 import { GUEST_RETURN_PARAM } from '@/shared/utils/guestReturnLink';

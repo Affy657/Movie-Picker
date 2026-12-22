@@ -8,7 +8,7 @@ import { REMOVED_FIELDS, removePhoto } from '../remove-photo.mjs';
 
 const MONGO_DOCUMENTS_DIR = resolve(
   import.meta.dirname,
-  '../../apps/api-dotnet/MoviePicker.Api/Infrastructure/Persistence/Mongo'
+  '../../apps/api-dotnet/MoviePicker.Api.Infrastructure/Persistence/Mongo'
 );
 const DATABASE = `remove_photo_${randomBytes(4).toString('hex')}`;
 const URI_INSIDE_THE_CONTAINER = 'mongodb://127.0.0.1:27017/?directConnection=true';

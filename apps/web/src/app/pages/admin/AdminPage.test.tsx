@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
-import accountSearchSource from '../../../../../api-dotnet/MoviePicker.Api/Domain/Admin/AdminAccountSearch.cs?raw';
+import accountSearchSource from '../../../../../api-dotnet/MoviePicker.Api.Domain/Admin/AdminAccountSearch.cs?raw';
 import { ADMIN_ACCOUNT_SEARCH_MAX_LENGTH } from '@/app/pages/admin/adminApi';
 import progressStyles from '@/shared/components/ProgressBar.module.css';
 import {

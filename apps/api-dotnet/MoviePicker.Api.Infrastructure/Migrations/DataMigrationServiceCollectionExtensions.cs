@@ -14,7 +14,6 @@ public static class DataMigrationServiceCollectionExtensions
         services.AddScoped<IDataMigration, BackfillEventRecapSlugMigration>();
         services.AddScoped<IDataMigration, RewriteLegacyPosterPathsMigration>();
         services.AddScoped<IDataMigration, ConfirmProviderVouchedAddressesMigration>();
-        services.AddScoped<IDataMigration, SealDataProtectionKeysMigration>();
         services.AddHostedService<DataMigrationRunner>();
         return services;
     }

@@ -3,7 +3,7 @@ import { fr as baseFr } from './locales/fr';
 import { en as baseEn } from './locales/en';
 import { techFr } from './locales/techFr';
 import { techEn } from './locales/techEn';
-import errorCodesSource from '../../../../api-dotnet/MoviePicker.Api/Domain/Exceptions/ErrorCodes.cs?raw';
+import errorCodesSource from '../../../../api-dotnet/MoviePicker.Api.Domain/Exceptions/ErrorCodes.cs?raw';
 import familiarFrenchSource from '../../../../api-dotnet/MoviePicker.Api.Tests/Application/familiar-french.json?raw';
 
 const fr = { ...baseFr, tech: techFr };

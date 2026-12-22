@@ -43,7 +43,7 @@ public sealed class SessionCookieRenewalTests : IClassFixture<MoviePickerApplica
             Builders<BsonDocument>.Filter.Eq("userId", userId),
             Builders<BsonDocument>.Update
                 .Set("createdAtUtc", signedInAt)
-                .Set("expiresAtUtc", signedInAt.Add(AuthConstants.SessionLifetime)));
+                .Set("expiresAtUtc", signedInAt.Add(SessionWindow.SlidingLifetime)));
         _factory.Services.GetRequiredService<AuthTicketCache>().InvalidateUser(userId);
     }
 
@@ -128,7 +128,7 @@ public sealed class SessionCookieRenewalTests : IClassFixture<MoviePickerApplica
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var cookie = SessionCookieOf(response);
         Assert.NotNull(cookie);
-        Assert.True(cookie.Expires >= DateTimeOffset.UtcNow.Add(AuthConstants.SessionLifetime).AddMinutes(-5));
+        Assert.True(cookie.Expires >= DateTimeOffset.UtcNow.Add(SessionWindow.SlidingLifetime).AddMinutes(-5));
     }
 
     [Fact]

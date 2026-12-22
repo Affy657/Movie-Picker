@@ -5,14 +5,15 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const apiDir = join(root, 'apps', 'api-dotnet', 'MoviePicker.Api');
+const apiDir = join(root, 'apps', 'api-dotnet');
+const API_PROJECT_FILE = /^MoviePicker\.Api(\.(Domain|Application|Infrastructure))?[\\/]/;
 const policies = readFileSync(
   join(root, 'infra', 'terraform', 'modules', 'monitoring', 'main.tf'),
   'utf8'
 );
 
 const apiSources = readdirSync(apiDir, { recursive: true })
-  .filter((file) => file.endsWith('.cs') && !/[\\/](bin|obj)[\\/]/.test(file))
+  .filter((file) => API_PROJECT_FILE.test(file) && file.endsWith('.cs') && !/[\\/](bin|obj)[\\/]/.test(file))
   .map((file) => readFileSync(join(apiDir, file), 'utf8'));
 
 const alertedTemplates = [...policies.matchAll(/OriginalFormat\}\\"=\\"([^"\\]+)\\"/g)].map(

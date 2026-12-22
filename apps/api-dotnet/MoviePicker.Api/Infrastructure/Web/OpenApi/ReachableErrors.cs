@@ -1,8 +1,10 @@
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
+using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Infrastructure.Persistence.Mongo;
 
 namespace MoviePicker.Api.Infrastructure.Web.OpenApi;
 
@@ -10,9 +12,9 @@ public sealed record ErrorReason(int Status, string Reason);
 
 public sealed class ReachableErrors
 {
-    private static readonly Lazy<ReachableErrors> ApiInstance = new(() => new ReachableErrors(typeof(ReachableErrors).Assembly));
+    private static readonly Lazy<ReachableErrors> ApiInstance = new(() => new ReachableErrors(typeof(ReachableErrors).Assembly, typeof(MoviePickerOptions).Assembly, typeof(MongoRepositoryRegistration).Assembly, typeof(Errors).Assembly));
 
-    private readonly Assembly _assembly;
+    private readonly HashSet<Assembly> _assemblies;
     private readonly Type[] _types;
     private readonly HashSet<string> _codes;
     private readonly Dictionary<MethodBase, ErrorReason?> _factories = [];
@@ -20,10 +22,10 @@ public sealed class ReachableErrors
     private readonly Dictionary<MethodBase, IReadOnlySet<ErrorReason>> _closures = [];
     private readonly Lock _gate = new();
 
-    public ReachableErrors(Assembly assembly)
+    public ReachableErrors(params Assembly[] assemblies)
     {
-        _assembly = assembly;
-        _types = assembly.GetTypes();
+        _assemblies = [.. assemblies];
+        _types = [.. assemblies.SelectMany(assembly => assembly.GetTypes())];
         _codes = [.. ServedValues.StringConstantsOf(typeof(ErrorCodes))];
     }
 
@@ -103,7 +105,7 @@ public sealed class ReachableErrors
         }
     }
 
-    private bool Owns(MethodBase method) => method.Module.Assembly == _assembly;
+    private bool Owns(MethodBase method) => _assemblies.Contains(method.Module.Assembly);
 
     private static MethodBase Definition(MethodBase method) =>
         method.Module.ResolveMethod(method.MetadataToken) ?? method;

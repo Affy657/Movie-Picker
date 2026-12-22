@@ -21,7 +21,7 @@ export const TECH_POINTS: readonly TechPoint[] = [
     facts: PROBLEM_SOLUTION_CHECK,
     code: [
       'apps/api-dotnet/MoviePicker.Api.IntegrationTests/EventCapacityRaceTests.cs',
-      'apps/api-dotnet/MoviePicker.Api/Application/UseCases/EventViewTag/EventViewTagHandler.cs',
+      'apps/api-dotnet/MoviePicker.Api.Application/UseCases/EventViewTag/EventViewTagHandler.cs',
     ],
   },
   {

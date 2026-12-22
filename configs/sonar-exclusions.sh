@@ -94,6 +94,6 @@ COV_EXCL=$(sonar_join \
   'apps/api-dotnet/**/Configuration/**' \
   'apps/api-dotnet/**/Persistence/Mongo/*Document.cs' \
   'apps/api-dotnet/**/Persistence/Mongo/Mongo*.cs' \
-  'apps/api-dotnet/**/Infrastructure/Posters/MongoPosterImageStore.cs' \
+  'apps/api-dotnet/**/Posters/MongoPosterImageStore.cs' \
   'apps/api-dotnet/**/BackgroundServices/**'
 )

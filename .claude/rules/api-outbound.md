@@ -1,7 +1,7 @@
 ---
 paths:
-  - "apps/api-dotnet/**/Infrastructure/Web/Outbound*.cs"
-  - "apps/api-dotnet/**/Infrastructure/{Tmdb,Email,Push,Letterboxd,DoesTheDogDie,MovieOfTheNight,Google,GitHub,Posters}/**/*.cs"
+  - "apps/api-dotnet/MoviePicker.Api.Infrastructure/Web/Outbound*.cs"
+  - "apps/api-dotnet/MoviePicker.Api.Infrastructure/{Tmdb,Email,Push,Letterboxd,DoesTheDogDie,MovieOfTheNight,Google,GitHub,Posters}/**/*.cs"
 ---
 
 # Appels sortants

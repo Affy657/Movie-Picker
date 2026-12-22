@@ -614,7 +614,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPasskeyCeremony, Fido2PasskeyCeremony>();
 
         var handlerNamespace = "MoviePicker.Api.Application.UseCases";
-        var types = typeof(ServiceCollectionExtensions).Assembly.GetTypes()
+        var types = typeof(MoviePickerOptions).Assembly.GetTypes()
             .Where(t => t is { IsClass: true, IsAbstract: false }
                         && t.Namespace is not null
                         && t.Namespace.StartsWith(handlerNamespace, StringComparison.Ordinal)
