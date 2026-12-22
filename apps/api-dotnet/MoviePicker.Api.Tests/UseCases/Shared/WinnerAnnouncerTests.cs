@@ -202,7 +202,7 @@ public sealed class WinnerAnnouncerTests
 
         await AnnounceAsync(_sut, Soiree, "Winner", WinnerPickMethod.Wheel, pickedBy: null);
 
-        Assert.Equal(UserNotificationType.MoviePicked, Assert.Single(_outbox.Pending).Inbox.Type);
+        Assert.Equal(UserNotificationType.MoviePicked, Assert.Single(_outbox.Pending()).Inbox.Type);
         _pushSender.Verify(s => s.SendAsync(It.IsAny<PushSubscription>(), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -230,6 +230,6 @@ public sealed class WinnerAnnouncerTests
         await AnnounceAsync(_sut, Soiree, "Winner", WinnerPickMethod.Manual, pickedBy: null);
 
         _notifications.Verify(n => n.AddAsync(It.IsAny<UserNotification>(), It.IsAny<CancellationToken>()), Times.Never);
-        Assert.Single(_outbox.Pending);
+        Assert.Single(_outbox.Pending());
     }
 }

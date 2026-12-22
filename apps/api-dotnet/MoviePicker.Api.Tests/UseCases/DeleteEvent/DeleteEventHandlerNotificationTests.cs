@@ -105,7 +105,7 @@ public sealed class DeleteEventHandlerNotificationTests
 
         await _sut.HandleAsync("creator", "evt1");
 
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
         _notifications.Verify(n => n.AddAsync(It.Is<UserNotification>(u => u.Type == UserNotificationType.MovieAdded), It.IsAny<CancellationToken>()), Times.Never);
         _notifications.Verify(
             n => n.AddAsync(It.Is<UserNotification>(u => u.UserId == "u2" && u.Type == UserNotificationType.EventDeleted), It.IsAny<CancellationToken>()),
