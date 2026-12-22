@@ -4,6 +4,8 @@ namespace MoviePicker.Api.Application.Ports;
 
 public sealed record QueuedNotification
 {
+    public static readonly DateTimeOffset NeverDue = DateTimeOffset.MaxValue;
+
     public string Id { get; init; } = string.Empty;
 
     public required string EventId { get; init; }
@@ -47,6 +49,8 @@ public interface INotificationOutboxRepository
     Task<QueuedNotification?> ClaimNextDueAsync(DateTimeOffset now, TimeSpan lease, CancellationToken ct = default);
 
     Task PostponeAsync(string id, DateTimeOffset availableAt, string? lastError = null, CancellationToken ct = default);
+
+    Task RecordLastErrorAsync(string id, string lastError, CancellationToken ct = default);
 
     Task MarkFailedAsync(string id, DateTimeOffset failedAt, int attempts, CancellationToken ct = default);
 

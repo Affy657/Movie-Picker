@@ -1,5 +1,6 @@
 using Moq;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
@@ -202,6 +203,45 @@ public sealed class EventAudienceNotifierTests
 
         _notifications.Verify(n => n.AddAsync(It.IsAny<UserNotification>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.Single(_outbox.Pending());
+    }
+
+    [Fact]
+    public async Task SendAsync_Fails_NamesWhyOnTheEntryLeftForThePass()
+    {
+        _participants.Setup(r => r.ListByEventIdAsync("evt1", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException("server selection"));
+
+        await _sut.SendAsync(await _sut.QueueForParticipantsAsync(Message, exceptUserId: null));
+
+        var pending = Assert.Single(_outbox.Pending());
+        Assert.Equal(
+            (NotificationFailures.Timeout, 0, QueuedAt + EventAudienceNotifier.InlineDeliveryLease),
+            (pending.LastError, pending.Attempts, pending.AvailableAt));
+    }
+
+    [Fact]
+    public async Task SendAsync_Fails_AndCannotNameWhy_StillNeverReachesTheCaller()
+    {
+        var outbox = new Mock<INotificationOutboxRepository>();
+        outbox.Setup(o => o.GetAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException("down"));
+        outbox.Setup(o => o.RecordLastErrorAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException("still down"));
+        HasUsers(new User { Id = "u1", NotificationPreferences = OptedIn });
+        var sut = TestAudienceNotifier.Over(
+            _participants.Object, _users.Object, _subscriptions.Object, _sender.Object, _notifications.Object, outbox.Object);
+
+        await sut.SendAsync(new QueuedNotification
+        {
+            Id = "q1",
+            EventId = "evt1",
+            RecipientUserIds = ["u1"],
+            Inbox = Message.Inbox,
+            Push = Message.Push,
+            CreatedAt = QueuedAt,
+            AvailableAt = QueuedAt
+        });
+
+        outbox.Verify(o => o.RecordLastErrorAsync("q1", NotificationFailures.Timeout, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

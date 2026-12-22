@@ -13,6 +13,8 @@ public interface IResendFailedNotificationHandler
 
 public sealed class ResendFailedNotificationHandler : IResendFailedNotificationHandler
 {
+    public const string EventGoneCause = "event_gone";
+
     private readonly INotificationOutboxRepository _outbox;
     private readonly IEventRepository _events;
     private readonly IAdminAuditJournal _journal;
@@ -36,13 +38,10 @@ public sealed class ResendFailedNotificationHandler : IResendFailedNotificationH
     public async Task HandleAsync(string adminUserId, string notificationId, AdminNotificationDecisionRequest request, CancellationToken ct = default)
     {
         var failed = await ListFailedNotificationsHandler.FailedAsync(_outbox, notificationId, ct);
-        if (failed.Inbox.EventId is { } nightId && (await _events.ListByIdsAsync([nightId], ct)).Count == 0)
-        {
-            await _outbox.DeleteFailedAsync(failed.Id, ct);
-            throw Errors.NotificationEventGone();
-        }
-
         var now = _clock.GetUtcNow();
+        if (failed.Inbox.EventId is { } nightId)
+            await RefuseWhenTheNightIsNoLongerAheadAsync(adminUserId, failed, nightId, request.Note, now, ct);
+
         QueuedNotification? requeued = null;
         await _journal.RecordAsync(
             new AdminAuditRecord(adminUserId, AdminAction.AdminNotificationResent, Reason: ModerationAuditReason.OfNotification(failed, request.Note)),
@@ -55,5 +54,29 @@ public sealed class ResendFailedNotificationHandler : IResendFailedNotificationH
             ct);
 
         await _audience.SendAsync(requeued);
+    }
+
+    private async Task RefuseWhenTheNightIsNoLongerAheadAsync(
+        string adminUserId,
+        QueuedNotification failed,
+        string nightId,
+        string? note,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        var found = await _events.ListByIdsAsync([nightId], ct);
+        if (found.Count == 0)
+        {
+            await DismissFailedNotificationHandler.DropAsync(
+                _journal,
+                _outbox,
+                adminUserId,
+                failed,
+                ModerationAuditReason.OfNotification(failed, note, EventGoneCause),
+                ct);
+            throw Errors.NotificationEventGone();
+        }
+        if (found[0].HasStarted(now))
+            throw Errors.NotificationEventPast();
     }
 }

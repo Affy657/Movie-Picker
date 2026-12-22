@@ -60,13 +60,25 @@ public sealed class MongoNotificationOutboxRepository : INotificationOutboxRepos
             cancellationToken: ct);
     }
 
+    public async Task RecordLastErrorAsync(string id, string lastError, CancellationToken ct = default)
+    {
+        if (!ObjectId.TryParse(id, out _))
+            return;
+        await _collection.UpdateOneAsync(
+            Pending & Filter.Eq(x => x.Id, id),
+            Update.Set(x => x.LastError, lastError),
+            cancellationToken: ct);
+    }
+
     public async Task MarkFailedAsync(string id, DateTimeOffset failedAt, int attempts, CancellationToken ct = default)
     {
         if (!ObjectId.TryParse(id, out _))
             return;
         await _collection.UpdateOneAsync(
             Filter.Eq(x => x.Id, id),
-            Update.Set(x => x.FailedAt, failedAt.UtcDateTime).Set(x => x.Attempts, attempts),
+            Update.Set(x => x.FailedAt, failedAt.UtcDateTime)
+                .Set(x => x.Attempts, attempts)
+                .Set(x => x.AvailableAt, QueuedNotification.NeverDue.UtcDateTime),
             cancellationToken: ct);
     }
 

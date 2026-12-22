@@ -165,6 +165,39 @@ public abstract class NotificationOutboxContract
     }
 
     [Fact]
+    public async Task MarkFailedAsync_PushesTheEntryPastEveryDueDate()
+    {
+        var queued = await Outbox.AddAsync(Queued(NewEventId(), new DateTimeOffset(2003, 7, 1, 12, 0, 0, TimeSpan.Zero)));
+        try
+        {
+            await Outbox.MarkFailedAsync(queued.Id, NeverDueDuringTheTests, 6);
+
+            Assert.Equal(QueuedNotification.NeverDue, (await Outbox.GetAsync(queued.Id))?.AvailableAt);
+        }
+        finally
+        {
+            await Outbox.DeleteAsync(queued.Id);
+        }
+    }
+
+    [Fact]
+    public async Task RecordLastErrorAsync_NamesWhyAnEntryStillWaits_WithoutMovingIt()
+    {
+        var queued = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));
+        try
+        {
+            await Outbox.RecordLastErrorAsync(queued.Id, "unreachable");
+
+            var reloaded = await Outbox.GetAsync(queued.Id);
+            Assert.Equal(("unreachable", NeverDueDuringTheTests, 0), (reloaded?.LastError, reloaded?.AvailableAt, reloaded?.Attempts));
+        }
+        finally
+        {
+            await Outbox.DeleteAsync(queued.Id);
+        }
+    }
+
+    [Fact]
     public async Task ListFailedAsync_ListsOnlyTheFailedEntries_LastFailedFirst()
     {
         var failedAt = new DateTimeOffset(2004, 6, 1, 12, 0, 0, TimeSpan.Zero);

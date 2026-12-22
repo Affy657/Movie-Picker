@@ -18,7 +18,7 @@ type AdminRemovePhoto = ApiSchemas['AdminRemovePhotoRequest'];
 type AdminSuspendAccount = ApiSchemas['AdminSuspendAccountRequest'];
 
 export type PhotoRule = AdminRemovePhoto['rule'];
-export type NotificationType = AdminFailedNotification['type'];
+type NotificationType = AdminFailedNotification['type'];
 export type AccountRule = AdminSuspendAccount['rule'];
 
 export type AdminDecision<Rule extends AccountRule> = { rule: Rule; note: string };

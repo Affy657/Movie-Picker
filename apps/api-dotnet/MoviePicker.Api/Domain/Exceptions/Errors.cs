@@ -426,6 +426,9 @@ public static class Errors
     public static ConflictException NotificationEventGone() =>
         new("The movie night of this notification no longer exists: the notification was dropped", ErrorCodes.NotificationEventGone);
 
+    public static ConflictException NotificationEventPast() =>
+        new("The movie night of this notification has already started: resending it would only bring stale news", ErrorCodes.NotificationEventPast);
+
     public static BadRequestException UnknownModerationRule() =>
         new("This moderation rule does not exist", ErrorCodes.ValidationFailed);
 

@@ -451,9 +451,9 @@ describe('AdminPage moderation', () => {
       await waitFor(() => expect(calls.audit.length).toBeGreaterThan(readsBefore.audit));
     });
 
-    it('says why a notification could not be resent, and reads the list again', async () => {
+    it('keeps saying why a notification could not be resent once the list read again has dropped it', async () => {
       openConsole(
-        withFailedNotifications(ALIEN),
+        failedNotifications(() => ({ items: decisions.length === 0 ? [ALIEN] : [] })),
         decided(() => apiErrorJson(409, 'notification_event_gone'))
       );
       const user = userEvent.setup();
@@ -463,12 +463,54 @@ describe('AdminPage moderation', () => {
       const readsBefore = calls.notifications;
       await user.click(resend);
 
-      expect(
-        await screen.findByText(
-          'La soirée de cette notification n’existe plus : la notification a été écartée.'
-        )
-      ).toBeInTheDocument();
       await waitFor(() => expect(calls.notifications).toBeGreaterThan(readsBefore));
+      await waitFor(() =>
+        expect(screen.queryByText('Film proposé, Soirée horreur')).not.toBeInTheDocument()
+      );
+      const todo = section('À traiter');
+      expect(within(todo).getByRole('alert')).toHaveTextContent(
+        'La soirée de cette notification n’existe plus : la notification a été écartée.'
+      );
+      await user.click(within(todo).getByRole('button', { name: 'Fermer' }));
+      expect(within(todo).queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('refuses to resend a notification about a night that has started, and says so above the list', async () => {
+      openConsole(
+        withFailedNotifications(ALIEN),
+        decided(() => apiErrorJson(409, 'notification_event_past'))
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await user.click(await screen.findByRole('button', { name: 'Relancer' }));
+
+      const todo = section('À traiter');
+      expect(await within(todo).findByRole('alert')).toHaveTextContent(
+        'La soirée de cette notification a déjà commencé : la relancer ne servirait plus à rien.'
+      );
+      expect(within(reportRow('Film proposé, Soirée horreur')).queryByRole('alert')).toBeNull();
+    });
+
+    it('clears the reason a resend failed when the next resend starts', async () => {
+      let answer = () => apiErrorJson(409, 'notification_not_failed');
+      openConsole(
+        withFailedNotifications(ALIEN),
+        decided(() => answer())
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await user.click(await screen.findByRole('button', { name: 'Relancer' }));
+      const todo = section('À traiter');
+      await within(todo).findByRole('alert');
+      answer = () => new HttpResponse(null, { status: 204 });
+      await user.click(
+        within(reportRow('Film proposé, Soirée horreur')).getByRole('button', { name: 'Relancer' })
+      );
+
+      await waitFor(() => expect(decisions).toHaveLength(2));
+      expect(within(todo).queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('asks for a fresh passkey before resending when the action window is over', async () => {
@@ -535,6 +577,11 @@ describe('AdminPage moderation', () => {
         audit(() =>
           buildAdminAuditPage([
             buildAdminAuditEntry({
+              seq: 3,
+              action: 'admin_notification_dismissed',
+              reason: 'notification=n3 type=movieadded event=e2 cause=event_gone',
+            }),
+            buildAdminAuditEntry({
               seq: 2,
               action: 'admin_notification_dismissed',
               reason: 'notification=n1 type=eventdatechanged event=e1',
@@ -550,9 +597,10 @@ describe('AdminPage moderation', () => {
 
       renderAdmin();
 
-      await screen.findByText('Notification écartée');
+      await screen.findAllByText('Notification écartée');
       const journal = section('Journal');
       expect(within(journal).getByText('Date changée')).toBeInTheDocument();
+      expect(within(journal).getByText('Film proposé, Soirée supprimée')).toBeInTheDocument();
       expect(within(journal).getByText('Notification relancée')).toBeInTheDocument();
       expect(within(journal).getByText('Film proposé')).toBeInTheDocument();
       expect(within(journal).getByText('Note : deuxième essai')).toBeInTheDocument();

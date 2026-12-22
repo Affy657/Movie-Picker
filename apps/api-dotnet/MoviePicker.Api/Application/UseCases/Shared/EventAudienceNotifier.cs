@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.UseCases.Shared;
@@ -75,6 +76,7 @@ public sealed class EventAudienceNotifier
                 "{Type} notification for movie night {EventId} stays in the outbox until the next pass",
                 queued.Inbox.Type,
                 queued.EventId);
+            await RecordWhyItWaitsAsync(queued, ex);
         }
     }
 
@@ -111,6 +113,18 @@ public sealed class EventAudienceNotifier
                 AvailableAt = now + InlineDeliveryLease
             },
             ct);
+    }
+
+    private async Task RecordWhyItWaitsAsync(QueuedNotification queued, Exception failure)
+    {
+        try
+        {
+            await _outbox.RecordLastErrorAsync(queued.Id, NotificationFailures.CodeOf(failure), CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "{Type} notification for movie night {EventId} waits without its cause", queued.Inbox.Type, queued.EventId);
+        }
     }
 
     private async Task<IReadOnlyList<string>> NotifiableRecipientsAsync(QueuedNotification queued, CancellationToken ct)

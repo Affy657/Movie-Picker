@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, X } from 'lucide-react';
 import clsx from 'clsx';
 import { ROUTES } from '@/app/routes';
 import { apiUrl } from '@/shared/api/client';
 import Button from '@/shared/components/Button';
 import CountBadge from '@/shared/components/CountBadge';
+import IconButton from '@/shared/components/IconButton';
 import InlineError from '@/shared/components/InlineError';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -134,13 +135,31 @@ function ReportRow({ report, onDecide }: Readonly<ReportRowProps>) {
 type TodoBodyProps = {
   reports: ReportsQuery;
   notifications: NotificationsQuery;
+  problem: string | null;
+  onProblem: (problem: string | null) => void;
   onDecide: (decision: ReportDecision) => void;
   onDismissNotification: (notification: AdminFailedNotification) => void;
 };
 
+function TodoProblem({ problem, onClose }: Readonly<{ problem: string; onClose: () => void }>) {
+  const { t } = useTranslation();
+  return (
+    <div className={styles.todoProblem}>
+      <p className={styles.todoError} role="alert">
+        {problem}
+      </p>
+      <IconButton size="sm" ariaLabel={t('common.close')} onClick={onClose}>
+        <X size={ICON_SIZE.md} aria-hidden />
+      </IconButton>
+    </div>
+  );
+}
+
 function TodoBody({
   reports,
   notifications,
+  problem,
+  onProblem,
   onDecide,
   onDismissNotification,
 }: Readonly<TodoBodyProps>) {
@@ -175,6 +194,7 @@ function TodoBody({
           onRetry={() => void notifications.refetch()}
         />
       ) : null}
+      {problem ? <TodoProblem problem={problem} onClose={() => onProblem(null)} /> : null}
       {nothingToHandle ? (
         <p className={styles.todoEmpty}>
           <CircleCheck size={ICON_SIZE.md} aria-hidden className={styles.todoEmptyIcon} />
@@ -191,6 +211,7 @@ function TodoBody({
               key={notification.id}
               notification={notification}
               onDismiss={onDismissNotification}
+              onProblem={onProblem}
             />
           ))}
         </ul>
@@ -237,6 +258,7 @@ export default function AdminReportsSection() {
   const notifications = useFailedNotifications();
   const [decision, setDecision] = useState<ReportDecision | null>(null);
   const [dismissal, setDismissal] = useState<AdminFailedNotification | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const count = (reports.data?.items.length ?? 0) + (notifications.data?.items.length ?? 0);
 
   return (
@@ -247,8 +269,13 @@ export default function AdminReportsSection() {
       <TodoBody
         reports={reports}
         notifications={notifications}
+        problem={problem}
+        onProblem={setProblem}
         onDecide={setDecision}
-        onDismissNotification={setDismissal}
+        onDismissNotification={(notification) => {
+          setProblem(null);
+          setDismissal(notification);
+        }}
       />
       {decision ? <DecisionDialog decision={decision} onClose={() => setDecision(null)} /> : null}
       {dismissal ? (

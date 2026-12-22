@@ -51,6 +51,24 @@ public sealed class EventTests
         Assert.Equal(EventLifecycle.Upcoming, evt.Lifecycle(now));
     }
 
+    [Theory]
+    [InlineData(17, 59, false)]
+    [InlineData(18, 0, true)]
+    public void HasStarted_FromItsStartTimeInParis(int utcHour, int utcMinute, bool expected)
+    {
+        var evt = WithSchedule("2026-06-30", "20:00");
+
+        Assert.Equal(expected, evt.HasStarted(new DateTimeOffset(2026, 6, 30, utcHour, utcMinute, 0, TimeSpan.Zero)));
+    }
+
+    [Fact]
+    public void HasStarted_UnparseableDate_NeverStarts()
+    {
+        var evt = new Event { Date = string.Empty, Time = string.Empty };
+
+        Assert.False(evt.HasStarted(DateTimeOffset.MaxValue));
+    }
+
     [Fact]
     public void Lifecycle_BeforeStart_Upcoming()
     {

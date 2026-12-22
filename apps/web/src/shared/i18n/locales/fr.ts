@@ -3840,6 +3840,8 @@ export const fr = {
     notification_not_failed: 'Cette notification est déjà repartie.',
     notification_event_gone:
       'La soirée de cette notification n’existe plus : la notification a été écartée.',
+    notification_event_past:
+      'La soirée de cette notification a déjà commencé : la relancer ne servirait plus à rien.',
     invalid_participant: 'Participant invalide pour cette soirée',
     participant_required: 'Participant requis.',
     participant_id_required: 'Le paramètre participantId est requis.',
@@ -5227,6 +5229,9 @@ export const fr = {
       photoKinds: {
         avatar: 'Photo de profil',
         banner: 'Bannière',
+      },
+      causes: {
+        event_gone: 'Soirée supprimée',
       },
       note: 'Note : {{note}}',
       unknownAction: 'Action inconnue',

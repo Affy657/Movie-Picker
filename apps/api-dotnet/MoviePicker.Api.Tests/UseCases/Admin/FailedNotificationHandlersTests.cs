@@ -209,15 +209,69 @@ public sealed class FailedNotificationHandlersTests
     }
 
     [Fact]
-    public async Task Resend_ANotificationForAGoneNight_DropsIt()
+    public async Task Resend_ANotificationForAGoneNight_DropsIt_AndJournalsTheDismissal()
     {
         var failed = await FailedAsync(["u1"], Now);
 
-        var refused = await Assert.ThrowsAsync<ConflictException>(() => Resend().HandleAsync(Admin, failed.Id, NoNote));
+        var refused = await Assert.ThrowsAsync<ConflictException>(
+            () => Resend().HandleAsync(Admin, failed.Id, new AdminNotificationDecisionRequest { Note = "deuxième essai" }));
 
         Assert.Equal(ErrorCodes.NotificationEventGone, refused.Reason);
         Assert.Null(await _outbox.GetAsync(failed.Id));
+        Assert.Equal(
+            ("admin_notification_dismissed", $"notification={failed.Id} type=movieadded event={EventId} cause=event_gone note=deuxième essai"),
+            await JournaledAsync());
+    }
+
+    [Fact]
+    public async Task Resend_ANotificationForAGoneNight_DropsItInTheJournalTransaction()
+    {
+        var failed = await FailedAsync(["u1"], Now);
+        var droppedInTransaction = new List<bool>();
+        var outbox = new Mock<INotificationOutboxRepository>();
+        outbox.Setup(o => o.GetAsync(failed.Id, It.IsAny<CancellationToken>())).ReturnsAsync(failed);
+        outbox.Setup(o => o.DeleteFailedAsync(failed.Id, It.IsAny<CancellationToken>()))
+            .Callback(() => droppedInTransaction.Add(_unitOfWork.IsExecuting))
+            .ReturnsAsync(true);
+
+        await Assert.ThrowsAsync<ConflictException>(
+            () => new ResendFailedNotificationHandler(outbox.Object, _events, Journal(), _audience, _clock).HandleAsync(Admin, failed.Id, NoNote));
+
+        Assert.Equal([true], droppedInTransaction);
+        Assert.Equal("admin_notification_dismissed", (await JournaledAsync()).Action);
+    }
+
+    [Fact]
+    public async Task Resend_ANotificationAboutANightThatHasStarted_IsRefused_AndKeepsIt()
+    {
+        await _events.AddAsync(new EventEntityBuilder()
+            .WithId(EventId)
+            .WithSlug("soiree-horreur")
+            .WithSchedule("2026-12-21", "20:30")
+            .Build());
+        var failed = await FailedAsync([await MemberAsync("lea")], Now.AddDays(-1));
+
+        var refused = await Assert.ThrowsAsync<ConflictException>(() => Resend().HandleAsync(Admin, failed.Id, NoNote));
+
+        Assert.Equal(ErrorCodes.NotificationEventPast, refused.Reason);
+        Assert.True((await _outbox.GetAsync(failed.Id))?.HasFailed);
         Assert.Empty(await _audit.ListOldestFirstAsync());
+    }
+
+    [Fact]
+    public async Task Resend_AGroupPoll_NeedsNoNight()
+    {
+        var lea = await MemberAsync("lea");
+        var failed = await FailedAsync(
+            [lea],
+            Now,
+            new UserNotification { Type = UserNotificationType.GroupPoll, GroupName = "Ciné du jeudi" },
+            eventId: "65f0c0ffee0000000000d001");
+
+        await Resend().HandleAsync(Admin, failed.Id, NoNote);
+
+        Assert.Equal("admin_notification_resent", (await JournaledAsync()).Action);
+        Assert.Null(await _outbox.GetAsync(failed.Id));
     }
 
     [Fact]

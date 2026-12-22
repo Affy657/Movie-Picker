@@ -95,7 +95,7 @@ public sealed partial class AdminEndpointsTests
     }
 
     [Fact]
-    public async Task AFailedNotificationOfAGoneNight_IsDroppedOnResend()
+    public async Task AFailedNotificationOfAGoneNight_IsDroppedOnResend_AndTheDismissalJournaled()
     {
         var (admin, _) = await AdminWithPasskeyAsync();
         var eventId = Guid.NewGuid().ToString("N")[..24];
@@ -108,6 +108,9 @@ public sealed partial class AdminEndpointsTests
 
         Assert.Equal((HttpStatusCode.Conflict, ErrorCodes.NotificationEventGone), (refused.Status, refused.Reason));
         Assert.Null(await OutboxEntryAsync(failed.Id));
+        Assert.Equal(
+            $"notification={failed.Id} type=movieadded event={eventId} cause=event_gone",
+            await JournaledReasonAsync(admin, "admin_notification_dismissed"));
     }
 
     [Fact]

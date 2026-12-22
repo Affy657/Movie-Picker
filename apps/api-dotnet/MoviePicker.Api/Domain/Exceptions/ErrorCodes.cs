@@ -147,6 +147,7 @@ public static class ErrorCodes
     public const string FailedNotificationNotFound = "failed_notification_not_found";
     public const string NotificationNotFailed = "notification_not_failed";
     public const string NotificationEventGone = "notification_event_gone";
+    public const string NotificationEventPast = "notification_event_past";
     public const string TwoFactorCodeInvalid = "two_factor_code_invalid";
     public const string TwoFactorChallengeExpired = "two_factor_challenge_expired";
     public const string TwoFactorTooManyAttempts = "two_factor_too_many_attempts";

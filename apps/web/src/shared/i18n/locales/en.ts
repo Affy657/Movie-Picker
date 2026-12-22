@@ -3789,6 +3789,8 @@ export const en: BaseLocale = {
     notification_not_failed: 'This notification is already on its way again.',
     notification_event_gone:
       'The movie night of this notification no longer exists: the notification was dropped.',
+    notification_event_past:
+      'The movie night of this notification has already started: resending it would no longer help.',
     invalid_participant: 'Invalid participant for this movie night',
     participant_required: 'Participant required.',
     participant_id_required: 'The participantId parameter is required.',
@@ -5159,6 +5161,9 @@ export const en: BaseLocale = {
       photoKinds: {
         avatar: 'Profile photo',
         banner: 'Banner',
+      },
+      causes: {
+        event_gone: 'Movie night deleted',
       },
       note: 'Note: {{note}}',
       unknownAction: 'Unknown action',

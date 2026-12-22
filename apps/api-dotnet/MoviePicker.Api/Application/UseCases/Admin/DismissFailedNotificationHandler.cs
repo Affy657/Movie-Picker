@@ -24,14 +24,23 @@ public sealed class DismissFailedNotificationHandler : IDismissFailedNotificatio
     public async Task HandleAsync(string adminUserId, string notificationId, AdminNotificationDecisionRequest request, CancellationToken ct = default)
     {
         var failed = await ListFailedNotificationsHandler.FailedAsync(_outbox, notificationId, ct);
-        await _journal.RecordAsync(
-            new AdminAuditRecord(adminUserId, AdminAction.AdminNotificationDismissed, Reason: ModerationAuditReason.OfNotification(failed, request.Note)),
+        await DropAsync(_journal, _outbox, adminUserId, failed, ModerationAuditReason.OfNotification(failed, request.Note), ct);
+    }
+
+    internal static Task DropAsync(
+        IAdminAuditJournal journal,
+        INotificationOutboxRepository outbox,
+        string adminUserId,
+        QueuedNotification failed,
+        string? reason,
+        CancellationToken ct) =>
+        journal.RecordAsync(
+            new AdminAuditRecord(adminUserId, AdminAction.AdminNotificationDismissed, Reason: reason),
             async token =>
             {
-                await ListFailedNotificationsHandler.FailedAsync(_outbox, notificationId, token);
-                if (!await _outbox.DeleteFailedAsync(notificationId, token))
+                await ListFailedNotificationsHandler.FailedAsync(outbox, failed.Id, token);
+                if (!await outbox.DeleteFailedAsync(failed.Id, token))
                     throw Errors.NotificationNotFailed();
             },
             ct);
-    }
 }

@@ -16,11 +16,12 @@ public static class ModerationAuditReason
     public static string? OfAccount(ModerationRule? rule, string? note) =>
         Join(("rule", rule is { } decided ? ModerationRules.CodeOf(decided) : null), ("note", note));
 
-    public static string? OfNotification(QueuedNotification notification, string? note) =>
+    public static string? OfNotification(QueuedNotification notification, string? note, string? cause = null) =>
         Join(
             ("notification", notification.Id),
             ("type", AdminFailedNotificationResponse.TypeOf(notification)),
             ("event", notification.EventId),
+            ("cause", cause),
             ("note", note));
 
     private static string? Join(params (string Name, string? Value)[] fields)

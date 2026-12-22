@@ -54,12 +54,22 @@ public sealed class InMemoryNotificationOutboxRepository : INotificationOutboxRe
         return Task.CompletedTask;
     }
 
+    public Task RecordLastErrorAsync(string id, string lastError, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            if (_store.TryGetValue(id, out var entry) && !entry.HasFailed)
+                _store[id] = entry with { LastError = lastError };
+        }
+        return Task.CompletedTask;
+    }
+
     public Task MarkFailedAsync(string id, DateTimeOffset failedAt, int attempts, CancellationToken ct = default)
     {
         lock (_gate)
         {
             if (_store.TryGetValue(id, out var entry))
-                _store[id] = entry with { FailedAt = failedAt, Attempts = attempts };
+                _store[id] = entry with { FailedAt = failedAt, Attempts = attempts, AvailableAt = QueuedNotification.NeverDue };
         }
         return Task.CompletedTask;
     }

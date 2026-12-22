@@ -3,6 +3,7 @@ import Button from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import type { LocaleCode } from '@/shared/i18n/locales';
+import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import { formatAdminDay } from './adminDates';
 import { resendNotification, type AdminFailedNotification } from './adminApi';
 import { useAdminWrite } from './useAdminWrite';
@@ -28,11 +29,16 @@ function failureOf(
   locale: LocaleCode
 ): string {
   const date = formatAdminDay(notification.failedAt, locale);
-  const { attempts } = notification;
-  let failure: string;
-  if (attempts === 0) failure = t('admin.notifications.failedNoAttempt', { date });
-  else if (attempts === 1) failure = t('admin.notifications.failedOnce', { date });
-  else failure = t('admin.notifications.failedMany', { count: attempts, date });
+  const failure =
+    notification.attempts === 0
+      ? t('admin.notifications.failedNoAttempt', { date })
+      : pluralizeCount(
+          notification.attempts,
+          'admin.notifications.failedOnce',
+          'admin.notifications.failedMany',
+          t,
+          { date }
+        );
   return notification.lastError
     ? t('admin.notifications.failedBecause', {
         failure,
@@ -44,18 +50,22 @@ function failureOf(
 type AdminNotificationRowProps = {
   notification: AdminFailedNotification;
   onDismiss: (notification: AdminFailedNotification) => void;
+  onProblem: (problem: string | null) => void;
 };
 
 export default function AdminNotificationRow({
   notification,
   onDismiss,
+  onProblem,
 }: Readonly<AdminNotificationRowProps>) {
   const { t, locale } = useTranslation();
-  const resend = useAdminWrite(() => resendNotification(notification.id), leaveTheRowToTheNextRead);
+  const resend = useAdminWrite(
+    () => resendNotification(notification.id),
+    leaveTheRowToTheNextRead,
+    onProblem
+  );
   const { passkey } = resend;
-  const feedback = resend.needsPasskey
-    ? (passkey.error ?? t('admin.decision.reauth'))
-    : resend.error;
+  const feedback = resend.needsPasskey ? (passkey.error ?? t('admin.decision.reauth')) : null;
 
   return (
     <li className={styles.todoItem}>
@@ -96,7 +106,10 @@ export default function AdminNotificationRow({
             variant="secondary"
             size="sm"
             loading={resend.pending}
-            onClick={() => resend.submit()}
+            onClick={() => {
+              onProblem(null);
+              resend.submit();
+            }}
           >
             {t('admin.notifications.resend')}
           </Button>
