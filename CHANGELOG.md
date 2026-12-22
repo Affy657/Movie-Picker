@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.91.3] - 2026-12-22
+
 ### Changed
 
 - **Prochaine soirée d’un groupe** : quand toutes les affiches ne tiennent pas, un « +2 » dit combien d’autres films sont proposés.
@@ -2067,7 +2069,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.91.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.91.3...HEAD
+[1.91.3]: https://github.com/Affy657/Movie-Picker/compare/v1.91.2...v1.91.3
 [1.91.2]: https://github.com/Affy657/Movie-Picker/compare/v1.91.1...v1.91.2
 [1.91.1]: https://github.com/Affy657/Movie-Picker/compare/v1.91.0...v1.91.1
 [1.91.0]: https://github.com/Affy657/Movie-Picker/compare/v1.90.3...v1.91.0
