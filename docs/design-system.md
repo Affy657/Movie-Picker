@@ -1,6 +1,6 @@
 # Design system
 
-Les composants partagés de `apps/web/src/shared/components/`, leurs props, leurs états et ce qu'ils garantissent pour l'accessibilité. Les règles d'usage (réutiliser avant d'écrire, jetons obligatoires, `:hover` sous `(hover: hover)`) sont dans [`AGENTS.md`](../AGENTS.md) et vérifiées par `pnpm run check:architecture`. Ce document décrit ce que chaque composant fait ; quand un composant change, cette page change dans le même commit.
+Les composants partagés de `apps/web/src/shared/components/`, leurs props, leurs états et ce qu'ils garantissent pour l'accessibilité. Les règles d'usage (réutiliser avant d'écrire, jetons obligatoires, `:hover` sous `(hover: hover)`) sont dans [`.claude/rules/web-interface.md`](../.claude/rules/web-interface.md) et vérifiées par `pnpm run check:architecture`. Ce document décrit ce que chaque composant fait ; quand un composant change, cette page change dans le même commit.
 
 ## Jetons
 
@@ -10,7 +10,7 @@ Tous dans `apps/web/src/styles/01-foundation.css`, sauf ceux propres à la page 
 |---|---|---|
 | Espacement | `--space-0` à `--space-24`, demi-pas jusqu'à `--space-3-5` (14 px) | base 4 px, y compris à l'intérieur d'un `calc()` ou d'un `clamp()` ; `--tap-target-min` (44 px) est la seule taille qui n'appartient pas à la grille |
 | Tailles | toute `width`, `height`, `min-*`, `max-*`, `top`, `left`, `right`, `bottom`, `inset`, le `translate` d'un `transform`, une piste de `grid-template-*` et une propriété personnalisée de module, sous 96 px, vient de `--space-*`, `--icon-*`, `--avatar-*`, `--tap-target-min` ou `--lift-*` | 1 px et 2 px restent des traits ; au-delà de 96 px (affiches, colonnes) la valeur est une dimension de contenu, pas un jeton |
-| Colonnes | `--poster-column-sm` (8,4 rem), `--poster-column-md` (9 rem), `--collection-column` (17 rem) | la largeur d'une colonne d'affiches ou de collections dans un rail (`grid-auto-columns`), et le minimum des grilles de Ma liste et du profil ; les listes complètes de l'accueil gardent leurs minimums propres (9,5 rem et 15 rem) |
+| Colonnes | `--poster-column-sm` (8,4 rem), `--poster-column-md` (9 rem), `--collection-column` (17 rem) | `md` est la largeur unique d'une affiche dans une rangée (`MoviePreviewRail`, celles du Top 10 et des plus proposés comprises) et dans le film mis en avant de l'accueil, `--collection-column` celle d'une collection, `sm` le minimum des grilles de Ma liste et du profil ; les listes complètes de l'accueil gardent leurs minimums propres (9,5 rem et 15 rem) |
 | Icônes | `--icon-xs` (12) `-sm` (14) `-md` (16) `-lg` (18) `-xl` (20) `-2xl` (24) `-3xl` (28) `-4xl` (32) ; miroir TypeScript `ICON_SIZE` dans `shared/components/iconSize.ts` | une icône Lucide prend `size={ICON_SIZE.md}`, jamais un nombre ; la porte vérifie que les deux échelles coïncident |
 | Avatars | `--avatar-xs` (20) `-sm` (28) `-md` (36) `-lg` (56) `-xl` (96) ; `--color-avatar-0` à `-7` pour les initiales | la palette des initiales est choisie par `data-palette` sur l'élément, jamais par une couleur en dur ; la porte vérifie que `SIZE_PX` d'`Avatar.tsx` recopie ces valeurs |
 | Soulèvement | `--lift-sm` (-1 px), `-md` (-2 px), `-lg` (-4 px), `-xl` (-8 px) | le `translateY` d'un survol ; `Button` et `Card` prennent `-sm` |
@@ -42,7 +42,7 @@ Tous dans `apps/web/src/styles/01-foundation.css`, sauf ceux propres à la page 
 
 ### Rôles de couleur
 
-Chaque rôle porte sa déclinaison, en clair, en sombre et sous `.on-dark` ; un module consomme le jeton de la déclinaison, jamais un `color-mix()` maison (règle vérifiée par `check:architecture`, voir `AGENTS.md`).
+Chaque rôle porte sa déclinaison, en clair, en sombre et sous `.on-dark` ; un module consomme le jeton de la déclinaison, jamais un `color-mix()` maison (règle vérifiée par `check:architecture`, voir `.claude/rules/web-interface.md`).
 
 | Rôle | Surface | Texte | Fond léger | Bordure |
 |---|---|---|---|---|

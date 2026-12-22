@@ -70,26 +70,33 @@ const MEMBER_NAV_LINKS: ReadonlyArray<FooterNavLink> = [
   { to: ROUTES.myEvents, labelKey: 'nav.myEvents' },
   { to: ROUTES.createEvent, labelKey: 'nav.createEvent' },
   { to: ROUTES.lists, labelKey: 'nav.lists' },
+  { to: ROUTES.groups, labelKey: 'nav.myGroups' },
   { to: ROUTES.account, labelKey: 'nav.account' },
 ];
 
-function SessionNavLinks() {
+const MOVIE_LINKS: ReadonlyArray<FooterNavLink> = [
+  { to: ROUTES.showcaseNowPlaying, labelKey: 'footer.nowPlaying' },
+  { to: ROUTES.showcaseMostProposed, labelKey: 'showcase.sections.mostProposedTitle' },
+  { to: ROUTES.showcaseThemes, labelKey: 'footer.themes' },
+  { to: ROUTES.movieCollections, labelKey: 'showcase.sections.collectionsTitle' },
+  { to: ROUTES.letterboxdTop, labelKey: 'letterboxdTop.title' },
+];
+
+function FooterNavLinks({ links }: Readonly<{ links: ReadonlyArray<FooterNavLink> }>) {
   const { t } = useTranslation();
+  return links.map(({ to, labelKey }) => (
+    <li key={to}>
+      <Link to={to} className={styles.colLink}>
+        {t(labelKey)}
+      </Link>
+    </li>
+  ));
+}
+
+function SessionNavLinks() {
   const { user, isLoading } = useAuth();
   const location = useLocation();
-  if (user) {
-    return (
-      <>
-        {MEMBER_NAV_LINKS.map(({ to, labelKey }) => (
-          <li key={to}>
-            <Link to={to} className={styles.colLink}>
-              {t(labelKey)}
-            </Link>
-          </li>
-        ))}
-      </>
-    );
-  }
+  if (user) return <FooterNavLinks links={MEMBER_NAV_LINKS} />;
   if (isLoading) return null;
   return (
     <li className={styles.accountChoice}>
@@ -188,6 +195,13 @@ export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>
         </div>
 
         <div className={styles.col}>
+          <p className={styles.colTitle}>{t('footer.moviesTitle')}</p>
+          <ul className={styles.colList}>
+            <FooterNavLinks links={MOVIE_LINKS} />
+          </ul>
+        </div>
+
+        <div className={styles.col}>
           <p className={styles.colTitle}>{t('footer.helpTitle')}</p>
           <ul className={styles.colList}>
             <li>
@@ -198,6 +212,11 @@ export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>
                 <ProposeIdeaButton className={clsx(styles.colLink, styles.colButtonReset)} />
               </li>
             ) : null}
+            <li>
+              <Link to={ROUTES.assistants} className={styles.colLink}>
+                {t('footer.assistants')}
+              </Link>
+            </li>
             <li>
               <Link to={ROUTES.donate} className={styles.colLink}>
                 {t('footer.donate')}
@@ -263,6 +282,16 @@ export default function Footer({ clearMobileNav = false }: Readonly<FooterProps>
               aria-label={t('footer.tmdbLinkAria')}
             >
               TMDB
+            </a>{' '}
+            {t('footer.sourcesAnd')}{' '}
+            <a
+              href="https://www.justwatch.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.tmdbLink}
+              aria-label={t('footer.justWatchLinkAria')}
+            >
+              JustWatch
             </a>
             {t('footer.tmdbSuffix')}
           </p>

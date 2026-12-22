@@ -26,7 +26,6 @@ import type {
   GridRowPlan,
   LetterboxdRowPlan,
   PersonalRowPlan,
-  RailFormat,
   ShowcaseRowPlan,
   TopTenRowPlan,
 } from './homeFeedPlan';
@@ -40,12 +39,6 @@ const RAIL_LIMIT = 20;
 const TOP_COUNT = 10;
 const GRID_LIMIT = 40;
 const SKELETON_CARDS = 7;
-
-const RAIL_SIZE: Record<RailFormat, MoviePreviewRowSize> = {
-  large: 'lg',
-  medium: 'md',
-  small: 'sm',
-};
 
 interface RailEntry {
   title: TitleSummary;
@@ -110,14 +103,14 @@ function RailBody({
   heading,
   seeAllTo,
   entries,
-  size,
+  size = 'md',
   cover = false,
   eagerCount = 0,
 }: Readonly<{
   heading: string;
   seeAllTo?: string;
   entries: readonly RailEntry[];
-  size: MoviePreviewRowSize;
+  size?: MoviePreviewRowSize;
   cover?: boolean;
   eagerCount?: number;
 }>) {
@@ -185,7 +178,7 @@ export function ShowcaseFeedRow({ plan }: Readonly<{ plan: ShowcaseRowPlan }>) {
         heading={heading}
         seeAllTo={plan.seeAllTo}
         entries={entriesOf(items, plan.numbered)}
-        size={RAIL_SIZE[plan.format]}
+        size={plan.numbered ? 'ranked' : 'md'}
         cover={plan.cover}
       />
     );
@@ -261,7 +254,6 @@ export function PersonalFeedRow({ plan }: Readonly<{ plan: PersonalRowPlan }>) {
       heading={plan.heading(words)}
       seeAllTo={plan.kind === 'watchlist' ? ROUTES.watchlist : undefined}
       entries={items.map((item) => ({ title: toTitleSummary(item) }))}
-      size="md"
     />
   );
 }
@@ -282,7 +274,6 @@ export function LetterboxdFeedRow({ plan }: Readonly<{ plan: LetterboxdRowPlan }
         title: toTitleSummary(item),
         letterboxdRank: item.rank ?? index + 1,
       }))}
-      size="sm"
     />
   );
 }

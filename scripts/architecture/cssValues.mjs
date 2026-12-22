@@ -100,7 +100,7 @@ function mediaViolations({ path, raw }) {
       const normalized = condition.trim();
       if (!normalized.startsWith('(')) continue;
       if (!ALLOWED_MEDIA.has(normalized))
-        found.push(`${path}: @media ${normalized} is outside the breakpoint scale (AGENTS.md)`);
+        found.push(`${path}: @media ${normalized} is outside the breakpoint scale (.claude/rules/web-interface.md)`);
     }
   }
   return found;

@@ -147,7 +147,7 @@ function main() {
     console.error(`\n${violations.length} architecture rule violation(s):\n`);
     for (const v of violations) console.error(`  ${v}`);
     console.error(
-      '\nRules: AGENTS.md (style) and hexagonal architecture (Domain < Application < Infrastructure).\n'
+      '\nRules: AGENTS.md and .claude/rules (style) and hexagonal architecture (Domain < Application < Infrastructure).\n'
     );
     process.exit(1);
   }

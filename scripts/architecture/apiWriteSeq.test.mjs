@@ -27,7 +27,7 @@ describe('writeSeq', () => {
     const text = handler(['await voteRepository.UpsertAsync(vote, ct);']);
 
     assert.deepEqual(check(text), [
-      `${HANDLER}: voteRepository.UpsertAsync without LockForWriteAsync, MarkChangedAsync or UpdateAsync on IEventRepository, the event view keeps serving its stale ETag (AGENTS.md, writeSeq)`,
+      `${HANDLER}: voteRepository.UpsertAsync without LockForWriteAsync, MarkChangedAsync or UpdateAsync on IEventRepository, the event view keeps serving its stale ETag (.claude/rules/api-data.md)`,
     ]);
   });
 
@@ -77,7 +77,7 @@ describe('writeSeq', () => {
     const purge = 'await EventChildData.PurgeMoviesAsync(voteRepository, movieIds, ct);';
 
     assert.deepEqual(check(handler([purge])), [
-      `${HANDLER}: EventChildData.PurgeMoviesAsync without LockForWriteAsync, MarkChangedAsync or UpdateAsync on IEventRepository, the event view keeps serving its stale ETag (AGENTS.md, writeSeq)`,
+      `${HANDLER}: EventChildData.PurgeMoviesAsync without LockForWriteAsync, MarkChangedAsync or UpdateAsync on IEventRepository, the event view keeps serving its stale ETag (.claude/rules/api-data.md)`,
     ]);
     assert.deepEqual(check(handler(['await eventRepository.UpdateAsync(evt, ct);', purge])), []);
   });

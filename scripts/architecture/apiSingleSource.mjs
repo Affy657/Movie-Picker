@@ -44,7 +44,7 @@ export function frontPathViolations(apiFiles, frontRoutesText) {
       const route = paths.find((candidate) => opensWith(literal, candidate));
       if (route)
         found.push(
-          `${path}:${line}: "${literal}" writes the front path ${route} again, build it from FrontRoutes (AGENTS.md, FrontRoutes)`
+          `${path}:${line}: "${literal}" writes the front path ${route} again, build it from FrontRoutes (.claude/rules/api.md)`
         );
     }
   }
@@ -63,7 +63,7 @@ export function genericErrorMessageViolations(apiFiles, genericErrorsText) {
     for (const { literal, line } of literalsByLine(text))
       if (messages.has(literal))
         found.push(
-          `${path}:${line}: "${literal}" writes a generic error message again, take it from GenericApiErrors (AGENTS.md, GenericApiErrors)`
+          `${path}:${line}: "${literal}" writes a generic error message again, take it from GenericApiErrors (.claude/rules/api.md)`
         );
   }
   return found;
@@ -79,7 +79,7 @@ export function rawUserIdViolations(apiFiles) {
     text.split('\n').forEach((line, index) => {
       if (RAW_USER_ID_RE.test(line))
         found.push(
-          `${path}:${index + 1}: reads the user id from the claims by hand, take [CurrentUserId] behind [Authorize] or ICurrentUserAccessor on a route open to visitors (AGENTS.md, Identité du compte connecté)`
+          `${path}:${index + 1}: reads the user id from the claims by hand, take [CurrentUserId] behind [Authorize] or ICurrentUserAccessor on a route open to visitors (.claude/rules/api.md)`
         );
     });
   }

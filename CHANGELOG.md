@@ -12,6 +12,18 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **L’historique d’un groupe montre tous les films d’une soirée** : quand vous en avez vu plusieurs, chacun a son affiche, sa note moyenne et la vôtre, et l’on voit lequel reste à noter. Dans Mes soirées, la note d’une soirée à plusieurs films devient la moyenne de tous ses films, au lieu de celle du premier.
 
+## [1.90.2] - 2026-12-22
+
+### Changed
+
+- **Pied de page à jour** : il gagne une colonne Films (au cinéma, les plus proposés, thèmes, sagas, top 500 Letterboxd), les liens vers Mes groupes et vers la page Claude et ChatGPT, et cite JustWatch, la source des disponibilités en streaming.
+
+## [1.90.1] - 2026-12-22
+
+### Changed
+
+- **Des affiches de la même taille sur l’accueil** : toutes les rangées de films montrent leurs affiches à la même taille, et « Les plus proposés » se présente comme le Top 10.
+
 ## [1.90.0] - 2026-12-22
 
 ### Added
@@ -2027,7 +2039,9 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.2...HEAD
+[1.90.2]: https://github.com/Affy657/Movie-Picker/compare/v1.90.1...v1.90.2
+[1.90.1]: https://github.com/Affy657/Movie-Picker/compare/v1.90.0...v1.90.1
 [1.90.0]: https://github.com/Affy657/Movie-Picker/compare/v1.89.0...v1.90.0
 [1.89.0]: https://github.com/Affy657/Movie-Picker/compare/v1.88.0...v1.89.0
 [1.88.0]: https://github.com/Affy657/Movie-Picker/compare/v1.87.0...v1.88.0
