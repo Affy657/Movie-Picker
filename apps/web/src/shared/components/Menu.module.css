@@ -85,7 +85,7 @@
   color: var(--color-text-muted);
 }
 
-.itemIcon svg {
+.itemIcon > svg {
   width: var(--icon-md);
   height: var(--icon-md);
 }

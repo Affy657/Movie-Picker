@@ -1,8 +1,9 @@
 .pageHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
   margin: 0 0 var(--space-5);
 }
 
@@ -89,7 +90,11 @@
 }
 
 .itemBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   flex: 1;
+  min-height: var(--space-8);
   min-width: 0;
 }
 
@@ -105,11 +110,13 @@
 }
 
 .itemTime {
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-8);
   flex-shrink: 0;
   font-size: var(--font-size-2xs);
   color: var(--color-text-subtle);
   white-space: nowrap;
-  padding-top: var(--space-0-5);
 }
 
 .seeMore {

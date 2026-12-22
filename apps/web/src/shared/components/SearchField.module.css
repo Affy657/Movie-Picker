@@ -16,4 +16,5 @@
 .wrap .input {
   margin-bottom: 0;
   padding-left: var(--space-9);
+  text-overflow: ellipsis;
 }

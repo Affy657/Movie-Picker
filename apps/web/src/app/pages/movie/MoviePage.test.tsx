@@ -26,6 +26,7 @@ import { removeVibrate, stubVibrate } from '@/test-utils/motion';
 import MoviePage from '@/app/pages/movie/MoviePage';
 import { forgetRecentPages, readRecentPages } from '@/shared/commands/recentPages';
 import { HERO_POSTER_ATTRIBUTE } from '@/features/movies/utils/posterViewTransition';
+import backLinkStyles from '@/shared/components/BackLink.module.css';
 import { server } from '@/mocks/server';
 
 vi.mock('@/features/events/components/MovieNightBar', () => ({
@@ -1241,6 +1242,21 @@ describe('MoviePage', () => {
     renderPage('/film/dune');
 
     expect(screen.getByRole('heading', { name: /page introuvable/i })).toBeInTheDocument();
+  });
+
+  it('keeps the way back readable over the picture of the film', async () => {
+    server.use(
+      authMeGuestHandler,
+      http.get(`${TEST_API_V1}/movies/tmdb/438631/details`, () =>
+        apiJson<'MovieDetailsResponse'>({ ...dune, backdropPath: '/dune-backdrop.jpg' })
+      ),
+      showcaseHandler
+    );
+    renderPage();
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Accueil' })).toHaveClass(backLinkStyles.onPoster!)
+    );
   });
 
   it('goes back home when the page was opened from outside the app', async () => {

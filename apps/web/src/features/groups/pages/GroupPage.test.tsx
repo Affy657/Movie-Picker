@@ -448,6 +448,37 @@ describe('GroupPage', () => {
     expect(next).toHaveTextContent('Hugo n’a pas encore rejoint');
   });
 
+  describe('the films of the next night', () => {
+    const titles = ['Heat', 'Collateral', 'Ronin', 'Thief', 'Drive'];
+    const crowded = (movieCount: number) => ({
+      ...JEUDI,
+      movieCount,
+      topMovies: titles.map((title) => ({ title, posterPath: null })),
+    });
+
+    async function filmsOf(movieCount: number) {
+      server.use(
+        signedInAs(ALICE),
+        ...createGroupsHandlers([{ ...JEUDIS, upcomingNights: [crowded(movieCount)] }])
+      );
+      renderPage();
+      const next = await screen.findByRole('article');
+      return within(within(next).getByRole('list', { name: 'Films proposés' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent);
+    }
+
+    it('shows three, then how many more were proposed', async () => {
+      expect(await filmsOf(9)).toEqual(['Heat', 'Collateral', 'Ronin', '+66 autres films']);
+    });
+
+    it('shows four on a phone, then how many more were proposed', async () => {
+      stubMatchMedia((query) => query.includes('max-width: 767px'));
+
+      expect(await filmsOf(5)).toEqual(['Heat', 'Collateral', 'Ronin', 'Thief', '+11 autre film']);
+    });
+  });
+
   it('shortens the propose button beside the vote button on a phone', async () => {
     stubMatchMedia((query) => query.includes('max-width: 767px'));
     server.use(signedInAs(ALICE), ...createGroupsHandlers([JEUDIS]));

@@ -8,6 +8,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Prochaine soirée d’un groupe** : quand toutes les affiches ne tiennent pas, un « +2 » dit combien d’autres films sont proposés.
+
+### Fixed
+
+- **Une vingtaine de défauts d’affichage** : sur tablette, « Mes groupes » n’est plus caché par la recherche en haut de page ; un menu ouvert vers le haut ne passe plus sous l’en-tête ; sur téléphone, un nom long ne recouvre plus le score d’un film ; le retour vers l’accueil reste lisible sur l’image d’un film ; et d’autres textes coupés, boutons serrés ou éléments mal alignés sont remis en place.
+
 ## [1.91.2] - 2026-12-22
 
 ### Changed

@@ -116,7 +116,7 @@
 
 .genre {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr) var(--space-10);
+  grid-template-columns: 7rem minmax(0, 1fr) var(--space-12);
   align-items: center;
   gap: var(--space-3);
   font-size: var(--font-size-sm);

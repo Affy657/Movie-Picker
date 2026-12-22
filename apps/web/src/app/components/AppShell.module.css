@@ -117,6 +117,12 @@
   }
 }
 
+@media (min-width: 48rem) and (max-width: 63.9375rem) {
+  .brandName {
+    display: none;
+  }
+}
+
 .navDesktop {
   display: none;
   flex: 1;

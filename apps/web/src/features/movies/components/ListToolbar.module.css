@@ -65,6 +65,12 @@
   white-space: nowrap;
 }
 
+@media (min-width: 64rem) {
+  .bottomRow {
+    min-height: var(--tap-target-min);
+  }
+}
+
 @media (max-width: 63.9375rem) {
   .toolbar {
     flex-direction: column;

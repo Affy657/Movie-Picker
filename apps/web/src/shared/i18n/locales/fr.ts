@@ -3202,6 +3202,8 @@ export const fr = {
       missing: '{{names}} n’ont pas encore rejoint',
       missingWithYou: '{{names}} n’avez pas encore rejoint',
       proposedFilms: 'Films proposés',
+      moreFilmsOne: '1 autre film',
+      moreFilms: '{{count}} autres films',
       vote: 'Voter',
       propose: 'Proposer un film',
       proposeShort: 'Proposer',

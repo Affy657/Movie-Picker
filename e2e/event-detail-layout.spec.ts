@@ -26,6 +26,19 @@ async function stickyBottom(page: Page): Promise<number> {
   });
 }
 
+test.describe('Top bar on a tablet', () => {
+  test.use({ viewport: { width: 768, height: 1024 } });
+
+  test('the last tab stops before the search', async ({ page }) => {
+    await registerAccount(page, 'Tablette');
+    await page.goto('/my-events');
+    const header = page.getByRole('banner');
+    const lastTab = await box(header.getByRole('link', { name: 'Mes groupes' }));
+    const search = await box(header.getByRole('button', { name: 'Rechercher', exact: true }));
+    expect(lastTab.x + lastTab.width).toBeLessThanOrEqual(search.x);
+  });
+});
+
 test.describe('Event page layout', () => {
   test('what the sticky bar opens stays below it, on desktop', async ({ page }) => {
     test.setTimeout(120_000);

@@ -17,10 +17,11 @@ export function fitMenuVertically(
   anchor: Pick<DOMRect, 'top' | 'bottom'>,
   panelHeight: number,
   viewportHeight: number,
-  preference: MenuPlacementPreference = 'auto'
+  preference: MenuPlacementPreference = 'auto',
+  topInset = 0
 ): MenuVerticalFit {
   const roomBelow = viewportHeight - anchor.bottom - MENU_ANCHOR_GAP_PX - MENU_VIEWPORT_MARGIN_PX;
-  const roomAbove = anchor.top - MENU_ANCHOR_GAP_PX - MENU_VIEWPORT_MARGIN_PX;
+  const roomAbove = anchor.top - topInset - MENU_ANCHOR_GAP_PX - MENU_VIEWPORT_MARGIN_PX;
   if (preference === 'bottom') return FITS_BELOW;
   if (preference === 'top') {
     return { placement: 'top', maxHeight: panelHeight <= roomAbove ? null : roomAbove };
@@ -30,6 +31,12 @@ export function fitMenuVertically(
     return { placement: 'top', maxHeight: panelHeight <= roomAbove ? null : roomAbove };
   }
   return { placement: 'bottom', maxHeight: roomBelow };
+}
+
+function coveredByHeader(anchor: HTMLElement): number {
+  if (anchor.closest('dialog, [role="dialog"], [data-app-header]')) return 0;
+  const header = document.querySelector('[data-app-header]');
+  return header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
 }
 
 function sameFit(a: MenuVerticalFit, b: MenuVerticalFit): boolean {
@@ -58,7 +65,8 @@ export function useMenuVerticalFit(
         anchor.getBoundingClientRect(),
         panel.scrollHeight,
         globalThis.innerHeight,
-        preference
+        preference,
+        coveredByHeader(anchor)
       );
       setFit((current) => (sameFit(current, next) ? current : next));
     };

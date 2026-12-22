@@ -91,7 +91,7 @@
 }
 
 .bio {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-3) 0 var(--space-4);
   padding: 0 var(--space-5);
   overflow-wrap: anywhere;
 }

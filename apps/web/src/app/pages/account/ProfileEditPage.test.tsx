@@ -91,6 +91,7 @@ describe('ProfileEditPage (MSW)', () => {
     await waitFor(() => expect(screen.getByLabelText('Nom affiché')).toHaveValue('Alice'));
     expect(screen.getByLabelText('Pseudo')).toHaveValue('alice');
     expect(screen.getByLabelText(/bio/i)).toHaveValue('Ma bio');
+    expect(screen.getByLabelText(/bio/i)).toHaveAttribute('rows', '3');
     expect(screen.getByRole('switch', { name: /profil public/i })).toHaveAttribute(
       'aria-checked',
       'true'

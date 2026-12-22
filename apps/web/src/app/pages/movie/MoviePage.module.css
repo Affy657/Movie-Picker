@@ -73,3 +73,14 @@
     min-width: 0;
   }
 }
+
+@media (max-width: 24.9375rem) {
+  .tools > * {
+    flex: 1 1 auto;
+  }
+
+  .page .tools button {
+    min-width: 0;
+    padding-inline: var(--space-0-5);
+  }
+}

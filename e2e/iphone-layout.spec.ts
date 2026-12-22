@@ -1,5 +1,12 @@
 import { devices, expect, test, type Page } from '@playwright/test';
-import { asciiSlug, createEvent, registerAccount, TEST_PASSWORD, uniqueEmail } from './helpers';
+import {
+  addStubMovie,
+  asciiSlug,
+  createEvent,
+  registerAccount,
+  TEST_PASSWORD,
+  uniqueEmail,
+} from './helpers';
 
 const IPHONES = ['iPhone SE', 'iPhone 12 Mini', 'iPhone 11', 'iPhone X landscape'] as const;
 const PUBLIC_PAGES = [
@@ -133,5 +140,26 @@ test.describe('iPhone SE, signed in', () => {
     const sheet = page.getByRole('dialog', { name: /proposer un film/i });
     await expect(sheet).toBeVisible();
     await expect.poll(() => boxOutsideViewport(page, 'dialog[open]')).toBeLessThanOrEqual(1);
+  });
+
+  test('the name of a proposer stops before the score', async ({ page }) => {
+    await registerAccount(page, 'Maximilien Vandenbroucke');
+    await createEvent(page, 'Soirée au nom long');
+    await addStubMovie(page);
+
+    const card = page.getByRole('listitem').filter({ hasText: 'Proposé par' }).first();
+    const [proposer, score] = await Promise.all([
+      card.getByText('Maximilien Vandenbroucke', { exact: true }).first().boundingBox(),
+      card.getByText('Score', { exact: true }).boundingBox(),
+    ]);
+    expect(proposer!.x + proposer!.width).toBeLessThanOrEqual(score!.x);
+  });
+
+  test('a bio of three lines shows in full in the settings', async ({ page }) => {
+    await registerAccount(page, 'Bio de trois lignes');
+    await page.goto('/settings/profil');
+    const bio = page.getByLabel('Bio', { exact: true });
+    await bio.fill('Une ligne\nPuis une autre\nEt une dernière');
+    expect(await bio.evaluate((field) => field.scrollHeight - field.clientHeight)).toBe(0);
   });
 });

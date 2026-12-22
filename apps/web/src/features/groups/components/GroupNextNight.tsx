@@ -23,7 +23,8 @@ import { useJoinGroupNight } from '@/features/groups/hooks/useGroups';
 import { peoplePhrase, personName, viewerFirst } from '@/features/groups/utils/groupLabels';
 import styles from './GroupNextNight.module.css';
 
-const STRIP_POSTERS = 5;
+const STRIP_POSTERS = 3;
+const STRIP_POSTERS_ON_PHONE = 4;
 const NAMED_COMING = 5;
 const NAMED_MISSING = 3;
 const STACKED_FACES = 5;
@@ -49,8 +50,10 @@ function NightPill({ night }: Readonly<{ night: MyEventSummary }>) {
 
 function PosterStrip({ night }: Readonly<{ night: MyEventSummary }>) {
   const { t } = useTranslation();
-  const movies = night.topMovies.slice(0, STRIP_POSTERS);
+  const isMobile = useIsMobile();
+  const movies = night.topMovies.slice(0, isMobile ? STRIP_POSTERS_ON_PHONE : STRIP_POSTERS);
   if (movies.length === 0) return null;
+  const hidden = Math.max(night.movieCount ?? 0, night.topMovies.length) - movies.length;
   return (
     <ul className={styles.strip} aria-label={t('groups.page.proposedFilms')}>
       {movies.map((movie, index) => {
@@ -68,6 +71,14 @@ function PosterStrip({ night }: Readonly<{ night: MyEventSummary }>) {
           </li>
         );
       })}
+      {hidden > 0 ? (
+        <li className={styles.more}>
+          <span aria-hidden="true">+{hidden}</span>
+          <span className="visually-hidden">
+            {pluralizeCount(hidden, 'groups.page.moreFilmsOne', 'groups.page.moreFilms', t)}
+          </span>
+        </li>
+      ) : null}
     </ul>
   );
 }
