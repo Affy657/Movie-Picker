@@ -417,6 +417,15 @@ public static class Errors
     public static ConflictException AccountNotSuspended() =>
         new("This account is not suspended", ErrorCodes.AccountNotSuspended);
 
+    public static NotFoundException FailedNotificationNotFound() =>
+        new("No notification has this id", ErrorCodes.FailedNotificationNotFound);
+
+    public static ConflictException NotificationNotFailed() =>
+        new("This notification has not been given up on: it is still on its way", ErrorCodes.NotificationNotFailed);
+
+    public static ConflictException NotificationEventGone() =>
+        new("The movie night of this notification no longer exists: the notification was dropped", ErrorCodes.NotificationEventGone);
+
     public static BadRequestException UnknownModerationRule() =>
         new("This moderation rule does not exist", ErrorCodes.ValidationFailed);
 

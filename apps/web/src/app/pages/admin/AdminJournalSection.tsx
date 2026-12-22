@@ -9,12 +9,15 @@ import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation, type Translate } from '@/shared/i18n';
+import { notificationTypeLabel } from './AdminNotificationRow';
 import AdminSection from './AdminSection';
 import { formatAdminDateTime } from './adminDates';
 import {
   ACCOUNT_RULES,
+  NOTIFICATION_TYPES,
   fetchAdminAudit,
   type AccountRule,
+  type NotificationType,
   type AdminAuditEntry,
   type AdminAuditPage,
 } from './adminApi';
@@ -31,6 +34,8 @@ const KNOWN_ACTIONS = [
   'admin_photo_dismissed',
   'admin_account_suspended',
   'admin_account_reactivated',
+  'admin_notification_resent',
+  'admin_notification_dismissed',
 ] as const satisfies readonly AdminAuditEntry['action'][];
 
 const DECISIONS: ReadonlySet<KnownAction> = new Set([
@@ -38,6 +43,8 @@ const DECISIONS: ReadonlySet<KnownAction> = new Set([
   'admin_photo_dismissed',
   'admin_account_suspended',
   'admin_account_reactivated',
+  'admin_notification_resent',
+  'admin_notification_dismissed',
 ]);
 
 const PHOTO_KINDS = ['avatar', 'banner'] as const;
@@ -69,6 +76,10 @@ function isPhotoKind(value: string | undefined): value is PhotoKind {
   return value !== undefined && (PHOTO_KINDS as readonly string[]).includes(value);
 }
 
+function isNotificationType(value: string | undefined): value is NotificationType {
+  return value !== undefined && (NOTIFICATION_TYPES as readonly string[]).includes(value);
+}
+
 function isRule(value: string | undefined): value is AccountRule {
   return value !== undefined && (ACCOUNT_RULES as readonly string[]).includes(value);
 }
@@ -89,9 +100,11 @@ function decisionReasonOf(reason: string): DecisionReason {
 function decisionDetailOf(reason: DecisionReason, t: Translate): string | null {
   const kind = reason.fields.get('kind');
   const rule = reason.fields.get('rule');
+  const notificationType = reason.fields.get('type');
   const parts = [
     isPhotoKind(kind) ? t(`admin.journal.photoKinds.${kind}`) : null,
     isRule(rule) ? t(`admin.rules.${rule}`) : null,
+    isNotificationType(notificationType) ? notificationTypeLabel(notificationType, t) : null,
   ].filter((part) => part !== null);
   return parts.length > 0 ? parts.join(', ') : null;
 }

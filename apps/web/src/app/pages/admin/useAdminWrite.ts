@@ -10,6 +10,7 @@ const REAUTHENTICATION_REQUIRED = 'reauthentication_required';
 
 const VIEWS_A_DECISION_CHANGES = [
   queryKeys.admin.reports,
+  queryKeys.admin.failedNotifications,
   queryKeys.admin.accountsAll,
   queryKeys.admin.audit,
 ] as const;

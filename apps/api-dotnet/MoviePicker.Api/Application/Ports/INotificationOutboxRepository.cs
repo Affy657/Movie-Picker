@@ -24,7 +24,18 @@ public sealed record QueuedNotification
 
     public int Attempts { get; init; }
 
+    public string? LastError { get; init; }
+
+    public DateTimeOffset? FailedAt { get; init; }
+
     public bool GoesToTheParticipants => RecipientUserIds is null;
+
+    public bool HasFailed => FailedAt is not null;
+
+    public int? RecipientsLeft =>
+        RecipientUserIds is { } recipients
+            ? recipients.Except(DeliveredUserIds, StringComparer.Ordinal).Count()
+            : null;
 }
 
 public interface INotificationOutboxRepository
@@ -35,7 +46,15 @@ public interface INotificationOutboxRepository
 
     Task<QueuedNotification?> ClaimNextDueAsync(DateTimeOffset now, TimeSpan lease, CancellationToken ct = default);
 
-    Task PostponeAsync(string id, DateTimeOffset availableAt, CancellationToken ct = default);
+    Task PostponeAsync(string id, DateTimeOffset availableAt, string? lastError = null, CancellationToken ct = default);
+
+    Task MarkFailedAsync(string id, DateTimeOffset failedAt, int attempts, CancellationToken ct = default);
+
+    Task<IReadOnlyList<QueuedNotification>> ListFailedAsync(int limit, CancellationToken ct = default);
+
+    Task<QueuedNotification?> RequeueFailedAsync(string id, DateTimeOffset queuedAt, DateTimeOffset availableAt, CancellationToken ct = default);
+
+    Task<bool> DeleteFailedAsync(string id, CancellationToken ct = default);
 
     Task MarkDeliveredAsync(string id, IReadOnlyCollection<string> userIds, CancellationToken ct = default);
 

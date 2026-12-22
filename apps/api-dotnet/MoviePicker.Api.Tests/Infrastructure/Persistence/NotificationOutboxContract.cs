@@ -125,6 +125,120 @@ public abstract class NotificationOutboxContract
     }
 
     [Fact]
+    public async Task PostponeAsync_RemembersWhyTheLastAttemptFailed()
+    {
+        var queued = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));
+        try
+        {
+            await Outbox.PostponeAsync(queued.Id, NeverDueDuringTheTests, "timeout");
+
+            Assert.Equal("timeout", (await Outbox.GetAsync(queued.Id))?.LastError);
+        }
+        finally
+        {
+            await Outbox.DeleteAsync(queued.Id);
+        }
+    }
+
+    [Fact]
+    public async Task MarkFailedAsync_SetsTheEntryAsideFromThePass()
+    {
+        var now = new DateTimeOffset(2003, 6, 1, 12, 0, 0, TimeSpan.Zero);
+        await ClaimAllDueAsync(now);
+        var queued = await Outbox.AddAsync(Queued(NewEventId(), now.AddMinutes(-1)));
+        try
+        {
+            await Outbox.PostponeAsync(queued.Id, now.AddMinutes(-1), "unreachable");
+
+            await Outbox.MarkFailedAsync(queued.Id, now, 6);
+
+            Assert.Null(await Outbox.ClaimNextDueAsync(now.AddDays(1), Lease));
+            var failed = await Outbox.GetAsync(queued.Id);
+            Assert.NotNull(failed);
+            Assert.True(failed.HasFailed);
+            Assert.Equal((now, 6, "unreachable"), (failed.FailedAt, failed.Attempts, failed.LastError));
+        }
+        finally
+        {
+            await Outbox.DeleteAsync(queued.Id);
+        }
+    }
+
+    [Fact]
+    public async Task ListFailedAsync_ListsOnlyTheFailedEntries_LastFailedFirst()
+    {
+        var failedAt = new DateTimeOffset(2004, 6, 1, 12, 0, 0, TimeSpan.Zero);
+        var older = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));
+        var newer = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));
+        var pending = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));
+        try
+        {
+            await Outbox.MarkFailedAsync(older.Id, failedAt, 6);
+            await Outbox.MarkFailedAsync(newer.Id, failedAt.AddMinutes(1), 6);
+
+            var listed = await Outbox.ListFailedAsync(1000);
+            var ours = listed.Select(entry => entry.Id).Where(id => id == older.Id || id == newer.Id || id == pending.Id);
+
+            Assert.Equal([newer.Id, older.Id], ours);
+            Assert.Single(await Outbox.ListFailedAsync(1));
+        }
+        finally
+        {
+            await Outbox.DeleteAsync(older.Id);
+            await Outbox.DeleteAsync(newer.Id);
+            await Outbox.DeleteAsync(pending.Id);
+        }
+    }
+
+    [Fact]
+    public async Task RequeueFailedAsync_PutsAFailedEntryBackAsIfJustQueued_KeepingWhoItReached()
+    {
+        var now = new DateTimeOffset(2005, 6, 1, 12, 0, 0, TimeSpan.Zero);
+        var queued = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests, ["u1", "u2"]));
+        try
+        {
+            await Outbox.MarkDeliveredAsync(queued.Id, ["u1"]);
+            await Outbox.PostponeAsync(queued.Id, NeverDueDuringTheTests, "timeout");
+            await Outbox.MarkFailedAsync(queued.Id, now.AddDays(-1), 6);
+
+            var requeued = await Outbox.RequeueFailedAsync(queued.Id, now, now + Lease);
+            var again = await Outbox.RequeueFailedAsync(queued.Id, now, now + Lease);
+
+            Assert.NotNull(requeued);
+            Assert.Equal(
+                (false, (DateTimeOffset?)null, (string?)null, 0, now, now + Lease),
+                (requeued.HasFailed, requeued.FailedAt, requeued.LastError, requeued.Attempts, requeued.CreatedAt, requeued.AvailableAt));
+            Assert.Equal(["u1"], requeued.DeliveredUserIds);
+            Assert.Null(again);
+            Assert.False((await Outbox.GetAsync(queued.Id))?.HasFailed);
+        }
+        finally
+        {
+            await Outbox.DeleteAsync(queued.Id);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteFailedAsync_LeavesAnEntryThatHasNotFailed()
+    {
+        var pending = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));
+        var failed = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));
+        try
+        {
+            await Outbox.MarkFailedAsync(failed.Id, NeverDueDuringTheTests, 6);
+
+            Assert.False(await Outbox.DeleteFailedAsync(pending.Id));
+            Assert.True(await Outbox.DeleteFailedAsync(failed.Id));
+            Assert.NotNull(await Outbox.GetAsync(pending.Id));
+            Assert.Null(await Outbox.GetAsync(failed.Id));
+        }
+        finally
+        {
+            await Outbox.DeleteAsync(pending.Id);
+        }
+    }
+
+    [Fact]
     public async Task MarkDeliveredAsync_RemembersEachRecipientOnce()
     {
         var queued = await Outbox.AddAsync(Queued(NewEventId(), NeverDueDuringTheTests));

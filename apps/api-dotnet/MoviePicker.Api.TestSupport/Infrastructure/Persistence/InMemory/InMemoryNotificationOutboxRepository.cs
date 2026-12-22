@@ -32,7 +32,7 @@ public sealed class InMemoryNotificationOutboxRepository : INotificationOutboxRe
         lock (_gate)
         {
             var due = _store.Values
-                .Where(entry => entry.AvailableAt <= now)
+                .Where(entry => !entry.HasFailed && entry.AvailableAt <= now)
                 .OrderBy(entry => entry.AvailableAt)
                 .FirstOrDefault();
             if (due is null)
@@ -44,14 +44,60 @@ public sealed class InMemoryNotificationOutboxRepository : INotificationOutboxRe
         }
     }
 
-    public Task PostponeAsync(string id, DateTimeOffset availableAt, CancellationToken ct = default)
+    public Task PostponeAsync(string id, DateTimeOffset availableAt, string? lastError = null, CancellationToken ct = default)
     {
         lock (_gate)
         {
             if (_store.TryGetValue(id, out var entry))
-                _store[id] = entry with { AvailableAt = availableAt };
+                _store[id] = entry with { AvailableAt = availableAt, LastError = lastError ?? entry.LastError };
         }
         return Task.CompletedTask;
+    }
+
+    public Task MarkFailedAsync(string id, DateTimeOffset failedAt, int attempts, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            if (_store.TryGetValue(id, out var entry))
+                _store[id] = entry with { FailedAt = failedAt, Attempts = attempts };
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<QueuedNotification>> ListFailedAsync(int limit, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            IReadOnlyList<QueuedNotification> failed = _store.Values
+                .Where(entry => entry.HasFailed)
+                .OrderByDescending(entry => entry.FailedAt)
+                .Take(limit)
+                .ToList();
+            return Task.FromResult(failed);
+        }
+    }
+
+    public Task<QueuedNotification?> RequeueFailedAsync(
+        string id,
+        DateTimeOffset queuedAt,
+        DateTimeOffset availableAt,
+        CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            if (!_store.TryGetValue(id, out var entry) || !entry.HasFailed)
+                return Task.FromResult<QueuedNotification?>(null);
+
+            var requeued = entry with { FailedAt = null, LastError = null, Attempts = 0, CreatedAt = queuedAt, AvailableAt = availableAt };
+            _store[id] = requeued;
+            return Task.FromResult<QueuedNotification?>(requeued);
+        }
+    }
+
+    public Task<bool> DeleteFailedAsync(string id, CancellationToken ct = default)
+    {
+        lock (_gate)
+            return Task.FromResult(_store.TryGetValue(id, out var entry) && entry.HasFailed && _store.Remove(id));
     }
 
     public Task MarkDeliveredAsync(string id, IReadOnlyCollection<string> userIds, CancellationToken ct = default)

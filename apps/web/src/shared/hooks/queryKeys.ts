@@ -178,6 +178,7 @@ export const queryKeys = {
       ['admin', 'accounts', filters] as const,
     audit: ['admin', 'audit'] as const,
     reports: ['admin', 'reports'] as const,
+    failedNotifications: ['admin', 'notifications', 'failed'] as const,
     accountsAll: ['admin', 'accounts'] as const,
   },
 } as const;

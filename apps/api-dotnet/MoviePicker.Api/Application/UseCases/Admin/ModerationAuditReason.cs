@@ -1,3 +1,5 @@
+using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Moderation;
 
 namespace MoviePicker.Api.Application.UseCases.Admin;
@@ -13,6 +15,13 @@ public static class ModerationAuditReason
 
     public static string? OfAccount(ModerationRule? rule, string? note) =>
         Join(("rule", rule is { } decided ? ModerationRules.CodeOf(decided) : null), ("note", note));
+
+    public static string? OfNotification(QueuedNotification notification, string? note) =>
+        Join(
+            ("notification", notification.Id),
+            ("type", AdminFailedNotificationResponse.TypeOf(notification)),
+            ("event", notification.EventId),
+            ("note", note));
 
     private static string? Join(params (string Name, string? Value)[] fields)
     {

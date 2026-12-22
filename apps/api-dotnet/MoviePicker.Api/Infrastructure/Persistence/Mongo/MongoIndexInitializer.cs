@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Moderation;
@@ -585,7 +586,10 @@ public sealed class MongoIndexInitializer : IHostedService
         var byEvent = new CreateIndexModel<NotificationOutboxDocument>(
             Builders<NotificationOutboxDocument>.IndexKeys.Ascending(x => x.EventId),
             new CreateIndexOptions { Name = "notification_outbox_eventId" });
-        plan.Create(MongoNotificationOutboxRepository.CollectionName, due, byEvent);
+        var failedExpiry = new CreateIndexModel<NotificationOutboxDocument>(
+            Builders<NotificationOutboxDocument>.IndexKeys.Ascending(x => x.FailedAt),
+            new CreateIndexOptions { Name = "notification_outbox_failedAt_ttl", ExpireAfter = NotificationOutboxPass.FailedRetention });
+        plan.Create(MongoNotificationOutboxRepository.CollectionName, due, byEvent, failedExpiry);
     }
 
     private static void EnsureRateLimitCounterIndexes(MongoIndexPlan plan)

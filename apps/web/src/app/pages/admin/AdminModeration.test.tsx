@@ -7,6 +7,7 @@ import {
   buildAdminAccountsPage,
   buildAdminAuditEntry,
   buildAdminAuditPage,
+  buildAdminFailedNotification,
   buildAdminPhotoReport,
   buildAdminUsage,
 } from '@/test-utils/admin';
@@ -15,6 +16,7 @@ import {
   accounts,
   adminCalls as calls,
   audit,
+  failedNotifications,
   passkeySession,
   renderAdmin,
   reports,
@@ -70,9 +72,16 @@ function openConsole(...overrides: Parameters<typeof server.use>) {
     passkeySession(),
     usage(buildAdminUsage()),
     reports(() => ({ items: [MARCO, JULIE] })),
+    failedNotifications(),
     accounts(),
     audit()
   );
+}
+
+const ALIEN = buildAdminFailedNotification();
+
+function withFailedNotifications(...items: ApiSchemas['AdminFailedNotificationResponse'][]) {
+  return failedNotifications(() => ({ items }));
 }
 
 function reportRow(title: string) {
@@ -357,6 +366,196 @@ describe('AdminPage moderation', () => {
       ).toBeInTheDocument();
       await waitFor(() => expect(calls.reports).toBeGreaterThan(readsBefore.reports));
       await waitFor(() => expect(calls.audit.length).toBeGreaterThan(readsBefore.audit));
+    });
+  });
+
+  describe('failed notifications', () => {
+    it('lists each failed notification after the reports, counted with them', async () => {
+      openConsole(
+        withFailedNotifications(
+          ALIEN,
+          buildAdminFailedNotification({
+            id: 'notif-poll',
+            type: 'grouppoll',
+            eventSlug: null,
+            eventTitle: null,
+            groupName: 'Ciné du jeudi',
+            attempts: 0,
+            lastError: null,
+          })
+        )
+      );
+
+      renderAdmin();
+
+      const list = await screen.findByRole('list', { name: 'À traiter' });
+      await within(list).findByText('Film proposé, Soirée horreur');
+      expect(screen.getAllByRole('heading', { level: 2 })[1]).toHaveTextContent('À traiter4');
+      expect(
+        within(list)
+          .getAllByRole('listitem')
+          .map((row) => row.querySelector('p')?.textContent)
+      ).toEqual([
+        'Photo de profil de @marco_b',
+        'Bannière de @julie_m',
+        'Film proposé, Soirée horreur',
+        'Sondage de groupe, Ciné du jeudi',
+      ]);
+      const alien = reportRow('Film proposé, Soirée horreur');
+      expect(alien).toHaveTextContent('Abandonnée après 6 essais le 19 déc. : délai dépassé');
+      expect(within(alien).getByRole('button', { name: 'Écarter' })).toBeInTheDocument();
+      expect(within(alien).getByRole('button', { name: 'Relancer' })).toBeInTheDocument();
+      expect(reportRow('Sondage de groupe, Ciné du jeudi')).toHaveTextContent(
+        'Abandonnée sans essai le 19 déc.'
+      );
+    });
+
+    it('says there is nothing to handle only when neither list has anything', async () => {
+      openConsole(reports(), withFailedNotifications(ALIEN));
+
+      renderAdmin();
+
+      expect(await screen.findByText('Film proposé, Soirée horreur')).toBeInTheDocument();
+      expect(screen.queryByText('Rien à traiter.')).not.toBeInTheDocument();
+    });
+
+    it('keeps the reports when the failed notifications cannot be read', async () => {
+      openConsole(
+        http.get(`${ADMIN}/notifications/failed`, () => apiErrorJson(500, 'internal_error'))
+      );
+
+      renderAdmin();
+
+      expect(
+        await screen.findByText('Les notifications en échec n’ont pas pu être chargées.')
+      ).toBeInTheDocument();
+      expect(await screen.findByText('Bannière de')).toBeInTheDocument();
+      expect(screen.queryByText('Rien à traiter.')).not.toBeInTheDocument();
+    });
+
+    it('resends a notification straight away, then reads the console again', async () => {
+      openConsole(withFailedNotifications(ALIEN));
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await screen.findByText('Film proposé, Soirée horreur');
+      const row = reportRow('Film proposé, Soirée horreur');
+      const readsBefore = { notifications: calls.notifications, audit: calls.audit.length };
+      await user.click(within(row).getByRole('button', { name: 'Relancer' }));
+
+      await waitFor(() =>
+        expect(decisions).toEqual([{ path: 'notifications/notif-alien/resend', body: {} }])
+      );
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await waitFor(() => expect(calls.notifications).toBeGreaterThan(readsBefore.notifications));
+      await waitFor(() => expect(calls.audit.length).toBeGreaterThan(readsBefore.audit));
+    });
+
+    it('says why a notification could not be resent, and reads the list again', async () => {
+      openConsole(
+        withFailedNotifications(ALIEN),
+        decided(() => apiErrorJson(409, 'notification_event_gone'))
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      const resend = await screen.findByRole('button', { name: 'Relancer' });
+      const readsBefore = calls.notifications;
+      await user.click(resend);
+
+      expect(
+        await screen.findByText(
+          'La soirée de cette notification n’existe plus : la notification a été écartée.'
+        )
+      ).toBeInTheDocument();
+      await waitFor(() => expect(calls.notifications).toBeGreaterThan(readsBefore));
+    });
+
+    it('asks for a fresh passkey before resending when the action window is over', async () => {
+      const webAuthn = installFakeWebAuthn();
+      webAuthn.get.mockResolvedValue(fakeAssertion());
+      let passkeyUsed = false;
+      openConsole(
+        withFailedNotifications(ALIEN),
+        decided(() =>
+          passkeyUsed
+            ? new HttpResponse(null, { status: 204 })
+            : apiErrorJson(403, 'reauthentication_required')
+        ),
+        http.post(`${TEST_API_V1}/auth/passkeys/sign-in/options`, () =>
+          apiJson<'PasskeyOptionsResponse'>({ options: PASSKEY_REQUEST_OPTIONS, token: 'tok' })
+        ),
+        http.post(`${TEST_API_V1}/auth/passkeys/sign-in`, () => {
+          passkeyUsed = true;
+          return apiJson<'PasskeySignInResponse'>({
+            userId: 'u1',
+            displayName: 'Léa',
+            passkeyId: 'pk1',
+          });
+        })
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await user.click(await screen.findByRole('button', { name: 'Relancer' }));
+      const row = reportRow('Film proposé, Soirée horreur');
+
+      expect(
+        await within(row).findByText(
+          'Les actions de la console demandent une passkey utilisée il y a moins de 10 minutes.'
+        )
+      ).toBeInTheDocument();
+      await user.click(within(row).getByRole('button', { name: 'Me reconnecter par passkey' }));
+      await user.click(await within(row).findByRole('button', { name: 'Relancer' }));
+
+      await waitFor(() => expect(decisions).toHaveLength(2));
+      expect(decisions.map((decision) => decision.path)).toEqual([
+        'notifications/notif-alien/resend',
+        'notifications/notif-alien/resend',
+      ]);
+      webAuthn.restore();
+    });
+
+    it('dismisses a notification after confirmation, with an empty body', async () => {
+      openConsole(withFailedNotifications(ALIEN));
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await user.click(await screen.findByRole('button', { name: 'Écarter' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Écarter cette notification ?' });
+      expect(dialog).toHaveTextContent('Elle ne sera plus envoyée.');
+      await user.click(within(dialog).getByRole('button', { name: 'Écarter' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(decisions).toEqual([{ path: 'notifications/notif-alien/dismiss', body: {} }]);
+    });
+
+    it('names the two notification decisions in the journal, with the kind of notification', async () => {
+      openConsole(
+        audit(() =>
+          buildAdminAuditPage([
+            buildAdminAuditEntry({
+              seq: 2,
+              action: 'admin_notification_dismissed',
+              reason: 'notification=n1 type=eventdatechanged event=e1',
+            }),
+            buildAdminAuditEntry({
+              seq: 1,
+              action: 'admin_notification_resent',
+              reason: 'notification=n2 type=movieadded event=e1 note=deuxième essai',
+            }),
+          ])
+        )
+      );
+
+      renderAdmin();
+
+      await screen.findByText('Notification écartée');
+      const journal = section('Journal');
+      expect(within(journal).getByText('Date changée')).toBeInTheDocument();
+      expect(within(journal).getByText('Notification relancée')).toBeInTheDocument();
+      expect(within(journal).getByText('Film proposé')).toBeInTheDocument();
+      expect(within(journal).getByText('Note : deuxième essai')).toBeInTheDocument();
     });
   });
 
