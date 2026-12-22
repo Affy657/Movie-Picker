@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.90.3] - 2026-12-22
+
 ### Fixed
 
 - **Cadres de profil entiers** : le bord du cadre d’une photo de profil n’est plus rogné dans la fenêtre « Inviter des amis », dans la recherche de membres d’une liste ou d’un groupe, ni dans la liste des films d’une soirée.
@@ -2039,7 +2041,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.2...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.90.3...HEAD
+[1.90.3]: https://github.com/Affy657/Movie-Picker/compare/v1.90.2...v1.90.3
 [1.90.2]: https://github.com/Affy657/Movie-Picker/compare/v1.90.1...v1.90.2
 [1.90.1]: https://github.com/Affy657/Movie-Picker/compare/v1.90.0...v1.90.1
 [1.90.0]: https://github.com/Affy657/Movie-Picker/compare/v1.89.0...v1.90.0
