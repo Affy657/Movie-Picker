@@ -180,8 +180,8 @@ public sealed class ReportProfilePhotoHandlerTests
         Assert.Equal(1, perPhoto.Limit);
         Assert.Equal(TimeSpan.FromDays(1), perPhoto.Window);
         Assert.Contains(_quota.Calls, call =>
-            call.Scope == ReportProfilePhotoHandler.ModerationEmailScope
-            && call.Limit == ReportProfilePhotoHandler.MaxModerationEmailsPerDay
+            call.Scope == ReportProfilePhotoHandler.ModerationAlertScope
+            && call.Limit == ReportProfilePhotoHandler.MaxModerationAlertsPerDay
             && call.Window == TimeSpan.FromDays(1));
     }
 

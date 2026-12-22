@@ -60,6 +60,20 @@ public sealed class AssistantProtocolRulesTests
     }
 
     [Theory]
+    [InlineData("https://claude.ai/callback", "https://claude.ai/callback?state=%26code%3Dstolen%23%40evil.example")]
+    [InlineData("https://claude.ai/callback?x=a?b", "https://claude.ai/callback?x=a?b&state=%26code%3Dstolen%23%40evil.example")]
+    public void RedirectUri_KeepsTheStateOfTheCallerInsideItsOwnParameter(string redirectUri, string expected)
+    {
+        Assert.Equal(expected, AssistantRedirectUri.WithParameters(redirectUri, [new("state", "&code=stolen#@evil.example")]));
+    }
+
+    [Fact]
+    public void RedirectUri_StaysAsRegisteredWithoutAnyParameter()
+    {
+        Assert.Equal("https://claude.ai/callback", AssistantRedirectUri.WithParameters("https://claude.ai/callback", [new("state", null)]));
+    }
+
+    [Theory]
     [InlineData(null, true)]
     [InlineData("", true)]
     [InlineData("read", false)]

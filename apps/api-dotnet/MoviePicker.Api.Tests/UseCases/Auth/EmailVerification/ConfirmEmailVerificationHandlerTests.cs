@@ -1,10 +1,10 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Auth.PasswordReset;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
+using MoviePicker.Api.Tests.Logging;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.EmailVerification;
@@ -23,9 +23,10 @@ public sealed class ConfirmEmailVerificationHandlerTests
     {
         public InMemoryUserRepository Users { get; } = new();
         public InMemoryEmailVerificationTokenRepository Tokens { get; } = new();
+        public CapturingLogger<ConfirmEmailVerificationHandler> Logger { get; } = new();
 
         public ConfirmEmailVerificationHandler CreateHandler(DateTimeOffset? now = null) =>
-            new(Users, Tokens, new FakeTimeProvider(now ?? TestEpoch), NullLogger<ConfirmEmailVerificationHandler>.Instance);
+            new(Users, Tokens, new FakeTimeProvider(now ?? TestEpoch), Logger);
 
         public async Task<User> SeedUnconfirmedAsync() =>
             await Users.AddAsync(new User { Email = "neo@example.com", DisplayName = "Neo", Handle = "neo", PasswordHash = "hash" });
@@ -54,6 +55,9 @@ public sealed class ConfirmEmailVerificationHandlerTests
 
         var reloaded = await f.Users.GetByIdAsync(user.Id);
         Assert.Equal(TestEpoch, reloaded!.EmailVerifiedAt);
+        var entry = Assert.Single(f.Logger.Entries);
+        Assert.Contains(user.Id, entry.Message);
+        Assert.DoesNotContain("@", entry.Message);
     }
 
     [Fact]

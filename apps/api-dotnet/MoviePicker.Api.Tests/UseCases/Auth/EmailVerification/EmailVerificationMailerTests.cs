@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
@@ -7,6 +6,7 @@ using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.Logging;
 using Xunit;
 using MsOptions = Microsoft.Extensions.Options.Options;
 
@@ -31,6 +31,7 @@ public sealed class EmailVerificationMailerTests
         public Mock<IEmailSender> Email { get; } = new();
         public RecordingSharedQuota Quota { get; } = new();
         public FakeTimeProvider Clock { get; } = new(TestEpoch);
+        public CapturingLogger<EmailVerificationMailer> Logger { get; } = new();
 
         public EmailVerificationMailer CreateMailer() =>
             new(
@@ -39,7 +40,7 @@ public sealed class EmailVerificationMailerTests
                 MsOptions.Create(new MoviePickerOptions { PublicWebBaseUrl = "https://www.movie-picker.fr/" }),
                 Quota,
                 Clock,
-                NullLogger<EmailVerificationMailer>.Instance);
+                Logger);
 
         public EmailMessage SingleSentMessage()
         {
@@ -84,6 +85,9 @@ public sealed class EmailVerificationMailerTests
         Assert.Equal("user-1", stored.UserId);
         Assert.Equal(TestEpoch.Add(EmailVerificationMailer.TokenLifetime), stored.ExpiresAtUtc);
         Assert.Null(await f.Tokens.FindUnexpiredAsync(plain, TestEpoch));
+        var entry = Assert.Single(f.Logger.Entries);
+        Assert.Contains("user-1", entry.Message);
+        Assert.DoesNotContain("@", entry.Message);
     }
 
     [Fact]
@@ -136,7 +140,7 @@ public sealed class EmailVerificationMailerTests
 
         Assert.Empty(f.Email.Invocations);
         var call = Assert.Single(f.Quota.Calls);
-        Assert.Equal(EmailVerificationMailer.EmailQuotaScope, call.Scope);
+        Assert.Equal(EmailVerificationMailer.SendQuotaScope, call.Scope);
         Assert.Equal("neo@example.com", call.Subject);
         Assert.Equal(EmailVerificationMailer.MaxEmailsPerAddressPerDay, call.Limit);
     }

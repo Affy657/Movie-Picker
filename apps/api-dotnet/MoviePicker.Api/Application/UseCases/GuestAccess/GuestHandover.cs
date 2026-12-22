@@ -7,7 +7,7 @@ namespace MoviePicker.Api.Application.UseCases.GuestAccess;
 
 public interface IGuestHandover
 {
-    Task HandOverAsync(string guestUserId, string accountUserId, string? keptSessionKey, CancellationToken ct = default);
+    Task HandOverAsync(string guestUserId, string memberUserId, string? keptSessionKey, CancellationToken ct = default);
 }
 
 public sealed class GuestHandover : IGuestHandover
@@ -50,33 +50,33 @@ public sealed class GuestHandover : IGuestHandover
         _logger = logger;
     }
 
-    public async Task HandOverAsync(string guestUserId, string accountUserId, string? keptSessionKey, CancellationToken ct = default)
+    public async Task HandOverAsync(string guestUserId, string memberUserId, string? keptSessionKey, CancellationToken ct = default)
     {
-        if (string.IsNullOrEmpty(guestUserId) || guestUserId == accountUserId)
+        if (string.IsNullOrEmpty(guestUserId) || guestUserId == memberUserId)
             return;
         var guest = await _users.GetByIdAsync(guestUserId, ct);
         if (guest is not { IsGuest: true })
             return;
-        var account = await _users.GetByIdAsync(accountUserId, ct);
+        var account = await _users.GetByIdAsync(memberUserId, ct);
         if (account is null || account.IsGuest)
             return;
 
         foreach (var place in await _participants.ListByUserIdAsync(guestUserId, 0, ct))
-            await HandOverPlaceAsync(place, accountUserId, ct);
+            await HandOverPlaceAsync(place, memberUserId, ct);
 
         await _users.DeleteAsync(guestUserId, ct);
         await _sessions.InvalidateOthersForUserAsync(guestUserId, keptSessionKey, ct);
-        _logger.LogInformation("Guest {GuestUserId} handed over to account {UserId}", guestUserId, accountUserId);
+        _logger.LogInformation("Guest {GuestUserId} handed over to account {UserId}", guestUserId, memberUserId);
     }
 
-    private Task HandOverPlaceAsync(Participant place, string accountUserId, CancellationToken ct) =>
+    private Task HandOverPlaceAsync(Participant place, string memberUserId, CancellationToken ct) =>
         _unitOfWork.ExecuteAsync(
             async token =>
             {
                 await _events.LockForWriteAsync(place.EventId, token);
-                if (await _participants.FindByEventAndUserIdAsync(place.EventId, accountUserId, token) is null)
+                if (await _participants.FindByEventAndUserIdAsync(place.EventId, memberUserId, token) is null)
                 {
-                    await _participants.HandOverToAccountAsync(place.Id, place.EventId, accountUserId, token);
+                    await _participants.HandOverToAccountAsync(place.Id, place.EventId, memberUserId, token);
                     return;
                 }
 

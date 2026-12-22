@@ -28,7 +28,8 @@ public static class AssistantRedirectUri
             .Select(p => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value!)}"));
         if (query.Length == 0)
             return redirectUri;
-        return redirectUri + (redirectUri.Contains('?', StringComparison.Ordinal) ? "&" : "?") + query;
+        var target = redirectUri.Split('?', 2);
+        return target[0] + $"?{string.Join('&', target.Skip(1).Append(query))}";
     }
 
     private static bool IsLoopback(Uri uri) =>

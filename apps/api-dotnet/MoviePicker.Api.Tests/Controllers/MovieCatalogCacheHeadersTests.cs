@@ -101,10 +101,10 @@ public sealed class MovieCatalogCacheHeadersTests
         var handler = new Mock<IGetPersonCreditsHandler>();
         handler.Setup(h => h.HandleAsync(525, CatalogLanguage.French, It.IsAny<CancellationToken>())).ReturnsAsync(new PersonCreditsResponse());
 
-        await _people.GetCredits(525, CatalogLanguage.French, handler.Object, CancellationToken.None);
+        await _people.GetFilmography(525, CatalogLanguage.French, handler.Object, CancellationToken.None);
         var known = _people.Response.Headers.CacheControl.ToString();
         _people.Response.Headers.CacheControl = default;
-        await _people.GetCredits(1, CatalogLanguage.French, handler.Object, CancellationToken.None);
+        await _people.GetFilmography(1, CatalogLanguage.French, handler.Object, CancellationToken.None);
 
         Assert.Equal(KeptAnHour, known);
         Assert.True(string.IsNullOrEmpty(_people.Response.Headers.CacheControl));

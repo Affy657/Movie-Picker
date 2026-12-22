@@ -163,8 +163,8 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
         await _handover.AnnounceAsync(handovers);
 
         _logger.LogInformation(
-            "DeleteAccount: success for {EmailMasked} (userId={UserId}, anonymizedEvents={Events}, anonymizedParticipations={Participations})",
-            EmailMasking.Mask(user.Email), LogText.SingleLine(userId), anonymizedEvents, anonymizedParticipations);
+            "DeleteAccount: success (userId={UserId}, anonymizedEvents={Events}, anonymizedParticipations={Participations})",
+            LogText.SingleLine(userId), anonymizedEvents, anonymizedParticipations);
     }
 
     private async Task WithdrawTheListsOfAsync(string userId, CancellationToken ct)
