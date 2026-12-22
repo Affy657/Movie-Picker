@@ -11,6 +11,7 @@ Architecture hexagonale : `Domain` ne connaît rien, `Application` connaît `Dom
 
 - Sous `[Authorize]`, l'action reçoit `[CurrentUserId] string userId` et le passe au handler. `ICurrentUserAccessor` ne sert qu'aux routes où le compte est facultatif.
 - Le contrôle d'hôte passe par `HostedEvent.LoadForHostAsync` (non-hôte d'abord, soirée finie ensuite) ou `LoadForHostEvenFinishedAsync`. L'hôte est un compte : le créateur et les co-hôtes. L'en-tête `X-Host-Token` et la clé `?host=` d'anciens liens sont ignorés sans erreur.
+- Une route nouvelle, ou un droit qui change, passe d'abord par sa ligne dans `docs/access-matrix.md`, avec la règle voulue : `AccessMatrixTests` rejoue chaque case contre la vraie API et refuse une route sans ligne. La façon de l'écrire est en tête du tableau.
 - Une route mutante anonyme se déclare dans `AnonymousMutatingEndpointsTests`.
 - Un plafond posé dans un handler passe par `ISharedQuota`, sinon par `[SharedRateLimit]`, cumulable. Une fenêtre fixe laisse passer le double à la bascule : ce n'est pas une garantie exacte.
 - Une écriture qui crée un document appartenant à un compte appelle `AccountPresence.RequireAccountAsync` juste avant : une session en cache ou une synchronisation en cours ne doit rien recréer après la suppression du compte.

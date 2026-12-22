@@ -102,6 +102,7 @@ L'API part avant le front, les migrations tournent pendant que l'ancienne révis
 |---|---|
 | `docs/development.md` | installation, scripts, tests, pièges de l'environnement local |
 | `docs/design-system.md` | primitives (props, états, accessibilité) et jetons ; à jour dans le même commit que le composant |
+| `docs/access-matrix.md` | qui a le droit de faire quoi, route par route ; les tests d'intégration le lisent et le rejouent |
 | `docs/adr/` | décisions d'architecture ; une décision qui change donne un nouvel ADR, l'ancien passe à « Remplacée par » |
 | `docs/technical-debt.md` | dette, contraintes, impasses |
 | `docs/audits/` | un fichier par audit ; un constat corrigé reçoit `Corrigé en <version>` |
