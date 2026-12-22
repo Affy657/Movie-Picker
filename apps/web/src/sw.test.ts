@@ -328,13 +328,21 @@ describe('service worker — cycle de vie', () => {
   });
 
   it('applies the update on explicit request', () => {
-    listeners.get('message')!({ data: { type: 'SKIP_WAITING' } });
+    listeners.get('message')!({ origin: origin(), data: { type: 'SKIP_WAITING' } });
     expect(skipWaiting).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an update request sent from another origin', () => {
+    listeners.get('message')!({
+      origin: 'https://evil.example',
+      data: { type: 'SKIP_WAITING' },
+    });
+    expect(skipWaiting).not.toHaveBeenCalled();
+  });
+
   it('ignore les autres messages', () => {
-    listeners.get('message')!({ data: { type: 'AUTRE' } });
-    listeners.get('message')!({ data: null });
+    listeners.get('message')!({ origin: origin(), data: { type: 'AUTRE' } });
+    listeners.get('message')!({ origin: origin(), data: null });
     expect(skipWaiting).not.toHaveBeenCalled();
   });
 });
