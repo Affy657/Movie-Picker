@@ -151,6 +151,22 @@ public sealed class LogoutHandlerTests
 
         Assert.Equal(LogLevel.Warning, Assert.Single(logger.Entries).Level);
     }
+
+    [Fact]
+    public async Task HandleAsync_StoreFailure_LogsTheAccountIdOnASingleLine()
+    {
+        var subs = new Mock<IPushSubscriptionRepository>();
+        subs.Setup(s => s.DeleteByEndpointAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException("store down"));
+        var logger = new CapturingLogger<MoviePicker.Api.Application.UseCases.Auth.LogoutHandler>();
+        var sut = new MoviePicker.Api.Application.UseCases.Auth.LogoutHandler(subs.Object, logger);
+
+        await sut.HandleAsync("u1\r\nforged", "https://fcm.googleapis.com/fcm/send/abc");
+
+        var entry = Assert.Single(logger.Entries);
+        Assert.DoesNotContain(entry.Message, char.IsControl);
+        Assert.Contains("u1 forged", entry.Message);
+    }
 }
 
 public sealed class UnsubscribePushHandlerTests

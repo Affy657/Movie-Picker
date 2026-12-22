@@ -39,6 +39,18 @@ function gcloud(args) {
   return result.status === 0 ? result.stdout.trim() : '';
 }
 
+export function deployedVersions(releases) {
+  return releases
+    .filter((release) => /^[0-9a-f]{40}$/.test(release.version?.labels?.commit ?? ''))
+    .map((release) => ({
+      time: release.releaseTime,
+      version: release.version.name,
+      created: release.version.createTime ?? '',
+      commit: release.version.labels.commit,
+      run: release.version.labels.run_id ?? '',
+    }));
+}
+
 export function pickRollbackTarget(deployed, served, commit) {
   if (commit) {
     const matches = deployed.filter((r) => r.commit.startsWith(commit));
@@ -100,15 +112,7 @@ async function main() {
   }
 
   const { releases = [] } = await call('GET', `${API}/sites/${site}/releases?pageSize=50`);
-  const deployed = releases
-    .filter((release) => release.version?.labels?.commit)
-    .map((release) => ({
-      time: release.releaseTime,
-      version: release.version.name,
-      created: release.version.createTime ?? '',
-      commit: release.version.labels.commit,
-      run: release.version.labels.run_id ?? '',
-    }));
+  const deployed = deployedVersions(releases);
   if (deployed.length === 0)
     fail('No release of a version labelled by deploy.yml: nothing to serve again.');
 

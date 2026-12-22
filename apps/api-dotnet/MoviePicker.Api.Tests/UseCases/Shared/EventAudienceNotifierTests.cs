@@ -69,7 +69,7 @@ public sealed class EventAudienceNotifierTests
     {
         var queued = await _sut.QueueForParticipantsAsync(Message, exceptUserId: "actor");
 
-        var pending = Assert.Single(_outbox.Pending);
+        var pending = Assert.Single(_outbox.Pending());
         Assert.Equal(queued.Id, pending.Id);
         Assert.Equal("evt1", pending.EventId);
         Assert.True(pending.GoesToTheParticipants);
@@ -87,7 +87,7 @@ public sealed class EventAudienceNotifierTests
         var queued = await _sut.QueueForUsersAsync(["u1", "", "u2", "u1"], Message);
 
         Assert.NotNull(queued);
-        Assert.Equal(["u1", "u2"], Assert.Single(_outbox.Pending).RecipientUserIds);
+        Assert.Equal(["u1", "u2"], Assert.Single(_outbox.Pending()).RecipientUserIds);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class EventAudienceNotifierTests
         var queued = await _sut.QueueForUsersAsync([""], Message);
 
         Assert.Null(queued);
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class EventAudienceNotifierTests
 
         Assert.Equal(["u1"], asked);
         VerifyInbox("u1", Times.Once());
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class EventAudienceNotifierTests
         await _sut.SendAsync(await _sut.QueueForParticipantsAsync(Message, exceptUserId: "actor"));
 
         _users.Verify(r => r.ListByIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()), Times.Never);
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public sealed class EventAudienceNotifierTests
         var queued = await _sut.QueueForUsersAsync(["u1", "u2"], Message);
         await _sut.SendAsync(queued);
 
-        var pending = Assert.Single(_outbox.Pending);
+        var pending = Assert.Single(_outbox.Pending());
         Assert.Equal(queued!.Id, pending.Id);
         Assert.Empty(pending.DeliveredUserIds);
         _sender.Verify(s => s.SendAsync(It.IsAny<PushSubscription>(), It.IsAny<PushMessage>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -201,7 +201,7 @@ public sealed class EventAudienceNotifierTests
         await _sut.SendAsync(await _sut.QueueForParticipantsAsync(Message, exceptUserId: null));
 
         _notifications.Verify(n => n.AddAsync(It.IsAny<UserNotification>(), It.IsAny<CancellationToken>()), Times.Never);
-        Assert.Single(_outbox.Pending);
+        Assert.Single(_outbox.Pending());
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class EventAudienceNotifierTests
         await _sut.SendAsync(await _sut.QueueForUsersAsync(["u1"], Message));
 
         VerifyInbox("u1", Times.Once());
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class EventAudienceNotifierTests
         VerifyPush("u1", Times.Never());
         VerifyInbox("u2", Times.Once());
         VerifyPush("u2", Times.Once());
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
     }
 
     [Fact]

@@ -81,17 +81,22 @@ public sealed class ChangePasswordHandlerTests
         hasher.Setup(x => x.Verify("old-hash", "abcd1234")).Returns(PasswordVerification.Success);
         hasher.Setup(x => x.Hash("wxyz5678")).Returns("new-hash");
         var resetTokens = await PendingResetLinkAsync(user.Id);
+        var logger = new CapturingLogger<ChangePasswordHandler>();
 
         var handler = CreateHandler(
             users.Object,
             hasher.Object,
             new Mock<IAuthSessionInvalidator>().Object,
             new FakeTimeProvider(TestEpoch),
-            resetTokens: resetTokens);
+            resetTokens: resetTokens,
+            logger: logger);
 
         await handler.HandleAsync(user.Id, Change("abcd1234", "wxyz5678"), recentlyAuthenticated: false);
 
         Assert.Null(await resetTokens.GetByTokenHashAsync("pending-link"));
+        var entry = Assert.Single(logger.Entries);
+        Assert.Contains(user.Id, entry.Message);
+        Assert.DoesNotContain("@", entry.Message);
     }
 
     [Fact]

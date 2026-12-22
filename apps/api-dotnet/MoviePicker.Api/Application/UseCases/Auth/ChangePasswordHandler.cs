@@ -71,8 +71,8 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
         var revokedPushSubscriptions = await RevokePushSubscriptionsAsync(userId, ct);
 
         _logger.LogInformation(
-            "ChangePassword: success for {EmailMasked} (userId={UserId}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions})",
-            EmailMasking.Mask(user.Email), LogText.SingleLine(userId), invalidatedSessions, revokedPushSubscriptions);
+            "ChangePassword: success (userId={UserId}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions})",
+            LogText.SingleLine(userId), invalidatedSessions, revokedPushSubscriptions);
     }
 
     private async Task<long> RevokePushSubscriptionsAsync(string userId, CancellationToken ct)

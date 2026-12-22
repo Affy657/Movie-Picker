@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Shared;
 
 namespace MoviePicker.Api.Application.UseCases.Auth;
 
@@ -28,7 +29,7 @@ public sealed class LogoutHandler : ILogoutHandler
             _logger.LogWarning(
                 ex,
                 "Push subscription of user {UserId} kept at sign-out: the first send the push service refuses purges it",
-                userId);
+                LogText.SingleLine(userId));
         }
     }
 }

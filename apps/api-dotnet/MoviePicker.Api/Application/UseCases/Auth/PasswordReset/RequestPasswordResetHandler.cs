@@ -10,7 +10,7 @@ namespace MoviePicker.Api.Application.UseCases.Auth.PasswordReset;
 
 public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
 {
-    public const string EmailQuotaScope = "password-reset-email";
+    public const string SendQuotaScope = "password-reset-email";
     public const int MaxEmailsPerAddressPerDay = 5;
 
     public static readonly TimeSpan ResponseTimeFloor = TimeSpan.FromMilliseconds(500);
@@ -76,7 +76,7 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
         var user = await _users.GetByEmailAsync(email, ct);
         if (user is null)
         {
-            _logger.LogInformation("PasswordReset.Request: unknown email {EmailMasked}", EmailMasking.Mask(email));
+            _logger.LogInformation("PasswordReset.Request: no account for this email");
             return;
         }
 
@@ -87,14 +87,14 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
             && recent.ConsumedAt is null
             && (now - recent.CreatedAt) < ResendThrottle)
         {
-            _logger.LogInformation("PasswordReset.Request: throttled for {EmailMasked}", EmailMasking.Mask(email));
+            _logger.LogInformation("PasswordReset.Request: throttled for {UserId}", user.Id);
             return;
         }
 
         if (!await _quota.TryConsumeAsync(
-            EmailQuotaScope, user.Email.ToLowerInvariant(), MaxEmailsPerAddressPerDay, EmailQuotaWindow, ct))
+            SendQuotaScope, user.Email.ToLowerInvariant(), MaxEmailsPerAddressPerDay, EmailQuotaWindow, ct))
         {
-            _logger.LogWarning("PasswordReset.Request: daily cap reached for {EmailMasked}", EmailMasking.Mask(email));
+            _logger.LogWarning("PasswordReset.Request: daily cap reached for {UserId}", user.Id);
             return;
         }
 
@@ -118,14 +118,14 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
         try
         {
             await _emailSender.SendAsync(emailMessage, ct);
-            _logger.LogInformation("PasswordReset.Request: email sent to {EmailMasked} (tokenId={TokenId})",
-                EmailMasking.Mask(email), saved.Id);
+            _logger.LogInformation("PasswordReset.Request: email sent to {UserId} (tokenId={TokenId})",
+                user.Id, saved.Id);
         }
         catch (EmailDeliveryException ex)
         {
             _logger.LogWarning(ex,
-                "PasswordReset.Request: email send failed for {EmailMasked} (tokenId={TokenId}, status={Status})",
-                EmailMasking.Mask(email), saved.Id, ex.StatusCode);
+                "PasswordReset.Request: email send failed for {UserId} (tokenId={TokenId}, status={Status})",
+                user.Id, saved.Id, ex.StatusCode);
         }
     }
 }

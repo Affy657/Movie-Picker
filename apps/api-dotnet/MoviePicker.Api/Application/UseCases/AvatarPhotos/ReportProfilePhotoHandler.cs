@@ -23,8 +23,8 @@ public interface IReportProfilePhotoHandler
 public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
 {
     public const string ReportedPhotoScope = "photo-report";
-    public const string ModerationEmailScope = "photo-report-email";
-    public const int MaxModerationEmailsPerDay = 20;
+    public const string ModerationAlertScope = "photo-report-email";
+    public const int MaxModerationAlertsPerDay = 20;
     public const string ReportedLogMessage = "PhotoReport: the {Photo} {Key} of {OwnerId} was reported by {ReporterId}";
 
     private const string EmailTag = "photo-report";
@@ -74,11 +74,11 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
         _logger.LogInformation(ReportedLogMessage, photo.Kind, photo.Key, owner.Id, LogText.SingleLine(reporterId));
         if (!await _quota.TryConsumeAsync(ReportedPhotoScope, photo.Key, 1, Day, ct))
             return;
-        if (!await _quota.TryConsumeAsync(ModerationEmailScope, ModerationInbox, MaxModerationEmailsPerDay, Day, ct))
+        if (!await _quota.TryConsumeAsync(ModerationAlertScope, ModerationInbox, MaxModerationAlertsPerDay, Day, ct))
         {
             _logger.LogWarning(
                 "PhotoReport: {Max} moderation e-mails already left today, the report of {Key} is only logged",
-                MaxModerationEmailsPerDay,
+                MaxModerationAlertsPerDay,
                 photo.Key);
             return;
         }

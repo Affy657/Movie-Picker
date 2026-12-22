@@ -95,6 +95,7 @@ public sealed class RequestPasswordResetHandlerTests
         var tokens = new Mock<IPasswordResetTokenRepository>();
         var emailSender = new Mock<IEmailSender>();
         var quota = new RecordingSharedQuota();
+        var logger = new CapturingLogger<RequestPasswordResetHandler>();
         var handler = new RequestPasswordResetHandler(
             users.Object,
             tokens.Object,
@@ -102,7 +103,7 @@ public sealed class RequestPasswordResetHandlerTests
             ConfigureOptions("https://www.movie-picker.fr"),
             quota,
             clock,
-            new CapturingLogger<RequestPasswordResetHandler>());
+            logger);
 
         await handler.HandleAsync(
             new PasswordResetRequest { Email = "ghost@example.com" },
@@ -113,6 +114,7 @@ public sealed class RequestPasswordResetHandlerTests
         tokens.Verify(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()), Times.Never);
         emailSender.Verify(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.Empty(quota.Calls);
+        Assert.DoesNotContain("@", Assert.Single(logger.Entries).Message);
     }
 
     [Fact]
@@ -210,7 +212,7 @@ public sealed class RequestPasswordResetHandlerTests
         await handler.HandleAsync(new PasswordResetRequest { Email = "Known@Example.com" }, null, null);
 
         var call = Assert.Single(quota.Calls);
-        Assert.Equal(RequestPasswordResetHandler.EmailQuotaScope, call.Scope);
+        Assert.Equal(RequestPasswordResetHandler.SendQuotaScope, call.Scope);
         Assert.Equal("known@example.com", call.Subject);
         Assert.Equal(RequestPasswordResetHandler.MaxEmailsPerAddressPerDay, call.Limit);
         Assert.Equal(TimeSpan.FromHours(24), call.Window);
@@ -458,6 +460,8 @@ public sealed class RequestPasswordResetHandlerTests
         Assert.Equal(LogLevel.Warning, logger.Entries[0].Level);
         Assert.Equal("oops", logger.Entries[0].Ex?.Message);
         Assert.Contains("email send failed", logger.Entries[0].Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("user-1", logger.Entries[0].Message);
+        Assert.DoesNotContain("@", logger.Entries[0].Message);
     }
 
     [Fact]

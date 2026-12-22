@@ -7,13 +7,10 @@ public sealed class InMemoryNotificationOutboxRepository : INotificationOutboxRe
     private readonly Dictionary<string, QueuedNotification> _store = new(StringComparer.Ordinal);
     private readonly Lock _gate = new();
 
-    public IReadOnlyList<QueuedNotification> Pending
+    public IReadOnlyList<QueuedNotification> Pending()
     {
-        get
-        {
-            lock (_gate)
-                return [.. _store.Values];
-        }
+        lock (_gate)
+            return [.. _store.Values];
     }
 
     public Task<QueuedNotification> AddAsync(QueuedNotification notification, CancellationToken ct = default)

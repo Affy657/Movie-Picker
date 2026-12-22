@@ -51,7 +51,7 @@ public sealed class ConfirmEmailVerificationHandler : IConfirmEmailVerificationH
         await _tokens.ConsumeAllForUserAsync(user.Id, now, ct);
 
         _logger.LogInformation(
-            "EmailVerification.Confirm: {EmailMasked} confirmed (userId={UserId}, tokenId={TokenId})",
-            EmailMasking.Mask(user.Email), user.Id, stored.Id);
+            "EmailVerification.Confirm: address confirmed (userId={UserId}, tokenId={TokenId})",
+            user.Id, stored.Id);
     }
 }

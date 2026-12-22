@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application;
@@ -12,6 +13,7 @@ using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.Logging;
 using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 using MsOptions = Microsoft.Extensions.Options.Options;
@@ -62,7 +64,8 @@ public sealed class ConfirmPasswordResetHandlerTests
         IAuthSessionInvalidator sessions,
         TimeProvider clock,
         IPushSubscriptionRepository? pushSubscriptions = null,
-        AdminPasskeyChanges? adminPasskeys = null) =>
+        AdminPasskeyChanges? adminPasskeys = null,
+        ILogger<ConfirmPasswordResetHandler>? logger = null) =>
         new(
             users,
             tokens,
@@ -71,7 +74,7 @@ public sealed class ConfirmPasswordResetHandlerTests
             pushSubscriptions ?? new Mock<IPushSubscriptionRepository>().Object,
             adminPasskeys ?? new AdminGuard([]).Changes(clock),
             clock,
-            NullLogger<ConfirmPasswordResetHandler>.Instance);
+            logger ?? NullLogger<ConfirmPasswordResetHandler>.Instance);
 
     private sealed class AdminGuard(HashSet<string> adminIds)
     {
@@ -440,10 +443,15 @@ public sealed class ConfirmPasswordResetHandlerTests
         var hasher = new Mock<IPasswordHasher>();
         hasher.Setup(x => x.Hash("abcd1234")).Returns("NEW_HASH");
 
-        await CreateHandler(users.Object, tokens.Object, hasher.Object, new Mock<IAuthSessionInvalidator>().Object, new FakeTimeProvider(TestEpoch))
+        var logger = new CapturingLogger<ConfirmPasswordResetHandler>();
+
+        await CreateHandler(users.Object, tokens.Object, hasher.Object, new Mock<IAuthSessionInvalidator>().Object, new FakeTimeProvider(TestEpoch), logger: logger)
             .HandleAsync(new PasswordResetConfirmRequest { Token = PlainToken, NewPassword = "abcd1234" });
 
         Assert.Equal(confirmedBefore ? confirmedAt : TestEpoch, capturedUpdate!.EmailVerifiedAt);
+        var entry = Assert.Single(logger.Entries);
+        Assert.Contains("user-1", entry.Message);
+        Assert.DoesNotContain("@", entry.Message);
     }
 
     [Fact]

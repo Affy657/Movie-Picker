@@ -13,6 +13,7 @@ using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.Logging;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth;
@@ -65,6 +66,8 @@ public sealed class DeleteAccountHandlerTests
                 TimeProvider.System,
                 NullLogger<RecurringEventPass>.Instance);
 
+        public CapturingLogger<DeleteAccountHandler> Logger { get; } = new();
+
         public DeleteAccountHandler CreateHandler() =>
             new(
                 Users,
@@ -90,7 +93,7 @@ public sealed class DeleteAccountHandlerTests
                 Sessions.Object,
                 Handover(Events),
                 new InMemoryUnitOfWork(),
-            NullLogger<DeleteAccountHandler>.Instance);
+                Logger);
     }
 
     private static async Task<User> SeedUserAsync(Fixture f, string password)
@@ -149,6 +152,19 @@ public sealed class DeleteAccountHandlerTests
         await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "abcd1234" }, recentlyAuthenticated: true);
 
         Assert.Null(await f.BannerPhotos.GetByKeyAsync(key));
+    }
+
+    [Fact]
+    public async Task HandleAsync_LogsTheDeletedAccountByItsIdOnly()
+    {
+        var f = new Fixture();
+        var user = await SeedUserAsync(f, "abcd1234");
+
+        await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "abcd1234" }, recentlyAuthenticated: true);
+
+        var entry = Assert.Single(f.Logger.Entries);
+        Assert.Contains(user.Id, entry.Message);
+        Assert.DoesNotContain("@", entry.Message);
     }
 
     [Fact]

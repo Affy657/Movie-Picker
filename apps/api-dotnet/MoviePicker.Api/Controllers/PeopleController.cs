@@ -35,7 +35,7 @@ public sealed class PeopleController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> GetCredits(
+    public async Task<IActionResult> GetFilmography(
         int personId,
         [RequestLanguage] CatalogLanguage interfaceLanguage,
         [FromServices] IGetPersonCreditsHandler handler,

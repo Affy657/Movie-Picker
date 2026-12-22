@@ -77,7 +77,7 @@ public sealed class NotificationOutboxPassTests
         var result = await _sut.RunAsync();
 
         Assert.Equal(new NotificationOutboxPassResult(0, 0, 0), result);
-        Assert.Single(_outbox.Pending);
+        Assert.Single(_outbox.Pending());
         VerifyInbox("u1", Times.Never());
     }
 
@@ -92,7 +92,7 @@ public sealed class NotificationOutboxPassTests
         Assert.Equal(new NotificationOutboxPassResult(1, 0, 0), result);
         VerifyInbox("u1", Times.Once());
         VerifyInbox("u2", Times.Once());
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class NotificationOutboxPassTests
         var result = await _sut.RunAsync();
 
         Assert.Equal(new NotificationOutboxPassResult(0, 1, 0), result);
-        var pending = Assert.Single(_outbox.Pending);
+        var pending = Assert.Single(_outbox.Pending());
         Assert.Equal(1, pending.Attempts);
         Assert.Equal(_clock.GetUtcNow() + NotificationOutboxPass.RetryDelayAfter(1), pending.AvailableAt);
     }
@@ -140,7 +140,7 @@ public sealed class NotificationOutboxPassTests
         Assert.Equal(new NotificationOutboxPassResult(0, 0, 0), early);
         Assert.Equal(new NotificationOutboxPassResult(1, 0, 0), due);
         VerifyInbox("u1", Times.Once());
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class NotificationOutboxPassTests
         var result = await _sut.RunAsync();
 
         Assert.Equal(new NotificationOutboxPassResult(0, 0, 1), result);
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
         VerifyInbox("u1", Times.Never());
     }
 
@@ -167,7 +167,7 @@ public sealed class NotificationOutboxPassTests
         var result = await _sut.RunAsync();
 
         Assert.Equal(new NotificationOutboxPassResult(0, 0, 1), result);
-        Assert.Empty(_outbox.Pending);
+        Assert.Empty(_outbox.Pending());
         VerifyInbox("u1", Times.Never());
     }
 
@@ -181,7 +181,7 @@ public sealed class NotificationOutboxPassTests
         var result = await _sut.RunAsync();
 
         Assert.Equal(NotificationOutboxPass.MaxEntriesPerPass, result.Delivered);
-        Assert.Single(_outbox.Pending);
+        Assert.Single(_outbox.Pending());
     }
 
     [Theory]
