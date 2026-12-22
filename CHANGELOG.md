@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.88.0] - 2026-12-22
+
 ### Added
 
 - **Movie Picker dans ChatGPT** : ChatGPT peut maintenant se connecter à votre compte, comme Claude. La page des assistants donne les étapes pour l’un et pour l’autre.
@@ -2009,7 +2011,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.87.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.88.0...HEAD
+[1.88.0]: https://github.com/Affy657/Movie-Picker/compare/v1.87.0...v1.88.0
 [1.87.0]: https://github.com/Affy657/Movie-Picker/compare/v1.86.2...v1.87.0
 [1.86.2]: https://github.com/Affy657/Movie-Picker/compare/v1.86.1...v1.86.2
 [1.86.1]: https://github.com/Affy657/Movie-Picker/compare/v1.86.0...v1.86.1
