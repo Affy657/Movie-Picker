@@ -14,6 +14,8 @@ namespace MoviePicker.Api.Tests.UseCases.Admin;
 
 public sealed class AdminAlertsTests
 {
+    private const string ReporterId = "665f00000000000000000001";
+
     private static readonly DateTimeOffset Now = new(2026, 12, 22, 11, 0, 0, TimeSpan.Zero);
 
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider
@@ -35,6 +37,7 @@ public sealed class AdminAlertsTests
     private readonly List<PushMessage> _pushed = [];
     private readonly RecordingSharedQuota _quota = new();
     private readonly CapturingLogger<AdminAlerts> _logs = new();
+    private readonly InMemoryNotificationDedupRepository _dedup = new();
 
     public AdminAlertsTests()
     {
@@ -43,13 +46,15 @@ public sealed class AdminAlertsTests
             .ReturnsAsync(true);
     }
 
-    private AdminAlerts Alerts(params string[] adminIds) => new(
+    private AdminAlerts Alerts(params string[] adminIds) => AlertsWritingTo(_notifications, adminIds);
+
+    private AdminAlerts AlertsWritingTo(IUserNotificationRepository notifications, params string[] adminIds) => new(
         new ListedAdmins(adminIds),
         _users,
-        _notifications,
+        notifications,
         _pushSubscriptions,
         _push.Object,
-        new InMemoryNotificationDedupRepository(),
+        _dedup,
         _quota,
         new FixedClock(Now),
         _logs);
@@ -92,7 +97,7 @@ public sealed class AdminAlertsTests
         var admin = await UserAsync("ad", "AD");
         var owner = await UserAsync("marco_b", "Marco B.");
 
-        await Alerts(admin.Id).PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
+        await Alerts(admin.Id).PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", ReporterId);
 
         var notification = await SingleNotificationOfAsync(admin);
         Assert.Equal(UserNotificationType.PhotoReported, notification.Type);
@@ -113,7 +118,7 @@ public sealed class AdminAlertsTests
         var admin = await UserAsync("ad", "AD");
         var owner = await UserAsync("marco_b", "Marco B.");
 
-        await Alerts(admin.Id).PhotoReportedAsync(owner, ReportedPhotoKind.Banner, "report-1");
+        await Alerts(admin.Id).PhotoReportedAsync(owner, ReportedPhotoKind.Banner, "report-1", ReporterId);
 
         Assert.Equal(ReportedPhotoKind.Banner, (await SingleNotificationOfAsync(admin)).ReportedPhoto);
         Assert.Equal("La bannière de @marco_b a été signalée.", Assert.Single(_pushed).Body);
@@ -126,8 +131,8 @@ public sealed class AdminAlertsTests
         var owner = await UserAsync("marco_b", "Marco B.");
         var alerts = Alerts(admin.Id);
 
-        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
-        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", ReporterId);
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", ReporterId);
 
         await SingleNotificationOfAsync(admin);
         Assert.Single(_pushed);
@@ -193,7 +198,7 @@ public sealed class AdminAlertsTests
 
         var alerts = Alerts(admin.Id);
         await alerts.AccountCreatedAsync(owner);
-        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1");
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", ReporterId);
 
         var notification = await SingleNotificationOfAsync(admin);
         Assert.Equal(UserNotificationType.PhotoReported, notification.Type);
@@ -249,6 +254,67 @@ public sealed class AdminAlertsTests
         await Alerts(admin.Id).AccountCreatedAsync(account);
 
         await SingleNotificationOfAsync(admin);
+        Assert.Contains(_logs.Entries, entry => entry.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task PhotoReported_ByAnAdministrator_TellsOnlyTheOtherAdministrators()
+    {
+        var reportingAdmin = await UserAsync("ad", "AD");
+        var otherAdmin = await UserAsync("co_admin", "Co Admin");
+        var owner = await UserAsync("marco_b", "Marco B.");
+
+        await Alerts(reportingAdmin.Id, otherAdmin.Id).PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", reportingAdmin.Id);
+
+        Assert.Empty(await _notifications.ListByUserIdAsync(reportingAdmin.Id));
+        await SingleNotificationOfAsync(otherAdmin);
+    }
+
+    [Fact]
+    public async Task PhotoReported_ReopenedByANewReporter_TellsAgain()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var owner = await UserAsync("marco_b", "Marco B.");
+        var alerts = Alerts(admin.Id);
+
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", ReporterId);
+        await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", "665f00000000000000000002");
+
+        Assert.Equal(2, (await _notifications.ListByUserIdAsync(admin.Id)).Count);
+    }
+
+    [Fact]
+    public async Task Alert_EveryAdministratorTurnedTheTypeOff_ConsumesNoQuota()
+    {
+        var admin = await UserAsync("ad", "AD", new Dictionary<UserNotificationType, bool>
+        {
+            [UserNotificationType.AccountCreated] = false
+        });
+        var account = await UserAsync("lea_m", "Léa Moreau");
+
+        await Alerts(admin.Id).AccountCreatedAsync(account);
+
+        Assert.Empty(_quota.Calls);
+    }
+
+    [Fact]
+    public async Task Alert_InboxWriteFailingForOneAdministrator_StillTellsTheOthersAndReleasesTheClaim()
+    {
+        var failingAdmin = await UserAsync("ad", "AD");
+        var otherAdmin = await UserAsync("co_admin", "Co Admin");
+        var account = await UserAsync("lea_m", "Léa Moreau");
+        var written = new List<UserNotification>();
+        var notifications = new Mock<IUserNotificationRepository>();
+        notifications.Setup(n => n.AddAsync(It.Is<UserNotification>(x => x.UserId == failingAdmin.Id), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("inbox down"));
+        notifications.Setup(n => n.AddAsync(It.Is<UserNotification>(x => x.UserId == otherAdmin.Id), It.IsAny<CancellationToken>()))
+            .Callback<UserNotification, CancellationToken>((notification, _) => written.Add(notification))
+            .Returns(Task.CompletedTask);
+
+        await AlertsWritingTo(notifications.Object, failingAdmin.Id, otherAdmin.Id).AccountCreatedAsync(account);
+
+        Assert.Equal(otherAdmin.Id, Assert.Single(written).UserId);
+        Assert.True(await _dedup.TryClaimAsync(failingAdmin.Id, UserNotificationType.AccountCreated, account.Id, NotificationDedupChannel.InApp));
         Assert.Contains(_logs.Entries, entry => entry.Level == LogLevel.Error);
     }
 }

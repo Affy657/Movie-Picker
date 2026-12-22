@@ -48,4 +48,56 @@ public sealed class PhotoReportTests
         Assert.Equal(First.AddHours(2), Open().FirstReportOf("bob"));
         Assert.Equal(First, Open().FirstReportOf("someone else"));
     }
+
+    private static PhotoReportSubmission SubmissionOf(string reporterId, DateTimeOffset at) =>
+        new("owner", ReportedPhotoKind.Avatar, "aa", reporterId, at);
+
+    private static PhotoReport FirstReportOfAlice() => Open() with
+    {
+        Reporters = [new PhotoReporter("alice", First)],
+        LastReportedAt = First,
+        ReportCount = 1
+    };
+
+    [Fact]
+    public void WasOpenedBy_TheFirstReport_IsTrue()
+    {
+        Assert.True(FirstReportOfAlice().WasOpenedBy(SubmissionOf("alice", First)));
+    }
+
+    [Fact]
+    public void WasOpenedBy_ComparesTheDateAtTheMillisecondTheDatabaseKeeps()
+    {
+        var stored = FirstReportOfAlice();
+
+        Assert.True(stored.WasOpenedBy(SubmissionOf("alice", First.AddTicks(4_321))));
+    }
+
+    [Fact]
+    public void WasOpenedBy_TheSameReporterReportingAgain_IsFalse()
+    {
+        Assert.False(FirstReportOfAlice().WasOpenedBy(SubmissionOf("alice", First.AddHours(1))));
+    }
+
+    [Fact]
+    public void WasOpenedBy_ASecondReporterOfAnOpenReport_IsFalse()
+    {
+        Assert.False(Open().WasOpenedBy(SubmissionOf("bob", First.AddHours(2))));
+    }
+
+    [Fact]
+    public void WasOpenedBy_TheNewReporterWhoReopenedADismissedReport_IsTrue()
+    {
+        var reopened = Open() with { NotifiedUserIds = ["alice"] };
+
+        Assert.True(reopened.WasOpenedBy(SubmissionOf("bob", First.AddHours(2))));
+    }
+
+    [Fact]
+    public void WasOpenedBy_AReportStillDecided_IsFalse()
+    {
+        var dismissed = FirstReportOfAlice().Decided(PhotoReportStatus.Dismissed, null, First.AddDays(1));
+
+        Assert.False(dismissed.WasOpenedBy(SubmissionOf("alice", First)));
+    }
 }

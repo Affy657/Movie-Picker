@@ -47,6 +47,12 @@ public sealed record PhotoReport
     public IReadOnlyList<PhotoReporter> ReportersToTell() =>
         Reporters.Where(reporter => !NotifiedUserIds.Contains(reporter.UserId, StringComparer.Ordinal)).ToList();
 
+    public bool WasOpenedBy(PhotoReportSubmission submission) =>
+        Status == PhotoReportStatus.Open
+        && ReportersToTell() is [var opener]
+        && opener.UserId == submission.ReporterUserId
+        && opener.FirstReportedAt.ToUnixTimeMilliseconds() == submission.At.ToUnixTimeMilliseconds();
+
     public DateTimeOffset FirstReportOf(string userId) =>
         Reporters.FirstOrDefault(reporter => reporter.UserId == userId)?.FirstReportedAt ?? FirstReportedAt;
 

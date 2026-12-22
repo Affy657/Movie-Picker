@@ -66,7 +66,7 @@ public sealed class ReportProfilePhotoHandlerTests
 
     private void AssertNoAlert() =>
         _alerts.Verify(
-            a => a.PhotoReportedAsync(It.IsAny<User>(), It.IsAny<ReportedPhotoKind>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            a => a.PhotoReportedAsync(It.IsAny<User>(), It.IsAny<ReportedPhotoKind>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
             Times.Never);
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class ReportProfilePhotoHandlerTests
 
         var report = Assert.Single(_reports.All);
         _alerts.Verify(
-            a => a.PhotoReportedAsync(It.Is<User>(u => u.Id == owner.Id), ReportedPhotoKind.Avatar, report.Id, It.IsAny<CancellationToken>()),
+            a => a.PhotoReportedAsync(It.Is<User>(u => u.Id == owner.Id), ReportedPhotoKind.Avatar, report.Id, ReporterId, It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -92,7 +92,7 @@ public sealed class ReportProfilePhotoHandlerTests
 
         Assert.Equal(2, Assert.Single(_reports.All).ReportCount);
         _alerts.Verify(
-            a => a.PhotoReportedAsync(It.IsAny<User>(), ReportedPhotoKind.Banner, It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            a => a.PhotoReportedAsync(It.IsAny<User>(), ReportedPhotoKind.Banner, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -134,6 +134,37 @@ public sealed class ReportProfilePhotoHandlerTests
 
         AssertNoAlert();
         Assert.Equal(PhotoReportStatus.Dismissed, Assert.Single(_reports.All).Status);
+    }
+
+    [Fact]
+    public async Task Report_NewReporterOfADismissedPhoto_ReopensItAndAlertsTheAdministrators()
+    {
+        var owner = await OwnerAsync(user => WithAvatarPhoto(user));
+        var first = await _reports.RecordAsync(new PhotoReportSubmission(owner.Id, ReportedPhotoKind.Avatar, Key('a'), ReporterId, Now.AddDays(-2)));
+        await _reports.SaveDecisionAsync(first.Decided(PhotoReportStatus.Dismissed, null, Now.AddDays(-1)));
+
+        await ReportAsync(owner, ReportProfilePhotoRequest.AvatarPhoto, SecondReporterId);
+
+        var report = Assert.Single(_reports.All);
+        Assert.Equal(PhotoReportStatus.Open, report.Status);
+        _alerts.Verify(
+            a => a.PhotoReportedAsync(It.Is<User>(u => u.Id == owner.Id), ReportedPhotoKind.Avatar, report.Id, SecondReporterId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Report_SecondNewReporterOfAReopenedPhoto_DoesNotAlertAgain()
+    {
+        var owner = await OwnerAsync(user => WithAvatarPhoto(user));
+        var first = await _reports.RecordAsync(new PhotoReportSubmission(owner.Id, ReportedPhotoKind.Avatar, Key('a'), ReporterId, Now.AddDays(-2)));
+        await _reports.SaveDecisionAsync(first.Decided(PhotoReportStatus.Dismissed, null, Now.AddDays(-1)));
+
+        await ReportAsync(owner, ReportProfilePhotoRequest.AvatarPhoto, SecondReporterId);
+        await ReportAsync(owner, ReportProfilePhotoRequest.AvatarPhoto, "665f00000000000000000003");
+
+        _alerts.Verify(
+            a => a.PhotoReportedAsync(It.IsAny<User>(), It.IsAny<ReportedPhotoKind>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

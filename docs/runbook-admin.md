@@ -37,7 +37,7 @@ Tant que la suspension dure, toute connexion est refusée en 403 `account_suspen
 
 ## Prévenir les administrateurs
 
-Chaque compte de `ADMIN_USER_IDS` reçoit une notification, dans sa boîte et par push, au premier signalement d'une photo ([`runbook-photo-moderation.md`](runbook-photo-moderation.md)) et à chaque compte créé, par mot de passe, passkey, Google ou GitHub ; un invité n'en déclenche pas. Les deux mènent à `/admin` et se coupent séparément dans Paramètres / Notifications, groupe « Administration », que seul un administrateur voit. Elles remplacent le courriel de modération à l'adresse de contact et l'alerte Cloud Monitoring « Nouveau compte utilisateur ». Au plus 50 de chaque sorte par jour (`AdminAlerts`) ; un échec d'écriture ou de push laisse une erreur `AdminAlert:` dans les journaux sans gêner l'inscription ni le signalement.
+Chaque compte de `ADMIN_USER_IDS` reçoit une notification, dans sa boîte et par push, quand le signalement d'une photo s'ouvre ou se rouvre ([`runbook-photo-moderation.md`](runbook-photo-moderation.md)) et à chaque compte créé, par mot de passe, passkey, Google ou GitHub ; un invité n'en déclenche pas. Les deux mènent à `/admin` et se coupent séparément dans Paramètres / Notifications, groupe « Administration », que seul un administrateur voit. Elles remplacent le courriel de modération à l'adresse de contact et l'alerte Cloud Monitoring « Nouveau compte utilisateur ». Au plus 50 de chaque sorte par jour (`AdminAlerts`) ; un échec d'écriture ou de push laisse une erreur `AdminAlert:` dans les journaux sans gêner l'inscription ni le signalement.
 
 ## Notifications en échec
 

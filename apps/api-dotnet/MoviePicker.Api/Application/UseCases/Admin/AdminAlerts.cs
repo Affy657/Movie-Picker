@@ -9,7 +9,7 @@ namespace MoviePicker.Api.Application.UseCases.Admin;
 
 public interface IAdminAlerts
 {
-    Task PhotoReportedAsync(User owner, ReportedPhotoKind photo, string reportId, CancellationToken ct = default);
+    Task PhotoReportedAsync(User owner, ReportedPhotoKind photo, string reportId, string reporterId, CancellationToken ct = default);
 
     Task AccountCreatedAsync(User account, CancellationToken ct = default);
 }
@@ -53,12 +53,12 @@ public sealed class AdminAlerts : IAdminAlerts
         _logger = logger;
     }
 
-    public Task PhotoReportedAsync(User owner, ReportedPhotoKind photo, string reportId, CancellationToken ct = default)
+    public Task PhotoReportedAsync(User owner, ReportedPhotoKind photo, string reportId, string reporterId, CancellationToken ct = default)
     {
         var push = photo == ReportedPhotoKind.Banner
             ? ServerCopy.Push.BannerPhotoReported(owner.Handle)
             : ServerCopy.Push.AvatarPhotoReported(owner.Handle);
-        return AlertAsync(new Alert(UserNotificationType.PhotoReported, reportId, owner, photo, push, "photo-reported"), ct);
+        return AlertAsync(new Alert(UserNotificationType.PhotoReported, $"{reportId}:{reporterId}", owner, reporterId, photo, push, "photo-reported"), ct);
     }
 
     public Task AccountCreatedAsync(User account, CancellationToken ct = default)
@@ -66,40 +66,57 @@ public sealed class AdminAlerts : IAdminAlerts
         if (account.IsGuest)
             return Task.CompletedTask;
         var push = ServerCopy.Push.AccountCreated(account.DisplayName);
-        return AlertAsync(new Alert(UserNotificationType.AccountCreated, account.Id, account, null, push, "account-created"), ct);
+        return AlertAsync(new Alert(UserNotificationType.AccountCreated, account.Id, account, null, null, push, "account-created"), ct);
     }
 
     private async Task AlertAsync(Alert alert, CancellationToken ct)
     {
-        var recipients = _admins.AdminUserIds.Where(id => id != alert.Subject.Id).ToList();
+        var kind = alert.Type.ToString().ToLowerInvariant();
+        IReadOnlyList<User> recipients;
+        try
+        {
+            recipients = await RecipientsAsync(alert, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "AdminAlert: the administrators of the {Kind} alert about {SubjectId} could not be read", kind, alert.SubjectId);
+            return;
+        }
         if (recipients.Count == 0)
             return;
 
-        var kind = alert.Type.ToString().ToLowerInvariant();
         if (!await _quota.TryConsumeAsync(QuotaScope, kind, MaxAlertsPerDayAndKind, Day, ct))
         {
             _logger.LogWarning("AdminAlert: {Max} {Kind} alerts already sent today, {SubjectId} is only logged", MaxAlertsPerDayAndKind, kind, alert.SubjectId);
             return;
         }
 
-        foreach (var adminId in recipients)
+        foreach (var admin in recipients)
         {
             try
             {
-                await TellAsync(adminId, alert, ct);
+                await TellAsync(admin.Id, alert, ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "AdminAlert: the {Kind} alert about {SubjectId} could not reach {AdminId}", kind, alert.SubjectId, adminId);
+                _logger.LogError(ex, "AdminAlert: the {Kind} alert about {SubjectId} could not reach {AdminId}", kind, alert.SubjectId, admin.Id);
             }
         }
     }
 
+    private async Task<IReadOnlyList<User>> RecipientsAsync(Alert alert, CancellationToken ct)
+    {
+        var ids = _admins.AdminUserIds
+            .Where(id => id != alert.Subject.Id && id != alert.Bystander)
+            .ToList();
+        if (ids.Count == 0)
+            return [];
+        var admins = await _users.ListByIdsAsync(ids, ct);
+        return admins.Where(admin => admin.NotifiesOn(alert.Type)).ToList();
+    }
+
     private async Task TellAsync(string adminId, Alert alert, CancellationToken ct)
     {
-        var admin = await _users.GetByIdAsync(adminId, ct);
-        if (admin is null || !admin.NotifiesOn(alert.Type))
-            return;
         if (!await _dedup.TryClaimAsync(adminId, alert.Type, alert.SubjectId, NotificationDedupChannel.InApp, ct))
             return;
 
@@ -129,6 +146,7 @@ public sealed class AdminAlerts : IAdminAlerts
         UserNotificationType Type,
         string SubjectId,
         User Subject,
+        string? Bystander,
         ReportedPhotoKind? Photo,
         PushText Push,
         string Tag);

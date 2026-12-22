@@ -53,10 +53,9 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
         }
 
         _logger.LogInformation(ReportedLogMessage, ReportedPhotos.CodeOf(kind), key, owner.Id, LogText.SingleLine(reporterId));
-        var report = await _reports.RecordAsync(
-            new PhotoReportSubmission(owner.Id, kind, key, reporterId, _clock.GetUtcNow()),
-            ct);
-        if (report.Status == PhotoReportStatus.Open && report.ReportCount == 1)
-            await _alerts.PhotoReportedAsync(owner, kind, report.Id, ct);
+        var submission = new PhotoReportSubmission(owner.Id, kind, key, reporterId, _clock.GetUtcNow());
+        var report = await _reports.RecordAsync(submission, ct);
+        if (report.WasOpenedBy(submission))
+            await _alerts.PhotoReportedAsync(owner, kind, report.Id, reporterId, ct);
     }
 }
