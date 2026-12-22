@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using MongoDB.Driver;
+using MoviePicker.Api.Application;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Infrastructure;
 using MoviePicker.Api.Infrastructure.DoesTheDogDie;
@@ -63,7 +64,7 @@ public sealed class ServiceCollectionExtensionsTests
     public void RegisterHandlers_RefusesAHandlerClassWithoutItsInterface()
     {
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            MoviePicker.Api.Infrastructure.ServiceCollectionExtensions.RegisterHandlerTypes(new ServiceCollection(), [typeof(OrphanHandler)]));
+            ApplicationServiceCollectionExtensions.RegisterHandlerTypes(new ServiceCollection(), [typeof(OrphanHandler)]));
 
         Assert.Contains(nameof(OrphanHandler), ex.Message);
     }
@@ -79,7 +80,7 @@ public sealed class ServiceCollectionExtensionsTests
             new Dictionary<string, string?> { ["MONGODB_URI"] = "" },
             Environments.Development));
 
-        Assert.Equal(MoviePicker.Api.Infrastructure.ServiceCollectionExtensions.MissingMongoUriMessage, ex.Message);
+        Assert.Equal(MongoPersistenceServiceCollectionExtensions.MissingMongoUriMessage, ex.Message);
     }
 
     [Fact]

@@ -19,69 +19,47 @@ public sealed class LayerDependencyTests
     private const string BaseLibrary = "System";
     private const string MongoDriver = "MongoDB";
     private const string AspNetCore = "Microsoft.AspNetCore";
-    private const string CompilerGeneratedHelpersNamespace = "";
-    private const string CoverageInstrumentation = "Coverlet.Core.Instrumentation.Tracker";
 
     private static readonly Assembly[] Api = [typeof(Program).Assembly, typeof(MongoRepositoryRegistration).Assembly, typeof(IEventRepository).Assembly, typeof(Errors).Assembly];
 
     private static readonly string[] SharedWithTheHost =
         [Infrastructure, $"{Infrastructure}.Assistants", $"{Infrastructure}.Development", $"{Infrastructure}.Observability", $"{Infrastructure}.Security", $"{Infrastructure}.Web"];
 
-    private static readonly string[] DomainAllowedDependencies = [BaseLibrary, Domain, CompilerGeneratedHelpersNamespace, CoverageInstrumentation];
+    [Fact]
+    public void Domain_ReferencesTheBaseLibraryOnly()
+        => Assert.All(ReferencesOf(typeof(Errors).Assembly), name => Assert.StartsWith(BaseLibrary, name, StringComparison.Ordinal));
 
     [Fact]
-    public void Domain_DependsOnTheBaseLibraryAndItselfOnly()
-    {
-        var result = Types.InAssemblies(Api)
-            .That().ResideInNamespace(Domain)
-            .Should().OnlyHaveDependenciesOn(DomainAllowedDependencies)
-            .GetResult();
-
-        AssertKept(result);
-    }
+    public void Application_ReferencesNeitherTheWebFrameworkNorTheDatabase()
+        => Assert.DoesNotContain(ReferencesOf(typeof(IEventRepository).Assembly), IsWebOrDatabase);
 
     [Fact]
-    public void Application_KnowsNeitherTheWebFrameworkNorTheDatabaseNorTheAdapters()
+    public void TheReferenceRulesSeeTheAssembliesTheyForbid()
     {
-        var result = Types.InAssemblies(Api)
-            .That().ResideInNamespace(Application)
-            .ShouldNot().HaveDependencyOnAny(MongoDriver, AspNetCore, Infrastructure, Controllers)
-            .GetResult();
+        var references = ReferencesOf(typeof(MongoRepositoryRegistration).Assembly);
 
-        AssertKept(result);
+        Assert.Contains(references, name => name.StartsWith(MongoDriver, StringComparison.Ordinal));
+        Assert.Contains(references, name => name.StartsWith(AspNetCore, StringComparison.Ordinal));
+        Assert.Contains(Application, references);
     }
 
     [Fact]
     public void Controllers_GoThroughAUseCaseNeverThroughPersistence()
     {
-        var result = Types.InAssemblies(Api)
+        var result = Types.InAssembly(typeof(Program).Assembly)
             .That().ResideInNamespace(Controllers)
             .ShouldNot().HaveDependencyOnAny(MongoDriver, Persistence)
             .GetResult();
 
-        AssertKept(result);
+        Assert.True(result.IsSuccessful, $"Layer rule broken by: {string.Join(", ", result.FailingTypeNames ?? [])}");
     }
 
     [Fact]
-    public void TheRulesSeeTheDependenciesTheyForbid()
-    {
-        var mongoAdapters = Types.InAssemblies(Api)
-            .That().ResideInNamespace(Persistence)
-            .And().HaveDependencyOn(MongoDriver)
-            .GetTypes();
-        var webControllers = Types.InAssemblies(Api)
+    public void TheControllerRuleSeesTheControllers()
+        => Assert.NotEmpty(Types.InAssembly(typeof(Program).Assembly)
             .That().ResideInNamespace(Controllers)
             .And().HaveDependencyOn(AspNetCore)
-            .GetTypes();
-        var adaptersHeldToTheDomainRule = Types.InAssemblies(Api)
-            .That().ResideInNamespace(Persistence)
-            .Should().OnlyHaveDependenciesOn(DomainAllowedDependencies)
-            .GetResult();
-
-        Assert.NotEmpty(mongoAdapters);
-        Assert.NotEmpty(webControllers);
-        Assert.False(adaptersHeldToTheDomainRule.IsSuccessful);
-    }
+            .GetTypes());
 
     [Fact]
     public void EveryType_LivesInTheProjectItsNamespaceNames()
@@ -120,9 +98,9 @@ public sealed class LayerDependencyTests
     private static bool IsUnder(string typeNamespace, string root)
         => typeNamespace == root || typeNamespace.StartsWith($"{root}.", StringComparison.Ordinal);
 
-    private static void AssertKept(TestResult result)
-    {
-        var offenders = result.FailingTypeNames ?? [];
-        Assert.True(result.IsSuccessful, $"Layer rule broken by: {string.Join(", ", offenders)}");
-    }
+    private static string[] ReferencesOf(Assembly assembly)
+        => [.. assembly.GetReferencedAssemblies().Select(reference => reference.Name!)];
+
+    private static bool IsWebOrDatabase(string assemblyName)
+        => assemblyName.StartsWith(MongoDriver, StringComparison.Ordinal) || assemblyName.StartsWith(AspNetCore, StringComparison.Ordinal);
 }

@@ -129,7 +129,7 @@ public sealed class OutboundClientsResilienceTests
     [InlineData(30, 10)]
     public void ATmdbAttemptIsTimedAfterItLeavesTheQueueAndThreeOfThemStayUnderHalfAMinute(int configured, int expected)
     {
-        var attempt = MoviePicker.Api.Infrastructure.ServiceCollectionExtensions.TmdbAttemptTimeout(
+        var attempt = OutboundClientsServiceCollectionExtensions.TmdbAttemptTimeout(
             new MoviePickerOptions { TmdbHttpTimeoutSeconds = configured });
 
         Assert.Equal(TimeSpan.FromSeconds(expected), attempt);
