@@ -37,32 +37,34 @@ function byValue(rows: RatedRow[]): RatedRow[][] {
 
 const at = (value: number) => ({ '--at': `${(value / RATING_MAX) * 100}%` }) as CSSProperties;
 
-function Face({ row }: Readonly<{ row: RatedRow }>) {
+type FaceSize = 'xs' | 'sm';
+
+function Face({ row, size }: Readonly<{ row: RatedRow; size: FaceSize }>) {
   return (
     <span
       className={clsx(styles.person, isKnownAvatarFrame(row.avatarFrame) && styles.framed)}
       data-self={row.isSelf || undefined}
       data-axis-face
     >
-      <Avatar avatarId={row.avatarId} pseudo={row.pseudo} size="sm" frame={row.avatarFrame} />
+      <Avatar avatarId={row.avatarId} pseudo={row.pseudo} size={size} frame={row.avatarFrame} />
     </span>
   );
 }
 
-function FacesMark({ group }: Readonly<{ group: RatedRow[] }>) {
+function FacesMark({ group, size }: Readonly<{ group: RatedRow[]; size: FaceSize }>) {
   const shown = group.slice(0, MAX_STACKED);
   const hidden = group.length - shown.length;
   return (
     <span className={styles.mark} style={at(group[0]?.value ?? 0)} data-axis-mark>
       {hidden > 0 ? <span className={styles.more}>{`+${hidden}`}</span> : null}
       {shown.map((row) => (
-        <Face key={row.participantId} row={row} />
+        <Face key={row.participantId} row={row} size={size} />
       ))}
     </span>
   );
 }
 
-function DenseMark({ group }: Readonly<{ group: RatedRow[] }>) {
+function DenseMark({ group, size }: Readonly<{ group: RatedRow[]; size: FaceSize }>) {
   const ordered = [...group.filter((row) => row.isSelf), ...group.filter((row) => !row.isSelf)];
   const shown = ordered.slice(0, MAX_DENSE_MARKS);
   const hidden = ordered.length - shown.length;
@@ -75,7 +77,7 @@ function DenseMark({ group }: Readonly<{ group: RatedRow[] }>) {
       {hidden > 0 ? <span className={styles.more}>{`+${hidden}`}</span> : null}
       {shown.map((row) =>
         row.isSelf ? (
-          <Face key={row.participantId} row={row} />
+          <Face key={row.participantId} row={row} size={size} />
         ) : (
           <span key={row.participantId} className={styles.dot} data-axis-dot />
         )
@@ -105,13 +107,16 @@ export default function RatingScaleAxis({
     .join(', ');
   const ticks = Array.from({ length: 6 }, (_, index) => (index * max) / 5);
   const dense = rated.length > MAX_FACES;
-  const framed = !dense && rated.some((row) => isKnownAvatarFrame(row.avatarFrame));
+  const framed = rated.some((row) => isKnownAvatarFrame(row.avatarFrame));
+  const faceSize = framed ? 'xs' : 'sm';
+  const groups = byValue(rated);
+  const framedHeight = groups.some((group) => group.length >= MAX_STACKED) ? 'tall' : 'short';
 
   return (
     <div
       className={styles.axis}
       data-dense={dense || undefined}
-      data-framed={framed || undefined}
+      data-framed={framed && !dense ? framedHeight : undefined}
       role="img"
       aria-label={t('events.ratings.scaleAria', { max, people, average: averageLabel })}
     >
@@ -125,11 +130,11 @@ export default function RatingScaleAxis({
           <span className={styles.tickLabel}>{tick}</span>
         </span>
       ))}
-      {byValue(rated).map((group) =>
+      {groups.map((group) =>
         dense ? (
-          <DenseMark key={group[0]?.value} group={group} />
+          <DenseMark key={group[0]?.value} group={group} size={faceSize} />
         ) : (
-          <FacesMark key={group[0]?.value} group={group} />
+          <FacesMark key={group[0]?.value} group={group} size={faceSize} />
         )
       )}
     </div>

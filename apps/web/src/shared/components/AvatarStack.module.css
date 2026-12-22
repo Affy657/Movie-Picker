@@ -30,8 +30,13 @@
   margin-inline: var(--avatar-frame-overhang);
 }
 
+.framed + .item,
+.framed + .more {
+  margin-left: var(--space-0-5);
+}
+
 .item + .framed {
-  margin-left: calc(var(--avatar-frame-overhang) - var(--space-1));
+  margin-left: var(--avatar-frame-gap);
 }
 
 .more {

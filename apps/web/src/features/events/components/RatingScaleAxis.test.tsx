@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { LocaleProvider } from '@/shared/i18n';
 import RatingScaleAxis from '@/features/events/components/RatingScaleAxis';
 import styles from '@/features/events/components/RatingScaleAxis.module.css';
+import avatarStyles from '@/shared/components/Avatar.module.css';
 import type { ParticipantRating } from '@/features/events/components/RatingNotes';
 
 const row = (pseudo: string, value: number | null, isSelf = false): ParticipantRating => ({
@@ -50,7 +51,15 @@ describe('RatingScaleAxis', () => {
     const faces = container.querySelectorAll('[data-axis-face]');
     expect(faces[0]).toHaveClass(styles.framed!);
     expect(faces[1]).not.toHaveClass(styles.framed!);
-    expect(container.querySelector('[role="img"]')).toHaveAttribute('data-framed');
+    expect(container.querySelector('[role="img"]')).toHaveAttribute('data-framed', 'short');
+  });
+
+  it('draws smaller faces on a taller axis when three framed people gave the same rating', () => {
+    const framed = (pseudo: string) => ({ ...row(pseudo, 8), avatarFrame: 'flame' as const });
+    const { container } = renderAxis([framed('Léa'), framed('Théo'), framed('Inès')]);
+
+    expect(container.querySelector('[role="img"]')).toHaveAttribute('data-framed', 'tall');
+    expect(container.querySelectorAll(`.${avatarStyles.xs}[data-palette]`)).toHaveLength(3);
   });
 
   it('keeps its usual height while nobody wears a frame', () => {

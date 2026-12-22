@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Cadres de profil entiers** : le cadre d’une photo de profil n’est plus coupé dans la liste des films d’une soirée, dans les fenêtres d’invitation, sur l’échelle des notes ni par la photo voisine quand plusieurs personnes sont côte à côte.
+
 ## [1.89.0] - 2026-12-22
 
 ### Added
