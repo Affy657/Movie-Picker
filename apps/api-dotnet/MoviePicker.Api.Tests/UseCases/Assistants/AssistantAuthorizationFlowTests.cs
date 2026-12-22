@@ -4,6 +4,7 @@ using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Assistants;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using Xunit;
 
@@ -240,6 +241,34 @@ public sealed class AssistantAuthorizationFlowTests
         Assert.Equal("invalid_grant", replay.Error);
         Assert.Equal("invalid_grant", (await RefreshAsync(refreshed.RefreshToken)).Error);
         Assert.Empty(await _connections.ListConnectionsAsync(UserId, _clock.Now));
+    }
+
+    [Fact]
+    public async Task Redeem_RefusesTheCodeOfAnAccountSuspendedMeanwhile()
+    {
+        var code = await ApprovedCodeAsync();
+        await SuspendAsync();
+
+        Assert.Equal("invalid_grant", (await RedeemAsync(code)).Error);
+        Assert.Empty(await _connections.ListConnectionsAsync(UserId, _clock.Now));
+    }
+
+    [Fact]
+    public async Task Refresh_RefusesAnAccountSuspendedMeanwhile()
+    {
+        var tokens = (await RedeemAsync(await ApprovedCodeAsync())).Tokens!;
+        await SuspendAsync();
+
+        var refused = await RefreshAsync(tokens.RefreshToken);
+
+        Assert.Equal("invalid_grant", refused.Error);
+        Assert.Null(refused.Tokens);
+    }
+
+    private async Task SuspendAsync()
+    {
+        var user = (await _users.GetByIdAsync(UserId))!;
+        await _users.UpdateAsync(user with { Suspension = new AccountSuspension(_clock.Now, ModerationRule.SpamOrBot) });
     }
 
     [Fact]

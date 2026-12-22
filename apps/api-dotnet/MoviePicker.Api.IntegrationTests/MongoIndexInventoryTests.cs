@@ -142,7 +142,13 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
 
         new("service_status_samples", "service_status_samples_at_ttl", ExpireAfterSeconds: NinetyOneDays),
 
-        new("admin_audit", "admin_audit_at_ttl", ExpireAfterSeconds: FourHundredDays)
+        new("admin_audit", "admin_audit_at_ttl", ExpireAfterSeconds: FourHundredDays),
+
+        new("photo_reports", "photo_reports_photoKey_unique", Unique: true),
+        new("photo_reports", "photo_reports_status_lastReportedAt"),
+        new("photo_reports", "photo_reports_ownerUserId"),
+        new("photo_reports", "photo_reports_reporters_userId"),
+        new("photo_reports", "photo_reports_lastReportedAt_ttl", ExpireAfterSeconds: FourHundredDays)
     ];
 
     private static readonly (string Collection, string Name, string Field)[] RetiredIndexes =

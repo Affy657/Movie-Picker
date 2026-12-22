@@ -72,6 +72,9 @@ public sealed class PersistedReferenceInventoryTests
     private const string AdminAuditIsNotTheUsersData =
         "a record of the administrator's own action, nothing the user wrote or chose";
 
+    private const string PhotoReportIsModeration =
+        "a moderation record on a photo, nothing the user wrote beyond the report itself; gone by TTL 400 days after the last report (photo_reports_lastReportedAt_ttl)";
+
     private static readonly Dictionary<string, AccountHandling> AccountScoped = new(StringComparer.Ordinal)
     {
         ["AdminAuditEntryDocument.ActorUserId"] = new(
@@ -164,6 +167,15 @@ public sealed class PersistedReferenceInventoryTests
         ["PasswordResetTokenDocument.UserId"] = new(
             Handling.Through<IPasswordResetTokenRepository>(),
             Handling.Exempt("only the hash of a single-use secret, meaningless outside the reset flow")),
+        ["PhotoReportDocument.OwnerUserId"] = new(
+            Handling.Through<IPhotoReportRepository>(),
+            Handling.Exempt(PhotoReportIsModeration)),
+        ["PhotoReportDocument.NotifiedUserIds"] = new(
+            Handling.Through<IPhotoReportRepository>(),
+            Handling.Exempt(PhotoReportIsModeration)),
+        ["PhotoReporterDocument.UserId"] = new(
+            Handling.Through<IPhotoReportRepository>(),
+            Handling.Exempt(PhotoReportIsModeration)),
         ["PushDedupMarkerDocument.UserId"] = new(
             Handling.Exempt(ExpiresWithinEightDays),
             Handling.Exempt("delivery bookkeeping, nothing the user wrote or chose")),

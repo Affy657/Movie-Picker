@@ -390,6 +390,36 @@ public static class Errors
     public static BadRequestException JsonBodyRequired() =>
         new("This route only accepts a JSON body (Content-Type: application/json)", ErrorCodes.JsonBodyRequired);
 
+    public static ForbiddenException AccountSuspended() =>
+        new("This account is suspended: signing in is refused until the suspension is lifted", ErrorCodes.AccountSuspended);
+
+    public static NotFoundException PhotoReportNotFound() =>
+        new("No report has this id", ErrorCodes.PhotoReportNotFound);
+
+    public static ConflictException PhotoReportDecided() =>
+        new("This report has already been decided", ErrorCodes.PhotoReportDecided);
+
+    public static ConflictException ReportedPhotoChanged() =>
+        new("The member changed this photo since it was reported: nothing was removed", ErrorCodes.ReportedPhotoChanged);
+
+    public static ForbiddenException CannotSuspendSelf() =>
+        new("An administrator cannot suspend their own account", ErrorCodes.CannotSuspendSelf);
+
+    public static ForbiddenException CannotSuspendAdmin() =>
+        new("An administrator account cannot be suspended from the console", ErrorCodes.CannotSuspendAdmin);
+
+    public static ForbiddenException CannotSuspendGuest() =>
+        new("A guest account cannot be suspended", ErrorCodes.CannotSuspendGuest);
+
+    public static ConflictException AccountAlreadySuspended() =>
+        new("This account is already suspended", ErrorCodes.AccountAlreadySuspended);
+
+    public static ConflictException AccountNotSuspended() =>
+        new("This account is not suspended", ErrorCodes.AccountNotSuspended);
+
+    public static BadRequestException UnknownModerationRule() =>
+        new("This moderation rule does not exist", ErrorCodes.ValidationFailed);
+
     public static BadRequestException AdminAccountsCursorInvalid() =>
         new("This page cursor is unknown or belongs to another sort order", ErrorCodes.ValidationFailed);
 

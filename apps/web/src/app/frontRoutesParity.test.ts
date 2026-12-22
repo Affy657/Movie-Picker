@@ -75,6 +75,7 @@ const routesOfTheWebApp = {
   MyWinningProposals: ROUTES.myWinningProposals,
   NightMovies: ROUTES.nightMovies,
   LegalNotice: ROUTES.legalNotice,
+  Admin: ROUTES.admin,
   PrivacyPolicy: ROUTES.privacyPolicy,
   ReleaseNotes: ROUTES.releaseNotes,
   MovieSearch: ROUTES.movieSearch,

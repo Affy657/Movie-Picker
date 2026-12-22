@@ -3772,6 +3772,17 @@ export const en: BaseLocale = {
     admin_passkey_change_requires_passkey:
       'On an administrator account, add or remove a passkey from a session opened with a passkey.',
     json_body_required: 'This request must be sent as JSON.',
+    account_suspended:
+      'This account is suspended: signing in is refused until the suspension is lifted. To appeal the decision, write to the contact address.',
+    photo_report_not_found: 'This report no longer exists.',
+    photo_report_decided: 'This report has already been handled.',
+    reported_photo_changed:
+      'The member changed this photo since it was reported: nothing was removed.',
+    cannot_suspend_self: 'You cannot suspend your own account.',
+    cannot_suspend_admin: 'An administrator account cannot be suspended from the console.',
+    cannot_suspend_guest: 'A guest account cannot be suspended.',
+    account_already_suspended: 'This account is already suspended.',
+    account_not_suspended: 'This account is not suspended.',
     invalid_participant: 'Invalid participant for this movie night',
     participant_required: 'Participant required.',
     participant_id_required: 'The participantId parameter is required.',

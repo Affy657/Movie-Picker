@@ -123,6 +123,7 @@ public sealed record User
     public DateTimeOffset? GuestExpiresAt { get; init; }
     public string? GuestReturnTokenHash { get; init; }
     public bool IsGuest => GuestExpiresAt is not null;
+    public AccountSuspension? Suspension { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; }
     public long Version { get; init; }

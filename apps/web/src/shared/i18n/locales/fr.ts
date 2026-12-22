@@ -3822,6 +3822,17 @@ export const fr = {
     admin_passkey_change_requires_passkey:
       'Sur un compte administrateur, ajoutez ou retirez une passkey depuis une session ouverte par passkey.',
     json_body_required: 'Cette requête doit être envoyée en JSON.',
+    account_suspended:
+      'Ce compte est suspendu : la connexion est refusée tant que la suspension n’est pas levée. Pour contester la décision, écrivez à l’adresse de contact.',
+    photo_report_not_found: 'Ce signalement n’existe plus.',
+    photo_report_decided: 'Ce signalement a déjà été traité.',
+    reported_photo_changed:
+      'Le membre a changé cette photo depuis le signalement : rien n’a été retiré.',
+    cannot_suspend_self: 'Vous ne pouvez pas suspendre votre propre compte.',
+    cannot_suspend_admin: 'Un compte administrateur ne se suspend pas depuis la console.',
+    cannot_suspend_guest: 'Un compte invité ne peut pas être suspendu.',
+    account_already_suspended: 'Ce compte est déjà suspendu.',
+    account_not_suspended: 'Ce compte n’est pas suspendu.',
     invalid_participant: 'Participant invalide pour cette soirée',
     participant_required: 'Participant requis.',
     participant_id_required: 'Le paramètre participantId est requis.',

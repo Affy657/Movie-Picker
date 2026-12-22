@@ -258,6 +258,7 @@ public sealed class DeleteAccountRollbackTests : IClassFixture<MoviePickerApplic
             services.GetRequiredService<IKnownDeviceRepository>(),
             services.GetRequiredService<IAssistantConnectionRepository>(),
             services.GetRequiredService<IAssistantAuthorizationRepository>(),
+            services.GetRequiredService<IPhotoReportRepository>(),
             services.GetRequiredService<IYearReviewSnapshotRepository>(),
             services.GetRequiredService<IAuthSessionInvalidator>(),
             services.GetRequiredService<HostedNightsHandover>(),

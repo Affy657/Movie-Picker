@@ -4,7 +4,7 @@ namespace MoviePicker.Api.Infrastructure.Web;
 
 public sealed class AdminConsoleConcealmentMiddleware(RequestDelegate next, IAdminDirectory directory)
 {
-    public static readonly PathString ConsolePath = new("/" + ApiRoutePrefix.V1 + "/admin");
+    public static readonly PathString ConsolePath = new($"/{ApiRoutePrefix.V1}/admin");
 
     public async Task InvokeAsync(HttpContext context)
     {

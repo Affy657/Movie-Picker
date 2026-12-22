@@ -2,6 +2,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure.Persistence;
@@ -75,6 +76,21 @@ public abstract class AdminAccountRepositoryContract
         Assert.Equal([second.Id, first.Id], IdsOf(members));
         Assert.Equal((3, 1, 2), (guests.All, guests.Guests, guests.Members));
         Assert.Equal((3, 1), (members.All, members.Guests));
+    }
+
+    [Fact]
+    public async Task ListAsync_SaysSinceWhenASuspendedAccountIsSuspended()
+    {
+        var suspendedSince = Start.AddDays(3);
+        var active = Member(Start);
+        var suspended = Member(Start.AddHours(1)) with { Suspension = new AccountSuspension(suspendedSince, ModerationRule.SpamOrBot) };
+        await SeedAllAsync(active, suspended);
+
+        var page = await Accounts.ListAsync(Query());
+
+        Assert.Equal(
+            [(suspended.Id, (DateTimeOffset?)suspendedSince), (active.Id, null)],
+            page.Items.Select(account => (account.Id, account.SuspendedAt)).ToArray());
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 /**
- * Takes down a reported profile photo or banner photo (DEBT-068), the gesture the moderation
- * e-mail of `POST /users/{handle}/photo-reports` points to.
+ * Takes down a reported profile photo or banner photo (DEBT-068) when the admin console, which
+ * the moderation e-mail of `POST /users/{handle}/photo-reports` points to, cannot be reached. It
+ * leaves the report in `photo_reports` open and tells no one.
  *
  * In one transaction it clears the pointer on the account (`avatarPhoto`, or `bannerPhoto` and a
  * banner that showed it), bumps the optimistic `version` so an API write holding the old account

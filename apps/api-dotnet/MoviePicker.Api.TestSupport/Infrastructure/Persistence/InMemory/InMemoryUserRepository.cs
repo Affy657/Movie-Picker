@@ -441,6 +441,9 @@ public sealed class InMemoryUserRepository : IUserRepository
             LetterboxdSyncWatched = user.LetterboxdSyncWatched,
             LetterboxdWatchlistCount = user.LetterboxdWatchlistCount,
             LetterboxdWatchedCount = user.LetterboxdWatchedCount,
+            GuestExpiresAt = user.GuestExpiresAt,
+            GuestReturnTokenHash = user.GuestReturnTokenHash,
+            Suspension = user.Suspension,
             CreatedAt = user.CreatedAt,
             UpdatedAt = user.UpdatedAt,
             Version = user.Version

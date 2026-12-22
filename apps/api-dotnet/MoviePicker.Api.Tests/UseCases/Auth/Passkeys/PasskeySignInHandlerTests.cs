@@ -1,5 +1,7 @@
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
@@ -50,6 +52,19 @@ public sealed class PasskeySignInHandlerTests
         var result = await Finish(options.Token);
 
         Assert.Equal(PasskeyTestKit.UserId, result.UserId);
+    }
+
+    [Fact]
+    public async Task Finish_SuspendedAccount_IsRefusedWithoutRecordingTheUse()
+    {
+        var user = await _kit.AddUserAsync(passkeys: [_kit.StoredPasskey(signCount: 4)]);
+        await _kit.Users.UpdateAsync(user with { Suspension = new AccountSuspension(_kit.Clock.GetUtcNow(), ModerationRule.Impersonation) });
+        var options = _kit.SignIn().Start();
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(() => Finish(options.Token));
+
+        Assert.Equal(ErrorCodes.AccountSuspended, ex.Reason);
+        Assert.Null(Assert.Single((await _kit.StoredUserAsync()).Passkeys).LastUsedAt);
     }
 
     [Fact]

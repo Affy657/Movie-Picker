@@ -1,20 +1,47 @@
 # Runbook : retirer une photo signalée
 
-Un membre connecté peut signaler la photo de profil ou la bannière d'un autre membre depuis son profil public (bouton « Plus d’actions » à côté de « Partager »). L'API (`POST /api/v1/users/{handle}/photo-reports`) envoie alors un courriel à l'adresse de contact. Ce runbook dit quoi en faire. La console d'administration ([`runbook-admin.md`](runbook-admin.md)) ne sait pas encore retirer une photo : le retrait se fait depuis le poste, par une commande.
+Un membre connecté peut signaler la photo de profil ou la bannière d'un autre membre depuis son profil public (bouton « Plus d’actions » à côté de « Partager »). L'API (`POST /api/v1/users/{handle}/photo-reports`) garde alors le signalement et envoie un courriel à l'adresse de contact. Ce runbook dit quoi en faire. Le geste de tous les jours est la console d'administration (`/admin`, [`runbook-admin.md`](runbook-admin.md)), qui retire la photo ou la laisse en ligne et prévient les personnes concernées ; la commande `pnpm run photo:remove` reste en secours, quand la console n'est pas joignable.
+
+## Le signalement gardé
+
+Chaque image signalée a un document dans la collection `photo_reports`, un seul par image (index unique `photo_reports_photoKey_unique`) quel que soit le nombre de signalements : le compte propriétaire, le type (`avatar` ou `banner`), la clé de l'image, les comptes qui l'ont signalée avec la date de leur premier signalement, les dates du premier et du dernier signalement, leur nombre, l'état (`open`, `removed` ou `dismissed`), la date et la règle de la décision, et les comptes déjà prévenus de l'issue. Un nouveau signalement d'une image laissée en ligne la rouvre s'il vient d'un compte qui ne l'avait pas encore signalée ; le même compte qui signale de nouveau ne la rouvre pas.
+
+Un signalement vit 400 jours après le dernier signalement (index TTL `photo_reports_lastReportedAt_ttl`, `PhotoReport.Retention`). La suppression d'un compte efface les signalements de ses images et le retire de la liste des comptes qui ont signalé (`DeleteAccountHandler`) ; il n'apparaît pas dans l'export RGPD.
 
 ## Le courriel
 
 - Destinataire : `CONTACT_EMAIL_ADDRESS`, `contact@movie-picker.fr` (l'adresse de `SECURITY.md`) quand la variable n'est pas posée. Envoyé par Resend comme la réinitialisation de mot de passe ; en développement, `LogEmailSender` l'écrit seulement dans le journal de l'API.
 - Objet : `[modération] Photo de profil signalée : @<handle>` ou `[modération] Bannière signalée : @<handle>`.
-- Contenu : un bouton vers le profil, l'adresse directe de l'image signalée, l'identifiant interne du compte qui signale (rien d'autre sur lui : ni nom, ni adresse, ni handle) et la commande de retrait prête à copier.
-- Volume : un seul courriel par image et par 24 heures, quel que soit le nombre de signalements, et 20 au plus par jour pour toutes les images (`ReportProfilePhotoHandler`, compteurs partagés de `ISharedQuota`) ; chaque compte peut signaler 5 fois par heure (`ProfilePhotoReportPolicy`). Au-delà, le signalement est accepté mais seulement journalisé : chercher `PhotoReport:` dans les journaux de l'API (`jsonPayload.State.{OriginalFormat}`).
-- Un courriel que Resend refuse laisse une erreur `PhotoReport: the moderation e-mail about the ...` dans les journaux et dans Sentry, avec l'image et le compte propriétaire : le signalement n'est pas perdu, il faut alors le traiter depuis là.
+- Contenu : un bouton vers le profil, l'adresse directe de l'image signalée, l'identifiant interne du compte qui signale (rien d'autre sur lui : ni nom, ni adresse, ni handle) et le lien vers la console (`/admin`).
+- Volume : un seul courriel par image et par 24 heures, quel que soit le nombre de signalements, et 20 au plus par jour pour toutes les images (`ReportProfilePhotoHandler`, compteurs partagés de `ISharedQuota`) ; chaque compte peut signaler 5 fois par heure (`ProfilePhotoReportPolicy`). Au-delà, aucun courriel ne part, mais le signalement est gardé et la console le montre : c'est elle qu'il faut regarder, pas la boîte de contact. Une image dont le signalement est déjà décidé et que le même compte signale de nouveau ne déclenche aucun courriel.
+- Un courriel que Resend refuse laisse une erreur `PhotoReport: the moderation e-mail about the ...` dans les journaux et dans Sentry : le signalement n'est pas perdu, la console le montre.
+
+## La console
+
+La page des signalements de la console (`GET /api/v1/admin/reports`) liste les signalements ouverts dont l'image est encore affichée : la photo de profil active du compte, ou la bannière photo quand c'est elle que le profil montre. Une image que le membre a remplacée ou retirée depuis ne s'y montre plus, son signalement reste ouvert sans rien demander. La liste va du dernier signalement au plus ancien et s'arrête à 50 ; chaque ligne donne le type d'image, le compte (identifiant, handle, nom affiché), l'image, le nombre de signalements et leurs premières et dernières dates.
+
+Deux décisions, chacune une écriture de la console (session ouverte par passkey depuis moins de dix minutes, [`runbook-admin.md`](runbook-admin.md)) :
+
+- **Retirer** (`POST /api/v1/admin/reports/{id}/remove`, une règle et une note facultative) : la règle est l'une des quatre règles des photos, `violent_sexual_hateful` (1), `person_without_consent` (2), `impersonation` (3) ou `illegal` (4). Le retrait fait ce que fait le membre quand il supprime sa photo : le pointeur du compte part (`avatarPhoto`, ou `bannerPhoto` et la bannière qui la montrait), sa `version` monte, l'image est supprimée de `avatar_photos` ou `banner_photos`, et le profil retombe sur l'avatar généré ou sur l'absence de bannière. Le signalement passe à `removed` et l'action s'inscrit au journal (`admin_photo_removed`), dans la même transaction. Si le membre a changé de photo depuis le signalement, rien n'est écrit et l'API répond 409 `reported_photo_changed` : c'est sa nouvelle photo qu'il faudrait juger, sur un nouveau signalement.
+- **Laisser en ligne** (`POST /api/v1/admin/reports/{id}/dismiss`, une note facultative) : la photo reste, le signalement passe à `dismissed` et l'action s'inscrit au journal (`admin_photo_dismissed`).
+
+Un signalement déjà décidé répond 409 `photo_report_decided`. Le motif de l'entrée du journal donne le type, la clé de l'image, la règle et la note (`kind=avatar key=<clé> rule=impersonation note=<note>`).
+
+Une fois la décision écrite, l'API prévient par courriel, en français et depuis l'adresse d'envoi habituelle :
+
+- après un retrait, le propriétaire (« Votre photo de profil a été retirée de Movie Picker » ou « Votre bannière a été retirée de Movie Picker »), avec la date, la règle, le fait qu'une personne a décidé, un lien pour choisir une autre image et l'adresse de contact pour contester dans les six mois ;
+- après un retrait comme après un maintien, chaque compte qui a signalé l'image et n'a pas encore été prévenu (« Votre signalement sur Movie Picker a été traité »). Le propriétaire n'est jamais prévenu d'un maintien, ni du nom de qui l'a signalé.
+
+Un courriel qui ne part pas n'annule pas la décision : il laisse une erreur `Moderation: the ... notice to ... could not be sent` dans les journaux et dans Sentry, et il faut alors écrire à la main depuis l'adresse de contact.
+
 
 ## Décider
 
 Ouvrir l'adresse directe de l'image : c'est elle qui a été signalée, même si le membre l'a changée depuis (une image remplacée reste servie dix minutes, `StoredPhoto.ReplacedPhotoLifetime`, puis l'index TTL de MongoDB l'efface). Rien n'oblige à retirer : un signalement infondé se laisse sans suite.
 
-## Retirer
+## Retirer sans la console
+
+La commande suivante est le geste de secours, quand la console ne répond pas. Elle ne touche pas au signalement gardé, qui reste ouvert jusqu'à ce que la console le décide ou que son TTL l'efface, et ne prévient personne.
 
 Prérequis : Docker lancé ; `gcloud` connecté au projet qui porte le secret `MONGODB_URI`, ou `MONGODB_URI` posé dans l'environnement (comme pour `pnpm run usage`).
 
@@ -38,8 +65,9 @@ La commande affiche ce qu'elle a fait : `Removed the profile photo <clé> of @<h
 ## Ce que la commande ne fait pas
 
 - **Vider les caches.** L'image est servie `public, max-age=86400, immutable` : un navigateur qui l'a déjà affichée peut la garder jusqu'à un jour. Plus aucune page ne la demande après le retrait, et l'API répond 404 à son adresse.
-- **Prévenir le membre.** S'il faut lui écrire, le faire depuis l'adresse de contact.
-- **Empêcher un nouvel envoi.** Le membre peut téléverser une autre image ; il n'existe pas de blocage par compte. Une récidive se traite en supprimant le compte, à la main.
+- **Prévenir le membre et ceux qui ont signalé.** La console le fait ; après la commande, il faut leur écrire depuis l'adresse de contact.
+- **Décider le signalement.** Il reste ouvert dans `photo_reports` ; la console ne le montre plus puisque l'image n'est plus affichée.
+- **Empêcher un nouvel envoi.** Le membre peut téléverser une autre image ; il n'existe pas de blocage par image. Une récidive se traite par la suspension du compte depuis la console ([`runbook-admin.md`](runbook-admin.md), « Suspendre un compte »).
 
 ## Vérifier
 

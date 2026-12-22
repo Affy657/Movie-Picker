@@ -18,6 +18,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
     private const string DisplayNameField = "displayName";
     private const string GuestExpiresAtField = UserDocument.GuestExpiresAtElement;
     private const string LastSeenAtField = "lastSeenAt";
+    private const string SuspendedAtField = "suspendedAt";
     private const string LastSeenAtUtc = "lastSeenAtUtc";
     private const string UserId = "userId";
     private const string UserIdVariable = "$$userId";
@@ -200,6 +201,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
             { GuestExpiresAtField, 1 },
             { CreatedAtField, 1 },
             { LastSeenAtField, 1 },
+            { SuspendedAtField, "$suspension.since" },
             { "avatarId", 1 },
             { "avatarPhoto", 1 },
             { "avatarFrame", 1 }
@@ -253,6 +255,9 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         [BsonElement(LastSeenAtField)]
         public DateTime? LastSeenAt { get; set; }
 
+        [BsonElement(SuspendedAtField)]
+        public DateTime? SuspendedAt { get; set; }
+
         [BsonElement("avatarId")]
         public string? AvatarId { get; set; }
 
@@ -275,6 +280,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
             GuestExpiresAt = AsUtc(GuestExpiresAt),
             CreatedAt = AsUtc(CreatedAt),
             LastSeenAt = AsUtc(LastSeenAt),
+            SuspendedAt = AsUtc(SuspendedAt),
             AvatarId = Domain.Entities.AvatarPhoto.DisplayedAvatarIdOf(
                 AvatarId ?? string.Empty,
                 UserDocumentMapper.ToAvatarPhotoDomain(AvatarPhoto)),

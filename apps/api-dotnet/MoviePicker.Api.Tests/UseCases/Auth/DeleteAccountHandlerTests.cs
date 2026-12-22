@@ -10,6 +10,7 @@ using MoviePicker.Api.Application.UseCases.UsageCounts;
 using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Tests.Builders;
@@ -41,6 +42,7 @@ public sealed class DeleteAccountHandlerTests
         public InMemoryKnownDeviceRepository KnownDevices { get; } = new();
         public InMemoryAssistantConnectionRepository AssistantConnections { get; } = new();
         public InMemoryAssistantAuthorizationRepository AssistantAuthorizations { get; } = new();
+        public InMemoryPhotoReportRepository PhotoReports { get; } = new();
 
         public InMemoryYearReviewSnapshotRepository YearReviewSnapshots { get; } = new();
         public Mock<IAuthSessionInvalidator> Sessions { get; } = new();
@@ -86,6 +88,7 @@ public sealed class DeleteAccountHandlerTests
                 KnownDevices,
                 AssistantConnections,
                 AssistantAuthorizations,
+                PhotoReports,
                 YearReviewSnapshots,
                 Sessions.Object,
                 Handover(Events),
@@ -182,6 +185,23 @@ public sealed class DeleteAccountHandlerTests
         await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "abcd1234" }, recentlyAuthenticated: true);
 
         Assert.Equal(["a-stranger"], await f.YearReviewSnapshots.ListFrozenSubjectIdsAsync(YearReviewSubject.Personal, 2026));
+    }
+
+    [Fact]
+    public async Task HandleAsync_DropsTheReportsOnItsPhotos_AndForgetsItAsAReporter()
+    {
+        var f = new Fixture();
+        var user = await SeedUserAsync(f, "abcd1234");
+        var now = DateTimeOffset.UtcNow;
+        await f.PhotoReports.RecordAsync(new PhotoReportSubmission(user.Id, ReportedPhotoKind.Avatar, "own", "reporter-1", now));
+        await f.PhotoReports.RecordAsync(new PhotoReportSubmission("owner-2", ReportedPhotoKind.Banner, "other", user.Id, now));
+        await f.PhotoReports.RecordAsync(new PhotoReportSubmission("owner-2", ReportedPhotoKind.Banner, "other", "reporter-1", now));
+
+        await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "abcd1234" }, recentlyAuthenticated: true);
+
+        var kept = Assert.Single(f.PhotoReports.All);
+        Assert.Equal("other", kept.PhotoKey);
+        Assert.Equal(["reporter-1"], kept.Reporters.Select(reporter => reporter.UserId));
     }
 
     [Fact]
@@ -805,6 +825,7 @@ public sealed class DeleteAccountHandlerTests
             f.KnownDevices,
             f.AssistantConnections,
             f.AssistantAuthorizations,
+            f.PhotoReports,
             f.YearReviewSnapshots,
             f.Sessions.Object,
             f.Handover(events.Object),

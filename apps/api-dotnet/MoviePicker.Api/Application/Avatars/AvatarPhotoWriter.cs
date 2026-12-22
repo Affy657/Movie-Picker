@@ -75,7 +75,13 @@ public sealed class AvatarPhotoWriter
         throw Errors.AvatarPhotoStorageFull();
     }
 
-    public async Task<User> RemoveAsync(string userId, CancellationToken ct = default)
+    public Task<User> RemoveAsync(string userId, CancellationToken ct = default) =>
+        RemovePhotoAsync(userId, reportedKey: null, ct);
+
+    public Task<User> RemoveReportedAsync(string userId, string reportedKey, CancellationToken ct = default) =>
+        RemovePhotoAsync(userId, reportedKey, ct);
+
+    private async Task<User> RemovePhotoAsync(string userId, string? reportedKey, CancellationToken ct)
     {
         var now = _clock.GetUtcNow();
         User? saved = null;
@@ -83,6 +89,8 @@ public sealed class AvatarPhotoWriter
             async token =>
             {
                 var current = await _users.GetByIdAsync(userId, token) ?? throw Errors.UserNotFound();
+                if (reportedKey is not null && current.AvatarPhoto?.Key != reportedKey)
+                    throw Errors.ReportedPhotoChanged();
                 if (current.AvatarPhoto is not { } photo)
                 {
                     saved = current;

@@ -1,6 +1,8 @@
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Domain.TwoFactor;
 using Xunit;
 
@@ -60,6 +62,18 @@ public sealed class VerifyTwoFactorLoginHandlerTests
         var ex = await Assert.ThrowsAsync<BadRequestException>(() => Verify().HandleAsync(Challenge(), "000000"));
 
         Assert.Equal(ErrorCodes.TwoFactorChallengeExpired, ex.Reason);
+    }
+
+    [Fact]
+    public async Task HandleAsync_AccountSuspendedMeanwhile_IsRefusedWithoutSpendingTheCode()
+    {
+        var user = await _kit.AddUserAsync(enabled: true);
+        await _kit.Users.UpdateAsync(user with { Suspension = new AccountSuspension(_kit.Clock.GetUtcNow(), ModerationRule.Illegal) });
+
+        var ex = await Assert.ThrowsAsync<ForbiddenException>(() => Verify().HandleAsync(Challenge(), _kit.CurrentCode()));
+
+        Assert.Equal(ErrorCodes.AccountSuspended, ex.Reason);
+        Assert.Equal(0, (await _kit.StoredSettingsAsync())!.LastUsedStep);
     }
 
     [Fact]

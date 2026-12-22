@@ -8,13 +8,21 @@ public static class AdminActionNames
     public const string PasskeyAdded = "admin_passkey_added";
     public const string PasskeyRemoved = "admin_passkey_removed";
     public const string PasswordReset = "admin_password_reset";
+    public const string PhotoRemoved = "admin_photo_removed";
+    public const string PhotoDismissed = "admin_photo_dismissed";
+    public const string AccountSuspended = "admin_account_suspended";
+    public const string AccountReactivated = "admin_account_reactivated";
 
     private static readonly Dictionary<AdminAction, string> Names = new()
     {
         [AdminAction.ConsoleAccessDenied] = ConsoleAccessDenied,
         [AdminAction.AdminPasskeyAdded] = PasskeyAdded,
         [AdminAction.AdminPasskeyRemoved] = PasskeyRemoved,
-        [AdminAction.AdminPasswordReset] = PasswordReset
+        [AdminAction.AdminPasswordReset] = PasswordReset,
+        [AdminAction.AdminPhotoRemoved] = PhotoRemoved,
+        [AdminAction.AdminPhotoDismissed] = PhotoDismissed,
+        [AdminAction.AdminAccountSuspended] = AccountSuspended,
+        [AdminAction.AdminAccountReactivated] = AccountReactivated
     };
 
     public static IReadOnlyCollection<string> All => Names.Values;

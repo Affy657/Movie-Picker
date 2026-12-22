@@ -240,7 +240,7 @@ public sealed partial class AdminEndpointsTests : IClassFixture<MoviePickerAppli
         Assert.Equal(
             [
                 "id", "handle", "displayName", "maskedEmail", "emailVerified", "signInMethods", "isGuest", "createdAt",
-                "lastSeenAt", "guestExpiresAt", "avatarId", "avatarFrame"
+                "lastSeenAt", "guestExpiresAt", "suspendedAt", "avatarId", "avatarFrame"
             ],
             FieldsOf(item));
         Assert.Equal(memberId, item.GetProperty("id").GetString());

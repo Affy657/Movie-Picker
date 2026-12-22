@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Avatars;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
@@ -45,7 +46,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         if (existing is not null)
         {
             _logger.LogInformation("OAuth login: known identity {Provider} (userId={UserId})", info.Provider, existing.Id);
-            return SignedIn(await ConfirmVouchedAddressAsync(existing, info, ct));
+            return SignedIn(await ConfirmVouchedAddressAsync(SuspendedAccounts.RefuseSignIn(existing), info, ct));
         }
 
         if (string.IsNullOrWhiteSpace(info.Email) || !info.EmailVerified)
@@ -65,6 +66,8 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
         };
 
         var byEmail = await _users.GetByEmailAsync(email, ct);
+        if (byEmail is not null)
+            SuspendedAccounts.RefuseSignIn(byEmail);
         if (byEmail is not null && HoldsItsOwnCredentials(byEmail))
         {
             if (CanBeTakenOverBy(byEmail, info))

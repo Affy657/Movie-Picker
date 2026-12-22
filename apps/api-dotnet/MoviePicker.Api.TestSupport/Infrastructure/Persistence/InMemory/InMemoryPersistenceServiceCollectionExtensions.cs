@@ -51,6 +51,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IAdminAuditRepository, InMemoryAdminAuditRepository>(services);
         Replace<IAdminUsageRepository, InMemoryAdminUsageRepository>(services);
         Replace<IAdminAccountRepository, InMemoryAdminAccountRepository>(services);
+        Replace<IPhotoReportRepository, InMemoryPhotoReportRepository>(services);
 
         if (services.Any(d => d.ServiceType == typeof(IPosterImageStore) && d.ImplementationType == typeof(MongoPosterImageStore)))
             Replace<IPosterImageStore, MemoryPosterImageStore>(services);

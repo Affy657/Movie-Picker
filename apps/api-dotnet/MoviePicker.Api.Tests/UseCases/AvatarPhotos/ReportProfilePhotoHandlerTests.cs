@@ -7,6 +7,7 @@ using MoviePicker.Api.Application.UseCases.AvatarPhotos;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using MoviePicker.Api.Tests.Logging;
@@ -21,9 +22,15 @@ public sealed class ReportProfilePhotoHandlerTests
 
     private static readonly DateTimeOffset Now = new(2026, 11, 25, 9, 0, 0, TimeSpan.Zero);
 
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
     private readonly InMemoryUserRepository _users = new();
     private readonly Mock<IEmailSender> _email = new();
     private readonly RecordingSharedQuota _quota = new();
+    private readonly InMemoryPhotoReportRepository _reports = new();
     private readonly MoviePickerOptions _options = new() { ContactEmailAddress = "moderation@example.test" };
     private readonly CapturingLogger<ReportProfilePhotoHandler> _logs = new();
     private readonly List<EmailMessage> _sent = [];
@@ -34,7 +41,14 @@ public sealed class ReportProfilePhotoHandlerTests
         _email.Setup(e => e.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
             .Callback<EmailMessage, CancellationToken>((message, _) => _sent.Add(message))
             .Returns(Task.CompletedTask);
-        _sut = new ReportProfilePhotoHandler(_users, _email.Object, _quota, Options.Create(_options), _logs);
+        _sut = new ReportProfilePhotoHandler(
+            _users,
+            _reports,
+            _email.Object,
+            _quota,
+            new FixedClock(Now),
+            Options.Create(_options),
+            _logs);
     }
 
     private static string Key(char letter) => new(letter, 32);
@@ -82,8 +96,37 @@ public sealed class ReportProfilePhotoHandlerTests
             Assert.Contains($"https://www.movie-picker.fr/u/{owner.Handle}", body);
             Assert.Contains($"{ApiBase}/api/v1/avatars/{Key('a')}", body);
             Assert.Contains(ReporterId, body);
-            Assert.Contains($"pnpm run photo:remove -- --handle {owner.Handle} --photo avatar", body);
+            Assert.Contains("https://www.movie-picker.fr/admin", body);
+            Assert.DoesNotContain("pnpm run photo:remove", body);
         }
+    }
+
+    [Fact]
+    public async Task Report_ShownPhoto_IsKeptForTheConsole()
+    {
+        var owner = await OwnerAsync(user => WithBannerPhoto(user));
+
+        await ReportAsync(owner, ReportProfilePhotoRequest.BannerPhoto);
+
+        var report = Assert.Single(_reports.All);
+        Assert.Equal(owner.Id, report.OwnerUserId);
+        Assert.Equal(ReportedPhotoKind.Banner, report.Kind);
+        Assert.Equal(Key('b'), report.PhotoKey);
+        Assert.Equal([new PhotoReporter(ReporterId, Now)], report.Reporters);
+        Assert.Equal(PhotoReportStatus.Open, report.Status);
+    }
+
+    [Fact]
+    public async Task Report_FromAFormerReporterOfADismissedPhoto_IsKeptButSendsNothing()
+    {
+        var owner = await OwnerAsync(user => WithAvatarPhoto(user));
+        var first = await _reports.RecordAsync(new PhotoReportSubmission(owner.Id, ReportedPhotoKind.Avatar, Key('a'), ReporterId, Now.AddDays(-2)));
+        await _reports.SaveDecisionAsync(first.Decided(PhotoReportStatus.Dismissed, null, Now.AddDays(-1)));
+
+        await ReportAsync(owner, ReportProfilePhotoRequest.AvatarPhoto);
+
+        Assert.Empty(_sent);
+        Assert.Equal(PhotoReportStatus.Dismissed, Assert.Single(_reports.All).Status);
     }
 
     [Fact]
@@ -95,7 +138,6 @@ public sealed class ReportProfilePhotoHandlerTests
 
         var message = Assert.Single(_sent);
         Assert.Contains($"{ApiBase}/api/v1/banners/{Key('b')}", message.TextBody);
-        Assert.Contains($"pnpm run photo:remove -- --handle {owner.Handle} --photo banner", message.TextBody);
         Assert.Contains($"@{owner.Handle}", message.Subject);
     }
 
@@ -165,6 +207,7 @@ public sealed class ReportProfilePhotoHandlerTests
 
         Assert.Empty(_sent);
         Assert.Empty(_quota.Calls);
+        Assert.Empty(_reports.All);
     }
 
     [Fact]

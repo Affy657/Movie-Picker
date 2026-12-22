@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.GuestAccess;
 
 namespace MoviePicker.Api.Infrastructure.Web;
@@ -9,6 +11,7 @@ public static class CookieSignIn
 {
     public static async Task SignInAsync(HttpContext http, string userId, string displayName, string method, TimeProvider clock)
     {
+        await RefuseSuspendedAsync(http, userId);
         if (GuestPrincipal.UserIdOf(http.User) is { } guestUserId)
             await http.RequestServices.GetRequiredService<IGuestHandover>().HandOverAsync(guestUserId, userId, AuthSessionKey.Of(http), http.RequestAborted);
 
@@ -17,6 +20,13 @@ public static class CookieSignIn
             CookieAuthenticationDefaults.AuthenticationScheme,
             CreatePrincipal(userId, displayName, now, method),
             Properties(now, method));
+    }
+
+    private static async Task RefuseSuspendedAsync(HttpContext http, string userId)
+    {
+        if (http.RequestServices.GetService<IUserRepository>() is { } users
+            && await users.GetByIdAsync(userId, http.RequestAborted) is { } account)
+            SuspendedAccounts.RefuseSignIn(account);
     }
 
     public static Task SignInGuestAsync(HttpContext http, string userId, string displayName, TimeProvider clock)

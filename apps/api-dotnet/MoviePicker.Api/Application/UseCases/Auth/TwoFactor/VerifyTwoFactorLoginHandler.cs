@@ -1,5 +1,6 @@
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain.Exceptions;
 
 namespace MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
@@ -29,7 +30,7 @@ public sealed class VerifyTwoFactorLoginHandler : IVerifyTwoFactorLoginHandler
         if (await _attempts.IncrementAsync($"two-factor-challenge|{challenge.Id}", attemptsUntil, ct) > TwoFactorSealing.MaxAttemptsPerChallenge)
             throw Errors.TwoFactorTooManyAttempts();
 
-        var user = await _users.GetByIdAsync(challenge.UserId, ct) ?? throw Errors.TwoFactorChallengeExpired();
+        var user = SuspendedAccounts.RefuseSignIn(await _users.GetByIdAsync(challenge.UserId, ct) ?? throw Errors.TwoFactorChallengeExpired());
         if (user.TwoFactor is null)
             return new TwoFactorLoginResponse { UserId = user.Id, DisplayName = user.DisplayName, Method = challenge.Method };
 

@@ -7,6 +7,7 @@ using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 
 namespace MoviePicker.Api.Application.UseCases.AvatarPhotos;
 
@@ -29,27 +30,31 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
 
     private const string EmailTag = "photo-report";
     private const string ModerationInbox = "moderation";
-    private const string AvatarImagePath = "/api/v1/avatars/";
-    private const string BannerImagePath = "/api/v1/banners/";
 
     private static readonly TimeSpan Day = TimeSpan.FromDays(1);
 
     private readonly IUserRepository _users;
+    private readonly IPhotoReportRepository _reports;
     private readonly IEmailSender _email;
     private readonly ISharedQuota _quota;
+    private readonly TimeProvider _clock;
     private readonly MoviePickerOptions _options;
     private readonly ILogger<ReportProfilePhotoHandler> _logger;
 
     public ReportProfilePhotoHandler(
         IUserRepository users,
+        IPhotoReportRepository reports,
         IEmailSender email,
         ISharedQuota quota,
+        TimeProvider clock,
         IOptions<MoviePickerOptions> options,
         ILogger<ReportProfilePhotoHandler> logger)
     {
         _users = users;
+        _reports = reports;
         _email = email;
         _quota = quota;
+        _clock = clock;
         _options = options.Value;
         _logger = logger;
     }
@@ -71,7 +76,12 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
             return;
         }
 
-        _logger.LogInformation(ReportedLogMessage, photo.Kind, photo.Key, owner.Id, LogText.SingleLine(reporterId));
+        _logger.LogInformation(ReportedLogMessage, photo.Code, photo.Key, owner.Id, LogText.SingleLine(reporterId));
+        var report = await _reports.RecordAsync(
+            new PhotoReportSubmission(owner.Id, photo.Kind, photo.Key, reporterId, _clock.GetUtcNow()),
+            ct);
+        if (report.Status != PhotoReportStatus.Open)
+            return;
         if (!await _quota.TryConsumeAsync(ReportedPhotoScope, photo.Key, 1, Day, ct))
             return;
         if (!await _quota.TryConsumeAsync(ModerationEmailScope, ModerationInbox, MaxModerationEmailsPerDay, Day, ct))
@@ -86,26 +96,26 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
         await SendAsync(owner, photo, reporterId, apiPublicBaseUrl, ct);
     }
 
-    private static ReportedPhoto? ShownPhoto(User owner, string photo) => photo switch
+    private static ReportedPhoto? ShownPhoto(User owner, string photo)
     {
-        ReportProfilePhotoRequest.AvatarPhoto when owner.AvatarPhoto is { IsActive: true } avatar =>
-            new ReportedPhoto(ReportProfilePhotoRequest.AvatarPhoto, avatar.Key, AvatarImagePath + avatar.Key, ServerCopy.PhotoReportEmail.AvatarPhoto),
-        ReportProfilePhotoRequest.BannerPhoto when owner is { Banner.Source: ProfileBannerSource.Photo, BannerPhoto: { } banner } =>
-            new ReportedPhoto(ReportProfilePhotoRequest.BannerPhoto, banner.Key, BannerImagePath + banner.Key, ServerCopy.PhotoReportEmail.BannerPhoto),
-        _ => null
-    };
+        var kind = photo == ReportProfilePhotoRequest.BannerPhoto ? ReportedPhotoKind.Banner : ReportedPhotoKind.Avatar;
+        if (ReportedPhotos.ShownKeyOf(owner, kind) is not { } key)
+            return null;
+        var label = kind == ReportedPhotoKind.Banner ? ServerCopy.PhotoReportEmail.BannerPhoto : ServerCopy.PhotoReportEmail.AvatarPhoto;
+        return new ReportedPhoto(kind, key, label);
+    }
 
     private async Task SendAsync(User owner, ReportedPhoto photo, string reporterId, string apiPublicBaseUrl, CancellationToken ct)
     {
         var siteUrl = _options.ResolvedWebBaseUrl();
         var profileUrl = siteUrl + FrontRoutes.Profile(owner.Handle);
-        var imageUrl = apiPublicBaseUrl.Trim().TrimEnd('/') + photo.ImagePath;
-        var removal = $"pnpm run photo:remove -- --handle {owner.Handle} --photo {photo.Kind}";
+        var imageUrl = apiPublicBaseUrl.Trim().TrimEnd('/') + ReportedPhotos.ImagePathOf(photo.Kind, photo.Key);
+        var consoleUrl = siteUrl + FrontRoutes.Admin;
         var message = new EmailMessage(
             _options.ContactEmailAddress,
             ServerCopy.PhotoReportEmail.Subject(photo.Label, owner.Handle),
-            ServerCopy.PhotoReportEmail.HtmlBody(photo.Label, owner.Handle, profileUrl, imageUrl, reporterId, removal, siteUrl),
-            ServerCopy.PhotoReportEmail.TextBody(photo.Label, owner.Handle, profileUrl, imageUrl, reporterId, removal),
+            ServerCopy.PhotoReportEmail.HtmlBody(photo.Label, owner.Handle, profileUrl, imageUrl, reporterId, consoleUrl, siteUrl),
+            ServerCopy.PhotoReportEmail.TextBody(photo.Label, owner.Handle, profileUrl, imageUrl, reporterId, consoleUrl),
             EmailTag);
         try
         {
@@ -116,11 +126,14 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
             _logger.LogError(
                 ex,
                 "PhotoReport: the moderation e-mail about the {Photo} {Key} of {OwnerId} could not be sent",
-                photo.Kind,
+                photo.Code,
                 photo.Key,
                 owner.Id);
         }
     }
 
-    private sealed record ReportedPhoto(string Kind, string Key, string ImagePath, string Label);
+    private sealed record ReportedPhoto(ReportedPhotoKind Kind, string Key, string Label)
+    {
+        public string Code => ReportedPhotos.CodeOf(Kind);
+    }
 }

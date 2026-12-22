@@ -39,6 +39,7 @@ export function buildAdminAccount(overrides: Partial<AdminAccount> = {}): AdminA
     createdAt: '2026-12-01T09:00:00Z',
     lastSeenAt: '2026-12-10T09:00:00Z',
     guestExpiresAt: null,
+    suspendedAt: null,
     avatarId: '',
     avatarFrame: null,
     ...overrides,

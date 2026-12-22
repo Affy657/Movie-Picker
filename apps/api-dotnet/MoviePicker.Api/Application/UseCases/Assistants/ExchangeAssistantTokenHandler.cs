@@ -47,7 +47,7 @@ public sealed class ExchangeAssistantTokenHandler(
             || !string.Equals(authorization.ClientId, request.ClientId, StringComparison.Ordinal)
             || !string.Equals(authorization.RedirectUri, request.RedirectUri, StringComparison.Ordinal)
             || !Pkce.Verifies(request.CodeVerifier, authorization.CodeChallenge)
-            || await users.GetByIdAsync(authorization.UserId, ct) is null)
+            || await users.GetByIdAsync(authorization.UserId, ct) is not { Suspension: null })
             return AssistantTokenOutcome.Refused(InvalidGrant, "Invalid authorization code.");
 
         var connection = await connections.AddConnectionAsync(new AssistantConnection
@@ -83,7 +83,8 @@ public sealed class ExchangeAssistantTokenHandler(
         var connection = await connections.GetConnectionAsync(refresh.ConnectionId, ct);
         if (connection is null
             || connection.ExpiresAt <= now
-            || !string.Equals(connection.ClientId, request.ClientId, StringComparison.Ordinal))
+            || !string.Equals(connection.ClientId, request.ClientId, StringComparison.Ordinal)
+            || await users.GetByIdAsync(connection.UserId, ct) is not { Suspension: null })
             return AssistantTokenOutcome.Refused(InvalidGrant, "The connection is no longer active.");
 
         var scopes = connection.Scopes;

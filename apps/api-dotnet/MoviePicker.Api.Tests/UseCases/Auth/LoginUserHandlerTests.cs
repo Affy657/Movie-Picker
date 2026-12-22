@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Logging;
 using Xunit;
@@ -100,6 +101,20 @@ public sealed class LoginUserHandlerTests
 
         Assert.True(result.TwoFactorRequired);
         Assert.Equal("u1", result.UserId);
+    }
+
+    [Fact]
+    public async Task HandleAsync_SuspendedAccount_IsRefusedOnceThePasswordIsRight()
+    {
+        _users.Setup(x => x.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(SampleUser() with
+        {
+            Suspension = new AccountSuspension(DateTimeOffset.UtcNow, ModerationRule.SpamOrBot)
+        });
+
+        var refused = await Assert.ThrowsAsync<ForbiddenException>(() => SignIn(RightPassword));
+        await Assert.ThrowsAsync<UnauthorizedException>(() => SignIn("wrong"));
+
+        Assert.Equal(ErrorCodes.AccountSuspended, refused.Reason);
     }
 
     [Fact]

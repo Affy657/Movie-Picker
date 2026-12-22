@@ -5,5 +5,9 @@ public enum AdminAction
     ConsoleAccessDenied,
     AdminPasskeyAdded,
     AdminPasskeyRemoved,
-    AdminPasswordReset
+    AdminPasswordReset,
+    AdminPhotoRemoved,
+    AdminPhotoDismissed,
+    AdminAccountSuspended,
+    AdminAccountReactivated
 }
