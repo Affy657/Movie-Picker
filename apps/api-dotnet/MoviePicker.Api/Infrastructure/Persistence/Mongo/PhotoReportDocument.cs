@@ -22,6 +22,7 @@ public sealed class PhotoReportDocument
     public const string OpenStatus = "open";
     public const string RemovedStatus = "removed";
     public const string DismissedStatus = "dismissed";
+    public const string ObsoleteStatus = "obsolete";
 
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
@@ -66,6 +67,7 @@ public sealed class PhotoReportDocument
     {
         PhotoReportStatus.Removed => RemovedStatus,
         PhotoReportStatus.Dismissed => DismissedStatus,
+        PhotoReportStatus.Obsolete => ObsoleteStatus,
         _ => OpenStatus
     };
 
@@ -83,6 +85,7 @@ public sealed class PhotoReportDocument
         {
             RemovedStatus => PhotoReportStatus.Removed,
             DismissedStatus => PhotoReportStatus.Dismissed,
+            ObsoleteStatus => PhotoReportStatus.Obsolete,
             _ => PhotoReportStatus.Open
         },
         DecidedAt = DecidedAt is { } decidedAt ? AsUtc(decidedAt) : null,

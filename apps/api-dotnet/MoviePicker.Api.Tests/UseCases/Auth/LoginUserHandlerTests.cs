@@ -118,6 +118,26 @@ public sealed class LoginUserHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_SuspendedAccountWithTwoFactor_RevealsNothingBeforeTheSecondFactor()
+    {
+        _users.Setup(x => x.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(SampleUser() with
+        {
+            Suspension = new AccountSuspension(DateTimeOffset.UtcNow, ModerationRule.SpamOrBot),
+            TwoFactor = new TwoFactorSettings
+            {
+                ProtectedSecret = "sealed",
+                EnabledAt = DateTimeOffset.UtcNow,
+                LastUsedStep = 0,
+                BackupCodeHashes = []
+            }
+        });
+
+        var result = await SignIn(RightPassword);
+
+        Assert.True(result.TwoFactorRequired);
+    }
+
+    [Fact]
     public async Task HandleAsync_WrongPassword_ThrowsUnauthorized()
     {
         await Assert.ThrowsAsync<UnauthorizedException>(() => SignIn("wrong"));

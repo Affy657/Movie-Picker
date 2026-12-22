@@ -232,13 +232,14 @@ describe('AdminPage moderation', () => {
       });
     });
 
-    it('keeps the dialog open with the reason when the removal is refused', async () => {
+    it('keeps the dialog open with the reason when the removal is refused, and reads the reports again', async () => {
       openConsole(decided(() => apiErrorJson(409, 'reported_photo_changed')));
       const user = userEvent.setup();
 
       renderAdmin();
       await user.click(await screen.findByRole('button', { name: 'Retirer la photo' }));
       const dialog = await screen.findByRole('dialog');
+      const readsBefore = calls.reports;
       await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
 
       expect(
@@ -247,6 +248,30 @@ describe('AdminPage moderation', () => {
         )
       ).toBeInTheDocument();
       expect(screen.getByRole('dialog')).toBeInTheDocument();
+      await waitFor(() => expect(calls.reports).toBeGreaterThan(readsBefore));
+    });
+
+    it('drops the stale row when the report is no longer found, and keeps the reason in the dialog', async () => {
+      let gone = false;
+      openConsole(
+        decided(() => {
+          gone = true;
+          return apiErrorJson(404, 'photo_report_not_found');
+        }),
+        reports(() => ({ items: gone ? [JULIE] : [MARCO, JULIE] }))
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      const list = await screen.findByRole('list', { name: 'À traiter' });
+      await user.click(within(list).getByRole('button', { name: 'Retirer la photo' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
+
+      await waitFor(() => expect(list.querySelectorAll('li')).toHaveLength(1));
+      expect(
+        within(screen.getByRole('dialog')).getByText('Ce signalement n’existe plus.')
+      ).toBeInTheDocument();
     });
 
     it('asks for a fresh passkey when the action window is over, then lets the action through', async () => {
@@ -324,11 +349,14 @@ describe('AdminPage moderation', () => {
       await user.click(dismissJulie);
       const dialog = await screen.findByRole('dialog', { name: 'Classer ce signalement ?' });
       expect(dialog).toHaveTextContent('La bannière reste en ligne.');
+      const readsBefore = { reports: calls.reports, audit: calls.audit.length };
       await user.click(within(dialog).getByRole('button', { name: 'Classer' }));
 
       expect(
         await within(dialog).findByText('Ce signalement a déjà été traité.')
       ).toBeInTheDocument();
+      await waitFor(() => expect(calls.reports).toBeGreaterThan(readsBefore.reports));
+      await waitFor(() => expect(calls.audit.length).toBeGreaterThan(readsBefore.audit));
     });
   });
 
@@ -444,6 +472,24 @@ describe('AdminPage moderation', () => {
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(decisions).toEqual([{ path: 'accounts/acc-lea/reactivate', body: {} }]);
+    });
+
+    it('reads the accounts again when the member was reactivated meanwhile', async () => {
+      openConsole(
+        decided(() => apiErrorJson(409, 'account_not_suspended')),
+        threeAccounts(new Date(2026, 11, 15, 9, 12).toISOString())
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await screen.findByText('@lea_m');
+      await user.click(within(accountRow('@lea_m')).getByRole('button', { name: 'Réactiver' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Réactiver @lea_m ?' });
+      const readsBefore = calls.accounts.length;
+      await user.click(within(dialog).getByRole('button', { name: 'Réactiver' }));
+
+      await waitFor(() => expect(calls.accounts.length).toBeGreaterThan(readsBefore));
+      expect(screen.getByRole('dialog', { name: 'Réactiver @lea_m ?' })).toBeInTheDocument();
     });
   });
 

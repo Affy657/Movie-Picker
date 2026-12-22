@@ -12,7 +12,8 @@ public enum PhotoReportStatus
 {
     Open,
     Removed,
-    Dismissed
+    Dismissed,
+    Obsolete
 }
 
 public sealed record PhotoReporter(string UserId, DateTimeOffset FirstReportedAt);
@@ -23,6 +24,8 @@ public sealed record PhotoReportSubmission(
     string PhotoKey,
     string ReporterUserId,
     DateTimeOffset At);
+
+public sealed record PhotoReportDecision(PhotoReport Decided, IReadOnlyList<PhotoReporter> ReportersToTell);
 
 public sealed record PhotoReport
 {

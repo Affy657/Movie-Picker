@@ -18,39 +18,58 @@ public sealed class ListPhotoReportsHandler : IListPhotoReportsHandler
 
     private readonly IPhotoReportRepository _reports;
     private readonly IUserRepository _users;
+    private readonly TimeProvider _clock;
 
-    public ListPhotoReportsHandler(IPhotoReportRepository reports, IUserRepository users)
+    public ListPhotoReportsHandler(IPhotoReportRepository reports, IUserRepository users, TimeProvider clock)
     {
         _reports = reports;
         _users = users;
+        _clock = clock;
     }
 
     public async Task<AdminPhotoReportsResponse> HandleAsync(CancellationToken ct = default)
     {
         var shown = new List<AdminPhotoReportResponse>();
         PhotoReportCursor? after = null;
-        for (var batch = 0; batch < MaxBatches && shown.Count < MaxItems; batch++)
+        var batches = 0;
+        while (batches < MaxBatches && shown.Count < MaxItems)
         {
             var reports = await _reports.ListOpenAsync(after, BatchSize, ct);
-            shown.AddRange(await StillShownAsync(reports, ct));
+            var scan = await ScanAsync(reports, ct);
+            shown.AddRange(scan.Shown);
             if (reports.Count < BatchSize)
                 break;
+            if (scan.ObsoleteCount < reports.Count)
+                batches++;
             after = new PhotoReportCursor(reports[^1].LastReportedAt, reports[^1].Id);
         }
         return new AdminPhotoReportsResponse { Items = shown.Take(MaxItems).ToList() };
     }
 
-    private async Task<IEnumerable<AdminPhotoReportResponse>> StillShownAsync(IReadOnlyList<PhotoReport> reports, CancellationToken ct)
+    private sealed record BatchScan(IReadOnlyList<AdminPhotoReportResponse> Shown, int ObsoleteCount);
+
+    private async Task<BatchScan> ScanAsync(IReadOnlyList<PhotoReport> reports, CancellationToken ct)
     {
         if (reports.Count == 0)
-            return [];
+            return new BatchScan([], 0);
         var owners = (await _users.ListByIdsAsync([.. reports.Select(report => report.OwnerUserId).Distinct()], ct))
             .ToDictionary(owner => owner.Id, StringComparer.Ordinal);
-        return reports
+        var obsolete = reports
+            .Where(report => owners.TryGetValue(report.OwnerUserId, out var owner) && IsGone(report, owner))
+            .Select(report => report.Id)
+            .ToList();
+        if (obsolete.Count > 0)
+            await _reports.MarkObsoleteAsync(obsolete, _clock.GetUtcNow(), ct);
+        var shown = reports
             .Where(report => owners.TryGetValue(report.OwnerUserId, out var owner) && IsShown(report, owner))
-            .Select(report => AdminPhotoReportResponse.From(report, owners[report.OwnerUserId]));
+            .Select(report => AdminPhotoReportResponse.From(report, owners[report.OwnerUserId]))
+            .ToList();
+        return new BatchScan(shown, obsolete.Count);
     }
 
     private static bool IsShown(PhotoReport report, User owner) =>
         ReportedPhotos.ShownKeyOf(owner, report.Kind) == report.PhotoKey;
+
+    private static bool IsGone(PhotoReport report, User owner) =>
+        ReportedPhotos.StoredKeyOf(owner, report.Kind) != report.PhotoKey;
 }

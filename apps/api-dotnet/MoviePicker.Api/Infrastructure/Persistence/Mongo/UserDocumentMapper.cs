@@ -141,12 +141,14 @@ public static class UserDocumentMapper
     private static AccountSuspension? ToSuspensionDomain(AccountSuspensionDocument? doc) =>
         doc is null
             ? null
-            : new AccountSuspension(new DateTimeOffset(doc.Since, TimeSpan.Zero), ModerationRules.Parse(doc.Rule) ?? ModerationRule.SpamOrBot);
+            : new AccountSuspension(new DateTimeOffset(doc.Since, TimeSpan.Zero), ModerationRules.Parse(doc.Rule));
 
     private static AccountSuspensionDocument? ToSuspensionDocument(AccountSuspension? suspension) =>
         suspension is null
             ? null
-            : new AccountSuspensionDocument { Since = suspension.Since.UtcDateTime, Rule = ModerationRules.CodeOf(suspension.Rule) };
+            : new AccountSuspensionDocument { Since = suspension.Since.UtcDateTime, Rule = CodeOf(suspension.Rule) };
+
+    private static string? CodeOf(ModerationRule? rule) => rule is { } known ? ModerationRules.CodeOf(known) : null;
 
     internal static string ListSyncKey(LetterboxdImportTarget list) =>
         JsonNamingPolicy.CamelCase.ConvertName(list.ToString());

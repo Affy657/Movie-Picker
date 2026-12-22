@@ -20,12 +20,14 @@ public sealed class CookieSignInTests
 
     private readonly InMemoryUserRepository _users = new();
     private readonly Mock<IAuthenticationService> _authentication = new();
+    private readonly Mock<IAuthSessionInvalidator> _sessions = new();
 
     private DefaultHttpContext Http() => new()
     {
         RequestServices = new ServiceCollection()
             .AddSingleton(_authentication.Object)
             .AddSingleton<IUserRepository>(_users)
+            .AddSingleton(_sessions.Object)
             .BuildServiceProvider()
     };
 
@@ -63,5 +65,38 @@ public sealed class CookieSignInTests
 
         Assert.Equal(ErrorCodes.AccountSuspended, refused.Reason);
         VerifySignIns(Times.Never());
+    }
+
+    [Fact]
+    public async Task SignInAsync_AccountSuspendedWhileItsSessionWasWritten_LosesItAgain()
+    {
+        var member = await _users.AddAsync(new User { Email = "bot@example.test", DisplayName = "Bot" });
+        _authentication
+            .Setup(authentication => authentication.SignInAsync(
+                It.IsAny<HttpContext>(),
+                It.IsAny<string?>(),
+                It.IsAny<ClaimsPrincipal>(),
+                It.IsAny<AuthenticationProperties?>()))
+            .Returns(async () =>
+            {
+                var current = (await _users.GetByIdAsync(member.Id))!;
+                await _users.UpdateAsync(current with { Suspension = new AccountSuspension(Now, ModerationRule.SpamOrBot) });
+            });
+
+        var refused = await Assert.ThrowsAsync<ForbiddenException>(() =>
+            CookieSignIn.SignInAsync(Http(), member.Id, member.DisplayName, SignInMethods.Password, TimeProvider.System));
+
+        Assert.Equal(ErrorCodes.AccountSuspended, refused.Reason);
+        _sessions.Verify(sessions => sessions.InvalidateAllForUserAsync(member.Id, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task SignInAsync_ActiveAccount_KeepsItsSessions()
+    {
+        var member = await _users.AddAsync(new User { Email = "lea@example.test", DisplayName = "Léa" });
+
+        await CookieSignIn.SignInAsync(Http(), member.Id, member.DisplayName, SignInMethods.Password, TimeProvider.System);
+
+        _sessions.Verify(sessions => sessions.InvalidateAllForUserAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

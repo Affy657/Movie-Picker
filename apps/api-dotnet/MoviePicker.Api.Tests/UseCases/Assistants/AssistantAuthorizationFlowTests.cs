@@ -1,3 +1,4 @@
+using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Assistants;
 using MoviePicker.Api.Domain;
@@ -263,6 +264,42 @@ public sealed class AssistantAuthorizationFlowTests
 
         Assert.Equal("invalid_grant", refused.Error);
         Assert.Null(refused.Tokens);
+    }
+
+    private IUserRepository SuspendedOnceChecked()
+    {
+        var active = new User { Id = UserId, Email = "a@example.com", Handle = "ad" };
+        var users = new Mock<IUserRepository>();
+        users.SetupSequence(repository => repository.GetByIdAsync(UserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(active)
+            .ReturnsAsync(active with { Suspension = new AccountSuspension(_clock.Now, ModerationRule.SpamOrBot) });
+        return users.Object;
+    }
+
+    [Fact]
+    public async Task Redeem_AccountSuspendedWhileTheTokensWereIssued_KeepsNoConnection()
+    {
+        var code = await ApprovedCodeAsync();
+        var exchange = new ExchangeAssistantTokenHandler(_requests, _connections, SuspendedOnceChecked(), _endpoints, _clock);
+
+        var refused = await exchange.HandleAsync(new AssistantTokenRequest("authorization_code", code, CallbackUri, ClientId, Verifier, null, null, ApiBase + "/mcp"));
+
+        Assert.Equal("invalid_grant", refused.Error);
+        Assert.Null(refused.Tokens);
+        Assert.Empty(await _connections.ListConnectionsAsync(UserId, _clock.Now));
+    }
+
+    [Fact]
+    public async Task Refresh_AccountSuspendedWhileTheTokensWereIssued_LosesTheConnection()
+    {
+        var tokens = (await RedeemAsync(await ApprovedCodeAsync())).Tokens!;
+        var exchange = new ExchangeAssistantTokenHandler(_requests, _connections, SuspendedOnceChecked(), _endpoints, _clock);
+
+        var refused = await exchange.HandleAsync(new AssistantTokenRequest("refresh_token", null, null, ClientId, null, tokens.RefreshToken, null, null));
+
+        Assert.Equal("invalid_grant", refused.Error);
+        Assert.Empty(await _connections.ListConnectionsAsync(UserId, _clock.Now));
+        Assert.Null(await new AuthenticateAssistantHandler(_connections, _clock).HandleAsync(tokens.AccessToken));
     }
 
     private async Task SuspendAsync()

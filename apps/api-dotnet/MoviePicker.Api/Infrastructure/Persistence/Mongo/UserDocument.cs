@@ -231,7 +231,8 @@ public sealed class AccountSuspensionDocument
     public DateTime Since { get; set; }
 
     [BsonElement("rule")]
-    public string Rule { get; set; } = string.Empty;
+    [BsonIgnoreIfNull]
+    public string? Rule { get; set; }
 }
 
 [BsonIgnoreExtraElements]

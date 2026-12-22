@@ -32,7 +32,7 @@ public sealed class PhotoModerationHandlersTests
     private readonly InMemoryAvatarPhotoRepository _avatars = new();
     private readonly InMemoryBannerPhotoRepository _banners = new();
     private readonly InMemoryAdminAuditRepository _audit = new();
-    private readonly RecordingUnitOfWork _unitOfWork = new();
+    private readonly InterleavingUnitOfWork _unitOfWork = new(new RecordingUnitOfWork());
     private readonly MovableClock _clock = new(Now);
     private readonly Mock<IEmailSender> _email = new();
     private readonly List<EmailMessage> _sent = [];
@@ -50,7 +50,7 @@ public sealed class PhotoModerationHandlersTests
 
     private ModerationNotices Notices() => new(_users, _email.Object, Options.Create(_options), _noticeLogs);
 
-    private ListPhotoReportsHandler List() => new(_reports, _users);
+    private ListPhotoReportsHandler List() => new(_reports, _users, _clock);
 
     private RemoveReportedPhotoHandler Remove() => new(
         _reports,
@@ -104,6 +104,21 @@ public sealed class PhotoModerationHandlersTests
     private static AdminRemovePhotoRequest Removal(string rule = ModerationRules.Impersonation, string? note = null) =>
         new() { Rule = rule, Note = note };
 
+    private sealed class InterleavingUnitOfWork(IUnitOfWork inner) : IUnitOfWork
+    {
+        public Func<Task>? BeforeNextWork { get; set; }
+
+        public async Task ExecuteAsync(Func<CancellationToken, Task> work, CancellationToken ct = default)
+        {
+            if (BeforeNextWork is { } interleaved)
+            {
+                BeforeNextWork = null;
+                await interleaved();
+            }
+            await inner.ExecuteAsync(work, ct);
+        }
+    }
+
     private string[] SentTo() => [.. _sent.Select(message => message.ToEmail).Order(StringComparer.Ordinal)];
 
     [Fact]
@@ -147,10 +162,43 @@ public sealed class PhotoModerationHandlersTests
         var dismissed = await WithAvatarAsync("lea");
         var replaced = await WithAvatarAsync("noe");
         await Dismiss().HandleAsync(Admin, (await ReportAsync(dismissed, reporter)).Id, new AdminDismissPhotoReportRequest());
-        await ReportAsync(replaced, reporter);
+        _sent.Clear();
+        var replacedReport = await ReportAsync(replaced, reporter);
         await _users.UpdateAsync(replaced with { AvatarPhoto = new AvatarPhoto { Key = AvatarPhoto.NewKey(), IsActive = true, UpdatedAt = Now } });
 
         Assert.Empty((await List().HandleAsync()).Items);
+        Assert.Equal(PhotoReportStatus.Obsolete, (await _reports.GetAsync(replacedReport.Id))!.Status);
+        Assert.Empty(_sent);
+    }
+
+    [Fact]
+    public async Task List_KeepsTheReportOfAPhotoOnlyHiddenOpen_SinceItCanBeShownAgain()
+    {
+        var reporter = await MemberAsync("sam");
+        var hidden = await WithAvatarAsync("ines", active: false);
+        var report = await ReportAsync(hidden, reporter);
+
+        Assert.Empty((await List().HandleAsync()).Items);
+
+        Assert.Equal(PhotoReportStatus.Open, (await _reports.GetAsync(report.Id))!.Status);
+    }
+
+    [Fact]
+    public async Task List_ReportsOfReplacedPhotos_CannotHideTheShownOnesBehindThem()
+    {
+        var reporter = await MemberAsync("sam");
+        var shown = await ReportAsync(await WithAvatarAsync("lea"), reporter, at: Now.AddDays(-2));
+        var scanned = ListPhotoReportsHandler.BatchSize * ListPhotoReportsHandler.MaxBatches;
+        for (var index = 0; index < scanned; index++)
+        {
+            var replaced = await WithAvatarAsync($"r{index}");
+            await ReportAsync(replaced, reporter, at: Now.AddMinutes(-index));
+            await _users.UpdateAsync(replaced with { AvatarPhoto = null });
+        }
+
+        var page = await List().HandleAsync();
+
+        Assert.Equal([shown.Id], page.Items.Select(item => item.Id).ToArray());
     }
 
     [Fact]
@@ -220,7 +268,7 @@ public sealed class PhotoModerationHandlersTests
 
         Assert.Equal(ErrorCodes.ReportedPhotoChanged, refused.Reason);
         Assert.Equal(replaced.AvatarPhoto, (await _users.GetByIdAsync(owner.Id))!.AvatarPhoto);
-        Assert.Equal(PhotoReportStatus.Open, Assert.Single(_reports.All).Status);
+        Assert.Equal(PhotoReportStatus.Obsolete, Assert.Single(_reports.All).Status);
         Assert.Empty(await _audit.ListOldestFirstAsync());
         Assert.Empty(_sent);
     }
@@ -303,5 +351,47 @@ public sealed class PhotoModerationHandlersTests
         await Remove().HandleAsync(Admin, report.Id, Removal());
 
         Assert.Equal(["lea@example.test", "noe@example.test"], SentTo());
+    }
+
+    [Fact]
+    public async Task Remove_TellsAReporterWhoReportedWhileTheDecisionWasUnderWay()
+    {
+        var owner = await WithAvatarAsync("lea");
+        var report = await ReportAsync(owner, await MemberAsync("sam"));
+        var late = await MemberAsync("noe");
+        _unitOfWork.BeforeNextWork = () => ReportAsync(owner, late, at: Now);
+
+        await Remove().HandleAsync(Admin, report.Id, Removal());
+
+        Assert.Equal(["lea@example.test", "noe@example.test", "sam@example.test"], SentTo());
+        Assert.Contains(late.Id, Assert.Single(_reports.All).NotifiedUserIds);
+    }
+
+    [Fact]
+    public async Task Dismiss_TellsAReporterWhoReportedWhileTheDecisionWasUnderWay()
+    {
+        var owner = await WithAvatarAsync("lea");
+        var report = await ReportAsync(owner, await MemberAsync("sam"));
+        var late = await MemberAsync("noe");
+        _unitOfWork.BeforeNextWork = () => ReportAsync(owner, late, at: Now);
+
+        await Dismiss().HandleAsync(Admin, report.Id, new AdminDismissPhotoReportRequest());
+
+        Assert.Equal(["noe@example.test", "sam@example.test"], SentTo());
+        Assert.Contains(late.Id, Assert.Single(_reports.All).NotifiedUserIds);
+    }
+
+    [Fact]
+    public async Task Remove_RacingAnotherRemoval_IsRefusedAsDecided_AndJournalsOnce()
+    {
+        var owner = await WithAvatarAsync("lea");
+        var report = await ReportAsync(owner, await MemberAsync("sam"));
+        _unitOfWork.BeforeNextWork = () => Remove().HandleAsync(Admin, report.Id, Removal());
+
+        var refused = await Assert.ThrowsAsync<ConflictException>(() => Remove().HandleAsync(Admin, report.Id, Removal()));
+
+        Assert.Equal(ErrorCodes.PhotoReportDecided, refused.Reason);
+        Assert.Single(await _audit.ListOldestFirstAsync());
+        Assert.Equal(PhotoReportStatus.Removed, Assert.Single(_reports.All).Status);
     }
 }

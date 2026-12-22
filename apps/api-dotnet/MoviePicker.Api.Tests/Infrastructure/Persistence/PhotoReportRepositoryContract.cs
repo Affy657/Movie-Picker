@@ -91,6 +91,34 @@ public abstract class PhotoReportRepositoryContract
     }
 
     [Fact]
+    public async Task SaveDecisionAsync_RefusesADecisionTakenOnAReportThatChangedSince()
+    {
+        var read = await ReportAsync(NewOwner(), NewKey(), Alice, At);
+        var reportedMeanwhile = await ReportAsync(read.OwnerUserId, read.PhotoKey, Bob, At.AddMinutes(1));
+
+        Assert.False(await Reports.SaveDecisionAsync(read.Decided(PhotoReportStatus.Dismissed, null, At.AddHours(1))));
+
+        Assert.Equivalent(reportedMeanwhile, await Reports.GetAsync(read.Id), strict: true);
+    }
+
+    [Fact]
+    public async Task MarkObsoleteAsync_ClosesOnlyTheOpenReports_WithoutTellingAnyone()
+    {
+        var obsolete = await ReportAsync(NewOwner(), NewKey(), Alice, At);
+        var decided = await ReportAsync(NewOwner(), NewKey(), Alice, At);
+        var removed = decided.Decided(PhotoReportStatus.Removed, ModerationRule.Illegal, At.AddHours(1));
+        await Reports.SaveDecisionAsync(removed);
+
+        await Reports.MarkObsoleteAsync([obsolete.Id, decided.Id, "not-an-id"], At.AddHours(2));
+
+        var closed = await Reports.GetAsync(obsolete.Id);
+        Assert.Equal((PhotoReportStatus.Obsolete, At.AddHours(2)), (closed!.Status, closed.DecidedAt!.Value));
+        Assert.Empty(closed.NotifiedUserIds);
+        Assert.Equivalent(removed, await Reports.GetAsync(decided.Id), strict: true);
+        Assert.DoesNotContain(obsolete.Id, (await Reports.ListOpenAsync(null, 1000)).Select(report => report.Id));
+    }
+
+    [Fact]
     public async Task ListOpenAsync_ListsOpenReportsByLastReportNewestFirst_PageAfterPage()
     {
         var start = At.AddYears(5);

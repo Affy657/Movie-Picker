@@ -52,7 +52,9 @@ public sealed class InMemoryPhotoReportRepository : IPhotoReportRepository
     {
         lock (_gate)
         {
-            if (_byId.GetValueOrDefault(decided.Id) is not { Status: PhotoReportStatus.Open } current)
+            if (_byId.GetValueOrDefault(decided.Id) is not { Status: PhotoReportStatus.Open } current
+                || current.ReportCount != decided.ReportCount
+                || current.LastReportedAt != decided.LastReportedAt)
                 return Task.FromResult(false);
             _byId[decided.Id] = current with
             {
@@ -62,6 +64,19 @@ public sealed class InMemoryPhotoReportRepository : IPhotoReportRepository
                 NotifiedUserIds = decided.NotifiedUserIds
             };
             return Task.FromResult(true);
+        }
+    }
+
+    public Task MarkObsoleteAsync(IReadOnlyCollection<string> ids, DateTimeOffset at, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            foreach (var id in ids)
+            {
+                if (_byId.GetValueOrDefault(id) is { Status: PhotoReportStatus.Open } open)
+                    _byId[id] = open with { Status = PhotoReportStatus.Obsolete, DecidedAt = at };
+            }
+            return Task.CompletedTask;
         }
     }
 

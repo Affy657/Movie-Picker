@@ -31,6 +31,7 @@ public sealed class AccountSuspensionHandlersTests
     private readonly Mock<IEmailSender> _email = new();
     private readonly List<EmailMessage> _sent = [];
     private readonly List<string> _insideTheJournal = [];
+    private readonly List<string> _afterTheJournal = [];
     private readonly MoviePickerOptions _options = new() { PublicWebBaseUrl = "https://www.movie-picker.fr" };
 
     private User _admin = null!;
@@ -56,6 +57,8 @@ public sealed class AccountSuspensionHandlersTests
     {
         if (_unitOfWork.IsExecuting)
             _insideTheJournal.Add(what);
+        else
+            _afterTheJournal.Add(what);
     }
 
     private ModerationNotices Notices() =>
@@ -100,7 +103,6 @@ public sealed class AccountSuspensionHandlersTests
         Assert.Equal(new AccountSuspension(Now, ModerationRule.SpamOrBot), stored!.Suspension);
         Assert.Equal(member.Version + 1, stored.Version);
         Assert.Equal(["assistant connections", "assistant authorizations", "sessions"], _insideTheJournal);
-        _sessions.Verify(sessions => sessions.InvalidateAllForUserAsync(member.Id, It.IsAny<CancellationToken>()), Times.Once);
         var entry = Assert.Single(await _audit.ListOldestFirstAsync());
         Assert.Equal(
             (admin.Id, AdminActionNames.AccountSuspended, member.Id, "rule=spam_or_bot note=200 accounts in an hour"),
@@ -108,6 +110,19 @@ public sealed class AccountSuspensionHandlersTests
         var told = Assert.Single(_sent);
         Assert.Equal(("bot@example.test", ServerCopy.ModerationEmail.SuspendedSubject, ModerationNotices.AccountSuspendedTag), (told.ToEmail, told.Subject, told.Tag));
         Assert.Contains("22 décembre 2026", told.TextBody);
+    }
+
+    [Fact]
+    public async Task Suspend_EndsSessionsAndAssistantsAgainOnceCommitted_ForASignInThatRacedTheTransaction()
+    {
+        var admin = await AdminAsync();
+        var member = await MemberAsync("bot");
+
+        await Suspend().HandleAsync(admin.Id, member.Id, Because());
+
+        Assert.Equal(["sessions", "assistant connections"], _afterTheJournal);
+        _sessions.Verify(sessions => sessions.InvalidateAllForUserAsync(member.Id, It.IsAny<CancellationToken>()), Times.Exactly(2));
+        _assistantConnections.Verify(connections => connections.DeleteByUserIdAsync(member.Id, It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]

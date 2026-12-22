@@ -36,7 +36,8 @@ public sealed class DismissPhotoReportHandler : IDismissPhotoReportHandler
     public async Task HandleAsync(string adminUserId, string reportId, AdminDismissPhotoReportRequest request, CancellationToken ct = default)
     {
         var report = await RemoveReportedPhotoHandler.OpenReportAsync(_reports, reportId, ct);
-        var decided = report.Decided(PhotoReportStatus.Dismissed, rule: null, _clock.GetUtcNow());
+        var now = _clock.GetUtcNow();
+        PhotoReportDecision? decision = null;
         await _journal.RecordAsync(
             new AdminAuditRecord(
                 adminUserId,
@@ -45,12 +46,12 @@ public sealed class DismissPhotoReportHandler : IDismissPhotoReportHandler
                 ModerationAuditReason.OfPhoto(report, rule: null, request.Note)),
             async token =>
             {
-                if (!await _reports.SaveDecisionAsync(decided, token))
-                    throw Errors.PhotoReportDecided();
+                var current = await RemoveReportedPhotoHandler.OpenReportAsync(_reports, reportId, token);
+                decision = await RemoveReportedPhotoHandler.DecideAsync(_reports, current, PhotoReportStatus.Dismissed, rule: null, now, token);
             },
             ct);
 
         var owner = await _users.GetByIdAsync(report.OwnerUserId, CancellationToken.None);
-        await _notices.TellReportersAsync(decided, report.ReportersToTell(), owner?.Handle ?? string.Empty);
+        await _notices.TellReportersAsync(decision!.Decided, decision.ReportersToTell, owner?.Handle ?? string.Empty);
     }
 }

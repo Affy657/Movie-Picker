@@ -43,4 +43,18 @@ public sealed class UserDocumentMapperSuspensionTests
 
         Assert.Null(UserDocumentMapper.ToDomain(doc).Suspension);
     }
+
+    [Fact]
+    public void Read_RuleThisVersionDoesNotKnow_KeepsTheSuspension_WithoutNamingARule()
+    {
+        var doc = BsonSerializer.Deserialize<UserDocument>(new BsonDocument
+        {
+            { "_id", ObjectId.GenerateNewId() },
+            { "displayName", "Bot" },
+            { "passwordHash", "" },
+            { "suspension", new BsonDocument { { "since", Since.UtcDateTime }, { "rule", "rule_added_later" } } }
+        });
+
+        Assert.Equal(new AccountSuspension(Since, null), UserDocumentMapper.ToDomain(doc).Suspension);
+    }
 }

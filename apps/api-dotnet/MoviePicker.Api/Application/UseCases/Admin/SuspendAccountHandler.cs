@@ -66,6 +66,8 @@ public sealed class SuspendAccountHandler : ISuspendAccountHandler
             },
             ct);
 
+        await _sessions.InvalidateAllForUserAsync(accountId, CancellationToken.None);
+        await _assistantConnections.DeleteByUserIdAsync(accountId, CancellationToken.None);
         await _notices.TellSuspendedAsync(suspended!, rule, suspension.Since);
     }
 

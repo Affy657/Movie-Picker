@@ -283,7 +283,8 @@ public sealed class AuthController : ControllerBase
                 (FrontRoutes.ReturnToQueryParam, returnTo)));
         }
 
-        await SignInAsync(loginOutcome.User.Id, loginOutcome.User.DisplayName, knownProvider, clock);
+        if (!await TrySignInUnlessSuspendedAsync(loginOutcome.User.Id, loginOutcome.User.DisplayName, knownProvider, clock))
+            return Redirect(BuildFrontUrl(webBase, FrontLoginPath, (FrontRoutes.OAuthErrorQueryParam, ErrorCodes.AccountSuspended), (FrontRoutes.ReturnToQueryParam, returnTo)));
         await usage.RecordAsync(
             loginOutcome.IsNewAccount
                 ? UsageCount.SignedUp(knownProvider, EntryOrigin.Of(returnTo))
@@ -296,6 +297,19 @@ public sealed class AuthController : ControllerBase
             (FrontRoutes.ReturnToQueryParam, returnTo),
             (FrontRoutes.OAuthProviderQueryParam, knownProvider),
             (FrontRoutes.OAuthOutcomeQueryParam, loginOutcome.IsNewAccount ? "signup" : "login")));
+    }
+
+    private async Task<bool> TrySignInUnlessSuspendedAsync(string userId, string displayName, string provider, TimeProvider clock)
+    {
+        try
+        {
+            await SignInAsync(userId, displayName, provider, clock);
+            return true;
+        }
+        catch (ForbiddenException refused) when (refused.Reason == ErrorCodes.AccountSuspended)
+        {
+            return false;
+        }
     }
 
     private static string OAuthErrorCodeOf(OAuthOutcomeKind kind) =>

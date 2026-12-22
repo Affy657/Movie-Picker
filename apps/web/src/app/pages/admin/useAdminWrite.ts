@@ -14,6 +14,12 @@ const VIEWS_A_DECISION_CHANGES = [
   queryKeys.admin.audit,
 ] as const;
 
+const STALE_VIEW_STATUSES: ReadonlySet<number | undefined> = new Set([404, 409]);
+
+function showsAStaleView(error: unknown): boolean {
+  return ApiError.is(error) && STALE_VIEW_STATUSES.has(error.code);
+}
+
 export type AdminWriteStatus = {
   pending: boolean;
   error: string | null;
@@ -24,13 +30,19 @@ export type AdminWriteStatus = {
 export function useAdminWrite<Input>(write: (input: Input) => Promise<void>, onDone: () => void) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const readTheViewsAgain = useCallback(() => {
+    for (const queryKey of VIEWS_A_DECISION_CHANGES) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  }, [queryClient]);
   const mutation = useMutation({
     mutationFn: write,
     onSuccess: () => {
-      for (const queryKey of VIEWS_A_DECISION_CHANGES) {
-        void queryClient.invalidateQueries({ queryKey });
-      }
+      readTheViewsAgain();
       onDone();
+    },
+    onError: (error) => {
+      if (showsAStaleView(error)) readTheViewsAgain();
     },
   });
   const { reset } = mutation;

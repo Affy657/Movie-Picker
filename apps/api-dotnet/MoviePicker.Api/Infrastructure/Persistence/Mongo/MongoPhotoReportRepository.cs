@@ -62,7 +62,10 @@ public sealed class MongoPhotoReportRepository : IPhotoReportRepository
         if (!MongoObjectIds.IsValid(decided.Id))
             return false;
         var result = await _collection.UpdateOneAsync(
-            d => d.Id == decided.Id && d.Status == PhotoReportDocument.OpenStatus,
+            d => d.Id == decided.Id
+                && d.Status == PhotoReportDocument.OpenStatus
+                && d.ReportCount == decided.ReportCount
+                && d.LastReportedAt == decided.LastReportedAt.UtcDateTime,
             Builders<PhotoReportDocument>.Update
                 .Set(d => d.Status, PhotoReportDocument.StatusOf(decided.Status))
                 .Set(d => d.DecidedAt, decided.DecidedAt?.UtcDateTime)
@@ -70,6 +73,20 @@ public sealed class MongoPhotoReportRepository : IPhotoReportRepository
                 .Set(d => d.NotifiedUserIds, decided.NotifiedUserIds.ToList()),
             cancellationToken: ct);
         return result.MatchedCount == 1;
+    }
+
+    public async Task MarkObsoleteAsync(IReadOnlyCollection<string> ids, DateTimeOffset at, CancellationToken ct = default)
+    {
+        var valid = ids.Where(MongoObjectIds.IsValid).ToList();
+        if (valid.Count == 0)
+            return;
+        await _collection.UpdateManyAsync(
+            Builders<PhotoReportDocument>.Filter.In(d => d.Id, valid)
+                & Builders<PhotoReportDocument>.Filter.Eq(d => d.Status, PhotoReportDocument.OpenStatus),
+            Builders<PhotoReportDocument>.Update
+                .Set(d => d.Status, PhotoReportDocument.ObsoleteStatus)
+                .Set(d => d.DecidedAt, at.UtcDateTime),
+            cancellationToken: ct);
     }
 
     public async Task DeleteForAccountAsync(string userId, CancellationToken ct = default)

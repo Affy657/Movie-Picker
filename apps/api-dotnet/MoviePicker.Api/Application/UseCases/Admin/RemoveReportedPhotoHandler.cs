@@ -43,30 +43,53 @@ public sealed class RemoveReportedPhotoHandler : IRemoveReportedPhotoHandler
     {
         var rule = ModerationRules.ParsePhotoRule(request.Rule) ?? throw Errors.UnknownModerationRule();
         var report = await OpenReportAsync(_reports, reportId, ct);
-        var decided = report.Decided(PhotoReportStatus.Removed, rule, _clock.GetUtcNow());
+        var now = _clock.GetUtcNow();
+        PhotoReportDecision? decision = null;
         User? owner = null;
-        await _journal.RecordAsync(
-            new AdminAuditRecord(
-                adminUserId,
-                AdminAction.AdminPhotoRemoved,
-                report.OwnerUserId,
-                ModerationAuditReason.OfPhoto(report, rule, request.Note)),
-            async token =>
-            {
-                owner = await TakeDownAsync(report, token);
-                if (!await _reports.SaveDecisionAsync(decided, token))
-                    throw Errors.PhotoReportDecided();
-            },
-            ct);
+        try
+        {
+            await _journal.RecordAsync(
+                new AdminAuditRecord(
+                    adminUserId,
+                    AdminAction.AdminPhotoRemoved,
+                    report.OwnerUserId,
+                    ModerationAuditReason.OfPhoto(report, rule, request.Note)),
+                async token =>
+                {
+                    var current = await OpenReportAsync(_reports, reportId, token);
+                    owner = await TakeDownAsync(current, token);
+                    decision = await DecideAsync(_reports, current, PhotoReportStatus.Removed, rule, now, token);
+                },
+                ct);
+        }
+        catch (ConflictException conflict) when (conflict.Reason == ErrorCodes.ReportedPhotoChanged)
+        {
+            await _reports.MarkObsoleteAsync([report.Id], now, CancellationToken.None);
+            throw;
+        }
 
-        await _notices.TellOwnerPhotoRemovedAsync(owner!, report.Kind, rule, decided.DecidedAt!.Value);
-        await _notices.TellReportersAsync(decided, report.ReportersToTell(), owner!.Handle);
+        await _notices.TellOwnerPhotoRemovedAsync(owner!, report.Kind, rule, now);
+        await _notices.TellReportersAsync(decision!.Decided, decision.ReportersToTell, owner!.Handle);
     }
 
     internal static async Task<PhotoReport> OpenReportAsync(IPhotoReportRepository reports, string reportId, CancellationToken ct)
     {
         var report = await reports.GetAsync(reportId, ct) ?? throw Errors.PhotoReportNotFound();
         return report.Status == PhotoReportStatus.Open ? report : throw Errors.PhotoReportDecided();
+    }
+
+    internal static async Task<PhotoReportDecision> DecideAsync(
+        IPhotoReportRepository reports,
+        PhotoReport current,
+        PhotoReportStatus status,
+        ModerationRule? rule,
+        DateTimeOffset at,
+        CancellationToken ct)
+    {
+        var decided = current.Decided(status, rule, at);
+        if (!await reports.SaveDecisionAsync(decided, ct))
+            throw Errors.PhotoReportDecided();
+        return new PhotoReportDecision(decided, current.ReportersToTell());
     }
 
     private Task<User> TakeDownAsync(PhotoReport report, CancellationToken ct) =>
