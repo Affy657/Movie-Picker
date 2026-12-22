@@ -31,6 +31,8 @@
 
 .results {
   max-height: 18rem;
+  margin-inline: calc(var(--space-1) * -1);
+  padding-inline: var(--space-1);
   overflow-y: auto;
 }
 
