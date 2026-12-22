@@ -432,7 +432,7 @@ public sealed class ListMyEventsHandlerTests
     };
 
     [Fact]
-    public async Task HandleAsync_AveragesTheWinnerNamedOnTheRow()
+    public async Task HandleAsync_AveragesTheFilmsOfTheNight()
     {
         GivenCreatedNights(FinishedNight("e1", "m1", "m2"));
         GivenViewerJoined("e1", "me");
@@ -444,9 +444,30 @@ public sealed class ListMyEventsHandlerTests
         var result = await _sut.HandleAsync("u1", MyEventListScope.Finished, limit: 10, offset: 0, q: null);
 
         var row = Assert.Single(result.Events);
-        Assert.Equal(6, row.AverageRating);
-        Assert.Equal(8, row.MyRating);
+        Assert.Equal(7.5, row.AverageRating);
+        Assert.Equal(8.5, row.MyRating);
         Assert.False(row.HasWinnerToRate);
+    }
+
+    [Fact]
+    public async Task HandleAsync_GivesEachWinnerItsOwnRatings()
+    {
+        GivenCreatedNights(FinishedNight("e1", "m1", "m2", "m3"));
+        GivenViewerJoined("e1", "me");
+        GivenRatings(
+            Rating("e1", "m1", "me", 8),
+            Rating("e1", "m1", "other", 4),
+            Rating("e1", "m2", "other", 9));
+
+        var result = await _sut.HandleAsync("u1", MyEventListScope.Finished, limit: 10, offset: 0, q: null);
+
+        var row = Assert.Single(result.Events);
+        Assert.Equal(
+            [("m1", 6d, 8d), ("m2", 9d, null), ("m3", null, null)],
+            row.WinnerMovies.Select(film => (film.Title, film.AverageRating, film.MyRating)));
+        Assert.Equal(7.5, row.AverageRating);
+        Assert.Equal(8, row.MyRating);
+        Assert.True(row.HasWinnerToRate);
     }
 
     [Fact]

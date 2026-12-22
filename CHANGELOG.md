@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **L’historique d’un groupe montre tous les films d’une soirée** : quand vous en avez vu plusieurs, chacun a son affiche, sa note moyenne et la vôtre, et l’on voit lequel reste à noter. Dans Mes soirées, la note d’une soirée à plusieurs films devient la moyenne de tous ses films, au lieu de celle du premier.
+
 ## [1.90.0] - 2026-12-22
 
 ### Added

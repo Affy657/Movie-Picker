@@ -11,11 +11,9 @@
 }
 
 .row {
-  display: grid;
-  grid-template-areas: 'thumb text aside';
-  grid-template-columns: var(--space-10) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-1-5) var(--space-3-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   padding: var(--space-2-5) 0;
   border-radius: var(--radius-md);
   color: inherit;
@@ -28,6 +26,14 @@
 .row:focus-visible {
   outline: var(--outline-focus);
   outline-offset: var(--outline-offset-inset);
+}
+
+.entry {
+  display: grid;
+  grid-template-areas: 'thumb text aside';
+  grid-template-columns: var(--space-10) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-3-5);
 }
 
 .thumb {
@@ -122,6 +128,7 @@
 
 .faces {
   display: flex;
+  grid-column: 3;
   justify-content: flex-end;
 }
 
@@ -140,14 +147,22 @@
 
 @media (max-width: 47.9375rem) {
   .row {
+    padding: var(--space-2) 0;
+  }
+
+  .entry {
     grid-template-areas:
       'thumb text'
       'thumb aside';
     grid-template-columns: var(--space-10) minmax(0, 1fr);
-    padding: var(--space-2) 0;
+  }
+
+  .text {
+    align-self: end;
   }
 
   .aside {
+    align-self: start;
     grid-template-columns: var(--space-16) var(--space-20) minmax(0, 1fr);
   }
 }

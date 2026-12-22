@@ -38,6 +38,8 @@ export function buildMyEventWinner(
     tmdbId: 1,
     mediaType: 'movie',
     year: '',
+    averageRating: null,
+    myRating: null,
     ...overrides,
   };
 }

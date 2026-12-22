@@ -10,7 +10,7 @@ import { formatShortDate } from '@/shared/utils/formatMyEventsListDate';
 import { posterImageSrc, posterSrcAtSize } from '@/shared/utils/posterUrl';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
-import type { MyEventSummary } from '@/features/events/types';
+import type { MyEventSummary, MyEventWinnerMovie } from '@/features/events/types';
 import GroupSection from '@/features/groups/components/GroupSection';
 import { useGroupYearReviewYears } from '@/features/groups/yearReview/useYearReview';
 import YearReviewLinks from '@/features/events/components/YearReviewLinks';
@@ -19,19 +19,23 @@ import styles from './GroupHistory.module.css';
 const FIRST_NIGHTS = 5;
 const STACKED_FACES = 4;
 
-function NightRatings({ night }: Readonly<{ night: MyEventSummary }>) {
+function FilmRatings({
+  film,
+  ratingOpen,
+}: Readonly<{ film: MyEventWinnerMovie; ratingOpen: boolean }>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { user } = useAuth();
   const scale = user?.ratingScale ?? 'five';
   const average =
-    night.averageRating === null
+    film.averageRating === null
       ? null
-      : formatRating(night.averageRating, scale, locale, { decimals: 1 });
+      : formatRating(film.averageRating, scale, locale, { decimals: 1 });
+  const toRate = ratingOpen && film.myRating === null;
   let mine: string | null = null;
-  if (night.hasWinnerToRate) mine = t('groups.page.toRate');
-  else if (night.myRating !== null)
-    mine = t('groups.page.myRating', { value: formatRating(night.myRating, scale, locale) });
+  if (toRate) mine = t('groups.page.toRate');
+  else if (film.myRating !== null)
+    mine = t('groups.page.myRating', { value: formatRating(film.myRating, scale, locale) });
 
   return (
     <>
@@ -46,53 +50,85 @@ function NightRatings({ night }: Readonly<{ night: MyEventSummary }>) {
           </>
         )}
       </span>
-      <span className={night.hasWinnerToRate ? styles.toRate : styles.mine}>{mine}</span>
+      <span className={toRate ? styles.toRate : styles.mine}>{mine}</span>
     </>
   );
 }
 
-function HistoryRow({ night }: Readonly<{ night: MyEventSummary }>) {
+function NightLine({ night }: Readonly<{ night: MyEventSummary }>) {
   const { t } = useTranslation();
   const { locale } = useLocale();
-  const winner = night.winnerMovies[0];
-  const src = posterSrcAtSize(posterImageSrc(winner?.posterPath), 'w185');
+  return (
+    <span className={styles.night}>
+      {t('groups.page.historyLine', {
+        date: formatShortDate(night.date, locale),
+        title: night.title,
+      })}
+    </span>
+  );
+}
+
+function NightFaces({ night }: Readonly<{ night: MyEventSummary }>) {
   const people = night.participantsPreview.map((person, index) => ({
     key: `${person.pseudo}-${index}`,
     avatarId: person.avatarId,
     pseudo: person.pseudo,
   }));
   return (
+    <span className={styles.faces}>
+      <AvatarStack
+        people={people}
+        max={STACKED_FACES}
+        hidden={Math.max(0, night.participantCount - people.length)}
+        size="xs"
+      />
+    </span>
+  );
+}
+
+function HistoryFilm({
+  film,
+  night,
+  first,
+}: Readonly<{ film: MyEventWinnerMovie | null; night: MyEventSummary; first: boolean }>) {
+  const { t } = useTranslation();
+  const src = posterSrcAtSize(posterImageSrc(film?.posterPath), 'w185');
+  return (
+    <span className={styles.entry}>
+      <span className={styles.thumb}>
+        {src ? (
+          <img src={src} alt="" className={styles.image} loading="lazy" decoding="async" />
+        ) : (
+          <Film size={ICON_SIZE.md} aria-hidden />
+        )}
+      </span>
+      <span className={styles.text}>
+        <span className={film ? styles.film : styles.noFilm}>
+          {film?.title ?? t('groups.page.historyNoWinner')}
+        </span>
+        {first ? <NightLine night={night} /> : null}
+      </span>
+      <span className={styles.aside}>
+        {film ? <FilmRatings film={film} ratingOpen={night.hasWinnerToRate} /> : null}
+        {first ? <NightFaces night={night} /> : null}
+      </span>
+    </span>
+  );
+}
+
+function HistoryRow({ night }: Readonly<{ night: MyEventSummary }>) {
+  const films = night.winnerMovies.length > 0 ? night.winnerMovies : [null];
+  return (
     <li>
       <Link to={ROUTES.eventDetail(night.slug)} className={styles.row}>
-        <span className={styles.thumb}>
-          {src ? (
-            <img src={src} alt="" className={styles.image} loading="lazy" decoding="async" />
-          ) : (
-            <Film size={ICON_SIZE.md} aria-hidden />
-          )}
-        </span>
-        <span className={styles.text}>
-          <span className={winner ? styles.film : styles.noFilm}>
-            {winner?.title ?? t('groups.page.historyNoWinner')}
-          </span>
-          <span className={styles.night}>
-            {t('groups.page.historyLine', {
-              date: formatShortDate(night.date, locale),
-              title: night.title,
-            })}
-          </span>
-        </span>
-        <span className={styles.aside}>
-          <NightRatings night={night} />
-          <span className={styles.faces}>
-            <AvatarStack
-              people={people}
-              max={STACKED_FACES}
-              hidden={Math.max(0, night.participantCount - people.length)}
-              size="xs"
-            />
-          </span>
-        </span>
+        {films.map((film, index) => (
+          <HistoryFilm
+            key={film ? `${film.mediaType}-${film.tmdbId}-${film.title}` : 'none'}
+            film={film}
+            night={night}
+            first={index === 0}
+          />
+        ))}
       </Link>
     </li>
   );
