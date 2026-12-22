@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Modération des photos** : la console d’administration liste les photos de profil et les bannières signalées, qui se retirent ou se classent en indiquant la règle enfreinte, et permet de suspendre un compte ; le membre concerné reçoit le motif par e-mail, et les règles des photos sont publiées dans les mentions légales.
+
 ## [1.87.0] - 2026-12-22
 
 ### Added

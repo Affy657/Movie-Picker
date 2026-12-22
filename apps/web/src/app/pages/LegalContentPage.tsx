@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Fragment, useEffect, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import PageLayout from '@/shared/components/PageLayout';
 import { usePageSeo } from '@/shared/hooks/usePageSeo';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
@@ -21,11 +21,26 @@ function withMailtoLinks(body: string): ReactNode {
 }
 
 export type LegalSection = {
+  id?: string;
   title: string;
   body: string;
   items?: readonly string[];
+  numbered?: boolean;
+  closing?: readonly string[];
   source?: { label: string; href: string };
 };
+
+function SectionItems({ section }: Readonly<{ section: LegalSection }>) {
+  if (!section.items) return null;
+  const List = section.numbered ? 'ol' : 'ul';
+  return (
+    <List className={styles.sectionList}>
+      {section.items.map((item) => (
+        <li key={item.slice(0, 24)}>{withMailtoLinks(item)}</li>
+      ))}
+    </List>
+  );
+}
 
 type LegalContentPageProps = {
   heading: string;
@@ -43,6 +58,7 @@ export default function LegalContentPage({
   sections,
 }: Readonly<LegalContentPageProps>) {
   const { t } = useTranslation();
+  const { hash } = useLocation();
   usePageSeo({
     title: pageTitle(heading),
     description: intro,
@@ -50,22 +66,23 @@ export default function LegalContentPage({
     noindex: true,
   });
 
+  useEffect(() => {
+    if (hash.length > 1) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+
   return (
     <PageLayout className={styles.layout}>
       <h1 className={styles.title}>{heading}</h1>
       <p className={styles.intro}>{intro}</p>
       <p className={styles.updatedAt}>{t('legal.updatedAt', { date: updatedAt })}</p>
       {sections.map((section) => (
-        <section key={section.title} className={styles.section}>
+        <section key={section.title} id={section.id} className={styles.section}>
           <h2 className={styles.sectionTitle}>{section.title}</h2>
           <p>{withMailtoLinks(section.body)}</p>
-          {section.items ? (
-            <ul className={styles.sectionList}>
-              {section.items.map((item) => (
-                <li key={item.slice(0, 24)}>{withMailtoLinks(item)}</li>
-              ))}
-            </ul>
-          ) : null}
+          <SectionItems section={section} />
+          {section.closing?.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{withMailtoLinks(paragraph)}</p>
+          ))}
           {section.source ? (
             <p>
               <a href={section.source.href} target="_blank" rel="noreferrer noopener">

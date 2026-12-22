@@ -177,5 +177,7 @@ export const queryKeys = {
     accounts: (filters: Readonly<Record<string, string>>) =>
       ['admin', 'accounts', filters] as const,
     audit: ['admin', 'audit'] as const,
+    reports: ['admin', 'reports'] as const,
+    accountsAll: ['admin', 'accounts'] as const,
   },
 } as const;

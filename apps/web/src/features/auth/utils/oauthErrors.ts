@@ -10,6 +10,7 @@ const OAUTH_ERROR_KEYS: Record<string, TranslationKey> = {
   identity_unlinked: 'auth.oauth.errors.identityUnlinked',
   provider_already_linked: 'auth.oauth.errors.providerAlreadyLinked',
   reauthentication_required: 'auth.oauth.errors.reauthenticationRequired',
+  account_suspended: 'auth.oauth.errors.accountSuspended',
 };
 
 export function resolveOAuthErrorKey(code: string | null): TranslationKey | null {

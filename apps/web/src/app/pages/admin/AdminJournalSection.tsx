@@ -11,7 +11,13 @@ import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import AdminSection from './AdminSection';
 import { formatAdminDateTime } from './adminDates';
-import { fetchAdminAudit, type AdminAuditEntry, type AdminAuditPage } from './adminApi';
+import {
+  ACCOUNT_RULES,
+  fetchAdminAudit,
+  type AccountRule,
+  type AdminAuditEntry,
+  type AdminAuditPage,
+} from './adminApi';
 import styles from './AdminPage.module.css';
 
 const SESSION_METHODS = ['email', 'google', 'github', 'passkey'] as const;
@@ -21,7 +27,22 @@ const KNOWN_ACTIONS = [
   'admin_passkey_added',
   'admin_passkey_removed',
   'admin_password_reset',
+  'admin_photo_removed',
+  'admin_photo_dismissed',
+  'admin_account_suspended',
+  'admin_account_reactivated',
 ] as const satisfies readonly AdminAuditEntry['action'][];
+
+const DECISIONS: ReadonlySet<KnownAction> = new Set([
+  'admin_photo_removed',
+  'admin_photo_dismissed',
+  'admin_account_suspended',
+  'admin_account_reactivated',
+]);
+
+const PHOTO_KINDS = ['avatar', 'banner'] as const;
+
+const NOTE_FIELD = 'note=';
 
 type SessionMethod = (typeof SESSION_METHODS)[number];
 
@@ -40,10 +61,57 @@ function titleOf(entry: AdminAuditEntry, t: Translate): string {
   return action ? t(`admin.journal.actions.${action}`) : t('admin.journal.unknownAction');
 }
 
-function detailOf(entry: AdminAuditEntry, t: Translate): string | null {
-  if (knownActionOf(entry) !== 'console_access_denied') return null;
-  const method = isSessionMethod(entry.reason) ? entry.reason : 'unknown';
-  return t(`admin.journal.sessionMethods.${method}`);
+type PhotoKind = (typeof PHOTO_KINDS)[number];
+
+type DecisionReason = { fields: ReadonlyMap<string, string>; note: string | null };
+
+function isPhotoKind(value: string | undefined): value is PhotoKind {
+  return value !== undefined && (PHOTO_KINDS as readonly string[]).includes(value);
+}
+
+function isRule(value: string | undefined): value is AccountRule {
+  return value !== undefined && (ACCOUNT_RULES as readonly string[]).includes(value);
+}
+
+function decisionReasonOf(reason: string): DecisionReason {
+  const noteAt = reason.startsWith(NOTE_FIELD) ? 0 : reason.indexOf(` ${NOTE_FIELD}`);
+  const structured = noteAt < 0 ? reason : reason.slice(0, noteAt);
+  const note =
+    noteAt < 0 ? null : reason.slice(reason.indexOf(NOTE_FIELD, noteAt) + NOTE_FIELD.length);
+  const fields = new Map<string, string>();
+  for (const field of structured.split(' ')) {
+    const equals = field.indexOf('=');
+    if (equals > 0) fields.set(field.slice(0, equals), field.slice(equals + 1));
+  }
+  return { fields, note };
+}
+
+function decisionDetailOf(reason: DecisionReason, t: Translate): string | null {
+  const kind = reason.fields.get('kind');
+  const rule = reason.fields.get('rule');
+  const parts = [
+    isPhotoKind(kind) ? t(`admin.journal.photoKinds.${kind}`) : null,
+    isRule(rule) ? t(`admin.rules.${rule}`) : null,
+  ].filter((part) => part !== null);
+  return parts.length > 0 ? parts.join(', ') : null;
+}
+
+type EntryDetail = { detail: string | null; note: string | null };
+
+function detailOf(entry: AdminAuditEntry, t: Translate): EntryDetail {
+  const action = knownActionOf(entry);
+  if (action === 'console_access_denied') {
+    const method = isSessionMethod(entry.reason) ? entry.reason : 'unknown';
+    return { detail: t(`admin.journal.sessionMethods.${method}`), note: null };
+  }
+  if (action === null || !DECISIONS.has(action) || !entry.reason) {
+    return { detail: null, note: null };
+  }
+  const reason = decisionReasonOf(entry.reason);
+  return {
+    detail: decisionDetailOf(reason, t),
+    note: reason.note ? t('admin.journal.note', { note: reason.note }) : null,
+  };
 }
 
 function ChainChip({ page }: Readonly<{ page: AdminAuditPage | undefined }>) {
@@ -67,13 +135,14 @@ function ChainChip({ page }: Readonly<{ page: AdminAuditPage | undefined }>) {
 
 function JournalEntry({ entry }: Readonly<{ entry: AdminAuditEntry }>) {
   const { t, locale } = useTranslation();
-  const detail = detailOf(entry, t);
+  const { detail, note } = detailOf(entry, t);
   return (
     <li className={styles.entry}>
       <span className={styles.entryWhen}>{formatAdminDateTime(entry.at, locale)}</span>
       <div className={styles.entryMain}>
         <p className={styles.entryTitle}>{titleOf(entry, t)}</p>
         {detail ? <p className={styles.entryDetail}>{detail}</p> : null}
+        {note ? <p className={styles.entryDetail}>{note}</p> : null}
         {entry.traceId ? (
           <span className={styles.entryTrace}>
             {t('admin.journal.trace', { id: entry.traceId })}

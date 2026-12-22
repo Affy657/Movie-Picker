@@ -18,6 +18,7 @@ import { useNoindexPage } from '@/shared/hooks/usePageSeo';
 import { useTranslation, type Translate } from '@/shared/i18n';
 import AdminAccountsSection from './AdminAccountsSection';
 import AdminJournalSection from './AdminJournalSection';
+import AdminReportsSection from './AdminReportsSection';
 import AdminUsageSection from './AdminUsageSection';
 import { fetchAdminSession, type AdminSession } from './adminApi';
 import { formatAdminTime } from './adminDates';
@@ -115,6 +116,7 @@ function ConsoleBody({ session }: Readonly<{ session: SessionQuery }>) {
   return (
     <>
       <AdminUsageSection />
+      <AdminReportsSection />
       <AdminAccountsSection />
       <AdminJournalSection />
     </>

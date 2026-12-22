@@ -1,4 +1,5 @@
-import { fetchApi } from '@/shared/api/client';
+import { apiPath, fetchApi } from '@/shared/api/client';
+import type { ApiRoute } from '@/shared/api/apiRoutes';
 import type { ApiSchemas } from '@/shared/api/contract';
 
 export type AdminSession = ApiSchemas['AdminSessionResponse'];
@@ -8,7 +9,16 @@ export type AdminAccountsPage = ApiSchemas['AdminAccountsPageResponse'];
 export type AdminAccount = ApiSchemas['AdminAccountResponse'];
 export type AdminAuditPage = ApiSchemas['AdminAuditPageResponse'];
 export type AdminAuditEntry = ApiSchemas['AdminAuditEntryResponse'];
+export type AdminPhotoReport = ApiSchemas['AdminPhotoReportResponse'];
+type AdminPhotoReports = ApiSchemas['AdminPhotoReportsResponse'];
 type AdminAccountsSearch = ApiSchemas['AdminAccountsSearchRequest'];
+type AdminRemovePhoto = ApiSchemas['AdminRemovePhotoRequest'];
+type AdminSuspendAccount = ApiSchemas['AdminSuspendAccountRequest'];
+
+export type PhotoRule = AdminRemovePhoto['rule'];
+export type AccountRule = AdminSuspendAccount['rule'];
+
+export type AdminDecision<Rule extends AccountRule> = { rule: Rule; note: string };
 
 export type AdminAccountKind = 'all' | 'members' | 'guests';
 export type AdminAccountAge = '7d' | '30d' | 'all';
@@ -24,6 +34,19 @@ export type AdminAccountFilters = {
 export const ADMIN_USAGE_DAYS = 30;
 export const ADMIN_PAGE_SIZE = 20;
 export const ADMIN_ACCOUNT_SEARCH_MAX_LENGTH = 100;
+export const ADMIN_NOTE_MAX_LENGTH = 300;
+
+export const PHOTO_RULES = [
+  'violent_sexual_hateful',
+  'person_without_consent',
+  'impersonation',
+  'illegal',
+] as const satisfies readonly PhotoRule[];
+
+export const ACCOUNT_RULES = [
+  ...PHOTO_RULES,
+  'spam_or_bot',
+] as const satisfies readonly AccountRule[];
 
 export function fetchAdminSession(): Promise<AdminSession> {
   return fetchApi<AdminSession>('/admin/session');
@@ -57,4 +80,33 @@ export function fetchAdminAudit(before: number | null): Promise<AdminAuditPage> 
   const params = new URLSearchParams({ limit: String(ADMIN_PAGE_SIZE) });
   if (before !== null) params.set('before', String(before));
   return fetchApi<AdminAuditPage>(`/admin/audit?${params.toString()}`);
+}
+
+function decisionBody<Rule extends AccountRule>({ rule, note }: AdminDecision<Rule>) {
+  const written = note.trim();
+  return JSON.stringify(written ? { rule, note: written } : { rule });
+}
+
+function postDecision(path: ApiRoute, body: string): Promise<void> {
+  return fetchApi<void>(path, { method: 'POST', body });
+}
+
+export function fetchAdminReports(): Promise<AdminPhotoReports> {
+  return fetchApi<AdminPhotoReports>('/admin/reports');
+}
+
+export function removeReportedPhoto(id: string, decision: AdminDecision<PhotoRule>): Promise<void> {
+  return postDecision(apiPath('admin', 'reports', id, 'remove'), decisionBody(decision));
+}
+
+export function dismissReport(id: string): Promise<void> {
+  return postDecision(apiPath('admin', 'reports', id, 'dismiss'), '{}');
+}
+
+export function suspendAccount(id: string, decision: AdminDecision<AccountRule>): Promise<void> {
+  return postDecision(apiPath('admin', 'accounts', id, 'suspend'), decisionBody(decision));
+}
+
+export function reactivateAccount(id: string): Promise<void> {
+  return postDecision(apiPath('admin', 'accounts', id, 'reactivate'), '{}');
 }

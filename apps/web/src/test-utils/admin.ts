@@ -5,6 +5,7 @@ type AdminAccount = ApiSchemas['AdminAccountResponse'];
 type AdminAccountsPage = ApiSchemas['AdminAccountsPageResponse'];
 type AdminAuditEntry = ApiSchemas['AdminAuditEntryResponse'];
 type AdminAuditPage = ApiSchemas['AdminAuditPageResponse'];
+type AdminPhotoReport = ApiSchemas['AdminPhotoReportResponse'];
 
 export function buildAdminUsage(overrides: Partial<AdminUsage> = {}): AdminUsage {
   return {
@@ -83,6 +84,21 @@ export function buildAdminAuditPage(
     nextBefore: null,
     chain: 'intact',
     brokenAtSeq: null,
+    ...overrides,
+  };
+}
+
+export function buildAdminPhotoReport(overrides: Partial<AdminPhotoReport> = {}): AdminPhotoReport {
+  return {
+    id: 'rep-marco',
+    photo: 'avatar',
+    ownerId: 'acc-marco',
+    ownerHandle: 'marco_b',
+    ownerDisplayName: 'Marco B.',
+    imagePath: '/api/v1/avatars/marco-key',
+    reportCount: 2,
+    firstReportedAt: '2026-12-15T10:00:00Z',
+    lastReportedAt: '2026-12-17T10:00:00Z',
     ...overrides,
   };
 }
