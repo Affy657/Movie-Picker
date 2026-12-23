@@ -2490,6 +2490,9 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         var overLetterboxd = await watched.ApplyLetterboxdRatingAsync(ownerId, 603, MovieMediaType.Movie, 10, Now.AddHours(2));
         var linked = await watched.LinkLetterboxdAsync(ownerId, 78, MovieMediaType.Movie, "blade-runner");
         var count = await watched.CountFromLetterboxdAsync(ownerId);
+        var fromAFileBefore = await watched.HasFromLetterboxdFileAsync(ownerId);
+        await watched.AddIfAbsentAsync(NewWatchedTitle(ownerId, 604, Now) with { Origin = WatchedOrigin.Letterboxd });
+        var fromAFile = await watched.HasFromLetterboxdFileAsync(ownerId);
         var manualId = (await watched.GetAsync(ownerId, 78, MovieMediaType.Movie))!.Id;
         var removedManual = await watched.RemoveFromLetterboxdAsync(ownerId, [manualId]);
         var removedLetterboxd = await watched.RemoveFromLetterboxdAsync(ownerId, [fromLetterboxd!.Id]);
@@ -2504,6 +2507,8 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         Assert.True(overLetterboxd);
         Assert.True(linked);
         Assert.Equal(1, count);
+        Assert.False(fromAFileBefore);
+        Assert.True(fromAFile);
         Assert.Equal(0, removedManual);
         Assert.Equal(1, removedLetterboxd);
         Assert.Equal(

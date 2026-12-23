@@ -8,6 +8,9 @@ import { buildEventMovie } from '@/test-utils/eventMovie';
 import {
   mockWatchlistItem,
   createWatchlistHandlers,
+  createLetterboxdImportsHandler,
+  letterboxdImport,
+  letterboxdListReport,
   TEST_API_V1,
   type MockWatchlistItem,
 } from '@/mocks/handlers';
@@ -852,6 +855,26 @@ describe('WatchlistPage (MSW)', () => {
       renderPage();
 
       expect(await screen.findByText('Synchronisée avec Letterboxd')).toBeInTheDocument();
+    });
+
+    it('says how far the Letterboxd import is, in place of the synced line', async () => {
+      server.use(
+        letterboxdUser(),
+        ...watchlistHandler([ITEM_A]),
+        createLetterboxdImportsHandler(() => ({
+          sync: letterboxdImport({
+            status: 'running',
+            done: 206,
+            total: 726,
+            lists: [letterboxdListReport('watchlist')],
+          }),
+        }))
+      );
+
+      renderPage();
+
+      expect(await screen.findByText('Import Letterboxd : 28 %')).toBeInTheDocument();
+      expect(screen.queryByText('Synchronisée avec Letterboxd')).not.toBeInTheDocument();
     });
 
     it('shows the one film missing from the Letterboxd watchlist, then everything again', async () => {

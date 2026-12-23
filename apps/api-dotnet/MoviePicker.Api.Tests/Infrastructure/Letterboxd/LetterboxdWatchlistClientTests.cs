@@ -255,6 +255,38 @@ public sealed class LetterboxdWatchlistClientTests
         var snapshot = await sut.GetWatchlistAsync("affy657");
 
         Assert.False(snapshot.IsComplete);
+        Assert.True(snapshot.MayAnswerLater);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, false)]
+    [InlineData(HttpStatusCode.Forbidden, false)]
+    [InlineData(HttpStatusCode.TooManyRequests, true)]
+    public async Task GetWatchlistAsync_Refused_SaysWhetherALaterReadCanSucceed(HttpStatusCode status, bool mayAnswerLater)
+    {
+        var (sut, _) = CreateSut("nope", status);
+
+        var snapshot = await sut.GetWatchlistAsync("affy657");
+
+        Assert.False(snapshot.IsComplete);
+        Assert.Equal(mayAnswerLater, snapshot.MayAnswerLater);
+    }
+
+    [Fact]
+    public async Task GetWatchlistAsync_MoreThanFourThousandFilms_AreAllRead()
+    {
+        const int announced = 28 * 145;
+        var (sut, _) = CreateSut(uri => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(Page(
+                announced,
+                [.. Enumerable.Range(1, 28).Select(film => Poster($"film-{PageNumber(uri)}-{film}", $"Film {film} (2001)"))]))
+        });
+
+        var snapshot = await sut.GetWatchlistAsync("affy657");
+
+        Assert.False(snapshot.IsTruncated);
+        Assert.Equal(announced, snapshot.Films.Count);
     }
 
     [Theory]

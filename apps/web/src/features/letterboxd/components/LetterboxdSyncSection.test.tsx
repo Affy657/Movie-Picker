@@ -5,22 +5,24 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { http } from 'msw';
 import { apiErrorJson, apiJson } from '@/mocks/apiJson';
 import {
-  letterboxdConfirmResult,
-  letterboxdSyncReport,
+  letterboxdImport,
   createLetterboxdConfirmHandler,
-  createLetterboxdSyncHandler,
+  createLetterboxdImportsHandler,
+  createLetterboxdSkippedSyncHandler,
+  createLetterboxdSyncHandlers,
   letterboxdListReport,
   TEST_API_V1,
 } from '@/mocks/handlers';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import AccountPage from '@/app/pages/account/AccountPage';
+import buttonStyles from '@/shared/components/Button.module.css';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
-import { queryKeys } from '@/shared/hooks/queryKeys';
 import type { components } from '@/shared/api/generated/openapiSchema';
 import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
+vi.mock('@/features/letterboxd/utils/importPolling', () => ({ LETTERBOXD_IMPORT_POLL_MS: 20 }));
 
 function renderAccount(client = createTestQueryClient()) {
   return render(
@@ -68,12 +70,55 @@ function meHandler(
         bio: null,
         isProfilePublic: true,
         letterboxdUsername: overrides.letterboxdUsername ?? null,
-        letterboxdLastSyncAt: overrides.letterboxdLastSyncAt ?? null,
+        letterboxdLastSyncAt:
+          overrides.letterboxdLastSyncAt ??
+          (overrides.letterboxdUsername ? '2026-08-10T12:00:00Z' : null),
         letterboxdLastSyncError: overrides.letterboxdLastSyncError ?? null,
         letterboxdPendingReconciliationCount: overrides.letterboxdPendingReconciliationCount ?? 0,
       })
     )
   );
+}
+
+async function clickSync(user: ReturnType<typeof userEvent.setup>) {
+  const syncButton = await screen.findByRole('button', { name: /Synchroniser maintenant/ });
+  await waitFor(() => expect(syncButton).toBeEnabled());
+  await user.click(syncButton);
+}
+
+function choiceOf(
+  rowIndex: number,
+  title: string
+): components['schemas']['LetterboxdImportRowResponse'] {
+  return {
+    rowIndex,
+    title,
+    year: '2021',
+    letterboxdSlug: null,
+    target: 'watchlist',
+    rating: null,
+    watchedOn: null,
+    candidates: [
+      {
+        tmdbId: rowIndex,
+        mediaType: 'movie',
+        title,
+        year: '2021',
+        posterPath: null,
+        voteAverage: null,
+        genreIds: [],
+        runtimeMinutes: null,
+      },
+    ],
+  };
+}
+
+function storedImport(lists: ReturnType<typeof letterboxdListReport>[], automatic = true) {
+  return createLetterboxdImportsHandler(() => ({ sync: letterboxdImport({ automatic, lists }) }));
+}
+
+async function settledQueries() {
+  await new Promise((resolve) => setTimeout(resolve, 60));
 }
 
 describe('LetterboxdSyncSection (MSW)', () => {
@@ -193,34 +238,146 @@ describe('LetterboxdSyncSection (MSW)', () => {
     expect(screen.queryByRole('button', { name: 'Modifier' })).not.toBeInTheDocument();
   });
 
-  it('synchronise et affiche le bilan ajouts/retraits sans ouvrir de modale quand tout est certain', async () => {
+  it('hands the sync to the server, follows it, then tells what it brought', async () => {
     const user = userEvent.setup();
-    let syncUrl: string | null = null;
+    const starts: boolean[] = [];
+    let served = letterboxdImport({ status: 'running', phase: 'reading' });
+    server.use(
+      meHandler({ letterboxdUsername: 'affy657' }),
+      http.post(`${TEST_API_V1}/users/me/letterboxd-import/sync`, ({ request }) => {
+        starts.push(new URL(request.url).searchParams.get('automatic') === 'true');
+        return apiJson<'LetterboxdImportStartResponse'>(
+          { skipped: false, import: served },
+          { status: 202 }
+        );
+      }),
+      createLetterboxdImportsHandler(() => (starts.length === 0 ? {} : { sync: served }))
+    );
+
+    renderAccount();
+    await clickSync(user);
+
+    expect(await screen.findByText('Lecture de votre profil Letterboxd…')).toBeInTheDocument();
+    expect(starts).toEqual([false]);
+    expect(screen.getByText('Vous pouvez quitter la page, l’import continue.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Synchroniser maintenant/ })
+    ).not.toBeInTheDocument();
+
+    served = letterboxdImport({ status: 'running', done: 206, total: 726 });
+    expect(await screen.findByText('Import en cours : 206 sur 726 films')).toBeInTheDocument();
+
+    served = letterboxdImport({ status: 'waiting', done: 206, total: 726 });
+    expect(
+      await screen.findByText(
+        'Le catalogue de films ne répond pas. L’import reprendra tout seul à 206 sur 726 films.'
+      )
+    ).toBeInTheDocument();
+
+    served = letterboxdImport({
+      done: 726,
+      total: 726,
+      lists: [
+        letterboxdListReport('watchlist', { added: 86, removed: 1 }),
+        letterboxdListReport('watched', { added: 612 }),
+      ],
+    });
+    expect(
+      await screen.findByText('Import terminé : 698 films ajoutés, 1 retiré.')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Synchroniser maintenant/ })).toBeEnabled();
+  });
+
+  it('finds an import started earlier where it stands', async () => {
+    server.use(
+      meHandler({ letterboxdUsername: 'affy657' }),
+      createLetterboxdImportsHandler(() => ({
+        sync: letterboxdImport({ status: 'running', done: 40, total: 726 }),
+      }))
+    );
+
+    renderAccount();
+
+    expect(await screen.findByText('Import en cours : 40 sur 726 films')).toBeInTheDocument();
+  });
+
+  it('keeps the daily sync silent once it is over', async () => {
+    server.use(
+      meHandler({ letterboxdUsername: 'affy657' }),
+      createLetterboxdImportsHandler(() => ({
+        sync: letterboxdImport({
+          automatic: true,
+          lists: [letterboxdListReport('watchlist', { added: 2 })],
+        }),
+      }))
+    );
+
+    renderAccount();
+
+    expect(await screen.findByText(/Une fois par jour au plus/)).toBeInTheDocument();
+    await settledQueries();
+    expect(screen.queryByText(/Import terminé/)).not.toBeInTheDocument();
+  });
+
+  it('says to come back later instead of reporting zero changes when the server skips the sync', async () => {
+    const user = userEvent.setup();
+    server.use(meHandler({ letterboxdUsername: 'affy657' }), createLetterboxdSkippedSyncHandler());
+
+    renderAccount();
+    await clickSync(user);
+
+    expect(
+      await screen.findByText(
+        'Une synchronisation vient d’avoir lieu. Réessayez dans quelques minutes.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Import terminé/)).not.toBeInTheDocument();
+  });
+
+  it('offers the choices once the sync has found ambiguous matches', async () => {
+    const user = userEvent.setup();
 
     server.use(
       meHandler({ letterboxdUsername: 'affy657' }),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, ({ request }) => {
-        syncUrl = request.url;
-        return apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
-            error: null,
-            lists: [
+      ...createLetterboxdSyncHandlers({
+        lists: [
+          {
+            target: 'watchlist',
+            added: 0,
+            removed: 0,
+            alreadyPresent: 0,
+            unmatchedTitles: [],
+            pendingChoices: [
               {
+                rowIndex: 1,
+                title: 'Midnight Mass',
+                year: '2021',
+                letterboxdSlug: 'midnight-mass-2021',
                 target: 'watchlist',
-                added: 3,
-                removed: 1,
-                unmatchedTitles: [],
-                pendingChoices: [],
-                totalOnLetterboxd: 10,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
+                rating: null,
+                watchedOn: null,
+                candidates: [
+                  {
+                    tmdbId: 97400,
+                    mediaType: 'tv',
+                    title: 'Sermons de minuit',
+                    year: '2021',
+                    posterPath: null,
+                    voteAverage: 7.5,
+                    genreIds: [],
+                    runtimeMinutes: null,
+                  },
+                ],
               },
             ],
-          })
-        );
+            totalOnLetterboxd: 1,
+            totalTruncated: 0,
+            partial: false,
+            incomplete: false,
+            lastSyncAt: null,
+            error: null,
+          },
+        ],
       })
     );
 
@@ -230,108 +387,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
     await waitFor(() => expect(syncButton).toBeEnabled());
     await user.click(syncButton);
 
-    expect(await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')).toBeInTheDocument();
-    expect(syncUrl).toContain('force=true');
-    expect(
-      screen.queryByRole('heading', { name: 'Choisir les bonnes correspondances' })
-    ).not.toBeInTheDocument();
-    expect(track).toHaveBeenCalledWith('letterboxd_synced', {
-      mode: 'manual',
-      changed: true,
-      pendingChoices: 0,
-    });
-  });
-
-  it('says to come back later instead of reporting zero changes when the server skips the sync', async () => {
-    const user = userEvent.setup();
-    server.use(
-      meHandler({ letterboxdUsername: 'affy657', letterboxdLastSyncAt: '2026-08-10T12:00:00Z' }),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: true,
-            added: 0,
-            removed: 0,
-            unmatchedTitles: [],
-            pendingChoices: [],
-            totalOnLetterboxd: 0,
-            totalTruncated: 0,
-          })
-        )
-      )
-    );
-
-    renderAccount();
-
-    const syncButton = await screen.findByRole('button', { name: /Synchroniser maintenant/ });
-    await waitFor(() => expect(syncButton).toBeEnabled());
-    await user.click(syncButton);
-
-    expect(
-      await screen.findByText(
-        'Une synchronisation vient d’avoir lieu. Réessayez dans quelques minutes.'
-      )
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/ajouté\(s\)/)).not.toBeInTheDocument();
-  });
-
-  it('opens the choice modal when the sync returns ambiguous matches', async () => {
-    const user = userEvent.setup();
-
-    server.use(
-      meHandler({ letterboxdUsername: 'affy657' }),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
-            error: null,
-            lists: [
-              {
-                target: 'watchlist',
-                added: 0,
-                removed: 0,
-                unmatchedTitles: [],
-                pendingChoices: [
-                  {
-                    rowIndex: 1,
-                    title: 'Midnight Mass',
-                    year: '2021',
-                    letterboxdSlug: 'midnight-mass-2021',
-                    target: 'watchlist',
-                    rating: null,
-                    watchedOn: null,
-                    candidates: [
-                      {
-                        tmdbId: 97400,
-                        mediaType: 'tv',
-                        title: 'Sermons de minuit',
-                        year: '2021',
-                        posterPath: null,
-                        voteAverage: 7.5,
-                        genreIds: [],
-                        runtimeMinutes: null,
-                      },
-                    ],
-                  },
-                ],
-                totalOnLetterboxd: 1,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
-              },
-            ],
-          })
-        )
-      )
-    );
-
-    renderAccount();
-
-    const syncButton = await screen.findByRole('button', { name: /Synchroniser maintenant/ });
-    await waitFor(() => expect(syncButton).toBeEnabled());
-    await user.click(syncButton);
-
+    await user.click(await screen.findByRole('button', { name: 'Choisir pour 1 film ambigu' }));
     expect(
       await screen.findByRole('heading', { name: 'Un titre à confirmer' })
     ).toBeInTheDocument();
@@ -343,50 +399,44 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
     server.use(
       meHandler({ letterboxdUsername: 'affy657', letterboxdPendingReconciliationCount: 2 }),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
-            error: null,
-            lists: [
-              {
-                target: 'watchlist',
-                added: 0,
-                removed: 0,
-                unmatchedTitles: [],
-                pendingChoices: [
-                  {
-                    rowIndex: 1,
-                    title: 'Midnight Mass',
-                    year: '2021',
-                    letterboxdSlug: 'midnight-mass-2021',
-                    target: 'watchlist',
-                    rating: null,
-                    watchedOn: null,
-                    candidates: [
-                      {
-                        tmdbId: 97400,
-                        mediaType: 'tv',
-                        title: 'Sermons de minuit',
-                        year: '2021',
-                        posterPath: null,
-                        voteAverage: 7.5,
-                        genreIds: [],
-                        runtimeMinutes: null,
-                      },
-                    ],
-                  },
-                ],
-                totalOnLetterboxd: 1,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
-              },
-            ],
-          })
-        )
-      )
+      storedImport([
+        {
+          target: 'watchlist',
+          added: 0,
+          removed: 0,
+          alreadyPresent: 0,
+          unmatchedTitles: [],
+          pendingChoices: [
+            {
+              rowIndex: 1,
+              title: 'Midnight Mass',
+              year: '2021',
+              letterboxdSlug: 'midnight-mass-2021',
+              target: 'watchlist',
+              rating: null,
+              watchedOn: null,
+              candidates: [
+                {
+                  tmdbId: 97400,
+                  mediaType: 'tv',
+                  title: 'Sermons de minuit',
+                  year: '2021',
+                  posterPath: null,
+                  voteAverage: 7.5,
+                  genreIds: [],
+                  runtimeMinutes: null,
+                },
+              ],
+            },
+          ],
+          totalOnLetterboxd: 1,
+          totalTruncated: 0,
+          partial: false,
+          incomplete: false,
+          lastSyncAt: null,
+          error: null,
+        },
+      ])
     );
 
     renderAccount();
@@ -403,97 +453,57 @@ describe('LetterboxdSyncSection (MSW)', () => {
     ).toBeInTheDocument();
   });
 
-  it('updates the number of remaining films after a partial reconciliation', async () => {
+  it('keeps the films left undecided one tap away after a partial reconciliation', async () => {
     const user = userEvent.setup();
-
+    let pendingChoices = [choiceOf(1, 'Midnight Mass'), choiceOf(2, 'Spider-Man')];
+    let confirmed: components['schemas']['LetterboxdImportConfirmRequest'] | null = null;
     server.use(
       meHandler({ letterboxdUsername: 'affy657', letterboxdPendingReconciliationCount: 2 }),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
-            error: null,
-            lists: [
-              {
-                target: 'watchlist',
-                added: 0,
-                removed: 0,
-                unmatchedTitles: [],
-                pendingChoices: [
-                  {
-                    rowIndex: 1,
-                    title: 'Midnight Mass',
-                    year: '2021',
-                    letterboxdSlug: 'midnight-mass-2021',
-                    target: 'watchlist',
-                    rating: null,
-                    watchedOn: null,
-                    candidates: [
-                      {
-                        tmdbId: 97400,
-                        mediaType: 'tv',
-                        title: 'Sermons de minuit',
-                        year: '2021',
-                        posterPath: null,
-                        voteAverage: 7.5,
-                        genreIds: [],
-                        runtimeMinutes: null,
-                      },
-                    ],
-                  },
-                  {
-                    rowIndex: 2,
-                    title: 'Spider-Man',
-                    year: '1977',
-                    letterboxdSlug: 'spider-man-1977',
-                    target: 'watchlist',
-                    rating: null,
-                    watchedOn: null,
-                    candidates: [
-                      {
-                        tmdbId: 1,
-                        mediaType: 'movie',
-                        title: 'Spider-Man',
-                        year: '1977',
-                        posterPath: null,
-                        voteAverage: 5.1,
-                        genreIds: [],
-                        runtimeMinutes: null,
-                      },
-                    ],
-                  },
-                ],
-                totalOnLetterboxd: 2,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
-              },
-            ],
-          })
-        )
-      ),
-      http.post(`${TEST_API_V1}/letterboxd/confirm`, () =>
-        apiJson<'LetterboxdImportConfirmResponse'>(
-          letterboxdConfirmResult({ added: 1, alreadyPresent: 0, pendingReconciliationCount: 1 })
-        )
+      createLetterboxdImportsHandler(() => ({
+        sync: letterboxdImport({ lists: [letterboxdListReport('watchlist', { pendingChoices })] }),
+      })),
+      createLetterboxdConfirmHandler(
+        (body) => {
+          confirmed = body;
+          pendingChoices = pendingChoices.slice(1);
+        },
+        { added: 1, pendingReconciliationCount: 1 }
       )
     );
 
     renderAccount();
-
-    const pendingButton = await screen.findByRole('button', { name: 'Les confirmer' });
-    await user.click(pendingButton);
-
+    await user.click(await screen.findByRole('button', { name: 'Choisir pour 2 films ambigus' }));
     expect(
       await screen.findByRole('heading', { name: '2 titres à confirmer' })
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: /Sermons de minuit/ }));
+    await user.click(screen.getByRole('radio', { name: /Midnight Mass/ }));
     await user.click(screen.getByRole('button', { name: 'Décider plus tard' }));
 
     expect(await screen.findByText('1 film ajouté.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Choisir pour 1 film/ })).toBeInTheDocument();
+    expect(confirmed).toMatchObject({ resolvedRows: [1], remainingUnresolvedCount: 1 });
+    expect(
+      await screen.findByRole('button', { name: 'Choisir pour 1 film ambigu' })
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Les confirmer' })).not.toBeInTheDocument();
+  });
+
+  it('reads Letterboxd again when the films to confirm were never stored', async () => {
+    const user = userEvent.setup();
+    server.use(
+      meHandler({ letterboxdUsername: 'affy657', letterboxdPendingReconciliationCount: 1 }),
+      ...createLetterboxdSyncHandlers({
+        lists: [
+          letterboxdListReport('watchlist', { pendingChoices: [choiceOf(1, 'Midnight Mass')] }),
+        ],
+      })
+    );
+
+    renderAccount();
+    await user.click(await screen.findByRole('button', { name: 'Les confirmer' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Choisir pour 1 film ambigu' })
+    ).toBeInTheDocument();
   });
 
   it('lists the films not found on TMDB in a disclosure', async () => {
@@ -501,28 +511,24 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
     server.use(
       meHandler({ letterboxdUsername: 'affy657' }),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
+      ...createLetterboxdSyncHandlers({
+        lists: [
+          {
+            target: 'watchlist',
+            added: 0,
+            removed: 0,
+            alreadyPresent: 0,
+            unmatchedTitles: ['Film Obscur (1974)'],
+            pendingChoices: [],
+            totalOnLetterboxd: 1,
+            totalTruncated: 0,
+            partial: false,
+            incomplete: false,
+            lastSyncAt: null,
             error: null,
-            lists: [
-              {
-                target: 'watchlist',
-                added: 0,
-                removed: 0,
-                unmatchedTitles: ['Film Obscur (1974)'],
-                pendingChoices: [],
-                totalOnLetterboxd: 1,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
-              },
-            ],
-          })
-        )
-      )
+          },
+        ],
+      })
     );
 
     renderAccount();
@@ -613,7 +619,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
     server.use(
       meHandler({ letterboxdUsername: 'inconnu' }),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
+      http.post(`${TEST_API_V1}/users/me/letterboxd-import/sync`, () =>
         apiErrorJson(400, 'letterboxd_watchlist_incomplete')
       )
     );
@@ -646,11 +652,22 @@ describe('LetterboxdSyncSection (MSW)', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
   });
 
-  async function clickSync(user: ReturnType<typeof userEvent.setup>) {
-    const syncButton = await screen.findByRole('button', { name: /Synchroniser maintenant/ });
-    await waitFor(() => expect(syncButton).toBeEnabled());
-    await user.click(syncButton);
-  }
+  it.each([
+    { imported: false, main: 'Importer mon fichier', other: 'Synchroniser maintenant' },
+    { imported: true, main: 'Synchroniser maintenant', other: 'Importer à nouveau' },
+  ])('puts $main forward when the file import is $imported', async ({ imported, main, other }) => {
+    server.use(
+      meHandler({ letterboxdUsername: 'pat_lb' }),
+      createLetterboxdImportsHandler(() => ({ watchedFileImported: imported }))
+    );
+    renderAccount();
+
+    const secondary = await screen.findByRole('button', { name: other });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: main })).toHaveClass(buttonStyles.primary!)
+    );
+    expect(secondary).not.toHaveClass(buttonStyles.primary!);
+  });
 
   describe('what Letterboxd syncs', () => {
     it('shows the À voir and Films vus switches under the username, on by default, with the Letterboxd counts', async () => {
@@ -672,9 +689,11 @@ describe('LetterboxdSyncSection (MSW)', () => {
         'aria-checked',
         'true'
       );
-      expect(screen.getByText('Votre watchlist Letterboxd, 140 titres.')).toBeInTheDocument();
+      expect(screen.getByText('Toute votre watchlist, 140 titres.')).toBeInTheDocument();
       expect(
-        screen.getByText('Vos films vus Letterboxd, avec leur date et votre note. 122 films.')
+        screen.getByText(
+          'Les derniers films de votre journal, avec leur date et votre note. 122 films.'
+        )
       ).toBeInTheDocument();
     });
 
@@ -689,9 +708,11 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
       renderAccount();
 
-      expect(await screen.findByText('Votre watchlist Letterboxd, 1 titre.')).toBeInTheDocument();
+      expect(await screen.findByText('Toute votre watchlist, 1 titre.')).toBeInTheDocument();
       expect(
-        screen.getByText('Vos films vus Letterboxd, avec leur date et votre note. 1 film.')
+        screen.getByText(
+          'Les derniers films de votre journal, avec leur date et votre note. 1 film.'
+        )
       ).toBeInTheDocument();
     });
 
@@ -772,7 +793,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
           letterboxdSyncWatchlist: false,
           letterboxdSyncWatched: false,
         }),
-        createLetterboxdSyncHandler({ skipped: true })
+        createLetterboxdSkippedSyncHandler()
       );
 
       renderAccount();
@@ -787,11 +808,11 @@ describe('LetterboxdSyncSection (MSW)', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('reports the changes of À voir and of Films vus', async () => {
+    it('adds up the changes of À voir and of Films vus', async () => {
       const user = userEvent.setup();
       server.use(
         meHandler({ letterboxdUsername: 'affy657' }),
-        createLetterboxdSyncHandler({
+        ...createLetterboxdSyncHandlers({
           lists: [
             letterboxdListReport('watchlist', { added: 3, removed: 1 }),
             letterboxdListReport('watched', { added: 12, removed: 2 }),
@@ -802,31 +823,16 @@ describe('LetterboxdSyncSection (MSW)', () => {
       renderAccount();
       await clickSync(user);
 
-      expect(await screen.findByText('À voir : 3 films ajoutés, 1 retiré.')).toBeInTheDocument();
-      expect(screen.getByText('Films vus : 12 films ajoutés, 2 retirés.')).toBeInTheDocument();
-    });
-
-    it('reports only the lists that are synced', async () => {
-      const user = userEvent.setup();
-      server.use(
-        meHandler({ letterboxdUsername: 'affy657', letterboxdSyncWatchlist: false }),
-        createLetterboxdSyncHandler({ lists: [letterboxdListReport('watched', { added: 4 })] })
-      );
-
-      renderAccount();
-      await clickSync(user);
-
       expect(
-        await screen.findByText('Films vus : 4 films ajoutés, 0 retirés.')
+        await screen.findByText('Import terminé : 15 films ajoutés, 3 retirés.')
       ).toBeInTheDocument();
-      expect(screen.queryByText(/^À voir :/)).not.toBeInTheDocument();
     });
 
     it('tells the films the Films vus sync took out of À voir, even with the À voir sync off', async () => {
       const user = userEvent.setup();
       server.use(
         meHandler({ letterboxdUsername: 'affy657', letterboxdSyncWatchlist: false }),
-        createLetterboxdSyncHandler({
+        ...createLetterboxdSyncHandlers({
           lists: [
             letterboxdListReport('watchlist', { removed: 2 }),
             letterboxdListReport('watched', { added: 2 }),
@@ -838,16 +844,15 @@ describe('LetterboxdSyncSection (MSW)', () => {
       await clickSync(user);
 
       expect(
-        await screen.findByText('Films vus : 2 films ajoutés, 0 retirés.')
+        await screen.findByText('Import terminé : 2 films ajoutés, 2 retirés.')
       ).toBeInTheDocument();
-      expect(screen.getByText('À voir : 0 films ajoutés, 2 retirés.')).toBeInTheDocument();
     });
 
     it('tells apart the watched films Letterboxd no longer serves from a too long watchlist', async () => {
       const user = userEvent.setup();
       server.use(
         meHandler({ letterboxdUsername: 'affy657' }),
-        createLetterboxdSyncHandler({
+        ...createLetterboxdSyncHandlers({
           lists: [
             letterboxdListReport('watchlist', { totalTruncated: 3 }),
             letterboxdListReport('watched', { added: 41, totalTruncated: 693 }),
@@ -872,7 +877,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
       const user = userEvent.setup();
       server.use(
         meHandler({ letterboxdUsername: 'affy657' }),
-        createLetterboxdSyncHandler({
+        ...createLetterboxdSyncHandlers({
           error: 'letterboxd_watched_incomplete',
           lists: [
             letterboxdListReport('watchlist', { added: 2 }),
@@ -889,15 +894,14 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('Films vus sur Letterboxd inaccessibles.');
-      expect(screen.getByText('À voir : 2 films ajoutés, 0 retirés.')).toBeInTheDocument();
-      expect(screen.queryByText(/^Films vus :/)).not.toBeInTheDocument();
+      expect(screen.getByText('Import terminé : 2 films ajoutés.')).toBeInTheDocument();
     });
 
     it('lists the films vus not found on TMDB with the others', async () => {
       const user = userEvent.setup();
       server.use(
         meHandler({ letterboxdUsername: 'affy657' }),
-        createLetterboxdSyncHandler({
+        ...createLetterboxdSyncHandlers({
           lists: [
             letterboxdListReport('watchlist', { unmatchedTitles: ['Film Obscur (1974)'] }),
             letterboxdListReport('watched', { unmatchedTitles: ['Court Oublié (1981)'] }),
@@ -911,25 +915,6 @@ describe('LetterboxdSyncSection (MSW)', () => {
       expect(await screen.findByText('Voir les 2 films introuvables sur TMDB')).toBeInTheDocument();
       expect(screen.getByText('Film Obscur (1974)')).toBeInTheDocument();
       expect(screen.getByText('Court Oublié (1981)')).toBeInTheDocument();
-    });
-
-    it('refreshes Films vus, the lists and the film pages once Letterboxd changed the films vus', async () => {
-      const user = userEvent.setup();
-      const client = createTestQueryClient();
-      const invalidate = vi.spyOn(client, 'invalidateQueries');
-      server.use(
-        meHandler({ letterboxdUsername: 'affy657' }),
-        createLetterboxdSyncHandler({ lists: [letterboxdListReport('watched', { removed: 1 })] })
-      );
-
-      renderAccount(client);
-      await clickSync(user);
-
-      await waitFor(() =>
-        expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.watched.all })
-      );
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.lists.all });
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.watchlist.list });
     });
   });
 
@@ -960,9 +945,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
       const user = userEvent.setup();
       server.use(
         meHandler({ letterboxdUsername: 'affy657', letterboxdPendingReconciliationCount: 1 }),
-        createLetterboxdSyncHandler({
-          lists: [letterboxdListReport('watched', { pendingChoices: [WATCHED_CHOICE] })],
-        })
+        storedImport([letterboxdListReport('watched', { pendingChoices: [WATCHED_CHOICE] })])
       );
 
       renderAccount();
@@ -978,9 +961,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
       let confirmed: components['schemas']['LetterboxdImportConfirmRequest'] | null = null;
       server.use(
         meHandler({ letterboxdUsername: 'affy657', letterboxdPendingReconciliationCount: 1 }),
-        createLetterboxdSyncHandler({
-          lists: [letterboxdListReport('watched', { pendingChoices: [WATCHED_CHOICE] })],
-        }),
+        storedImport([letterboxdListReport('watched', { pendingChoices: [WATCHED_CHOICE] })]),
         createLetterboxdConfirmHandler(
           (body) => {
             confirmed = body;

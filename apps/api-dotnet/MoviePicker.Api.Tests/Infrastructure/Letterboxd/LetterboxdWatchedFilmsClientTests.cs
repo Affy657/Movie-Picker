@@ -136,14 +136,14 @@ public sealed class LetterboxdWatchedFilmsClientTests
     private static HttpResponseMessage Challenge() =>
         new(HttpStatusCode.Forbidden) { Content = new StringContent("<title>Just a moment...</title>") };
 
-    private static string DiaryItem(string slug, string title, string year, string watchedDate, string? memberRating = null) =>
+    private static string DiaryItem(string slug, string title, string year, string watchedDate, string? memberRating = null, int tmdbId = 1) =>
         "<item> <title>A film</title> "
         + $"<link>https://letterboxd.com/{Username}/film/{slug}/</link> "
         + "<guid isPermaLink=\"false\">letterboxd-watch-1</guid> "
         + $"<letterboxd:watchedDate>{watchedDate}</letterboxd:watchedDate> <letterboxd:rewatch>No</letterboxd:rewatch> "
         + $"<letterboxd:filmTitle>{title}</letterboxd:filmTitle> <letterboxd:filmYear>{year}</letterboxd:filmYear> "
         + (memberRating is null ? string.Empty : $"<letterboxd:memberRating>{memberRating}</letterboxd:memberRating> ")
-        + "<tmdb:movieId>1</tmdb:movieId> </item>";
+        + $"<tmdb:movieId>{tmdbId}</tmdb:movieId> </item>";
 
     [Fact]
     public async Task GetWatchedFilmsAsync_NextPagesRefused_KeepsTheFirstPageAsAPartialRead()
@@ -219,13 +219,47 @@ public sealed class LetterboxdWatchedFilmsClientTests
     }
 
     [Fact]
-    public async Task GetWatchedFilmsAsync_FirstPageRefused_IsIncomplete()
+    public async Task GetWatchedFilmsAsync_FilmsPageAndFeedRefused_IsIncomplete_AndWillNotAnswerLater()
+    {
+        var (sut, _) = CreateSut(_ => Challenge());
+
+        var snapshot = await sut.GetWatchedFilmsAsync(Username);
+
+        Assert.False(snapshot.IsComplete);
+        Assert.False(snapshot.MayAnswerLater);
+    }
+
+    [Fact]
+    public async Task GetWatchedFilmsAsync_FilmsPageRefused_KeepsTheFilmsOfTheDiaryFeed_WithoutConfirmingDepartures()
+    {
+        var rss = Rss(
+            DiaryItem("dune", "Dune", "2021", "2026-11-12", "4.5", tmdbId: 438631),
+            DiaryItem("the-thing", "The Thing", "1982", "2026-11-10"));
+        var (sut, _) = CreateSut(uri => IsRss(uri) ? Ok(rss) : Challenge());
+
+        var snapshot = await sut.GetWatchedFilmsAsync(Username);
+
+        Assert.True(snapshot.IsComplete);
+        Assert.False(snapshot.ConfirmsDepartures);
+        Assert.False(snapshot.IsTruncated);
+        Assert.Equal(
+            [
+                ("dune", "Dune", "2021", (int?)9, (DateOnly?)new DateOnly(2026, 11, 12), (int?)438631),
+                ("the-thing", "The Thing", "1982", null, new DateOnly(2026, 11, 10), 1)
+            ],
+            snapshot.Films.Select(f => (f.Slug, f.Title, f.Year, f.Rating, f.WatchedOn, f.TmdbId)));
+    }
+
+    [Fact]
+    public async Task GetWatchedFilmsAsync_FilmsPageRefused_EmptyDiary_IsAnEmptyReadThatConfirmsNoDeparture()
     {
         var (sut, _) = CreateSut(uri => IsRss(uri) ? Ok(Rss()) : Challenge());
 
         var snapshot = await sut.GetWatchedFilmsAsync(Username);
 
-        Assert.False(snapshot.IsComplete);
+        Assert.True(snapshot.IsComplete);
+        Assert.False(snapshot.ConfirmsDepartures);
+        Assert.Empty(snapshot.Films);
     }
 
     [Fact]
@@ -432,6 +466,7 @@ public sealed class LetterboxdWatchedFilmsClientTests
         var snapshot = await sut.GetWatchedFilmsAsync(Username);
 
         Assert.False(snapshot.IsComplete);
+        Assert.True(snapshot.MayAnswerLater);
     }
 
     [Theory]

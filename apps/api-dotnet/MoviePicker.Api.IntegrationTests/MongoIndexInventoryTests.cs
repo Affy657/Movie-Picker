@@ -127,6 +127,8 @@ public sealed class MongoIndexInventoryTests : IClassFixture<MoviePickerApplicat
         new("notification_outbox", "notification_outbox_eventId"),
         new("notification_outbox", "notification_outbox_failedAt_ttl", ExpireAfterSeconds: ThirtyDays),
 
+        new("letterboxd_imports", "letterboxd_imports_user_kind_unique", Unique: true),
+
         new("rate_limit_counters", "rate_limit_counters_expiresAt_ttl", ExpireAfterSeconds: 0),
 
         new("shared_cache", "shared_cache_expiresAt_ttl", ExpireAfterSeconds: 0),

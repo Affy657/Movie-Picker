@@ -13,17 +13,20 @@ public sealed class ConfirmLetterboxdImportHandler : IConfirmLetterboxdImportHan
     private readonly IUserRepository _users;
     private readonly LetterboxdSelectionsWriter _writer;
     private readonly LetterboxdLinkedCounter _linkedCounter;
+    private readonly ILetterboxdImportRepository _imports;
     private readonly IUsageRecorder _usage;
 
     public ConfirmLetterboxdImportHandler(
         IUserRepository users,
         LetterboxdSelectionsWriter writer,
         LetterboxdLinkedCounter linkedCounter,
+        ILetterboxdImportRepository imports,
         IUsageRecorder usage)
     {
         _users = users;
         _writer = writer;
         _linkedCounter = linkedCounter;
+        _imports = imports;
         _usage = usage;
     }
 
@@ -48,6 +51,12 @@ public sealed class ConfirmLetterboxdImportHandler : IConfirmLetterboxdImportHan
                 ct);
         if (request.Selections.Count + watchedSelections.Count > 0)
             await _linkedCounter.RefreshAsync(userId, ct);
+        if (request.ResolvedRows is { Count: > 0 } resolvedRows)
+        {
+            var kind = request.FromExport == true ? LetterboxdImportKind.Export : LetterboxdImportKind.Sync;
+            await _imports.RemovePendingChoicesAsync(userId, kind, resolvedRows, ct);
+        }
+
         await _usage.RecordAsync(
             UsageCount.LetterboxdChoicesConfirmed(request.Selections.Count + watchedSelections.Count), ct);
 

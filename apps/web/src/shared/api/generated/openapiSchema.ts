@@ -10322,6 +10322,292 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/letterboxd-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the progress or the result of the user's last Letterboxd imports */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdImportsResponse"];
+                        "application/json": components["schemas"]["LetterboxdImportsResponse"];
+                        "text/json": components["schemas"]["LetterboxdImportsResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/letterboxd-import/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the background sync of a public Letterboxd profile */
+        post: {
+            parameters: {
+                query?: {
+                    automatic?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdImportStartResponse"];
+                        "application/json": components["schemas"]["LetterboxdImportStartResponse"];
+                        "text/json": components["schemas"]["LetterboxdImportStartResponse"];
+                    };
+                };
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdImportStartResponse"];
+                        "application/json": components["schemas"]["LetterboxdImportStartResponse"];
+                        "text/json": components["schemas"]["LetterboxdImportStartResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/letterboxd-import/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the background import of the films read from a Letterboxd export */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LetterboxdExportStartRequest"];
+                    "text/json": components["schemas"]["LetterboxdExportStartRequest"];
+                    "application/*+json": components["schemas"]["LetterboxdExportStartRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdImportStartResponse"];
+                        "application/json": components["schemas"]["LetterboxdImportStartResponse"];
+                        "text/json": components["schemas"]["LetterboxdImportStartResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lists": {
         parameters: {
             query?: never;
@@ -15947,6 +16233,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scheduler/letterboxd-import-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run one step of a background Letterboxd import (task queue) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LetterboxdImportStepRequest"];
+                    "text/json": components["schemas"]["LetterboxdImportStepRequest"];
+                    "application/*+json": components["schemas"]["LetterboxdImportStepRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LetterboxdImportStepResult"];
+                        "application/json": components["schemas"]["LetterboxdImportStepResult"];
+                        "text/json": components["schemas"]["LetterboxdImportStepResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search": {
         parameters: {
             query?: never;
@@ -21398,6 +21791,14 @@ export interface components {
             name: string;
             base64Content: string;
         };
+        LetterboxdExportFilmRequest: {
+            title: string;
+            year?: string;
+            /** Format: int32 */
+            rating?: number | null;
+            /** Format: date */
+            watchedOn?: string | null;
+        };
         LetterboxdExportFilmResponse: {
             title: string;
             year: string;
@@ -21426,14 +21827,18 @@ export interface components {
             watched: components["schemas"]["LetterboxdExportFilmResponse"][];
         };
         LetterboxdExportRowRequest: {
-            /** Format: int32 */
-            rowIndex?: number;
             title: string;
             year?: string;
             /** Format: int32 */
             rating?: number | null;
             /** Format: date */
             watchedOn?: string | null;
+            /** Format: int32 */
+            rowIndex?: number;
+        };
+        LetterboxdExportStartRequest: {
+            watched?: components["schemas"]["LetterboxdExportFilmRequest"][] | null;
+            watchlist?: components["schemas"]["LetterboxdExportFilmRequest"][] | null;
         };
         LetterboxdImportCandidateResponse: {
             /** Format: int32 */
@@ -21454,6 +21859,7 @@ export interface components {
             /** Format: int32 */
             remainingUnresolvedCount?: number | null;
             fromExport?: boolean | null;
+            resolvedRows?: number[] | null;
         };
         LetterboxdImportConfirmResponse: {
             /** Format: int32 */
@@ -21466,6 +21872,27 @@ export interface components {
             watchedAlreadyPresent: number;
             /** Format: int32 */
             pendingReconciliationCount: number;
+        };
+        /** @enum {string} */
+        LetterboxdImportKind: "sync" | "export";
+        /** @enum {string} */
+        LetterboxdImportPhase: "reading" | "importing";
+        LetterboxdImportResponse: {
+            id: string;
+            kind: components["schemas"]["LetterboxdImportKind"];
+            automatic: boolean;
+            status: components["schemas"]["LetterboxdImportStatus"];
+            phase: components["schemas"]["LetterboxdImportPhase"];
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            total: number;
+            error: string | null;
+            lists: components["schemas"]["LetterboxdListSyncResponse"][];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
         };
         LetterboxdImportRowResponse: {
             /** Format: int32 */
@@ -21480,20 +21907,42 @@ export interface components {
             watchedOn: string | null;
             candidates: components["schemas"]["LetterboxdImportCandidateResponse"][];
         };
+        LetterboxdImportStartResponse: {
+            skipped: boolean;
+            import: components["schemas"]["LetterboxdImportResponse"] | null;
+        };
+        /** @enum {string} */
+        LetterboxdImportStatus: "running" | "waiting" | "succeeded" | "failed" | "stopped";
+        LetterboxdImportStepRequest: {
+            importId: string;
+            /** Format: int32 */
+            step?: number;
+        };
+        LetterboxdImportStepResult: {
+            verdict: components["schemas"]["LetterboxdStepVerdict"];
+        };
         /** @enum {string} */
         LetterboxdImportTarget: "watchlist" | "watched";
+        LetterboxdImportsResponse: {
+            sync: components["schemas"]["LetterboxdImportResponse"] | null;
+            export: components["schemas"]["LetterboxdImportResponse"] | null;
+            watchedFileImported: boolean;
+        };
         LetterboxdListSyncResponse: {
             target: components["schemas"]["LetterboxdImportTarget"];
             /** Format: int32 */
             added: number;
             /** Format: int32 */
             removed: number;
+            /** Format: int32 */
+            alreadyPresent: number;
             unmatchedTitles: string[];
             pendingChoices: components["schemas"]["LetterboxdImportRowResponse"][];
             /** Format: int32 */
             totalOnLetterboxd: number;
             /** Format: int32 */
             totalTruncated: number;
+            partial: boolean;
             incomplete: boolean;
             /** Format: date-time */
             lastSyncAt: string | null;
@@ -21509,6 +21958,8 @@ export interface components {
         LetterboxdRatingResponse: {
             rating: components["schemas"]["LetterboxdRatingDto"] | null;
         };
+        /** @enum {string} */
+        LetterboxdStepVerdict: "settled" | "heldByAnotherRun";
         LetterboxdSyncResponse: {
             skipped: boolean;
             error: string | null;

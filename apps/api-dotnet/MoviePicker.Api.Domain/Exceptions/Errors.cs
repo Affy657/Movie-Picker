@@ -564,6 +564,12 @@ public static class Errors
     public static BadRequestException LetterboxdExportUnreadable() =>
         new("No watchlist.csv, watched.csv, ratings.csv or diary.csv found in the Letterboxd export", ErrorCodes.LetterboxdExportUnreadable);
 
+    public static BadRequestException LetterboxdExportEmpty() =>
+        new("Choose at least one list to import from the Letterboxd export", ErrorCodes.LetterboxdExportEmpty);
+
+    public static ConflictException LetterboxdImportRunning() =>
+        new("A Letterboxd export is already being imported", ErrorCodes.LetterboxdImportRunning);
+
     public static ServiceUnavailableException LetterboxdSyncUnavailable() =>
         new("Letterboxd or TMDB did not answer, the synchronization will resume on its own", ErrorCodes.LetterboxdSyncUnavailable);
 

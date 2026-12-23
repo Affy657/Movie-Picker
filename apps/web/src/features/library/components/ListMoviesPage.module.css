@@ -83,6 +83,11 @@
   color: var(--color-success);
 }
 
+.importing {
+  color: var(--color-primary-text);
+  font-variant-numeric: tabular-nums;
+}
+
 .source {
   display: flex;
   align-items: center;

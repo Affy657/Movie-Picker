@@ -89,6 +89,8 @@ public sealed class MoviePickerOptions
 
     public string? SchedulerOidcServiceAccount { get; set; }
 
+    public string? LetterboxdImportQueue { get; set; }
+
     public bool InProcessRemindersEnabled { get; set; }
 
     public string? GitHubToken { get; set; }

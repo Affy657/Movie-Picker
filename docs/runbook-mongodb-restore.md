@@ -51,12 +51,13 @@ Lire les comptes : c'est l'état vers lequel la production va revenir. Si le doc
 
 ## 3. Couper les écritures
 
-1. Mettre en pause les jobs Cloud Scheduler, sinon les rappels, la relance du lendemain, les balayages nocturnes, le rechargement du catalogue et l'envoi des notifications restées dans l'outbox écrivent pendant la restauration :
+1. Mettre en pause les jobs Cloud Scheduler, sinon les rappels, la relance du lendemain, les balayages nocturnes, le rechargement du catalogue et l'envoi des notifications restées dans l'outbox écrivent pendant la restauration. Mettre aussi en pause la file des imports Letterboxd :
 
    ```bash
    for job in movie-picker-event-reminders movie-picker-recurring-events movie-picker-finished-events movie-picker-warm-catalog movie-picker-rating-reminders movie-picker-service-status movie-picker-notification-outbox; do
      gcloud scheduler jobs pause "$job" --location <REGION>
    done
+   gcloud tasks queues pause letterboxd-imports --location <REGION>
    ```
 
 2. Prévenir les utilisateurs si l'heure le permet. Il n'y a pas de mode maintenance : pendant la fenêtre, l'API répond sur une base partielle, et une écriture faite à ce moment-là est perdue ou refusée par un conflit de version.
@@ -127,6 +128,7 @@ Puis :
 for job in movie-picker-event-reminders movie-picker-recurring-events movie-picker-finished-events movie-picker-warm-catalog movie-picker-rating-reminders movie-picker-service-status movie-picker-notification-outbox; do
   gcloud scheduler jobs resume "$job" --location <REGION>
 done
+gcloud tasks queues resume letterboxd-imports --location <REGION>
 docker rm -f mongo-restore-check
 rm -f ./restore.archive.gz ./keys.archive.gz
 ```

@@ -99,24 +99,6 @@ export function createWatchlistHandlers(
   ];
 }
 
-const EMPTY_LETTERBOXD_SYNC: Schemas['LetterboxdSyncResponse'] = {
-  skipped: false,
-  error: null,
-  lists: [],
-  added: 0,
-  removed: 0,
-  unmatchedTitles: [],
-  pendingChoices: [],
-  totalOnLetterboxd: 0,
-  totalTruncated: 0,
-  watchedAdded: 0,
-  watchedRemoved: 0,
-  watchedUnmatchedTitles: [],
-  watchedPendingChoices: [],
-  watchedTotalOnLetterboxd: 0,
-  watchedTotalTruncated: 0,
-};
-
 const EMPTY_LETTERBOXD_CONFIRM: Schemas['LetterboxdImportConfirmResponse'] = {
   added: 0,
   alreadyPresent: 0,
@@ -133,10 +115,12 @@ export function letterboxdListReport(
     target,
     added: 0,
     removed: 0,
+    alreadyPresent: 0,
     unmatchedTitles: [],
     pendingChoices: [],
     totalOnLetterboxd: 0,
     totalTruncated: 0,
+    partial: false,
     incomplete: false,
     lastSyncAt: null,
     error: null,
@@ -144,10 +128,36 @@ export function letterboxdListReport(
   };
 }
 
-export function letterboxdSyncReport(
-  report: Partial<Schemas['LetterboxdSyncResponse']> = {}
-): Schemas['LetterboxdSyncResponse'] {
-  return { ...EMPTY_LETTERBOXD_SYNC, ...report };
+export function letterboxdImport(
+  started: Partial<Schemas['LetterboxdImportResponse']> = {}
+): Schemas['LetterboxdImportResponse'] {
+  return {
+    id: 'import-1',
+    kind: 'sync',
+    automatic: false,
+    status: 'succeeded',
+    phase: 'importing',
+    done: 0,
+    total: 0,
+    error: null,
+    lists: [],
+    startedAt: MOCK_DATE,
+    finishedAt: null,
+    ...started,
+  };
+}
+
+export function createLetterboxdImportsHandler(
+  imports: () => Partial<Schemas['LetterboxdImportsResponse']>
+) {
+  return http.get(`${V1}/users/me/letterboxd-import`, () =>
+    apiJson<'LetterboxdImportsResponse'>({
+      sync: null,
+      export: null,
+      watchedFileImported: false,
+      ...imports(),
+    })
+  );
 }
 
 export function letterboxdConfirmResult(
@@ -156,12 +166,33 @@ export function letterboxdConfirmResult(
   return { ...EMPTY_LETTERBOXD_CONFIRM, ...result };
 }
 
-export function createLetterboxdSyncHandler(
-  report: Partial<Schemas['LetterboxdSyncResponse']> = {}
+export function createLetterboxdSyncHandlers(
+  outcome: Partial<Schemas['LetterboxdImportResponse']>,
+  onStart: (automatic: boolean) => void = () => undefined
 ) {
-  return http.post(`${V1}/letterboxd/sync`, () =>
-    apiJson<'LetterboxdSyncResponse'>(letterboxdSyncReport(report))
-  );
+  let served: Schemas['LetterboxdImportResponse'] | null = null;
+  return [
+    http.post(`${V1}/users/me/letterboxd-import/sync`, ({ request }) => {
+      const automatic = new URL(request.url).searchParams.get('automatic') === 'true';
+      onStart(automatic);
+      served = letterboxdImport({ automatic, ...outcome });
+      return apiJson<'LetterboxdImportStartResponse'>(
+        {
+          skipped: false,
+          import: { ...served, status: 'running', phase: 'reading', done: 0, total: 0, lists: [] },
+        },
+        { status: 202 }
+      );
+    }),
+    createLetterboxdImportsHandler(() => ({ sync: served })),
+  ];
+}
+
+export function createLetterboxdSkippedSyncHandler(onStart: () => void = () => undefined) {
+  return http.post(`${V1}/users/me/letterboxd-import/sync`, () => {
+    onStart();
+    return apiJson<'LetterboxdImportStartResponse'>({ skipped: true, import: null });
+  });
 }
 
 export function createLetterboxdConfirmHandler(

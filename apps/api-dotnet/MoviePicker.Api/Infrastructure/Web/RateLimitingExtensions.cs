@@ -59,6 +59,8 @@ public static class RateLimitingExtensions
     public const string PopcornScorePolicy = "popcorn-score";
     public const string LetterboxdImportPolicy = "letterboxd-import";
     public const string LetterboxdExportImportPolicy = "letterboxd-export-import";
+    public const string LetterboxdImportProgressPolicy = "letterboxd-import-progress";
+    public const string LetterboxdImportStepPolicy = "letterboxd-import-step";
     public const string KofiWebhookPolicy = "kofi-webhook";
     public const string IdeaSuggestionPolicy = "idea-suggestion";
     public const string IdeaSuggestionAddressPolicy = "idea-suggestion-address";
@@ -156,6 +158,8 @@ public static class RateLimitingExtensions
         new(PopcornScorePolicy, 30, 1),
         new(LetterboxdImportPolicy, 10, 1),
         new(LetterboxdExportImportPolicy, 60, 1),
+        new(LetterboxdImportProgressPolicy, 120, 1),
+        new(LetterboxdImportStepPolicy, 600, 1, QuotaScope.Address),
         new(KofiWebhookPolicy, 20, 1, QuotaScope.Address),
         new(IdeaSuggestionPolicy, 10, 60),
         new(IdeaSuggestionAddressPolicy, 20, 60, QuotaScope.Address),

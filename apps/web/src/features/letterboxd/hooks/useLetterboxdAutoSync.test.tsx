@@ -1,11 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, render, waitFor } from '@testing-library/react';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import {
-  letterboxdSyncReport,
-  createLetterboxdSyncHandler,
+  letterboxdImport,
+  createLetterboxdImportsHandler,
+  createLetterboxdSkippedSyncHandler,
+  createLetterboxdSyncHandlers,
   letterboxdListReport,
   TEST_API_V1,
 } from '@/mocks/handlers';
@@ -16,6 +18,9 @@ import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
+vi.mock('@/features/letterboxd/utils/importPolling', () => ({ LETTERBOXD_IMPORT_POLL_MS: 20 }));
+
+beforeEach(() => track.mockClear());
 
 function meBody(letterboxdUsername: string | null, userId = 'u-acc') {
   return buildUserProfile({
@@ -41,25 +46,6 @@ function meHandler(letterboxdUsername: string | null) {
   );
 }
 
-const NOTHING_CHANGED_REPORT = letterboxdSyncReport({
-  skipped: false,
-  error: null,
-  lists: [
-    {
-      target: 'watchlist',
-      added: 0,
-      removed: 0,
-      unmatchedTitles: [],
-      pendingChoices: [],
-      totalOnLetterboxd: 0,
-      totalTruncated: 0,
-      incomplete: false,
-      lastSyncAt: null,
-      error: null,
-    },
-  ],
-});
-
 function Probe() {
   useLetterboxdAutoSync();
   return null;
@@ -73,43 +59,27 @@ function renderProbe(client = createTestQueryClient()) {
   );
 }
 
-describe('useLetterboxdAutoSync', () => {
-  it('calls the non-forced sync when a username is saved', async () => {
-    let calls = 0;
-    let sawForceFalse = false;
+async function invalidatedAfter(outcome: Parameters<typeof createLetterboxdSyncHandlers>[0]) {
+  server.use(meHandler('affy657'), ...createLetterboxdSyncHandlers(outcome));
+  const client = createTestQueryClient();
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  renderProbe(client);
+  await waitFor(() => expect(track).toHaveBeenCalled());
+  return invalidate.mock.calls.map(([filters]) => filters?.queryKey);
+}
 
+describe('useLetterboxdAutoSync', () => {
+  it('starts the automatic sync when a username is saved, and measures it once it is over', async () => {
+    const starts: boolean[] = [];
     server.use(
       meHandler('affy657'),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, ({ request }) => {
-        calls++;
-        sawForceFalse = request.url.includes('force=false');
-        return apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
-            error: null,
-            lists: [
-              {
-                target: 'watchlist',
-                added: 0,
-                removed: 0,
-                unmatchedTitles: [],
-                pendingChoices: [],
-                totalOnLetterboxd: 0,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
-              },
-            ],
-          })
-        );
-      })
+      ...createLetterboxdSyncHandlers({ lists: [letterboxdListReport('watchlist')] }, (automatic) =>
+        starts.push(automatic)
+      )
     );
 
     renderProbe();
 
-    await waitFor(() => expect(calls).toBe(1));
-    expect(sawForceFalse).toBe(true);
     await waitFor(() =>
       expect(track).toHaveBeenCalledWith('letterboxd_synced', {
         mode: 'auto',
@@ -117,154 +87,105 @@ describe('useLetterboxdAutoSync', () => {
         pendingChoices: 0,
       })
     );
-  });
-
-  it('invalidates the notifications when films are to be reconciled', async () => {
-    server.use(
-      meHandler('affy657'),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
-            error: null,
-            lists: [
-              {
-                target: 'watchlist',
-                added: 0,
-                removed: 0,
-                unmatchedTitles: [],
-                pendingChoices: [
-                  {
-                    rowIndex: 1,
-                    title: 'Dune',
-                    year: '2024',
-                    letterboxdSlug: 'dune-2024',
-                    target: 'watchlist',
-                    rating: null,
-                    watchedOn: null,
-                    candidates: [],
-                  },
-                ],
-                totalOnLetterboxd: 1,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
-              },
-            ],
-          })
-        )
-      )
-    );
-
-    const client = createTestQueryClient();
-    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
-
-    renderProbe(client);
-
-    await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.notifications.inbox })
-    );
+    expect(starts).toEqual([true]);
   });
 
   it('refreshes Films vus, the lists and the film pages when Letterboxd changed the films vus', async () => {
-    server.use(
-      meHandler('affy657'),
-      createLetterboxdSyncHandler({ lists: [letterboxdListReport('watched', { added: 2 })] })
-    );
-    const client = createTestQueryClient();
-    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+    const invalidated = await invalidatedAfter({
+      lists: [letterboxdListReport('watched', { added: 2 })],
+    });
 
-    renderProbe(client);
-
-    await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.watched.all })
-    );
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.lists.all });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.watchlist.list });
+    expect(invalidated).toContainEqual(queryKeys.watched.all);
+    expect(invalidated).toContainEqual(queryKeys.lists.all);
+    expect(invalidated).toContainEqual(queryKeys.watchlist.list);
+    expect(invalidated).toContainEqual(queryKeys.auth.me);
+    expect(invalidated).not.toContainEqual(queryKeys.notifications.inbox);
   });
 
   it('leaves Films vus alone when Letterboxd changed none of them', async () => {
-    server.use(
-      meHandler('affy657'),
-      createLetterboxdSyncHandler({ lists: [letterboxdListReport('watchlist', { added: 1 })] })
-    );
-    const client = createTestQueryClient();
-    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+    const invalidated = await invalidatedAfter({
+      lists: [letterboxdListReport('watchlist', { added: 1 })],
+    });
 
-    renderProbe(client);
-
-    await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.watchlist.list })
-    );
-    expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: queryKeys.watched.all });
+    expect(invalidated).toContainEqual(queryKeys.watchlist.list);
+    expect(invalidated).not.toContainEqual(queryKeys.watched.all);
   });
 
-  it('invalidates the notifications when films vus are to be reconciled', async () => {
-    server.use(
-      meHandler('affy657'),
-      createLetterboxdSyncHandler({
-        lists: [
-          letterboxdListReport('watched', {
-            pendingChoices: [
-              {
-                rowIndex: 5000,
-                title: 'Alien',
-                year: '1979',
-                letterboxdSlug: null,
-                target: 'watched',
-                rating: null,
-                watchedOn: null,
-                candidates: [],
-              },
-            ],
-          }),
-        ],
+  it('refreshes the notifications when films are to be confirmed', async () => {
+    const invalidated = await invalidatedAfter({
+      lists: [
+        letterboxdListReport('watched', {
+          pendingChoices: [
+            {
+              rowIndex: 1,
+              title: 'Alien',
+              year: '1979',
+              letterboxdSlug: null,
+              target: 'watched',
+              rating: null,
+              watchedOn: null,
+              candidates: [],
+            },
+          ],
+        }),
+      ],
+    });
+
+    expect(invalidated).toContainEqual(queryKeys.notifications.inbox);
+  });
+
+  it('refreshes the lists once an import of the export file is over, without counting a sync', async () => {
+    server.use(meHandler(null));
+    const client = createTestQueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    renderProbe(client);
+    await waitFor(() => expect(client.getQueryData(queryKeys.auth.me)).toBeTruthy());
+
+    const finished = letterboxdImport({
+      kind: 'export',
+      lists: [letterboxdListReport('watched', { added: 60 })],
+    });
+    server.use(createLetterboxdImportsHandler(() => ({ export: finished })));
+    act(() =>
+      client.setQueryData(queryKeys.letterboxd.imports, {
+        sync: null,
+        export: { ...finished, status: 'running' },
       })
     );
-    const client = createTestQueryClient();
-    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
-
-    renderProbe(client);
 
     await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.notifications.inbox })
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.watched.all })
     );
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('syncs the next account signed in without a reload, not only the first one', async () => {
-    const forcedFlags: string[] = [];
+    let starts = 0;
     let serverMe = meBody('affy657');
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () => apiJson<'UserProfileResponse'>(serverMe)),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, ({ request }) => {
-        forcedFlags.push(new URL(request.url).searchParams.get('force') ?? '');
-        return apiJson<'LetterboxdSyncResponse'>(NOTHING_CHANGED_REPORT);
-      })
+      createLetterboxdSkippedSyncHandler(() => starts++)
     );
     const client = createTestQueryClient();
 
     renderProbe(client);
-    await waitFor(() => expect(forcedFlags).toEqual(['false']));
+    await waitFor(() => expect(starts).toBe(1));
     await waitFor(() => expect(client.isFetching()).toBe(0));
 
     act(() => client.setQueryData(queryKeys.auth.me, null));
     serverMe = meBody('other-cinephile', 'u-other');
     act(() => client.setQueryData(queryKeys.auth.me, serverMe));
 
-    await waitFor(() => expect(forcedFlags).toEqual(['false', 'false']));
+    await waitFor(() => expect(starts).toBe(2));
     await waitFor(() => expect(client.isFetching()).toBe(0));
-    expect(forcedFlags).toEqual(['false', 'false']);
+    expect(starts).toBe(2);
   });
 
-  it('leaves a username connected during the session to the forced sync of its modal', async () => {
-    let calls = 0;
+  it('leaves a username connected during the session to the sync its window asks for', async () => {
+    let starts = 0;
     server.use(
       meHandler(null),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () => {
-        calls++;
-        return apiJson<'LetterboxdSyncResponse'>(NOTHING_CHANGED_REPORT);
-      })
+      createLetterboxdSkippedSyncHandler(() => starts++)
     );
     const client = createTestQueryClient();
 
@@ -274,33 +195,6 @@ describe('useLetterboxdAutoSync', () => {
     act(() => client.setQueryData(queryKeys.auth.me, meBody('affy657')));
 
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(calls).toBe(0);
-  });
-
-  it('ne fait aucun appel de synchro sans pseudo Letterboxd', async () => {
-    let calls = 0;
-
-    server.use(
-      meHandler(null),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () => {
-        calls++;
-        return apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: true,
-            added: 0,
-            removed: 0,
-            unmatchedTitles: [],
-            pendingChoices: [],
-            totalOnLetterboxd: 0,
-            totalTruncated: 0,
-          })
-        );
-      })
-    );
-
-    renderProbe();
-
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(calls).toBe(0);
+    expect(starts).toBe(0);
   });
 });

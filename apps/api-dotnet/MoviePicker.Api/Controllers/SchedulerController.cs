@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Net.Http.Headers;
+using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.FinishedEvents;
 using MoviePicker.Api.Application.UseCases.GetMovieShowcase;
+using MoviePicker.Api.Application.UseCases.LetterboxdImport;
 using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Application.UseCases.RecurringEvents;
 using MoviePicker.Api.Application.UseCases.ServiceStatus;
@@ -140,6 +142,26 @@ public sealed class SchedulerController : ControllerBase
         [FromServices] INotificationOutboxPass pass,
         CancellationToken ct) =>
         RunPassAsync(authenticator, () => pass.RunAsync(ct), result => result.Abandoned > 0, ct);
+
+    [HttpPost("letterboxd-import-steps")]
+    [EndpointSummary("Run one step of a background Letterboxd import (task queue)")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.LetterboxdImportStepPolicy)]
+    [ProducesResponseType(typeof(LetterboxdImportStepResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(LetterboxdImportStepResult), StatusCodes.Status503ServiceUnavailable)]
+    public Task<IActionResult> RunLetterboxdImportStep(
+        [FromBody] LetterboxdImportStepRequest request,
+        [FromServices] ISchedulerCallerAuthenticator authenticator,
+        [FromServices] ILetterboxdImportStepRunner runner,
+        CancellationToken ct) =>
+        RunPassAsync(
+            authenticator,
+            async () => new LetterboxdImportStepResult(await runner.RunAsync(request.ImportId, request.Step, ct)),
+            result => result.Verdict == LetterboxdStepVerdict.HeldByAnotherRun,
+            ct);
 
     private const string BearerPrefix = "Bearer ";
 

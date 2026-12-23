@@ -53,4 +53,11 @@ describe('ProgressBar', () => {
     expect(container.querySelector(`.${styles.label}`)).toBeNull();
     expect(fillOf(container).style.getPropertyValue('--progress-value')).toBe('30%');
   });
+
+  it('slides without a value while the total is unknown', () => {
+    const { container } = render(<ProgressBar value={null} tone="warning" />);
+
+    expect(fillOf(container)).toHaveClass(styles.indeterminate!, styles.warning!);
+    expect(fillOf(container).style.getPropertyValue('--progress-value')).toBe('');
+  });
 });

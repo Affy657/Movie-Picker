@@ -36,6 +36,7 @@ public static class OutboundClientsServiceCollectionExtensions
         RegisterTriggerWarningSource(services, configuration);
         RegisterStreamingLinkSource(services, configuration);
         RegisterLetterboxdClient(services, configuration);
+        RegisterLetterboxdImportDispatcher(services, configuration);
         RegisterLetterboxdRatingSource(services, configuration);
         RegisterLetterboxdTopSource(services, configuration);
         RegisterPosterStore(services, configuration);
@@ -202,6 +203,23 @@ public static class OutboundClientsServiceCollectionExtensions
                 WebPushSender.PushServiceOf)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddSingleton<IPushNotificationSender, WebPushSender>();
+    }
+
+    private static void RegisterLetterboxdImportDispatcher(IServiceCollection services, IConfiguration configuration)
+    {
+        if (MoviePickerOptionsBinding.LetterboxdImportQueueOf(configuration) is null)
+        {
+            services.AddSingleton<ILetterboxdImportDispatcher, InProcessLetterboxdImportDispatcher>();
+            return;
+        }
+
+        services.AddHttpClient<ILetterboxdImportDispatcher, CloudTasksLetterboxdImportDispatcher>(static client =>
+            {
+                client.BaseAddress = CloudTasksLetterboxdImportDispatcher.CloudTasksApi;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent);
+            })
+            .AddOutboundResilience(new OutboundPolicy(CloudTasksLetterboxdImportDispatcher.AttemptTimeout))
+            .AddHttpMessageHandler(static () => new GoogleMetadataAccessTokenHandler(TimeProvider.System));
     }
 
     private static void RegisterProbes(IServiceCollection services)

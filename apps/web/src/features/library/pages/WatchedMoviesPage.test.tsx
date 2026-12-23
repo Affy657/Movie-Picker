@@ -12,6 +12,9 @@ import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import {
   createWatchedHandlers,
   createWatchlistHandlers,
+  createLetterboxdImportsHandler,
+  letterboxdImport,
+  letterboxdListReport,
   TEST_API_V1,
   type MockWatchedMovie,
 } from '@/mocks/handlers';
@@ -265,6 +268,27 @@ describe('WatchedMoviesPage', () => {
     expect(await screen.findByText('Synchronisée avec Letterboxd')).toBeInTheDocument();
   });
 
+  it('says how far the import of the Letterboxd file is, even without a Letterboxd username', async () => {
+    server.use(
+      authedUserWith({ letterboxdUsername: null }),
+      ...createWatchlistHandlers([]),
+      ...createWatchedHandlers(WATCHED),
+      createLetterboxdImportsHandler(() => ({
+        export: letterboxdImport({
+          kind: 'export',
+          status: 'running',
+          done: 30,
+          total: 60,
+          lists: [letterboxdListReport('watched')],
+        }),
+      }))
+    );
+
+    renderPage();
+
+    expect(await screen.findByText('Import Letterboxd : 50 %')).toBeInTheDocument();
+  });
+
   it.each([
     {
       why: 'the films vus sync is off',
@@ -282,6 +306,32 @@ describe('WatchedMoviesPage', () => {
 
     await screen.findByText('3 films vus');
     expect(screen.queryByText('Synchronisée avec Letterboxd')).not.toBeInTheDocument();
+  });
+
+  it('says that only the latest films came from Letterboxd, and imports the file from there', async () => {
+    let imported = false;
+    server.use(
+      authedUserWith({ letterboxdUsername: 'alice_lb' }),
+      ...createWatchlistHandlers([]),
+      ...createWatchedHandlers(WATCHED),
+      createLetterboxdImportsHandler(() => ({ watchedFileImported: imported }))
+    );
+    const user = userEvent.setup();
+    const { unmount } = renderPage();
+
+    expect(
+      await screen.findByText('Seuls vos derniers films vus sur Letterboxd sont ici.')
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Importer le reste' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Importer depuis Letterboxd' });
+    expect(within(dialog).getByRole('button', { name: 'Choisir le fichier' })).toBeInTheDocument();
+    unmount();
+
+    imported = true;
+    renderPage();
+    await screen.findByText('Synchronisée avec Letterboxd');
+    await titles();
+    expect(screen.queryByText(/^Seuls vos derniers films vus/)).not.toBeInTheDocument();
   });
 
   it('hides the watched films from the profile through the ⋯ menu', async () => {

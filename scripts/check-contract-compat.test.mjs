@@ -286,6 +286,28 @@ describe('applyAllowedRemovals', () => {
     ]);
   });
 
+  it('lets a listed operation go once its date has come, and only that one', () => {
+    const operation = 'GET /api/v1/lists';
+    const allowed = [{ operation, after: { date: '2027-01-15' }, why: 'no front calls it' }];
+    const published = { ...parseContract(PUBLISHED), schemas: new Map() };
+    const review = (today) =>
+      applyAllowedRemovals(
+        [
+          { location: operation, reason: 'operation removed' },
+          { location: 'GET /api/v1/other', reason: 'operation removed' },
+        ],
+        allowed,
+        { published, today, releaseDates: new Map() }
+      );
+
+    assert.deepEqual(review('2027-01-15'), {
+      breaks: ['GET /api/v1/other: operation removed'],
+      allowed: [operation],
+      stale: [],
+    });
+    assert.equal(review('2027-01-14').breaks.length, 2);
+  });
+
   it('never lets a listed property change its type', () => {
     const current = PUBLISHED.replace('name?: string | null;', 'name?: number | null;');
 
@@ -298,9 +320,14 @@ describe('applyAllowedRemovals', () => {
     const allowed = [
       { ...NAME_GOES[0], properties: ['name', 'nickname'] },
       { ...NAME_GOES[0], schema: 'Gone', properties: ['flag'] },
+      { operation: 'POST /api/v1/gone', after: { date: '2027-01-15' }, why: 'no front calls it' },
     ];
 
-    assert.deepEqual(check(PUBLISHED, { allowed }).stale, ['ListResponse.nickname', 'Gone.flag']);
+    assert.deepEqual(check(PUBLISHED, { allowed }).stale, [
+      'ListResponse.nickname',
+      'Gone.flag',
+      'POST /api/v1/gone',
+    ]);
   });
 });
 
@@ -329,12 +356,15 @@ describe('allowedRemovalReleases', () => {
 });
 
 describe('ALLOWED_REMOVALS', () => {
-  it('gives each entry a schema, properties, a reason and a date the check can read', () => {
+  it('gives each entry what goes, a reason and a date the check can read', () => {
     for (const entry of ALLOWED_REMOVALS) {
-      assert.match(entry.schema, /^\w+$/);
-      assert.ok(entry.properties.length > 0);
+      if (entry.operation) assert.match(entry.operation, /^[A-Z]+ \/api\/v1\//);
+      else {
+        assert.match(entry.schema, /^\w+$/);
+        assert.ok(entry.properties.length > 0);
+      }
       assert.ok(entry.why.trim().length > 0);
-      assert.doesNotThrow(() => parseAfter(entry.after, entry.schema));
+      assert.doesNotThrow(() => parseAfter(entry.after, entry.schema ?? entry.operation));
     }
   });
 });

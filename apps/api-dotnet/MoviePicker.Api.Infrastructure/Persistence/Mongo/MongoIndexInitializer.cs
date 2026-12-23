@@ -84,6 +84,7 @@ public sealed class MongoIndexInitializer : IHostedService
         EnsureKofiWebhookLogIndexes(plan);
         EnsurePushDedupIndexes(plan);
         EnsureNotificationOutboxIndexes(plan);
+        EnsureLetterboxdImportIndexes(plan);
         EnsureRateLimitCounterIndexes(plan);
         EnsureSharedCacheIndexes(plan);
         EnsurePosterCacheIndexes(plan);
@@ -598,6 +599,14 @@ public sealed class MongoIndexInitializer : IHostedService
             Builders<NotificationOutboxDocument>.IndexKeys.Ascending(x => x.FailedAt),
             new CreateIndexOptions { Name = "notification_outbox_failedAt_ttl", ExpireAfter = NotificationOutboxPass.FailedRetention });
         plan.Create(MongoNotificationOutboxRepository.CollectionName, due, byEvent, failedExpiry);
+    }
+
+    private static void EnsureLetterboxdImportIndexes(MongoIndexPlan plan)
+    {
+        var onePerKind = new CreateIndexModel<LetterboxdImportDocument>(
+            Builders<LetterboxdImportDocument>.IndexKeys.Ascending(x => x.UserId).Ascending(x => x.Kind),
+            new CreateIndexOptions { Name = "letterboxd_imports_user_kind_unique", Unique = true });
+        plan.Create(MongoLetterboxdImportRepository.CollectionName, onePerKind);
     }
 
     private static void EnsureRateLimitCounterIndexes(MongoIndexPlan plan)

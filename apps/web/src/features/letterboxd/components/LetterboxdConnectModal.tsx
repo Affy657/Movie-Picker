@@ -1,54 +1,81 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { Check, Clock, Eye, Import, TriangleAlert } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Bookmark, Check, Clock, Eye, Import, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useTranslation } from '@/shared/i18n';
-import { queryKeys } from '@/shared/hooks/queryKeys';
-import { invalidateWatchlist } from '@/features/movies/hooks/useWatchlist';
-import { invalidateWatched } from '@/features/movies/hooks/invalidateWatched';
 import InfoBubble from '@/shared/components/InfoBubble';
 import {
-  syncLetterboxd,
+  startLetterboxdSync,
   type LetterboxdConfirmResult,
+  type LetterboxdImport,
   type LetterboxdPendingChoice,
-  type LetterboxdSyncReport,
 } from '@/features/letterboxd/api/letterboxdApi';
 import {
-  listChanged,
+  importErrorOf,
   listChangesText,
   pendingChoicesOf,
   reportedLists,
   syncErrorMessage,
   unmatchedTitlesOf,
 } from '@/features/letterboxd/utils/syncReport';
-import type { UserProfile } from '@/features/auth/types';
+import {
+  useFollowLetterboxdImport,
+  useLetterboxdImports,
+} from '@/features/letterboxd/hooks/useLetterboxdImports';
+import { useLetterboxdChoicesSettled } from '@/features/letterboxd/hooks/useLetterboxdChoicesSettled';
+import { isImportActive } from '@/features/letterboxd/utils/importProgress';
+import { missesWatchedFilms } from '@/features/letterboxd/utils/missingWatchedFilms';
 import LetterboxdChoicesModal from './LetterboxdChoicesModal';
+import LetterboxdImportProgress from './LetterboxdImportProgress';
 import styles from './LetterboxdConnectModal.module.css';
 import Modal, { ModalActions, ModalBody, ModalFooter } from '@/shared/components/Modal';
 import Button from '@/shared/components/Button';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import Card from '@/shared/components/Card';
 
+const LetterboxdExportDialog = lazy(
+  () => import('@/features/letterboxd/components/LetterboxdExportDialog')
+);
+
 interface LetterboxdConnectModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-type Step = 'form' | 'arbitrate' | 'done';
+function ReadListRow({
+  icon: Icon,
+  title,
+  detail,
+}: Readonly<{ icon: LucideIcon; title: string; detail: string }>) {
+  return (
+    <div className={styles.list}>
+      <Icon size={ICON_SIZE.md} aria-hidden className={styles.listIcon} />
+      <div>
+        <p className={styles.listTitle}>{title}</p>
+        <p className={styles.listDetail}>{detail}</p>
+      </div>
+    </div>
+  );
+}
 
 function ConnectFormModal({
   onClose,
-  onConnected,
-}: Readonly<{ onClose: () => void; onConnected: (report: LetterboxdSyncReport) => void }>) {
+  onStarted,
+  failure,
+}: Readonly<{
+  onClose: () => void;
+  onStarted: (importId: string) => void;
+  failure: string | null;
+}>) {
   const { t } = useTranslation();
   const { patchProfile } = useAuth();
   const { track } = useAnalytics();
-  const queryClient = useQueryClient();
+  const follow = useFollowLetterboxdImport();
   const titleId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [username, setUsername] = useState('');
+  const [notStarted, setNotStarted] = useState(false);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -57,12 +84,10 @@ function ConnectFormModal({
   const connectAction = useCallback(async () => {
     await patchProfile({ letterboxdUsername: username.trim() });
     track('letterboxd_connected');
-    const result = await syncLetterboxd(true);
-    await queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
-    if (listChanged(result, 'watched')) void invalidateWatched(queryClient);
-    else void invalidateWatchlist(queryClient);
-    return result;
-  }, [patchProfile, queryClient, username, track]);
+    const started = await startLetterboxdSync(false);
+    if (started.import) await follow(started.import);
+    return started;
+  }, [follow, patchProfile, username, track]);
 
   const {
     run: runConnect,
@@ -71,9 +96,14 @@ function ConnectFormModal({
   } = useAsyncAction(connectAction, t('auth.account.letterboxd.connectFallbackError'));
 
   const handleSubmit = async () => {
-    const result = await runConnect();
-    if (result) onConnected(result);
+    const started = await runConnect();
+    if (!started) return;
+    if (started.import) onStarted(started.import.id);
+    else setNotStarted(true);
   };
+
+  const error =
+    connectError ?? (notStarted ? t('auth.account.letterboxd.syncDeferred') : null) ?? failure;
 
   return (
     <Modal
@@ -118,45 +148,22 @@ function ConnectFormModal({
             />
           </div>
 
-          {connecting ? (
-            <Card padding="none" surface="sunken" className={styles.progress}>
-              <div className={styles.progressTrack}>
-                <progress
-                  className={styles.progressControl}
-                  aria-label={t('auth.account.letterboxd.connectSyncingAria')}
-                />
-                <span className={styles.progressBarFill} aria-hidden />
-              </div>
-              <p className={styles.progressText}>
-                {t('auth.account.letterboxd.connectSyncingHint')}
-              </p>
-            </Card>
-          ) : (
-            <Card padding="none" surface="sunken" className={styles.steps}>
-              <span className={styles.step}>
-                <span className={styles.stepDot}>
-                  <span>1</span>
-                </span>
-                <span>{t('auth.account.letterboxd.connectStep1')}</span>
-              </span>
-              <span className={styles.step}>
-                <span className={styles.stepDot}>
-                  <span>2</span>
-                </span>
-                <span>{t('auth.account.letterboxd.connectStep2')}</span>
-              </span>
-              <span className={styles.step}>
-                <span className={styles.stepDot}>
-                  <span>3</span>
-                </span>
-                <span>{t('auth.account.letterboxd.connectStep3')}</span>
-              </span>
-            </Card>
-          )}
+          <div className={styles.lists}>
+            <ReadListRow
+              icon={Bookmark}
+              title={t('watchlist.title')}
+              detail={t('auth.account.letterboxd.connectWatchlist')}
+            />
+            <ReadListRow
+              icon={Eye}
+              title={t('watched.title')}
+              detail={t('auth.account.letterboxd.connectWatched')}
+            />
+          </div>
 
-          {connectError && (
+          {!connecting && error && (
             <p className={styles.error} role="alert">
-              {connectError}
+              {error}
             </p>
           )}
         </ModalBody>
@@ -185,6 +192,39 @@ function ConnectFormModal({
   );
 }
 
+function ImportingModal({
+  started,
+  onClose,
+}: Readonly<{ started: LetterboxdImport; onClose: () => void }>) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      size="sm"
+      column
+      titleId={titleId}
+      title={t('auth.account.letterboxd.connectTitle')}
+    >
+      <ModalBody>
+        <LetterboxdImportProgress
+          inWindow
+          started={started}
+          hint={t('auth.account.letterboxd.importCloseWindow')}
+        />
+      </ModalBody>
+      <ModalFooter>
+        <ModalActions>
+          <Button type="button" onClick={onClose}>
+            {t('common.close')}
+          </Button>
+        </ModalActions>
+      </ModalFooter>
+    </Modal>
+  );
+}
+
 function ReportChangesRow({ text }: Readonly<{ text: string }>) {
   return (
     <span className={styles.reportRow}>
@@ -201,15 +241,17 @@ function DoneModal({
   report,
   confirmedCount,
   undecidedTitles,
+  onImportFile,
 }: Readonly<{
   onClose: () => void;
-  report: LetterboxdSyncReport;
+  report: LetterboxdImport;
   confirmedCount: number;
   undecidedTitles: string[];
+  onImportFile: (() => void) | null;
 }>) {
   const { t } = useTranslation();
   const titleId = useId();
-  const syncError = syncErrorMessage(report.error, t);
+  const syncError = syncErrorMessage(importErrorOf(report), t);
   const unmatchedTitles = unmatchedTitlesOf(report);
   const unmatchedCount = unmatchedTitles.length;
   const undecidedCount = undecidedTitles.length;
@@ -294,15 +336,32 @@ function DoneModal({
           )}
         </Card>
 
-        <p className={styles.note}>{t('auth.account.letterboxd.doneFooterNote')}</p>
+        <p className={styles.note}>
+          {t(
+            onImportFile
+              ? 'auth.account.letterboxd.doneFileNote'
+              : 'auth.account.letterboxd.doneFooterNote'
+          )}
+        </p>
       </ModalBody>
 
       <ModalFooter>
         <ModalActions>
-          <Button type="button" variant="primary" onClick={onClose}>
-            <Eye size={ICON_SIZE.sm} aria-hidden />
-            <span>{t('auth.account.letterboxd.doneCta')}</span>
-          </Button>
+          {onImportFile ? (
+            <>
+              <Button type="button" onClick={onClose}>
+                {t('auth.account.letterboxd.doneLater')}
+              </Button>
+              <Button type="button" variant="primary" onClick={onImportFile}>
+                {t('auth.account.letterboxd.export.open')}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" variant="primary" onClick={onClose}>
+              <Eye size={ICON_SIZE.sm} aria-hidden />
+              <span>{t('auth.account.letterboxd.doneCta')}</span>
+            </Button>
+          )}
         </ModalActions>
       </ModalFooter>
     </Modal>
@@ -313,60 +372,61 @@ export default function LetterboxdConnectModal({
   open,
   onClose,
 }: Readonly<LetterboxdConnectModalProps>) {
-  const queryClient = useQueryClient();
-  const [step, setStep] = useState<Step>('form');
-  const [report, setReport] = useState<LetterboxdSyncReport | null>(null);
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const settleChoices = useLetterboxdChoicesSettled();
+  const [followedId, setFollowedId] = useState<string | null>(null);
   const [confirmResult, setConfirmResult] = useState<LetterboxdConfirmResult | null>(null);
   const [unresolvedChoices, setUnresolvedChoices] = useState<LetterboxdPendingChoice[]>([]);
+  const [importingFile, setImportingFile] = useState(false);
+  const imports = useLetterboxdImports(open && followedId !== null);
+  const sync = imports?.sync;
+  const followed = sync?.id === followedId ? sync : null;
 
   useEffect(() => {
     if (!open) return;
-    setStep('form');
-    setReport(null);
+    setFollowedId(null);
     setConfirmResult(null);
     setUnresolvedChoices([]);
+    setImportingFile(false);
   }, [open]);
 
   if (!open) return null;
 
-  const handleConnected = (result: LetterboxdSyncReport) => {
-    setReport(result);
-    setStep(pendingChoicesOf(result).length > 0 ? 'arbitrate' : 'done');
-  };
-
-  const handleArbitrationConfirmed = (
-    result: LetterboxdConfirmResult,
-    unresolved: LetterboxdPendingChoice[]
-  ) => {
-    setConfirmResult(result);
-    setUnresolvedChoices(unresolved);
-    setStep('done');
-    queryClient.setQueryData(queryKeys.auth.me, (prev: UserProfile | null | undefined) =>
-      prev
-        ? {
-            ...prev,
-            letterboxdPendingReconciliationCount: result.pendingReconciliationCount,
-          }
-        : prev
+  if (importingFile) {
+    return (
+      <Suspense fallback={null}>
+        <LetterboxdExportDialog onClose={onClose} />
+      </Suspense>
     );
-    if (result.watchedAdded > 0) void invalidateWatched(queryClient);
-    else void invalidateWatchlist(queryClient);
-    void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
-  };
-
-  if (step === 'form') {
-    return <ConnectFormModal onClose={onClose} onConnected={handleConnected} />;
   }
 
-  if (!report) return null;
+  if (followed && isImportActive(followed)) {
+    return <ImportingModal started={followed} onClose={onClose} />;
+  }
 
-  if (step === 'arbitrate') {
+  if (followed?.status !== 'succeeded') {
+    return (
+      <ConnectFormModal
+        onClose={onClose}
+        onStarted={setFollowedId}
+        failure={syncErrorMessage(followed ? importErrorOf(followed) : null, t)}
+      />
+    );
+  }
+
+  const pendingChoices = pendingChoicesOf(followed);
+  if (pendingChoices.length > 0 && !confirmResult) {
     return (
       <LetterboxdChoicesModal
         open
-        choices={pendingChoicesOf(report)}
+        choices={pendingChoices}
         onClose={onClose}
-        onConfirmed={handleArbitrationConfirmed}
+        onConfirmed={(result, unresolved) => {
+          setConfirmResult(result);
+          setUnresolvedChoices(unresolved);
+          settleChoices(result);
+        }}
       />
     );
   }
@@ -379,9 +439,10 @@ export default function LetterboxdConnectModal({
   return (
     <DoneModal
       onClose={onClose}
-      report={report}
+      report={followed}
       confirmedCount={confirmedCount}
       undecidedTitles={undecidedTitles}
+      onImportFile={missesWatchedFilms(user, imports) ? () => setImportingFile(true) : null}
     />
   );
 }

@@ -1315,26 +1315,26 @@ export const en: BaseLocale = {
         statusSyncedAt: 'Synced on {{date}}.',
         syncRowLabel: 'Sync',
         syncNow: 'Sync now',
-        syncSubmitting: 'Reading Letterboxd…',
         syncFallbackError: 'Sync failed. Try again in a moment.',
         syncDeferred: 'A sync has just run. Try again in a few minutes.',
         syncBothOff: 'Both syncs are off: nothing was read from Letterboxd.',
-        syncWatchlistDescriptionNone: 'Your Letterboxd watchlist.',
-        syncWatchlistDescriptionOne: 'Your Letterboxd watchlist, 1 title.',
-        syncWatchlistDescription: 'Your Letterboxd watchlist, {{count}} titles.',
+        syncWatchlistDescriptionNone: 'Your whole watchlist.',
+        syncWatchlistDescriptionOne: 'Your whole watchlist, 1 title.',
+        syncWatchlistDescription: 'Your whole watchlist, {{count}} titles.',
         syncWatchedDescriptionNone:
-          'Your Letterboxd watched films, with their date and your rating.',
+          'The latest films of your diary, with their date and your rating.',
         syncWatchedDescriptionOne:
-          'Your Letterboxd watched films, with their date and your rating. 1 film.',
+          'The latest films of your diary, with their date and your rating. 1 film.',
         syncWatchedDescription:
-          'Your Letterboxd watched films, with their date and your rating. {{count}} films.',
+          'The latest films of your diary, with their date and your rating. {{count}} films.',
         syncTargetsError: 'Setting not saved. Try again.',
         filmsAddedOne: '1 film added',
         filmsAdded: '{{count}} films added',
         filmsRemovedOne: '1 removed',
         filmsRemoved: '{{count}} removed',
-        reportChanges: 'Watchlist: {{added}}, {{removed}}.',
-        reportWatchedChanges: 'Watched: {{added}}, {{removed}}.',
+        reportChanges: 'Watchlist: {{changes}}.',
+        reportWatchedChanges: 'Watched: {{changes}}.',
+        reportWatchedLatest: 'Watched: {{changes}}, the latest of your diary.',
         reportPendingOne: 'Choose for 1 ambiguous film',
         reportPending: 'Choose for {{count}} ambiguous films',
         reportUnmatchedOne: 'Show the film not found on TMDB',
@@ -1348,14 +1348,24 @@ export const en: BaseLocale = {
         attentionMessageOne: '1 movie could not be identified automatically.',
         attentionMessage: '{{count}} movies could not be identified automatically.',
         attentionConfirm: 'Confirm them',
-        syncPersistentHint:
-          'Your latest additions on Letterboxd come here, at most once a day. Nothing is ever written back to Letterboxd.',
+        importReading: 'Reading your Letterboxd profile…',
+        importWaitingForProfile: 'Letterboxd is not responding. The import will resume on its own.',
+        importWaitingForCatalogue:
+          'The film catalogue is not responding. The import will resume on its own at {{done}} of {{total}} films.',
+        importProgressOne: 'Importing: {{done}} of {{total}} film',
+        importProgress: 'Importing: {{done}} of {{total}} films',
+        importLeavePage: 'You can leave this page, the import keeps going.',
+        importCloseWindow: 'You can close this window, the import keeps going.',
+        importFinished: 'Import done: {{added}}.',
+        importFinishedWithRemovals: 'Import done: {{added}}, {{removed}}.',
+        syncPersistentHint: 'At most once a day. Nothing is written to Letterboxd.',
         export: {
-          cardTitle: 'Letterboxd import',
-          rowLabel: 'Import your Letterboxd lists',
-          rowHint:
-            'Your whole watchlist and all your watched films at once, from the Letterboxd export file. Then the sync follows your new additions.',
-          open: 'Import',
+          rowLabel: 'All your watched films',
+          rowHint: 'Letterboxd only gives them in a file to download.',
+          open: 'Import my file',
+          openAgain: 'Import again',
+          importedOne: 'File imported on {{date}}, 1 watched film.',
+          imported: 'File imported on {{date}}, {{count}} watched films.',
           title: 'Import from Letterboxd',
           stepExport:
             'On Letterboxd, open your settings, “Import & Export” tab, then “Export Your Data”. Letterboxd gives you a .zip file.',
@@ -1373,13 +1383,8 @@ export const en: BaseLocale = {
           nothingFound: 'This file holds no watched film and no film to watch.',
           noDuplicate: 'Films already in Movie Picker are not added twice.',
           start: 'Import',
-          progress: 'Importing: {{done}} of {{total}} films',
-          keepOpen: 'Keep this window open until the end.',
-          stop: 'Stop the import',
           finishedOne: 'Import done: 1 film read.',
           finished: 'Import done: {{count}} films read.',
-          stopped:
-            'Import stopped at {{done}} of {{total}} films. Run it again to finish: nothing gets added twice.',
           failed:
             'The import broke off at {{done}} of {{total}} films. Run it again to finish: nothing gets added twice.',
           again: 'Run again',
@@ -1406,16 +1411,12 @@ export const en: BaseLocale = {
         choicesWatchedOn: 'Watched on {{date}}',
         choicesRated: 'Rated {{rating}}',
         connectTitle: 'Import from Letterboxd',
-        connectIntro:
-          'Your Letterboxd watchlist is copied into Movie Picker. Nothing is ever written back to Letterboxd, and films you added by hand here are never touched.',
-        connectStep1: 'Your public watchlist is read, at most once a day.',
-        connectStep2: 'Films matched with certainty are added right away.',
-        connectStep3: 'Ambiguous titles are handed to you for arbitration.',
+        connectIntro: 'Nothing is written to Letterboxd. Your profile must be public.',
+        connectWatchlist: 'Your whole watchlist, read again every day.',
+        connectWatched:
+          'The latest of your diary, read again every day. To get them all, you will then import a file.',
         connectSubmit: 'Connect and import',
         connectSubmitting: 'Connecting…',
-        connectSyncingAria: 'Sync in progress',
-        connectSyncingHint:
-          'Reading your Letterboxd watchlist… this can take up to a minute depending on its size.',
         connectFallbackError: 'Could not connect. Try again in a moment.',
         doneTitle: 'Import complete',
         doneConfirmedOne: '1 title confirmed by hand',
@@ -1428,6 +1429,9 @@ export const en: BaseLocale = {
         doneUndecidedListToggle: 'Show undecided titles',
         doneFooterNote:
           'Your Letterboxd watchlist will be read again automatically, at most once a day. You can resync it by hand from Settings.',
+        doneFileNote:
+          'Letterboxd does not let us read your other watched films. To get them all, import the file it gives you.',
+        doneLater: 'Later',
         doneCta: 'View my list',
       },
     },
@@ -2736,6 +2740,7 @@ export const en: BaseLocale = {
     page: {
       back: 'My lists',
       letterboxdSynced: 'Synced with Letterboxd',
+      letterboxdImporting: 'Letterboxd import: {{percent}}%',
       listAria: 'Films in “{{name}}”',
       searchLabel: 'Search in the list',
       searchPlaceholder: 'Search in {{name}}…',
@@ -3479,6 +3484,10 @@ export const en: BaseLocale = {
     countNone: 'No film watched',
     countOne: '{{count}} film watched',
     count: '{{count}} films watched',
+    letterboxdGap: {
+      message: 'Only your latest watched films from Letterboxd are here.',
+      import: 'Import the rest',
+    },
     errors: {
       mark: 'Could not mark this film as watched.',
       unmark: 'Could not remove this film from your watched films.',
@@ -3834,6 +3843,8 @@ export const en: BaseLocale = {
       'Letterboxd watchlist unreachable. Check the spelling of the username and that your Letterboxd profile is public.',
     letterboxd_export_unreadable:
       'This file is not the Letterboxd export: choose the .zip downloaded from Letterboxd.',
+    letterboxd_export_empty: 'No film to import in this file.',
+    letterboxd_import_running: 'An import is already running.',
     letterboxd_watched_incomplete:
       'Letterboxd watched films unreachable. Check the spelling of the username and that your Letterboxd profile is public.',
     invalid_date_format: 'date must use the YYYY-MM-DD format.',

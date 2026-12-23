@@ -38,6 +38,7 @@ resource "google_project_service" "platform" {
     "artifactregistry.googleapis.com",
     "cloudkms.googleapis.com",
     "cloudscheduler.googleapis.com",
+    "cloudtasks.googleapis.com",
     "cloudtrace.googleapis.com",
     "iam.googleapis.com",
     "iamcredentials.googleapis.com",
@@ -79,7 +80,7 @@ resource "google_service_account" "scheduler" {
   project      = var.project_id
   account_id   = var.scheduler_service_account_name
   display_name = "Movie Picker Cloud Scheduler caller"
-  description  = "Identity Cloud Scheduler signs its OIDC tokens with when it calls the /scheduler routes of the API, which checks the issuer, the audience and this e-mail. No role anywhere."
+  description  = "Identity Cloud Scheduler and Cloud Tasks sign their OIDC tokens with when they call the /scheduler routes of the API, which checks the issuer, the audience and this e-mail. No role anywhere."
 }
 
 resource "google_cloud_scheduler_job" "event_reminders" {
@@ -277,6 +278,19 @@ resource "google_cloud_scheduler_job" "notification_outbox" {
   }
 
   depends_on = [google_project_service.platform]
+}
+
+module "letterboxd_imports" {
+  source = "../../modules/task-queue"
+
+  project_id                  = var.project_id
+  location                    = var.region
+  name                        = "letterboxd-imports"
+  enqueuer_member             = "serviceAccount:${local.api_runtime_service_account_email}"
+  caller_service_account_name = google_service_account.scheduler.name
+  max_concurrent_dispatches   = 4
+
+  depends_on = [google_project_service.platform, module.terraform]
 }
 
 data "google_project" "this" {
@@ -477,8 +491,8 @@ resource "google_project_iam_custom_role" "bucket_viewer" {
 resource "google_project_iam_custom_role" "plan_iam_viewer" {
   project     = var.project_id
   role_id     = local.plan_iam_viewer_role_id
-  title       = "Viewer for a Terraform plan (IAM, keys, logging configuration)"
-  description = "Reads the service accounts, custom roles and IAM policies of the project, its service accounts, its image repository and its encryption keys, plus the log configuration infra/terraform describes: what a plan refreshes, without the object listing and log reading of the predefined viewers."
+  title       = "Viewer for a Terraform plan (IAM, keys, logging configuration, task queues)"
+  description = "Reads the service accounts, custom roles and IAM policies of the project, its service accounts, its image repository and its encryption keys, plus the log configuration and the task queues, tasks excluded: what a plan refreshes, without the object listing and log reading of the predefined viewers."
   permissions = [
     "artifactregistry.repositories.getIamPolicy",
     "cloudkms.cryptoKeyVersions.get",
@@ -486,6 +500,8 @@ resource "google_project_iam_custom_role" "plan_iam_viewer" {
     "cloudkms.cryptoKeys.get",
     "cloudkms.cryptoKeys.getIamPolicy",
     "cloudkms.keyRings.get",
+    "cloudtasks.queues.get",
+    "cloudtasks.queues.getIamPolicy",
     "iam.roles.get",
     "iam.roles.list",
     "iam.serviceAccounts.get",
@@ -569,6 +585,7 @@ module "terraform" {
   project_roles = [
     "roles/artifactregistry.admin",
     "roles/cloudscheduler.admin",
+    "roles/cloudtasks.queueAdmin",
     "roles/firebasehosting.admin",
     "roles/iam.roleAdmin",
     "roles/iam.serviceAccountAdmin",
