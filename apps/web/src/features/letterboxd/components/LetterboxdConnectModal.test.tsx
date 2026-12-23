@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
@@ -109,10 +109,12 @@ describe('LetterboxdConnectModal (MSW)', () => {
             pendingChoices: [],
             totalOnLetterboxd: 3,
             totalTruncated: 0,
+            partial: false,
             incomplete: false,
             lastSyncAt: null,
             error: null,
           },
+          letterboxdListReport('watched', { added: 5 }),
         ],
       })
     );
@@ -122,7 +124,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     await user.type(screen.getByLabelText('Pseudo Letterboxd'), 'affy657');
     await user.click(screen.getByRole('button', { name: 'Connecter et importer' }));
 
-    const summary = await screen.findByText('À voir : 3 films ajoutés, 0 retirés.');
+    const summary = await screen.findByText('À voir : 3 films ajoutés.');
     expect(track).toHaveBeenCalledWith('letterboxd_connected');
     expect(screen.queryByText(/introuvable/)).not.toBeInTheDocument();
     expect(screen.queryByText(/laissé/)).not.toBeInTheDocument();
@@ -195,6 +197,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
             ],
             totalOnLetterboxd: 10,
             totalTruncated: 0,
+            partial: false,
             incomplete: false,
             lastSyncAt: null,
             error: null,
@@ -232,7 +235,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     expect(undecidedList).not.toBeNull();
     expect(undecidedList).not.toHaveTextContent('Unfindable Movie');
 
-    expect(await screen.findByText('À voir : 2 films ajoutés, 0 retirés.')).toBeInTheDocument();
+    expect(await screen.findByText('À voir : 2 films ajoutés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre confirmé à la main')).toBeInTheDocument();
   });
 
@@ -260,10 +263,55 @@ describe('LetterboxdConnectModal (MSW)', () => {
     renderModal();
     await connect(user);
 
-    expect(await screen.findByText('Films vus : 42 films ajoutés, 0 retirés.')).toBeInTheDocument();
-    expect(screen.getByText('À voir : 0 films ajoutés, 0 retirés.')).toBeInTheDocument();
+    expect(await screen.findByText('Films vus : 42 films ajoutés.')).toBeInTheDocument();
+    expect(screen.getByText('À voir : 0 films ajoutés.')).toBeInTheDocument();
     expect(screen.getByText('1 titre introuvable sur TMDB')).toBeInTheDocument();
     expect(screen.getByText('Court Oublié (1981)')).toBeInTheDocument();
+  });
+
+  it('says what each list brings before connecting', () => {
+    server.use(authedUserHandler);
+
+    renderModal();
+
+    expect(screen.getByText('Toute votre watchlist, relue chaque jour.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Les derniers de votre journal, relus chaque jour. Pour les avoir tous, vous importerez ensuite un fichier.'
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('hands over to the file import when Letterboxd only gave the latest films vus', async () => {
+    const user = userEvent.setup();
+    server.use(
+      authedUserHandler,
+      patchMeHandler(),
+      ...createLetterboxdSyncHandlers({
+        lists: [
+          letterboxdListReport('watchlist', { added: 138 }),
+          letterboxdListReport('watched', { added: 12, partial: true }),
+        ],
+      })
+    );
+    const onClose = vi.fn();
+    renderModal(onClose);
+    await connect(user);
+
+    expect(
+      await screen.findByText('Films vus : 12 films ajoutés, les derniers de votre journal.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('À voir : 138 films ajoutés.')).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Letterboxd ne laisse pas lire les autres films vus/)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Plus tard' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Importer mon fichier' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Importer depuis Letterboxd' });
+    expect(within(dialog).getByRole('button', { name: 'Choisir le fichier' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('says the watchlist could not be read, and keeps what Films vus brought', async () => {
@@ -291,7 +339,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
         /Watchlist Letterboxd inaccessible\. Vérifiez l’orthographe du pseudo/
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Films vus : 5 films ajoutés, 0 retirés.')).toBeInTheDocument();
+    expect(screen.getByText('Films vus : 5 films ajoutés.')).toBeInTheDocument();
     expect(screen.queryByText(/^À voir :/)).not.toBeInTheDocument();
   });
 
@@ -420,7 +468,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     expect(onClose).toHaveBeenCalledOnce();
 
     served = letterboxdImport({ lists: [letterboxdListReport('watchlist', { added: 86 })] });
-    expect(await screen.findByText('À voir : 86 films ajoutés, 0 retirés.')).toBeInTheDocument();
+    expect(await screen.findByText('À voir : 86 films ajoutés.')).toBeInTheDocument();
   });
 
   it('comes back to the username when Letterboxd could not be read at all', async () => {

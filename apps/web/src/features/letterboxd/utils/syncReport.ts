@@ -94,10 +94,15 @@ export function reportedLists(report: LetterboxdSyncReport): LetterboxdListRepor
 }
 
 export function listChangesText(list: LetterboxdListReport, t: Translate): string {
-  return t(LIST_REPORT_KEYS[list.target].changes, {
-    added: filmsAddedText(list.added, t),
-    removed: filmsRemovedText(list.removed, t),
-  });
+  const added = filmsAddedText(list.added, t);
+  const changes = list.removed === 0 ? added : `${added}, ${filmsRemovedText(list.removed, t)}`;
+  const latestOnly = list.target === 'watched' && list.partial && list.added > 0;
+  return t(
+    latestOnly
+      ? 'auth.account.letterboxd.reportWatchedLatest'
+      : LIST_REPORT_KEYS[list.target].changes,
+    { changes }
+  );
 }
 
 export function truncatedLists(report: LetterboxdSyncReport): LetterboxdListReport[] {

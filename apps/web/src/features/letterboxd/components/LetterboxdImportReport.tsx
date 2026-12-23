@@ -14,14 +14,15 @@ import styles from './LetterboxdImportReport.module.css';
 
 export default function LetterboxdImportReport({
   report,
+  summary,
   onOpenChoices,
-}: Readonly<{ report: LetterboxdSyncReport; onOpenChoices: () => void }>) {
+}: Readonly<{ report: LetterboxdSyncReport; summary?: string; onOpenChoices: () => void }>) {
   const { t } = useTranslation();
   const pendingCount = pendingChoicesOf(report).length;
   const unmatchedTitles = unmatchedTitlesOf(report);
   return (
     <div className={styles.root}>
-      <output className={styles.line}>{finishedText(report, t)}</output>
+      <output className={styles.line}>{summary ?? finishedText(report, t)}</output>
       {pendingCount > 0 && (
         <LinkButton size="sm" className={styles.action} onClick={onOpenChoices}>
           {pendingChoicesText(pendingCount, t)}

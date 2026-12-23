@@ -1333,21 +1333,23 @@ export const fr = {
         syncFallbackError: 'Synchronisation impossible. Réessayez dans un instant.',
         syncDeferred: 'Une synchronisation vient d’avoir lieu. Réessayez dans quelques minutes.',
         syncBothOff: 'Les deux synchronisations sont coupées : rien n’a été lu sur Letterboxd.',
-        syncWatchlistDescriptionNone: 'Votre watchlist Letterboxd.',
-        syncWatchlistDescriptionOne: 'Votre watchlist Letterboxd, 1 titre.',
-        syncWatchlistDescription: 'Votre watchlist Letterboxd, {{count}} titres.',
-        syncWatchedDescriptionNone: 'Vos films vus Letterboxd, avec leur date et votre note.',
+        syncWatchlistDescriptionNone: 'Toute votre watchlist.',
+        syncWatchlistDescriptionOne: 'Toute votre watchlist, 1 titre.',
+        syncWatchlistDescription: 'Toute votre watchlist, {{count}} titres.',
+        syncWatchedDescriptionNone:
+          'Les derniers films de votre journal, avec leur date et votre note.',
         syncWatchedDescriptionOne:
-          'Vos films vus Letterboxd, avec leur date et votre note. 1 film.',
+          'Les derniers films de votre journal, avec leur date et votre note. 1 film.',
         syncWatchedDescription:
-          'Vos films vus Letterboxd, avec leur date et votre note. {{count}} films.',
+          'Les derniers films de votre journal, avec leur date et votre note. {{count}} films.',
         syncTargetsError: 'Réglage non enregistré. Réessayez.',
         filmsAddedOne: '1 film ajouté',
         filmsAdded: '{{count}} films ajoutés',
         filmsRemovedOne: '1 retiré',
         filmsRemoved: '{{count}} retirés',
-        reportChanges: 'À voir\u00a0: {{added}}, {{removed}}.',
-        reportWatchedChanges: 'Films vus\u00a0: {{added}}, {{removed}}.',
+        reportChanges: 'À voir\u00a0: {{changes}}.',
+        reportWatchedChanges: 'Films vus\u00a0: {{changes}}.',
+        reportWatchedLatest: 'Films vus\u00a0: {{changes}}, les derniers de votre journal.',
         reportPendingOne: 'Choisir pour 1 film ambigu',
         reportPending: 'Choisir pour {{count}} films ambigus',
         reportUnmatchedOne: 'Voir le film introuvable sur TMDB',
@@ -1371,14 +1373,14 @@ export const fr = {
         importCloseWindow: 'Vous pouvez fermer cette fenêtre, l’import continue.',
         importFinished: 'Import terminé\u00a0: {{added}}.',
         importFinishedWithRemovals: 'Import terminé\u00a0: {{added}}, {{removed}}.',
-        syncPersistentHint:
-          'Vos derniers ajouts sur Letterboxd arrivent ici, une fois par jour au plus. Rien n’est jamais écrit sur Letterboxd.',
+        syncPersistentHint: 'Une fois par jour au plus. Rien n’est écrit sur Letterboxd.',
         export: {
-          cardTitle: 'Import Letterboxd',
-          rowLabel: 'Importer vos listes Letterboxd',
-          rowHint:
-            'Toute votre watchlist et tous vos films vus d’un coup, depuis le fichier d’export de Letterboxd. Ensuite, la synchronisation suit vos nouveaux ajouts.',
-          open: 'Importer',
+          rowLabel: 'Tous vos films vus',
+          rowHint: 'Letterboxd ne les donne que dans un fichier à télécharger.',
+          open: 'Importer mon fichier',
+          openAgain: 'Importer à nouveau',
+          importedOne: 'Fichier importé le {{date}}, 1 film vu.',
+          imported: 'Fichier importé le {{date}}, {{count}} films vus.',
           title: 'Importer depuis Letterboxd',
           stepExport:
             'Sur Letterboxd, ouvrez vos réglages, onglet « Import & Export », puis « Export Your Data ». Letterboxd vous donne un fichier .zip.',
@@ -1424,11 +1426,10 @@ export const fr = {
         choicesWatchedOn: 'Vu le {{date}}',
         choicesRated: 'Noté {{rating}}',
         connectTitle: 'Importer depuis Letterboxd',
-        connectIntro:
-          'Votre watchlist Letterboxd est recopiée dans Movie Picker. Rien n’est écrit sur Letterboxd, et les films ajoutés à la main ici ne sont jamais touchés.',
-        connectStep1: 'Votre watchlist publique est lue, une fois par jour au maximum.',
-        connectStep2: 'Les films reconnus avec certitude sont ajoutés directement.',
-        connectStep3: 'Les titres ambigus vous sont soumis pour arbitrage.',
+        connectIntro: 'Rien n’est écrit sur Letterboxd. Votre profil doit être public.',
+        connectWatchlist: 'Toute votre watchlist, relue chaque jour.',
+        connectWatched:
+          'Les derniers de votre journal, relus chaque jour. Pour les avoir tous, vous importerez ensuite un fichier.',
         connectSubmit: 'Connecter et importer',
         connectSubmitting: 'Connexion…',
         connectFallbackError: 'Connexion impossible. Réessayez dans un instant.',
@@ -1444,6 +1445,9 @@ export const fr = {
         doneUndecidedListToggle: 'Voir les titres en attente',
         doneFooterNote:
           'Votre watchlist Letterboxd sera relue automatiquement, au maximum une fois par jour. Vous pouvez la resynchroniser à la main depuis les paramètres.',
+        doneFileNote:
+          'Letterboxd ne laisse pas lire les autres films vus. Pour les avoir tous, importez le fichier qu’il vous donne.',
+        doneLater: 'Plus tard',
         doneCta: 'Voir ma liste',
       },
     },
@@ -3513,6 +3517,10 @@ export const fr = {
     countNone: 'Aucun film vu',
     countOne: '{{count}} film vu',
     count: '{{count}} films vus',
+    letterboxdGap: {
+      message: 'Seuls vos derniers films vus sur Letterboxd sont ici.',
+      import: 'Importer le reste',
+    },
     errors: {
       mark: 'Impossible de marquer ce film comme vu.',
       unmark: 'Impossible de retirer ce film de vos films vus.',

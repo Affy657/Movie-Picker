@@ -49,35 +49,34 @@
   color: var(--color-text-muted);
 }
 
-.steps {
+.lists {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1-5);
-  padding: var(--space-3) var(--space-3-5);
+  gap: var(--space-3);
 }
 
-.step {
+.list {
   display: flex;
-  gap: var(--space-2);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  line-height: var(--leading-snug);
+  gap: var(--space-3);
 }
 
-.stepDot {
+.listIcon {
   flex-shrink: 0;
-  width: var(--space-4);
-  height: var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--color-primary-soft);
-  border: 1px solid var(--color-primary);
-  color: var(--color-primary-text);
-  font-size: var(--font-size-3xs);
-  font-weight: var(--font-weight-extrabold);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: var(--leading-none);
+  color: var(--color-text-muted);
+}
+
+.listTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+
+.listDetail {
+  margin: var(--space-0-5) 0 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
 }
 
 .unmatched {

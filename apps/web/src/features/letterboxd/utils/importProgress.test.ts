@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { LetterboxdImports } from '@/features/letterboxd/api/letterboxdApi';
 import { letterboxdImport, letterboxdListReport } from '@/mocks/handlers';
 import { importPercent, importPercentOfList } from './importProgress';
+
+function imports(known: Partial<LetterboxdImports>): LetterboxdImports {
+  return { sync: null, export: null, watchedFileImported: false, ...known };
+}
 
 describe('importProgress', () => {
   it('rounds down, so that 100 % means the end', () => {
@@ -17,11 +22,14 @@ describe('importProgress', () => {
   });
 
   it('follows a list while an import asked for by the member fills it', () => {
-    expect(importPercentOfList({ sync: running, export: null }, 'watchlist')).toBe(25);
-    expect(importPercentOfList({ sync: running, export: null }, 'watched')).toBeNull();
+    expect(importPercentOfList(imports({ sync: running }), 'watchlist')).toBe(25);
+    expect(importPercentOfList(imports({ sync: running }), 'watched')).toBeNull();
     expect(
       importPercentOfList(
-        { sync: letterboxdImport(), export: { ...running, kind: 'export', status: 'waiting' } },
+        imports({
+          sync: letterboxdImport(),
+          export: { ...running, kind: 'export', status: 'waiting' },
+        }),
         'watchlist'
       )
     ).toBe(25);
@@ -29,10 +37,10 @@ describe('importProgress', () => {
 
   it('stays silent during the daily sync, once the import is over, and before the first answer', () => {
     expect(
-      importPercentOfList({ sync: { ...running, automatic: true }, export: null }, 'watchlist')
+      importPercentOfList(imports({ sync: { ...running, automatic: true } }), 'watchlist')
     ).toBeNull();
     expect(
-      importPercentOfList({ sync: { ...running, status: 'succeeded' }, export: null }, 'watchlist')
+      importPercentOfList(imports({ sync: { ...running, status: 'succeeded' } }), 'watchlist')
     ).toBeNull();
     expect(importPercentOfList(undefined, 'watchlist')).toBeNull();
   });

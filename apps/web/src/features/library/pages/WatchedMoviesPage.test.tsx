@@ -308,6 +308,32 @@ describe('WatchedMoviesPage', () => {
     expect(screen.queryByText('Synchronisée avec Letterboxd')).not.toBeInTheDocument();
   });
 
+  it('says that only the latest films came from Letterboxd, and imports the file from there', async () => {
+    let imported = false;
+    server.use(
+      authedUserWith({ letterboxdUsername: 'alice_lb' }),
+      ...createWatchlistHandlers([]),
+      ...createWatchedHandlers(WATCHED),
+      createLetterboxdImportsHandler(() => ({ watchedFileImported: imported }))
+    );
+    const user = userEvent.setup();
+    const { unmount } = renderPage();
+
+    expect(
+      await screen.findByText('Seuls vos derniers films vus sur Letterboxd sont ici.')
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Importer le reste' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Importer depuis Letterboxd' });
+    expect(within(dialog).getByRole('button', { name: 'Choisir le fichier' })).toBeInTheDocument();
+    unmount();
+
+    imported = true;
+    renderPage();
+    await screen.findByText('Synchronisée avec Letterboxd');
+    await titles();
+    expect(screen.queryByText(/^Seuls vos derniers films vus/)).not.toBeInTheDocument();
+  });
+
   it('hides the watched films from the profile through the ⋯ menu', async () => {
     let body: unknown = null;
     server.use(

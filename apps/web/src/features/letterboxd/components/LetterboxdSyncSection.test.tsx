@@ -15,6 +15,7 @@ import {
 } from '@/mocks/handlers';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import AccountPage from '@/app/pages/account/AccountPage';
+import buttonStyles from '@/shared/components/Button.module.css';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import type { components } from '@/shared/api/generated/openapiSchema';
 import { server } from '@/mocks/server';
@@ -313,9 +314,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
     renderAccount();
 
-    expect(
-      await screen.findByText(/Vos derniers ajouts sur Letterboxd arrivent ici/)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Une fois par jour au plus/)).toBeInTheDocument();
     await settledQueries();
     expect(screen.queryByText(/Import terminé/)).not.toBeInTheDocument();
   });
@@ -373,6 +372,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
             ],
             totalOnLetterboxd: 1,
             totalTruncated: 0,
+            partial: false,
             incomplete: false,
             lastSyncAt: null,
             error: null,
@@ -431,6 +431,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
           ],
           totalOnLetterboxd: 1,
           totalTruncated: 0,
+          partial: false,
           incomplete: false,
           lastSyncAt: null,
           error: null,
@@ -521,6 +522,7 @@ describe('LetterboxdSyncSection (MSW)', () => {
             pendingChoices: [],
             totalOnLetterboxd: 1,
             totalTruncated: 0,
+            partial: false,
             incomplete: false,
             lastSyncAt: null,
             error: null,
@@ -650,6 +652,23 @@ describe('LetterboxdSyncSection (MSW)', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it.each([
+    { imported: false, main: 'Importer mon fichier', other: 'Synchroniser maintenant' },
+    { imported: true, main: 'Synchroniser maintenant', other: 'Importer à nouveau' },
+  ])('puts $main forward when the file import is $imported', async ({ imported, main, other }) => {
+    server.use(
+      meHandler({ letterboxdUsername: 'pat_lb' }),
+      createLetterboxdImportsHandler(() => ({ watchedFileImported: imported }))
+    );
+    renderAccount();
+
+    const secondary = await screen.findByRole('button', { name: other });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: main })).toHaveClass(buttonStyles.primary!)
+    );
+    expect(secondary).not.toHaveClass(buttonStyles.primary!);
+  });
+
   describe('what Letterboxd syncs', () => {
     it('shows the À voir and Films vus switches under the username, on by default, with the Letterboxd counts', async () => {
       server.use(
@@ -670,9 +689,11 @@ describe('LetterboxdSyncSection (MSW)', () => {
         'aria-checked',
         'true'
       );
-      expect(screen.getByText('Votre watchlist Letterboxd, 140 titres.')).toBeInTheDocument();
+      expect(screen.getByText('Toute votre watchlist, 140 titres.')).toBeInTheDocument();
       expect(
-        screen.getByText('Vos films vus Letterboxd, avec leur date et votre note. 122 films.')
+        screen.getByText(
+          'Les derniers films de votre journal, avec leur date et votre note. 122 films.'
+        )
       ).toBeInTheDocument();
     });
 
@@ -687,9 +708,11 @@ describe('LetterboxdSyncSection (MSW)', () => {
 
       renderAccount();
 
-      expect(await screen.findByText('Votre watchlist Letterboxd, 1 titre.')).toBeInTheDocument();
+      expect(await screen.findByText('Toute votre watchlist, 1 titre.')).toBeInTheDocument();
       expect(
-        screen.getByText('Vos films vus Letterboxd, avec leur date et votre note. 1 film.')
+        screen.getByText(
+          'Les derniers films de votre journal, avec leur date et votre note. 1 film.'
+        )
       ).toBeInTheDocument();
     });
 

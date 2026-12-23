@@ -37,9 +37,11 @@ import {
   syncErrorMessage,
 } from '@/features/letterboxd/utils/syncReport';
 import { isImportActive } from '@/features/letterboxd/utils/importProgress';
+import { missesWatchedFilms } from '@/features/letterboxd/utils/missingWatchedFilms';
 import type { UserProfile } from '@/features/auth/types';
 import { letterboxdSyncEnabled } from '@/features/letterboxd/utils/letterboxdSync';
 import LetterboxdChoicesModal from './LetterboxdChoicesModal';
+import LetterboxdFileRow from './LetterboxdFileRow';
 import LetterboxdImportProgress from './LetterboxdImportProgress';
 import LetterboxdImportReport from './LetterboxdImportReport';
 import sharedStyles from '@/shared/components/SettingsSection.module.css';
@@ -63,10 +65,13 @@ const SKIPPED_MESSAGE_KEYS: Record<SkippedReason, TranslationKey> = {
 function countedDescription(
   count: number,
   keys: { none: TranslationKey; one: TranslationKey; many: TranslationKey },
+  locale: string,
   t: Translate
 ): string {
   if (count === 0) return t(keys.none);
-  return pluralizeCount(count, keys.one, keys.many, t);
+  return pluralizeCount(count, keys.one, keys.many, t, {
+    count: new Intl.NumberFormat(locale).format(count),
+  });
 }
 
 function SyncTargetRow({
@@ -98,7 +103,7 @@ function SyncTargetRow({
 }
 
 function SyncTargets({ user }: Readonly<{ user: UserProfile }>) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const targets = useLetterboxdSyncTargets();
   return (
     <>
@@ -112,6 +117,7 @@ function SyncTargets({ user }: Readonly<{ user: UserProfile }>) {
             one: 'auth.account.letterboxd.syncWatchlistDescriptionOne',
             many: 'auth.account.letterboxd.syncWatchlistDescription',
           },
+          locale,
           t
         )}
         checked={targets.watchlist}
@@ -127,6 +133,7 @@ function SyncTargets({ user }: Readonly<{ user: UserProfile }>) {
             one: 'auth.account.letterboxd.syncWatchedDescriptionOne',
             many: 'auth.account.letterboxd.syncWatchedDescription',
           },
+          locale,
           t
         )}
         checked={targets.watched}
@@ -308,6 +315,7 @@ export default function LetterboxdSyncSection() {
   );
   const lastSyncAt = user.letterboxdLastSyncAt;
   const showInput = editing || !connected;
+  const fileExpected = missesWatchedFilms(user, imports);
 
   return (
     <Card padding="none" elevation="sm" className={sharedStyles.card}>
@@ -406,6 +414,8 @@ export default function LetterboxdSyncSection() {
 
       {connected && <SyncTargets user={user} />}
 
+      <LetterboxdFileRow imports={imports} expected={fileExpected} />
+
       {connected && (
         <div className={sharedStyles.row}>
           <RefreshCw size={ICON_SIZE.xl} aria-hidden className={sharedStyles.rowIcon} />
@@ -435,7 +445,7 @@ export default function LetterboxdSyncSection() {
           {!running && (
             <Button
               type="button"
-              variant="primary"
+              variant={fileExpected ? 'secondary' : 'primary'}
               onClick={() => void handleSync()}
               disabled={startingSync}
             >

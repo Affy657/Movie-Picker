@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { Clapperboard, Eye } from 'lucide-react';
 import SegmentedRadioGroup from '@/shared/components/SegmentedRadioGroup';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -13,12 +13,14 @@ import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { syncsWithLetterboxd } from '@/features/letterboxd/utils/letterboxdSync';
 import { importPercentOfList } from '@/features/letterboxd/utils/importProgress';
+import { missesWatchedFilms } from '@/features/letterboxd/utils/missingWatchedFilms';
 import { useLetterboxdImports } from '@/features/letterboxd/hooks/useLetterboxdImports';
 import type { ToolbarExtraFilter } from '@/features/movies/hooks/useCollectionToolbar';
 import OwnerRatingBadge, { ProfileCardBadge } from '@/features/movies/components/OwnerRatingBadge';
 import ListMoviesPage, {
   type ListMoviesCardActions,
 } from '@/features/library/components/ListMoviesPage';
+import WatchedGapBanner from '@/features/library/components/WatchedGapBanner';
 import type { WatchlistSortConfig } from '@/features/library/components/WatchlistToolbar';
 import { useWatchlistToggle } from '@/features/library/hooks/useWatchlistToggle';
 import { useCollectionVisibility } from '@/features/library/hooks/useCollectionVisibility';
@@ -30,6 +32,10 @@ import {
   useWatchedMovies,
 } from '@/features/library/hooks/useWatched';
 import { watchedCountLabel } from '@/features/library/utils/watchedCount';
+
+const LetterboxdExportDialog = lazy(
+  () => import('@/features/letterboxd/components/LetterboxdExportDialog')
+);
 
 type SourceScope = 'all' | WatchedSource;
 
@@ -107,6 +113,7 @@ export default function WatchedMoviesPage() {
   const unmarkWatched = useUnmarkWatched();
   const [source, setSource] = useState<SourceScope>('all');
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [importingFile, setImportingFile] = useState(false);
   const scale = user?.ratingScale ?? 'five';
 
   const movies = watchedQuery.data?.items ?? NO_MOVIES;
@@ -162,7 +169,13 @@ export default function WatchedMoviesPage() {
         emptyTitle: t('watched.page.emptyTitle'),
         emptyMessage: t('watched.page.emptyMessage'),
       }}
-      toolbarOptions={{ sorts, scopeFilter }}
+      toolbarOptions={{
+        sorts,
+        scopeFilter,
+        notice: missesWatchedFilms(user, letterboxdImports) ? (
+          <WatchedGapBanner onImport={() => setImportingFile(true)} />
+        ) : null,
+      }}
       card={{
         inWatchlist: (entry) => watchlistToggle.has(entry),
         showListBadge: false,
@@ -188,6 +201,12 @@ export default function WatchedMoviesPage() {
       onAddItem={async (item) => {
         await markWatched.mutateAsync(toTitleSummary(item));
       }}
-    />
+    >
+      {importingFile && (
+        <Suspense fallback={null}>
+          <LetterboxdExportDialog onClose={() => setImportingFile(false)} />
+        </Suspense>
+      )}
+    </ListMoviesPage>
   );
 }

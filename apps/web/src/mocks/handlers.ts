@@ -120,6 +120,7 @@ export function letterboxdListReport(
     pendingChoices: [],
     totalOnLetterboxd: 0,
     totalTruncated: 0,
+    partial: false,
     incomplete: false,
     lastSyncAt: null,
     error: null,
@@ -150,7 +151,12 @@ export function createLetterboxdImportsHandler(
   imports: () => Partial<Schemas['LetterboxdImportsResponse']>
 ) {
   return http.get(`${V1}/users/me/letterboxd-import`, () =>
-    apiJson<'LetterboxdImportsResponse'>({ sync: null, export: null, ...imports() })
+    apiJson<'LetterboxdImportsResponse'>({
+      sync: null,
+      export: null,
+      watchedFileImported: false,
+      ...imports(),
+    })
   );
 }
 

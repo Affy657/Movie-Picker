@@ -292,6 +292,7 @@ interface ListMoviesToolbarOptions<T extends LibraryEntry> {
   sorts?: WatchlistSortConfig;
   scopeFilter?: ToolbarExtraFilter<T> & { control?: ReactNode };
   banner?: ReactNode;
+  notice?: ReactNode;
 }
 
 function letterboxdLine(
@@ -711,6 +712,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
                     />
                   }
                 />
+                {toolbarOptions?.notice}
               </>
             }
             filters={toolbar}

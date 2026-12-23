@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
-import LetterboxdExportSection from '@/features/letterboxd/components/LetterboxdExportSection';
+import LetterboxdFileRow from '@/features/letterboxd/components/LetterboxdFileRow';
+import { useLetterboxdImports } from '@/features/letterboxd/hooks/useLetterboxdImports';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import {
   createLetterboxdConfirmHandler,
@@ -56,7 +57,11 @@ function exportImport(started: Partial<ApiSchemas['LetterboxdImportResponse']>) 
 }
 
 function watchedList(pendingChoices: ApiSchemas['LetterboxdImportRowResponse'][]) {
-  return letterboxdListReport('watched', { added: 59, pendingChoices });
+  return letterboxdListReport('watched', {
+    added: 59,
+    totalOnLetterboxd: 1204,
+    pendingChoices,
+  });
 }
 
 const WATCHLIST_REPORT = letterboxdListReport('watchlist', { added: 1 });
@@ -64,19 +69,24 @@ const WATCHLIST_REPORT = letterboxdListReport('watchlist', { added: 1 });
 const FINISHED = exportImport({
   done: 61,
   total: 61,
+  finishedAt: '2026-12-23T12:00:00Z',
   lists: [watchedList([AMBIGUOUS]), WATCHLIST_REPORT],
 });
 
-function renderSection() {
+function FileRow() {
+  return <LetterboxdFileRow imports={useLetterboxdImports(true)} expected />;
+}
+
+function renderRow() {
   return render(
     <AppTestProviders client={createTestQueryClient()}>
-      <LetterboxdExportSection />
+      <FileRow />
     </AppTestProviders>
   );
 }
 
 async function chooseExport(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Importer' }));
+  await user.click(screen.getByRole('button', { name: 'Importer mon fichier' }));
   const dialog = await screen.findByRole('dialog', { name: 'Importer depuis Letterboxd' });
   await user.upload(
     within(dialog).getByLabelText('Choisir le fichier'),
@@ -85,14 +95,16 @@ async function chooseExport(user: ReturnType<typeof userEvent.setup>) {
   return dialog;
 }
 
-describe('LetterboxdExportSection (MSW)', () => {
+describe('LetterboxdFileRow (MSW)', () => {
   const starts: ApiSchemas['LetterboxdExportStartRequest'][] = [];
   let served: ApiSchemas['LetterboxdImportResponse'] | null = null;
+  let imported = false;
 
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
     starts.length = 0;
     served = null;
+    imported = false;
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () =>
         apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u1', displayName: 'Pat' }))
@@ -108,13 +120,16 @@ describe('LetterboxdExportSection (MSW)', () => {
           { status: 202 }
         );
       }),
-      createLetterboxdImportsHandler(() => ({ export: served }))
+      createLetterboxdImportsHandler(() => ({
+        export: served,
+        watchedFileImported: imported || served?.status === 'succeeded',
+      }))
     );
   });
 
   it('hands the whole export to the server, follows it, then asks about the ambiguous one', async () => {
     const user = userEvent.setup();
-    renderSection();
+    renderRow();
 
     const dialog = await chooseExport(user);
     expect(await within(dialog).findByText('60 films')).toBeInTheDocument();
@@ -168,7 +183,7 @@ describe('LetterboxdExportSection (MSW)', () => {
 
   it('imports only the lists left switched on', async () => {
     const user = userEvent.setup();
-    renderSection();
+    renderRow();
 
     const dialog = await chooseExport(user);
     await user.click(await within(dialog).findByRole('switch', { name: 'Films vus' }));
@@ -179,7 +194,7 @@ describe('LetterboxdExportSection (MSW)', () => {
 
   it('keeps showing the import on the page once its window is closed', async () => {
     const user = userEvent.setup();
-    renderSection();
+    renderRow();
 
     const dialog = await chooseExport(user);
     await within(dialog).findByText('60 films');
@@ -190,22 +205,50 @@ describe('LetterboxdExportSection (MSW)', () => {
     expect(
       await screen.findByText('Vous pouvez quitter la page, l’import continue.')
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Importer' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Importer/ })).not.toBeInTheDocument();
 
     served = FINISHED;
-    expect(await screen.findByText('Import terminé : 60 films ajoutés.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Fichier importé le 23 déc. 2026, 1 204 films vus.')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Importer à nouveau' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Choisir pour 1 film ambigu' }));
     expect(await screen.findByRole('dialog', { name: 'Un titre à confirmer' })).toBeInTheDocument();
   });
 
+  it('tells that Letterboxd only gives the watched films in a file', async () => {
+    renderRow();
+
+    expect(screen.getByText('Tous vos films vus')).toBeInTheDocument();
+    expect(
+      screen.getByText('Letterboxd ne les donne que dans un fichier à télécharger.')
+    ).toBeInTheDocument();
+  });
+
+  it('knows a file imported before its date was kept', async () => {
+    imported = true;
+    renderRow();
+
+    expect(await screen.findByRole('button', { name: 'Importer à nouveau' })).toBeInTheDocument();
+    expect(screen.queryByText(/^Fichier importé/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the plain report for a file imported without its watched films', async () => {
+    served = exportImport({ total: 1, lists: [WATCHLIST_REPORT] });
+    renderRow();
+
+    expect(await screen.findByText('Import terminé : 1 film ajouté.')).toBeInTheDocument();
+    expect(screen.queryByText(/^Fichier importé/)).not.toBeInTheDocument();
+  });
+
   it('says where a broken off import stopped, and lets it run again', async () => {
     served = exportImport({ status: 'failed', done: 40, total: 61 });
-    renderSection();
+    renderRow();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'L’import s’est interrompu à 40 sur 61 films.'
     );
-    expect(screen.getByRole('button', { name: 'Importer' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Importer mon fichier' })).toBeEnabled();
   });
 
   it('says that an import already runs when the server refuses a second one', async () => {
@@ -215,7 +258,7 @@ describe('LetterboxdExportSection (MSW)', () => {
         apiErrorJson(409, 'letterboxd_import_running')
       )
     );
-    renderSection();
+    renderRow();
 
     const dialog = await chooseExport(user);
     await within(dialog).findByText('60 films');
@@ -233,7 +276,7 @@ describe('LetterboxdExportSection (MSW)', () => {
         apiErrorJson(400, 'letterboxd_export_unreadable')
       )
     );
-    renderSection();
+    renderRow();
 
     const dialog = await chooseExport(user);
 

@@ -38,6 +38,7 @@ export function useFollowLetterboxdImport(): (started: LetterboxdImport) => Prom
       queryClient.setQueryData<LetterboxdImports>(queryKeys.letterboxd.imports, (known) => ({
         sync: known?.sync ?? null,
         export: known?.export ?? null,
+        watchedFileImported: known?.watchedFileImported ?? false,
         [started.kind]: started,
       }));
     },

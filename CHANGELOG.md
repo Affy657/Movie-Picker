@@ -12,6 +12,14 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 - **L’import Letterboxd continue sans vous** : la synchronisation et l’import du fichier Letterboxd avancent même si vous fermez la page. L’avancée s’affiche dans la fenêtre d’import, dans les réglages et sous le titre de vos listes. Si un service ne répond plus, l’import reprend tout seul là où il en était.
 
+### Changed
+
+- **Letterboxd : ce qui est importé est enfin dit** : la synchronisation prend toute votre watchlist, mais seulement vos derniers films vus, car Letterboxd ne laisse pas lire les autres. La fenêtre de connexion, les réglages et la page Films vus l’expliquent, et proposent d’importer le fichier qui les contient tous.
+
+### Fixed
+
+- **Vos derniers films vus sur Letterboxd arrivent à nouveau** : depuis la mi-décembre, la synchronisation n’en ajoutait plus aucun.
+
 ## [1.92.1] - 2026-12-23
 
 ### Fixed

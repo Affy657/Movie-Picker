@@ -1,5 +1,4 @@
 import { useTranslation } from '@/shared/i18n';
-import LetterboxdExportSection from '@/features/letterboxd/components/LetterboxdExportSection';
 import LetterboxdSyncSection from '@/features/letterboxd/components/LetterboxdSyncSection';
 import styles from '@/shared/components/SettingsSection.module.css';
 
@@ -15,7 +14,6 @@ export default function AccountLetterboxdPage() {
       </div>
 
       <LetterboxdSyncSection />
-      <LetterboxdExportSection />
     </>
   );
 }

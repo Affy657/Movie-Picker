@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { letterboxdListReport } from '@/mocks/handlers';
+import { t as translate, type TranslationKey } from '@/shared/i18n';
 import type { LetterboxdSyncReport } from '@/features/letterboxd/api/letterboxdApi';
 import {
   listChanged,
+  listChangesText,
   pendingChoicesOf,
   reportedLists,
   syncMeasureOf,
@@ -13,6 +15,9 @@ import {
 function reportOf(lists: LetterboxdSyncReport['lists']): LetterboxdSyncReport {
   return { lists };
 }
+
+const fr = (key: TranslationKey, params?: Record<string, string | number>) =>
+  translate(key, params, 'fr');
 
 const CHOICE = {
   rowIndex: 1,
@@ -60,5 +65,19 @@ describe('syncReport', () => {
     expect(pendingChoicesOf(report)).toEqual([CHOICE]);
     expect(unmatchedTitlesOf(report)).toEqual(['Heat (1995)', 'Ran (1985)']);
     expect(truncatedLists(report).map((list) => list.target)).toEqual(['watchlist']);
+  });
+
+  it.each([
+    ['watchlist', { added: 138 }, 'À voir\u00a0: 138 films ajoutés.'],
+    ['watchlist', { added: 1, removed: 2 }, 'À voir\u00a0: 1 film ajouté, 2 retirés.'],
+    [
+      'watched',
+      { added: 12, partial: true },
+      'Films vus\u00a0: 12 films ajoutés, les derniers de votre journal.',
+    ],
+    ['watched', { partial: true }, 'Films vus\u00a0: 0 films ajoutés.'],
+    ['watched', { added: 12 }, 'Films vus\u00a0: 12 films ajoutés.'],
+  ] as const)('sums up the %s list with %o', (target, changes, text) => {
+    expect(listChangesText(letterboxdListReport(target, changes), fr)).toBe(text);
   });
 });
