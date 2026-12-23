@@ -13,18 +13,18 @@ public sealed class GetUserWatchedMoviesHandler : IGetUserWatchedMoviesHandler
     private const int DefaultTake = 6;
     private const int MaxTake = 1_000;
 
-    private readonly IUserRepository _users;
+    private readonly ShownProfiles _profiles;
     private readonly WatchedHistoryReader _history;
     private readonly ITmdbMovieSearch _tmdb;
     private readonly MoviePickerOptions _options;
 
     public GetUserWatchedMoviesHandler(
-        IUserRepository users,
+        ShownProfiles profiles,
         WatchedHistoryReader history,
         ITmdbMovieSearch tmdb,
         IOptions<MoviePickerOptions> options)
     {
-        _users = users;
+        _profiles = profiles;
         _history = history;
         _tmdb = tmdb;
         _options = options.Value;
@@ -37,7 +37,7 @@ public sealed class GetUserWatchedMoviesHandler : IGetUserWatchedMoviesHandler
         int take,
         CancellationToken ct = default)
     {
-        var user = await PublicProfileGuard.RequirePublicUserAsync(_users, handle, ct);
+        var user = await _profiles.RequireAsync(handle, currentUserId, ct);
         if (!PublicProfileGuard.CanSeeWatched(user, currentUserId))
             throw Errors.WatchedNotFound();
 

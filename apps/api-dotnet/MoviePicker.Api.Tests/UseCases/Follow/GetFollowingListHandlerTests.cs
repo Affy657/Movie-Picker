@@ -1,8 +1,10 @@
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Follow;
+using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Follow;
@@ -15,7 +17,7 @@ public sealed class GetFollowingListHandlerTests
 
     public GetFollowingListHandlerTests()
     {
-        _sut = new GetFollowingListHandler(_follows.Object, _users.Object);
+        _sut = new GetFollowingListHandler(new ShownProfiles(_users.Object, new ListedAdmins([])), _follows.Object, _users.Object);
     }
 
     private static User U(string id, string handle) => new() { Id = id, Handle = handle, DisplayName = handle, IsProfilePublic = true };

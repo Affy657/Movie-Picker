@@ -8,7 +8,7 @@ public interface IAdminAccountRepository
     Task<AdminAccountPage> ListAsync(AdminAccountQuery query, CancellationToken ct = default);
 }
 
-public sealed record AdminAccountPage(IReadOnlyList<AdminAccountSummary> Items, long All, long Guests)
+public sealed record AdminAccountPage(IReadOnlyList<AdminAccountSummary> Items, long All, long Guests, long Suspended)
 {
     public long Members => All - Guests;
 }

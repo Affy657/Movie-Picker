@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.UseCases.SavedLists;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Tests.UseCases.MovieLists;
 using Xunit;
 using static MoviePicker.Api.Tests.UseCases.SavedLists.SavedListTestKit;
@@ -231,6 +232,29 @@ public sealed class SavedProfileListTests
         Assert.Equal(
             (true, (ListSourceUnavailableReason?)ListSourceUnavailableReason.Deleted),
             (listed.Unavailable, listed.UnavailableReason));
+    }
+
+    [Fact]
+    public async Task Save_OfAProfileListOfASuspendedMember_IsNotFound()
+    {
+        var member = await MemberAsync();
+        MemberHasEverything();
+        await _kit.MovieLists.Users.UpdateAsync(member with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
+
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() => _kit.SaveAsync(ListSourceType.MemberProposals, MemberHandle));
+
+        Assert.Equal(ErrorCodes.ListSourceNotFound, ex.Reason);
+    }
+
+    [Fact]
+    public async Task ASavedProfileList_OutlivesTheSuspensionOfItsMember()
+    {
+        var member = await MemberAsync();
+        MemberHasEverything();
+        var saved = await _kit.SaveAsync(ListSourceType.MemberProposals, MemberHandle);
+        await _kit.MovieLists.Users.UpdateAsync(member with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
+
+        Assert.False((await ListedAsync(saved.Id)).Unavailable);
     }
 
     [Fact]

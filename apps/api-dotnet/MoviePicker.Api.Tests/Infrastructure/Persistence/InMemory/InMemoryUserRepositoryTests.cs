@@ -1,6 +1,7 @@
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
@@ -106,6 +107,17 @@ public sealed class InMemoryUserRepositoryTests
         Assert.Equal(
             [(withPhoto.Id, photo.AvatarId), (setAside.Id, "cute")],
             cards.OrderBy(card => card.Handle == "aside").Select(card => (card.Id, card.DisplayedAvatarId)));
+    }
+
+    [Fact]
+    public async Task ListCardsByIdsAsync_SaysWhoIsSuspended()
+    {
+        var active = await _repo.AddAsync(Mk(email: "a@test.local", handle: "active"));
+        var suspended = await _repo.AddAsync(Mk(email: "s@test.local", handle: "suspended") with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
+
+        var cards = await _repo.ListCardsByIdsAsync([active.Id, suspended.Id]);
+
+        Assert.Equal([("active", false), ("suspended", true)], cards.Select(card => (card.Handle!, card.IsSuspended)).Order());
     }
 
     [Fact]
@@ -270,10 +282,11 @@ public sealed class InMemoryUserRepositoryTests
     }
 
     [Fact]
-    public async Task ListPublicProfilesAsync_ExcludesPrivateAndHandleless()
+    public async Task ListPublicProfilesAsync_ExcludesPrivateSuspendedAndHandleless()
     {
         await _repo.AddAsync(Mk(email: "pub@test.local", handle: "publicuser"));
         await _repo.AddAsync(Mk(email: "priv@test.local", handle: "privateuser") with { IsProfilePublic = false });
+        await _repo.AddAsync(Mk(email: "suspended@test.local", handle: "suspended") with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
         await _repo.AddAsync(Mk(email: "none@test.local", handle: ""));
 
         var result = await _repo.ListPublicProfilesAsync(100);
@@ -407,6 +420,15 @@ public sealed class InMemoryUserRepositoryTests
         var found = await _repo.SearchPublicAsync("moreau", 20);
 
         Assert.Empty(found);
+    }
+
+    [Fact]
+    public async Task SearchPublicAsync_ExcludesSuspendedMembers()
+    {
+        var user = Mk(email: "lea@test.local", handle: "lea_m", displayName: "Léa Moreau") with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) };
+        await _repo.AddAsync(user);
+
+        Assert.Empty(await _repo.SearchPublicAsync("moreau", 20));
     }
 
     [Fact]

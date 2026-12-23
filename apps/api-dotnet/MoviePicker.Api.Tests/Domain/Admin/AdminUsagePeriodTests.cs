@@ -26,6 +26,17 @@ public sealed class AdminUsagePeriodTests
         Assert.Equal(new DateTimeOffset(2026, 7, 14, 22, 0, 0, TimeSpan.Zero), period.To);
     }
 
+    [Fact]
+    public void Before_IsAsLongAsWhatHasElapsed_AndEndsWhereThePeriodStarts()
+    {
+        var now = new DateTimeOffset(2026, 12, 21, 18, 0, 0, TimeSpan.Zero);
+
+        var (from, to) = AdminUsagePeriod.LastDays(7, now).Before(now);
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 8, 4, 0, 0, TimeSpan.Zero), from);
+        Assert.Equal(new DateTimeOffset(2026, 12, 14, 23, 0, 0, TimeSpan.Zero), to);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(91)]

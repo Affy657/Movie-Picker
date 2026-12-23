@@ -12,6 +12,13 @@
   gap: var(--space-2);
 }
 
+.headerRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .title {
   composes: pageTitle from '@/shared/components/typography.module.css';
   margin: 0;
@@ -77,9 +84,14 @@
   }
 }
 
+.period > * {
+  min-width: var(--space-12);
+  padding: var(--space-1) var(--space-3);
+}
+
 .figures {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--color-border-subtle);
@@ -99,6 +111,12 @@
   border-left: 1px solid var(--color-border-subtle);
 }
 
+.figureLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
 .figureValue {
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
@@ -114,9 +132,22 @@
   color: var(--color-text);
 }
 
-.figureSub {
-  font-size: var(--font-size-xs);
-  line-height: var(--leading-snug);
+.gap {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.gapUp {
+  color: var(--color-success);
+}
+
+.gapDown {
+  color: var(--color-error);
+}
+
+.gapSame {
   color: var(--color-text-muted);
 }
 
@@ -181,22 +212,30 @@
   gap: var(--space-3);
 }
 
-.search {
-  max-width: var(--container-sm);
+.accountTabs {
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.filters {
+.searchRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
-.sorting {
+.search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.orderMenu {
+  position: relative;
+  flex: none;
+}
+
+.accountPanel {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-left: auto;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .accountList {
@@ -253,7 +292,7 @@
 
 .entry {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
   gap: var(--space-4);
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border-subtle);
@@ -281,6 +320,18 @@
   color: var(--color-text);
 }
 
+.entryTarget {
+  composes: expanded from '@/shared/components/tapTarget.module.css';
+  color: var(--color-primary-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .entryTarget:hover {
+    text-decoration: underline;
+  }
+}
+
 .entryDetail {
   margin: 0;
   font-size: var(--font-size-sm);
@@ -294,6 +345,20 @@
   line-height: var(--leading-snug);
   color: var(--color-text-subtle);
   overflow-wrap: anywhere;
+}
+
+.traceChevron {
+  transition: rotate var(--duration-base) var(--ease-default);
+}
+
+[aria-expanded='true'] > .traceChevron {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traceChevron {
+    transition: none;
+  }
 }
 
 .todoList {
@@ -404,20 +469,17 @@
   gap: var(--space-2);
 }
 
-.todoEmpty {
+.todoNothing {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--color-border-subtle);
-  border-bottom: 1px solid var(--color-border-subtle);
   font-size: var(--font-size-sm);
   line-height: var(--leading-snug);
   color: var(--color-text-muted);
 }
 
-.todoEmptyIcon {
+.todoNothingIcon {
   flex: none;
   color: var(--color-success);
 }
@@ -507,12 +569,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .figure:nth-child(3) {
+  .figure:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .figure:nth-child(even) {
     padding-left: 0;
     border-left: none;
   }
 
-  .figure:nth-child(n + 3) {
+  .figure:nth-child(n + 2) {
     border-top: 1px solid var(--color-border-subtle);
   }
 
@@ -525,8 +591,8 @@
     font-size: var(--font-size-xs);
   }
 
-  .sorting {
-    margin-left: 0;
+  .accountTabs [role='tab'] {
+    padding-inline: var(--space-1);
   }
 
   .accountRow {
@@ -580,7 +646,11 @@
   }
 
   .entry {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-1);
+  }
+
+  .entryWhen {
+    grid-column: 1 / -1;
   }
 }

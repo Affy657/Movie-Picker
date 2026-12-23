@@ -39,6 +39,8 @@ public sealed class GetAdminUsageHandlerTests
             ],
             AccountsTotal = 120,
             AccountsCreated = 12,
+            Members = new AdminUsageMembers(Active: 14, Created: 8),
+            Previous = new AdminUsagePrevious(MembersCreated: 6, EventsCreated: 13, Arrivals: 20, Ratings: 31),
             EventsCreated = 9,
             EventsFinished = 5,
             Arrivals = 20,
@@ -51,9 +53,10 @@ public sealed class GetAdminUsageHandlerTests
 
         Assert.True(report.HasCounts);
         Assert.Equal((120L, 12L), (report.Accounts.Total, report.Accounts.CreatedInPeriod));
-        Assert.Equal((9L, 5L), (report.Events.CreatedInPeriod, report.Events.FinishedInPeriod));
-        Assert.Equal((20L, 15L), (report.Arrivals.Count, report.Arrivals.People));
-        Assert.Equal((40L, 6L), (report.Ratings.Count, report.Ratings.People));
+        Assert.Equal((14L, 8L, 6L), (report.Members.ActiveInPeriod, report.Members.CreatedInPeriod, report.Members.CreatedInPreviousPeriod));
+        Assert.Equal((9L, 5L, 13L), (report.Events.CreatedInPeriod, report.Events.FinishedInPeriod, report.Events.CreatedInPreviousPeriod));
+        Assert.Equal((20L, 15L, 20L), (report.Arrivals.Count, report.Arrivals.People, report.Arrivals.PreviousCount));
+        Assert.Equal((40L, 6L, 31L), (report.Ratings.Count, report.Ratings.People, report.Ratings.PreviousCount));
         Assert.Equal(
             [("opened_by_visitor", "browser", 42L), ("opened_by_visitor_joinable", "browser", 40L), ("prompt_register", "browser", 0L), ("signed_up_from_event", "server", 0L), ("joined_new_account", "server", 7L)],
             report.Funnel.Select(step => (step.Step, step.Source, step.Value)));

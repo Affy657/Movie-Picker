@@ -4,6 +4,7 @@ using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Profile;
@@ -41,7 +42,7 @@ public sealed class GetPublicProfileHandlerTests
         follows.Setup(x => x.IsFollowingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
         var handler = new GetPublicProfileHandler(
-            users.Object,
+            new ShownProfiles(users.Object, new ListedAdmins([])),
             follows.Object,
             (watchlist ?? new Mock<IWatchlistRepository>()).Object);
         return (users, follows, handler);

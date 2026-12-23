@@ -39,6 +39,15 @@ public sealed class MongoUserNotificationRepository : IUserNotificationRepositor
         return (int)count;
     }
 
+    public async Task<bool> HasUnreadAsync(string userId, UserNotificationType type, CancellationToken ct = default)
+    {
+        var count = await _collection.CountDocumentsAsync(
+            x => x.UserId == userId && x.Type == (int)type && !x.IsRead && !x.IsWithheld,
+            new CountOptions { Limit = 1 },
+            ct);
+        return count > 0;
+    }
+
     public async Task MarkAllReadAsync(string userId, CancellationToken ct = default)
     {
         var update = Builders<UserNotificationDocument>.Update.Set(x => x.IsRead, true);

@@ -189,28 +189,37 @@ La route porte l'identifiant d'un objet créé par le propriétaire. Un autre me
 
 ## Profils
 
-Le propriétaire est celui du profil demandé. Un profil privé répond `404` à tous sur son adresse publique, son propriétaire compris : lui passe par `/users/me`.
+Le propriétaire est celui du profil demandé. Un profil privé répond `404` à tous sur son adresse publique, son propriétaire compris : lui passe par `/users/me`. Le profil d'un membre suspendu ne répond qu'à un administrateur ; ses listes publiques restent lisibles.
 
 | Route | Cas | Visiteur | Invité | Membre | Propriétaire | Admin |
 |---|---|---|---|---|---|---|
 | `GET /api/v1/users/{handle}` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/stats` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/stats` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/stats` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/watched-movies` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/watched-movies` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/watched-movies` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/proposed-movies` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/proposed-movies` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/proposed-movies` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/watchlist` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/watchlist` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/watchlist` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/following` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/following` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/following` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/followers` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/followers` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/followers` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/lists` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/lists` | membre suspendu | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists/{listId}` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists/{listId}` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/lists/{listId}` | membre suspendu | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists/{listId}` | liste privée | 404 | 404 | 404 | 404 | 404 |
 | `POST /api/v1/users/{handle}/lists/{listId}/copy` | profil public | 401 | 403 | oui | oui | oui |
 | `POST /api/v1/users/{handle}/lists/{listId}/copy` | profil privé | 401 | 403 | 404 | 404 | 404 |

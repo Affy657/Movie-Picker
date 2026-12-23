@@ -12,27 +12,21 @@ public static class PasskeyNames
         if (!string.IsNullOrWhiteSpace(passkey.Name))
             return passkey.Name;
 
-        var english = language == CatalogLanguage.English;
-        return AuthenticatorName(passkey.Authenticator, english) ?? (passkey.Browser, passkey.OperatingSystem) switch
+        var labels = SecurityAlertEmailFactory.LabelsIn(language);
+        return AuthenticatorName(passkey.Authenticator, labels) ?? (passkey.Browser, passkey.OperatingSystem) switch
         {
-            ({ } browser, { } system) => Fill(
-                english ? ServerCopy.English.SecurityAlert.PasskeyOnSystem : ServerCopy.SecurityEmail.PasskeyOnSystem, browser, system),
-            ({ } browser, null) => Fill(
-                english ? ServerCopy.English.SecurityAlert.PasskeyInBrowser : ServerCopy.SecurityEmail.PasskeyInBrowser, browser),
-            _ => english ? ServerCopy.English.SecurityAlert.PlainPasskey : ServerCopy.SecurityEmail.PlainPasskey
+            ({ } browser, { } system) => Fill(labels.PasskeyOnSystem, browser, system),
+            ({ } browser, null) => Fill(labels.PasskeyInBrowser, browser),
+            _ => SecurityLabels.Passkey
         };
     }
 
-    private static string? AuthenticatorName(PasskeyAuthenticator authenticator, bool english) => authenticator switch
+    private static string? AuthenticatorName(PasskeyAuthenticator authenticator, SecurityLabels labels) => authenticator switch
     {
-        PasskeyAuthenticator.ICloudKeychain =>
-            english ? ServerCopy.English.SecurityAlert.ICloudKeychain : ServerCopy.SecurityEmail.ICloudKeychain,
-        PasskeyAuthenticator.GooglePasswordManager =>
-            english ? ServerCopy.English.SecurityAlert.GoogleManager : ServerCopy.SecurityEmail.GoogleManager,
-        PasskeyAuthenticator.ChromeOnMac =>
-            english ? ServerCopy.English.SecurityAlert.ChromeOnMac : ServerCopy.SecurityEmail.ChromeOnMac,
-        PasskeyAuthenticator.MicrosoftPasswordManager =>
-            english ? ServerCopy.English.SecurityAlert.MicrosoftManager : ServerCopy.SecurityEmail.MicrosoftManager,
+        PasskeyAuthenticator.ICloudKeychain => labels.ICloudKeychain,
+        PasskeyAuthenticator.GooglePasswordManager => labels.GoogleManager,
+        PasskeyAuthenticator.ChromeOnMac => labels.ChromeOnMac,
+        PasskeyAuthenticator.MicrosoftPasswordManager => labels.MicrosoftManager,
         PasskeyAuthenticator.WindowsHello => "Windows Hello",
         PasskeyAuthenticator.OnePassword => "1Password",
         PasskeyAuthenticator.Bitwarden => "Bitwarden",

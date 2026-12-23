@@ -54,9 +54,16 @@ public sealed class ListAdminAccountsHandler : IListAdminAccountsHandler
             {
                 AdminAccountKind.Members => page.Members,
                 AdminAccountKind.Guests => page.Guests,
+                AdminAccountKind.Suspended => page.Suspended,
                 _ => page.All
             },
-            Counts = new AdminAccountCountsResponse { All = page.All, Members = page.Members, Guests = page.Guests },
+            Counts = new AdminAccountCountsResponse
+            {
+                All = page.All,
+                Members = page.Members,
+                Guests = page.Guests,
+                Suspended = page.Suspended
+            },
             NextCursor = page.Items.Count > limit ? CursorAfter(items[^1], sort).Encode() : null
         };
     }

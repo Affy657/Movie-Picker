@@ -74,7 +74,8 @@ public sealed class MongoUserRepository : IUserRepository
             .Include(x => x.IsProfilePublic)
             .Include(x => x.DisplayName)
             .Include(x => x.AccentColor)
-            .Include(x => x.AvatarFrame);
+            .Include(x => x.AvatarFrame)
+            .Include(x => x.Suspension);
         var docs = await _collection.Find(filter).Project<UserDocument>(card).ToListAsync(ct);
         return docs.ConvertAll(d => new UserCard(
             d.Id,
@@ -83,7 +84,8 @@ public sealed class MongoUserRepository : IUserRepository
             d.IsProfilePublic ?? true,
             d.DisplayName,
             UserDocumentMapper.ParseAccent(d.AccentColor),
-            UserDocumentMapper.ParseAvatarFrame(d.AvatarFrame)));
+            UserDocumentMapper.ParseAvatarFrame(d.AvatarFrame),
+            d.Suspension is not null));
     }
 
     public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
@@ -200,6 +202,7 @@ public sealed class MongoUserRepository : IUserRepository
         var clauses = new List<FilterDefinition<UserDocument>>
         {
             Builders<UserDocument>.Filter.Ne(x => x.IsProfilePublic, false),
+            Builders<UserDocument>.Filter.Eq(x => x.Suspension, null),
             Builders<UserDocument>.Filter.Ne(x => x.Handle, null),
             Builders<UserDocument>.Filter.Ne(x => x.Handle, string.Empty),
             Builders<UserDocument>.Filter.Or(
@@ -465,6 +468,7 @@ public sealed class MongoUserRepository : IUserRepository
     {
         var filter = Builders<UserDocument>.Filter.And(
             Builders<UserDocument>.Filter.Ne(x => x.IsProfilePublic, false),
+            Builders<UserDocument>.Filter.Eq(x => x.Suspension, null),
             Builders<UserDocument>.Filter.Ne(x => x.Handle, null),
             Builders<UserDocument>.Filter.Ne(x => x.Handle, string.Empty));
         IFindFluent<UserDocument, UserDocument> find =
