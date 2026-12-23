@@ -56,6 +56,16 @@ public sealed class CatalogWarmPassTests
     }
 
     [Fact]
+    public void CatalogQueries_CoverTheGenresTheHomePutsForward()
+    {
+        var genres = CatalogWarmPass.CatalogQueries()
+            .Where(q => q is { Section: MovieShowcaseSections.Trending, GenreIds.Count: > 0 })
+            .Select(q => Assert.Single(q.GenreIds!));
+
+        Assert.Equal([28, 35, 53, 18, 27, 16], genres);
+    }
+
+    [Fact]
     public async Task RunAsync_RefreshesEverySectionAndTheCollections()
     {
         _showcase.Setup(s => s.RefreshAsync(It.IsAny<MovieShowcaseQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);

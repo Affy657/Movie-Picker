@@ -65,6 +65,7 @@ public static class MovieShowcaseCatalog
     private const int AnimationGenreId = 16;
     private const int ComedyGenreId = 35;
     private const int CrimeGenreId = 80;
+    private const int DramaGenreId = 18;
     private const int FamilyGenreId = 10_751;
     private const int FantasyGenreId = 14;
     private const int HorrorGenreId = 27;
@@ -98,6 +99,9 @@ public static class MovieShowcaseCatalog
             ["canal-plus"] = 381,
             ["apple-tv-plus"] = 350,
         };
+
+    public static IReadOnlyList<int> HomeGenreIds { get; } =
+        [ActionGenreId, ComedyGenreId, ThrillerGenreId, DramaGenreId, HorrorGenreId, AnimationGenreId];
 
     public static IReadOnlyList<string> ProviderKeys { get; } = [.. ProviderIds.Keys];
 

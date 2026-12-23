@@ -31,9 +31,7 @@ public sealed class GetMovieShowcaseHandlerTests
 
     public GetMovieShowcaseHandlerTests() => GivenEnrichment(new TmdbMovieEnrichment(7.5, [], null, 120));
 
-    private void GivenEnrichment(TmdbMovieEnrichment? enrichment) =>
-        _tmdb.Setup(t => t.GetEnrichmentAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<string>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(enrichment);
+    private void GivenEnrichment(TmdbMovieEnrichment? enrichment) => _tmdb.GivenEnrichments(_ => enrichment);
 
     private static readonly MoviePickerOptions DefaultOptions = new();
 
@@ -925,11 +923,30 @@ public sealed class GetMovieShowcaseHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_ReadsTheRuntimesOfTheRowInOneCall()
+    {
+        _tmdb.Setup(t => t.GetTrendingMoviesAsync(It.IsAny<int>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>())).ReturnsAsync(Items(30));
+
+        var result = await Build().HandleAsync(new MovieShowcaseQuery(MovieShowcaseSections.Trending));
+
+        Assert.Equal(DefaultOptions.MovieShowcaseEnrichedCount, result.Items.Count(item => item.RuntimeMinutes == 120));
+        _tmdb.Verify(
+            t => t.GetEnrichmentsAsync(
+                It.Is<IReadOnlyCollection<(int TmdbId, MovieMediaType MediaType)>>(films => films.Count == DefaultOptions.MovieShowcaseEnrichedCount),
+                It.IsAny<string>(),
+                It.IsAny<CatalogLanguage>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        _tmdb.Verify(
+            t => t.GetEnrichmentAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<string>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task RefreshAsync_ASingleEnrichmentMissing_DoesNotPublishTheSection()
     {
         _tmdb.Setup(t => t.GetTrendingMoviesAsync(It.IsAny<int>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>())).ReturnsAsync(Items(3));
-        _tmdb.Setup(t => t.GetEnrichmentAsync(2, MovieMediaType.Movie, It.IsAny<string>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((TmdbMovieEnrichment?)null);
+        _tmdb.GivenEnrichments(id => id == 2 ? null : new TmdbMovieEnrichment(7.5, [], null, 120));
 
         var refreshed = await Build().RefreshAsync(new MovieShowcaseQuery(MovieShowcaseSections.Trending));
 
@@ -1017,7 +1034,11 @@ public sealed class GetMovieShowcaseHandlerTests
             "Le Voyage de Chihiro",
             Assert.Single((await shared.TryGetAsync<IReadOnlyList<MovieShowcaseItemResponse>>("showcase-v2:fr-FR:trending:-:-:-:-:-"))!.Value).Title);
         _tmdb.Verify(
-            t => t.GetEnrichmentAsync(129, MovieMediaType.Movie, It.IsAny<string>(), CatalogLanguage.English, It.IsAny<CancellationToken>()),
+            t => t.GetEnrichmentsAsync(
+                It.Is<IReadOnlyCollection<(int TmdbId, MovieMediaType MediaType)>>(films => films.Contains(new ValueTuple<int, MovieMediaType>(129, MovieMediaType.Movie))),
+                It.IsAny<string>(),
+                CatalogLanguage.English,
+                It.IsAny<CancellationToken>()),
             Times.Once);
     }
 

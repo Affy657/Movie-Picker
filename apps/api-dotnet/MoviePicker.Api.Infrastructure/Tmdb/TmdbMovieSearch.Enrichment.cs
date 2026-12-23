@@ -43,7 +43,10 @@ public sealed partial class TmdbMovieSearch
             return shared.Value;
         }
 
-        return await FetchEnrichmentThroughCachesAsync(tmdbId, mediaType, catalog, cacheKey, ct).ConfigureAwait(false);
+        var fresh = await FetchEnrichmentOnceAsync(tmdbId, mediaType, catalog, cacheKey, ct).ConfigureAwait(false);
+        if (fresh is not null)
+            await ShareEnrichmentsAsync(new Dictionary<string, TmdbMovieEnrichment> { [cacheKey] = fresh }).ConfigureAwait(false);
+        return fresh;
     }
 
     public async Task<IReadOnlyDictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>> GetEnrichmentsAsync(
@@ -94,15 +97,26 @@ public sealed partial class TmdbMovieSearch
 
         var budget = Math.Clamp(_options.TmdbBatchEnrichmentMaxFetch, 1, MaxBatchEnrichmentFetch);
         var parallel = Math.Clamp(_options.TmdbListEnrichmentMaxParallelism, 1, 16);
-        await Parallel.ForEachAsync(
-                toFetch.Take(budget),
-                new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = ct },
-                async (miss, c) =>
-                {
-                    result[(miss.TmdbId, miss.MediaType)] = await FetchEnrichmentThroughCachesAsync(
-                        miss.TmdbId, miss.MediaType, catalog, miss.CacheKey, c).ConfigureAwait(false);
-                })
-            .ConfigureAwait(false);
+        var fetched = new ConcurrentDictionary<string, TmdbMovieEnrichment>();
+        try
+        {
+            await Parallel.ForEachAsync(
+                    toFetch.Take(budget),
+                    new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = ct },
+                    async (miss, c) =>
+                    {
+                        var fresh = await FetchEnrichmentOnceAsync(
+                            miss.TmdbId, miss.MediaType, catalog, miss.CacheKey, c).ConfigureAwait(false);
+                        result[(miss.TmdbId, miss.MediaType)] = fresh;
+                        if (fresh is not null)
+                            fetched[miss.CacheKey] = fresh;
+                    })
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            await ShareEnrichmentsAsync(fetched).ConfigureAwait(false);
+        }
         return result;
     }
 
@@ -126,7 +140,7 @@ public sealed partial class TmdbMovieSearch
         return boxed is TmdbUnavailableMarker;
     }
 
-    private async Task<TmdbMovieEnrichment?> FetchEnrichmentThroughCachesAsync(
+    private async Task<TmdbMovieEnrichment?> FetchEnrichmentOnceAsync(
         int tmdbId,
         MovieMediaType mediaType,
         EnrichmentCatalog catalog,
@@ -135,17 +149,17 @@ public sealed partial class TmdbMovieSearch
     {
         ct.ThrowIfCancellationRequested();
         return await _singleFlight
-            .RunAsync(cacheKey, () => FetchAndStoreEnrichmentAsync(tmdbId, mediaType, catalog, cacheKey), ct)
+            .RunAsync(cacheKey, () => FetchOrMarkUnavailableAsync(tmdbId, mediaType, catalog, cacheKey), ct)
             .ConfigureAwait(false);
     }
 
-    private async Task<TmdbMovieEnrichment?> FetchAndStoreEnrichmentAsync(
+    private async Task<TmdbMovieEnrichment?> FetchOrMarkUnavailableAsync(
         int tmdbId,
         MovieMediaType mediaType,
         EnrichmentCatalog catalog,
         string cacheKey)
     {
-        var fresh = await TryFetchAndStoreEnrichmentAsync(tmdbId, mediaType, catalog, cacheKey).ConfigureAwait(false);
+        var fresh = await TryFetchEnrichmentAsync(tmdbId, mediaType, catalog, cacheKey).ConfigureAwait(false);
         if (fresh is null)
             _cache.Set(
                 cacheKey,
@@ -166,39 +180,54 @@ public sealed partial class TmdbMovieSearch
 
         var catalog = new EnrichmentCatalog(WatchRegion.Of(region), language);
         var parallel = Math.Clamp(_options.TmdbListEnrichmentMaxParallelism, 1, 16);
-        await Parallel.ForEachAsync(
-                keys.Distinct(),
-                new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = ct },
-                async (key, _) =>
-                {
-                    var cacheKey = EnrichmentCacheKey(key.TmdbId, key.MediaType, catalog);
-                    var fresh = await _singleFlight
-                        .RunAsync(
-                            "refresh:" + cacheKey,
-                            () => TryFetchAndStoreEnrichmentAsync(key.TmdbId, key.MediaType, catalog, cacheKey),
-                            ct)
-                        .ConfigureAwait(false);
-                    if (fresh is not null)
+        var fetched = new ConcurrentDictionary<string, TmdbMovieEnrichment>();
+        try
+        {
+            await Parallel.ForEachAsync(
+                    keys.Distinct(),
+                    new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = ct },
+                    async (key, _) =>
+                    {
+                        var cacheKey = EnrichmentCacheKey(key.TmdbId, key.MediaType, catalog);
+                        var fresh = await _singleFlight
+                            .RunAsync(
+                                "refresh:" + cacheKey,
+                                () => TryFetchEnrichmentAsync(key.TmdbId, key.MediaType, catalog, cacheKey),
+                                ct)
+                            .ConfigureAwait(false);
+                        if (fresh is null)
+                            return;
                         result[key] = fresh;
-                })
-            .ConfigureAwait(false);
+                        fetched[cacheKey] = fresh;
+                    })
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            await ShareEnrichmentsAsync(fetched).ConfigureAwait(false);
+        }
         return result;
     }
 
-    private async Task<TmdbMovieEnrichment?> TryFetchAndStoreEnrichmentAsync(
+    private TimeSpan EnrichmentTtl() => TimeSpan.FromHours(Math.Clamp(_options.TmdbEnrichmentCacheHours, 1, 168));
+
+    private Task ShareEnrichmentsAsync(IReadOnlyDictionary<string, TmdbMovieEnrichment> enrichments) =>
+        _sharedCache.SetManyWithinCapacityAsync(
+            enrichments,
+            EnrichmentTtl(),
+            _options.TmdbEnrichmentSharedCacheMaxEntries,
+            CancellationToken.None);
+
+    private async Task<TmdbMovieEnrichment?> TryFetchEnrichmentAsync(
         int tmdbId,
         MovieMediaType mediaType,
         EnrichmentCatalog catalog,
         string cacheKey)
     {
-        var ttl = TimeSpan.FromHours(Math.Clamp(_options.TmdbEnrichmentCacheHours, 1, 168));
         try
         {
             var fresh = await FetchEnrichmentUncachedAsync(tmdbId, mediaType, catalog, CancellationToken.None).ConfigureAwait(false);
-            _cache.Set(cacheKey, fresh, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = ttl, Size = 1 });
-            await _sharedCache
-                .SetWithinCapacityAsync(cacheKey, fresh, ttl, _options.TmdbEnrichmentSharedCacheMaxEntries, CancellationToken.None)
-                .ConfigureAwait(false);
+            _cache.Set(cacheKey, fresh, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = EnrichmentTtl(), Size = 1 });
             return fresh;
         }
         catch (Exception ex) when (

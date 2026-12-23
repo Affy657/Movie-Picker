@@ -13,4 +13,10 @@ public interface ISharedCache
     Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken ct = default);
 
     Task SetWithinCapacityAsync<T>(string key, T value, TimeSpan ttl, long maxEntries, CancellationToken ct = default);
+
+    Task SetManyWithinCapacityAsync<T>(
+        IReadOnlyDictionary<string, T> values,
+        TimeSpan ttl,
+        long maxEntries,
+        CancellationToken ct = default);
 }

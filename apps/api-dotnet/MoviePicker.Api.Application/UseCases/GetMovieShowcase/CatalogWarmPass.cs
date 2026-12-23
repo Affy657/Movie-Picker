@@ -36,6 +36,7 @@ public sealed class CatalogWarmPass : ICatalogWarmPass
         new(MovieShowcaseSections.NowPlaying),
         new(MovieShowcaseSections.MostProposed),
         .. MovieShowcaseCatalog.ThemeKeys.Select(theme => new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: theme)),
+        .. MovieShowcaseCatalog.HomeGenreIds.Select(genre => new MovieShowcaseQuery(MovieShowcaseSections.Trending, GenreIds: [genre])),
         .. MovieShowcaseCatalog.ProviderKeys.Select(provider => new MovieShowcaseQuery(MovieShowcaseSections.Provider, Provider: provider)),
     ];
 
