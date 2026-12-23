@@ -14,6 +14,8 @@ public interface IAdminAlerts
     Task AccountCreatedAsync(User account, CancellationToken ct = default);
 
     Task NotificationAbandonedAsync(string queuedId, string? eventTitle, CancellationToken ct = default);
+
+    Task ModerationEmailFailedAsync(User recipient, string notice, CancellationToken ct = default);
 }
 
 public sealed class AdminAlerts : IAdminAlerts
@@ -90,6 +92,13 @@ public sealed class AdminAlerts : IAdminAlerts
                 WaitsForThePreviousOneToBeRead = true
             },
             ct);
+
+    public Task ModerationEmailFailedAsync(User recipient, string notice, CancellationToken ct = default)
+    {
+        var failure = $"{notice}:{recipient.Id}:{_clock.GetUtcNow().ToUnixTimeMilliseconds()}";
+        var push = ServerCopy.Push.ModerationEmailFailed(recipient.Handle);
+        return AlertAsync(new Alert(UserNotificationType.ModerationEmailFailed, failure, push, "moderation-email-failed") { Actor = recipient }, ct);
+    }
 
     private async Task AlertAsync(Alert alert, CancellationToken ct)
     {

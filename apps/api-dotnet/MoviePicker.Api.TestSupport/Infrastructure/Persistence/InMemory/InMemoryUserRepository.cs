@@ -412,6 +412,7 @@ public sealed class InMemoryUserRepository : IUserRepository
             Id = id,
             Email = email,
             EmailVerifiedAt = user.EmailVerifiedAt,
+            PendingEmail = user.PendingEmail,
             PasswordHash = user.PasswordHash,
             DisplayName = user.DisplayName,
             Identities = user.Identities,

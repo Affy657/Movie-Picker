@@ -8,6 +8,7 @@ using MoviePicker.Api.Application.UseCases.Auth.PasswordReset;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 using MsOptions = Microsoft.Extensions.Options.Options;
 
@@ -100,6 +101,7 @@ public sealed class RequestPasswordResetHandlerTests
             users.Object,
             tokens.Object,
             emailSender.Object,
+            new ListedAdmins([]),
             ConfigureOptions("https://www.movie-picker.fr"),
             quota,
             clock,
@@ -168,8 +170,9 @@ public sealed class RequestPasswordResetHandlerTests
         TimeProvider clock,
         ILogger<RequestPasswordResetHandler> logger,
         string publicWebBaseUrl = "https://www.movie-picker.fr",
-        ISharedQuota? quota = null) =>
-        new(users, tokens, emailSender, ConfigureOptions(publicWebBaseUrl), quota ?? new RecordingSharedQuota(), clock, logger);
+        ISharedQuota? quota = null,
+        params string[] admins) =>
+        new(users, tokens, emailSender, new ListedAdmins([.. admins]), ConfigureOptions(publicWebBaseUrl), quota ?? new RecordingSharedQuota(), clock, logger);
 
     private static (Mock<IUserRepository> Users, Mock<IPasswordResetTokenRepository> Tokens, Mock<IEmailSender> Sender) KnownAccount(User user)
     {
@@ -182,6 +185,30 @@ public sealed class RequestPasswordResetHandlerTests
             .Setup(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((PasswordResetToken t, CancellationToken _) => t with { Id = "tok" });
         return (users, tokens, new Mock<IEmailSender>());
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task HandleAsync_AccountWithAPasskey_WarnsItWillBeRemovedExceptForAnAdmin(bool admin, bool warned)
+    {
+        var user = SampleUser() with { Passkeys = [new Passkey { Id = "phone" }] };
+        var (users, tokens, sender) = KnownAccount(user);
+        EmailMessage? sent = null;
+        sender.Setup(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .Callback<EmailMessage, CancellationToken>((message, _) => sent = message)
+            .Returns(Task.CompletedTask);
+        var handler = CreateHandler(
+            users.Object,
+            tokens.Object,
+            sender.Object,
+            new FakeTimeProvider(TestEpoch),
+            new CapturingLogger<RequestPasswordResetHandler>(),
+            admins: admin ? [user.Id] : []);
+
+        await handler.HandleAsync(new PasswordResetRequest { Email = user.Email }, clientIp: null, userAgent: null);
+
+        Assert.Equal(warned, sent!.TextBody.Contains("vos passkeys seront retirées", StringComparison.Ordinal));
     }
 
     [Fact]

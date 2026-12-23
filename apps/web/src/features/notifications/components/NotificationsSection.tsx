@@ -49,6 +49,7 @@ const PREF_LABEL_KEYS: Readonly<Record<NotificationTypeKey, TranslationKey>> = {
   photoreported: 'notifications.prefPhotoReported',
   notificationfailed: 'notifications.prefNotificationFailed',
   accountcreated: 'notifications.prefAccountCreated',
+  moderationemailfailed: 'notifications.prefModerationEmailFailed',
 };
 
 interface PrefGroup {
@@ -92,7 +93,7 @@ const PREF_GROUPS: readonly PrefGroup[] = [
 
 const ADMIN_PREF_GROUP: PrefGroup = {
   legendKey: 'notifications.groupAdmin',
-  types: ['photoreported', 'notificationfailed', 'accountcreated'],
+  types: ['photoreported', 'notificationfailed', 'accountcreated', 'moderationemailfailed'],
 };
 
 function NotificationsUnsupported() {

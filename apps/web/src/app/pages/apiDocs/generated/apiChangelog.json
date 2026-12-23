@@ -1,5 +1,30 @@
 [
   {
+    "version": "1.93.0",
+    "date": "2026-12-23",
+    "addedRoutes": [
+      "DELETE /api/v1/auth/me/email-change",
+      "POST /api/v1/auth/me/email-change",
+      "POST /api/v1/auth/me/email-change/resend"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "ExportedProfile",
+        "fields": [
+          "pendingEmail"
+        ]
+      },
+      {
+        "schema": "UserProfileResponse",
+        "fields": [
+          "pendingEmail"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
     "version": "1.92.0",
     "date": "2026-12-22",
     "addedRoutes": [],

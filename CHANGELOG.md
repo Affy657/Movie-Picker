@@ -14,6 +14,23 @@ version publiée est associée à un tag Git et à une release GitHub.
 - **Console d’administration** : ce qui reste à traiter vient en premier, une règle doit être choisie avant de suspendre un compte ou de retirer une photo, et le journal nomme le compte concerné. Les chiffres se lisent sur 7, 30 ou 90 jours avec l’écart à la période précédente, et la liste des comptes a des onglets, dont « Suspendus », et un seul menu pour l’ordre et la date.
 - **Alertes d’administration** : le compte administrateur est aussi prévenu quand une notification de soirée n’a pas pu partir.
 
+## [1.93.0] - 2026-12-23
+
+### Added
+
+- **Changer d’adresse e-mail** : dans Paramètres / Connexion et sécurité, demandez une nouvelle adresse et ouvrez le lien reçu dans cette boîte. L’ancienne reste en place jusque-là, puis elle est prévenue du changement.
+- **Alertes de sécurité par e-mail** : vous êtes prévenu quand votre mot de passe change, quand une passkey est ajoutée ou supprimée, et quand la double authentification est désactivée.
+
+### Changed
+
+- **Des e-mails plus clairs** : tous les e-mails de Movie Picker ont une nouvelle présentation, plus lisible sur téléphone, et suivent le mode sombre de votre messagerie.
+- **Mot de passe oublié** : l’e-mail prévient que la connexion avec Google ou GitHub et vos passkeys seront retirées, avant que vous ne choisissiez un nouveau mot de passe.
+
+### Fixed
+
+- **« Renvoyer l’e-mail » dit ce qui se passe** : si l’e-mail de confirmation n’est pas parti, ou s’il est trop tôt pour en redemander un, la page le dit au lieu d’annoncer un envoi.
+- **Alertes d’administration** : le compte administrateur est prévenu quand un e-mail de modération n’est pas parti.
+
 ## [1.92.1] - 2026-12-23
 
 ### Fixed
@@ -2087,7 +2104,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.92.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.93.0...HEAD
+[1.93.0]: https://github.com/Affy657/Movie-Picker/compare/v1.92.1...v1.93.0
 [1.92.1]: https://github.com/Affy657/Movie-Picker/compare/v1.92.0...v1.92.1
 [1.92.0]: https://github.com/Affy657/Movie-Picker/compare/v1.91.3...v1.92.0
 [1.91.3]: https://github.com/Affy657/Movie-Picker/compare/v1.91.2...v1.91.3

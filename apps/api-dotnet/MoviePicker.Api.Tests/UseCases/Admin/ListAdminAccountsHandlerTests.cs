@@ -1,8 +1,8 @@
 using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
-using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;

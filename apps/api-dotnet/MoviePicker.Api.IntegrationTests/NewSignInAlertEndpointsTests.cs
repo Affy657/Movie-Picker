@@ -77,7 +77,7 @@ public sealed class NewSignInAlertEndpointsTests : IClassFixture<MoviePickerAppl
         await LoginAsync(Browser("en-GB"), email);
 
         var alert = Assert.Single(AlertsTo(email));
-        Assert.Equal("New sign-in to your Movie Picker account", alert.Subject);
+        Assert.Equal("New sign-in to your account", alert.Subject);
         Assert.Contains("Firefox on Linux", alert.TextBody);
         Assert.Contains("with your password", alert.TextBody);
     }

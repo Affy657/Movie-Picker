@@ -1,6 +1,8 @@
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
+using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
@@ -76,6 +78,7 @@ public sealed class ManagePasskeysHandlerTests
         await _kit.Manage().DeleteAsync(PasskeyTestKit.UserId, "pk1", recentlyAuthenticated: true);
 
         Assert.Empty((await _kit.StoredUserAsync()).Passkeys);
+        Assert.Equal([new SentSecurityAlert(PasskeyTestKit.UserId, SecurityAlert.PasskeyRemoved, "pk1")], _kit.Alerts.Sent);
     }
 
     [Fact]
@@ -87,6 +90,7 @@ public sealed class ManagePasskeysHandlerTests
 
         Assert.Equal(ErrorCodes.ReauthenticationRequired, ex.Reason);
         Assert.Single((await _kit.StoredUserAsync()).Passkeys);
+        Assert.Empty(_kit.Alerts.Sent);
     }
 
     [Fact]

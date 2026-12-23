@@ -30,12 +30,12 @@ public sealed class NewSignInEmailFactoryTests
         var message = Build();
 
         Assert.Equal("lea@example.com", message.ToEmail);
-        Assert.Equal("Nouvelle connexion à votre compte Movie Picker", message.Subject);
+        Assert.Equal("Nouvelle connexion à votre compte", message.Subject);
         Assert.Equal(NewSignInEmailFactory.Tag, message.Tag);
         foreach (var body in new[] { message.TextBody, WebUtility.HtmlDecode(message.HtmlBody) })
         {
             Assert.Contains("Chrome sur Windows", body);
-            Assert.Contains("vendredi 27 novembre 2026 à 13 h 40 (heure de Paris)", body);
+            Assert.Contains("27 novembre 2026 à 13:40", body);
             Assert.Contains("avec votre mot de passe", body);
         }
     }
@@ -43,7 +43,7 @@ public sealed class NewSignInEmailFactoryTests
     [Fact]
     public void ParisTime_FollowsSummerTime()
     {
-        Assert.Contains("mardi 14 juillet 2026 à 23 h 05 (heure de Paris)", Build(at: SummerSignIn).TextBody);
+        Assert.Contains("14 juillet 2026 à 23:05", Build(at: SummerSignIn).TextBody);
     }
 
     [Theory]
@@ -89,9 +89,9 @@ public sealed class NewSignInEmailFactoryTests
     {
         var message = Build(device: new UserAgentDevice("Safari", "iOS", DeviceKind.Phone), method: "github", language: CatalogLanguage.English);
 
-        Assert.Equal("New sign-in to your Movie Picker account", message.Subject);
+        Assert.Equal("New sign-in to your account", message.Subject);
         Assert.Contains("Safari on iOS", message.TextBody);
-        Assert.Contains("Friday, November 27, 2026 at 1:40 PM (Paris time)", message.TextBody);
+        Assert.Contains("November 27, 2026 at 1:40 PM", message.TextBody);
         Assert.Contains("with GitHub", message.TextBody);
         Assert.Contains("lang=\"en\"", message.HtmlBody);
     }

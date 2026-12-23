@@ -312,6 +312,29 @@ describe('NotificationsPage (MSW)', () => {
     expect(link).toHaveAttribute('href', ROUTES.admin);
   });
 
+  it('tells an administrator which member a moderation email did not reach', async () => {
+    server.use(
+      authedUserHandler,
+      serveTypedInbox([
+        inboxItem({
+          ...base,
+          id: 'm1',
+          type: 'moderationemailfailed',
+          actorHandle: 'lea_m',
+          actorDisplayName: 'Léa Moreau',
+        }),
+      ])
+    );
+
+    renderPage();
+
+    const link = await screen.findByRole('link', {
+      name: /L’e-mail de modération pour @lea_m n’est pas parti/,
+    });
+    expect(link).toHaveAttribute('href', ROUTES.admin);
+    expect(link.querySelector('svg.lucide-mail-warning')).not.toBeNull();
+  });
+
   it('un lien follower pointe vers le profil, et le clic marque la notif comme lue', async () => {
     const user = userEvent.setup();
     let markedId: string | null = null;

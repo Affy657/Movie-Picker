@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -19,6 +20,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
     private readonly IAuthSessionInvalidator _sessionInvalidator;
     private readonly IPushSubscriptionRepository _pushSubscriptions;
     private readonly AdminPasskeyChanges _adminPasskeys;
+    private readonly ISecurityAlertMailer _securityAlerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<ConfirmPasswordResetHandler> _logger;
 
@@ -29,6 +31,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
         IAuthSessionInvalidator sessionInvalidator,
         IPushSubscriptionRepository pushSubscriptions,
         AdminPasskeyChanges adminPasskeys,
+        ISecurityAlertMailer securityAlerts,
         TimeProvider clock,
         ILogger<ConfirmPasswordResetHandler> logger)
     {
@@ -38,6 +41,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
         _sessionInvalidator = sessionInvalidator;
         _pushSubscriptions = pushSubscriptions;
         _adminPasskeys = adminPasskeys;
+        _securityAlerts = securityAlerts;
         _clock = clock;
         _logger = logger;
     }
@@ -77,6 +81,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
             Passkeys = keepsThePasskeys ? user.Passkeys : [],
             PasskeyUserHandle = keepsThePasskeys ? user.PasskeyUserHandle : null,
             EmailVerifiedAt = user.EmailVerifiedAt ?? now,
+            PendingEmail = null,
             UpdatedAt = now
         };
         await _adminPasskeys.SaveAsync(
@@ -93,6 +98,9 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
 
         var revoked = await AccountAccessRevocation.RevokeEveryDeviceAsync(
             stored.UserId, _sessionInvalidator, _pushSubscriptions, _logger, ct);
+
+        if (!keepsThePasskeys)
+            await _securityAlerts.SendAsync(user, SecurityAlert.PasswordChanged, ct: ct);
 
         _logger.LogInformation(
             "PasswordReset.Confirm: success (userId={UserId}, tokenId={TokenId}, invalidatedSessions={Sessions}, unlinkedIdentities={Identities}, removedPasskeys={Passkeys}, revokedPushSubscriptions={PushSubscriptions})",

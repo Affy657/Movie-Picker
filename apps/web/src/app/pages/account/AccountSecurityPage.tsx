@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { KeyRound, Mail, TriangleAlert } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
 import { useTranslation } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
@@ -8,13 +8,13 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { ROUTES } from '@/app/routes';
 import ActiveSessionsCard from './ActiveSessionsCard';
 import AssistantConnectionsCard from './AssistantConnectionsCard';
+import EmailRow from './EmailRow';
 import PasskeysCard from './PasskeysCard';
 import OAuthConnectionsCard from './OAuthConnectionsCard';
-import { patchChangePassword, postEmailVerificationResend } from '@/features/auth/api/authApi';
+import { patchChangePassword } from '@/features/auth/api/authApi';
 import type { UserProfile } from '@/features/auth/types';
 import { isRegisterPasswordCompliant } from '@/shared/utils/authPasswordRules';
 import sharedStyles from '@/shared/components/SettingsSection.module.css';
-import styles from './AccountSecurityPage.module.css';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -248,63 +248,6 @@ function PasswordRow({ user }: Readonly<{ user: UserProfile }>) {
         </div>
       </form>
     </div>
-  );
-}
-
-function useConfirmationResend() {
-  const { t, locale } = useTranslation();
-  const [sent, setSent] = useState(false);
-  const resendAction = useCallback(async () => {
-    setSent(false);
-    await postEmailVerificationResend(locale);
-    setSent(true);
-  }, [locale]);
-  const { run, loading, error } = useAsyncAction(
-    resendAction,
-    t('auth.account.emailConfirmationResendError')
-  );
-  return { sent, resend: run, resending: loading, resendError: error };
-}
-
-function EmailRow({ user }: Readonly<{ user: UserProfile }>) {
-  const { t } = useTranslation();
-  const email = user.email ?? user.emailMasked;
-  const unconfirmed = user.emailVerifiedAt === null;
-  const { sent, resend, resending, resendError } = useConfirmationResend();
-
-  return (
-    <>
-      <div className={sharedStyles.row}>
-        <Mail size={ICON_SIZE.xl} aria-hidden className={sharedStyles.rowIcon} />
-        <div className={sharedStyles.rowMain}>
-          <p className={sharedStyles.rowLabel}>{t('auth.account.emailLabel')}</p>
-          <p className={sharedStyles.rowSub}>{email}</p>
-          {unconfirmed ? (
-            <p className={styles.unconfirmed}>
-              <TriangleAlert size={ICON_SIZE.sm} aria-hidden className={styles.unconfirmedIcon} />
-              <span>{t('auth.account.emailUnconfirmed')}</span>
-            </p>
-          ) : null}
-        </div>
-        {unconfirmed ? (
-          <Button type="button" size="sm" loading={resending} onClick={() => void resend()}>
-            {resending
-              ? t('auth.account.emailConfirmationResending')
-              : t('auth.account.emailConfirmationResend')}
-          </Button>
-        ) : null}
-      </div>
-      {unconfirmed ? (
-        <output className={styles.resendStatus}>
-          {sent ? t('auth.account.emailConfirmationSent', { email }) : null}
-        </output>
-      ) : null}
-      {resendError && (
-        <p className="error" role="alert">
-          {resendError}
-        </p>
-      )}
-    </>
   );
 }
 

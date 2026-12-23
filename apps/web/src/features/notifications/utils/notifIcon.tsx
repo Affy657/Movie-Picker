@@ -13,6 +13,7 @@ import {
   Hourglass,
   ListPlus,
   Mail,
+  MailWarning,
   MousePointerClick,
   RefreshCw,
   Shuffle,
@@ -74,6 +75,8 @@ export function notifIcon(type: string, size = ICON_SIZE.lg): ReactNode {
       return <Flag size={size} aria-hidden />;
     case 'notificationfailed':
       return <TriangleAlert size={size} aria-hidden />;
+    case 'moderationemailfailed':
+      return <MailWarning size={size} aria-hidden />;
     case 'accountcreated':
       return <UserPlus size={size} aria-hidden />;
     default:

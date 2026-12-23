@@ -13,6 +13,7 @@ public static class UserProfileMapping
         EmailMasked = EmailMasking.Mask(user.Email),
         Email = user.Email,
         EmailVerifiedAt = user.EmailVerifiedAt,
+        PendingEmail = user.PendingEmail,
         UiTheme = user.UiTheme,
         AccentColor = user.AccentColor,
         RatingScale = user.RatingScale,

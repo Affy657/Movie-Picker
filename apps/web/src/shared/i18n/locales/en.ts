@@ -965,6 +965,12 @@ export const en: BaseLocale = {
       emailConfirmationResending: 'Sending…',
       emailConfirmationSent: 'Email sent to {{email}}. Check your spam folder too.',
       emailConfirmationResendError: 'Could not send the email. Please try again in a moment.',
+      emailChangeButtonLabel: 'Change the email address',
+      emailChangeNewLabel: 'New email address',
+      emailChangeNewHint: 'We send a link there. Your address changes when you open it.',
+      emailChangeSubmit: 'Send the link',
+      emailChangePending: 'Waiting for {{email}}: open the link sent to this address.',
+      emailChangeCancelError: 'The change could not be cancelled. Try again.',
       profileVisibilityHint:
         'Your nickname, bio and movies are visible at {{url}}. Your email never appears.',
       themeLabel: 'Interface theme',
@@ -3807,6 +3813,7 @@ export const en: BaseLocale = {
     display_name_required: 'Display name is required.',
     display_name_too_long: 'Display name cannot exceed {{max}} characters.',
     email_invalid: 'Incomplete e-mail address: check what follows “@” (for example “example.com”).',
+    email_unchanged: 'This is already the address of your account.',
     handle_required: 'Your username is required.',
     handle_too_short: 'Your username needs at least {{min}} characters.',
     handle_too_long: 'Your username cannot exceed {{max}} characters.',
@@ -3877,6 +3884,12 @@ export const en: BaseLocale = {
     search_unavailable: 'Movie search temporarily unavailable',
     suggestion_unavailable:
       'The suggestion cannot be created right now. Please try again in a moment.',
+    email_confirmation_just_sent:
+      'An email went out less than a minute ago. Wait a little before asking for another.',
+    email_confirmation_daily_limit:
+      'You have already asked for {{max}} confirmation emails today. Try again tomorrow.',
+    email_change_not_found: 'No address change is waiting. Reload the page.',
+    email_not_delivered: 'The email did not go out. Please try again in a moment.',
   },
 
   errors: {
@@ -3959,6 +3972,7 @@ export const en: BaseLocale = {
     prefPhotoReported: 'A photo is reported',
     prefNotificationFailed: 'A notification could not be sent',
     prefAccountCreated: 'An account is created',
+    prefModerationEmailFailed: 'A moderation email did not go out',
     prefEventPending: 'Event finished with no movie picked',
     prefLetterboxdReconciliationPending: 'Letterboxd films to confirm',
     inboxAriaLabel: 'Notifications',
@@ -3982,6 +3996,7 @@ export const en: BaseLocale = {
     notificationFailedText: 'A notification about **{{eventTitle}}** could not be sent',
     notificationFailedUntitledText: 'A notification could not be sent',
     accountCreatedText: '**{{name}}** created an account',
+    moderationEmailFailedText: 'The moderation email to **{{handle}}** did not go out',
     participantJoinedText: '{{name}} joined **{{eventTitle}}**',
     movieAddedText: '**{{movie}}** was added to the event **{{eventTitle}}**',
     moviePickedText: 'Film picked for **{{eventTitle}}**: **{{movie}}**',
@@ -4152,7 +4167,7 @@ export const en: BaseLocale = {
     privacyProcessorAtlas:
       'MongoDB Atlas (MongoDB, Inc., United States): database, hosted in Ireland.',
     privacyProcessorResend:
-      'Resend (United States): sending the account emails (address confirmation, password reset, new sign-in alert), from Ireland.',
+      'Resend (United States): sending the account emails (address confirmation, password reset, security alerts, moderation decisions), from Ireland.',
     privacyProcessorSentry:
       'Sentry (Functional Software, Inc., United States): error tracking, data stored in the European Union.',
     privacyProcessorPostHog:
@@ -5161,6 +5176,7 @@ export const en: BaseLocale = {
         photoreported: 'Photo reported',
         notificationfailed: 'Notification not sent',
         accountcreated: 'New account',
+        moderationemailfailed: 'Moderation email not sent',
       },
       dismiss: 'Dismiss',
       dismissTitle: 'Dismiss this notification?',

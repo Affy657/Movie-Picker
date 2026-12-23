@@ -5,6 +5,7 @@ export const API_ERROR_REASONS = {
   concurrentUpdate: 'concurrent_update',
   invalidResetToken: 'invalid_reset_token',
   invalidEmailVerificationToken: 'invalid_email_verification_token',
+  emailConfirmationJustSent: 'email_confirmation_just_sent',
   letterboxdWatchlistIncomplete: 'letterboxd_watchlist_incomplete',
   letterboxdWatchedIncomplete: 'letterboxd_watched_incomplete',
   letterboxdExportUnreadable: 'letterboxd_export_unreadable',

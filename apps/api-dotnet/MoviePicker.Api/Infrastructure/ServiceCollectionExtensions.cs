@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserAccessor, CurrentUserAccessor>();
         services.AddScoped<IClientAddressAccessor, ClientAddressAccessor>();
+        services.AddScoped<IRequestOriginAccessor, RequestOriginAccessor>();
         services.AddSingleton<IClientErrorFactory, ApiErrorClientErrorFactory>();
         services.AddSingleton(sp => new AssistantEndpoints(sp.GetRequiredService<IOptions<MoviePickerOptions>>().Value.ResolvedApiBaseUrl()));
         services.AddSingleton<EventStreamGate>();

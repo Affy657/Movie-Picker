@@ -95,6 +95,7 @@ const allPrefs: NotificationPreferences = {
     { type: 'photoreported', enabled: true },
     { type: 'notificationfailed', enabled: true },
     { type: 'accountcreated', enabled: false },
+    { type: 'moderationemailfailed', enabled: true },
   ],
 };
 
@@ -126,7 +127,7 @@ describe('NotificationsSection', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('offers an administrator a last group for reported photos, failed notifications and new accounts', async () => {
+  it('offers an administrator a last group for everything the console tells', async () => {
     authState.isAdmin = true;
     mockUsePush.mockReturnValue(pushState());
 
@@ -141,6 +142,9 @@ describe('NotificationsSection', () => {
     expect(
       screen.getByRole('switch', { name: 'notifications.prefAccountCreated' })
     ).not.toBeChecked();
+    expect(
+      screen.getByRole('switch', { name: 'notifications.prefModerationEmailFailed' })
+    ).toBeChecked();
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(headings.at(-1)).toBe('notifications.groupAdmin');
   });

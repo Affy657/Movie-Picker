@@ -184,6 +184,26 @@ public sealed class AdminAlertsTests
     }
 
     [Fact]
+    public async Task ModerationEmailFailed_TellsWhoWasNotReached_EachTimeItHappens()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var member = await UserAsync("lea_m", "Léa Moreau");
+        var alerts = Alerts(admin.Id);
+
+        await alerts.ModerationEmailFailedAsync(member, ModerationNotices.AccountSuspendedTag);
+        await alerts.ModerationEmailFailedAsync(member, ModerationNotices.AccountReactivatedTag);
+
+        var stored = await _notifications.ListByUserIdAsync(admin.Id);
+        Assert.Equal(2, stored.Count);
+        Assert.All(stored, notification =>
+        {
+            Assert.Equal(UserNotificationType.ModerationEmailFailed, notification.Type);
+            Assert.Equal("lea_m", notification.ActorHandle);
+        });
+        Assert.Equal("L’e-mail de modération pour @lea_m n’est pas parti.", _pushed[0].Body);
+    }
+
+    [Fact]
     public async Task Alert_AdministratorWhoTurnedTheTypeOff_GetsNothing()
     {
         var admin = await UserAsync("ad", "AD", new Dictionary<UserNotificationType, bool>

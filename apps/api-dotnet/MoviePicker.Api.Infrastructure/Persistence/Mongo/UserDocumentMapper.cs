@@ -15,6 +15,7 @@ public static class UserDocumentMapper
         {
             Id = doc.Id,
             Email = doc.Email ?? string.Empty,
+            PendingEmail = doc.PendingEmail,
             EmailVerifiedAt = doc.EmailVerifiedAt is { } verifiedAt ? new DateTimeOffset(verifiedAt, TimeSpan.Zero) : null,
             PasswordHash = doc.PasswordHash,
             DisplayName = doc.DisplayName,
@@ -78,6 +79,7 @@ public static class UserDocumentMapper
             Id = user.Id,
             Email = string.IsNullOrEmpty(user.Email) ? null : user.Email,
             EmailVerifiedAt = user.EmailVerifiedAt?.UtcDateTime,
+            PendingEmail = user.PendingEmail,
             PasswordHash = user.PasswordHash,
             DisplayName = user.DisplayName,
             Identities = user.Identities.Count == 0 ? null : user.Identities.Select(ToIdentityDocument).ToList(),

@@ -275,6 +275,24 @@ export async function postEmailVerificationResend(locale: string): Promise<void>
   });
 }
 
+export async function postEmailChange(request: ApiSchemas['EmailChangeRequest']): Promise<void> {
+  await fetchApi(apiPath('auth', 'me', 'email-change'), {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function postEmailChangeResend(locale: string): Promise<void> {
+  await fetchApi(apiPath('auth', 'me', 'email-change', 'resend'), {
+    method: 'POST',
+    body: JSON.stringify({ locale }),
+  });
+}
+
+export async function deleteEmailChange(): Promise<void> {
+  await fetchApi(apiPath('auth', 'me', 'email-change'), { method: 'DELETE' });
+}
+
 export async function postEmailVerificationConfirm(token: string): Promise<void> {
   await fetchApi(apiPath('auth', 'email-verification', 'confirm'), {
     method: 'POST',
