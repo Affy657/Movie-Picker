@@ -71,6 +71,14 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<LetterboxdTopRefreshGate>();
         services.AddScoped<ILetterboxdTopRefresher, LetterboxdTopRefresher>();
         services.AddScoped<LetterboxdWatchlistSynchronizer>();
+        services.AddScoped<LetterboxdWatchlistWriter>();
+        services.AddScoped<LetterboxdSyncJournal>();
+        services.AddScoped<LetterboxdSyncAdmission>();
+        services.AddScoped<LetterboxdProfileReader>();
+        services.AddScoped<LetterboxdImportBatch>();
+        services.AddScoped<LetterboxdDepartures>();
+        services.AddScoped<LetterboxdImportStarter>();
+        services.AddScoped<ILetterboxdImportStepRunner, LetterboxdImportStepRunner>();
         services.AddScoped<LetterboxdWatchedSynchronizer>();
         services.AddScoped<LetterboxdWatchedWriter>();
         services.AddScoped<LetterboxdSelectionsWriter>();

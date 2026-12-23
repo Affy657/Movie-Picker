@@ -11,7 +11,7 @@ public static class LetterboxdTmdbMatcher
 
     private const int YearTolerance = 1;
 
-    public static async Task<IReadOnlyList<TmdbSearchItem>> FindCandidatesAsync(
+    public static async Task<IReadOnlyList<TmdbSearchItem>?> FindCandidatesAsync(
         ITmdbMovieSearch tmdb,
         string title,
         string year,
@@ -38,7 +38,7 @@ public static class LetterboxdTmdbMatcher
         }
         catch (HttpRequestException)
         {
-            return [];
+            return null;
         }
     }
 

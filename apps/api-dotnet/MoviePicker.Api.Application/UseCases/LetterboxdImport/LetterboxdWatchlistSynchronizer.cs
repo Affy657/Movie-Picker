@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
-using MoviePicker.Api.Application.UseCases.Watchlist;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.UseCases.LetterboxdImport;
@@ -35,40 +34,27 @@ public sealed record LetterboxdSyncOutcome(bool Succeeded, string? Error, IReadO
 
 public sealed class LetterboxdWatchlistSynchronizer
 {
-
     private readonly IWatchlistRepository _watchlist;
-    private readonly IWatchedTitleRepository _watchedTitles;
     private readonly ILetterboxdWatchlistClient _letterboxd;
     private readonly LetterboxdTitleResolver _resolver;
-    private readonly IAddToWatchlistHandler _addToWatchlist;
-    private readonly IParticipantRepository _participants;
-    private readonly IEventRepository _events;
-    private readonly IMovieRepository _movies;
+    private readonly LetterboxdWatchlistWriter _writer;
     private readonly LetterboxdWatchedSynchronizer _watched;
     private readonly LetterboxdSyncBudget _budget;
     private readonly ILogger<LetterboxdWatchlistSynchronizer> _logger;
 
     public LetterboxdWatchlistSynchronizer(
         IWatchlistRepository watchlist,
-        IWatchedTitleRepository watchedTitles,
         ILetterboxdWatchlistClient letterboxd,
         ITmdbMovieSearch tmdb,
-        IAddToWatchlistHandler addToWatchlist,
-        IParticipantRepository participants,
-        IEventRepository events,
-        IMovieRepository movies,
+        LetterboxdWatchlistWriter writer,
         LetterboxdWatchedSynchronizer watched,
         LetterboxdSyncBudget budget,
         ILogger<LetterboxdWatchlistSynchronizer> logger)
     {
         _watchlist = watchlist;
-        _watchedTitles = watchedTitles;
         _letterboxd = letterboxd;
         _resolver = new LetterboxdTitleResolver(tmdb);
-        _addToWatchlist = addToWatchlist;
-        _participants = participants;
-        _events = events;
-        _movies = movies;
+        _writer = writer;
         _watched = watched;
         _budget = budget;
         _logger = logger;
@@ -299,7 +285,6 @@ public sealed class LetterboxdWatchlistSynchronizer
             .Where(i => !string.IsNullOrEmpty(i.LetterboxdSlug))
             .Select(i => i.LetterboxdSlug!)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var knownTmdbKeys = items.Select(i => (i.TmdbId, i.MediaType)).ToHashSet();
         var unknown = films.Where(film => !knownSlugs.Contains(film.Slug)).ToList();
 
         var added = 0;
@@ -307,7 +292,7 @@ public sealed class LetterboxdWatchlistSynchronizer
         var pending = new List<LetterboxdImportRowResponse>();
         var relinked = new HashSet<(int TmdbId, MovieMediaType MediaType)>();
         var rowIndex = 0;
-        HashSet<(int TmdbId, MovieMediaType MediaType)>? alreadyWatched = null;
+        var pass = _writer.Open(userId, items);
 
         foreach (var film in unknown.Take(LetterboxdImportLimits.MaxRows))
         {
@@ -326,72 +311,15 @@ public sealed class LetterboxdWatchlistSynchronizer
                 continue;
             }
 
-            if (knownTmdbKeys.Contains((confident.Id, confident.MediaType)))
-            {
-                await _watchlist.SetLetterboxdSlugAsync(
-                    userId, confident.Id, confident.MediaType, film.Slug, ct);
+            var write = await pass.WriteAsync(film.Slug, confident, ct);
+            if (write == LetterboxdWatchlistWrite.Added)
+                added++;
+            else if (write == LetterboxdWatchlistWrite.Relinked)
                 relinked.Add((confident.Id, confident.MediaType));
-                continue;
-            }
-
-            alreadyWatched ??= await AlreadyWatchedAsync(userId, ct);
-            if (alreadyWatched.Contains((confident.Id, confident.MediaType)))
-                continue;
-
-            if (!await _addToWatchlist.TryAddKnownTitleAsync(userId, ToAddRequest(confident, film.Slug), ct))
-            {
-                _logger.LogInformation("Letterboxd watchlist film skipped, TMDB no longer knows {TmdbId}", confident.Id);
-                continue;
-            }
-
-            knownTmdbKeys.Add((confident.Id, confident.MediaType));
-            added++;
         }
 
         return new AdditionResult(added, unmatched, pending, relinked, unknown.Count);
     }
-
-    private async Task<HashSet<(int TmdbId, MovieMediaType MediaType)>> AlreadyWatchedAsync(string userId, CancellationToken ct)
-    {
-        var atANightTask = WatchedAtAMovieNightAsync(userId, ct);
-        var elsewhereTask = _watchedTitles.ListTitlesByOwnerAsync(userId, ct);
-        await Task.WhenAll(atANightTask, elsewhereTask);
-        var watched = await atANightTask;
-        watched.UnionWith((await elsewhereTask).Select(title => (title.TmdbId, title.MediaType)));
-        return watched;
-    }
-
-    private async Task<HashSet<(int TmdbId, MovieMediaType MediaType)>> WatchedAtAMovieNightAsync(
-        string userId,
-        CancellationToken ct)
-    {
-        var eventIds = await _participants.ListDistinctEventIdsByUserIdAsync(userId, ct);
-        if (eventIds.Count == 0)
-            return [];
-
-        var winnerIds = (await _events.ListByIdsAsync(eventIds, ct))
-            .Where(e => e.WatchlistCleanedAt is not null)
-            .SelectMany(e => e.GetWinnerMovieIds())
-            .ToList();
-        if (winnerIds.Count == 0)
-            return [];
-
-        return (await _movies.ListByIdsAsync(winnerIds, ct))
-            .Select(m => (m.TmdbId, m.MediaType))
-            .ToHashSet();
-    }
-
-    private static AddWatchlistItemRequest ToAddRequest(TmdbSearchItem item, string slug) => new()
-    {
-        TmdbId = item.Id,
-        MediaType = item.MediaType,
-        Title = item.Title,
-        Year = item.Year,
-        PosterPath = item.PosterPath,
-        VoteAverage = item.VoteAverage,
-        GenreIds = item.GenreIds,
-        LetterboxdSlug = slug
-    };
 
     private sealed record WatchlistPass(LetterboxdFilmsSnapshot Snapshot, LetterboxdListOutcome? Outcome);
 

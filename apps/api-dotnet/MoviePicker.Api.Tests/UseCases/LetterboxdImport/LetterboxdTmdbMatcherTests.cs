@@ -59,9 +59,10 @@ public sealed class LetterboxdTmdbMatcherTests
             .Select(i => TmdbMovie(900 + i, $"Jackie Chan film {i}", "2016-06-01", 60 - i)));
         var credits = $$"""{"cast":[{{filmography}}],"crew":[]}""";
 
-        var candidates = await LetterboxdTmdbMatcher.FindCandidatesAsync(
+        var found = await LetterboxdTmdbMatcher.FindCandidatesAsync(
             TmdbAnswering(titles, people, credits), "Jackie", "2016", CancellationToken.None);
 
+        var candidates = Assert.IsAssignableFrom<IReadOnlyList<TmdbSearchItem>>(found);
         Assert.Contains(candidates, candidate => candidate.Id == JackieTmdbId);
         Assert.Equal(JackieTmdbId, LetterboxdTmdbMatcher.SelectConfident("Jackie", "2016", candidates)?.Id);
     }
@@ -72,9 +73,10 @@ public sealed class LetterboxdTmdbMatcherTests
         var partials = Enumerable.Range(1, 5).Select(i => TmdbMovie(800 + i, $"Jackie {i}", "2016-01-01", 30));
         var titles = $$"""{"results":[{{string.Join(",", partials)}},{{TmdbMovie(JackieTmdbId, "Jackie", "2016-12-02", 12)}}]}""";
 
-        var candidates = await LetterboxdTmdbMatcher.FindCandidatesAsync(
+        var found = await LetterboxdTmdbMatcher.FindCandidatesAsync(
             TmdbAnswering(titles, """{"results":[]}""", """{"cast":[]}"""), "Jackie", "2016", CancellationToken.None);
 
+        var candidates = Assert.IsAssignableFrom<IReadOnlyList<TmdbSearchItem>>(found);
         Assert.Equal(LetterboxdTmdbMatcher.MaxCandidates, candidates.Count);
         Assert.Equal(JackieTmdbId, candidates[0].Id);
     }

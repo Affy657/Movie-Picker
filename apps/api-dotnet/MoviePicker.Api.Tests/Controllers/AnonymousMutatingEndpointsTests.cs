@@ -49,6 +49,7 @@ public sealed class AnonymousMutatingEndpointsTests
         "SchedulerController.RunCatalogWarmUp",
         "SchedulerController.RunEventReminders",
         "SchedulerController.RunFinishedEvents",
+        "SchedulerController.RunLetterboxdImportStep",
         "SchedulerController.RunNotificationOutbox",
         "SchedulerController.RunRatingReminders",
         "SchedulerController.RunRecurringEvents",

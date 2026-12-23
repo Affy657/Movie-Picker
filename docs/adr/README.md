@@ -22,6 +22,7 @@ Les contraintes de détail (ce qui casse en silence si on y touche) restent dans
 | [0014](0014-environnement-local-aspire.md) | Environnement local décrit par Aspire, sans aller jusqu'au déploiement | Acceptée |
 | [0015](0015-console-d-administration.md) | Console d'administration réservée aux passkeys, journal chaîné ancré dans Cloud Logging | Acceptée |
 | [0016](0016-un-projet-par-couche.md) | Un projet par couche, la dépendance interdite ne compile pas | Acceptée |
+| [0017](0017-import-letterboxd-par-etapes.md) | Import Letterboxd par étapes, chacune une requête lancée par une file | Acceptée |
 
 ## Format
 

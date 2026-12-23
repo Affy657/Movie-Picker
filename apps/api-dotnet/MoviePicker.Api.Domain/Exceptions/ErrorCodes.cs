@@ -188,6 +188,8 @@ public static class ErrorCodes
     public const string LetterboxdWatchlistIncomplete = "letterboxd_watchlist_incomplete";
     public const string LetterboxdWatchedIncomplete = "letterboxd_watched_incomplete";
     public const string LetterboxdExportUnreadable = "letterboxd_export_unreadable";
+    public const string LetterboxdExportEmpty = "letterboxd_export_empty";
+    public const string LetterboxdImportRunning = "letterboxd_import_running";
     public const string InvalidDateFormat = "invalid_date_format";
     public const string InvalidTimeFormat = "invalid_time_format";
     public const string EventDateTooEarly = "event_date_too_early";

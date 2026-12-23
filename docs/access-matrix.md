@@ -115,6 +115,9 @@ Ces routes ne prennent l'identifiant d'aucun compte : elles agissent sur celui d
 | `POST /api/v1/letterboxd/confirm` | | 401 | 403 | oui | oui |
 | `POST /api/v1/letterboxd/export/read` | | 401 | 403 | oui | oui |
 | `POST /api/v1/letterboxd/export/import` | | 401 | 403 | oui | oui |
+| `GET /api/v1/users/me/letterboxd-import` | | 401 | 403 | oui | oui |
+| `POST /api/v1/users/me/letterboxd-import/sync` | | 401 | 403 | oui | oui |
+| `POST /api/v1/users/me/letterboxd-import/export` | | 401 | 403 | oui | oui |
 | `POST /api/v1/notifications/subscriptions` | | 401 | 403 | oui | oui |
 | `DELETE /api/v1/notifications/subscriptions` | | 401 | 403 | oui | oui |
 | `GET /api/v1/notifications/preferences` | | 401 | 403 | oui | oui |
@@ -369,7 +372,7 @@ La console répond `404` à qui n'est pas administrateur, pour ne pas révéler 
 
 ## Services signés
 
-Appelés par des machines : Ko-fi avec son jeton, Cloud Scheduler avec son jeton OIDC. Une session, même d'administrateur, n'y donne aucun droit.
+Appelés par des machines : Ko-fi avec son jeton, Cloud Scheduler et Cloud Tasks avec leur jeton OIDC. Une session, même d'administrateur, n'y donne aucun droit.
 
 | Route | Cas | Visiteur | Invité | Membre | Admin | Service signé |
 |---|---|---|---|---|---|---|
@@ -381,6 +384,7 @@ Appelés par des machines : Ko-fi avec son jeton, Cloud Scheduler avec son jeton
 | `POST /api/v1/scheduler/service-status` | | 401 | 401 | 401 | 401 | oui |
 | `POST /api/v1/scheduler/rating-reminders` | | 401 | 401 | 401 | 401 | oui |
 | `POST /api/v1/scheduler/notification-outbox` | | 401 | 401 | 401 | 401 | oui |
+| `POST /api/v1/scheduler/letterboxd-import-steps` | | 401 | 401 | 401 | 401 | oui |
 
 ## Assistants
 

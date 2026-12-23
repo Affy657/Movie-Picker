@@ -58,6 +58,9 @@ public sealed class OutboundClientsResilienceTests
             ["EMAIL_PROVIDER"] = "resend",
             ["RESEND_API_KEY"] = "re_test_key",
             ["TMDB_API_KEY"] = "tmdb-test-key",
+            ["LETTERBOXD_IMPORT_QUEUE"] = "projects/p/locations/l/queues/q",
+            ["SCHEDULER_OIDC_AUDIENCE"] = "https://api.example.test",
+            ["SCHEDULER_OIDC_SERVICE_ACCOUNT"] = "tasks@example.test",
         };
         foreach (var (key, value) in extra ?? [])
             config[key] = value;
@@ -88,6 +91,7 @@ public sealed class OutboundClientsResilienceTests
         nameof(TmdbMovieSearch),
         PosterFetchHttp.ClientName,
         nameof(ILetterboxdWatchlistClient),
+        nameof(ILetterboxdImportDispatcher),
         nameof(ILetterboxdRatingSource),
         nameof(ILetterboxdTopSource),
         nameof(ITriggerWarningSource),

@@ -182,6 +182,8 @@ internal static class AccountProbes
         ["POST /api/v1/letterboxd/confirm"] = new() { Body = (_, _) => new { selections = new[] { Membership.Film(603) } }, ReachedWhenAnswering = ErrorCodes.LetterboxdUsernameMissing },
         ["POST /api/v1/letterboxd/export/read"] = new() { Body = (_, _) => new { files = new[] { new { name = "notes.txt", base64Content = "aGVsbG8=" } } }, ReachedWhenAnswering = ErrorCodes.LetterboxdExportUnreadable },
         ["POST /api/v1/letterboxd/export/import"] = new() { Body = (_, _) => new { target = "watchlist", rows = new[] { new { rowIndex = 1, title = "Film E2E Stub", year = "2024" } } } },
+        ["POST " + Mine + "/letterboxd-import/sync"] = new() { ReachedWhenAnswering = ErrorCodes.LetterboxdUsernameMissing },
+        ["POST " + Mine + "/letterboxd-import/export"] = new() { Body = (_, _) => new { watched = Array.Empty<object>() }, ReachedWhenAnswering = ErrorCodes.LetterboxdExportEmpty },
         ["POST /api/v1/idea-suggestions"] = new() { Body = (_, _) => new { category = "improvement", title = "Une idée simple", description = "Une description assez longue pour passer." } }
     });
 

@@ -75,10 +75,13 @@ public sealed class MutatingEndpointsRateLimitTests
             policies);
     }
 
-    [Fact]
-    public void LetterboxdSync_CountsItsQuotaAcrossInstances()
+    [Theory]
+    [InlineData(typeof(LetterboxdController), nameof(LetterboxdController.Sync))]
+    [InlineData(typeof(LetterboxdImportController), nameof(LetterboxdImportController.StartSync))]
+    [InlineData(typeof(LetterboxdImportController), nameof(LetterboxdImportController.StartExport))]
+    public void LetterboxdImports_CountTheirQuotaAcrossInstances(Type controller, string action)
     {
-        var attribute = typeof(LetterboxdController).GetMethod(nameof(LetterboxdController.Sync))!
+        var attribute = controller.GetMethod(action)!
             .GetCustomAttribute<SharedRateLimitAttribute>();
 
         Assert.Equal(RateLimitingExtensions.LetterboxdImportPolicy, attribute?.PolicyName);

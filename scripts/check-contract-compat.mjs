@@ -11,6 +11,7 @@ export const CONTRACT = 'apps/web/src/shared/api/generated/openapiSchema.ts';
 const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
 const SCHEMA_REF = /^components\["schemas"\]\["([^"]+)"\]$/;
 const PROPERTY_REMOVED = 'property removed';
+const OPERATION_REMOVED = 'operation removed';
 
 export const ALLOWED_REMOVALS = [
   {
@@ -31,6 +32,16 @@ export const ALLOWED_REMOVALS = [
     ],
     after: { release: 'v1.32.1', days: 30 },
     why: 'flat copies of lists, read by the front of 1.31.1 that a service worker keeps serving for days',
+  },
+  {
+    operation: 'POST /api/v1/letterboxd/sync',
+    after: { firstReleaseAfter: 'v1.92.1', days: 30 },
+    why: 'the sync the front of 1.92.1 waits for, replaced by the background import of /users/me/letterboxd-import',
+  },
+  {
+    operation: 'POST /api/v1/letterboxd/export/import',
+    after: { firstReleaseAfter: 'v1.92.1', days: 30 },
+    why: 'the batches the front of 1.92.1 sends one by one, replaced by the background import of /users/me/letterboxd-import',
   },
 ];
 
@@ -201,7 +212,7 @@ export function findBreakingChangeRecords(before, after) {
   for (const [operation, responses] of before.operations) {
     const current = served.get(calledUrl(operation));
     if (!current) {
-      breaks.push({ location: operation, reason: 'operation removed' });
+      breaks.push({ location: operation, reason: OPERATION_REMOVED });
       continue;
     }
     for (const [status, body] of responses) {
@@ -225,14 +236,16 @@ export function findBreakingChanges(before, after) {
 }
 
 function allowanceFor(record, allowed) {
+  if (record.reason === OPERATION_REMOVED)
+    return allowed.find((entry) => entry.operation === record.location);
   if (record.reason !== PROPERTY_REMOVED) return undefined;
   return allowed.find(
-    (entry) => entry.schema === record.schema && entry.properties.includes(record.property)
+    (entry) => entry.schema === record.schema && entry.properties?.includes(record.property)
   );
 }
 
 function afterOf(entry) {
-  return parseAfter(entry.after, `ALLOWED_REMOVALS ${entry.schema}`);
+  return parseAfter(entry.after, `ALLOWED_REMOVALS ${entry.schema ?? entry.operation}`);
 }
 
 export function allowedRemovalReleases(records, allowed) {
@@ -263,6 +276,7 @@ export function applyAllowedRemovals(records, allowed, { published, today, relea
     breaks.push(`${text} (ALLOWED_REMOVALS lets it go ${when})`);
   }
   const stale = allowed.flatMap((entry) => {
+    if (entry.operation) return published.operations.has(entry.operation) ? [] : [entry.operation];
     const served = members(published.schemas.get(entry.schema)?.type);
     return entry.properties
       .filter((property) => !served.has(property))
@@ -331,7 +345,7 @@ async function main() {
   });
   if (stale.length > 0) {
     console.error(
-      `\nALLOWED_REMOVALS in scripts/check-contract-compat.mjs names properties the contract of ${ref} no longer serves: their removal has shipped, delete them from the list.\n` +
+      `\nALLOWED_REMOVALS in scripts/check-contract-compat.mjs names what the contract of ${ref} no longer serves: their removal has shipped, delete them from the list.\n` +
         stale.map((line) => `  - ${line}`).join('\n')
     );
     process.exitCode = 1;

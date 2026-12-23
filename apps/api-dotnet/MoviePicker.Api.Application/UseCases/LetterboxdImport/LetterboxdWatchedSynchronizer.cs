@@ -123,7 +123,8 @@ public sealed class LetterboxdWatchedSynchronizer
         CancellationToken ct)
     {
         var keepOnWatchlist = letterboxdWatchlistSlugs?.Contains(film.Slug) == true;
-        var write = await _writer.WriteAsync(userId, ToSelection(film, confident), keepOnWatchlist, known, ct);
+        var selection = LetterboxdTitleRequests.ToWatched(confident, film.Rating, film.WatchedOn, film.Slug);
+        var write = await _writer.WriteAsync(userId, selection, keepOnWatchlist, known, ct);
         if (write.Added)
             result.Added++;
         else
@@ -149,20 +150,6 @@ public sealed class LetterboxdWatchedSynchronizer
             .ToList();
         return departedIds.Count == 0 ? 0 : (int)await _watched.RemoveFromLetterboxdAsync(userId, departedIds, ct);
     }
-
-    private static LetterboxdWatchedSelectionRequest ToSelection(LetterboxdFilm film, TmdbSearchItem item) => new()
-    {
-        TmdbId = item.Id,
-        MediaType = item.MediaType,
-        Title = item.Title,
-        Year = item.Year,
-        PosterPath = item.PosterPath,
-        VoteAverage = item.VoteAverage,
-        GenreIds = item.GenreIds,
-        LetterboxdSlug = film.Slug,
-        Rating = film.Rating,
-        WatchedOn = film.WatchedOn
-    };
 
     private sealed class AdditionResult
     {

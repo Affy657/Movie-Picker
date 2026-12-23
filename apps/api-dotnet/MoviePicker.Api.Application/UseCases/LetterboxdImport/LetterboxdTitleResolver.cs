@@ -7,10 +7,15 @@ namespace MoviePicker.Api.Application.UseCases.LetterboxdImport;
 public sealed record LetterboxdResolution(
     TmdbSearchItem? Confident,
     LetterboxdImportRowResponse? Pending,
-    string? Unmatched);
+    string? Unmatched,
+    bool CatalogUnavailable = false);
+
+public sealed record LetterboxdFilmToResolve(int RowIndex, LetterboxdFilm Film, LetterboxdImportTarget Target);
 
 public sealed class LetterboxdTitleResolver
 {
+    private const int ParallelLookups = 4;
+
     private readonly ITmdbMovieSearch _tmdb;
 
     public LetterboxdTitleResolver(ITmdbMovieSearch tmdb)
@@ -25,14 +30,35 @@ public sealed class LetterboxdTitleResolver
         CancellationToken ct)
     {
         var candidates = await LetterboxdTmdbMatcher.FindCandidatesAsync(_tmdb, film.Title, film.Year, ct);
+        if (candidates is null)
+            return new LetterboxdResolution(null, null, FormatFilm(film), CatalogUnavailable: true);
         if (candidates.Count == 0)
             return new LetterboxdResolution(null, null, FormatFilm(film));
 
-        var confident = LetterboxdTmdbMatcher.SelectConfident(film.Title, film.Year, candidates);
+        var confident = KnownToLetterboxd(film, candidates) ?? LetterboxdTmdbMatcher.SelectConfident(film.Title, film.Year, candidates);
         return confident is null
             ? new LetterboxdResolution(null, await ToRowAsync(rowIndex, film, target, candidates, ct), null)
             : new LetterboxdResolution(confident, null, null);
     }
+
+    public async Task<LetterboxdResolution[]> ResolveAllAsync(
+        IReadOnlyList<LetterboxdFilmToResolve> films,
+        CancellationToken ct)
+    {
+        var resolutions = new LetterboxdResolution[films.Count];
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, films.Count),
+            new ParallelOptions { MaxDegreeOfParallelism = ParallelLookups, CancellationToken = ct },
+            async (index, token) =>
+            {
+                var (rowIndex, film, target) = films[index];
+                resolutions[index] = await ResolveAsync(rowIndex, film, target, token);
+            });
+        return resolutions;
+    }
+
+    private static TmdbSearchItem? KnownToLetterboxd(LetterboxdFilm film, IReadOnlyList<TmdbSearchItem> candidates) =>
+        candidates.FirstOrDefault(candidate => candidate.Id == film.TmdbId && candidate.MediaType == MovieMediaType.Movie);
 
     public static int TotalTruncated(LetterboxdFilmsSnapshot snapshot, int unknownFilms) =>
         Math.Max(0, snapshot.Total - snapshot.Films.Count) + Math.Max(0, unknownFilms - LetterboxdImportLimits.MaxRows);
