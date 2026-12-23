@@ -39,20 +39,17 @@ public static class SecurityAlertEmailFactory
         return email.To(formerly.Email, AddressChangedTag);
     }
 
+    public static SecurityLabels LabelsIn(CatalogLanguage language) =>
+        language == CatalogLanguage.English ? ServerCopy.English.SecurityAlert.Labels : ServerCopy.SecurityEmail.Labels;
+
     private static EmailFact[] FactsOf(Passkey? passkey, RequestOrigin origin, DateTimeOffset at)
     {
         var date = EmailFacts.DateAndTime(at, origin.Language);
         var subject = passkey is null
             ? EmailFacts.DeviceName(UserAgentDevice.Parse(origin.UserAgent), origin.Language)
             : PasskeyNames.Of(passkey, origin.Language);
-        if (origin.Language == CatalogLanguage.English)
-        {
-            var englishCaption = passkey is null ? ServerCopy.English.SecurityAlert.Device : ServerCopy.English.SecurityAlert.Passkey;
-            return [new EmailFact(englishCaption, subject), new EmailFact(ServerCopy.English.SecurityAlert.Date, date)];
-        }
-
-        var frenchCaption = passkey is null ? ServerCopy.SecurityEmail.Device : ServerCopy.SecurityEmail.Passkey;
-        return [new EmailFact(frenchCaption, subject), new EmailFact(ServerCopy.SecurityEmail.Date, date)];
+        var caption = passkey is null ? LabelsIn(origin.Language).Device : SecurityLabels.Passkey;
+        return [new EmailFact(caption, subject), new EmailFact(SecurityLabels.Date, date)];
     }
 
     private static BrandedEmail InFrench(SecurityAlert alert, string handle, EmailFact[] facts, string siteUrl) => alert switch

@@ -106,7 +106,10 @@ public sealed class ServerCopyTests
     private static IEnumerable<(string Member, string Text)> TextsOf(Type group)
     {
         foreach (var field in group.GetFields(BindingFlags.Public | BindingFlags.Static))
-            yield return ($"{group.Name}.{field.Name}", (string)field.GetValue(null)!);
+        {
+            foreach (var text in Flatten(field.GetValue(null)))
+                yield return ($"{group.Name}.{field.Name}", text);
+        }
 
         foreach (var method in group.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
         {
@@ -133,6 +136,11 @@ public sealed class ServerCopyTests
     {
         string text => [text],
         PushText push => [push.Title, push.Body],
+        SecurityLabels labels =>
+        [
+            labels.Device, labels.PasskeyOnSystem, labels.PasskeyInBrowser, labels.ICloudKeychain,
+            labels.GoogleManager, labels.ChromeOnMac, labels.MicrosoftManager
+        ],
         BrandedEmail email => [email.Subject, email.Preheader, BrandedEmailText.Render(email)],
         _ => throw new InvalidOperationException($"ServerCopy returned an unexpected {copy?.GetType().Name ?? "null"}")
     };
