@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
@@ -9,7 +10,6 @@ using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
-using Moq;
 using Xunit;
 using MsOptions = Microsoft.Extensions.Options.Options;
 
