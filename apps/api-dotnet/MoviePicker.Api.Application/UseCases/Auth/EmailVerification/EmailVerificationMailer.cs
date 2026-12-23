@@ -11,6 +11,10 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
 {
     public const string SendQuotaScope = "email-verification-email";
     public const int MaxEmailsPerAddressPerDay = 5;
+    public const string SiteQuotaScope = "email-verification-site";
+    public const int MaxEmailsPerDay = 60;
+
+    private const string WholeSite = "all";
 
     public static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(48);
     public static readonly TimeSpan EarlyMemberTokenLifetime = TimeSpan.FromDays(30);
@@ -108,6 +112,16 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
         {
             _logger.LogWarning("EmailVerification: daily cap reached for {UserId}", user.Id);
             return EmailVerificationSending.DailyLimitReached;
+        }
+
+        if (!await _quota.TryConsumeAsync(SiteQuotaScope, WholeSite, MaxEmailsPerDay, EmailQuotaWindow, ct))
+        {
+            await _quota.ReleaseAsync(SendQuotaScope, address.ToLowerInvariant(), EmailQuotaWindow, ct);
+            _logger.LogError(
+                "EmailVerification: the site spent its {Max} confirmation emails of the day, none sent to {UserId}",
+                MaxEmailsPerDay,
+                user.Id);
+            return EmailVerificationSending.NotDelivered;
         }
 
         var (plain, hash) = PasswordResetTokenFactory.Generate();
