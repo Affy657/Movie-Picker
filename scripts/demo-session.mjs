@@ -17,10 +17,10 @@ export const PICKS = [
   'Le Voyage de Chihiro',
 ];
 
-export function eventDate() {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  return date.toISOString().slice(0, 10);
+export function eventDate(today = new Date()) {
+  const friday = new Date(today);
+  friday.setDate(friday.getDate() + ((5 - friday.getDay() + 7) % 7 || 7));
+  return friday.toLocaleDateString('sv-SE');
 }
 
 export async function login(user) {

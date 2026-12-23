@@ -94,7 +94,7 @@ On crée une soirée, on partage le lien, chacun propose des films et vote, la r
 5. **Lancer la roue**, en tirage strictement aléatoire ou pondéré par les votes, au choix de l’hôte.
 6. **Couronner** un ou plusieurs films, jusqu’à dix selon le réglage de l’hôte : chaque tirage en ajoute un au palmarès.
 
-<img src="docs/screenshots/01-accueil.png" alt="Page d’accueil : recherche et rangées de films">
+<img src="docs/screenshots/01-accueil.png" alt="Page d’accueil : la prochaine soirée, son film et les rangées de films">
 
 *Ce qu’on peut regarder ce soir.*
 
