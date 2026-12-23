@@ -19,7 +19,7 @@ paths:
 
 ## Adresses e-mail
 
-`users.email` et `users.identities[].email` s'écrivent aussi scellés, sous une clé par compte (`account_keys`, [ADR 0017](../../docs/adr/0017-chiffrer-les-adresses-par-compte.md)). Passer par `IUserRepository`, ou par `UserEmailSealing` dans un adaptateur Mongo : une adresse écrite, lue ou filtrée à côté resterait en clair, ou ne serait plus trouvée une fois le clair effacé. Un nouveau champ qui porte une adresse se scelle de même. Une clé de compte ne se garde jamais en mémoire : lue dans une transaction annulée, elle scellerait une adresse que plus rien n'ouvre.
+`users.email`, `users.pendingEmail` et `users.identities[].email` s'écrivent aussi scellés, sous une clé par compte (`account_keys`, [ADR 0017](../../docs/adr/0017-chiffrer-les-adresses-par-compte.md)). Passer par `IUserRepository`, ou par `UserEmailSealing` dans un adaptateur Mongo : une adresse écrite, lue ou filtrée à côté resterait en clair, ou ne serait plus trouvée une fois le clair effacé. Un nouveau champ qui porte une adresse se scelle de même. Une clé de compte ne se garde jamais en mémoire : lue dans une transaction annulée, elle scellerait une adresse que plus rien n'ouvre.
 
 ## Plafond compté puis écrit
 

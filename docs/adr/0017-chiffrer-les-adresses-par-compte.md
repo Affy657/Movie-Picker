@@ -5,7 +5,7 @@
 
 ## Contexte
 
-L'adresse e-mail est en clair dans `users.email` et `users.identities[].email`. Une archive quotidienne vit 30 jours, une archive mensuelle 400, plus 7 jours de suppression réversible du bucket : une adresse supprimée reste lisible jusqu'à 407 jours dans un fichier que personne ne peut modifier. Une archive volée livre aussi toutes les adresses.
+L'adresse e-mail est en clair dans `users.email`, `users.pendingEmail` (celle qui attend sa confirmation) et `users.identities[].email`. Une archive quotidienne vit 30 jours, une archive mensuelle 400, plus 7 jours de suppression réversible du bucket : une adresse supprimée reste lisible jusqu'à 407 jours dans un fichier que personne ne peut modifier. Une archive volée livre aussi toutes les adresses.
 
 Trois contraintes pèsent sur la solution. La connexion, l'inscription, la réinitialisation, Ko-fi et le back-office cherchent un compte par son adresse, et un index unique garantit qu'elle ne sert qu'une fois. Pendant un déploiement et après un retour arrière, la révision précédente lit et écrit la même base ([0007](0007-api-n-sert-le-front-n-1.md)). Le palier gratuit d'Atlas ne fournit aucun instantané : l'archive quotidienne est la seule copie.
 
@@ -30,6 +30,7 @@ Trois contraintes pèsent sur la solution. La connexion, l'inscription, la réin
 - Le nom affiché, le pseudo, la bio et le compte Letterboxd restent en clair dans les archives : la recherche de membres et les pages publiques les lisent.
 - L'empreinte d'un compte supprimé reste dans les archives. Elle ne rend pas l'adresse, mais qui détient la clé maîtresse peut vérifier si une adresse précise y figurait.
 - Perdre une clé de compte ne perd pas le compte : l'empreinte reconnaît l'adresse retapée, et une nouvelle clé la rechiffre. Perdre la clé maîtresse ou celle de KMS arrête l'API, d'où une copie de secours hors ligne, exigée avant d'effacer le clair.
+- Avant l'effacement du clair, revenir à une révision qui ignore `pendingEmailSealed` peut faire réapparaître un changement d'adresse annulé entre-temps. Il reste sans effet tant que le lien reçu par e-mail n'est pas ouvert.
 - Une fois le clair effacé, l'API ne revient plus à une révision antérieure à la première version.
 - Une restauration ramène des comptes supprimés depuis : un compte restauré sans clé est reconnu comme supprimé et effacé de nouveau.
 - Lire un compte demande une seconde lecture en base pour sa clé, évitée par un cache d'instance de courte durée.

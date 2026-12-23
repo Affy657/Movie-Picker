@@ -9,6 +9,8 @@ public sealed class UserDocument
     public const string EmailElement = "email";
     public const string EmailSealedElement = "emailSealed";
     public const string EmailFingerprintElement = "emailFingerprint";
+    public const string PendingEmailElement = "pendingEmail";
+    public const string PendingEmailSealedElement = "pendingEmailSealed";
     public const string IdentitiesElement = "identities";
     public const string LetterboxdListSyncsElement = "letterboxdListSyncs";
     public const string GuestExpiresAtElement = "guestExpiresAt";
@@ -34,9 +36,13 @@ public sealed class UserDocument
     [BsonIgnoreIfNull]
     public DateTime? EmailVerifiedAt { get; set; }
 
-    [BsonElement("pendingEmail")]
+    [BsonElement(PendingEmailElement)]
     [BsonIgnoreIfNull]
     public string? PendingEmail { get; set; }
+
+    [BsonElement(PendingEmailSealedElement)]
+    [BsonIgnoreIfNull]
+    public byte[]? PendingEmailSealed { get; set; }
 
     [BsonElement("passwordHash")]
     public string PasswordHash { get; set; } = string.Empty;

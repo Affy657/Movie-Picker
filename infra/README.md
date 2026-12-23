@@ -67,6 +67,8 @@ Le déploiement suivant la monte avec le nom de la clé KMS (`PERSONAL_DATA_KMS_
 
 Au premier `apply`, l'identité Terraform reçoit le rôle `keysOperator` et l'API `cloudkms` s'active dans le même passage : une liaison IAM met une à deux minutes à être visible, un 403 sur la création du trousseau se règle en relançant `infra.yml`.
 
+Si l'`apply` s'arrête entre la création d'une ressource et l'élargissement de `planIamViewer`, le `plan` suivant répond 403 en relisant cette ressource, et l'`apply` qui le débloquerait attend ce `plan`. Le propriétaire ajoute alors à la main les droits de lecture déjà décrits (`gcloud iam roles update planIamViewer --add-permissions=...`), puis relance `infra.yml`.
+
 ### Lancer Terraform
 
 Terraform n'est pas installé sur le poste : il tourne depuis son image Docker épinglée par digest dans [`../scripts/terraform.mjs`](../scripts/terraform.mjs), et c'est cette image que tout le monde utilise, la porte locale comprise. Docker Desktop lancé et `gcloud auth login` fait, puis :

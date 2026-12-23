@@ -174,6 +174,33 @@ public sealed class AccountEmailSealingTests : IClassFixture<MoviePickerApplicat
     }
 
     [Fact]
+    public async Task AnAddressAwaitingConfirmation_IsSealedToo_AndReadWithoutItsClearCopy()
+    {
+        var account = await _users.AddAsync(NewAccount(NewAddress()));
+        var awaited = NewAddress();
+
+        await _users.UpdateAsync(account with { PendingEmail = awaited });
+
+        var raw = await RawAsync(account.Id);
+        Assert.Equal(awaited, raw["pendingEmail"].AsString);
+        Assert.True(raw["pendingEmailSealed"].IsBsonBinaryData);
+        await _rawUsers.UpdateOneAsync(ById(account.Id), new BsonDocument("$unset", new BsonDocument("pendingEmail", 1)));
+        Assert.Equal(awaited, (await _users.GetByIdAsync(account.Id))!.PendingEmail);
+    }
+
+    [Fact]
+    public async Task AnAddressNoLongerAwaited_LeavesNoSealedCopy()
+    {
+        var account = await _users.AddAsync(NewAccount(NewAddress()));
+        var waiting = await _users.UpdateAsync(account with { PendingEmail = NewAddress() });
+
+        await _users.UpdateAsync(waiting with { PendingEmail = null });
+
+        Assert.False((await RawAsync(account.Id)).Contains("pendingEmailSealed"));
+        Assert.Null((await _users.GetByIdAsync(account.Id))!.PendingEmail);
+    }
+
+    [Fact]
     public async Task ADeletedAccount_TakesItsKeyAway_AndACopyOfItNoLongerOpens()
     {
         var account = await _users.AddAsync(NewAccount(NewAddress()));
@@ -257,6 +284,19 @@ public sealed class AccountEmailSealingTests : IClassFixture<MoviePickerApplicat
         var read = await _users.GetByEmailAsync(address);
         Assert.Equal(address, read!.Email);
         Assert.Equal(LinkedAddress, Assert.Single(read.Identities).Email);
+    }
+
+    [Fact]
+    public async Task TheMigration_SealsAnAddressAwaitingConfirmation()
+    {
+        var account = await _users.AddAsync(NewAccount(NewAddress()));
+        var awaited = NewAddress();
+        await _rawUsers.UpdateOneAsync(ById(account.Id), new BsonDocument("$set", new BsonDocument("pendingEmail", awaited)));
+
+        await Migration().ExecuteAsync();
+
+        await _rawUsers.UpdateOneAsync(ById(account.Id), new BsonDocument("$unset", new BsonDocument("pendingEmail", 1)));
+        Assert.Equal(awaited, (await _users.GetByIdAsync(account.Id))!.PendingEmail);
     }
 
     [Fact]

@@ -55,6 +55,7 @@ public sealed class SealAccountEmailsMigration : IRepeatableDataMigration
         var holdsAnAddress = new BsonDocument("$or", new BsonArray
         {
             new BsonDocument(UserDocument.EmailElement, new BsonDocument("$gt", string.Empty)),
+            new BsonDocument(UserDocument.PendingEmailElement, new BsonDocument("$gt", string.Empty)),
             new BsonDocument($"{IdentitiesElement}.{UserDocument.EmailElement}", new BsonDocument("$gt", string.Empty))
         });
         var addressesOnly = new BsonDocument
@@ -62,6 +63,8 @@ public sealed class SealAccountEmailsMigration : IRepeatableDataMigration
             { UserDocument.EmailElement, 1 },
             { UserDocument.EmailFingerprintElement, 1 },
             { UserDocument.EmailSealedElement, 1 },
+            { UserDocument.PendingEmailElement, 1 },
+            { UserDocument.PendingEmailSealedElement, 1 },
             { IdentitiesElement, 1 }
         };
         var accounts = await _users.Find(holdsAnAddress).Project<BsonDocument>(addressesOnly).ToListAsync(ct);
@@ -77,6 +80,8 @@ public sealed class SealAccountEmailsMigration : IRepeatableDataMigration
         if (!string.IsNullOrEmpty(account.Email)
             && (account.EmailSealed is null || account.EmailFingerprint != keys.FingerprintOf(account.Email)))
             return true;
+        if (!string.IsNullOrEmpty(account.PendingEmail) && account.PendingEmailSealed is null)
+            return true;
         return (account.Identities ?? []).Exists(identity => identity.Email.Length > 0 && identity.EmailSealed is null);
     }
 
@@ -89,6 +94,7 @@ public sealed class SealAccountEmailsMigration : IRepeatableDataMigration
         {
             { IdElement, read[IdElement] },
             { UserDocument.EmailElement, read.GetValue(UserDocument.EmailElement, BsonNull.Value) },
+            { UserDocument.PendingEmailElement, read.GetValue(UserDocument.PendingEmailElement, BsonNull.Value) },
             { IdentitiesElement, read.GetValue(IdentitiesElement, BsonNull.Value) }
         };
         var result = await _users.UpdateOneAsync(unchanged, new BsonDocument("$set", SealedFieldsOf(account)), cancellationToken: ct);
@@ -108,6 +114,8 @@ public sealed class SealAccountEmailsMigration : IRepeatableDataMigration
             fields[UserDocument.EmailSealedElement] = sealedAddress;
             fields[UserDocument.EmailFingerprintElement] = account.EmailFingerprint;
         }
+        if (account.PendingEmailSealed is { } sealedPending)
+            fields[UserDocument.PendingEmailSealedElement] = sealedPending;
         foreach (var (position, identity) in (account.Identities ?? []).Index())
         {
             if (identity.EmailSealed is { } sealedIdentity)

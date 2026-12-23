@@ -8,6 +8,7 @@ namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 public sealed class UserEmailSealing
 {
     private const string AccountField = "email";
+    private const string PendingField = "pendingEmail";
 
     private readonly TransactionalCollection<AccountKeyDocument> _accountKeys;
     private readonly IMongoCollection<AccountKeyDocument> _committedAccountKeys;
@@ -55,6 +56,8 @@ public sealed class UserEmailSealing
             account.EmailFingerprint = keys.FingerprintOf(account.Email);
             account.EmailSealed = cipher.Seal(AccountField, account.Email);
         }
+        if (!string.IsNullOrEmpty(account.PendingEmail))
+            account.PendingEmailSealed = cipher.Seal(PendingField, account.PendingEmail);
         foreach (var identity in IdentitiesOf(account).Where(identity => identity.Email.Length > 0))
             identity.EmailSealed = cipher.Seal(FieldOf(identity), identity.Email);
     }
@@ -105,6 +108,8 @@ public sealed class UserEmailSealing
     {
         if (string.IsNullOrEmpty(account.Email) && account.EmailSealed is { } sealedAddress)
             account.Email = cipher.Open(AccountField, sealedAddress);
+        if (string.IsNullOrEmpty(account.PendingEmail) && account.PendingEmailSealed is { } sealedPending)
+            account.PendingEmail = cipher.Open(PendingField, sealedPending);
         foreach (var identity in IdentitiesOf(account).Where(IsClosed))
             identity.Email = cipher.Open(FieldOf(identity), identity.EmailSealed!);
     }
@@ -112,10 +117,14 @@ public sealed class UserEmailSealing
     private static List<UserIdentityDocument> IdentitiesOf(UserDocument account) => account.Identities ?? [];
 
     private static bool HoldsAnAddress(UserDocument account) =>
-        !string.IsNullOrEmpty(account.Email) || IdentitiesOf(account).Exists(identity => identity.Email.Length > 0);
+        !string.IsNullOrEmpty(account.Email)
+        || !string.IsNullOrEmpty(account.PendingEmail)
+        || IdentitiesOf(account).Exists(identity => identity.Email.Length > 0);
 
     private static bool HoldsAClosedAddress(UserDocument account) =>
-        (string.IsNullOrEmpty(account.Email) && account.EmailSealed is not null) || IdentitiesOf(account).Exists(IsClosed);
+        (string.IsNullOrEmpty(account.Email) && account.EmailSealed is not null)
+        || (string.IsNullOrEmpty(account.PendingEmail) && account.PendingEmailSealed is not null)
+        || IdentitiesOf(account).Exists(IsClosed);
 
     private static bool IsClosed(UserIdentityDocument identity) => identity.Email.Length == 0 && identity.EmailSealed is not null;
 
