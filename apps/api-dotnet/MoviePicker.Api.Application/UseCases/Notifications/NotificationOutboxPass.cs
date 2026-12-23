@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Shared;
 
 namespace MoviePicker.Api.Application.UseCases.Notifications;
@@ -25,17 +26,20 @@ public sealed class NotificationOutboxPass : INotificationOutboxPass
 
     private readonly INotificationOutboxRepository _outbox;
     private readonly EventAudienceNotifier _audience;
+    private readonly IAdminAlerts _alerts;
     private readonly ILogger<NotificationOutboxPass> _logger;
     private readonly TimeProvider _clock;
 
     public NotificationOutboxPass(
         INotificationOutboxRepository outbox,
         EventAudienceNotifier audience,
+        IAdminAlerts alerts,
         ILogger<NotificationOutboxPass> logger,
         TimeProvider clock)
     {
         _outbox = outbox;
         _audience = audience;
+        _alerts = alerts;
         _logger = logger;
         _clock = clock;
     }
@@ -105,5 +109,6 @@ public sealed class NotificationOutboxPass : INotificationOutboxPass
             queued.LastError,
             queued.CreatedAt);
         await _outbox.MarkFailedAsync(queued.Id, now, attempts, ct);
+        await _alerts.NotificationAbandonedAsync(queued.Id, queued.Inbox.EventTitle, ct);
     }
 }

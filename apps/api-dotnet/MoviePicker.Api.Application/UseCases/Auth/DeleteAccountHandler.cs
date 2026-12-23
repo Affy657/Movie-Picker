@@ -21,6 +21,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
     private readonly IFriendGroupRepository _groups;
     private readonly IWatchedTitleRepository _watchedTitles;
     private readonly ISavedListRepository _savedLists;
+    private readonly ILetterboxdImportRepository _letterboxdImports;
     private readonly IPasswordResetTokenRepository _resetTokens;
     private readonly IEmailVerificationTokenRepository _verificationTokens;
     private readonly IAvatarPhotoRepository _avatarPhotos;
@@ -48,6 +49,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
         IFriendGroupRepository groups,
         IWatchedTitleRepository watchedTitles,
         ISavedListRepository savedLists,
+        ILetterboxdImportRepository letterboxdImports,
         IPasswordResetTokenRepository resetTokens,
         IEmailVerificationTokenRepository verificationTokens,
         IAvatarPhotoRepository avatarPhotos,
@@ -74,6 +76,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
         _groups = groups;
         _watchedTitles = watchedTitles;
         _savedLists = savedLists;
+        _letterboxdImports = letterboxdImports;
         _resetTokens = resetTokens;
         _verificationTokens = verificationTokens;
         _avatarPhotos = avatarPhotos;
@@ -150,6 +153,7 @@ public sealed class DeleteAccountHandler : IDeleteAccountHandler
                 await _groups.RemoveFromOthersGroupsAsync(userId, token);
                 await _watchedTitles.DeleteAllForOwnerAsync(userId, token);
                 await _savedLists.DeleteAllForOwnerAsync(userId, token);
+                await _letterboxdImports.DeleteByUserIdAsync(userId, token);
                 await _resetTokens.DeleteByUserIdAsync(userId, token);
                 await _verificationTokens.DeleteByUserIdAsync(userId, token);
                 await _avatarPhotos.DeleteByUserIdAsync(userId, token);

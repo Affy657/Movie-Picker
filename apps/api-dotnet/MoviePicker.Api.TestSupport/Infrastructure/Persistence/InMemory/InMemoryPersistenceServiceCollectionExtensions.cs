@@ -41,6 +41,7 @@ public static class InMemoryPersistenceServiceCollectionExtensions
         Replace<IUsageCountRepository, InMemoryUsageCountRepository>(services);
         Replace<INotificationDedupRepository, InMemoryNotificationDedupRepository>(services);
         Replace<INotificationOutboxRepository, InMemoryNotificationOutboxRepository>(services);
+        Replace<ILetterboxdImportRepository, InMemoryLetterboxdImportRepository>(services);
         Replace<IRateLimitCounterStore, InMemoryRateLimitCounterStore>(services);
         Replace<IDatabaseHealthProbe, InMemoryDatabaseHealthProbe>(services);
         Replace<IMigrationHistoryRepository, InMemoryMigrationHistoryRepository>(services);

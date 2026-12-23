@@ -19,20 +19,20 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
 {
     public const string ReportedLogMessage = "PhotoReport: the {Photo} {Key} of {OwnerId} was reported by {ReporterId}";
 
-    private readonly IUserRepository _users;
+    private readonly ShownProfiles _profiles;
     private readonly IPhotoReportRepository _reports;
     private readonly IAdminAlerts _alerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<ReportProfilePhotoHandler> _logger;
 
     public ReportProfilePhotoHandler(
-        IUserRepository users,
+        ShownProfiles profiles,
         IPhotoReportRepository reports,
         IAdminAlerts alerts,
         TimeProvider clock,
         ILogger<ReportProfilePhotoHandler> logger)
     {
-        _users = users;
+        _profiles = profiles;
         _reports = reports;
         _alerts = alerts;
         _clock = clock;
@@ -41,7 +41,7 @@ public sealed class ReportProfilePhotoHandler : IReportProfilePhotoHandler
 
     public async Task HandleAsync(string reporterId, string handle, ReportProfilePhotoRequest request, CancellationToken ct = default)
     {
-        var owner = await PublicProfileGuard.RequirePublicUserAsync(_users, handle, ct);
+        var owner = await _profiles.RequireAsync(handle, reporterId, ct);
         if (owner.Id == reporterId)
             throw Errors.SelfPhotoReport();
 

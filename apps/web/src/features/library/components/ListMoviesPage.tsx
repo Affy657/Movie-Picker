@@ -9,7 +9,7 @@ import ClampedText from '@/shared/components/ClampedText';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import ViewModeToggle, { type MovieViewMode } from '@/shared/components/ViewModeToggle';
-import { useLocale, useTranslation, type TranslationKey } from '@/shared/i18n';
+import { useLocale, useTranslation, type Translate, type TranslationKey } from '@/shared/i18n';
 import { useHasHoverCapability } from '@/shared/hooks/useHasHoverCapability';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
@@ -283,6 +283,7 @@ export interface ListMoviesHeaderSlots {
   primary?: (layout: ListMoviesHeaderLayout) => ReactNode;
   menu?: ReactNode;
   letterboxdSynced?: boolean;
+  letterboxdImportPercent?: number | null;
   isPublic?: boolean;
   metaExtra?: ReactNode;
 }
@@ -291,6 +292,22 @@ interface ListMoviesToolbarOptions<T extends LibraryEntry> {
   sorts?: WatchlistSortConfig;
   scopeFilter?: ToolbarExtraFilter<T> & { control?: ReactNode };
   banner?: ReactNode;
+  notice?: ReactNode;
+}
+
+function letterboxdLine(
+  slots: ListMoviesHeaderSlots | undefined,
+  t: Translate
+): { text: string; className: string | undefined } | null {
+  const percent = slots?.letterboxdImportPercent ?? null;
+  if (percent !== null)
+    return {
+      text: t('lists.page.letterboxdImporting', { percent: String(percent) }),
+      className: styles.importing,
+    };
+  return slots?.letterboxdSynced
+    ? { text: t('lists.page.letterboxdSynced'), className: styles.synced }
+    : null;
 }
 
 function ListMeta({
@@ -298,7 +315,8 @@ function ListMeta({
   slots,
 }: Readonly<{ subtitle: string | null; slots?: ListMoviesHeaderSlots }>) {
   const { t } = useTranslation();
-  if (!subtitle && !slots?.isPublic && !slots?.letterboxdSynced && !slots?.metaExtra) return null;
+  const letterboxd = letterboxdLine(slots, t);
+  if (!subtitle && !slots?.isPublic && !letterboxd && !slots?.metaExtra) return null;
   return (
     <p className={styles.meta}>
       {subtitle ? <span>{subtitle}</span> : null}
@@ -308,10 +326,10 @@ function ListMeta({
           <span>{t('lists.page.publicBadge')}</span>
         </span>
       ) : null}
-      {slots?.letterboxdSynced ? (
-        <span className={clsx(styles.metaItem, styles.synced)}>
+      {letterboxd ? (
+        <span className={clsx(styles.metaItem, letterboxd.className)}>
           <RefreshCw size={ICON_SIZE.sm} aria-hidden />
-          <span>{t('lists.page.letterboxdSynced')}</span>
+          <span>{letterboxd.text}</span>
         </span>
       ) : null}
       {slots?.metaExtra}
@@ -694,6 +712,7 @@ export default function ListMoviesPage<T extends LibraryEntry>({
                     />
                   }
                 />
+                {toolbarOptions?.notice}
               </>
             }
             filters={toolbar}

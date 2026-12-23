@@ -26,6 +26,7 @@ public sealed class ConfirmLetterboxdImportHandlerTests
     private readonly Mock<IPosterImageStore> _posters = new();
     private readonly InMemoryWatchedTitleRepository _watched = new();
     private readonly SteppingClock _clock = new(new DateTimeOffset(2026, 11, 13, 20, 0, 0, TimeSpan.Zero));
+    private readonly InMemoryLetterboxdImportRepository _imports = new();
     private readonly Mock<IUsageRecorder> _usage = new();
     private readonly ConfirmLetterboxdImportHandler _sut;
 
@@ -50,7 +51,38 @@ public sealed class ConfirmLetterboxdImportHandlerTests
                 _addToWatchlist.Object,
                 new LetterboxdWatchedWriter(_watched, _watchlist.Object, _users.Object, facts, _clock)),
             new LetterboxdLinkedCounter(_users.Object, _watchlist.Object, _watched),
+            _imports,
             _usage.Object);
+    }
+
+    [Theory]
+    [InlineData(true, LetterboxdImportKind.Export)]
+    [InlineData(false, LetterboxdImportKind.Sync)]
+    public async Task HandleAsync_ResolvedRows_LeaveThePendingChoicesOfTheImportTheyComeFrom(bool fromExport, LetterboxdImportKind kind)
+    {
+        foreach (var each in Enum.GetValues<LetterboxdImportKind>())
+        {
+            await _imports.AddAsync(new LetterboxdBackgroundImport
+            {
+                UserId = UserId,
+                Kind = each,
+                Status = LetterboxdImportStatus.Succeeded,
+                Lists =
+                [
+                    new LetterboxdListTally(LetterboxdImportTarget.Watched)
+                    {
+                        PendingChoices = [new LetterboxdImportRowResponse { RowIndex = 3 }, new LetterboxdImportRowResponse { RowIndex = 8 }]
+                    }
+                ]
+            });
+        }
+
+        await _sut.HandleAsync(UserId, new LetterboxdImportConfirmRequest { FromExport = fromExport, ResolvedRows = [3] });
+
+        var imports = await _imports.ListProgressByUserIdAsync(UserId);
+        Assert.All(imports, import => Assert.Equal(
+            import.Kind == kind ? [8] : [3, 8],
+            import.Lists[0].PendingChoices.Select(choice => choice.RowIndex)));
     }
 
     private static LetterboxdWatchedSelectionRequest WatchedSelection(

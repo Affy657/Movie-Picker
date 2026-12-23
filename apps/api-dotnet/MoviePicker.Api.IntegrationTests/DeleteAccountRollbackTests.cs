@@ -224,6 +224,8 @@ public sealed class DeleteAccountRollbackTests : IClassFixture<MoviePickerApplic
             CreatedAt = now
         });
 
+        await services.GetRequiredService<ILetterboxdImportRepository>().AddAsync(new LetterboxdBackgroundImport { UserId = user.Id, StartedAt = now, UpdatedAt = now });
+
         var photoKey = AvatarPhoto.NewKey();
         await photos.SaveAsync(new StoredPhoto
         {
@@ -251,6 +253,7 @@ public sealed class DeleteAccountRollbackTests : IClassFixture<MoviePickerApplic
             services.GetRequiredService<IFriendGroupRepository>(),
             services.GetRequiredService<IWatchedTitleRepository>(),
             services.GetRequiredService<ISavedListRepository>(),
+            services.GetRequiredService<ILetterboxdImportRepository>(),
             new ThrowingResetTokenRepository(),
             services.GetRequiredService<IEmailVerificationTokenRepository>(),
             services.GetRequiredService<IAvatarPhotoRepository>(),
@@ -310,6 +313,7 @@ public sealed class DeleteAccountRollbackTests : IClassFixture<MoviePickerApplic
         Assert.Equal([fixture.InvitingGroupId], (await groupsKept.ListInvitingAsync(fixture.UserId)).Select(group => group.Id));
         Assert.NotEmpty(await services.GetRequiredService<IWatchedTitleRepository>().ListByOwnerAsync(fixture.UserId));
         Assert.NotEmpty(await services.GetRequiredService<ISavedListRepository>().ListByOwnerAsync(fixture.UserId));
+        Assert.NotEmpty(await services.GetRequiredService<ILetterboxdImportRepository>().ListProgressByUserIdAsync(fixture.UserId));
         var keptByAFollower = (await services.GetRequiredService<ISavedListRepository>().GetAsync(fixture.FollowedUserId, fixture.SavedByAFollowerId))!;
         Assert.Equal(("Films cultes", 1), (keptByAFollower.Name, keptByAFollower.Snapshot.Count));
         Assert.NotNull(await services.GetRequiredService<IAvatarPhotoRepository>().GetByKeyAsync(fixture.PhotoKey));
@@ -352,6 +356,7 @@ public sealed class DeleteAccountRollbackTests : IClassFixture<MoviePickerApplic
         Assert.Empty((await groups.FindAsync(fixture.InvitingGroupId))!.Invitations);
         Assert.Empty(await services.GetRequiredService<IWatchedTitleRepository>().ListByOwnerAsync(fixture.UserId));
         Assert.Empty(await services.GetRequiredService<ISavedListRepository>().ListByOwnerAsync(fixture.UserId));
+        Assert.Empty(await services.GetRequiredService<ILetterboxdImportRepository>().ListProgressByUserIdAsync(fixture.UserId));
         var forgotten = (await services.GetRequiredService<ISavedListRepository>().GetAsync(fixture.FollowedUserId, fixture.SavedByAFollowerId))!;
         Assert.Equal(string.Empty, forgotten.Name);
         Assert.Empty(forgotten.Snapshot);

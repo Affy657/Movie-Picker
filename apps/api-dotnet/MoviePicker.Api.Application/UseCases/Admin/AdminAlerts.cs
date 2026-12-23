@@ -13,6 +13,8 @@ public interface IAdminAlerts
 
     Task AccountCreatedAsync(User account, CancellationToken ct = default);
 
+    Task NotificationAbandonedAsync(string queuedId, string? eventTitle, CancellationToken ct = default);
+
     Task ModerationEmailFailedAsync(User recipient, string notice, CancellationToken ct = default);
 }
 
@@ -60,7 +62,14 @@ public sealed class AdminAlerts : IAdminAlerts
         var push = photo == ReportedPhotoKind.Banner
             ? ServerCopy.Push.BannerPhotoReported(owner.Handle)
             : ServerCopy.Push.AvatarPhotoReported(owner.Handle);
-        return AlertAsync(new Alert(UserNotificationType.PhotoReported, $"{reportId}:{reporterId}", owner, reporterId, photo, push, "photo-reported"), ct);
+        return AlertAsync(
+            new Alert(UserNotificationType.PhotoReported, $"{reportId}:{reporterId}", push, "photo-reported")
+            {
+                Actor = owner,
+                Bystander = reporterId,
+                Photo = photo
+            },
+            ct);
     }
 
     public Task AccountCreatedAsync(User account, CancellationToken ct = default)
@@ -68,14 +77,27 @@ public sealed class AdminAlerts : IAdminAlerts
         if (account.IsGuest)
             return Task.CompletedTask;
         var push = ServerCopy.Push.AccountCreated(account.DisplayName);
-        return AlertAsync(new Alert(UserNotificationType.AccountCreated, account.Id, account, null, null, push, "account-created"), ct);
+        return AlertAsync(new Alert(UserNotificationType.AccountCreated, account.Id, push, "account-created") { Actor = account }, ct);
     }
+
+    public Task NotificationAbandonedAsync(string queuedId, string? eventTitle, CancellationToken ct = default) =>
+        AlertAsync(
+            new Alert(
+                UserNotificationType.NotificationFailed,
+                $"{queuedId}:{_clock.GetUtcNow().ToUnixTimeMilliseconds()}",
+                ServerCopy.Push.NotificationFailed(eventTitle),
+                "notification-failed")
+            {
+                EventTitle = eventTitle,
+                WaitsForThePreviousOneToBeRead = true
+            },
+            ct);
 
     public Task ModerationEmailFailedAsync(User recipient, string notice, CancellationToken ct = default)
     {
         var failure = $"{notice}:{recipient.Id}:{_clock.GetUtcNow().ToUnixTimeMilliseconds()}";
         var push = ServerCopy.Push.ModerationEmailFailed(recipient.Handle);
-        return AlertAsync(new Alert(UserNotificationType.ModerationEmailFailed, failure, recipient, null, null, push, "moderation-email-failed"), ct);
+        return AlertAsync(new Alert(UserNotificationType.ModerationEmailFailed, failure, push, "moderation-email-failed") { Actor = recipient }, ct);
     }
 
     private async Task AlertAsync(Alert alert, CancellationToken ct)
@@ -116,12 +138,22 @@ public sealed class AdminAlerts : IAdminAlerts
     private async Task<IReadOnlyList<User>> RecipientsAsync(Alert alert, CancellationToken ct)
     {
         var ids = _admins.AdminUserIds
-            .Where(id => id != alert.Subject.Id && id != alert.Bystander)
+            .Where(id => id != alert.Actor?.Id && id != alert.Bystander)
             .ToList();
         if (ids.Count == 0)
             return [];
         var admins = await _users.ListByIdsAsync(ids, ct);
-        return admins.Where(admin => admin.NotifiesOn(alert.Type)).ToList();
+        var listening = admins.Where(admin => admin.NotifiesOn(alert.Type)).ToList();
+        if (!alert.WaitsForThePreviousOneToBeRead)
+            return listening;
+
+        var recipients = new List<User>();
+        foreach (var admin in listening)
+        {
+            if (!await _notifications.HasUnreadAsync(admin.Id, alert.Type, ct))
+                recipients.Add(admin);
+        }
+        return recipients;
     }
 
     private async Task TellAsync(string adminId, Alert alert, CancellationToken ct)
@@ -133,10 +165,11 @@ public sealed class AdminAlerts : IAdminAlerts
         {
             UserId = adminId,
             Type = alert.Type,
+            EventTitle = alert.EventTitle,
             ReportedPhoto = alert.Photo,
             IsRead = false,
             CreatedAt = _clock.GetUtcNow()
-        }.WithActor(alert.Subject);
+        }.WithActor(alert.Actor);
         try
         {
             await _notifications.AddAsync(notification, ct);
@@ -154,9 +187,13 @@ public sealed class AdminAlerts : IAdminAlerts
     private sealed record Alert(
         UserNotificationType Type,
         string SubjectId,
-        User Subject,
-        string? Bystander,
-        ReportedPhotoKind? Photo,
         PushText Push,
-        string Tag);
+        string Tag)
+    {
+        public User? Actor { get; init; }
+        public string? Bystander { get; init; }
+        public ReportedPhotoKind? Photo { get; init; }
+        public string? EventTitle { get; init; }
+        public bool WaitsForThePreviousOneToBeRead { get; init; }
+    }
 }

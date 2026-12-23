@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.Watchlist;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Profile;
@@ -17,7 +18,7 @@ public sealed class GetUserWatchlistHandlerTests
 
     public GetUserWatchlistHandlerTests()
     {
-        _sut = new GetUserWatchlistHandler(_users.Object, _watchlist.Object);
+        _sut = new GetUserWatchlistHandler(new ShownProfiles(_users.Object, new ListedAdmins([])), _watchlist.Object);
     }
 
     private static User Alice(bool isProfilePublic = true, bool isWatchlistPublic = true) => new()

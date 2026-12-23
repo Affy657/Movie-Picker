@@ -54,8 +54,6 @@ public sealed class ReadLetterboxdExportHandler : IReadLetterboxdExportHandler
 
 public sealed class ImportLetterboxdExportHandler : IImportLetterboxdExportHandler
 {
-    private const int ParallelLookups = 4;
-
     private readonly LetterboxdTitleResolver _resolver;
     private readonly LetterboxdSelectionsWriter _writer;
     private readonly LetterboxdLinkedCounter _linkedCounter;
@@ -97,8 +95,8 @@ public sealed class ImportLetterboxdExportHandler : IImportLetterboxdExportHandl
         }
 
         var written = request.Target == LetterboxdImportTarget.Watched
-            ? await _writer.WriteWatchedAsync(userId, [.. confident.Select(pair => ToWatched(pair.Row, pair.Item))], ct)
-            : await _writer.WriteWatchlistAsync(userId, [.. confident.Select(pair => ToWatchlist(pair.Item))], ct);
+            ? await _writer.WriteWatchedAsync(userId, [.. confident.Select(pair => LetterboxdTitleRequests.ToWatched(pair.Item, pair.Row.Rating, pair.Row.WatchedOn))], ct)
+            : await _writer.WriteWatchlistAsync(userId, [.. confident.Select(pair => LetterboxdTitleRequests.ToWatchlist(pair.Item))], ct);
         if (written.Added > 0)
             await _linkedCounter.RefreshAsync(userId, ct);
 
@@ -111,42 +109,11 @@ public sealed class ImportLetterboxdExportHandler : IImportLetterboxdExportHandl
         };
     }
 
-    private async Task<LetterboxdResolution[]> ResolveAsync(LetterboxdExportImportRequest request, CancellationToken ct)
-    {
-        var resolutions = new LetterboxdResolution[request.Rows.Count];
-        await Parallel.ForEachAsync(
-            Enumerable.Range(0, request.Rows.Count),
-            new ParallelOptions { MaxDegreeOfParallelism = ParallelLookups, CancellationToken = ct },
-            async (index, token) =>
-            {
-                var row = request.Rows[index];
-                var film = new LetterboxdFilm(string.Empty, row.Title.Trim(), row.Year.Trim(), row.Rating, row.WatchedOn);
-                resolutions[index] = await _resolver.ResolveAsync(row.RowIndex, film, request.Target, token);
-            });
-        return resolutions;
-    }
-
-    private static AddWatchlistItemRequest ToWatchlist(TmdbSearchItem item) => new()
-    {
-        TmdbId = item.Id,
-        MediaType = item.MediaType,
-        Title = item.Title,
-        Year = item.Year,
-        PosterPath = item.PosterPath,
-        VoteAverage = item.VoteAverage,
-        GenreIds = item.GenreIds,
-    };
-
-    private static LetterboxdWatchedSelectionRequest ToWatched(LetterboxdExportRowRequest row, TmdbSearchItem item) => new()
-    {
-        TmdbId = item.Id,
-        MediaType = item.MediaType,
-        Title = item.Title,
-        Year = item.Year,
-        PosterPath = item.PosterPath,
-        VoteAverage = item.VoteAverage,
-        GenreIds = item.GenreIds,
-        Rating = row.Rating,
-        WatchedOn = row.WatchedOn,
-    };
+    private Task<LetterboxdResolution[]> ResolveAsync(LetterboxdExportImportRequest request, CancellationToken ct) =>
+        _resolver.ResolveAllAsync(
+            [.. request.Rows.Select(row => new LetterboxdFilmToResolve(
+                row.RowIndex,
+                new LetterboxdFilm(string.Empty, row.Title.Trim(), row.Year.Trim(), row.Rating, row.WatchedOn),
+                request.Target))],
+            ct);
 }

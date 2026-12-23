@@ -139,7 +139,8 @@ public sealed partial class AdminEndpointsTests
         Assert.Equal((HttpStatusCode.Conflict, ErrorCodes.AccountAlreadySuspended), (twice.Status, twice.Reason));
         Assert.Equal(HttpStatusCode.Unauthorized, (await member.Client.GetAsync(MePath)).StatusCode);
         Assert.Equal((HttpStatusCode.Forbidden, ErrorCodes.AccountSuspended), (signIn.Status, signIn.Reason));
-        Assert.Equal(HttpStatusCode.OK, (await _factory.CreateClient().GetAsync($"/api/v1/users/{member.Handle}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _factory.CreateClient().GetAsync($"/api/v1/users/{member.Handle}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync($"/api/v1/users/{member.Handle}")).StatusCode);
         using (var search = await ReadJsonAsync(await SearchAsync(admin, new { q = member.Handle })))
         {
             var row = search.RootElement.GetProperty("items").EnumerateArray().Single();
@@ -151,6 +152,7 @@ public sealed partial class AdminEndpointsTests
 
         Assert.Equal(HttpStatusCode.NoContent, reactivated.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await LoginAsync(member.Email)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _factory.CreateClient().GetAsync($"/api/v1/users/{member.Handle}")).StatusCode);
         Assert.Equal("admin_account_reactivated", await JournaledActionAsync(admin, member.UserId));
     }
 

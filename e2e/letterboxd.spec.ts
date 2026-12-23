@@ -29,9 +29,9 @@ test.describe('Letterboxd import', () => {
 
     const doneDialog = page.getByRole('dialog', { name: /import terminé/i });
     await expect(doneDialog).toBeVisible({ timeout: 30_000 });
-    await expect(doneDialog.getByText('À voir : 1 film ajouté, 0 retirés.')).toBeVisible();
+    await expect(doneDialog.getByText('À voir : 1 film ajouté.')).toBeVisible();
     await expect(doneDialog.getByText('1 titre confirmé à la main')).toBeVisible();
-    await doneDialog.getByRole('button', { name: /voir ma liste/i }).click();
+    await doneDialog.getByRole('button', { name: 'Plus tard' }).click();
     await expect(doneDialog).toBeHidden();
 
     await expect(page.getByText('Film E2E Stub').first()).toBeVisible({ timeout: 15_000 });

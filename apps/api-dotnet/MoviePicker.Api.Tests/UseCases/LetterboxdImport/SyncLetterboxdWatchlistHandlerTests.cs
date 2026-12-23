@@ -63,13 +63,16 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
 
         var synchronizer = new LetterboxdWatchlistSynchronizer(
             _watchlist.Object,
-            _watched,
             _letterboxd.Object,
             _tmdb.Object,
-            _addToWatchlist.Object,
-            _participants.Object,
-            _events.Object,
-            _movies.Object,
+            new LetterboxdWatchlistWriter(
+                _watchlist.Object,
+                _watched,
+                _addToWatchlist.Object,
+                _participants.Object,
+                _events.Object,
+                _movies.Object,
+                NullLogger<LetterboxdWatchlistWriter>.Instance),
             new LetterboxdWatchedSynchronizer(
                 _watched,
                 _tmdb.Object,
@@ -82,14 +85,16 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
                 NullLogger<LetterboxdWatchedSynchronizer>.Instance),
             LetterboxdSyncBudget.Within(RequestTimeoutPolicies.LongRunningBudget),
             NullLogger<LetterboxdWatchlistSynchronizer>.Instance);
-        _sut = new SyncLetterboxdWatchlistHandler(
+        var journal = new LetterboxdSyncJournal(
             _users.Object,
             _notifications.Object,
-            synchronizer,
             new LetterboxdLinkedCounter(_users.Object, _watchlist.Object, _watched),
-            _quota,
-            _usage.Object,
-            new FixedClock(Now));
+            _usage.Object);
+        _sut = new SyncLetterboxdWatchlistHandler(
+            _users.Object,
+            new LetterboxdSyncAdmission(_quota, journal, new FixedClock(Now)),
+            synchronizer,
+            journal);
     }
 
     private void GivenWatchedOnLetterboxd(LetterboxdFilmsSnapshot snapshot) =>
@@ -261,7 +266,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
     [Fact]
     public async Task HandleAsync_SyncedAFewMinutesAgo_IsSkippedEvenWhenForced()
     {
-        GivenUser(Username, Now - SyncLetterboxdWatchlistHandler.ForcedMinimumInterval + TimeSpan.FromSeconds(1));
+        GivenUser(Username, Now - LetterboxdSyncAdmission.ForcedMinimumInterval + TimeSpan.FromSeconds(1));
 
         var result = await _sut.HandleAsync(UserId, force: true);
 
@@ -286,7 +291,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
     [Fact]
     public async Task HandleAsync_IntervalElapsed_RunsAgainWhenForced()
     {
-        GivenUser(Username, Now - SyncLetterboxdWatchlistHandler.ForcedMinimumInterval);
+        GivenUser(Username, Now - LetterboxdSyncAdmission.ForcedMinimumInterval);
 
         var result = await _sut.HandleAsync(UserId, force: true);
 
@@ -297,7 +302,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
     [Fact]
     public void ForcedMinimumInterval_OutlastsTheLongestSyncTheRouteAllows()
     {
-        Assert.True(SyncLetterboxdWatchlistHandler.ForcedMinimumInterval > RequestTimeoutPolicies.LongRunningBudget);
+        Assert.True(LetterboxdSyncAdmission.ForcedMinimumInterval > RequestTimeoutPolicies.LongRunningBudget);
     }
 
     [Fact]
@@ -306,9 +311,9 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         await _sut.HandleAsync(UserId, force: true);
 
         var call = Assert.Single(_quota.Calls);
-        Assert.Equal(SyncLetterboxdWatchlistHandler.ForcedSyncQuotaScope, call.Scope);
+        Assert.Equal(LetterboxdSyncAdmission.ForcedSyncQuotaScope, call.Scope);
         Assert.Equal(UserId, call.Subject);
-        Assert.Equal(SyncLetterboxdWatchlistHandler.MaxForcedSyncsPerHour, call.Limit);
+        Assert.Equal(LetterboxdSyncAdmission.MaxForcedSyncsPerHour, call.Limit);
         Assert.Equal(TimeSpan.FromHours(1), call.Window);
     }
 

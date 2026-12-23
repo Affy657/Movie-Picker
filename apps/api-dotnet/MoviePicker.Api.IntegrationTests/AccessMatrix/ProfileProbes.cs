@@ -7,6 +7,7 @@ internal static class ProfileProbes
     private const string Profile = "/api/v1/users/{handle}";
     private const string Public = " (profil public)";
     private const string Private = " (profil privé)";
+    private const string Suspended = " (membre suspendu)";
 
     private static readonly string[] Reads =
         ["", "/stats", "/watched-movies", "/proposed-movies", "/watchlist", "/following", "/followers", "/lists", "/lists/{listId}"];
@@ -20,6 +21,7 @@ internal static class ProfileProbes
         {
             probes[$"GET {Profile}{read}{Public}"] = AccessProbe.Plain;
             probes[$"GET {Profile}{read}{Private}"] = new() { Arrange = HideAsync };
+            probes[$"GET {Profile}{read}{Suspended}"] = new() { Arrange = SuspendAsync };
         }
 
         var copy = new AccessProbe { Body = (_, _) => new { name = $"Copie {Guid.NewGuid():N}"[..20] } };
@@ -46,6 +48,13 @@ internal static class ProfileProbes
 
     private static async Task HideAsync(AccessScene scene) =>
         await ShowAsync(await scene.ActorAsync(AccessActors.Owner), false);
+
+    private static async Task SuspendAsync(AccessScene scene)
+    {
+        var owner = await scene.ActorAsync(AccessActors.Owner);
+        var admin = await scene.ActorAsync(AccessActors.Admin);
+        await AccessWorld.BodyOf(await admin.Client.PostAsJsonAsync($"/api/v1/admin/accounts/{owner.UserId}/suspend", new { rule = "spam_or_bot" }));
+    }
 
     private static async Task HideTheListAsync(AccessScene scene)
     {

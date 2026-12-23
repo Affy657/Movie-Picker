@@ -101,7 +101,7 @@ public sealed class RequestBoundsTests
     }
 
     [Fact]
-    public void OnlyTheIdeaAttachmentsAndTheLetterboxdExport_GoPastTheDefaultBodyLimit()
+    public void OnlyTheIdeaAttachmentsAndTheLetterboxdExports_GoPastTheDefaultBodyLimit()
     {
         var widened = typeof(Program).Assembly.GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t))
@@ -115,7 +115,8 @@ public sealed class RequestBoundsTests
         Assert.Equal(
             [
                 $"{nameof(IdeaSuggestionsController)}.{nameof(IdeaSuggestionsController.Create)}",
-                $"{nameof(LetterboxdController)}.{nameof(LetterboxdController.ReadExport)}"
+                $"{nameof(LetterboxdController)}.{nameof(LetterboxdController.ReadExport)}",
+                $"{nameof(LetterboxdImportController)}.{nameof(LetterboxdImportController.StartExport)}"
             ],
             widened);
         Assert.True(RequestBodyLimits.AttachmentsBytes > RequestBodyLimits.DefaultBytes);

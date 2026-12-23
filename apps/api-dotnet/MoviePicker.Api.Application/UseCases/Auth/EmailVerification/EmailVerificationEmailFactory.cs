@@ -17,6 +17,11 @@ public static class EmailVerificationEmailFactory
         return email.To(toEmail, Tag);
     }
 
+    public static EmailMessage BuildForEarlyMember(string toEmail, string handle, Uri confirmationUrl) =>
+        ServerCopy.EmailVerificationEmail
+            .ComposeForEarlyMember(handle, confirmationUrl.AbsoluteUri, confirmationUrl.GetLeftPart(UriPartial.Authority))
+            .To(toEmail, Tag);
+
     public static EmailMessage BuildForNewAddress(string toEmail, string handle, Uri confirmationUrl, string? locale)
     {
         var url = confirmationUrl.AbsoluteUri;

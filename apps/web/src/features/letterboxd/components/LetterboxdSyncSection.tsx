@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import {
   AlertTriangle,
@@ -17,42 +16,40 @@ import { useAsyncAction } from '@/shared/hooks/useAsyncAction';
 import { useAnalytics } from '@/shared/hooks/useAnalytics';
 import { useTranslation, type Translate, type TranslationKey } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
-import { queryKeys } from '@/shared/hooks/queryKeys';
-import { invalidateWatchlist } from '@/features/movies/hooks/useWatchlist';
-import { invalidateWatched } from '@/features/movies/hooks/invalidateWatched';
 import InfoBubble from '@/shared/components/InfoBubble';
 import Toggle from '@/shared/components/Toggle';
 import {
-  syncLetterboxd,
+  startLetterboxdSync,
   type LetterboxdConfirmResult,
+  type LetterboxdImport,
   type LetterboxdPendingChoice,
-  type LetterboxdSyncReport,
 } from '@/features/letterboxd/api/letterboxdApi';
 import { useLetterboxdSyncTargets } from '@/features/letterboxd/hooks/useLetterboxdSyncTargets';
 import {
-  listChanged,
+  useFollowLetterboxdImport,
+  useLetterboxdImports,
+} from '@/features/letterboxd/hooks/useLetterboxdImports';
+import { useLetterboxdChoicesSettled } from '@/features/letterboxd/hooks/useLetterboxdChoicesSettled';
+import {
   filmsAddedText,
-  listChangesText,
-  listTruncatedText,
+  importErrorOf,
   pendingChoicesOf,
-  pendingChoicesText,
-  reportedLists,
   syncErrorMessage,
-  syncMeasureOf,
-  truncatedLists,
-  unmatchedTitlesOf,
-  unmatchedTitlesText,
 } from '@/features/letterboxd/utils/syncReport';
+import { isImportActive } from '@/features/letterboxd/utils/importProgress';
+import { missesWatchedFilms } from '@/features/letterboxd/utils/missingWatchedFilms';
 import type { UserProfile } from '@/features/auth/types';
 import { letterboxdSyncEnabled } from '@/features/letterboxd/utils/letterboxdSync';
 import LetterboxdChoicesModal from './LetterboxdChoicesModal';
+import LetterboxdFileRow from './LetterboxdFileRow';
+import LetterboxdImportProgress from './LetterboxdImportProgress';
+import LetterboxdImportReport from './LetterboxdImportReport';
 import sharedStyles from '@/shared/components/SettingsSection.module.css';
 import styles from './LetterboxdSyncSection.module.css';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import IconButton from '@/shared/components/IconButton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
-import LinkButton from '@/shared/components/LinkButton';
 
 function formatSyncDate(iso: string, locale: string): string {
   return new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -68,10 +65,13 @@ const SKIPPED_MESSAGE_KEYS: Record<SkippedReason, TranslationKey> = {
 function countedDescription(
   count: number,
   keys: { none: TranslationKey; one: TranslationKey; many: TranslationKey },
+  locale: string,
   t: Translate
 ): string {
   if (count === 0) return t(keys.none);
-  return pluralizeCount(count, keys.one, keys.many, t);
+  return pluralizeCount(count, keys.one, keys.many, t, {
+    count: new Intl.NumberFormat(locale).format(count),
+  });
 }
 
 function SyncTargetRow({
@@ -103,7 +103,7 @@ function SyncTargetRow({
 }
 
 function SyncTargets({ user }: Readonly<{ user: UserProfile }>) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const targets = useLetterboxdSyncTargets();
   return (
     <>
@@ -117,6 +117,7 @@ function SyncTargets({ user }: Readonly<{ user: UserProfile }>) {
             one: 'auth.account.letterboxd.syncWatchlistDescriptionOne',
             many: 'auth.account.letterboxd.syncWatchlistDescription',
           },
+          locale,
           t
         )}
         checked={targets.watchlist}
@@ -132,6 +133,7 @@ function SyncTargets({ user }: Readonly<{ user: UserProfile }>) {
             one: 'auth.account.letterboxd.syncWatchedDescriptionOne',
             many: 'auth.account.letterboxd.syncWatchedDescription',
           },
+          locale,
           t
         )}
         checked={targets.watched}
@@ -175,65 +177,25 @@ function AccountStatus({
   );
 }
 
-function ReportChangesRow({ text }: Readonly<{ text: string }>) {
-  return (
-    <span className={styles.reportRow}>
-      <span className={styles.reportIconOk}>
-        <Check size={ICON_SIZE.sm} aria-hidden />
-      </span>
-      <span>{text}</span>
-    </span>
-  );
-}
-
-function SyncReportCard({
+function SyncRowState({
+  running,
   report,
-  pendingCount,
   onOpenChoices,
 }: Readonly<{
-  report: LetterboxdSyncReport;
-  pendingCount: number;
+  running: LetterboxdImport | null;
+  report: LetterboxdImport | null;
   onOpenChoices: () => void;
 }>) {
   const { t } = useTranslation();
-  const unmatchedTitles = unmatchedTitlesOf(report);
-
-  return (
-    <Card
-      padding="none"
-      surface="sunken"
-      className={clsx(styles.report, styles.trailingBlock)}
-      role="status"
-      aria-live="polite"
-    >
-      {reportedLists(report).map((list) => (
-        <ReportChangesRow key={list.target} text={listChangesText(list, t)} />
-      ))}
-
-      {pendingCount > 0 && (
-        <LinkButton size="sm" className={styles.reportAction} onClick={onOpenChoices}>
-          {pendingChoicesText(pendingCount, t)}
-        </LinkButton>
-      )}
-
-      {unmatchedTitles.length > 0 && (
-        <details className={styles.unmatched}>
-          <summary>{unmatchedTitlesText(unmatchedTitles.length, t)}</summary>
-          <ul className={styles.unmatchedList}>
-            {unmatchedTitles.map((title) => (
-              <li key={title}>{title}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      {truncatedLists(report).map((list) => (
-        <p key={list.target} className={styles.reportLine}>
-          {listTruncatedText(list, t)}
-        </p>
-      ))}
-    </Card>
-  );
+  if (running)
+    return (
+      <LetterboxdImportProgress
+        started={running}
+        hint={t('auth.account.letterboxd.importLeavePage')}
+      />
+    );
+  if (report) return <LetterboxdImportReport report={report} onOpenChoices={onOpenChoices} />;
+  return <p className={sharedStyles.rowSub}>{t('auth.account.letterboxd.syncPersistentHint')}</p>;
 }
 
 function confirmedMessage(result: LetterboxdConfirmResult, t: Translate): string {
@@ -250,16 +212,17 @@ export default function LetterboxdSyncSection() {
   const { t } = useTranslation();
   const { user, patchProfile } = useAuth();
   const { track } = useAnalytics();
-  const queryClient = useQueryClient();
 
   const savedUsername = user?.letterboxdUsername ?? null;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const [report, setReport] = useState<LetterboxdSyncReport | null>(null);
-  const [pendingChoices, setPendingChoices] = useState<LetterboxdPendingChoice[]>([]);
-  const [choicesOpen, setChoicesOpen] = useState(false);
+  const imports = useLetterboxdImports(user !== null);
+  const follow = useFollowLetterboxdImport();
+  const settleChoices = useLetterboxdChoicesSettled();
+  const [startedId, setStartedId] = useState<string | null>(null);
+  const [choices, setChoices] = useState<LetterboxdPendingChoice[] | null>(null);
   const [confirmResult, setConfirmResult] = useState<LetterboxdConfirmResult | null>(null);
   const [skippedReason, setSkippedReason] = useState<SkippedReason | null>(null);
 
@@ -276,7 +239,6 @@ export default function LetterboxdSyncSection() {
     const trimmed = draft.trim();
     await patchProfile({ letterboxdUsername: trimmed });
     setEditing(false);
-    setReport(null);
     setConfirmResult(null);
   }, [draft, patchProfile]);
 
@@ -290,7 +252,6 @@ export default function LetterboxdSyncSection() {
   const disconnectAction = useCallback(async () => {
     await patchProfile({ letterboxdUsername: '' });
     track('letterboxd_disconnected');
-    setReport(null);
     setConfirmResult(null);
   }, [patchProfile, track]);
 
@@ -304,16 +265,14 @@ export default function LetterboxdSyncSection() {
   );
 
   const syncAction = useCallback(async () => {
-    const result = await syncLetterboxd(true);
-    await queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
-    if (listChanged(result, 'watched')) void invalidateWatched(queryClient);
-    else void invalidateWatchlist(queryClient);
-    return result;
-  }, [queryClient]);
+    const started = await startLetterboxdSync(false);
+    if (started.import) await follow(started.import);
+    return started;
+  }, [follow]);
 
   const {
     run: runSync,
-    loading: syncing,
+    loading: startingSync,
     error: syncError,
     clearError: clearSyncError,
   } = useAsyncAction(syncAction, t('auth.account.letterboxd.syncFallbackError'));
@@ -321,49 +280,42 @@ export default function LetterboxdSyncSection() {
   const handleSync = async () => {
     clearSyncError();
     setConfirmResult(null);
-    setReport(null);
     setSkippedReason(null);
     const bothOff =
       !letterboxdSyncEnabled(user, 'watchlist') && !letterboxdSyncEnabled(user, 'watched');
-    const result = await runSync();
-    if (!result) return;
-    if (result.skipped) {
-      setSkippedReason(bothOff ? 'bothOff' : 'deferred');
-      return;
-    }
-    track('letterboxd_synced', { mode: 'manual', ...syncMeasureOf(result) });
-    const pending = pendingChoicesOf(result);
-    setReport(result);
-    setPendingChoices(pending);
-    setChoicesOpen(pending.length > 0);
+    const started = await runSync();
+    if (!started) return;
+    setStartedId(started.import?.id ?? null);
+    if (started.skipped) setSkippedReason(bothOff ? 'bothOff' : 'deferred');
   };
 
-  const handleConfirmed = (
-    result: LetterboxdConfirmResult,
-    unresolved: LetterboxdPendingChoice[]
-  ) => {
-    setChoicesOpen(false);
-    setPendingChoices(unresolved);
+  const handleConfirmed = (result: LetterboxdConfirmResult) => {
+    setChoices(null);
     setConfirmResult(result);
-    queryClient.setQueryData(queryKeys.auth.me, (prev: UserProfile | null | undefined) =>
-      prev
-        ? {
-            ...prev,
-            letterboxdPendingReconciliationCount: result.pendingReconciliationCount,
-          }
-        : prev
-    );
-    if (result.watchedAdded > 0) void invalidateWatched(queryClient);
-    else void invalidateWatchlist(queryClient);
-    void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me });
+    settleChoices(result);
   };
 
   if (!user) return null;
 
   const connected = Boolean(savedUsername);
-  const lastSyncError = syncErrorMessage(report ? report.error : user.letterboxdLastSyncError, t);
+  const sync = imports?.sync ?? null;
+  const running = isImportActive(sync) ? sync : null;
+  const report =
+    sync?.status === 'succeeded' &&
+    user.letterboxdLastSyncAt !== null &&
+    (!sync.automatic || sync.id === startedId)
+      ? sync
+      : null;
+  const storedChoices = sync && !running ? pendingChoicesOf(sync) : [];
+  const lastSyncError = syncErrorMessage(
+    sync && (report || sync.status === 'failed')
+      ? importErrorOf(sync)
+      : user.letterboxdLastSyncError,
+    t
+  );
   const lastSyncAt = user.letterboxdLastSyncAt;
   const showInput = editing || !connected;
+  const fileExpected = missesWatchedFilms(user, imports);
 
   return (
     <Card padding="none" elevation="sm" className={sharedStyles.card}>
@@ -462,12 +414,18 @@ export default function LetterboxdSyncSection() {
 
       {connected && <SyncTargets user={user} />}
 
+      <LetterboxdFileRow imports={imports} expected={fileExpected} />
+
       {connected && (
         <div className={sharedStyles.row}>
           <RefreshCw size={ICON_SIZE.xl} aria-hidden className={sharedStyles.rowIcon} />
           <div className={sharedStyles.rowMain}>
             <p className={sharedStyles.rowLabel}>{t('auth.account.letterboxd.syncRowLabel')}</p>
-            <p className={sharedStyles.rowSub}>{t('auth.account.letterboxd.syncPersistentHint')}</p>
+            <SyncRowState
+              running={running}
+              report={report}
+              onOpenChoices={() => setChoices(storedChoices)}
+            />
             {syncError && (
               <p className={styles.errorLine} role="alert">
                 {syncError}
@@ -484,20 +442,20 @@ export default function LetterboxdSyncSection() {
               </p>
             )}
           </div>
-          <Button
-            type="button"
-            variant="primary"
-            onClick={() => void handleSync()}
-            disabled={syncing}
-          >
-            {syncing
-              ? t('auth.account.letterboxd.syncSubmitting')
-              : t('auth.account.letterboxd.syncNow')}
-          </Button>
+          {!running && (
+            <Button
+              type="button"
+              variant={fileExpected ? 'secondary' : 'primary'}
+              onClick={() => void handleSync()}
+              disabled={startingSync}
+            >
+              {t('auth.account.letterboxd.syncNow')}
+            </Button>
+          )}
         </div>
       )}
 
-      {connected && !report && !confirmResult && user.letterboxdPendingReconciliationCount > 0 && (
+      {connected && !report && !running && user.letterboxdPendingReconciliationCount > 0 && (
         <output className={clsx(sharedStyles.attention, styles.trailingBlock)}>
           <TriangleAlert size={ICON_SIZE.md} aria-hidden />
           <span className={sharedStyles.attentionText}>
@@ -512,27 +470,21 @@ export default function LetterboxdSyncSection() {
             type="button"
             size="sm"
             tone="warning"
-            onClick={() => void handleSync()}
-            disabled={syncing}
+            onClick={() =>
+              storedChoices.length > 0 ? setChoices(storedChoices) : void handleSync()
+            }
+            disabled={startingSync}
           >
             {t('auth.account.letterboxd.attentionConfirm')}
           </Button>
         </output>
       )}
 
-      {report && !syncError && (
-        <SyncReportCard
-          report={report}
-          pendingCount={pendingChoices.length}
-          onOpenChoices={() => setChoicesOpen(true)}
-        />
-      )}
-
-      {choicesOpen && pendingChoices.length > 0 && (
+      {choices && (
         <LetterboxdChoicesModal
           open
-          choices={pendingChoices}
-          onClose={() => setChoicesOpen(false)}
+          choices={choices}
+          onClose={() => setChoices(null)}
           onConfirmed={handleConfirmed}
         />
       )}

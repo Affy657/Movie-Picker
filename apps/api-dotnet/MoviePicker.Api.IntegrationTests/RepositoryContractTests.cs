@@ -346,6 +346,23 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task HasUnread_LooksAtOneTypeOfOnePerson_UntilItIsRead()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<IUserNotificationRepository>();
+        var userId = ObjectId.GenerateNewId().ToString();
+        await notifications.AddAsync(new UserNotification { UserId = userId, Type = UserNotificationType.NotificationFailed, CreatedAt = NotifiedAt });
+
+        Assert.True(await notifications.HasUnreadAsync(userId, UserNotificationType.NotificationFailed));
+        Assert.False(await notifications.HasUnreadAsync(userId, UserNotificationType.PhotoReported));
+        Assert.False(await notifications.HasUnreadAsync(ObjectId.GenerateNewId().ToString(), UserNotificationType.NotificationFailed));
+
+        await notifications.MarkAllReadAsync(userId);
+
+        Assert.False(await notifications.HasUnreadAsync(userId, UserNotificationType.NotificationFailed));
+    }
+
+    [Fact]
     public async Task PhotoReportedNotifications_KeepWhichPhotoWasReported()
     {
         using var scope = _factory.Services.CreateScope();
@@ -904,6 +921,22 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         Assert.Contains(passwordless.Id, ids);
         Assert.DoesNotContain(confirmed.Id, ids);
         Assert.DoesNotContain(withPassword.Id, ids);
+    }
+
+    [Fact]
+    public async Task UnconfirmedUsers_LeaveOutConfirmedAccountsAndGuests()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        var waiting = await users.AddAsync(NewUser("waiting") with { PasswordHash = "hash" });
+        var confirmed = await users.AddAsync(NewUser("waitingnomore") with { PasswordHash = "hash", EmailVerifiedAt = Now });
+        var guest = await users.AddAsync(NewUser("waitingguest") with { GuestExpiresAt = Now.AddDays(30) });
+
+        var ids = (await users.ListUnconfirmedAsync()).Select(u => u.Id).ToList();
+
+        Assert.Contains(waiting.Id, ids);
+        Assert.DoesNotContain(confirmed.Id, ids);
+        Assert.DoesNotContain(guest.Id, ids);
     }
 
     [Fact]
@@ -2243,6 +2276,25 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task ASuspendedMember_IsMarkedOnTheirCard_AndLeavesTheSearchAndThePublicProfiles()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        var active = await users.AddAsync(NewUser("shownmember"));
+        var suspended = await users.AddAsync(NewUser("suspendedmember") with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
+
+        var cards = await users.ListCardsByIdsAsync([active.Id, suspended.Id]);
+        var profiles = (await users.ListPublicProfilesAsync(0)).Select(profile => profile.UserId).ToList();
+
+        Assert.False(cards.Single(card => card.Id == active.Id).IsSuspended);
+        Assert.True(cards.Single(card => card.Id == suspended.Id).IsSuspended);
+        Assert.Contains(active.Id, profiles);
+        Assert.DoesNotContain(suspended.Id, profiles);
+        Assert.Single(await users.SearchPublicAsync(active.Handle, 20));
+        Assert.Empty(await users.SearchPublicAsync(suspended.Handle, 20));
+    }
+
+    [Fact]
     public async Task UserCardsByHandles_FindEachHandleWhateverItsCaseOrPadding()
     {
         using var scope = _factory.Services.CreateScope();
@@ -2454,6 +2506,9 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         var overLetterboxd = await watched.ApplyLetterboxdRatingAsync(ownerId, 603, MovieMediaType.Movie, 10, Now.AddHours(2));
         var linked = await watched.LinkLetterboxdAsync(ownerId, 78, MovieMediaType.Movie, "blade-runner");
         var count = await watched.CountFromLetterboxdAsync(ownerId);
+        var fromAFileBefore = await watched.HasFromLetterboxdFileAsync(ownerId);
+        await watched.AddIfAbsentAsync(NewWatchedTitle(ownerId, 604, Now) with { Origin = WatchedOrigin.Letterboxd });
+        var fromAFile = await watched.HasFromLetterboxdFileAsync(ownerId);
         var manualId = (await watched.GetAsync(ownerId, 78, MovieMediaType.Movie))!.Id;
         var removedManual = await watched.RemoveFromLetterboxdAsync(ownerId, [manualId]);
         var removedLetterboxd = await watched.RemoveFromLetterboxdAsync(ownerId, [fromLetterboxd!.Id]);
@@ -2468,6 +2523,8 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         Assert.True(overLetterboxd);
         Assert.True(linked);
         Assert.Equal(1, count);
+        Assert.False(fromAFileBefore);
+        Assert.True(fromAFile);
         Assert.Equal(0, removedManual);
         Assert.Equal(1, removedLetterboxd);
         Assert.Equal(

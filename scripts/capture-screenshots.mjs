@@ -167,7 +167,7 @@ async function settle(page) {
 }
 
 async function dismissOverlays(page) {
-  for (const label of [/c.est not/i, /tout refuser/i]) {
+  for (const label of [/c.est not/i, /tout refuser/i, /ne plus proposer/i]) {
     const button = page.getByRole('button', { name: label });
     if (await button.isVisible().catch(() => false)) {
       await button.click().catch(() => {});
@@ -219,9 +219,6 @@ await context.addInitScript(() => {
 });
 
 const page = await context.newPage();
-await page.goto(`${WEB}/`, { waitUntil: 'domcontentloaded' });
-await shot(page, '01-accueil.png');
-
 await page.goto(`${WEB}/e/${seeded.slug}`, { waitUntil: 'domcontentloaded' });
 await shot(page, '02-soiree.png');
 
@@ -234,6 +231,9 @@ await page.getByText(/film sélectionné/i).waitFor({ timeout: 15000 });
 await page.waitForTimeout(1200);
 await page.screenshot({ path: path.join(OUT, '04-tirage.png') });
 console.log('saved 04-tirage.png');
+
+await page.goto(`${WEB}/`, { waitUntil: 'domcontentloaded' });
+await shot(page, '01-accueil.png');
 
 await context.close();
 await browser.close();

@@ -57,13 +57,16 @@ public sealed class LetterboxdWatchlistSynchronizerTests
         LetterboxdSyncBudget? budget = null) =>
         new(
             watchlist,
-            watched,
             _letterboxd.Object,
             _tmdb.Object,
-            addToWatchlist,
-            _participants.Object,
-            _events.Object,
-            _movies.Object,
+            new LetterboxdWatchlistWriter(
+                watchlist,
+                watched,
+                addToWatchlist,
+                _participants.Object,
+                _events.Object,
+                _movies.Object,
+                NullLogger<LetterboxdWatchlistWriter>.Instance),
             WatchedSynchronizerFor(watchlist, watched),
             budget ?? LetterboxdSyncBudget.Within(RequestTimeoutPolicies.LongRunningBudget),
             NullLogger<LetterboxdWatchlistSynchronizer>.Instance);

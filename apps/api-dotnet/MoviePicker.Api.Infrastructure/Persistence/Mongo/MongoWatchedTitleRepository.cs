@@ -146,6 +146,11 @@ public sealed class MongoWatchedTitleRepository : IWatchedTitleRepository
             Filter.Eq(x => x.OwnerId, ownerId) & Filter.Eq(x => x.Origin, LetterboxdOrigin),
             cancellationToken: ct);
 
+    public Task<bool> HasFromLetterboxdFileAsync(string ownerId, CancellationToken ct = default) =>
+        _collection
+            .Find(Filter.Eq(x => x.OwnerId, ownerId) & Filter.Eq(x => x.Origin, LetterboxdOrigin) & Filter.Eq(x => x.LetterboxdSlug, null))
+            .AnyAsync(ct);
+
     private static UpdateDefinition<WatchedTitleDocument> Rated(int? rating, WatchedOrigin origin, DateTimeOffset updatedAt)
     {
         var rated = rating is null

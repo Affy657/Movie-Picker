@@ -135,6 +135,13 @@ public sealed class InMemoryWatchedTitleRepository : IWatchedTitleRepository
             return Task.FromResult(_store.Values.LongCount(title => title.OwnerId == ownerId && title.Origin == WatchedOrigin.Letterboxd));
     }
 
+    public Task<bool> HasFromLetterboxdFileAsync(string ownerId, CancellationToken ct = default)
+    {
+        lock (_gate)
+            return Task.FromResult(_store.Values.Any(title =>
+                title.OwnerId == ownerId && title.Origin == WatchedOrigin.Letterboxd && title.LetterboxdSlug is null));
+    }
+
     private static WatchedTitle Rated(WatchedTitle title, int? rating, WatchedOrigin origin, DateTimeOffset updatedAt) =>
         title with
         {

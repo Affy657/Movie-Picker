@@ -118,6 +118,9 @@ Ces routes ne prennent l'identifiant d'aucun compte : elles agissent sur celui d
 | `POST /api/v1/letterboxd/confirm` | | 401 | 403 | oui | oui |
 | `POST /api/v1/letterboxd/export/read` | | 401 | 403 | oui | oui |
 | `POST /api/v1/letterboxd/export/import` | | 401 | 403 | oui | oui |
+| `GET /api/v1/users/me/letterboxd-import` | | 401 | 403 | oui | oui |
+| `POST /api/v1/users/me/letterboxd-import/sync` | | 401 | 403 | oui | oui |
+| `POST /api/v1/users/me/letterboxd-import/export` | | 401 | 403 | oui | oui |
 | `POST /api/v1/notifications/subscriptions` | | 401 | 403 | oui | oui |
 | `DELETE /api/v1/notifications/subscriptions` | | 401 | 403 | oui | oui |
 | `GET /api/v1/notifications/preferences` | | 401 | 403 | oui | oui |
@@ -189,28 +192,37 @@ La route porte l'identifiant d'un objet créé par le propriétaire. Un autre me
 
 ## Profils
 
-Le propriétaire est celui du profil demandé. Un profil privé répond `404` à tous sur son adresse publique, son propriétaire compris : lui passe par `/users/me`.
+Le propriétaire est celui du profil demandé. Un profil privé répond `404` à tous sur son adresse publique, son propriétaire compris : lui passe par `/users/me`. Le profil d'un membre suspendu ne répond qu'à un administrateur ; ses listes publiques restent lisibles.
 
 | Route | Cas | Visiteur | Invité | Membre | Propriétaire | Admin |
 |---|---|---|---|---|---|---|
 | `GET /api/v1/users/{handle}` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/stats` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/stats` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/stats` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/watched-movies` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/watched-movies` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/watched-movies` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/proposed-movies` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/proposed-movies` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/proposed-movies` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/watchlist` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/watchlist` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/watchlist` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/following` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/following` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/following` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/followers` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/followers` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/followers` | membre suspendu | 404 | 404 | 404 | 404 | oui |
 | `GET /api/v1/users/{handle}/lists` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/lists` | membre suspendu | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists/{listId}` | profil public | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists/{listId}` | profil privé | 404 | 404 | 404 | 404 | 404 |
+| `GET /api/v1/users/{handle}/lists/{listId}` | membre suspendu | oui | oui | oui | oui | oui |
 | `GET /api/v1/users/{handle}/lists/{listId}` | liste privée | 404 | 404 | 404 | 404 | 404 |
 | `POST /api/v1/users/{handle}/lists/{listId}/copy` | profil public | 401 | 403 | oui | oui | oui |
 | `POST /api/v1/users/{handle}/lists/{listId}/copy` | profil privé | 401 | 403 | 404 | 404 | 404 |
@@ -372,7 +384,7 @@ La console répond `404` à qui n'est pas administrateur, pour ne pas révéler 
 
 ## Services signés
 
-Appelés par des machines : Ko-fi avec son jeton, Cloud Scheduler avec son jeton OIDC. Une session, même d'administrateur, n'y donne aucun droit.
+Appelés par des machines : Ko-fi avec son jeton, Cloud Scheduler et Cloud Tasks avec leur jeton OIDC. Une session, même d'administrateur, n'y donne aucun droit.
 
 | Route | Cas | Visiteur | Invité | Membre | Admin | Service signé |
 |---|---|---|---|---|---|---|
@@ -384,6 +396,7 @@ Appelés par des machines : Ko-fi avec son jeton, Cloud Scheduler avec son jeton
 | `POST /api/v1/scheduler/service-status` | | 401 | 401 | 401 | 401 | oui |
 | `POST /api/v1/scheduler/rating-reminders` | | 401 | 401 | 401 | 401 | oui |
 | `POST /api/v1/scheduler/notification-outbox` | | 401 | 401 | 401 | 401 | oui |
+| `POST /api/v1/scheduler/letterboxd-import-steps` | | 401 | 401 | 401 | 401 | oui |
 
 ## Assistants
 

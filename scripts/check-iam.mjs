@@ -1,7 +1,8 @@
 /**
  * Reads every IAM binding of the project and of the resources Terraform grants (the two buckets,
- * the secrets, the encryption keys, the service accounts, the image repository, the Cloud Run services) and reports
- * any binding that `infra/terraform` does not describe. Terraform binds members one by one
+ * the secrets, the encryption keys, the service accounts, the image repository, the Cloud Run
+ * services, the task queues) and reports any binding that `infra/terraform` does not describe.
+ * Terraform binds members one by one
  * (`google_*_iam_member`), so a binding added by hand, or left over from before a resource was
  * described, is invisible to `terraform plan`: on 2026-09-20 the default Compute account still
  * read nine production secrets and a Firebase account could mint tokens for the Terraform
@@ -38,6 +39,7 @@ const STATE_BUCKET = process.env.TF_STATE_BUCKET || 'movie-picker-tfstate';
 const BUCKETS = [STATE_BUCKET, 'movie-picker-backups'];
 const IMAGE_REPOSITORY = 'movie-picker';
 const RUN_SERVICES = ['movie-picker-api', 'movie-picker-api-staging'];
+const TASK_QUEUES = ['letterboxd-imports', 'letterboxd-imports-staging'];
 const SECRET_VERSION_MAX_AGE_DAYS = 365;
 const GOOGLE_AGENT_DOMAIN =
   /^(?:(?:gcp-sa-[a-z0-9-]+|compute-system|container-analysis|containerregistry|gs-project-accounts|serverless-robot-prod)\.iam|cloudservices)\.gserviceaccount\.com$/;
@@ -61,6 +63,7 @@ const STATE_MEMBER_RESOURCES = {
   google_artifact_registry_repository_iam_member: (a) =>
     `image repository ${lastSegment(a.repository)}`,
   google_cloud_run_v2_service_iam_member: (a) => `run service ${lastSegment(a.name)}`,
+  google_cloud_tasks_queue_iam_member: (a) => `task queue ${lastSegment(a.name)}`,
 };
 
 export function bindingKey(resource, role, member, conditionExpression) {
@@ -299,6 +302,22 @@ function main() {
           projectId,
         ]).bindings,
         { ...context, allowAllUsersAs: 'roles/run.invoker' }
+      )
+    ),
+    ...TASK_QUEUES.flatMap((queue) =>
+      reviewBindings(
+        `task queue ${queue}`,
+        gcloudJson([
+          'tasks',
+          'queues',
+          'get-iam-policy',
+          queue,
+          '--location',
+          REGION,
+          '--project',
+          projectId,
+        ]).bindings,
+        context
       )
     ),
   ];

@@ -4,7 +4,11 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router';
 import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
-import { letterboxdSyncReport, authMeGuestHandler, TEST_API_V1 } from '@/mocks/handlers';
+import {
+  createLetterboxdSkippedSyncHandler,
+  authMeGuestHandler,
+  TEST_API_V1,
+} from '@/mocks/handlers';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import { AppTestProviders } from '@/test-utils/queryWrapper';
 import { AppRoutesWithErrorBoundary } from '@/app/App';
@@ -156,10 +160,7 @@ describe('App shell across navigations', () => {
     let syncCalls = 0;
     server.use(
       letterboxdMemberHandler,
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () => {
-        syncCalls++;
-        return apiJson<'LetterboxdSyncResponse'>(letterboxdSyncReport({ skipped: true }));
-      })
+      createLetterboxdSkippedSyncHandler(() => syncCalls++)
     );
     stubPage('donate', 'Soutenir');
     stubPage('tech', 'Coulisses');

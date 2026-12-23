@@ -2,6 +2,7 @@ using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
@@ -72,17 +73,18 @@ public sealed class ListAdminAccountsHandlerTests
     [InlineData(AdminAccountKinds.All, 3)]
     [InlineData(AdminAccountKinds.Members, 2)]
     [InlineData(AdminAccountKinds.Guests, 1)]
+    [InlineData(AdminAccountKinds.Suspended, 1)]
     public async Task HandleAsync_TheTotalFollowsTheKind_WhileTheCountsIgnoreIt(string kind, long total)
     {
         _accounts.Add(Member());
-        _accounts.Add(Member());
+        _accounts.Add(Member() with { Suspension = new AccountSuspension(Now, ModerationRule.SpamOrBot) });
         _accounts.Add(Guest(Now.AddDays(90)));
 
         var page = await Handler().HandleAsync(new AdminAccountsFilter(Kind: kind));
 
         Assert.Equal(total, page.Total);
         Assert.Equal(total, page.Items.Count);
-        Assert.Equal((3L, 2L, 1L), (page.Counts.All, page.Counts.Members, page.Counts.Guests));
+        Assert.Equal((3L, 2L, 1L, 1L), (page.Counts.All, page.Counts.Members, page.Counts.Guests, page.Counts.Suspended));
     }
 
     [Fact]

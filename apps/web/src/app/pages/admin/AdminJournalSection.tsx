@@ -1,9 +1,13 @@
+import { useId, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { ScrollText, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router';
+import { ChevronDown, ScrollText, ShieldAlert, ShieldCheck } from 'lucide-react';
 import clsx from 'clsx';
+import { ROUTES } from '@/app/routes';
 import Button from '@/shared/components/Button';
 import Chip from '@/shared/components/Chip';
 import EmptyState from '@/shared/components/EmptyState';
+import IconButton from '@/shared/components/IconButton';
 import InlineError from '@/shared/components/InlineError';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -137,22 +141,52 @@ function ChainChip({ page }: Readonly<{ page: AdminAuditPage | undefined }>) {
   );
 }
 
+function EntryTarget({ entry }: Readonly<{ entry: AdminAuditEntry }>) {
+  const { t } = useTranslation();
+  if (entry.isTargetDeleted) return <>, {t('admin.journal.targetDeleted')}</>;
+  if (!entry.targetHandle) return null;
+  return (
+    <>
+      ,{' '}
+      <Link to={ROUTES.profile(entry.targetHandle)} className={styles.entryTarget}>
+        @{entry.targetHandle}
+      </Link>
+    </>
+  );
+}
+
 function JournalEntry({ entry }: Readonly<{ entry: AdminAuditEntry }>) {
   const { t, locale } = useTranslation();
   const { detail, note } = detailOf(entry, t);
+  const traceId = useId();
+  const [traceShown, setTraceShown] = useState(false);
   return (
     <li className={styles.entry}>
       <span className={styles.entryWhen}>{formatAdminDateTime(entry.at, locale)}</span>
       <div className={styles.entryMain}>
-        <p className={styles.entryTitle}>{titleOf(entry, t)}</p>
+        <p className={styles.entryTitle}>
+          {titleOf(entry, t)}
+          <EntryTarget entry={entry} />
+        </p>
         {detail ? <p className={styles.entryDetail}>{detail}</p> : null}
         {note ? <p className={styles.entryDetail}>{note}</p> : null}
         {entry.traceId ? (
-          <span className={styles.entryTrace}>
-            {t('admin.journal.trace', { id: entry.traceId })}
+          <span id={traceId} className={styles.entryTrace} hidden={!traceShown}>
+            {traceShown ? t('admin.journal.trace', { id: entry.traceId }) : null}
           </span>
         ) : null}
       </div>
+      {entry.traceId ? (
+        <IconButton
+          size="sm"
+          ariaLabel={t(traceShown ? 'admin.journal.hideTrace' : 'admin.journal.showTrace')}
+          aria-expanded={traceShown}
+          aria-controls={traceId}
+          onClick={() => setTraceShown(!traceShown)}
+        >
+          <ChevronDown size={ICON_SIZE.md} aria-hidden className={styles.traceChevron} />
+        </IconButton>
+      ) : null}
     </li>
   );
 }

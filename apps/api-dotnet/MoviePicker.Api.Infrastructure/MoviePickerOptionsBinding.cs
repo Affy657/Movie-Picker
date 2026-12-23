@@ -25,6 +25,7 @@ internal static class MoviePickerOptionsBinding
         var schedulerServiceAccount = cfg["SCHEDULER_OIDC_SERVICE_ACCOUNT"];
         opts.SchedulerOidcServiceAccount = string.IsNullOrWhiteSpace(schedulerServiceAccount) ? null : schedulerServiceAccount.Trim();
 
+        opts.LetterboxdImportQueue = LetterboxdImportQueueOf(cfg);
         opts.InProcessRemindersEnabled = IsInProcessRemindersEnabled(cfg);
         opts.AdminUserIds = ConfiguredAdminDirectory.ParseIds(cfg["ADMIN_USER_IDS"]);
 
@@ -35,6 +36,12 @@ internal static class MoviePickerOptionsBinding
 
         var movieOfTheNightApiKey = cfg["MOVIE_OF_THE_NIGHT_API_KEY"];
         opts.MovieOfTheNightApiKey = string.IsNullOrWhiteSpace(movieOfTheNightApiKey) ? null : movieOfTheNightApiKey.Trim();
+    }
+
+    public static string? LetterboxdImportQueueOf(IConfiguration cfg)
+    {
+        var queue = cfg["LETTERBOXD_IMPORT_QUEUE"];
+        return string.IsNullOrWhiteSpace(queue) ? null : queue.Trim().Trim('/');
     }
 
     private static void ConfigurePublicBaseUrls(MoviePickerOptions opts, IConfiguration cfg)

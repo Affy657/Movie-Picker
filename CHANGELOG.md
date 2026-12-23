@@ -8,6 +8,34 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.94.1] - 2026-12-23
+
+### Changed
+
+- **Confirmer une ancienne adresse** : les comptes créés avant le 26 novembre n’avaient jamais reçu d’e-mail de confirmation. Ils en reçoivent un, une seule fois, avec un lien valable 30 jours.
+
+## [1.94.0] - 2026-12-23
+
+### Added
+
+- **L’import Letterboxd continue sans vous** : la synchronisation et l’import du fichier Letterboxd avancent même si vous fermez la page. L’avancée s’affiche dans la fenêtre d’import, dans les réglages et sous le titre de vos listes. Si un service ne répond plus, l’import reprend tout seul là où il en était.
+
+### Changed
+
+- **Letterboxd : ce qui est importé est enfin dit** : la synchronisation prend toute votre watchlist, mais seulement vos derniers films vus, car Letterboxd ne laisse pas lire les autres. La fenêtre de connexion, les réglages et la page Films vus l’expliquent, et proposent d’importer le fichier qui les contient tous.
+
+### Fixed
+
+- **Vos derniers films vus sur Letterboxd arrivent à nouveau** : depuis la mi-décembre, la synchronisation n’en ajoutait plus aucun.
+
+## [1.93.1] - 2026-12-23
+
+### Changed
+
+- **Profil d’un compte suspendu** : il n’est plus visible des autres membres et n’apparaît plus dans la recherche, jusqu’à la réactivation du compte. Ses soirées, ses listes et ses notes restent en place.
+- **Console d’administration** : ce qui reste à traiter vient en premier, une règle doit être choisie avant de suspendre un compte ou de retirer une photo, et le journal nomme le compte concerné. Les chiffres se lisent sur 7, 30 ou 90 jours avec l’écart à la période précédente, et la liste des comptes a des onglets, dont « Suspendus », et un seul menu pour l’ordre et la date.
+- **Alertes d’administration** : le compte administrateur est aussi prévenu quand une notification de soirée n’a pas pu partir.
+
 ## [1.93.0] - 2026-12-23
 
 ### Added
@@ -2098,7 +2126,10 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.93.0...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.94.1...HEAD
+[1.94.1]: https://github.com/Affy657/Movie-Picker/compare/v1.94.0...v1.94.1
+[1.94.0]: https://github.com/Affy657/Movie-Picker/compare/v1.93.1...v1.94.0
+[1.93.1]: https://github.com/Affy657/Movie-Picker/compare/v1.93.0...v1.93.1
 [1.93.0]: https://github.com/Affy657/Movie-Picker/compare/v1.92.1...v1.93.0
 [1.92.1]: https://github.com/Affy657/Movie-Picker/compare/v1.92.0...v1.92.1
 [1.92.0]: https://github.com/Affy657/Movie-Picker/compare/v1.91.3...v1.92.0

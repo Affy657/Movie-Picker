@@ -4,14 +4,22 @@ import LetterboxdChoicesModal from '@/features/letterboxd/components/LetterboxdC
 import {
   useLetterboxdExportImport,
   type ExportTargets,
-  type LetterboxdExportReport,
-  type ListTally,
 } from '@/features/letterboxd/hooks/useLetterboxdExportImport';
-import type { LetterboxdExport } from '@/features/letterboxd/api/letterboxdApi';
+import type {
+  LetterboxdExport,
+  LetterboxdImport,
+  LetterboxdList,
+  LetterboxdListReport,
+  LetterboxdPendingChoice,
+} from '@/features/letterboxd/api/letterboxdApi';
+import LetterboxdImportProgress from '@/features/letterboxd/components/LetterboxdImportProgress';
+import { useLetterboxdChoicesSettled } from '@/features/letterboxd/hooks/useLetterboxdChoicesSettled';
+import { exportFailedText } from '@/features/letterboxd/utils/importProgress';
 import {
   filmsAddedText,
-  LETTERBOXD_MAX_CHOICES,
+  pendingChoicesOf,
   pendingChoicesText,
+  unmatchedTitlesOf,
   unmatchedTitlesText,
 } from '@/features/letterboxd/utils/syncReport';
 import Button, { buttonClass } from '@/shared/components/Button';
@@ -19,7 +27,6 @@ import Card from '@/shared/components/Card';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import LinkButton from '@/shared/components/LinkButton';
 import { ModalActions } from '@/shared/components/Modal';
-import ProgressBar from '@/shared/components/ProgressBar';
 import ResponsiveDialog from '@/shared/components/ResponsiveDialog';
 import ToggleRow from '@/shared/components/ToggleRow';
 import { useTranslation, type Translate } from '@/shared/i18n';
@@ -126,10 +133,10 @@ function SummaryStep({
 }
 
 function TallyLine({
-  label,
-  tally,
-  t,
-}: Readonly<{ label: string; tally: ListTally; t: Translate }>) {
+  list,
+  confirmed,
+}: Readonly<{ list: LetterboxdListReport; confirmed: number }>) {
+  const { t } = useTranslation();
   return (
     <p className={styles.tally}>
       <span className={styles.tallyIcon}>
@@ -137,10 +144,10 @@ function TallyLine({
       </span>
       <span>
         {t('auth.account.letterboxd.export.tally', {
-          list: label,
-          added: filmsAddedText(tally.added, t),
+          list: t(list.target === 'watched' ? 'watched.title' : 'watchlist.title'),
+          added: filmsAddedText(list.added + confirmed, t),
           already: pluralizeCount(
-            tally.alreadyPresent,
+            list.alreadyPresent,
             'auth.account.letterboxd.export.alreadyPresentOne',
             'auth.account.letterboxd.export.alreadyPresent',
             t
@@ -151,12 +158,10 @@ function TallyLine({
   );
 }
 
-function outcomeLine(report: LetterboxdExportReport, t: Translate): string {
-  const counts = { done: String(report.done), total: String(report.total) };
-  if (report.outcome === 'stopped') return t('auth.account.letterboxd.export.stopped', counts);
-  if (report.outcome === 'failed') return t('auth.account.letterboxd.export.failed', counts);
+function outcomeLine(finished: LetterboxdImport, t: Translate): string {
+  if (finished.status !== 'succeeded') return exportFailedText(finished, t);
   return pluralizeCount(
-    report.total,
+    finished.total,
     'auth.account.letterboxd.export.finishedOne',
     'auth.account.letterboxd.export.finished',
     t
@@ -164,24 +169,25 @@ function outcomeLine(report: LetterboxdExportReport, t: Translate): string {
 }
 
 function DoneStep({
-  report,
+  finished,
+  confirmed,
   onChoose,
-}: Readonly<{ report: LetterboxdExportReport; onChoose: () => void }>) {
+}: Readonly<{ finished: LetterboxdImport; confirmed: ConfirmedCounts; onChoose: () => void }>) {
   const { t } = useTranslation();
-  const unmatched = [...new Set(report.unmatched)];
+  const pendingCount = pendingChoicesOf(finished).length;
+  const unmatched = unmatchedTitlesOf(finished);
   return (
     <>
-      <output className={report.outcome === 'finished' ? styles.lead : styles.error}>
-        {outcomeLine(report, t)}
+      <output className={finished.status === 'succeeded' ? styles.lead : styles.error}>
+        {outcomeLine(finished, t)}
       </output>
       <Card padding="none" surface="sunken" className={styles.report}>
-        {report.watched && <TallyLine label={t('watched.title')} tally={report.watched} t={t} />}
-        {report.watchlist && (
-          <TallyLine label={t('watchlist.title')} tally={report.watchlist} t={t} />
-        )}
-        {report.pending.length > 0 && (
+        {finished.lists.map((list) => (
+          <TallyLine key={list.target} list={list} confirmed={confirmed[list.target]} />
+        ))}
+        {pendingCount > 0 && (
           <LinkButton size="sm" className={styles.reportAction} onClick={onChoose}>
-            {pendingChoicesText(report.pending.length, t)}
+            {pendingChoicesText(pendingCount, t)}
           </LinkButton>
         )}
         {unmatched.length > 0 && (
@@ -199,47 +205,50 @@ function DoneStep({
   );
 }
 
+type ConfirmedCounts = Record<LetterboxdList, number>;
+
+const NONE_CONFIRMED: ConfirmedCounts = { watched: 0, watchlist: 0 };
+
 const ALL_TARGETS: ExportTargets = { watched: true, watchlist: true };
 
 export default function LetterboxdExportDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const { t } = useTranslation();
   const flow = useLetterboxdExportImport();
   const [targets, setTargets] = useState<ExportTargets>(ALL_TARGETS);
-  const [choosing, setChoosing] = useState(false);
+  const settleChoices = useLetterboxdChoicesSettled();
+  const [choices, setChoices] = useState<LetterboxdPendingChoice[] | null>(null);
+  const [confirmed, setConfirmed] = useState(NONE_CONFIRMED);
   const { step } = flow;
 
-  if (choosing && step.kind === 'done') {
+  if (choices) {
     return (
       <LetterboxdChoicesModal
         open
         fromExport
-        choices={step.report.pending.slice(0, LETTERBOXD_MAX_CHOICES)}
-        onClose={() => setChoosing(false)}
-        onConfirmed={(result, unresolved) => {
-          flow.confirmed(result, [
-            ...unresolved,
-            ...step.report.pending.slice(LETTERBOXD_MAX_CHOICES),
-          ]);
-          setChoosing(false);
+        choices={choices}
+        onClose={() => setChoices(null)}
+        onConfirmed={(result) => {
+          setChoices(null);
+          setConfirmed((before) => ({
+            watched: before.watched + result.watchedAdded,
+            watchlist: before.watchlist + result.added,
+          }));
+          settleChoices(result);
         }}
       />
     );
   }
 
-  const close = () => {
-    flow.stop();
-    onClose();
-  };
   let body: ReactNode = null;
   let footer: ReactNode = null;
   switch (step.kind) {
     case 'choose':
       body = <ChooseStep error={step.error} onFiles={(files) => void flow.read(files)} />;
-      footer = <Button onClick={close}>{t('common.cancel')}</Button>;
+      footer = <Button onClick={onClose}>{t('common.cancel')}</Button>;
       break;
     case 'reading':
       body = <p className={styles.lead}>{t('auth.account.letterboxd.export.reading')}</p>;
-      footer = <Button onClick={close}>{t('common.cancel')}</Button>;
+      footer = <Button onClick={onClose}>{t('common.cancel')}</Button>;
       break;
     case 'summary': {
       const chosen =
@@ -248,10 +257,10 @@ export default function LetterboxdExportDialog({ onClose }: Readonly<{ onClose: 
       body = <SummaryStep exported={step.exported} targets={targets} onChange={setTargets} />;
       footer = (
         <>
-          <Button onClick={close}>{t('common.cancel')}</Button>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
           <Button
             variant="primary"
-            disabled={!chosen}
+            disabled={!chosen || step.starting}
             onClick={() => void flow.start(step.exported, targets)}
           >
             {t('auth.account.letterboxd.export.start')}
@@ -262,27 +271,28 @@ export default function LetterboxdExportDialog({ onClose }: Readonly<{ onClose: 
     }
     case 'importing':
       body = (
-        <>
-          <ProgressBar
-            value={step.total > 0 ? (step.done / step.total) * 100 : 0}
-            label={t('auth.account.letterboxd.export.progress', {
-              done: String(step.done),
-              total: String(step.total),
-            })}
-          />
-          <p className={styles.hint}>{t('auth.account.letterboxd.export.keepOpen')}</p>
-        </>
+        <LetterboxdImportProgress
+          inWindow
+          started={step.started}
+          hint={t('auth.account.letterboxd.importCloseWindow')}
+        />
       );
-      footer = <Button onClick={flow.stop}>{t('auth.account.letterboxd.export.stop')}</Button>;
+      footer = <Button onClick={onClose}>{t('common.close')}</Button>;
       break;
     case 'done':
-      body = <DoneStep report={step.report} onChoose={() => setChoosing(true)} />;
+      body = (
+        <DoneStep
+          finished={step.finished}
+          confirmed={confirmed}
+          onChoose={() => setChoices(pendingChoicesOf(step.finished))}
+        />
+      );
       footer = (
         <>
-          {step.report.outcome !== 'finished' && (
+          {step.finished.status !== 'succeeded' && (
             <Button onClick={flow.restart}>{t('auth.account.letterboxd.export.again')}</Button>
           )}
-          <Button variant="primary" onClick={close}>
+          <Button variant="primary" onClick={onClose}>
             {t('common.close')}
           </Button>
         </>
@@ -294,10 +304,10 @@ export default function LetterboxdExportDialog({ onClose }: Readonly<{ onClose: 
     <ResponsiveDialog
       open
       title={t('auth.account.letterboxd.export.title')}
-      onClose={step.kind === 'importing' ? flow.stop : close}
+      onClose={onClose}
       footer={<ModalActions>{footer}</ModalActions>}
     >
-      <div aria-live="polite">{body}</div>
+      <div aria-live={step.kind === 'importing' ? 'off' : 'polite'}>{body}</div>
     </ResponsiveDialog>
   );
 }

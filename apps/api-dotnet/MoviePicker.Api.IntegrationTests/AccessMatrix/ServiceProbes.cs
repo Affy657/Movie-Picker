@@ -70,7 +70,8 @@ internal static class MachineProbes
 {
     public static readonly AccessFamily Family = new(AccessFamily.EmptySceneAsync, new Dictionary<string, AccessProbe>(StringComparer.Ordinal)
     {
-        ["POST /api/v1/webhooks/kofi"] = new() { Body = (_, actor) => Donation(actor) }
+        ["POST /api/v1/webhooks/kofi"] = new() { Body = (_, actor) => Donation(actor) },
+        ["POST /api/v1/scheduler/letterboxd-import-steps"] = new() { Body = (_, _) => new { importId = Guid.NewGuid().ToString("N")[..24], step = 1 } }
     });
 
     private static FormUrlEncodedContent Donation(AccessActor actor) => new(new Dictionary<string, string>

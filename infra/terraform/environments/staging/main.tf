@@ -57,6 +57,26 @@ resource "google_project_iam_member" "api_runtime_telemetry" {
   depends_on = [google_service_account.api_runtime]
 }
 
+resource "google_service_account" "task_caller" {
+  project      = var.project_id
+  account_id   = "movie-picker-tasks-staging"
+  display_name = "Movie Picker Cloud Tasks caller (staging)"
+  description  = "Identity Cloud Tasks signs its OIDC tokens with when it calls the staging API back. Its own account, so that the staging cannot have a token of the production scheduler signed. No role anywhere."
+}
+
+module "letterboxd_imports" {
+  source = "../../modules/task-queue"
+
+  project_id                  = var.project_id
+  location                    = var.region
+  name                        = "letterboxd-imports-staging"
+  enqueuer_member             = "serviceAccount:${local.api_runtime_service_account_email}"
+  caller_service_account_name = google_service_account.task_caller.name
+  max_concurrent_dispatches   = 2
+
+  depends_on = [google_service_account.api_runtime]
+}
+
 module "ci" {
   source = "../../modules/workload-identity"
 

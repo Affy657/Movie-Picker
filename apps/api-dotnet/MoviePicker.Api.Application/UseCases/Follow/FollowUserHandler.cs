@@ -45,7 +45,7 @@ public sealed class FollowUserHandler : IFollowUserHandler
         if (target.Id == currentUserId)
             throw Errors.SelfFollow();
 
-        if (!target.IsProfilePublic)
+        if (!target.IsProfileShown)
             throw Errors.ProfileNotFound();
 
         var isNewFollow = await _follows.FollowAsync(currentUserId, target.Id, ct);

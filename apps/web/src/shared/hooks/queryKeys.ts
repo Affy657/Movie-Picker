@@ -163,6 +163,9 @@ export const queryKeys = {
     publicDetail: (handle: string | undefined, listId: string | undefined) =>
       ['lists', 'public', handle ?? '$pending', 'detail', listId ?? '$pending'] as const,
   },
+  letterboxd: {
+    imports: ['letterboxd', 'imports'] as const,
+  },
   popcorn: {
     scores: ['popcorn', 'scores'] as const,
   },
@@ -173,7 +176,7 @@ export const queryKeys = {
   admin: {
     all: ['admin'] as const,
     session: ['admin', 'session'] as const,
-    usage: (days: number) => ['admin', 'usage', days] as const,
+    usage: (days: string) => ['admin', 'usage', days] as const,
     accounts: (filters: Readonly<Record<string, string>>) =>
       ['admin', 'accounts', filters] as const,
     audit: ['admin', 'audit'] as const,

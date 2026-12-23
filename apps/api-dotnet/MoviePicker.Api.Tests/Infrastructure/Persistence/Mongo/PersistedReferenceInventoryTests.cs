@@ -137,6 +137,9 @@ public sealed class PersistedReferenceInventoryTests
         ["FriendGroupWatchItemDocument.AddedByUserId"] = new(
             Handling.Through<IFriendGroupRepository>(),
             Handling.Through<IFriendGroupRepository>()),
+        ["LetterboxdImportDocument.UserId"] = new(
+            Handling.Through<ILetterboxdImportRepository>(),
+            Handling.Exempt("the working copy of an import; the films it added are exported with the lists")),
         ["MovieListDocument.OwnerId"] = new(
             Handling.Through<IMovieListRepository>(),
             Handling.Through<IMovieListRepository>()),

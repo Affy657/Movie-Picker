@@ -356,6 +356,17 @@ public sealed class ServiceCollectionExtensionsBranchTests
     }
 
     [Fact]
+    public void LetterboxdImportQueue_BlankReadsAsAbsent_AndRunsTheStepsInProcess()
+    {
+        Assert.Null(OptionsFrom(new Dictionary<string, string?> { ["LETTERBOXD_IMPORT_QUEUE"] = "  " }).LetterboxdImportQueue);
+        Assert.Equal(
+            "projects/p/locations/l/queues/q",
+            OptionsFrom(new Dictionary<string, string?> { ["LETTERBOXD_IMPORT_QUEUE"] = " /projects/p/locations/l/queues/q/ " }).LetterboxdImportQueue);
+
+        Assert.Equal(typeof(InProcessLetterboxdImportDispatcher), ImplOf<ILetterboxdImportDispatcher>(Wire([])));
+    }
+
+    [Fact]
     public void KofiWebhookToken_BlankKeepsItAbsentAndIsOtherwiseTrimmed()
     {
         Assert.Null(OptionsFrom(new Dictionary<string, string?> { ["KOFI_WEBHOOK_TOKEN"] = "  " }).KofiWebhookToken);

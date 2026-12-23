@@ -188,6 +188,7 @@ describe('LetterboxdChoicesModal (MSW)', () => {
           },
         ],
         watchedSelections: [],
+        resolvedRows: [1],
         remainingUnresolvedCount: 0,
       })
     );
@@ -247,6 +248,7 @@ describe('LetterboxdChoicesModal (MSW)', () => {
           },
         ],
         watchedSelections: [],
+        resolvedRows: [2],
         remainingUnresolvedCount: 1,
       })
     );
@@ -355,6 +357,7 @@ describe('LetterboxdChoicesModal (MSW)', () => {
             watchedOn: '2019-10-12',
           },
         ],
+        resolvedRows: [5000],
         remainingUnresolvedCount: 1,
       })
     );
@@ -407,8 +410,31 @@ describe('LetterboxdChoicesModal (MSW)', () => {
           },
         ],
         watchedSelections: [],
+        resolvedRows: [1],
         remainingUnresolvedCount: 1,
       })
     );
+  });
+
+  it('asks about as many titles as one confirmation can carry, and counts the others as pending', async () => {
+    const user = userEvent.setup();
+    let received: { remainingUnresolvedCount: number } | undefined;
+    server.use(
+      createLetterboxdConfirmHandler((body) => {
+        received = { remainingUnresolvedCount: body.remainingUnresolvedCount ?? -1 };
+      })
+    );
+    const choices = Array.from({ length: 301 }, (_, index) => ({
+      ...ONE_CHOICE[0]!,
+      rowIndex: index + 1,
+    }));
+
+    renderModal(choices);
+
+    expect(screen.getByRole('heading', { name: '300 titres à confirmer' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Sermons de minuit/ }));
+    await user.click(screen.getByRole('button', { name: 'Décider plus tard' }));
+
+    await waitFor(() => expect(received).toEqual({ remainingUnresolvedCount: 300 }));
   });
 });

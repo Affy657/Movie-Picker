@@ -43,7 +43,7 @@ Movie Picker est mon projet personnel, conçu, développé et exploité seul, en
 2026. Mon groupe d’amis s’en sert presque chaque semaine depuis avril : plus de 40 soirées à ce
 jour.
 
-| 13 400 tests | 94 % de couverture exigée | 187 versions en production | 0 issue SonarCloud |
+| 13 600 tests | 94 % de couverture exigée | 190 versions en production | 0 issue SonarCloud |
 | :---: | :---: | :---: | :---: |
 
 Ce qu’il montre de mon travail :
@@ -94,7 +94,7 @@ On crée une soirée, on partage le lien, chacun propose des films et vote, la r
 5. **Lancer la roue**, en tirage strictement aléatoire ou pondéré par les votes, au choix de l’hôte.
 6. **Couronner** un ou plusieurs films, jusqu’à dix selon le réglage de l’hôte : chaque tirage en ajoute un au palmarès.
 
-<img src="docs/screenshots/01-accueil.png" alt="Page d’accueil : recherche et rangées de films">
+<img src="docs/screenshots/01-accueil.png" alt="Page d’accueil : la prochaine soirée, son film et les rangées de films">
 
 *Ce qu’on peut regarder ce soir.*
 

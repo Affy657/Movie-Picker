@@ -45,6 +45,7 @@ export const ACCOUNT_DELETION_COLLECTIONS = [
   'assistant_authorization_requests',
   'photo_reports',
   'year_review_snapshots',
+  'letterboxd_imports',
 ] as const;
 
 function Node({ label, detail, tone }: Readonly<Omit<FlowStep, 'backward'>>) {

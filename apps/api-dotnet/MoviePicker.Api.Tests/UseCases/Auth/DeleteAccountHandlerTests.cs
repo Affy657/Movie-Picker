@@ -34,6 +34,7 @@ public sealed class DeleteAccountHandlerTests
         public InMemoryFriendGroupRepository Groups { get; } = new();
         public InMemoryWatchedTitleRepository WatchedTitles { get; } = new();
         public InMemorySavedListRepository SavedLists { get; } = new();
+        public InMemoryLetterboxdImportRepository LetterboxdImports { get; } = new();
         public InMemoryPasswordResetTokenRepository ResetTokens { get; } = new();
         public InMemoryEmailVerificationTokenRepository VerificationTokens { get; } = new();
         public InMemoryVoteRepository Votes { get; } = new();
@@ -84,6 +85,7 @@ public sealed class DeleteAccountHandlerTests
                 Groups,
                 WatchedTitles,
                 SavedLists,
+                LetterboxdImports,
                 ResetTokens,
                 VerificationTokens,
                 AvatarPhotos,
@@ -538,6 +540,20 @@ public sealed class DeleteAccountHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_DeletesTheLetterboxdImportsOfTheUser_AndOnlyThem()
+    {
+        var f = new Fixture();
+        var user = await SeedUserAsync(f, "password1");
+        await f.LetterboxdImports.AddAsync(new LetterboxdBackgroundImport { UserId = user.Id });
+        await f.LetterboxdImports.AddAsync(new LetterboxdBackgroundImport { UserId = "other-1" });
+
+        await f.CreateHandler().HandleAsync(user.Id, new DeleteAccountRequest { Password = "password1" }, recentlyAuthenticated: true);
+
+        Assert.Empty(await f.LetterboxdImports.ListProgressByUserIdAsync(user.Id));
+        Assert.Single(await f.LetterboxdImports.ListProgressByUserIdAsync("other-1"));
+    }
+
+    [Fact]
     public async Task HandleAsync_DeletesEverySavedListOfTheUser_AndOnlyThem()
     {
         var f = new Fixture();
@@ -834,6 +850,7 @@ public sealed class DeleteAccountHandlerTests
             f.Groups,
             f.WatchedTitles,
             f.SavedLists,
+            f.LetterboxdImports,
             f.ResetTokens,
             f.VerificationTokens,
             f.AvatarPhotos,

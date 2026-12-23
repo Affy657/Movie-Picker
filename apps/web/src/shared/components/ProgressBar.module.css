@@ -32,6 +32,31 @@
   background: var(--color-primary);
 }
 
+.fill.warning {
+  background: var(--color-warning);
+}
+
+.fill.indeterminate {
+  width: 35%;
+  animation: progressSlide var(--duration-pulse) var(--ease-in-out) infinite;
+}
+
+@keyframes progressSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(286%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill.indeterminate {
+    margin-left: 25%;
+    animation: none;
+  }
+}
+
 .label {
   flex: 0 0 auto;
   font-size: var(--font-size-xs);

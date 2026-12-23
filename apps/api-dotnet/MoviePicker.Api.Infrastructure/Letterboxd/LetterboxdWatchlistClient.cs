@@ -8,7 +8,7 @@ namespace MoviePicker.Api.Infrastructure.Letterboxd;
 
 public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClient
 {
-    private const int MaxPages = 40;
+    private const int MaxPages = 150;
     private const int MaxRefusedPagesInARow = 8;
     private const string SiteRoot = "https://letterboxd.com/";
 
@@ -31,33 +31,60 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
         client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
     }
 
-    public Task<LetterboxdFilmsSnapshot> GetWatchlistAsync(string username, CancellationToken ct = default) =>
-        ReadListAsync(Watchlist, username, ct);
+    public async Task<LetterboxdFilmsSnapshot> GetWatchlistAsync(string username, CancellationToken ct = default) =>
+        NormalizeUsername(username) is { } normalized
+            ? (await ReadListAsync(Watchlist, normalized, ct)).Snapshot
+            : LetterboxdFilmsSnapshot.Failed();
 
     public async Task<LetterboxdFilmsSnapshot> GetWatchedFilmsAsync(string username, CancellationToken ct = default)
     {
-        var snapshot = await ReadListAsync(WatchedFilms, username, ct);
+        var normalized = NormalizeUsername(username);
+        if (normalized is null)
+            return LetterboxdFilmsSnapshot.Failed();
+
+        var reading = await ReadListAsync(WatchedFilms, normalized, ct);
+        if (reading.Refused)
+            return await ReadDiaryAloneAsync(normalized, ct);
+
+        var snapshot = reading.Snapshot;
         if (!snapshot.IsComplete || snapshot.Films.Count == 0)
             return snapshot;
 
-        var diary = await ReadDiaryAsync(NormalizeUsername(username)!, ct);
-        if (diary.Count == 0)
-            return snapshot;
+        var diary = (await ReadDiaryAsync(normalized, ct)).Films;
+        return diary is { Count: > 0 } ? CompleteWithTheDiary(snapshot, diary) : snapshot;
+    }
 
-        var watchedOn = diary.ToDictionary(entry => entry.Slug, entry => entry.WatchedOn, StringComparer.OrdinalIgnoreCase);
+    private async Task<LetterboxdFilmsSnapshot> ReadDiaryAloneAsync(string username, CancellationToken ct)
+    {
+        var diary = await ReadDiaryAsync(username, ct);
+        if (diary.Films is not { } films)
+            return LetterboxdFilmsSnapshot.Failed(diary.MayAnswerLater);
+
+        _logger.LogInformation(
+            "Letterboxd watched films of {Username}: the films page is not served, {Collected} film(s) read from the diary feed",
+            username,
+            films.Count);
+        return LetterboxdFilmsSnapshot.WithoutCounter([.. films.Where(HasTitle)]);
+    }
+
+    private static LetterboxdFilmsSnapshot CompleteWithTheDiary(LetterboxdFilmsSnapshot snapshot, IReadOnlyList<LetterboxdFilm> diary)
+    {
+        var bySlug = diary.ToDictionary(entry => entry.Slug, StringComparer.OrdinalIgnoreCase);
         var films = snapshot.Films
-            .Select(film => watchedOn.TryGetValue(film.Slug, out var date) ? film with { WatchedOn = date } : film)
+            .Select(film => bySlug.TryGetValue(film.Slug, out var entry)
+                ? film with { WatchedOn = entry.WatchedOn, TmdbId = entry.TmdbId }
+                : film)
             .ToList();
         if (snapshot.IsTruncated)
         {
             var read = films.Select(film => film.Slug).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            films.AddRange(diary
-                .Where(entry => entry.Title.Length > 0 && !read.Contains(entry.Slug))
-                .Select(entry => new LetterboxdFilm(entry.Slug, entry.Title, entry.Year, entry.Rating, entry.WatchedOn)));
+            films.AddRange(diary.Where(entry => HasTitle(entry) && !read.Contains(entry.Slug)));
         }
 
         return snapshot with { Films = films };
     }
+
+    private static bool HasTitle(LetterboxdFilm film) => film.Title.Length > 0;
 
     private sealed record FilmList(
         string Name,
@@ -65,42 +92,45 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
         Func<string, int?> ParseTotal,
         Func<string, string, bool> IsEmptyWithoutCounter);
 
-    private sealed record DiaryEntry(string Slug, string Title, string Year, int? Rating, DateOnly WatchedOn);
+    private readonly record struct ListReading(LetterboxdFilmsSnapshot Snapshot, bool Refused = false);
+
+    private readonly record struct DiaryReading(IReadOnlyList<LetterboxdFilm>? Films, bool MayAnswerLater);
+
+    private readonly record struct FetchedPage(string? Body, bool MayAnswerLater);
 
     private readonly record struct PageOutcome(
         bool Failed,
         bool Done,
         int Expected,
         bool EmptyWithoutCounter = false,
-        bool Unreachable = false);
+        bool Unreachable = false,
+        bool MayAnswerLater = false);
 
-    private async Task<LetterboxdFilmsSnapshot> ReadListAsync(FilmList list, string username, CancellationToken ct)
+    private async Task<ListReading> ReadListAsync(FilmList list, string username, CancellationToken ct)
     {
-        var normalized = NormalizeUsername(username);
-        if (normalized is null)
-            return LetterboxdFilmsSnapshot.Failed();
-
         var read = new ListRead();
         for (var page = 1; page <= MaxPages; page++)
         {
-            var outcome = await ReadPageAsync(list, normalized, page, read.Expected, read.Films, read.Seen, ct);
-            if (Settle(list, normalized, page, outcome, read) is { } snapshot)
-                return snapshot;
+            var outcome = await ReadPageAsync(list, username, page, read.Expected, read.Films, read.Seen, ct);
+            if (page == 1 && outcome.Unreachable)
+                return new ListReading(LetterboxdFilmsSnapshot.Failed(outcome.MayAnswerLater), Refused: true);
+            if (Settle(list, username, page, outcome, read) is { } snapshot)
+                return new ListReading(snapshot);
         }
 
         _logger.LogInformation(
             "Letterboxd {List} of {Username} read up to the {MaxPages}-page budget: {Collected} film(s) out of {Expected}",
             list.Name,
-            normalized,
+            username,
             MaxPages,
             read.Films.Count,
             read.Expected);
-        return LetterboxdFilmsSnapshot.Truncated(read.Films, read.Expected);
+        return new ListReading(LetterboxdFilmsSnapshot.Truncated(read.Films, read.Expected));
     }
 
     private LetterboxdFilmsSnapshot? Settle(FilmList list, string username, int page, PageOutcome outcome, ListRead read)
     {
-        if (outcome.Unreachable && page > 1)
+        if (outcome.Unreachable)
             return read.Refuse() || page >= read.LastPage ? KeepWhatWasRead(list, username, read) : null;
 
         read.Served();
@@ -178,9 +208,9 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
         HashSet<string> seen,
         CancellationToken ct)
     {
-        var html = await FetchAsync(PageUrl(list, username, page), list.Name, username, page, ct);
-        if (html is null)
-            return new PageOutcome(true, true, expected, Unreachable: true);
+        var fetched = await FetchAsync(PageUrl(list, username, page), list.Name, username, page, ct);
+        if (fetched.Body is not { } html)
+            return new PageOutcome(true, true, expected, Unreachable: true, MayAnswerLater: fetched.MayAnswerLater);
 
         if (page == 1)
         {
@@ -229,13 +259,15 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
             ? $"{SiteRoot}{username}/{list.Path}"
             : $"{SiteRoot}{username}/{list.Path}page/{page}/";
 
-    private async Task<List<DiaryEntry>> ReadDiaryAsync(string username, CancellationToken ct)
+    private async Task<DiaryReading> ReadDiaryAsync(string username, CancellationToken ct)
     {
-        var diary = new List<DiaryEntry>();
-        var feed = await FetchAsync($"{SiteRoot}{username}/rss/", "diary feed", username, 1, ct);
-        if (feed is null)
-            return diary;
+        var fetched = await FetchAsync($"{SiteRoot}{username}/rss/", "diary feed", username, 1, ct);
+        return new DiaryReading(fetched.Body is { } feed ? ParseDiary(feed) : null, fetched.MayAnswerLater);
+    }
 
+    private static List<LetterboxdFilm> ParseDiary(string feed)
+    {
+        var diary = new List<LetterboxdFilm>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in RssItemRegex().Matches(feed).Cast<Match>().Select(match => match.Value))
         {
@@ -245,12 +277,15 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
                 && DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
                 && seen.Add(slug))
             {
-                diary.Add(new DiaryEntry(
+                diary.Add(new LetterboxdFilm(
                     slug,
                     WebUtility.HtmlDecode(RssFilmTitleRegex().Match(item).Groups[1].Value).Trim(),
                     RssFilmYearRegex().Match(item).Groups[1].Value,
                     ParseMemberRating(RssMemberRatingRegex().Match(item).Groups[1].Value),
-                    day));
+                    day,
+                    int.TryParse(RssTmdbMovieIdRegex().Match(item).Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var tmdbId)
+                        ? tmdbId
+                        : null));
             }
         }
 
@@ -265,12 +300,12 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
         return halfStars is >= 1 and <= 10 ? halfStars : null;
     }
 
-    private async Task<string?> FetchAsync(string url, string what, string username, int page, CancellationToken ct)
+    private async Task<FetchedPage> FetchAsync(string url, string what, string username, int page, CancellationToken ct)
     {
         var level = page == 1 ? LogLevel.Warning : LogLevel.Information;
         try
         {
-            return await _http.GetStringAsync(url, ct);
+            return new FetchedPage(await _http.GetStringAsync(url, ct), MayAnswerLater: false);
         }
         catch (HttpRequestException ex)
         {
@@ -281,7 +316,7 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
                 what,
                 username,
                 page);
-            return null;
+            return new FetchedPage(null, IsPassing(ex.StatusCode));
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
@@ -292,9 +327,12 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
                 what,
                 username,
                 page);
-            return null;
+            return new FetchedPage(null, MayAnswerLater: true);
         }
     }
+
+    private static bool IsPassing(HttpStatusCode? status) =>
+        status is null or HttpStatusCode.TooManyRequests or >= HttpStatusCode.InternalServerError;
 
     private static bool NeverEmptyWithoutCounter(string html, string username) => false;
 
@@ -414,6 +452,9 @@ public sealed partial class LetterboxdWatchlistClient : ILetterboxdWatchlistClie
 
     [GeneratedRegex("<letterboxd:memberRating>([\\d.]+)</letterboxd:memberRating>")]
     private static partial Regex RssMemberRatingRegex();
+
+    [GeneratedRegex("<tmdb:movieId>(\\d+)</tmdb:movieId>")]
+    private static partial Regex RssTmdbMovieIdRegex();
 
     [GeneratedRegex(@"^(.*?)\s*\((\d{4})(?:[-–]\d*)?\)$")]
     private static partial Regex TitleYearRegex();

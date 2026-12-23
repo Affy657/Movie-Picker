@@ -23,7 +23,7 @@ export type AccountRule = AdminSuspendAccount['rule'];
 
 export type AdminDecision<Rule extends AccountRule> = { rule: Rule; note: string };
 
-export type AdminAccountKind = 'all' | 'members' | 'guests';
+export type AdminAccountKind = 'members' | 'guests' | 'suspended' | 'all';
 export type AdminAccountAge = '7d' | '30d' | 'all';
 export type AdminAccountSort = 'newest' | 'last_seen';
 
@@ -34,8 +34,11 @@ export type AdminAccountFilters = {
   q: string;
 };
 
-export const ADMIN_USAGE_DAYS = 30;
-export const ADMIN_PAGE_SIZE = 20;
+export const ADMIN_USAGE_PERIODS = ['7', '30', '90'] as const;
+export type AdminUsagePeriod = (typeof ADMIN_USAGE_PERIODS)[number];
+
+export const ADMIN_ACCOUNTS_PAGE_SIZE = 10;
+const ADMIN_AUDIT_PAGE_SIZE = 20;
 export const ADMIN_ACCOUNT_SEARCH_MAX_LENGTH = 100;
 export const ADMIN_NOTE_MAX_LENGTH = 300;
 
@@ -79,10 +82,8 @@ export function fetchAdminSession(): Promise<AdminSession> {
   return fetchApi<AdminSession>('/admin/session');
 }
 
-export function fetchAdminUsage(days: number): Promise<AdminUsage> {
-  return fetchApi<AdminUsage>(
-    `/admin/usage?${new URLSearchParams({ days: String(days) }).toString()}`
-  );
+export function fetchAdminUsage(days: AdminUsagePeriod): Promise<AdminUsage> {
+  return fetchApi<AdminUsage>(`/admin/usage?${new URLSearchParams({ days }).toString()}`);
 }
 
 export function fetchAdminAccounts(
@@ -93,7 +94,7 @@ export function fetchAdminAccounts(
     kind: filters.kind,
     createdWithin: filters.createdWithin,
     sort: filters.sort,
-    limit: ADMIN_PAGE_SIZE,
+    limit: ADMIN_ACCOUNTS_PAGE_SIZE,
     ...(filters.q ? { q: filters.q } : {}),
     ...(cursor ? { cursor } : {}),
   };
@@ -104,7 +105,7 @@ export function fetchAdminAccounts(
 }
 
 export function fetchAdminAudit(before: number | null): Promise<AdminAuditPage> {
-  const params = new URLSearchParams({ limit: String(ADMIN_PAGE_SIZE) });
+  const params = new URLSearchParams({ limit: String(ADMIN_AUDIT_PAGE_SIZE) });
   if (before !== null) params.set('before', String(before));
   return fetchApi<AdminAuditPage>(`/admin/audit?${params.toString()}`);
 }

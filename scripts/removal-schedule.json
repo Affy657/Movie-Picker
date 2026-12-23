@@ -107,6 +107,18 @@
         "path": "apps/api-dotnet/MoviePicker.Api/Infrastructure/Web/SessionCookieManager.cs",
         "pattern": "\\bExpireTheWholeSiteCookie\\b"
       }
+    },
+    {
+      "what": "The Letterboxd import inside the request: POST /letterboxd/sync with SyncLetterboxdWatchlistHandler, LetterboxdWatchlistSynchronizer, LetterboxdWatchedSynchronizer and LetterboxdSyncBudget, and POST /letterboxd/export/import with ImportLetterboxdExportHandler and LetterboxdExportImportPolicy, their DTOs, their tests and their lines in docs/access-matrix.md. LetterboxdImportStepRunner and LetterboxdImportHandlers keep what they share with them (LetterboxdWatchlistSynchronizer.Failed moves to LetterboxdSyncJournal). ALLOWED_REMOVALS in scripts/check-contract-compat.mjs lets the contract drop the two routes on the same date. Regenerate the contract with pnpm run openapi:sync",
+      "why": "The front of 1.93.1 and older calls these two routes, deploy.yml publishes the API before the front, and a service worker keeps an old front for days: the API N serves the front N-1 (AGENTS.md, Compatible avec la version d'avant). The background import ships in the first release after v1.93.1",
+      "after": {
+        "firstReleaseAfter": "v1.93.1",
+        "days": 30
+      },
+      "exists": {
+        "path": "apps/api-dotnet/MoviePicker.Api/Controllers/LetterboxdController.cs",
+        "pattern": "HttpPost\\(\"(?:sync|export/import)\"\\)"
+      }
     }
   ],
   "migrationAppliedAt": {}

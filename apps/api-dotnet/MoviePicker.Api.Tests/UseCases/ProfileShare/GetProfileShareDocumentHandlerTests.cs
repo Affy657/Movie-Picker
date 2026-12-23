@@ -7,6 +7,7 @@ using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.ProfileShare;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.ProfileShare;
@@ -47,7 +48,8 @@ public sealed class GetProfileShareDocumentHandlerTests
         string? bio = null,
         bool isPublic = true,
         ProfileBanner? banner = null,
-        BannerPhoto? bannerPhoto = null)
+        BannerPhoto? bannerPhoto = null,
+        AccountSuspension? suspension = null)
     {
         var user = new User
         {
@@ -59,6 +61,7 @@ public sealed class GetProfileShareDocumentHandlerTests
             IsProfilePublic = isPublic,
             Banner = banner,
             BannerPhoto = bannerPhoto,
+            Suspension = suspension,
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow
         };
@@ -268,6 +271,17 @@ public sealed class GetProfileShareDocumentHandlerTests
         Assert.Equal(404, document.StatusCode);
         Assert.Equal("Movie Picker", Meta(document.Html, "og:title"));
         Assert.Equal("noindex, nofollow", Meta(document.Html, "robots"));
+    }
+
+    [Fact]
+    public async Task HandleAsync_SuspendedMember_Returns404WithTheGenericPreview()
+    {
+        GivenMember(suspension: new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot));
+
+        var document = await CreateSut().HandleAsync("lea", "https://api.example", default);
+
+        Assert.Equal(404, document.StatusCode);
+        Assert.DoesNotContain("Léa", document.Html);
     }
 
     [Fact]

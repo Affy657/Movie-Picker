@@ -38,6 +38,8 @@ public sealed class MemberProfileListReader
         var member = await _users.GetByHandleAsync(byHandle.Id, ct) ?? throw Errors.ListSourceNotFound();
         if (member.Id == userId)
             throw Errors.ListAlreadyYours();
+        if (member.Suspension is not null)
+            throw Errors.ListSourceNotFound();
 
         var content = await ContentOfAsync(byHandle.Type, member, ct);
         if (!content.IsAvailable)

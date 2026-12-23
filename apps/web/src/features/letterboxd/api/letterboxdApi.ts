@@ -11,10 +11,13 @@ export type LetterboxdPendingChoice = ApiSchemas['LetterboxdImportRowResponse'];
 
 export type LetterboxdListReport = ApiSchemas['LetterboxdListSyncResponse'];
 
-export type LetterboxdSyncReport = Pick<
-  ApiSchemas['LetterboxdSyncResponse'],
-  'skipped' | 'error' | 'lists'
->;
+export type LetterboxdImport = ApiSchemas['LetterboxdImportResponse'];
+
+export type LetterboxdImports = ApiSchemas['LetterboxdImportsResponse'];
+
+export type LetterboxdImportStart = ApiSchemas['LetterboxdImportStartResponse'];
+
+export type LetterboxdSyncReport = Pick<LetterboxdImport, 'lists'>;
 
 export type LetterboxdSelection = TitleSummary & { letterboxdSlug: string | null };
 
@@ -28,43 +31,46 @@ export type LetterboxdConfirmResult = ApiSchemas['LetterboxdImportConfirmRespons
 
 export type LetterboxdExport = ApiSchemas['LetterboxdExportResponse'];
 
-export type LetterboxdExportRow = ApiSchemas['LetterboxdExportRowRequest'];
+export type LetterboxdExportStart = ApiSchemas['LetterboxdExportStartRequest'];
 
-export type LetterboxdExportBatchReport = ApiSchemas['LetterboxdExportImportResponse'];
+const LETTERBOXD_IMPORT_PATH = '/users/me/letterboxd-import';
 
-export const LETTERBOXD_EXPORT_BATCH = 50;
-
-const LETTERBOXD_SYNC_TIMEOUT_MS = 290_000;
-
-export async function syncLetterboxd(force: boolean): Promise<LetterboxdSyncReport> {
-  const report = await fetchApi<Partial<LetterboxdSyncReport>>(
-    `/letterboxd/sync?force=${force ? 'true' : 'false'}`,
-    { method: 'POST', timeoutMs: LETTERBOXD_SYNC_TIMEOUT_MS }
-  );
-  return {
-    skipped: report.skipped ?? false,
-    error: report.error ?? null,
-    lists: (report.lists ?? []).map((list) => ({
-      ...list,
-      pendingChoices: list.pendingChoices.map((choice) => ({ ...choice, target: list.target })),
-    })),
-  };
+export function fetchLetterboxdImports(signal?: AbortSignal): Promise<LetterboxdImports> {
+  return fetchApi<LetterboxdImports>(LETTERBOXD_IMPORT_PATH, { signal });
 }
 
-export async function confirmLetterboxdChoices(
-  selections: LetterboxdSelection[],
-  watchedSelections: LetterboxdWatchedSelection[],
-  remainingUnresolvedCount: number,
-  fromExport = false
-): Promise<LetterboxdConfirmResult> {
+export function startLetterboxdSync(automatic: boolean): Promise<LetterboxdImportStart> {
+  return fetchApi<LetterboxdImportStart>(
+    `${LETTERBOXD_IMPORT_PATH}/sync?automatic=${automatic ? 'true' : 'false'}`,
+    { method: 'POST' }
+  );
+}
+
+export function startLetterboxdExportImport(
+  films: LetterboxdExportStart
+): Promise<LetterboxdImportStart> {
+  return fetchApi<LetterboxdImportStart>(`${LETTERBOXD_IMPORT_PATH}/export`, {
+    method: 'POST',
+    body: JSON.stringify(films),
+    timeoutMs: SLOW_REQUEST_TIMEOUT_MS,
+  });
+}
+
+export interface LetterboxdConfirmation {
+  selections: LetterboxdSelection[];
+  watchedSelections: LetterboxdWatchedSelection[];
+  resolvedRows: number[];
+  remainingUnresolvedCount: number;
+  fromExport: boolean;
+}
+
+export async function confirmLetterboxdChoices({
+  fromExport,
+  ...confirmation
+}: LetterboxdConfirmation): Promise<LetterboxdConfirmResult> {
   const result = await fetchApi<Partial<LetterboxdConfirmResult>>('/letterboxd/confirm', {
     method: 'POST',
-    body: JSON.stringify({
-      selections,
-      watchedSelections,
-      remainingUnresolvedCount,
-      ...(fromExport ? { fromExport } : {}),
-    }),
+    body: JSON.stringify({ ...confirmation, ...(fromExport ? { fromExport } : {}) }),
     timeoutMs: SLOW_REQUEST_TIMEOUT_MS,
   });
   return {
@@ -72,7 +78,8 @@ export async function confirmLetterboxdChoices(
     alreadyPresent: result.alreadyPresent ?? 0,
     watchedAdded: result.watchedAdded ?? 0,
     watchedAlreadyPresent: result.watchedAlreadyPresent ?? 0,
-    pendingReconciliationCount: result.pendingReconciliationCount ?? remainingUnresolvedCount,
+    pendingReconciliationCount:
+      result.pendingReconciliationCount ?? confirmation.remainingUnresolvedCount,
   };
 }
 
@@ -86,21 +93,4 @@ export async function readLetterboxdExport(files: readonly File[]): Promise<Lett
     timeoutMs: SLOW_REQUEST_TIMEOUT_MS,
   });
   return { watchlist: exported.watchlist ?? [], watched: exported.watched ?? [] };
-}
-
-export async function importLetterboxdExportRows(
-  target: LetterboxdList,
-  rows: readonly LetterboxdExportRow[]
-): Promise<LetterboxdExportBatchReport> {
-  const report = await fetchApi<Partial<LetterboxdExportBatchReport>>('/letterboxd/export/import', {
-    method: 'POST',
-    body: JSON.stringify({ target, rows }),
-    timeoutMs: SLOW_REQUEST_TIMEOUT_MS,
-  });
-  return {
-    added: report.added ?? 0,
-    alreadyPresent: report.alreadyPresent ?? 0,
-    pendingChoices: (report.pendingChoices ?? []).map((choice) => ({ ...choice, target })),
-    unmatchedTitles: report.unmatchedTitles ?? [],
-  };
 }
