@@ -11,6 +11,7 @@ using MongoDB.Driver;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Infrastructure;
 using MoviePicker.Api.Infrastructure.Migrations;
+using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Infrastructure.Tmdb;
 using MoviePicker.Api.IntegrationTests.Helpers;
 
@@ -45,6 +46,7 @@ public sealed class MoviePickerApplicationFactory : WebApplicationFactory<Progra
             {
                 ["MONGODB_URI"] = _mongoUri,
                 ["TMDB_API_KEY"] = "test-key",
+                [PersonalDataKeySettings.MasterKeyVariable] = Convert.ToBase64String(new byte[32]),
                 ["PUBLIC_WEB_BASE_URL"] = "https://web.integration.test",
                 ["PUBLIC_API_BASE_URL"] = "https://api.integration.test",
                 ["DevelopmentSeed:Enabled"] = "false",

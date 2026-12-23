@@ -5,7 +5,7 @@ namespace MoviePicker.Api.Infrastructure.Security;
 
 public sealed class PersonalDataKeys
 {
-    private const int KeyLength = 32;
+    internal const int KeyLength = 32;
 
     private readonly byte[] _wrappingKey;
     private readonly byte[] _fingerprintKey;

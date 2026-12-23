@@ -35,6 +35,10 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddMongoPersistence(configuration, environment, isTestContext);
         services.AddOutboundClients(configuration, environment);
         RegisterSecurity(services);
+        services.AddSingleton(sp => PersonalDataKeySettings.From(
+            sp.GetRequiredService<IConfiguration>(),
+            sp.GetRequiredService<IHostEnvironment>()));
+        services.AddSingleton<PersonalDataKeyring>();
         services.AddScoped<ISharedQuota, CounterSharedQuota>();
 
         var runsRemindersInProcess = environment.IsDevelopment()

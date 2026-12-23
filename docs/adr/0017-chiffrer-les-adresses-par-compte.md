@@ -1,6 +1,6 @@
 # 0017 Chiffrer les adresses e-mail avec une clé par compte
 
-- Statut : Proposée
+- Statut : Acceptée
 - Date : 2026-12-22
 
 ## Contexte
@@ -12,7 +12,7 @@ Trois contraintes pèsent sur la solution. La connexion, l'inscription, la réin
 ## Décision
 
 - **Une chaîne de trois clés.** Une clé Cloud KMS ouvre au démarrage une clé maîtresse de 32 octets, rangée chiffrée dans Secret Manager. La clé maîtresse emballe une clé AES-256 par compte, et celle-ci scelle les adresses du compte en AES-GCM (`PersonalDataKeys`, `AccountCipher`). L'identifiant du compte et le nom du champ entrent dans les données authentifiées : une valeur recopiée sur un autre compte ou un autre champ ne s'ouvre pas.
-- **Les clés de compte à part.** Elles vivent dans la collection `account_keys`, exclue de l'archive quotidienne et copiée sous un préfixe gardé 7 jours, plus les 7 jours de suppression réversible. Supprimer un compte supprime sa clé dans la même transaction. Une clé ne tourne pas, donc les clés du jour ouvrent toute archive plus ancienne.
+- **Les clés de compte à part.** Elles vivent dans la collection `account_keys`, exclue de l'archive quotidienne et copiée sous un préfixe gardé 6 jours, plus les 7 jours de suppression réversible et le passage par une ancienne version de l'objet. Supprimer un compte supprime sa clé dans la même transaction. Une clé ne tourne pas, donc les clés du jour ouvrent toute archive plus ancienne.
 - **Une empreinte pour chercher.** `emailFingerprint` est un HMAC-SHA-256 de l'adresse normalisée, sous une clé dérivée de la clé maîtresse. Elle porte l'index unique et remplace l'adresse dans les filtres.
 - **Une bascule en deux versions.** La première écrit le clair et le chiffré, et une migration répétable complète les comptes ; tant que le clair existe, il fait foi, parce que la révision précédente peut encore le changer seul. La seconde efface le clair, après avoir relu et comparé chaque adresse.
 

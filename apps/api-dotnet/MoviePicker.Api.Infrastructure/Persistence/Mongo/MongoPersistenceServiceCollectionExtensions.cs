@@ -56,6 +56,8 @@ public static class MongoPersistenceServiceCollectionExtensions
             var client = sp.GetRequiredService<IMongoClient>();
             return client.GetDatabase(databaseName);
         });
+        services.AddSingleton<UserEmailSealing>();
+        services.AddHostedService<PersonalDataKeysGuard>();
         services.AddMongoRepositories();
         services.AddScoped<IAuthSessionInvalidator, MongoAuthSessionInvalidator>();
         services.AddScoped<IAuthSessionDirectory, MongoAuthSessionDirectory>();
