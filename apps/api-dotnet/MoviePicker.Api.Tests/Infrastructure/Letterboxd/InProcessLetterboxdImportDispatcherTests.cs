@@ -43,6 +43,7 @@ public sealed class InProcessLetterboxdImportDispatcherTests
         await dispatcher.DispatchAsync("abc", 2, TimeSpan.FromMilliseconds(5));
 
         await ran.Task.WaitAsync(Patience);
+        _runner.Verify(r => r.RunAsync("abc", It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]

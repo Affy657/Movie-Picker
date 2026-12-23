@@ -72,15 +72,10 @@ public sealed class LetterboxdImportDocument
     public DateTime? FinishedAt { get; set; }
 }
 
-[BsonIgnoreExtraElements]
-public sealed class LetterboxdQueuedFilmDocument
+public abstract class LetterboxdFilmRowDocument
 {
     [BsonElement("row")]
     public int RowIndex { get; set; }
-
-    [BsonElement("target")]
-    [BsonRepresentation(BsonType.String)]
-    public LetterboxdImportTarget Target { get; set; }
 
     [BsonElement("title")]
     public string Title { get; set; } = string.Empty;
@@ -99,6 +94,14 @@ public sealed class LetterboxdQueuedFilmDocument
     [BsonElement("watchedOn")]
     [BsonIgnoreIfNull]
     public string? WatchedOn { get; set; }
+}
+
+[BsonIgnoreExtraElements]
+public sealed class LetterboxdQueuedFilmDocument : LetterboxdFilmRowDocument
+{
+    [BsonElement("target")]
+    [BsonRepresentation(BsonType.String)]
+    public LetterboxdImportTarget Target { get; set; }
 
     [BsonElement("tmdbId")]
     [BsonIgnoreIfNull]
@@ -153,29 +156,8 @@ public sealed class LetterboxdListTallyDocument
 }
 
 [BsonIgnoreExtraElements]
-public sealed class LetterboxdPendingChoiceDocument
+public sealed class LetterboxdPendingChoiceDocument : LetterboxdFilmRowDocument
 {
-    [BsonElement("row")]
-    public int RowIndex { get; set; }
-
-    [BsonElement("title")]
-    public string Title { get; set; } = string.Empty;
-
-    [BsonElement("year")]
-    public string Year { get; set; } = string.Empty;
-
-    [BsonElement("slug")]
-    [BsonIgnoreIfNull]
-    public string? Slug { get; set; }
-
-    [BsonElement("rating")]
-    [BsonIgnoreIfNull]
-    public int? Rating { get; set; }
-
-    [BsonElement("watchedOn")]
-    [BsonIgnoreIfNull]
-    public string? WatchedOn { get; set; }
-
     [BsonElement("candidates")]
     public List<LetterboxdCandidateDocument> Candidates { get; set; } = [];
 }
