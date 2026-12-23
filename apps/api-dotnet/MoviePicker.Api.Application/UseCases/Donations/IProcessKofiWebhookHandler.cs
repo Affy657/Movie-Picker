@@ -9,7 +9,7 @@ public enum KofiWebhookOutcome
     UnsupportedType,
     NoDonorEmail,
     NoMatchingAccount,
-    UnconfirmedAccountEmail,
+    AwaitingEmailConfirmation,
     AlreadySupporter,
     SupporterMarked
 }

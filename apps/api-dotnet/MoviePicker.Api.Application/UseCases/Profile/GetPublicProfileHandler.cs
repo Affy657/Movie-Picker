@@ -38,7 +38,7 @@ public sealed class GetPublicProfileHandler : IGetPublicProfileHandler
             MemberSince = user.CreatedAt,
             FollowingCount = followingCount,
             FollowersCount = followersCount,
-            IsSupporter = user.SupporterSince is not null,
+            IsSupporter = user.IsSupporter,
             IsFollowedByMe = await followedByMeTask,
             IsWatchlistPublic = user.IsWatchlistPublic,
             WatchlistCount = await watchlistCountTask,

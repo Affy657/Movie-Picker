@@ -106,6 +106,8 @@ public sealed record User
     public IReadOnlyList<EventTemplate> EventTemplates { get; init; } = Array.Empty<EventTemplate>();
     public IReadOnlyList<FavoriteTitle> Favorites { get; init; } = Array.Empty<FavoriteTitle>();
     public DateTimeOffset? SupporterSince { get; init; }
+    public bool IsSupporter => SupporterSince is { } since
+        && (EmailVerifiedAt is not null || since < AddressConfirmation.RequiredSince);
     public string? LetterboxdUsername { get; init; }
     public DateTimeOffset? LetterboxdLastSyncAt { get; init; }
     public string? LetterboxdLastSyncError { get; init; }

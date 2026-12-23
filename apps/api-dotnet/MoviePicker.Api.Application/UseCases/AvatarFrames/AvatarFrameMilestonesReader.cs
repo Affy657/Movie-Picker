@@ -75,7 +75,7 @@ public sealed class AvatarFrameMilestonesReader
             WinningProposals: winningProposals,
             MoviesRated: moviesRated,
             PopcornBest: user.PopcornBest,
-            IsSupporter: user.SupporterSince is not null);
+            IsSupporter: user.IsSupporter);
     }
 
     private static bool IsFinishedNight(Event night, DateTimeOffset now) => night.HasWinner && night.IsOver(now);
