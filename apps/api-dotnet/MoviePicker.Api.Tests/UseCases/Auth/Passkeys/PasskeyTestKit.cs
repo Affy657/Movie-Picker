@@ -39,6 +39,7 @@ internal sealed class PasskeyTestKit
     public HashSet<string> AdminIds { get; } = new(StringComparer.Ordinal);
     public InMemoryAdminAuditRepository Audit { get; } = new();
     public Mock<IEmailSender> Email { get; } = new();
+    public RecordingSecurityAlerts Alerts { get; } = new();
     public CapturingLogger<AdminPasskeyChanges> AdminPasskeysLog { get; } = new();
 
     public PasskeyTestKit()
@@ -51,7 +52,7 @@ internal sealed class PasskeyTestKit
     }
 
     public PasskeyRegistrationHandler Registration() =>
-        new(Users, Hasher.Object, Ceremony, Tokens, AdminPasskeys(), Clock, NullLogger<PasskeyRegistrationHandler>.Instance);
+        new(Users, Hasher.Object, Ceremony, Tokens, AdminPasskeys(), Alerts, Clock, NullLogger<PasskeyRegistrationHandler>.Instance);
 
     public AdminPasskeyChanges AdminPasskeys() =>
         new(
@@ -68,7 +69,7 @@ internal sealed class PasskeyTestKit
         new(Users, Ceremony, Tokens, Mailer.Object, AdminAlerts.Object, Clock, NullLogger<PasskeySignUpHandler>.Instance);
 
     public ManagePasskeysHandler Manage() =>
-        new(Users, AdminPasskeys(), Clock, NullLogger<ManagePasskeysHandler>.Instance);
+        new(Users, AdminPasskeys(), Alerts, Clock, NullLogger<ManagePasskeysHandler>.Instance);
 
     public Task<User> AddUserAsync(
         bool withPassword = true,

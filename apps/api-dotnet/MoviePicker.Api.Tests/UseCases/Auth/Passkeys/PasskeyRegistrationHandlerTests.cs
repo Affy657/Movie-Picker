@@ -1,6 +1,8 @@
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Passkeys;
+using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
@@ -125,6 +127,7 @@ public sealed class PasskeyRegistrationHandlerTests
         Assert.Equal(["internal", "hybrid"], stored.Transports);
         Assert.Equal(_kit.Ceremony.LastRegistrant!.UserHandle, user.PasskeyUserHandle);
         Assert.Equal(FakePasskeyCeremonyState, _kit.Ceremony.LastFinishedState);
+        Assert.Equal([new SentSecurityAlert(PasskeyTestKit.UserId, SecurityAlert.PasskeyAdded, added.Id)], _kit.Alerts.Sent);
     }
 
     private const string FakePasskeyCeremonyState = FakePasskeyCeremony.RegistrationState;

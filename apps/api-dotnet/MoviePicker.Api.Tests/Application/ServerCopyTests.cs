@@ -83,7 +83,7 @@ public sealed class ServerCopyTests
     {
         var groups = FrenchCopy().Select(entry => entry.Member.Split('.')[0]).Distinct().Order().ToList();
 
-        Assert.Equal(["AdminPasskeyEmail", "Calendar", "DeletedAccount", "EmailVerificationEmail", "IdeaIssue", "ModerationEmail", "NewSignInEmail", "PasswordResetEmail", "Push", "SharePreviews"], groups);
+        Assert.Equal(["AddressChangeEmail", "AdminPasskeyEmail", "Calendar", "DeletedAccount", "EmailVerificationEmail", "IdeaIssue", "ModerationEmail", "NewSignInEmail", "PasswordResetEmail", "Push", "SecurityEmail", "SharePreviews"], groups);
     }
 
     private static (string Form, Regex Pattern)[] LoadFamiliarForms()
@@ -123,6 +123,8 @@ public sealed class ServerCopyTests
     {
         if (parameter.ParameterType == typeof(int))
             return withShortValues ? 1 : 2;
+        if (parameter.ParameterType == typeof(IReadOnlyList<EmailFact>))
+            return new[] { new EmailFact(TitlePlaceholder, TitlePlaceholder) };
         var nullable = new NullabilityInfoContext().Create(parameter).WriteState == NullabilityState.Nullable;
         return nullable && withShortValues ? null : TitlePlaceholder;
     }

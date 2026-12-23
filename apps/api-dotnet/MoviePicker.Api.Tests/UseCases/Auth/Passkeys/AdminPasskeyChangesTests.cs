@@ -81,6 +81,7 @@ public sealed class AdminPasskeyChangesTests
         Assert.Equal("lea@example.com", email.ToEmail);
         Assert.Equal("Passkey ajoutée à votre compte administrateur", email.Subject);
         Assert.Contains("https://www.movie-picker.fr/settings/securite", email.TextBody, StringComparison.Ordinal);
+        Assert.Empty(_kit.Alerts.Sent);
     }
 
     [Fact]
@@ -97,7 +98,7 @@ public sealed class AdminPasskeyChangesTests
     }
 
     [Fact]
-    public async Task AMember_ChangesPasskeysWithoutJournalNorEmail()
+    public async Task AMember_ChangesPasskeysWithoutJournalNorAdministratorEmail()
     {
         _kit.AdminIds.Clear();
         await _kit.AddUserAsync(passkeys: [_kit.StoredPasskey()]);

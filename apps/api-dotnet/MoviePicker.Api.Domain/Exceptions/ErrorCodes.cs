@@ -172,6 +172,7 @@ public static class ErrorCodes
     public const string DisplayNameRequired = "display_name_required";
     public const string DisplayNameTooLong = "display_name_too_long";
     public const string EmailInvalid = "email_invalid";
+    public const string EmailUnchanged = "email_unchanged";
     public const string HandleRequired = "handle_required";
     public const string HandleTooShort = "handle_too_short";
     public const string HandleTooLong = "handle_too_long";
@@ -183,6 +184,7 @@ public static class ErrorCodes
     public const string InvalidEmailVerificationToken = "invalid_email_verification_token";
     public const string EmailConfirmationJustSent = "email_confirmation_just_sent";
     public const string EmailConfirmationDailyLimit = "email_confirmation_daily_limit";
+    public const string EmailChangeNotFound = "email_change_not_found";
     public const string EmailNotDelivered = "email_not_delivered";
     public const string LetterboxdUsernameInvalid = "letterboxd_username_invalid";
     public const string LetterboxdUsernameMissing = "letterboxd_username_missing";

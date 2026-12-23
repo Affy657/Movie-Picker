@@ -45,15 +45,47 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
         if (user.EmailVerifiedAt is not null)
             return EmailVerificationSending.AlreadyConfirmed;
 
+        return await DeliverAsync(
+            user,
+            user.Email,
+            again: true,
+            _ => null,
+            url => EmailVerificationEmailFactory.Build(user.Email, url, locale),
+            ct);
+    }
+
+    public async Task<EmailVerificationSending> SendToPendingAddressAsync(
+        User user, bool again, string? locale, CancellationToken ct = default)
+    {
+        if (user.PendingEmail is not { } newAddress)
+            return EmailVerificationSending.AlreadyConfirmed;
+
+        return await DeliverAsync(
+            user,
+            newAddress,
+            again,
+            token => NewAddressProof.Of(token, newAddress),
+            url => EmailVerificationEmailFactory.BuildForNewAddress(newAddress, user.Handle, url, locale),
+            ct);
+    }
+
+    private async Task<EmailVerificationSending> DeliverAsync(
+        User user,
+        string address,
+        bool again,
+        Func<string, string?> newAddressHash,
+        Func<Uri, EmailMessage> compose,
+        CancellationToken ct)
+    {
         var now = _clock.GetUtcNow();
-        if (await WasJustSentAsync(user.Id, now, ct))
+        if (again && await WasJustSentAsync(user.Id, now, ct))
         {
             _logger.LogInformation("EmailVerification: throttled for {UserId}", user.Id);
             return EmailVerificationSending.JustSent;
         }
 
         if (!await _quota.TryConsumeAsync(
-            SendQuotaScope, user.Email.ToLowerInvariant(), MaxEmailsPerAddressPerDay, EmailQuotaWindow, ct))
+            SendQuotaScope, address.ToLowerInvariant(), MaxEmailsPerAddressPerDay, EmailQuotaWindow, ct))
         {
             _logger.LogWarning("EmailVerification: daily cap reached for {UserId}", user.Id);
             return EmailVerificationSending.DailyLimitReached;
@@ -65,6 +97,7 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
             {
                 UserId = user.Id,
                 TokenHash = hash,
+                NewAddressHash = newAddressHash(plain),
                 CreatedAt = now,
                 ExpiresAtUtc = now.Add(TokenLifetime)
             },
@@ -73,7 +106,7 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
         var confirmationUrl = new Uri((_options.PublicWebBaseUrl?.TrimEnd('/') ?? "") + FrontRoutes.VerifyEmailWithToken(plain));
         try
         {
-            await _emailSender.SendAsync(EmailVerificationEmailFactory.Build(user.Email, confirmationUrl, locale), ct);
+            await _emailSender.SendAsync(compose(confirmationUrl), ct);
             _logger.LogInformation(
                 "EmailVerification: email sent to {UserId} (tokenId={TokenId})", user.Id, issued.Id);
             return EmailVerificationSending.Sent;

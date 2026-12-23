@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -14,6 +15,7 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
     private readonly IPasswordResetTokenRepository _resetTokens;
     private readonly IAuthSessionInvalidator _sessionInvalidator;
     private readonly IPushSubscriptionRepository _pushSubscriptions;
+    private readonly ISecurityAlertMailer _securityAlerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<ChangePasswordHandler> _logger;
 
@@ -23,6 +25,7 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
         IPasswordResetTokenRepository resetTokens,
         IAuthSessionInvalidator sessionInvalidator,
         IPushSubscriptionRepository pushSubscriptions,
+        ISecurityAlertMailer securityAlerts,
         TimeProvider clock,
         ILogger<ChangePasswordHandler> logger)
     {
@@ -31,6 +34,7 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
         _resetTokens = resetTokens;
         _sessionInvalidator = sessionInvalidator;
         _pushSubscriptions = pushSubscriptions;
+        _securityAlerts = securityAlerts;
         _clock = clock;
         _logger = logger;
     }
@@ -63,12 +67,14 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
 
         var now = _clock.GetUtcNow();
         var newHash = _passwordHasher.Hash(request.NewPassword);
-        var updated = user with { PasswordHash = newHash, UpdatedAt = now };
+        var updated = user with { PasswordHash = newHash, PendingEmail = null, UpdatedAt = now };
         await _users.UpdateAsync(updated, ct);
 
         await _resetTokens.InvalidateActiveForUserAsync(userId, now, ct);
         var invalidatedSessions = await _sessionInvalidator.InvalidateAllForUserAsync(userId, ct);
         var revokedPushSubscriptions = await RevokePushSubscriptionsAsync(userId, ct);
+
+        await _securityAlerts.SendAsync(user, SecurityAlert.PasswordChanged, ct: ct);
 
         _logger.LogInformation(
             "ChangePassword: success (userId={UserId}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions})",

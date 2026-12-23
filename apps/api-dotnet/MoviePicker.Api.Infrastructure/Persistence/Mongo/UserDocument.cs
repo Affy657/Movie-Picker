@@ -22,6 +22,10 @@ public sealed class UserDocument
     [BsonIgnoreIfNull]
     public DateTime? EmailVerifiedAt { get; set; }
 
+    [BsonElement("pendingEmail")]
+    [BsonIgnoreIfNull]
+    public string? PendingEmail { get; set; }
+
     [BsonElement("passwordHash")]
     public string PasswordHash { get; set; } = string.Empty;
 

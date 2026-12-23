@@ -222,7 +222,7 @@ public static partial class ServerCopy
             };
     }
 
-    public static class English
+    public static partial class English
     {
         private const string EnglishCopyLinkPrompt = "The button doesn't work? Copy this link:";
 

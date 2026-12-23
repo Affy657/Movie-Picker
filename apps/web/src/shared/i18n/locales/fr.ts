@@ -982,6 +982,12 @@ export const fr = {
       emailConfirmationSent: 'E-mail envoyé à {{email}}. Pensez à regarder dans les indésirables.',
       emailConfirmationResendError:
         'Impossible d’envoyer l’e-mail. Réessayez dans quelques instants.',
+      emailChangeButtonLabel: 'Changer l’adresse e-mail',
+      emailChangeNewLabel: 'Nouvelle adresse e-mail',
+      emailChangeNewHint: 'Nous y envoyons un lien. Votre adresse change quand vous l’ouvrez.',
+      emailChangeSubmit: 'Envoyer le lien',
+      emailChangePending: 'En attente de {{email}} : ouvrez le lien reçu à cette adresse.',
+      emailChangeCancelError: 'Le changement n’a pas pu être annulé. Réessayez.',
       profileVisibilityHint:
         'Votre pseudo, votre bio et vos films sont visibles à l’adresse {{url}}. Votre e-mail n’apparaît jamais.',
       themeLabel: 'Thème de l\u2019interface',
@@ -3858,6 +3864,7 @@ export const fr = {
     display_name_too_long: 'Le pseudo ne peut pas dépasser {{max}} caractères.',
     email_invalid:
       'Adresse e-mail incomplète : vérifiez ce qui suit « @ » (par exemple « exemple.fr »).',
+    email_unchanged: 'C’est déjà l’adresse de votre compte.',
     handle_required: 'Le pseudo est requis.',
     handle_too_short: 'Le pseudo doit contenir au moins {{min}} caractères.',
     handle_too_long: 'Le pseudo ne peut pas dépasser {{max}} caractères.',
@@ -3932,6 +3939,7 @@ export const fr = {
       'Un e-mail est parti il y a moins d’une minute. Attendez un peu avant d’en redemander un.',
     email_confirmation_daily_limit:
       'Vous avez déjà demandé {{max}} e-mails de confirmation aujourd’hui. Réessayez demain.',
+    email_change_not_found: 'Aucun changement d’adresse n’est en attente. Rechargez la page.',
     email_not_delivered: 'L’e-mail n’est pas parti. Réessayez dans quelques instants.',
   },
 
@@ -4212,7 +4220,7 @@ export const fr = {
     privacyProcessorAtlas:
       'MongoDB Atlas (MongoDB, Inc., États-Unis) : base de données, hébergée en Irlande.',
     privacyProcessorResend:
-      'Resend (États-Unis) : envoi des e-mails liés au compte (confirmation d’adresse, réinitialisation du mot de passe, alerte de nouvelle connexion), depuis l’Irlande.',
+      'Resend (États-Unis) : envoi des e-mails liés au compte (confirmation d’adresse, réinitialisation du mot de passe, alertes de sécurité, décisions de modération), depuis l’Irlande.',
     privacyProcessorSentry:
       'Sentry (Functional Software, Inc., États-Unis) : suivi des erreurs, données stockées dans l’Union européenne.',
     privacyProcessorPostHog:
