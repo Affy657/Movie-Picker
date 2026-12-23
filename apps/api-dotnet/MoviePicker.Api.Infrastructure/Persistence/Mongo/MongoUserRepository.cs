@@ -136,6 +136,15 @@ public sealed class MongoUserRepository : IUserRepository
         return docs.ConvertAll(UserDocumentMapper.ToDomain);
     }
 
+    public async Task<IReadOnlyList<User>> ListUnconfirmedAsync(CancellationToken ct = default)
+    {
+        var filter = Builders<UserDocument>.Filter.And(
+            Builders<UserDocument>.Filter.Eq(x => x.GuestExpiresAt, null),
+            Builders<UserDocument>.Filter.Eq(x => x.EmailVerifiedAt, null));
+        var docs = await _collection.Find(filter).ToListAsync(ct);
+        return docs.ConvertAll(UserDocumentMapper.ToDomain);
+    }
+
     public async Task<IReadOnlyList<User>> ListUnconfirmedWithIdentityAsync(CancellationToken ct = default)
     {
         var filter = Builders<UserDocument>.Filter.And(

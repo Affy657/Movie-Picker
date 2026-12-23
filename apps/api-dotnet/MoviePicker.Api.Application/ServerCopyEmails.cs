@@ -37,16 +37,34 @@ public static partial class ServerCopy
 
     public static class EmailVerificationEmail
     {
+        private const string Subject = "Confirmez votre adresse e-mail";
+        private const string ConfirmButton = "Confirmer mon adresse";
+
         public static BrandedEmail Compose(string url, string siteUrl) => new(
             FrenchTag,
-            "Confirmez votre adresse e-mail",
+            Subject,
             "Un clic suffit, le lien est valable 48 heures.",
             ["Votre compte Movie Picker est créé. Confirmez que cette adresse est bien la vôtre, le lien est valable 48 heures."],
             siteUrl)
         {
-            Button = new EmailLink("Confirmer mon adresse", url),
+            Button = new EmailLink(ConfirmButton, url),
             CopyLinkPrompt = FrenchCopyLinkPrompt,
             Outro = ["Vous n’avez pas créé ce compte ? Ignorez cet e-mail."]
+        };
+
+        public static BrandedEmail ComposeForEarlyMember(string handle, string url, string siteUrl) => new(
+            FrenchTag,
+            Subject,
+            "Un clic suffit, le lien est valable 30 jours.",
+            [
+                $"Votre compte @{handle} a été créé avant que Movie Picker ne vérifie les adresses e-mail. Confirmez que celle-ci est bien la vôtre : c’est elle qui vous rend votre compte si vous oubliez votre mot de passe.",
+                "Le lien est valable 30 jours. Votre compte marche comme avant, même sans confirmer."
+            ],
+            siteUrl)
+        {
+            Button = new EmailLink(ConfirmButton, url),
+            CopyLinkPrompt = FrenchCopyLinkPrompt,
+            Outro = ["Vous ne connaissez pas Movie Picker ? Ignorez cet e-mail."]
         };
     }
 

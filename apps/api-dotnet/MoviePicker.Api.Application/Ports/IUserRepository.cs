@@ -41,6 +41,7 @@ public interface IUserRepository
     Task<User?> GetByPasskeyCredentialIdAsync(string credentialId, CancellationToken ct = default);
     Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default);
     Task<IReadOnlyList<User>> ListUnconfirmedPasswordlessAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<User>> ListUnconfirmedAsync(CancellationToken ct = default);
     Task<IReadOnlyList<User>> ListUnconfirmedWithIdentityAsync(CancellationToken ct = default);
     Task<IReadOnlyList<User>> SearchPublicAsync(string query, int limit, CancellationToken ct = default);
 

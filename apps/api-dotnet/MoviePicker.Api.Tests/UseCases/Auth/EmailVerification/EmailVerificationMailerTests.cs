@@ -92,6 +92,35 @@ public sealed class EmailVerificationMailerTests
     }
 
     [Fact]
+    public async Task SendToEarlyMemberAsync_UnconfirmedAccount_SendsALinkValidThirtyDays()
+    {
+        var f = new Fixture();
+
+        var sending = await f.CreateMailer().SendToEarlyMemberAsync(Unconfirmed() with { Handle = "neo" });
+
+        Assert.Equal(EmailVerificationSending.Sent, sending);
+        var message = f.SingleSentMessage();
+        Assert.Contains("@neo a été créé avant", message.TextBody);
+        Assert.Contains("valable 30 jours", message.TextBody);
+        var stored = await f.Tokens.FindUnexpiredAsync(
+            PasswordResetTokenFactory.Hash(TokenOf(message)), TestEpoch.AddDays(29));
+        Assert.NotNull(stored);
+        Assert.Equal(TestEpoch.AddDays(30), stored.ExpiresAtUtc);
+        Assert.Null(stored.NewAddressHash);
+    }
+
+    [Fact]
+    public async Task SendToEarlyMemberAsync_ConfirmedAccount_SendsNothing()
+    {
+        var f = new Fixture();
+
+        var sending = await f.CreateMailer().SendToEarlyMemberAsync(Unconfirmed() with { EmailVerifiedAt = TestEpoch });
+
+        Assert.Equal(EmailVerificationSending.AlreadyConfirmed, sending);
+        Assert.Empty(f.Email.Invocations);
+    }
+
+    [Fact]
     public async Task SendAsync_ConfirmedAccount_SendsNothing()
     {
         var f = new Fixture();
