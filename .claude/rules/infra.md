@@ -18,6 +18,7 @@ Description et gestes manuels : `infra/README.md`.
 ## Secrets et comptes
 
 - Un secret ajouté à `deploy.yml` demande son `secretmanager.secretAccessor` pour le compte de la révision Cloud Run, sinon elle ne démarre pas. `check:secret-mounts` compare les deux.
-- Les routes `/scheduler/*` attendent un jeton OIDC signé par le compte `movie-picker-scheduler`, pas un secret partagé.
+- Les routes `/scheduler/*` attendent un jeton OIDC signé par le compte `movie-picker-scheduler` (`movie-picker-tasks-staging` en recette), pas un secret partagé.
+- Une file Cloud Tasks nommée par `deploy.yml` doit exister avant le déploiement : l'`apply` d'abord.
 - `pnpm run check:iam` relève une liaison posée à la main ou un propriétaire inattendu. La liste attendue vient de `IAM_EXPECTED_OWNERS` ou du compte `gcloud` actif.
 - Une adresse qui porte un secret s'ajoute à `secret_url_markers` (module `cloud-run-api`), qui l'exclut des journaux.

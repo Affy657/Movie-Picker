@@ -38,6 +38,11 @@ const state = {
       role: 'roles/secretmanager.secretAccessor',
       member: BACKUP,
     }),
+    member('google_cloud_tasks_queue_iam_member', {
+      name: `projects/${PROJECT}/locations/europe-west1/queues/letterboxd-imports`,
+      role: 'roles/cloudtasks.enqueuer',
+      member: CI,
+    }),
     { mode: 'data', type: 'google_project_iam_member', instances: [] },
   ],
 };
@@ -72,6 +77,11 @@ describe('check-iam review', () => {
       ...reviewBindings(
         'secret MONGODB_URI',
         [{ role: 'roles/secretmanager.secretAccessor', members: [BACKUP] }],
+        context
+      ),
+      ...reviewBindings(
+        'task queue letterboxd-imports',
+        [{ role: 'roles/cloudtasks.enqueuer', members: [CI] }],
         context
       ),
     ];
