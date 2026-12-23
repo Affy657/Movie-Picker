@@ -129,7 +129,7 @@ describe('AdminPage moderation', () => {
       expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
         'À traiter2',
         'Usage',
-        'Comptes52',
+        'Comptes',
         'Journal',
       ]);
       const marco = reportRow('Photo de profil de');

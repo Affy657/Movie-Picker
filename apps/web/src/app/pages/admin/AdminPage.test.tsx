@@ -415,37 +415,59 @@ describe('AdminPage', () => {
       expect(screen.getByText('3 sur 52')).toBeInTheDocument();
     });
 
-    it('asks the server again for each kind, age and order chosen', async () => {
+    it('opens on every account, ten at a time, with a tab and its count for each kind', async () => {
+      openConsole();
+
+      renderAdmin();
+      await screen.findByText('@lea_m');
+
+      const tabs = within(section('Comptes')).getAllByRole('tab');
+      expect(tabs.map((tab) => tab.textContent)).toEqual([
+        'Tous52',
+        'Membres44',
+        'Invités8',
+        'Suspendus1',
+      ]);
+      expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+      expect(calls.accounts[0]?.body).toEqual({
+        kind: 'all',
+        createdWithin: 'all',
+        sort: 'newest',
+        limit: 10,
+      });
+      expect(screen.getByRole('tabpanel', { name: /^Tous/ })).toContainElement(
+        screen.getByText('@lea_m')
+      );
+    });
+
+    it('asks the server again for each kind, order and age chosen', async () => {
       openConsole();
       const user = userEvent.setup();
 
       renderAdmin();
       await screen.findByText('@lea_m');
-      expect(calls.accounts[0]?.body).toEqual({
-        kind: 'members',
-        createdWithin: 'all',
-        sort: 'newest',
-        limit: 10,
-      });
-      const tabs = section('Comptes');
-      expect(within(tabs).getByRole('button', { name: 'Membres 44' })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      );
-
-      await user.click(within(tabs).getByRole('button', { name: 'Suspendus 1' }));
+      const list = within(section('Comptes'));
+      await user.click(list.getByRole('tab', { name: /^Suspendus/ }));
       await waitFor(() => expect(calls.accounts.at(-1)?.body.kind).toBe('suspended'));
-      expect(within(tabs).getByRole('button', { name: 'Suspendus 1' })).toHaveAttribute(
-        'aria-pressed',
+      expect(list.getByRole('tab', { name: /^Suspendus/ })).toHaveAttribute(
+        'aria-selected',
         'true'
       );
 
-      await user.click(within(tabs).getByRole('button', { name: /^Date de création/ }));
-      await user.click(screen.getByRole('option', { name: 'Créés\u00a0: 7 jours' }));
-      await waitFor(() => expect(calls.accounts.at(-1)?.body.createdWithin).toBe('7d'));
+      await user.click(list.getByRole('button', { name: 'Plus récents' }));
+      const menu = screen.getByRole('menu', { name: 'Ordre et date de création' });
+      expect(
+        within(menu)
+          .getAllByRole('menuitemradio', { checked: true })
+          .map((item) => item.textContent)
+      ).toEqual(['Plus récents', 'Tout']);
+      await user.click(within(menu).getByRole('menuitemradio', { name: 'Dernière visite' }));
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      await waitFor(() => expect(calls.accounts.at(-1)?.body.sort).toBe('last_seen'));
 
-      await user.click(within(tabs).getByRole('button', { name: /^Ordre de la liste/ }));
-      await user.click(screen.getByRole('option', { name: 'Dernière visite d’abord' }));
+      await user.click(list.getByRole('button', { name: 'Dernière visite' }));
+      await user.click(screen.getByRole('menuitemradio', { name: '7 jours' }));
+      expect(list.getByRole('button', { name: 'Dernière visite, 7 jours' })).toHaveFocus();
       await waitFor(() =>
         expect(calls.accounts.at(-1)?.body).toEqual({
           kind: 'suspended',
