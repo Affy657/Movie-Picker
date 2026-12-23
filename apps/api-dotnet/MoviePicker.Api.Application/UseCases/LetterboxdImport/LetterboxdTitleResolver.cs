@@ -35,7 +35,9 @@ public sealed class LetterboxdTitleResolver
         if (candidates.Count == 0)
             return new LetterboxdResolution(null, null, FormatFilm(film));
 
-        var confident = KnownToLetterboxd(film, candidates) ?? LetterboxdTmdbMatcher.SelectConfident(film.Title, film.Year, candidates);
+        var confident = KnownToLetterboxd(film, candidates)
+            ?? LetterboxdTmdbMatcher.SelectConfident(film.Title, film.Year, candidates)
+            ?? await KnownInEnglishAsync(film, candidates, ct);
         return confident is null
             ? new LetterboxdResolution(null, await ToRowAsync(rowIndex, film, target, candidates, ct), null)
             : new LetterboxdResolution(confident, null, null);
@@ -60,6 +62,21 @@ public sealed class LetterboxdTitleResolver
     private static TmdbSearchItem? KnownToLetterboxd(LetterboxdFilm film, IReadOnlyList<TmdbSearchItem> candidates) =>
         candidates.FirstOrDefault(candidate => candidate.Id == film.TmdbId && candidate.MediaType == MovieMediaType.Movie);
 
+    private async Task<TmdbSearchItem?> KnownInEnglishAsync(
+        LetterboxdFilm film,
+        IReadOnlyList<TmdbSearchItem> candidates,
+        CancellationToken ct)
+    {
+        var movies = candidates.Where(candidate => candidate.MediaType == MovieMediaType.Movie).ToList();
+        var inEnglish = await Task.WhenAll(movies.Select(async movie =>
+        {
+            var details = await GetDetailsAsync(movie, CatalogLanguage.English, ct);
+            return movie with { Title = details?.Title ?? string.Empty, OriginalTitle = null };
+        }));
+        var chosen = LetterboxdTmdbMatcher.SelectConfident(film.Title, film.Year, inEnglish);
+        return chosen is null ? null : movies.First(movie => movie.Id == chosen.Id);
+    }
+
     public static int TotalTruncated(LetterboxdFilmsSnapshot snapshot, int unknownFilms) =>
         Math.Max(0, snapshot.Total - snapshot.Films.Count) + Math.Max(0, unknownFilms - LetterboxdImportLimits.MaxRows);
 
@@ -73,7 +90,7 @@ public sealed class LetterboxdTitleResolver
         IReadOnlyList<TmdbSearchItem> candidates,
         CancellationToken ct)
     {
-        var runtimes = await Task.WhenAll(candidates.Select(c => GetRuntimeAsync(c.Id, c.MediaType, ct)));
+        var details = await Task.WhenAll(candidates.Select(c => GetDetailsAsync(c, CatalogLanguage.French, ct)));
         var withCandidates = candidates.Select((c, i) => new LetterboxdImportCandidateResponse
         {
             TmdbId = c.Id,
@@ -83,7 +100,7 @@ public sealed class LetterboxdTitleResolver
             PosterPath = c.PosterPath,
             VoteAverage = c.VoteAverage,
             GenreIds = c.GenreIds ?? [],
-            RuntimeMinutes = runtimes[i]
+            RuntimeMinutes = details[i]?.Runtime
         }).ToList();
 
         return new LetterboxdImportRowResponse
@@ -99,12 +116,11 @@ public sealed class LetterboxdTitleResolver
         };
     }
 
-    private async Task<int?> GetRuntimeAsync(int tmdbId, MovieMediaType mediaType, CancellationToken ct)
+    private async Task<TmdbMovieDetails?> GetDetailsAsync(TmdbSearchItem title, CatalogLanguage language, CancellationToken ct)
     {
         try
         {
-            var details = await _tmdb.GetDetailsAsync(tmdbId, mediaType, CatalogLanguage.French, ct);
-            return details?.Runtime;
+            return await _tmdb.GetDetailsAsync(title.Id, title.MediaType, language, ct);
         }
         catch (HttpRequestException)
         {

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Import Letterboxd** : un film que Letterboxd nomme par son titre anglais est ajouté directement. Il ne reste à confirmer que les vrais doutes.
+
 ## [1.94.3] - 2026-12-23
 
 ### Fixed
