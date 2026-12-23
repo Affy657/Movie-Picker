@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Rangées de films** : la première ouverture d’une rangée par genre, par thème ou par plateforme demande moins d’attente.
+
 ## [1.94.5] - 2026-12-23
 
 ### Fixed
