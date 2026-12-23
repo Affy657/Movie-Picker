@@ -24,10 +24,4 @@ public sealed class PasswordResetTokenDocument
 
     [BsonElement("createdAt")]
     public DateTime CreatedAt { get; set; }
-
-    [BsonElement("requestIp")]
-    public string? RequestIp { get; set; }
-
-    [BsonElement("requestUserAgent")]
-    public string? RequestUserAgent { get; set; }
 }

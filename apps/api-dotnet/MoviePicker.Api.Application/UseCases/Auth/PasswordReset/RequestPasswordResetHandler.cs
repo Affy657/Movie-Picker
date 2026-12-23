@@ -48,14 +48,10 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
         _logger = logger;
     }
 
-    public async Task HandleAsync(
-        PasswordResetRequest request,
-        string? clientIp,
-        string? userAgent,
-        CancellationToken ct = default)
+    public async Task HandleAsync(PasswordResetRequest request, CancellationToken ct = default)
     {
         var startedAt = _clock.GetTimestamp();
-        await ProcessAsync(request, clientIp, userAgent, ct);
+        await ProcessAsync(request, ct);
         await HideProcessingTimeAsync(startedAt, ct);
     }
 
@@ -66,11 +62,7 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
             await Task.Delay(remaining, _clock, ct);
     }
 
-    private async Task ProcessAsync(
-        PasswordResetRequest request,
-        string? clientIp,
-        string? userAgent,
-        CancellationToken ct)
+    private async Task ProcessAsync(PasswordResetRequest request, CancellationToken ct)
     {
         var email = (request.Email ?? "").Trim();
         if (string.IsNullOrEmpty(email))
@@ -108,8 +100,6 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
             TokenHash = hash,
             ExpiresAtUtc = now.Add(TokenLifetime),
             CreatedAt = now,
-            RequestIp = clientIp,
-            RequestUserAgent = userAgent,
         };
 
         var saved = await _tokens.AddAsync(token, ct);

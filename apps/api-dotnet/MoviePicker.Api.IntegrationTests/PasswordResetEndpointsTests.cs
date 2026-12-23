@@ -2,8 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Infrastructure.Persistence.Mongo;
 using Xunit;
 
 namespace MoviePicker.Api.IntegrationTests;
@@ -66,6 +70,26 @@ public sealed partial class PasswordResetEndpointsTests : IClassFixture<MoviePic
         var msg = ResetEmails().First();
         Assert.Equal("password-reset", msg.Tag);
         Assert.Contains("/reset?token=", msg.HtmlBody);
+    }
+
+    [Fact]
+    public async Task RequestReset_KeepsNothingAboutTheDeviceThatAsked()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("ResetDevice/1.0");
+        var email = await RegisterUserAsync(client);
+
+        await client.PostAsJsonAsync("/api/v1/auth/password-reset/request", new PasswordResetRequest { Email = email });
+
+        using var scope = _factory.Services.CreateScope();
+        var user = await scope.ServiceProvider.GetRequiredService<IUserRepository>().GetByEmailAsync(email);
+        var stored = await scope.ServiceProvider.GetRequiredService<MongoCollectionFactory>()
+            .GetCollectionOutsideTransactions<BsonDocument>("password_reset_tokens")
+            .Find(new BsonDocument("userId", user!.Id))
+            .SingleAsync();
+        Assert.Equal(
+            ["_id", "userId", "tokenHash", "expiresAtUtc", "consumedAt", "createdAt"],
+            stored.Names);
     }
 
     [Fact]

@@ -845,7 +845,7 @@ public sealed class AuthControllerTests
 
         Assert.IsType<AcceptedResult>(result);
         handler.Verify(
-            h => h.HandleAsync(It.IsAny<PasswordResetRequest>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
+            h => h.HandleAsync(It.IsAny<PasswordResetRequest>(), It.IsAny<CancellationToken>()),
             Times.Once);
     }
 

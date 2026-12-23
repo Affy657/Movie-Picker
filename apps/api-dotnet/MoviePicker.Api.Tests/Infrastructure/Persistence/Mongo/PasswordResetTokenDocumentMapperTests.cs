@@ -19,9 +19,7 @@ public sealed class PasswordResetTokenDocumentMapperTests
             TokenHash = "hashval",
             ExpiresAtUtc = new DateTimeOffset(2026, 2, 1, 14, 30, 0, TimeSpan.Zero),
             ConsumedAt = new DateTimeOffset(2026, 2, 1, 15, 0, 0, TimeSpan.Zero),
-            CreatedAt = new DateTimeOffset(2026, 1, 31, 10, 0, 0, TimeSpan.Zero),
-            RequestIp = "203.0.113.42",
-            RequestUserAgent = "Mozilla/5.0 Test"
+            CreatedAt = new DateTimeOffset(2026, 1, 31, 10, 0, 0, TimeSpan.Zero)
         };
 
         var doc = PasswordResetTokenDocumentMapper.ToDocument(token);
@@ -33,8 +31,6 @@ public sealed class PasswordResetTokenDocumentMapperTests
         Assert.NotNull(doc.ConsumedAt);
         Assert.Equal(new DateTime(2026, 2, 1, 15, 0, 0, DateTimeKind.Utc), doc.ConsumedAt);
         Assert.Equal(new DateTime(2026, 1, 31, 10, 0, 0, DateTimeKind.Utc), doc.CreatedAt);
-        Assert.Equal("203.0.113.42", doc.RequestIp);
-        Assert.Equal("Mozilla/5.0 Test", doc.RequestUserAgent);
     }
 
     [Fact]
@@ -47,9 +43,7 @@ public sealed class PasswordResetTokenDocumentMapperTests
             TokenHash = "abc123",
             ExpiresAtUtc = new DateTime(2026, 3, 10, 8, 0, 0, DateTimeKind.Utc),
             ConsumedAt = null,
-            CreatedAt = new DateTime(2026, 3, 9, 20, 0, 0, DateTimeKind.Utc),
-            RequestIp = null,
-            RequestUserAgent = null
+            CreatedAt = new DateTime(2026, 3, 9, 20, 0, 0, DateTimeKind.Utc)
         };
 
         var domain = PasswordResetTokenDocumentMapper.ToDomain(doc);
@@ -62,8 +56,6 @@ public sealed class PasswordResetTokenDocumentMapperTests
         Assert.Null(domain.ConsumedAt);
         Assert.Equal(TimeSpan.Zero, domain.CreatedAt.Offset);
         Assert.Equal(new DateTimeOffset(2026, 3, 9, 20, 0, 0, TimeSpan.Zero), domain.CreatedAt);
-        Assert.Null(domain.RequestIp);
-        Assert.Null(domain.RequestUserAgent);
     }
 
     [Fact]
@@ -76,9 +68,7 @@ public sealed class PasswordResetTokenDocumentMapperTests
             TokenHash = "h1",
             ExpiresAtUtc = new DateTimeOffset(2026, 4, 1, 12, 0, 0, TimeSpan.Zero),
             ConsumedAt = null,
-            CreatedAt = new DateTimeOffset(2026, 3, 28, 9, 0, 0, TimeSpan.Zero),
-            RequestIp = null,
-            RequestUserAgent = null
+            CreatedAt = new DateTimeOffset(2026, 3, 28, 9, 0, 0, TimeSpan.Zero)
         };
         AssertRoundtrip(withNulls);
 
@@ -89,9 +79,7 @@ public sealed class PasswordResetTokenDocumentMapperTests
             TokenHash = "h2",
             ExpiresAtUtc = new DateTimeOffset(2026, 5, 1, 16, 45, 0, TimeSpan.Zero),
             ConsumedAt = new DateTimeOffset(2026, 5, 1, 17, 0, 0, TimeSpan.Zero),
-            CreatedAt = new DateTimeOffset(2026, 4, 30, 8, 15, 0, TimeSpan.Zero),
-            RequestIp = "198.51.100.10",
-            RequestUserAgent = "CustomAgent/2"
+            CreatedAt = new DateTimeOffset(2026, 4, 30, 8, 15, 0, TimeSpan.Zero)
         };
         AssertRoundtrip(withValues);
     }
@@ -106,7 +94,5 @@ public sealed class PasswordResetTokenDocumentMapperTests
         Assert.Equal(original.ExpiresAtUtc, back.ExpiresAtUtc);
         Assert.Equal(original.ConsumedAt, back.ConsumedAt);
         Assert.Equal(original.CreatedAt, back.CreatedAt);
-        Assert.Equal(original.RequestIp, back.RequestIp);
-        Assert.Equal(original.RequestUserAgent, back.RequestUserAgent);
     }
 }

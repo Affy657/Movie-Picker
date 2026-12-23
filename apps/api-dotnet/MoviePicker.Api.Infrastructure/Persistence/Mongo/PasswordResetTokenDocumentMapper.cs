@@ -12,9 +12,7 @@ public static class PasswordResetTokenDocumentMapper
             TokenHash = doc.TokenHash,
             ExpiresAtUtc = new DateTimeOffset(doc.ExpiresAtUtc, TimeSpan.Zero),
             ConsumedAt = doc.ConsumedAt is { } c ? new DateTimeOffset(c, TimeSpan.Zero) : null,
-            CreatedAt = new DateTimeOffset(doc.CreatedAt, TimeSpan.Zero),
-            RequestIp = doc.RequestIp,
-            RequestUserAgent = doc.RequestUserAgent
+            CreatedAt = new DateTimeOffset(doc.CreatedAt, TimeSpan.Zero)
         };
 
     public static PasswordResetTokenDocument ToDocument(PasswordResetToken token) =>
@@ -25,8 +23,6 @@ public static class PasswordResetTokenDocumentMapper
             TokenHash = token.TokenHash,
             ExpiresAtUtc = token.ExpiresAtUtc.UtcDateTime,
             ConsumedAt = token.ConsumedAt?.UtcDateTime,
-            CreatedAt = token.CreatedAt.UtcDateTime,
-            RequestIp = token.RequestIp,
-            RequestUserAgent = token.RequestUserAgent
+            CreatedAt = token.CreatedAt.UtcDateTime
         };
 }

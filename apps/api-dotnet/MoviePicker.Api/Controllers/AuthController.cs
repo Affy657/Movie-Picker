@@ -581,10 +581,7 @@ public sealed class AuthController : ControllerBase
         [FromServices] IRequestPasswordResetHandler handler,
         CancellationToken ct)
     {
-        var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString();
-        var userAgent = Request.Headers.UserAgent.ToString();
-        if (string.IsNullOrWhiteSpace(userAgent)) userAgent = null;
-        await handler.HandleAsync(request, clientIp, userAgent, ct);
+        await handler.HandleAsync(request, ct);
         return Accepted();
     }
 

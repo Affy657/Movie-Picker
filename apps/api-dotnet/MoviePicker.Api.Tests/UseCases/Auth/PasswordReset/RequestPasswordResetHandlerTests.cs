@@ -107,10 +107,7 @@ public sealed class RequestPasswordResetHandlerTests
             clock,
             logger);
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = "ghost@example.com" },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "ghost@example.com" });
 
         tokens.Verify(x => x.GetMostRecentForUserAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         tokens.Verify(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -133,7 +130,7 @@ public sealed class RequestPasswordResetHandlerTests
             clock,
             new CapturingLogger<RequestPasswordResetHandler>());
 
-        await handler.HandleAsync(new PasswordResetRequest { Email = "ghost@example.com" }, null, null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "ghost@example.com" });
 
         Assert.Equal([RequestPasswordResetHandler.ResponseTimeFloor], clock.RequestedDelays);
     }
@@ -158,7 +155,7 @@ public sealed class RequestPasswordResetHandlerTests
             clock,
             new CapturingLogger<RequestPasswordResetHandler>());
 
-        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" }, null, null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" });
 
         Assert.Equal([RequestPasswordResetHandler.ResponseTimeFloor], clock.RequestedDelays);
     }
@@ -206,7 +203,7 @@ public sealed class RequestPasswordResetHandlerTests
             new CapturingLogger<RequestPasswordResetHandler>(),
             admins: admin ? [user.Id] : []);
 
-        await handler.HandleAsync(new PasswordResetRequest { Email = user.Email }, clientIp: null, userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = user.Email });
 
         Assert.Equal(warned, sent!.TextBody.Contains("vos passkeys seront retirées", StringComparison.Ordinal));
     }
@@ -220,7 +217,7 @@ public sealed class RequestPasswordResetHandlerTests
         var handler = CreateHandler(
             users.Object, tokens.Object, sender.Object, clock, new CapturingLogger<RequestPasswordResetHandler>(), quota: quota);
 
-        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" }, null, null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" });
 
         tokens.Verify(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()), Times.Never);
         sender.Verify(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -236,7 +233,7 @@ public sealed class RequestPasswordResetHandlerTests
         var handler = CreateHandler(
             users.Object, tokens.Object, sender.Object, clock, new CapturingLogger<RequestPasswordResetHandler>(), quota: quota);
 
-        await handler.HandleAsync(new PasswordResetRequest { Email = "Known@Example.com" }, null, null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "Known@Example.com" });
 
         var call = Assert.Single(quota.Calls);
         Assert.Equal(RequestPasswordResetHandler.SendQuotaScope, call.Scope);
@@ -261,7 +258,7 @@ public sealed class RequestPasswordResetHandlerTests
         var handler = CreateHandler(
             users.Object, tokens.Object, sender.Object, clock, new CapturingLogger<RequestPasswordResetHandler>());
 
-        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com", Locale = locale }, null, null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com", Locale = locale });
 
         Assert.NotNull(sent);
         Assert.DoesNotContain(freeText, sent!.HtmlBody);
@@ -304,10 +301,7 @@ public sealed class RequestPasswordResetHandlerTests
             clock,
             new CapturingLogger<RequestPasswordResetHandler>());
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = "known@example.com", Locale = "fr" },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com", Locale = "fr" });
 
         Assert.NotNull(passedToAdd);
         Assert.Equal("user-1", passedToAdd!.UserId);
@@ -353,10 +347,7 @@ public sealed class RequestPasswordResetHandlerTests
             new CapturingLogger<RequestPasswordResetHandler>(),
             quota: quota);
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = "known@example.com" },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" });
 
         tokens.Verify(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()), Times.Never);
         emailSender.Verify(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -399,10 +390,7 @@ public sealed class RequestPasswordResetHandlerTests
             clock,
             new CapturingLogger<RequestPasswordResetHandler>());
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = "known@example.com" },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" });
 
         tokens.Verify(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()), Times.Once);
         emailSender.Verify(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -445,10 +433,7 @@ public sealed class RequestPasswordResetHandlerTests
             clock,
             new CapturingLogger<RequestPasswordResetHandler>());
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = "known@example.com" },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" });
 
         tokens.Verify(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()), Times.Once);
         emailSender.Verify(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -478,10 +463,7 @@ public sealed class RequestPasswordResetHandlerTests
 
         var handler = CreateHandler(users.Object, tokens.Object, emailSender.Object, clock, logger);
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = "known@example.com" },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = "known@example.com" });
 
         Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Warning, logger.Entries[0].Level);
@@ -522,50 +504,12 @@ public sealed class RequestPasswordResetHandlerTests
             new CapturingLogger<RequestPasswordResetHandler>(),
             baseUrl);
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = user.Email },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = user.Email });
 
         Assert.NotNull(sent);
         var expectedHrefPrefix = $"{baseUrl.TrimEnd('/')}/reset?token=";
         Assert.Contains($"href=\"{expectedHrefPrefix}", sent!.HtmlBody, StringComparison.Ordinal);
         Assert.Contains(expectedHrefPrefix, sent.TextBody, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task HandleAsync_PassesIpAndUserAgentToTokenAddAsync()
-    {
-        var clock = new FakeTimeProvider(TestEpoch);
-        var user = SampleUser();
-        var users = new Mock<IUserRepository>();
-        users.Setup(x => x.GetByEmailAsync("known@example.com", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(user);
-
-        PasswordResetToken? added = null;
-        var tokens = new Mock<IPasswordResetTokenRepository>();
-        tokens.Setup(x => x.GetMostRecentForUserAsync("user-1", It.IsAny<CancellationToken>())).ReturnsAsync((PasswordResetToken?)null);
-        tokens
-            .Setup(x => x.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((PasswordResetToken t, CancellationToken _) =>
-            {
-                added = t;
-                return t with { Id = "x" };
-            });
-
-        var emailSender = new Mock<IEmailSender>();
-        emailSender.Setup(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-
-        var handler = CreateHandler(users.Object, tokens.Object, emailSender.Object, clock, new CapturingLogger<RequestPasswordResetHandler>());
-
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = "known@example.com" },
-            clientIp: "203.0.113.42",
-            userAgent: "TestAgent/1.0");
-
-        Assert.NotNull(added);
-        Assert.Equal("203.0.113.42", added!.RequestIp);
-        Assert.Equal("TestAgent/1.0", added.RequestUserAgent);
     }
 
     [Theory]
@@ -586,10 +530,7 @@ public sealed class RequestPasswordResetHandlerTests
             clock,
             new CapturingLogger<RequestPasswordResetHandler>());
 
-        await handler.HandleAsync(
-            new PasswordResetRequest { Email = emailInput },
-            clientIp: null,
-            userAgent: null);
+        await handler.HandleAsync(new PasswordResetRequest { Email = emailInput });
 
         users.Verify(x => x.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         tokens.Verify(x => x.GetMostRecentForUserAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
