@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.94.4] - 2026-12-23
+
 ### Changed
 
 - **Import Letterboxd** : un film que Letterboxd nomme par son titre anglais est ajouté directement. Il ne reste à confirmer que les vrais doutes.
@@ -2142,7 +2144,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.94.3...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.94.4...HEAD
+[1.94.4]: https://github.com/Affy657/Movie-Picker/compare/v1.94.3...v1.94.4
 [1.94.3]: https://github.com/Affy657/Movie-Picker/compare/v1.94.2...v1.94.3
 [1.94.2]: https://github.com/Affy657/Movie-Picker/compare/v1.94.1...v1.94.2
 [1.94.1]: https://github.com/Affy657/Movie-Picker/compare/v1.94.0...v1.94.1
