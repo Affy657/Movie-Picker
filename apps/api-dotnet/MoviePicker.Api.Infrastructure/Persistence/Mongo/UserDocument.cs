@@ -6,6 +6,10 @@ namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 [BsonIgnoreExtraElements]
 public sealed class UserDocument
 {
+    public const string EmailElement = "email";
+    public const string EmailSealedElement = "emailSealed";
+    public const string EmailFingerprintElement = "emailFingerprint";
+    public const string IdentitiesElement = "identities";
     public const string LetterboxdListSyncsElement = "letterboxdListSyncs";
     public const string GuestExpiresAtElement = "guestExpiresAt";
     public const string GuestReturnTokenHashElement = "guestReturnTokenHash";
@@ -14,9 +18,17 @@ public sealed class UserDocument
     [BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; set; } = string.Empty;
 
-    [BsonElement("email")]
+    [BsonElement(EmailElement)]
     [BsonIgnoreIfNull]
     public string? Email { get; set; }
+
+    [BsonElement(EmailSealedElement)]
+    [BsonIgnoreIfNull]
+    public byte[]? EmailSealed { get; set; }
+
+    [BsonElement(EmailFingerprintElement)]
+    [BsonIgnoreIfNull]
+    public string? EmailFingerprint { get; set; }
 
     [BsonElement("emailVerifiedAt")]
     [BsonIgnoreIfNull]
@@ -28,7 +40,7 @@ public sealed class UserDocument
     [BsonElement("displayName")]
     public string DisplayName { get; set; } = string.Empty;
 
-    [BsonElement("identities")]
+    [BsonElement(IdentitiesElement)]
     [BsonIgnoreIfNull]
     public List<UserIdentityDocument>? Identities { get; set; }
 
@@ -291,8 +303,12 @@ public sealed class UserIdentityDocument
     [BsonElement("subject")]
     public string Subject { get; set; } = string.Empty;
 
-    [BsonElement("email")]
+    [BsonElement(UserDocument.EmailElement)]
     public string Email { get; set; } = string.Empty;
+
+    [BsonElement(UserDocument.EmailSealedElement)]
+    [BsonIgnoreIfNull]
+    public byte[]? EmailSealed { get; set; }
 
     [BsonElement("linkedAt")]
     public DateTime LinkedAt { get; set; }

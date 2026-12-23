@@ -107,6 +107,14 @@ public sealed class MongoIndexInitializer : IHostedService
                 Unique = true,
                 PartialFilterExpression = Builders<UserDocument>.Filter.Exists(x => x.Email, true)
             });
+        var emailFingerprint = new CreateIndexModel<UserDocument>(
+            Builders<UserDocument>.IndexKeys.Ascending(x => x.EmailFingerprint),
+            new CreateIndexOptions<UserDocument>
+            {
+                Name = "users_emailFingerprint_present_unique",
+                Unique = true,
+                PartialFilterExpression = Builders<UserDocument>.Filter.Exists(x => x.EmailFingerprint, true)
+            });
         var handle = new CreateIndexModel<UserDocument>(
             Builders<UserDocument>.IndexKeys.Ascending(x => x.Handle),
             new CreateIndexOptions<UserDocument>
@@ -143,7 +151,7 @@ public sealed class MongoIndexInitializer : IHostedService
                 PartialFilterExpression = Builders<UserDocument>.Filter.Exists(x => x.GuestReturnTokenHash, true)
             });
         plan.DropIfExists<UserDocument>("users", "users_email_unique");
-        plan.Create("users", email, handle, updatedAt, identity, passkeyCredential, guestExpiry, guestReturnToken);
+        plan.Create("users", email, emailFingerprint, handle, updatedAt, identity, passkeyCredential, guestExpiry, guestReturnToken);
     }
 
     private static void EnsureEventIndexes(MongoIndexPlan plan)

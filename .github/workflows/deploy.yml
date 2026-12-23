@@ -580,6 +580,7 @@ jobs:
           TAG="s-${GITHUB_SHA:0:7}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           RUNTIME_SA="${API_RUNTIME_SERVICE_ACCOUNT_NAME}@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+          PERSONAL_DATA_ENV=""
           if [ -z "$PUBLIC_API_URL" ]; then
             echo "::error::VITE_API_URL (secret) is empty: it is the public API URL the shared documents link to."
             exit 1
@@ -603,6 +604,13 @@ jobs:
             if gcloud secrets versions describe latest --secret=DATA_PROTECTION_KEY_ENCRYPTION_KEY >/dev/null 2>&1; then
               SECRETS="$SECRETS,DATA_PROTECTION_KEY_ENCRYPTION_KEY=DATA_PROTECTION_KEY_ENCRYPTION_KEY:latest"
             fi
+            # Seals the e-mail addresses once the secret has a version: the master key, itself sealed
+            # by the Cloud KMS key named here, which the API asks once at each start. As above, an API
+            # that finds account keys without it refuses to start (PersonalDataKeysGuard).
+            if gcloud secrets versions describe latest --secret=PERSONAL_DATA_MASTER_KEY >/dev/null 2>&1; then
+              SECRETS="$SECRETS,PERSONAL_DATA_MASTER_KEY=PERSONAL_DATA_MASTER_KEY:latest"
+              PERSONAL_DATA_ENV="##PERSONAL_DATA_KMS_KEY=projects/${GCP_PROJECT_ID}/locations/${GCP_REGION}/keyRings/movie-picker/cryptoKeys/personal-data-master"
+            fi
             TRACE_SAMPLE_RATIO=0.1
             CALLER_AUDIENCE="$PRODUCTION_API_URL"
             CALLER_ACCOUNT="$SCHEDULER_SERVICE_ACCOUNT_NAME"
@@ -618,6 +626,10 @@ jobs:
             fi
             if gcloud secrets versions describe latest --secret=STAGING_DATA_PROTECTION_KEY_ENCRYPTION_KEY >/dev/null 2>&1; then
               SECRETS="$SECRETS,DATA_PROTECTION_KEY_ENCRYPTION_KEY=STAGING_DATA_PROTECTION_KEY_ENCRYPTION_KEY:latest"
+            fi
+            if gcloud secrets versions describe latest --secret=STAGING_PERSONAL_DATA_MASTER_KEY >/dev/null 2>&1; then
+              SECRETS="$SECRETS,PERSONAL_DATA_MASTER_KEY=STAGING_PERSONAL_DATA_MASTER_KEY:latest"
+              PERSONAL_DATA_ENV="##PERSONAL_DATA_KMS_KEY=projects/${GCP_PROJECT_ID}/locations/${GCP_REGION}/keyRings/movie-picker-staging/cryptoKeys/personal-data-master"
             fi
           fi
           SCHEDULER_ENV="##SCHEDULER_OIDC_AUDIENCE=${CALLER_AUDIENCE}##SCHEDULER_OIDC_SERVICE_ACCOUNT=${CALLER_ACCOUNT}@${GCP_PROJECT_ID}.iam.gserviceaccount.com##LETTERBOXD_IMPORT_QUEUE=projects/${GCP_PROJECT_ID}/locations/${GCP_REGION}/queues/${IMPORT_QUEUE}"
@@ -641,7 +653,7 @@ jobs:
             --no-traffic \
             --tag "$TAG" \
             --set-secrets "$SECRETS" \
-            --set-env-vars "^##^ALLOWED_ORIGINS=$CORS##PUBLIC_WEB_BASE_URL=${CORS%%,*}##PUBLIC_API_BASE_URL=${PUBLIC_API_URL%/}##SENTRY_ENVIRONMENT=$STAGE##SENTRY_RELEASE=${GITHUB_SHA}##EMAIL_PROVIDER=resend##GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID}##OTEL_TRACES_SAMPLER_ARG=${TRACE_SAMPLE_RATIO}##OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=${STAGE},service.namespace=${STAGE},cloud.region=${GCP_REGION}##ADMIN_USER_IDS=${ADMIN_USER_IDS}${SCHEDULER_ENV}"
+            --set-env-vars "^##^ALLOWED_ORIGINS=$CORS##PUBLIC_WEB_BASE_URL=${CORS%%,*}##PUBLIC_API_BASE_URL=${PUBLIC_API_URL%/}##SENTRY_ENVIRONMENT=$STAGE##SENTRY_RELEASE=${GITHUB_SHA}##EMAIL_PROVIDER=resend##GOOGLE_CLOUD_PROJECT=${GCP_PROJECT_ID}##OTEL_TRACES_SAMPLER_ARG=${TRACE_SAMPLE_RATIO}##OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=${STAGE},service.namespace=${STAGE},cloud.region=${GCP_REGION}##ADMIN_USER_IDS=${ADMIN_USER_IDS}${SCHEDULER_ENV}${PERSONAL_DATA_ENV}"
           TAG_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE_NAME" --region "$GCP_REGION" --format=json \
             | jq -r --arg t "$TAG" '[.status.traffic[]? | select(.tag == $t) | .url] | first // ""')"
           if [ -z "$TAG_URL" ]; then

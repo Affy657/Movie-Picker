@@ -19,6 +19,8 @@ Pas pour un bug de code : une révision Cloud Run se retire en une minute avec `
 - **Les index sont dans l'archive.** `mongodump` emporte leurs définitions, `mongorestore` les recrée, y compris les TTL (compteurs de rate limiting, jetons de réinitialisation). La collection `migrations` est restaurée avec le reste, donc l'empreinte d'index `MongoIndexPlan.MarkerId` et les migrations de données appliquées restent cohérentes avec les documents.
 - **Les sessions et le porte-clés ne sont jamais restaurés.** `backup-mongo.yml` exclut `auth_sessions` et `data_protection_keys` depuis le 2026-11-26 : avec eux, l'archive permettrait de forger une session. Les archives plus anciennes (mensuelles surtout) les contiennent encore, d'où les deux `--nsExclude` de l'étape 4 : sans eux, une vieille archive remplacerait le porte-clés vivant (tout le monde déconnecté) et rendrait valides des sessions révoquées depuis. Par-dessus la base de production, ces deux collections restent telles quelles ; dans une base vide, tout le monde est déconnecté et l'API crée un nouveau porte-clés à son premier démarrage.
 - **Les index des sessions sont recréés par l'API, pas par l'archive.** La collection `migrations` revient avec l'empreinte d'index déjà marquée appliquée, alors que `auth_sessions` n'a pas d'index dans l'archive : l'étape 4 efface cette empreinte pour que la révision neuve de l'étape 5 rejoue le plan (`createIndex` ne change rien à un index déjà présent).
+- **Les clés de compte sont dans un autre fichier.** Les adresses e-mail sont scellées avec une clé par compte, rangée dans `account_keys` ([0017](adr/0017-chiffrer-les-adresses-par-compte.md)). L'archive ne contient pas cette collection ; elle est copiée à part sous `keys/`, gardée 6 jours. Une clé ne change jamais : la copie la plus récente ouvre toutes les archives. Par-dessus la base de production, la collection reste telle quelle et il n'y a rien à faire. Dans une base vide, l'étape 4 la recharge.
+- **Dans une base vide, les secrets de double authentification ne s'ouvrent plus.** Ils sont chiffrés par le porte-clés, absent de l'archive : les comptes concernés doivent réactiver la double authentification. Leurs codes de secours, de simples empreintes, marchent encore et ouvrent la session qui permet de le faire.
 - **L'archive porte des données personnelles** (adresses e-mail, empreintes de mot de passe) : jamais dans le dépôt, jamais dans un artefact, supprimée du poste dès la fin.
 - Sous Git Bash, poser `export MSYS_NO_PATHCONV=1` avant les commandes `docker` : sans quoi `/tmp/...` est réécrit en chemin Windows et `mongodump` ne trouve pas son fichier.
 
@@ -72,10 +74,19 @@ docker run --rm -v "$PWD/restore.archive.gz:/tmp/restore.archive.gz:ro" "<MONGO_
   --nsExclude='moviepicker.auth_sessions' --nsExclude='moviepicker.data_protection_keys'
 docker run --rm "<MONGO_IMAGE>" mongosh "$URI" --quiet --eval \
   'printjson(db.getSiblingDB("moviepicker").migrations.deleteMany({ _id: /^indexes-/ }))'
-unset URI
 ```
 
-La seconde commande efface l'empreinte d'index restaurée (`deletedCount` à 1) : sans elle, une base vide garderait `auth_sessions` sans son TTL ni son index par compte.
+Dans une base vide seulement, recharger ensuite les clés de compte, avec la copie la plus récente et non celle du jour de l'archive :
+
+```bash
+gcloud storage cp "$(gcloud storage ls 'gs://<BUCKET_SAUVEGARDE>/keys/' | sort | tail -1)" ./keys.archive.gz
+docker run --rm -v "$PWD/keys.archive.gz:/tmp/keys.archive.gz:ro" "<MONGO_IMAGE>" \
+  mongorestore --uri="$URI" --archive=/tmp/keys.archive.gz --gzip --nsInclude='moviepicker.account_keys'
+```
+
+Finir par `unset URI`.
+
+La commande `mongosh` efface l'empreinte d'index restaurée (`deletedCount` à 1) : sans elle, une base vide garderait `auth_sessions` sans son TTL ni son index par compte.
 
 `--nsInclude='moviepicker.*'` est le garde-fou : l'archive ne contient que cette base, et la commande refuse d'écrire ailleurs même si une archive d'une autre base lui était donnée par erreur. La dernière ligne de `mongorestore` donne le nombre de documents restaurés et le nombre d'échecs ; un échec autre que 0 arrête la procédure ici, la cause se lit dans les lignes précédentes (le plus souvent une violation d'index unique sur une collection que `--drop` n'a pas pu vider).
 
@@ -119,7 +130,7 @@ for job in movie-picker-event-reminders movie-picker-recurring-events movie-pick
 done
 gcloud tasks queues resume letterboxd-imports --location <REGION>
 docker rm -f mongo-restore-check
-rm -f ./restore.archive.gz
+rm -f ./restore.archive.gz ./keys.archive.gz
 ```
 
 Consigner l'incident : archive utilisée, heure de la coupure, ce qui a été perdu entre l'archive et l'incident. La ligne va dans `CHANGELOG.md` si des utilisateurs ont été touchés, en `docs/technical-debt.md` si la cause est une dette.

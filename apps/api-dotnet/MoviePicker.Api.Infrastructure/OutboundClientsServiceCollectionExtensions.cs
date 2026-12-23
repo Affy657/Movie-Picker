@@ -13,6 +13,7 @@ using MoviePicker.Api.Infrastructure.MovieOfTheNight;
 using MoviePicker.Api.Infrastructure.Observability;
 using MoviePicker.Api.Infrastructure.Posters;
 using MoviePicker.Api.Infrastructure.Push;
+using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Infrastructure.Tmdb;
 using MoviePicker.Api.Infrastructure.Web;
 
@@ -43,6 +44,7 @@ public static class OutboundClientsServiceCollectionExtensions
         RegisterProbes(services);
         RegisterGitHubClient(services);
         RegisterWebPageReaders(services);
+        RegisterMasterKeyDecrypter(services);
         return services.AddEmailSender(configuration, environment);
     }
 
@@ -231,6 +233,15 @@ public static class OutboundClientsServiceCollectionExtensions
             })
             .AddOutboundResilience(new OutboundPolicy(CloudMonitoringObjectiveSource.AttemptTimeout))
             .AddHttpMessageHandler(static () => new GoogleMetadataAccessTokenHandler(TimeProvider.System));
+    }
+
+    private static void RegisterMasterKeyDecrypter(IServiceCollection services)
+    {
+        services.AddHttpClient(CloudKmsMasterKeyDecrypter.HttpClientName, static client =>
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(OutboundUserAgent))
+            .AddOutboundResilience(new OutboundPolicy(CloudKmsMasterKeyDecrypter.AttemptTimeout))
+            .AddHttpMessageHandler(static () => new GoogleMetadataAccessTokenHandler(TimeProvider.System));
+        services.AddSingleton<IMasterKeyDecrypter, CloudKmsMasterKeyDecrypter>();
     }
 
     private static void RegisterGitHubClient(IServiceCollection services)

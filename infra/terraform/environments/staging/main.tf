@@ -11,6 +11,7 @@ locals {
     "OAUTH_GITHUB_CLIENT_SECRET",
     "OAUTH_GOOGLE_CLIENT_ID",
     "OAUTH_GOOGLE_CLIENT_SECRET",
+    "PERSONAL_DATA_MASTER_KEY",
   ])
 
   shared_secret_names = toset([
@@ -123,7 +124,7 @@ resource "google_secret_manager_secret_iam_member" "shared" {
 }
 
 resource "google_secret_manager_secret_iam_member" "ci_sees_optional_versions" {
-  for_each = toset(["DOES_THE_DOG_DIE_API_KEY", "STAGING_DATA_PROTECTION_KEY_ENCRYPTION_KEY"])
+  for_each = toset(["DOES_THE_DOG_DIE_API_KEY", "STAGING_DATA_PROTECTION_KEY_ENCRYPTION_KEY", "STAGING_PERSONAL_DATA_MASTER_KEY"])
 
   project   = var.project_id
   secret_id = each.value
@@ -136,6 +137,17 @@ resource "google_secret_manager_secret_iam_member" "ci_sees_optional_versions" {
 moved {
   from = google_secret_manager_secret_iam_member.ci_sees_optional_versions
   to   = google_secret_manager_secret_iam_member.ci_sees_optional_versions["DOES_THE_DOG_DIE_API_KEY"]
+}
+
+module "personal_data_key" {
+  source = "../../modules/personal-data-key"
+
+  project_id       = var.project_id
+  location         = var.region
+  key_ring_name    = "movie-picker-staging"
+  decrypter_member = "serviceAccount:${local.api_runtime_service_account_email}"
+
+  depends_on = [google_service_account.api_runtime]
 }
 
 module "api" {

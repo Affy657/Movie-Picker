@@ -57,3 +57,8 @@ output "api_images_repository_id" {
   description = "Artifact Registry repository of the API images, shared with the staging: the image promoted to production is the one the staging ran."
   value       = module.api_images.repository_id
 }
+
+output "personal_data_kms_key" {
+  description = "Cloud KMS key that seals the master key of the personal data: the --key of the one gcloud kms encrypt that creates it."
+  value       = module.personal_data_key.key_name
+}

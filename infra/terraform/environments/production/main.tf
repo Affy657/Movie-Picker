@@ -5,6 +5,7 @@ locals {
   github_repository                 = "Affy657/Movie-Picker"
   github_repository_id              = "1166675954"
   secrets_operator_role_id          = "secretsOperator"
+  keys_operator_role_id             = "keysOperator"
   bucket_iam_editor_role_id         = "bucketIamEditor"
   bucket_viewer_role_id             = "bucketViewer"
   plan_iam_viewer_role_id           = "planIamViewer"
@@ -23,6 +24,7 @@ locals {
     "OAUTH_GITHUB_CLIENT_SECRET",
     "OAUTH_GOOGLE_CLIENT_ID",
     "OAUTH_GOOGLE_CLIENT_SECRET",
+    "PERSONAL_DATA_MASTER_KEY",
     "RESEND_API_KEY",
     "SENTRY_DSN",
     "TMDB_API_KEY",
@@ -34,6 +36,7 @@ locals {
 resource "google_project_service" "platform" {
   for_each = toset([
     "artifactregistry.googleapis.com",
+    "cloudkms.googleapis.com",
     "cloudscheduler.googleapis.com",
     "cloudtasks.googleapis.com",
     "cloudtrace.googleapis.com",
@@ -327,12 +330,21 @@ resource "google_project_iam_audit_config" "storage" {
   }
 }
 
+resource "google_project_iam_audit_config" "kms" {
+  project = var.project_id
+  service = "cloudkms.googleapis.com"
+
+  audit_log_config {
+    log_type = "DATA_READ"
+  }
+}
+
 resource "google_logging_project_bucket_config" "audit" {
   project        = var.project_id
   location       = var.region
   bucket_id      = "audit"
   retention_days = 400
-  description    = "Data access audit logs of Secret Manager and Cloud Storage, who read which secret or backup, and the head hashes of the administration journal of both stages: kept 400 days here where _Default keeps them 30"
+  description    = "Data access audit logs of Secret Manager, Cloud KMS and Cloud Storage, who read which secret, opened the personal data key or read a backup, and the head hashes of the administration journal of both stages: kept 400 days here where _Default keeps them 30"
 }
 
 resource "google_logging_project_sink" "audit_data_access" {
@@ -432,6 +444,26 @@ resource "google_project_iam_custom_role" "secrets_operator" {
   ]
 }
 
+resource "google_project_iam_custom_role" "keys_operator" {
+  project     = var.project_id
+  role_id     = local.keys_operator_role_id
+  title       = "Cloud KMS operator, use and destruction excluded"
+  description = "Creates, describes and shares the encryption keys, never encrypts, decrypts nor destroys a version: what Terraform needs. Sharing is setIamPolicy, the same limit as secretsOperator."
+  permissions = [
+    "cloudkms.cryptoKeyVersions.get",
+    "cloudkms.cryptoKeyVersions.list",
+    "cloudkms.cryptoKeys.create",
+    "cloudkms.cryptoKeys.get",
+    "cloudkms.cryptoKeys.getIamPolicy",
+    "cloudkms.cryptoKeys.list",
+    "cloudkms.cryptoKeys.setIamPolicy",
+    "cloudkms.cryptoKeys.update",
+    "cloudkms.keyRings.create",
+    "cloudkms.keyRings.get",
+    "cloudkms.keyRings.list",
+  ]
+}
+
 resource "google_project_iam_custom_role" "bucket_iam_editor" {
   project     = var.project_id
   role_id     = local.bucket_iam_editor_role_id
@@ -459,10 +491,15 @@ resource "google_project_iam_custom_role" "bucket_viewer" {
 resource "google_project_iam_custom_role" "plan_iam_viewer" {
   project     = var.project_id
   role_id     = local.plan_iam_viewer_role_id
-  title       = "Viewer for a Terraform plan (IAM, logging configuration, task queues)"
-  description = "Reads the service accounts, custom roles and IAM policies of the project, its service accounts and its image repository, plus the log configuration and the task queues infra/terraform describes, their tasks excluded: what a plan refreshes, without the object listing and log reading of roles/iam.securityReviewer and roles/logging.viewer."
+  title       = "Viewer for a Terraform plan (IAM, keys, logging configuration, task queues)"
+  description = "Reads the service accounts, custom roles and IAM policies of the project, its service accounts, its image repository and its encryption keys, plus the log configuration and the task queues infra/terraform describes, their tasks excluded: what a plan refreshes, without the object listing and log reading of roles/iam.securityReviewer and roles/logging.viewer."
   permissions = [
     "artifactregistry.repositories.getIamPolicy",
+    "cloudkms.cryptoKeyVersions.get",
+    "cloudkms.cryptoKeyVersions.list",
+    "cloudkms.cryptoKeys.get",
+    "cloudkms.cryptoKeys.getIamPolicy",
+    "cloudkms.keyRings.get",
     "cloudtasks.queues.get",
     "cloudtasks.queues.getIamPolicy",
     "iam.roles.get",
@@ -519,6 +556,16 @@ resource "google_storage_bucket" "backups" {
       type = "Delete"
     }
     condition {
+      age            = 6
+      matches_prefix = ["keys/", "pending/keys/"]
+    }
+  }
+
+  lifecycle_rule {
+    action {
+      type = "Delete"
+    }
+    condition {
       age            = 400
       matches_prefix = ["monthly/"]
     }
@@ -550,6 +597,7 @@ module "terraform" {
     "roles/run.admin",
     "roles/serviceusage.serviceUsageAdmin",
     "projects/${var.project_id}/roles/${local.secrets_operator_role_id}",
+    "projects/${var.project_id}/roles/${local.keys_operator_role_id}",
   ]
   acts_as_service_accounts = [google_service_account.api_runtime.name, local.scheduler_service_account_name]
   bucket_roles = {
@@ -562,6 +610,7 @@ module "terraform" {
     google_project_service.platform,
     google_service_account.scheduler,
     google_project_iam_custom_role.secrets_operator,
+    google_project_iam_custom_role.keys_operator,
     google_project_iam_custom_role.bucket_iam_editor,
   ]
 }
@@ -614,6 +663,17 @@ module "api_secrets" {
   project_id      = var.project_id
   names           = local.api_secret_names
   accessor_member = "serviceAccount:${local.api_runtime_service_account_email}"
+}
+
+module "personal_data_key" {
+  source = "../../modules/personal-data-key"
+
+  project_id       = var.project_id
+  location         = var.region
+  key_ring_name    = "movie-picker"
+  decrypter_member = "serviceAccount:${local.api_runtime_service_account_email}"
+
+  depends_on = [google_project_service.platform, module.terraform]
 }
 
 module "api" {

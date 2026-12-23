@@ -13,7 +13,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
 {
     private const string IdField = "_id";
     private const string CreatedAtField = "createdAt";
-    private const string EmailField = "email";
+    private const string EmailField = UserDocument.EmailElement;
     private const string HandleField = "handle";
     private const string DisplayNameField = "displayName";
     private const string GuestExpiresAtField = UserDocument.GuestExpiresAtElement;
@@ -37,15 +37,17 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
     private const int Descending = -1;
 
     private readonly IMongoCollection<BsonDocument> _users;
+    private readonly UserEmailSealing _emails;
 
-    public MongoAdminAccountRepository(MongoCollectionFactory collections)
+    public MongoAdminAccountRepository(MongoCollectionFactory collections, UserEmailSealing emails)
     {
         _users = collections.GetCollectionOutsideTransactions<BsonDocument>("users");
+        _emails = emails;
     }
 
     public async Task<AdminAccountPage> ListAsync(AdminAccountQuery query, CancellationToken ct = default)
     {
-        var scope = ScopeOf(query);
+        var scope = await ScopeOfAsync(query, ct);
         var all = _users.CountDocumentsAsync(scope, cancellationToken: ct);
         var guests = _users.CountDocumentsAsync(AllOf(scope, KindFilter(AdminAccountKind.Guests)), cancellationToken: ct);
         var page = ReadPageAsync(query, AllOf(scope, KindFilter(query.Kind)), ct);
@@ -65,7 +67,9 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         var pipeline = PipelineDefinition<BsonDocument, AccountRow>.Create(stages);
         using var cursor = await _users.AggregateAsync(pipeline, cancellationToken: ct);
         var rows = await cursor.ToListAsync(ct);
-        return rows.ConvertAll(row => row.ToSummary());
+        var addresses = rows.ConvertAll(row => new UserDocument { Id = row.Id, Email = row.Email, EmailSealed = row.EmailSealed });
+        await _emails.OpenAsync(addresses, ct);
+        return rows.Zip(addresses, (row, address) => row.ToSummary(address.Email)).ToList();
     }
 
     private static List<BsonDocument> LastSeenFirstStages(BsonDocument filter, AdminAccountQuery query) =>
@@ -83,13 +87,13 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         .. LastSeenStages()
     ];
 
-    private static BsonDocument ScopeOf(AdminAccountQuery query)
+    private async Task<BsonDocument> ScopeOfAsync(AdminAccountQuery query, CancellationToken ct)
     {
         var clauses = new List<BsonDocument>();
         if (query.CreatedSince is { } since)
             clauses.Add(new BsonDocument(CreatedAtField, new BsonDocument("$gte", since.UtcDateTime)));
         if (query.Search?.Email is { } email)
-            clauses.Add(new BsonDocument(EmailField, email));
+            clauses.Add(await _emails.AddressFilterAsync(email, ct));
         if (query.Search?.Text is { } text)
         {
             var pattern = new BsonRegularExpression(UserSearchPolicy.ToRegexPattern(text), "i");
@@ -182,6 +186,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
             { HandleField, 1 },
             { DisplayNameField, 1 },
             { EmailField, 1 },
+            { UserDocument.EmailSealedElement, 1 },
             { "emailVerifiedAt", 1 },
             {
                 "hasPassword", new BsonDocument("$gt", new BsonArray
@@ -234,6 +239,9 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         [BsonElement(EmailField)]
         public string? Email { get; set; }
 
+        [BsonElement(UserDocument.EmailSealedElement)]
+        public byte[]? EmailSealed { get; set; }
+
         [BsonElement("emailVerifiedAt")]
         public DateTime? EmailVerifiedAt { get; set; }
 
@@ -267,12 +275,12 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         [BsonElement("avatarFrame")]
         public string? AvatarFrame { get; set; }
 
-        public AdminAccountSummary ToSummary() => new()
+        public AdminAccountSummary ToSummary(string? email) => new()
         {
             Id = Id,
             Handle = Handle,
             DisplayName = DisplayName ?? string.Empty,
-            Email = Email,
+            Email = email,
             EmailVerified = EmailVerifiedAt is not null,
             HasPassword = HasPassword,
             HasPasskey = HasPasskey,

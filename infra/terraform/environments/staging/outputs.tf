@@ -22,3 +22,8 @@ output "ci_service_account_email" {
   description = "Identity the deployment workflow assumes from the staging environment, its GCP_SERVICE_ACCOUNT secret."
   value       = module.ci.email
 }
+
+output "personal_data_kms_key" {
+  description = "Cloud KMS key that seals the staging master key of the personal data: the --key of the one gcloud kms encrypt that creates it."
+  value       = module.personal_data_key.key_name
+}
