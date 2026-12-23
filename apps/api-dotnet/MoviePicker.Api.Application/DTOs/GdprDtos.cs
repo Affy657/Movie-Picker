@@ -17,6 +17,7 @@ public sealed record UserDataExportResponse
     public IReadOnlyList<ExportedParticipation> Participations { get; init; } = Array.Empty<ExportedParticipation>();
     public IReadOnlyList<ExportedPushSubscription> PushSubscriptions { get; init; } = Array.Empty<ExportedPushSubscription>();
     public IReadOnlyList<ExportedKnownDevice> KnownDevices { get; init; } = Array.Empty<ExportedKnownDevice>();
+    public IReadOnlyList<ExportedAssistantConnection> AssistantConnections { get; init; } = Array.Empty<ExportedAssistantConnection>();
     public IReadOnlyList<ExportedPasskey> Passkeys { get; init; } = Array.Empty<ExportedPasskey>();
     public IReadOnlyList<ExportedSignedInDevice> SignedInDevices { get; init; } = Array.Empty<ExportedSignedInDevice>();
     public IReadOnlyList<ExportedWatchlistItem> Watchlist { get; init; } = Array.Empty<ExportedWatchlistItem>();
@@ -221,6 +222,14 @@ public sealed record ExportedKnownDevice
     public DeviceKind Kind { get; init; }
     public DateTimeOffset FirstSeenAt { get; init; }
     public DateTimeOffset LastSignInAt { get; init; }
+}
+
+public sealed record ExportedAssistantConnection
+{
+    public string Name { get; init; } = string.Empty;
+    public bool CanAct { get; init; }
+    public DateTimeOffset ConnectedAt { get; init; }
+    public DateTimeOffset LastUsedAt { get; init; }
 }
 
 public sealed record ExportedSignedInDevice

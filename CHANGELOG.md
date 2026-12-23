@@ -11,6 +11,7 @@ version publiée est associée à un tag Git et à une release GitHub.
 ### Changed
 
 - **Mot de passe changé ou réinitialisé** : les assistants connectés à votre compte sont déconnectés eux aussi, comme vos appareils. Vous pouvez les reconnecter ensuite.
+- **Export de vos données** : le fichier contient aussi les assistants connectés à votre compte.
 
 ### Fixed
 

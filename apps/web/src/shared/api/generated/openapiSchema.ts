@@ -21058,6 +21058,14 @@ export interface components {
             /** Format: date-time */
             pickedAt: string;
         };
+        ExportedAssistantConnection: {
+            name: string;
+            canAct: boolean;
+            /** Format: date-time */
+            connectedAt: string;
+            /** Format: date-time */
+            lastUsedAt: string;
+        };
         ExportedAvatarPhoto: {
             contentType: string;
             base64Content: string;
@@ -23187,6 +23195,7 @@ export interface components {
             participations: components["schemas"]["ExportedParticipation"][];
             pushSubscriptions: components["schemas"]["ExportedPushSubscription"][];
             knownDevices: components["schemas"]["ExportedKnownDevice"][];
+            assistantConnections: components["schemas"]["ExportedAssistantConnection"][];
             passkeys: components["schemas"]["ExportedPasskey"][];
             signedInDevices: components["schemas"]["ExportedSignedInDevice"][];
             watchlist: components["schemas"]["ExportedWatchlistItem"][];

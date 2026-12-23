@@ -121,6 +121,7 @@ describe('AccountPage — zone de danger (MSW)', () => {
           titlesAddedToOthersLists: [],
           titlesAddedToGroupLists: [],
           knownDevices: [],
+          assistantConnections: [],
           passkeys: [],
         });
       })

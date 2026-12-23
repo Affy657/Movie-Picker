@@ -1,6 +1,7 @@
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.Assistants;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -21,6 +22,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
     private readonly IMovieRatingRepository _ratings;
     private readonly IPushSubscriptionRepository _pushSubscriptions;
     private readonly IKnownDeviceRepository _knownDevices;
+    private readonly IAssistantConnectionRepository _assistantConnections;
     private readonly IWatchlistRepository _watchlist;
     private readonly IMovieListRepository _movieLists;
     private readonly IFriendGroupRepository _groups;
@@ -53,6 +55,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         IMovieRepository movies,
         IKnownDeviceRepository knownDevices,
         IAuthSessionDirectory sessions,
+        IAssistantConnectionRepository assistantConnections,
         TimeProvider clock)
     {
         _users = users;
@@ -75,6 +78,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         _bannerPhotos = bannerPhotos;
         _movies = movies;
         _sessions = sessions;
+        _assistantConnections = assistantConnections;
         _clock = clock;
     }
 
@@ -100,6 +104,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         var pushSubscriptions = await _pushSubscriptions.ListByUserIdAsync(userId, ct);
         var knownDevices = await _knownDevices.ListByUserIdAsync(userId, ct);
         var sessions = await _sessions.ListActiveForUserAsync(userId, ct);
+        var assistants = await _assistantConnections.ListConnectionsAsync(userId, _clock.GetUtcNow(), ct);
 
         var participationEventIds = participations.Select(p => p.EventId).Distinct().ToList();
         var participationEvents = await _events.ListByIdsAsync(participationEventIds, ct);
@@ -170,6 +175,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
                     LastSignInAt = d.LastSeenAt
                 })
                 .ToList(),
+            AssistantConnections = assistants.Select(MapAssistantConnection).ToList(),
             Passkeys = user.Passkeys
                 .Select(p => new ExportedPasskey
                 {
@@ -268,6 +274,14 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
             .DistinctBy(card => card.Id, StringComparer.Ordinal)
             .ToDictionary(card => card.Id, card => card.DisplayName, StringComparer.Ordinal);
     }
+
+    private static ExportedAssistantConnection MapAssistantConnection(AssistantConnection connection) => new()
+    {
+        Name = connection.ClientName,
+        CanAct = AssistantScopes.AllowsActions(connection.Scopes),
+        ConnectedAt = connection.CreatedAt,
+        LastUsedAt = connection.LastUsedAt
+    };
 
     private static ExportedSignedInDevice MapSignedInDevice(StoredAuthSession session)
     {
