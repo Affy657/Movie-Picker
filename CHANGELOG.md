@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Page technique** : le point sur l’architecture montre les quatre projets du serveur et ce que chacun a le droit d’utiliser.
+
 ## [1.94.1] - 2026-12-23
 
 ### Changed

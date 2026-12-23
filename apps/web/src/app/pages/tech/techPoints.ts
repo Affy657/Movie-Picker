@@ -28,9 +28,9 @@ export const TECH_POINTS: readonly TechPoint[] = [
     id: 'hexagonal',
     facts: PROBLEM_SOLUTION_CHECK,
     code: [
+      'docs/adr/0016-un-projet-par-couche.md',
+      'apps/api-dotnet/MoviePicker.Api.Tests/Architecture/LayerDependencyTests.cs',
       'scripts/architecture/',
-      'scripts/architecture/apiLayers.mjs',
-      'scripts/architecture/featureEdges.mjs',
     ],
   },
   {
