@@ -11,10 +11,26 @@ namespace MoviePicker.Api.Infrastructure.Persistence.Mongo;
 public sealed class MongoUserRepository : IUserRepository
 {
     private readonly TransactionalCollection<UserDocument> _collection;
+    private readonly UserEmailSealing _emails;
 
-    public MongoUserRepository(MongoCollectionFactory collections)
+    public MongoUserRepository(MongoCollectionFactory collections, UserEmailSealing emails)
     {
         _collection = collections.GetCollection<UserDocument>("users");
+        _emails = emails;
+    }
+
+    private async Task<User?> ReadAsync(UserDocument? doc, CancellationToken ct)
+    {
+        if (doc is null)
+            return null;
+        await _emails.OpenAsync([doc], ct);
+        return UserDocumentMapper.ToDomain(doc);
+    }
+
+    private async Task<IReadOnlyList<User>> ReadAsync(List<UserDocument> docs, CancellationToken ct)
+    {
+        await _emails.OpenAsync(docs, ct);
+        return docs.ConvertAll(UserDocumentMapper.ToDomain);
     }
 
     public async Task<User?> GetByIdAsync(string id, CancellationToken ct = default)
@@ -22,7 +38,7 @@ public sealed class MongoUserRepository : IUserRepository
         if (string.IsNullOrWhiteSpace(id))
             return null;
         var doc = await _collection.Find(x => x.Id == id).FirstOrDefaultAsync(ct);
-        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+        return await ReadAsync(doc, ct);
     }
 
     public async Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default)
@@ -31,7 +47,7 @@ public sealed class MongoUserRepository : IUserRepository
             return [];
         var filter = Builders<UserDocument>.Filter.In(x => x.Id, ids);
         var docs = await _collection.Find(filter).ToListAsync(ct);
-        return docs.ConvertAll(UserDocumentMapper.ToDomain);
+        return await ReadAsync(docs, ct);
     }
 
     public async Task<IReadOnlyList<UserCard>> ListCardsByIdsAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default)
@@ -75,8 +91,8 @@ public sealed class MongoUserRepository : IUserRepository
         var normalized = NormalizeEmail(email);
         if (normalized is null)
             return null;
-        var doc = await _collection.Find(x => x.Email == normalized).FirstOrDefaultAsync(ct);
-        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+        var doc = await _collection.Find(await _emails.AddressFilterAsync(normalized, ct)).FirstOrDefaultAsync(ct);
+        return await ReadAsync(doc, ct);
     }
 
     public async Task<User?> GetByHandleAsync(string handle, CancellationToken ct = default)
@@ -85,7 +101,7 @@ public sealed class MongoUserRepository : IUserRepository
             return null;
         var normalized = handle.Trim().ToLowerInvariant();
         var doc = await _collection.Find(x => x.Handle == normalized).FirstOrDefaultAsync(ct);
-        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+        return await ReadAsync(doc, ct);
     }
 
     public async Task<User?> GetByPasskeyCredentialIdAsync(string credentialId, CancellationToken ct = default)
@@ -96,7 +112,7 @@ public sealed class MongoUserRepository : IUserRepository
             x => x.Passkeys,
             Builders<PasskeyDocument>.Filter.Eq(p => p.CredentialId, credentialId));
         var doc = await _collection.Find(filter).FirstOrDefaultAsync(ct);
-        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+        return await ReadAsync(doc, ct);
     }
 
     public async Task<User?> GetByIdentityAsync(string provider, string subject, CancellationToken ct = default)
@@ -109,7 +125,7 @@ public sealed class MongoUserRepository : IUserRepository
                 Builders<UserIdentityDocument>.Filter.Eq(i => i.Provider, provider),
                 Builders<UserIdentityDocument>.Filter.Eq(i => i.Subject, subject)));
         var doc = await _collection.Find(filter).FirstOrDefaultAsync(ct);
-        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+        return await ReadAsync(doc, ct);
     }
 
     public async Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default)
@@ -121,7 +137,7 @@ public sealed class MongoUserRepository : IUserRepository
                 Builders<UserDocument>.Filter.Eq(x => x.Handle, null),
                 Builders<UserDocument>.Filter.Eq(x => x.Handle, string.Empty)));
         var docs = await _collection.Find(filter).ToListAsync(ct);
-        return docs.ConvertAll(UserDocumentMapper.ToDomain);
+        return await ReadAsync(docs, ct);
     }
 
     public async Task<IReadOnlyList<User>> ListUnconfirmedPasswordlessAsync(CancellationToken ct = default)
@@ -133,7 +149,7 @@ public sealed class MongoUserRepository : IUserRepository
                 Builders<UserDocument>.Filter.Eq(x => x.PasswordHash, null),
                 Builders<UserDocument>.Filter.Eq(x => x.PasswordHash, string.Empty)));
         var docs = await _collection.Find(filter).ToListAsync(ct);
-        return docs.ConvertAll(UserDocumentMapper.ToDomain);
+        return await ReadAsync(docs, ct);
     }
 
     public async Task<IReadOnlyList<User>> ListUnconfirmedWithIdentityAsync(CancellationToken ct = default)
@@ -143,7 +159,7 @@ public sealed class MongoUserRepository : IUserRepository
             Builders<UserDocument>.Filter.Eq(x => x.EmailVerifiedAt, null),
             Builders<UserDocument>.Filter.SizeGt(x => x.Identities, 0));
         var docs = await _collection.Find(filter).ToListAsync(ct);
-        return docs.ConvertAll(UserDocumentMapper.ToDomain);
+        return await ReadAsync(docs, ct);
     }
 
     public async Task<IReadOnlyList<User>> SearchPublicAsync(string query, int limit, CancellationToken ct = default)
@@ -155,7 +171,7 @@ public sealed class MongoUserRepository : IUserRepository
         var body = UserSearchPolicy.ToRegexPattern(normalized);
         var fromStart = await FindPublicMatchesAsync(new BsonRegularExpression("^" + body, "i"), limit, null, ct);
         if (fromStart.Count >= limit)
-            return fromStart.ConvertAll(UserDocumentMapper.ToDomain);
+            return await ReadAsync(fromStart, ct);
 
         var anywhere = await FindPublicMatchesAsync(
             new BsonRegularExpression(body, "i"),
@@ -163,7 +179,7 @@ public sealed class MongoUserRepository : IUserRepository
             fromStart.ConvertAll(doc => doc.Id),
             ct);
 
-        return fromStart.Concat(anywhere).Select(UserDocumentMapper.ToDomain).ToList();
+        return await ReadAsync([.. fromStart, .. anywhere], ct);
     }
 
     private Task<List<UserDocument>> FindPublicMatchesAsync(
@@ -463,12 +479,14 @@ public sealed class MongoUserRepository : IUserRepository
         var now = DateTime.UtcNow;
         doc.CreatedAt = now;
         doc.UpdatedAt = now;
+        await _emails.SealAsync(doc, ct);
         try
         {
             await _collection.InsertOneAsync(doc, cancellationToken: ct);
         }
         catch (MongoWriteException ex) when (ex.WriteError?.Category == ServerErrorCategory.DuplicateKey)
         {
+            await _emails.DropKeyOfUnsavedAccountAsync(doc.Id, CancellationToken.None);
             ThrowTypedDuplicateKey(ex);
         }
         return UserDocumentMapper.ToDomain(doc);
@@ -484,6 +502,7 @@ public sealed class MongoUserRepository : IUserRepository
         var filter = Builders<UserDocument>.Filter.And(
             Builders<UserDocument>.Filter.Eq(x => x.Id, user.Id),
             OptimisticConcurrency.ExpectedVersion<UserDocument>(x => x.Version, user.Version));
+        await _emails.SealAsync(doc, ct);
         UpdateResult result;
         try
         {
@@ -495,7 +514,11 @@ public sealed class MongoUserRepository : IUserRepository
             throw;
         }
         if (result.MatchedCount == 0)
+        {
+            if (!await _collection.Find(x => x.Id == user.Id).AnyAsync(ct))
+                await _emails.ForgetKeyAsync(user.Id, ct);
             await OptimisticConcurrency.ThrowForUnmatchedWriteAsync(_collection, x => x.Id == user.Id, Errors.UserNotFound, ct);
+        }
         return UserDocumentMapper.ToDomain(doc);
     }
 
@@ -504,6 +527,7 @@ public sealed class MongoUserRepository : IUserRepository
         if (string.IsNullOrWhiteSpace(id))
             return false;
         var result = await _collection.DeleteOneAsync(x => x.Id == id, ct);
+        await _emails.ForgetKeyAsync(id, ct);
         return result.IsAcknowledged && result.DeletedCount > 0;
     }
 
@@ -514,7 +538,7 @@ public sealed class MongoUserRepository : IUserRepository
         var doc = await _collection
             .Find(x => x.GuestReturnTokenHash == tokenHash && x.GuestExpiresAt != null)
             .FirstOrDefaultAsync(ct);
-        return doc is null ? null : UserDocumentMapper.ToDomain(doc);
+        return await ReadAsync(doc, ct);
     }
 
     public Task ExtendGuestAsync(string userId, DateTimeOffset expiresAt, CancellationToken ct = default) =>
