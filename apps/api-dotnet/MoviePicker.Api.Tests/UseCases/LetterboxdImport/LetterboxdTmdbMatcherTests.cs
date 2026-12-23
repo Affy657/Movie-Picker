@@ -62,7 +62,7 @@ public sealed class LetterboxdTmdbMatcherTests
         var found = await LetterboxdTmdbMatcher.FindCandidatesAsync(
             TmdbAnswering(titles, people, credits), "Jackie", "2016", CancellationToken.None);
 
-        var candidates = Assert.IsAssignableFrom<IReadOnlyList<TmdbSearchItem>>(found);
+        var candidates = Assert.IsType<IReadOnlyList<TmdbSearchItem>>(found, exactMatch: false);
         Assert.Contains(candidates, candidate => candidate.Id == JackieTmdbId);
         Assert.Equal(JackieTmdbId, LetterboxdTmdbMatcher.SelectConfident("Jackie", "2016", candidates)?.Id);
     }
@@ -76,7 +76,7 @@ public sealed class LetterboxdTmdbMatcherTests
         var found = await LetterboxdTmdbMatcher.FindCandidatesAsync(
             TmdbAnswering(titles, """{"results":[]}""", """{"cast":[]}"""), "Jackie", "2016", CancellationToken.None);
 
-        var candidates = Assert.IsAssignableFrom<IReadOnlyList<TmdbSearchItem>>(found);
+        var candidates = Assert.IsType<IReadOnlyList<TmdbSearchItem>>(found, exactMatch: false);
         Assert.Equal(LetterboxdTmdbMatcher.MaxCandidates, candidates.Count);
         Assert.Equal(JackieTmdbId, candidates[0].Id);
     }
