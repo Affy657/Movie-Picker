@@ -1,6 +1,6 @@
 # Roadmap de Movie Picker
 
-> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-22T12:55:00.000Z.
+> Ce fichier est une photo du board de la roadmap, régénérée par `pnpm run roadmap:snapshot` dans le commit de version de chaque livraison : il ne se modifie pas à la main. Dernière photo : board modifié le 2026-12-22T20:07:00.000Z.
 
 Le backlog du projet, en flux continu : ce qui est en cours, ce qui vient ensuite dans l'ordre, le reste gardé dans un coin, rangé par thème, et les idées écartées. Ce qui est livré n'y figure plus : l'historique vit dans [`CHANGELOG.md`](../CHANGELOG.md) et dans le journal des versions de l'application (`/nouveautes`).
 
@@ -40,7 +40,9 @@ Aucune entrée : la suivante est la première de Prochainement.
 2. `?` **Revoir la gestion du cache** : revoir tout le cache, du navigateur à l'API (service worker, requêtes du front, en-têtes HTTP et ETag, réponses TMDB, CDN), mesurer ce qui en sort, puis le pousser plus loin pour des pages plus rapides et moins d'appels.
 3. `?` **Accompagner les premiers pas** : après l'inscription, un nouveau venu est guidé jusqu'à sa première vraie soirée : un e-mail de bienvenue, une soirée d'essai pour découvrir proposer, voter et tirer au sort, des repères discrets aux premières visites et une liste de premiers pas sur l'accueil. Prolonge /bienvenue.
 4. `?` **Serveur MCP : la suite** : ce qui est resté hors du premier serveur MCP : la publication dans l'annuaire des connecteurs de Claude, des mini-interfaces dans la conversation (MCP Apps, par exemple le vote avec ses affiches), d'autres assistants que Claude (ChatGPT…) et les actions d'hôte. Dépend du serveur MCP.
-5. `L` **API découpée en projets par couche** : Domain, Application, Infrastructure et Api deviennent des projets distincts : le compilateur refuse une dépendance interdite. À faire en dernier, seul sur l'API, sans déplacer AesGcmXmlDecryptor d'assembly.
+5. `M` **Import Letterboxd en tâche de fond** : l'import d'un profil Letterboxd rend la main tout de suite, avance par étapes, montre sa progression et reprend où il en était après une interruption. Dépend de l'API découpée en projets.
+6. `S` **Matrice des droits testée** : un tableau dit, pour chaque route de l'API, quel rôle a le droit de l'appeler, et la CI le rejoue contre la vraie API. Une route ajoutée sans sa ligne est refusée. Dépend de l'API découpée en projets.
+7. `L` **Chiffrement des données personnelles** : les données personnelles d'un compte sont chiffrées avec sa propre clé. Supprimer le compte détruit la clé et rend ses données illisibles jusque dans les sauvegardes. Dépend de l'API découpée en projets.
 
 ---
 
