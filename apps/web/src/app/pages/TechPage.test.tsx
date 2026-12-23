@@ -25,12 +25,25 @@ const REPOSITORY_FILES = new Set(
         '../../../../../apps/web/src/shared/api/*.ts',
         '../../../../../scripts/**/*.mjs',
         '../../../../../.github/workflows/*.yml',
+        '../../../../../docs/adr/*.md',
         '../../../../../.claude/skills/*/SKILL.md',
         '../../../../../AGENTS.md',
       ],
       { query: '?url' }
     )
   ).map((file) => new URL(file, 'file:///repository/apps/web/src/app/pages/').pathname.slice(12))
+);
+
+const PROJECT_REFERENCES = new Map(
+  Object.entries(
+    import.meta.glob<string>(
+      '../../../../../apps/api-dotnet/MoviePicker.Api{,.Domain,.Application,.Infrastructure}/*.csproj',
+      { query: '?raw', import: 'default', eager: true }
+    )
+  ).map(([file, project]) => [
+    file.split('/').at(-1)?.replace('.csproj', ''),
+    /<ProjectReference Include="[^"]*\\([\w.]+)\.csproj"/.exec(project)?.[1],
+  ])
 );
 
 const exact = { normalizer: (text: string) => text };
@@ -198,6 +211,23 @@ describe('TechPage', () => {
     for (const href of hrefs) {
       expect(href).toMatch(new RegExp(`^${SOURCE_REPOSITORY_URL}/(blob|tree)/master/[^\\s]+[^/]$`));
     }
+  });
+
+  it('draws the server projects in the order they reference each other', () => {
+    renderTechPage();
+    const diagram = screen.getByRole('figure', { name: techFr.points.hexagonal.diagramLabel });
+    const drawn = within(diagram)
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('span > span')?.textContent);
+
+    const chain: string[] = [];
+    let next: string | undefined = 'MoviePicker.Api';
+    while (next) {
+      chain.push(next);
+      next = PROJECT_REFERENCES.get(next);
+    }
+    expect(chain).toHaveLength(PROJECT_REFERENCES.size);
+    expect(drawn).toEqual(chain.map((name) => name.split('.').at(-1)));
   });
 
   it('draws the account deletion with as many collections as its handler writes', () => {

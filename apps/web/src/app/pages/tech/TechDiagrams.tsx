@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from '@/shared/i18n';
 import { ICON_SIZE } from '@/shared/components/iconSize';
@@ -21,7 +21,6 @@ type FlowStep = {
   label: string;
   detail?: string;
   tone?: Tone;
-  backward?: boolean;
 };
 
 export const ACCOUNT_DELETION_COLLECTIONS = [
@@ -48,7 +47,7 @@ export const ACCOUNT_DELETION_COLLECTIONS = [
   'letterboxd_imports',
 ] as const;
 
-function Node({ label, detail, tone }: Readonly<Omit<FlowStep, 'backward'>>) {
+function Node({ label, detail, tone }: Readonly<FlowStep>) {
   return (
     <span className={clsx(styles.node, tone && TONE_CLASS[tone])}>
       <span className={styles.nodeLabel}>{label}</span>
@@ -57,9 +56,8 @@ function Node({ label, detail, tone }: Readonly<Omit<FlowStep, 'backward'>>) {
   );
 }
 
-function StepArrow({ backward }: Readonly<{ backward?: boolean }>) {
-  const Icon = backward ? ChevronLeft : ChevronRight;
-  return <Icon aria-hidden="true" size={ICON_SIZE.lg} className={styles.stepArrow} />;
+function StepArrow() {
+  return <ChevronRight aria-hidden="true" size={ICON_SIZE.lg} className={styles.stepArrow} />;
 }
 
 function Flow({
@@ -69,9 +67,9 @@ function Flow({
 }: Readonly<{ label?: string; steps: readonly FlowStep[]; className?: string }>) {
   return (
     <ol className={clsx(styles.flow, className)} aria-label={label}>
-      {steps.map(({ backward, ...step }, index) => (
+      {steps.map((step, index) => (
         <li key={step.label} className={styles.step}>
-          {index > 0 ? <StepArrow backward={backward} /> : null}
+          {index > 0 ? <StepArrow /> : null}
           <Node {...step} />
         </li>
       ))}
@@ -218,25 +216,22 @@ export function ConcurrencyDiagram() {
 export function HexagonalDiagram() {
   const { t } = useTranslation();
   const layer = (
-    key: 'pipeline' | 'controllers' | 'application' | 'domain' | 'infrastructure',
-    tone?: Tone,
-    backward?: boolean
+    key: 'api' | 'infrastructure' | 'application' | 'domain',
+    tone?: Tone
   ): FlowStep => ({
     label: t(`tech.points.hexagonal.${key}`),
     detail: t(`tech.points.hexagonal.${key}Detail`),
     tone,
-    backward,
   });
 
   return (
     <Diagram label={t('tech.points.hexagonal.diagramLabel')}>
       <Flow
         steps={[
-          layer('pipeline'),
-          layer('controllers'),
+          layer('api'),
+          layer('infrastructure'),
           layer('application'),
           layer('domain', 'key'),
-          layer('infrastructure', undefined, true),
         ]}
       />
     </Diagram>
