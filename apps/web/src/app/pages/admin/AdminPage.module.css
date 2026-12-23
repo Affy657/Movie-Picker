@@ -347,6 +347,12 @@
   rotate: 180deg;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .traceChevron {
+    transition: none;
+  }
+}
+
 .todoList {
   margin: 0;
   padding: 0;
