@@ -4,16 +4,14 @@ public static partial class ServerCopy
 {
     public static class SecurityEmail
     {
-        public const string Device = "Appareil";
-        public const string Passkey = "Passkey";
-        public const string Date = "Date";
-        public const string PasskeyOnSystem = "Passkey {0} sur {1}";
-        public const string PasskeyInBrowser = "Passkey {0}";
-        public const string PlainPasskey = "Passkey";
-        public const string ICloudKeychain = "Trousseau iCloud";
-        public const string GoogleManager = "Gestionnaire de mots de passe Google";
-        public const string ChromeOnMac = "Chrome sur Mac";
-        public const string MicrosoftManager = "Gestionnaire de mots de passe Microsoft";
+        public static readonly SecurityLabels Labels = new(
+            "Appareil",
+            "Passkey {0} sur {1}",
+            "Passkey {0}",
+            "Trousseau iCloud",
+            "Gestionnaire de mots de passe Google",
+            "Chrome sur Mac",
+            "Gestionnaire de mots de passe Microsoft");
 
         private const string ItWasYou = "C’était vous ? Vous n’avez rien à faire.";
         private const string OtherwiseReset = ItWasYou + " Sinon, réinitialisez votre mot de passe : tous les appareils seront déconnectés.";
@@ -124,16 +122,14 @@ public static partial class ServerCopy
 
         public static class SecurityAlert
         {
-            public const string Device = "Device";
-            public const string Passkey = "Passkey";
-            public const string Date = "Date";
-            public const string PasskeyOnSystem = "{0} passkey on {1}";
-            public const string PasskeyInBrowser = "{0} passkey";
-            public const string PlainPasskey = "Passkey";
-            public const string ICloudKeychain = "iCloud Keychain";
-            public const string GoogleManager = "Google Password Manager";
-            public const string ChromeOnMac = "Chrome on Mac";
-            public const string MicrosoftManager = "Microsoft Password Manager";
+            public static readonly SecurityLabels Labels = new(
+                "Device",
+                "{0} passkey on {1}",
+                "{0} passkey",
+                "iCloud Keychain",
+                "Google Password Manager",
+                "Chrome on Mac",
+                "Microsoft Password Manager");
 
             private const string ItWasYou = "Was it you? There is nothing to do.";
             private const string OtherwiseReset = ItWasYou + " Otherwise, reset your password: every device will be signed out.";

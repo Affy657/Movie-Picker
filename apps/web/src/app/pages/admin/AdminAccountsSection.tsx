@@ -2,13 +2,10 @@ import { useMemo, useState } from 'react';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Users } from 'lucide-react';
 import Button from '@/shared/components/Button';
-import Chip from '@/shared/components/Chip';
-import CountBadge from '@/shared/components/CountBadge';
-import Dropdown from '@/shared/components/Dropdown';
 import EmptyState from '@/shared/components/EmptyState';
 import InlineError from '@/shared/components/InlineError';
-import SearchField from '@/shared/components/SearchField';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
+import { TabPanel } from '@/shared/components/Tabs';
 import { ICON_SIZE } from '@/shared/components/iconSize';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -16,12 +13,12 @@ import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { useTranslation } from '@/shared/i18n';
 import AdminSection from './AdminSection';
 import AdminAccountRow, { type AccountDecision } from './AdminAccountRow';
+import AdminAccountsToolbar from './AdminAccountsToolbar';
 import AdminConfirmDialog from './AdminConfirmDialog';
 import AdminDecisionDialog from './AdminDecisionDialog';
 import {
   ACCOUNT_RULES,
-  ADMIN_ACCOUNT_SEARCH_MAX_LENGTH,
-  ADMIN_PAGE_SIZE,
+  ADMIN_ACCOUNTS_PAGE_SIZE,
   fetchAdminAccounts,
   reactivateAccount,
   suspendAccount,
@@ -35,9 +32,7 @@ import {
 import styles from './AdminPage.module.css';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const KINDS: readonly AdminAccountKind[] = ['all', 'members', 'guests'];
-const AGES: readonly AdminAccountAge[] = ['7d', '30d', 'all'];
-const SORTS: readonly AdminAccountSort[] = ['newest', 'last_seen'];
+const TABS_ID = 'admin-accounts';
 
 function isExactEmail(query: string): boolean {
   return query.indexOf('@') > 0;
@@ -81,7 +76,10 @@ function ListFoot({
       {hasMore ? (
         <Button size="sm" loading={loadingMore} onClick={onMore}>
           {t('admin.accounts.more', {
-            count: remaining > 0 ? Math.min(ADMIN_PAGE_SIZE, remaining) : ADMIN_PAGE_SIZE,
+            count:
+              remaining > 0
+                ? Math.min(ADMIN_ACCOUNTS_PAGE_SIZE, remaining)
+                : ADMIN_ACCOUNTS_PAGE_SIZE,
           })}
         </Button>
       ) : null}
@@ -201,67 +199,29 @@ export default function AdminAccountsSection() {
   const q = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const filters = useMemo(() => ({ kind, createdWithin, sort, q }), [kind, createdWithin, sort, q]);
   const accounts = useAdminAccounts(filters);
-  const counts = accounts.data?.pages[0]?.counts;
   const [decision, setDecision] = useState<AccountDecision | null>(null);
 
   return (
-    <AdminSection
-      title={t('admin.accounts.title')}
-      badge={counts ? <CountBadge value={counts.all} tone="neutral" /> : null}
-    >
-      <div className={styles.tools}>
-        <SearchField
-          className={styles.search}
-          value={search}
-          onChange={setSearch}
-          placeholder={t('admin.accounts.searchPlaceholder')}
-          ariaLabel={t('admin.accounts.searchLabel')}
-          maxLength={ADMIN_ACCOUNT_SEARCH_MAX_LENGTH}
-        />
-        <div className={styles.filters}>
-          {KINDS.map((option) => {
-            const label = t(`admin.accounts.kinds.${option}`);
-            return (
-              <Chip
-                key={option}
-                size="sm"
-                tone={kind === option ? 'primary' : 'default'}
-                selected={kind === option}
-                onClick={() => setKind(option)}
-              >
-                {counts ? `${label} ${counts[option]}` : label}
-              </Chip>
-            );
-          })}
-          <div className={styles.sorting}>
-            <Dropdown
-              inline
-              ariaLabel={t('admin.accounts.createdLabel')}
-              value={createdWithin}
-              onChange={setCreatedWithin}
-              options={AGES.map((age) => ({
-                value: age,
-                label: t(`admin.accounts.created.${age}`),
-              }))}
-            />
-            <Dropdown
-              inline
-              ariaLabel={t('admin.accounts.sortLabel')}
-              value={sort}
-              onChange={setSort}
-              options={SORTS.map((order) => ({
-                value: order,
-                label: t(`admin.accounts.sort.${order}`),
-              }))}
-            />
-          </div>
-        </div>
-      </div>
-      <AccountsList
-        accounts={accounts}
-        byEmail={isExactEmail(q) && !accounts.isPlaceholderData}
-        onDecide={setDecision}
+    <AdminSection title={t('admin.accounts.title')}>
+      <AdminAccountsToolbar
+        idBase={TABS_ID}
+        kind={kind}
+        onKind={setKind}
+        counts={accounts.data?.pages[0]?.counts}
+        search={search}
+        onSearch={setSearch}
+        sort={sort}
+        onSort={setSort}
+        createdWithin={createdWithin}
+        onCreatedWithin={setCreatedWithin}
       />
+      <TabPanel idBase={TABS_ID} tabKey={kind} active className={styles.accountPanel}>
+        <AccountsList
+          accounts={accounts}
+          byEmail={isExactEmail(q) && !accounts.isPlaceholderData}
+          onDecide={setDecision}
+        />
+      </TabPanel>
       {decision ? <DecisionDialog decision={decision} onClose={() => setDecision(null)} /> : null}
     </AdminSection>
   );

@@ -90,6 +90,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IWatchedSeenMarks, WatchedSeenMarks>();
         services.AddScoped<MemberProfileListReader>();
         services.AddScoped<ListSourceReader>();
+        services.AddScoped<ShownProfiles>();
         services.AddScoped<PublicListReader>();
         services.AddScoped<PublicProfileContent>();
         services.AddScoped<AvatarPhotoWriter>();

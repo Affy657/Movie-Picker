@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Shuffle,
   Star,
+  TriangleAlert,
   Tv,
   UserPlus,
   Users,
@@ -72,6 +73,8 @@ export function notifIcon(type: string, size = ICON_SIZE.lg): ReactNode {
       return <Star size={size} aria-hidden />;
     case 'photoreported':
       return <Flag size={size} aria-hidden />;
+    case 'notificationfailed':
+      return <TriangleAlert size={size} aria-hidden />;
     case 'moderationemailfailed':
       return <MailWarning size={size} aria-hidden />;
     case 'accountcreated':

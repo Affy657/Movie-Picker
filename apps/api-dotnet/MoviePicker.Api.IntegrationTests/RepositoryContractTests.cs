@@ -346,6 +346,23 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task HasUnread_LooksAtOneTypeOfOnePerson_UntilItIsRead()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var notifications = scope.ServiceProvider.GetRequiredService<IUserNotificationRepository>();
+        var userId = ObjectId.GenerateNewId().ToString();
+        await notifications.AddAsync(new UserNotification { UserId = userId, Type = UserNotificationType.NotificationFailed, CreatedAt = NotifiedAt });
+
+        Assert.True(await notifications.HasUnreadAsync(userId, UserNotificationType.NotificationFailed));
+        Assert.False(await notifications.HasUnreadAsync(userId, UserNotificationType.PhotoReported));
+        Assert.False(await notifications.HasUnreadAsync(ObjectId.GenerateNewId().ToString(), UserNotificationType.NotificationFailed));
+
+        await notifications.MarkAllReadAsync(userId);
+
+        Assert.False(await notifications.HasUnreadAsync(userId, UserNotificationType.NotificationFailed));
+    }
+
+    [Fact]
     public async Task PhotoReportedNotifications_KeepWhichPhotoWasReported()
     {
         using var scope = _factory.Services.CreateScope();
@@ -2240,6 +2257,25 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         Assert.False(hiddenCard.IsProfilePublic);
         Assert.Equal(AccentColor.Default, hiddenCard.AccentColor);
         Assert.Null(hiddenCard.AvatarFrame);
+    }
+
+    [Fact]
+    public async Task ASuspendedMember_IsMarkedOnTheirCard_AndLeavesTheSearchAndThePublicProfiles()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        var active = await users.AddAsync(NewUser("shownmember"));
+        var suspended = await users.AddAsync(NewUser("suspendedmember") with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
+
+        var cards = await users.ListCardsByIdsAsync([active.Id, suspended.Id]);
+        var profiles = (await users.ListPublicProfilesAsync(0)).Select(profile => profile.UserId).ToList();
+
+        Assert.False(cards.Single(card => card.Id == active.Id).IsSuspended);
+        Assert.True(cards.Single(card => card.Id == suspended.Id).IsSuspended);
+        Assert.Contains(active.Id, profiles);
+        Assert.DoesNotContain(suspended.Id, profiles);
+        Assert.Single(await users.SearchPublicAsync(active.Handle, 20));
+        Assert.Empty(await users.SearchPublicAsync(suspended.Handle, 20));
     }
 
     [Fact]

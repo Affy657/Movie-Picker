@@ -203,27 +203,37 @@ describe('AdminPage', () => {
   });
 
   describe('usage', () => {
-    it('shows the four figures of the period and the funnel of a night link', async () => {
+    it('leads to the service status from the head of the page', async () => {
       openConsole();
 
       renderAdmin();
 
-      await screen.findByText('4 créés sur la période');
-      const usageSection = section('30 derniers jours');
-      expect(within(usageSection).getByRole('link', { name: 'État du service' })).toHaveAttribute(
+      const heading = await screen.findByRole('heading', { level: 1, name: 'Administration' });
+      const header = heading.closest('header');
+      if (!header) throw new Error('page header not found');
+      expect(within(header).getByRole('link', { name: 'État du service' })).toHaveAttribute(
         'href',
         '/statut'
       );
-      const figures = within(usageSection).getByRole('list', { name: 'Chiffres de la période' });
+    });
+
+    it('shows five figures with their gap to the period before, and the funnel of a night link', async () => {
+      openConsole();
+
+      renderAdmin();
+
+      const figures = await screen.findByRole('list', { name: 'Chiffres de la période' });
+      const usageSection = section('Usage');
       expect(
         within(figures)
           .getAllByRole('listitem')
           .map((item) => item.textContent)
       ).toEqual([
-        '52Comptes4 créés sur la période',
-        '6Soirées créées5 terminées',
-        '21Arrivées en soirée13 personnes',
-        '38Notes données11 personnes',
+        '17Membres actifs',
+        '4+2 par rapport à la période précédenteNouveaux membres',
+        '6−4 par rapport à la période précédenteSoirées créées',
+        '21= par rapport à la période précédenteArrivées en soirée',
+        '38+8 par rapport à la période précédenteNotes données',
       ]);
       const funnel = within(usageSection).getByRole('list', {
         name: 'Lien de soirée ouvert par un visiteur',
@@ -239,6 +249,45 @@ describe('AdminPage', () => {
         'Compte créé6',
         'A rejoint la soirée5',
       ]);
+    });
+
+    it('reads the figures again for the period chosen, thirty days at first', async () => {
+      const days: (string | null)[] = [];
+      openConsole(
+        http.get(`${ADMIN}/usage`, ({ request }) => {
+          const chosen = new URL(request.url).searchParams.get('days');
+          days.push(chosen);
+          return apiJson<'AdminUsageResponse'>(
+            buildAdminUsage({
+              days: Number(chosen),
+              members: {
+                activeInPeriod: Number(chosen),
+                createdInPeriod: 0,
+                createdInPreviousPeriod: 0,
+              },
+            })
+          );
+        })
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      const period = await screen.findByRole('radiogroup', { name: 'Période' });
+      expect(
+        within(period)
+          .getAllByRole('radio')
+          .map((option) => option.textContent)
+      ).toEqual(['7\u00a0j', '30\u00a0j', '90\u00a0j']);
+      expect(within(period).getByRole('radio', { name: '30\u00a0j' })).toBeChecked();
+      await screen.findByText('Membres actifs');
+      await user.click(within(period).getByRole('radio', { name: '7\u00a0j' }));
+
+      await waitFor(() =>
+        expect(screen.getByText('Membres actifs').closest('li')).toHaveTextContent(
+          '7Membres actifs'
+        )
+      );
+      expect(days).toEqual(['30', '7']);
     });
 
     it('scales each bar to the largest step, which may not be the first', async () => {
@@ -366,43 +415,65 @@ describe('AdminPage', () => {
       expect(screen.getByText('3 sur 52')).toBeInTheDocument();
     });
 
-    it('asks the server again for each kind, age and order chosen', async () => {
+    it('opens on every account, ten at a time, with a tab and its count for each kind', async () => {
+      openConsole();
+
+      renderAdmin();
+      await screen.findByText('@lea_m');
+
+      const tabs = within(section('Comptes')).getAllByRole('tab');
+      expect(tabs.map((tab) => tab.textContent)).toEqual([
+        'Tous52',
+        'Membres44',
+        'Invités8',
+        'Suspendus1',
+      ]);
+      expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+      expect(calls.accounts[0]?.body).toEqual({
+        kind: 'all',
+        createdWithin: 'all',
+        sort: 'newest',
+        limit: 10,
+      });
+      expect(screen.getByRole('tabpanel', { name: /^Tous/ })).toContainElement(
+        screen.getByText('@lea_m')
+      );
+    });
+
+    it('asks the server again for each kind, order and age chosen', async () => {
       openConsole();
       const user = userEvent.setup();
 
       renderAdmin();
       await screen.findByText('@lea_m');
-      expect(calls.accounts[0]?.body).toEqual({
-        kind: 'all',
-        createdWithin: 'all',
-        sort: 'newest',
-        limit: 20,
-      });
-      const tabs = section('Comptes');
-      expect(within(tabs).getByRole('button', { name: 'Tous 52' })).toHaveAttribute(
-        'aria-pressed',
+      const list = within(section('Comptes'));
+      await user.click(list.getByRole('tab', { name: /^Suspendus/ }));
+      await waitFor(() => expect(calls.accounts.at(-1)?.body.kind).toBe('suspended'));
+      expect(list.getByRole('tab', { name: /^Suspendus/ })).toHaveAttribute(
+        'aria-selected',
         'true'
       );
 
-      await user.click(within(tabs).getByRole('button', { name: 'Membres 44' }));
-      await waitFor(() => expect(calls.accounts.at(-1)?.body.kind).toBe('members'));
-      expect(within(tabs).getByRole('button', { name: 'Membres 44' })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      );
+      await user.click(list.getByRole('button', { name: 'Plus récents' }));
+      const menu = screen.getByRole('menu', { name: 'Ordre et date de création' });
+      expect(
+        within(menu)
+          .getAllByRole('menuitemradio', { checked: true })
+          .map((item) => item.textContent)
+      ).toEqual(['Plus récents', 'Tout']);
+      await user.click(within(menu).getByRole('menuitemradio', { name: 'Dernière visite' }));
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      await waitFor(() => expect(calls.accounts.at(-1)?.body.sort).toBe('last_seen'));
 
-      await user.click(within(tabs).getByRole('button', { name: /^Date de création/ }));
-      await user.click(screen.getByRole('option', { name: 'Créés\u00a0: 7 jours' }));
-      await waitFor(() => expect(calls.accounts.at(-1)?.body.createdWithin).toBe('7d'));
-
-      await user.click(within(tabs).getByRole('button', { name: /^Ordre de la liste/ }));
-      await user.click(screen.getByRole('option', { name: 'Dernière visite d’abord' }));
+      await user.click(list.getByRole('button', { name: 'Dernière visite' }));
+      await user.click(screen.getByRole('menuitemradio', { name: '7 jours' }));
+      expect(list.getByRole('button', { name: 'Dernière visite, 7 jours' })).toHaveFocus();
       await waitFor(() =>
         expect(calls.accounts.at(-1)?.body).toEqual({
-          kind: 'members',
+          kind: 'suspended',
           createdWithin: '7d',
           sort: 'last_seen',
-          limit: 20,
+          limit: 10,
         })
       );
     });
@@ -516,7 +587,7 @@ describe('AdminPage', () => {
   });
 
   describe('journal', () => {
-    it('shows an intact chain and each entry with its date, detail and trace', async () => {
+    it('shows an intact chain and each entry with its date and detail, the trace on demand', async () => {
       openConsole(
         audit(() =>
           buildAdminAuditPage([
@@ -530,6 +601,7 @@ describe('AdminPage', () => {
           ])
         )
       );
+      const user = userEvent.setup();
 
       renderAdmin();
 
@@ -540,9 +612,16 @@ describe('AdminPage', () => {
       expect(entries[0]).toHaveTextContent('15 déc., 9 h 11');
       expect(entries[0]).toHaveTextContent('Accès refusé à la console');
       expect(entries[0]).toHaveTextContent('Session ouverte par mot de passe');
-      expect(entries[0]).toHaveTextContent('trace a3ce929d0e0e4736');
+      expect(entries[0]).not.toHaveTextContent('a3ce929d0e0e4736');
       expect(entries[1]).toHaveTextContent('Session ouverte par Google');
-      expect(entries[1]).not.toHaveTextContent('trace');
+      const toggles = within(journal).getAllByRole('button', { name: 'Afficher la trace' });
+      expect(toggles).toHaveLength(1);
+      expect(toggles[0]).toHaveAttribute('aria-expanded', 'false');
+      await user.click(toggles[0]!);
+      expect(entries[0]).toHaveTextContent('trace a3ce929d0e0e4736');
+      expect(toggles[0]).toHaveAttribute('aria-expanded', 'true');
+      await user.click(within(journal).getByRole('button', { name: 'Masquer la trace' }));
+      expect(entries[0]).not.toHaveTextContent('a3ce929d0e0e4736');
     });
 
     it('names the passkey changes and the password reset without a session line, and an action it does not know', async () => {

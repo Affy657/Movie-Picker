@@ -19,6 +19,7 @@ public sealed class AdminUsageResponse
     public int Days { get; init; }
     public bool HasCounts { get; init; }
     public AdminAccountsFigures Accounts { get; init; } = new();
+    public AdminMembersFigures Members { get; init; } = new();
     public AdminEventsFigures Events { get; init; } = new();
     public AdminPeopleFigures Arrivals { get; init; } = new();
     public AdminPeopleFigures Ratings { get; init; } = new();
@@ -31,15 +32,24 @@ public sealed class AdminAccountsFigures
     public long CreatedInPeriod { get; init; }
 }
 
+public sealed class AdminMembersFigures
+{
+    public long ActiveInPeriod { get; init; }
+    public long CreatedInPeriod { get; init; }
+    public long CreatedInPreviousPeriod { get; init; }
+}
+
 public sealed class AdminEventsFigures
 {
     public long CreatedInPeriod { get; init; }
+    public long CreatedInPreviousPeriod { get; init; }
     public long FinishedInPeriod { get; init; }
 }
 
 public sealed class AdminPeopleFigures
 {
     public long Count { get; init; }
+    public long PreviousCount { get; init; }
     public long People { get; init; }
 }
 
@@ -71,18 +81,22 @@ public sealed class AdminAuditEntryResponse
     public string ActorUserId { get; init; } = string.Empty;
     public string Action { get; init; } = string.Empty;
     public string? TargetUserId { get; init; }
+    public string? TargetHandle { get; init; }
+    public bool IsTargetDeleted { get; init; }
     public string? Reason { get; init; }
     public string? TraceId { get; init; }
     public string PreviousHash { get; init; } = string.Empty;
     public string Hash { get; init; } = string.Empty;
 
-    public static AdminAuditEntryResponse From(AdminAuditEntry entry) => new()
+    public static AdminAuditEntryResponse From(AdminAuditEntry entry, UserCard? target) => new()
     {
         Seq = entry.Seq,
         At = entry.At,
         ActorUserId = entry.ActorUserId,
         Action = entry.Action,
         TargetUserId = entry.TargetUserId,
+        TargetHandle = string.IsNullOrEmpty(target?.Handle) ? null : target.Handle,
+        IsTargetDeleted = entry.TargetUserId is not null && target is null,
         Reason = entry.Reason,
         TraceId = entry.TraceId,
         PreviousHash = entry.PreviousHash,
@@ -103,6 +117,7 @@ public sealed class AdminAccountCountsResponse
     public long All { get; init; }
     public long Members { get; init; }
     public long Guests { get; init; }
+    public long Suspended { get; init; }
 }
 
 public sealed class AdminAccountResponse
@@ -144,7 +159,7 @@ public sealed class AdminAccountsSearchRequest
     public const int DefaultLimit = 20;
     public const int MaxLimit = 50;
 
-    [AllowedValues(AdminAccountKinds.All, AdminAccountKinds.Members, AdminAccountKinds.Guests)]
+    [AllowedValues(AdminAccountKinds.All, AdminAccountKinds.Members, AdminAccountKinds.Guests, AdminAccountKinds.Suspended)]
     public string Kind { get; init; } = AdminAccountKinds.All;
 
     [AllowedValues(AdminAccountCreatedWithin.SevenDays, AdminAccountCreatedWithin.ThirtyDays, AdminAccountCreatedWithin.All)]

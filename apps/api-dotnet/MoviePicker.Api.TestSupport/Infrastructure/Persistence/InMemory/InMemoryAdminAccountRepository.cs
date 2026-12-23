@@ -45,7 +45,11 @@ public sealed class InMemoryAdminAccountRepository : IAdminAccountRepository
             .Take(query.Limit)
             .Select(entry => entry.Account)
             .ToList();
-        return Task.FromResult(new AdminAccountPage(ordered, scoped.Count, scoped.Count(account => account.IsGuest)));
+        return Task.FromResult(new AdminAccountPage(
+            ordered,
+            scoped.Count,
+            scoped.Count(account => account.IsGuest),
+            scoped.Count(account => account.SuspendedAt is not null)));
     }
 
     private static bool InScope(AdminAccountSummary account, AdminAccountQuery query)
@@ -63,6 +67,7 @@ public sealed class InMemoryAdminAccountRepository : IAdminAccountRepository
     {
         AdminAccountKind.Guests => account.IsGuest,
         AdminAccountKind.Members => !account.IsGuest,
+        AdminAccountKind.Suspended => account.SuspendedAt is not null,
         _ => true
     };
 

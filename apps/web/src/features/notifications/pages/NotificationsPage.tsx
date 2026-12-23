@@ -67,6 +67,7 @@ function announcedYear(item: UserNotificationItem): number {
 
 const ADMIN_ALERTS: ReadonlySet<UserNotificationItem['type']> = new Set([
   'photoreported',
+  'notificationfailed',
   'accountcreated',
   'moderationemailfailed',
 ]);
@@ -160,6 +161,10 @@ function textKey(item: UserNotificationItem, withinEventGroup: boolean): Transla
     return item.reportedPhoto === 'banner'
       ? 'notifications.bannerReportedText'
       : 'notifications.avatarReportedText';
+  if (item.type === 'notificationfailed')
+    return item.eventTitle
+      ? 'notifications.notificationFailedText'
+      : 'notifications.notificationFailedUntitledText';
   if (item.type === 'streamingarrival')
     return item.groupId
       ? 'notifications.streamingArrivalGroupText'

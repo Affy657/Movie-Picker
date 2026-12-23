@@ -7,6 +7,7 @@ public interface IUserNotificationRepository
     Task AddAsync(UserNotification notification, CancellationToken ct = default);
     Task<IReadOnlyList<UserNotification>> ListByUserIdAsync(string userId, int limit = 50, int offset = 0, CancellationToken ct = default);
     Task<int> GetUnreadCountAsync(string userId, CancellationToken ct = default);
+    Task<bool> HasUnreadAsync(string userId, UserNotificationType type, CancellationToken ct = default);
     Task MarkAllReadAsync(string userId, CancellationToken ct = default);
     Task MarkReadAsync(string userId, string notificationId, CancellationToken ct = default);
     Task<bool> ExistsAsync(string userId, UserNotificationType type, string eventId, CancellationToken ct = default);

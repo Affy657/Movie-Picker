@@ -35,13 +35,13 @@ export const ALLOWED_REMOVALS = [
   },
   {
     operation: 'POST /api/v1/letterboxd/sync',
-    after: { firstReleaseAfter: 'v1.93.0', days: 30 },
-    why: 'the sync the front of 1.93.0 waits for, replaced by the background import of /users/me/letterboxd-import',
+    after: { firstReleaseAfter: 'v1.93.1', days: 30 },
+    why: 'the sync the front of 1.93.1 waits for, replaced by the background import of /users/me/letterboxd-import',
   },
   {
     operation: 'POST /api/v1/letterboxd/export/import',
-    after: { firstReleaseAfter: 'v1.93.0', days: 30 },
-    why: 'the batches the front of 1.93.0 sends one by one, replaced by the background import of /users/me/letterboxd-import',
+    after: { firstReleaseAfter: 'v1.93.1', days: 30 },
+    why: 'the batches the front of 1.93.1 sends one by one, replaced by the background import of /users/me/letterboxd-import',
   },
 ];
 

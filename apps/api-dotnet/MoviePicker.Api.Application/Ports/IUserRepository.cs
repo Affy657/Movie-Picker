@@ -27,7 +27,11 @@ public sealed record UserCard(
     bool IsProfilePublic,
     string DisplayName = "",
     AccentColor AccentColor = AccentColor.Default,
-    AvatarFrame? AvatarFrame = null);
+    AvatarFrame? AvatarFrame = null,
+    bool IsSuspended = false)
+{
+    public bool IsProfileShown => IsProfilePublic && !IsSuspended;
+}
 
 public interface IUserRepository
 {

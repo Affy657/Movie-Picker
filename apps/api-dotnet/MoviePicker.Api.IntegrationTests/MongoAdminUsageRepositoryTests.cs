@@ -66,6 +66,24 @@ public sealed class MongoAdminUsageRepositoryTests : IClassFixture<MoviePickerAp
         CreatedAt = createdAt
     };
 
+    private static AuthSessionDocument Session(UserDocument user, DateTime createdAt, DateTime? lastSeenAt) => new()
+    {
+        Id = "admin-usage-" + NewId(),
+        UserId = user.Id,
+        CreatedAtUtc = createdAt,
+        LastSeenAtUtc = lastSeenAt,
+        ExpiresAtUtc = Now.UtcDateTime.AddDays(30)
+    };
+
+    private static KnownDeviceDocument Device(UserDocument user, DateTime lastSeenAt) => new()
+    {
+        Id = NewId(),
+        UserId = user.Id,
+        TokenHash = "admin-usage-" + NewId(),
+        LastSeenAtUtc = lastSeenAt,
+        ExpiresAtUtc = Now.UtcDateTime.AddDays(30)
+    };
+
     private static UsageCountDocument Count(DateOnly day, long count) => new()
     {
         Id = $"{day:yyyy-MM-dd}|{SeededMetric}|{count}",
@@ -123,6 +141,44 @@ public sealed class MongoAdminUsageRepositoryTests : IClassFixture<MoviePickerAp
         Assert.Equal(before.ArrivingPeople + 2, after.ArrivingPeople);
         Assert.Equal(before.Ratings + 2, after.Ratings);
         Assert.Equal(before.Raters + 1, after.Raters);
+        Assert.Equal(before.Previous.EventsCreated + 1, after.Previous.EventsCreated);
+        Assert.Equal(before.Previous.MembersCreated + 1, after.Previous.MembersCreated);
+        Assert.Equal(before.Previous.Arrivals + 1, after.Previous.Arrivals);
+        Assert.Equal(before.Previous.Ratings + 1, after.Previous.Ratings);
+        Assert.Equal(before.Members.Created + 2, after.Members.Created);
         Assert.Equal(new UsageCountTotal(SeededMetric, "seeded", 5), Assert.Single(after.Counts, row => row.Metric == SeededMetric));
+    }
+
+    [Fact]
+    public async Task ReadAsync_MembersLeaveTheGuestsOut_AndAreActiveWhenASessionOrADeviceWasSeen()
+    {
+        var before = await ReadAsync();
+        using var scope = _factory.Services.CreateScope();
+        var database = scope.ServiceProvider.GetRequiredService<IMongoDatabase>();
+
+        var bySession = User(BeforePeriod);
+        var byNewSession = User(BeforePeriod);
+        var byDevice = User(BeforePeriod);
+        var byBoth = User(InPeriod(1));
+        var gone = User(BeforePeriod);
+        var guest = User(InPeriod(1));
+        guest.GuestExpiresAt = InPeriod(1).AddDays(90);
+        await database.GetCollection<UserDocument>("users").InsertManyAsync([bySession, byNewSession, byDevice, byBoth, gone, guest]);
+        await database.GetCollection<AuthSessionDocument>("auth_sessions").InsertManyAsync(
+        [
+            Session(bySession, BeforePeriod.AddDays(-20), InPeriod(5)),
+            Session(byNewSession, InPeriod(6), null),
+            Session(byBoth, BeforePeriod, InPeriod(7)),
+            Session(gone, BeforePeriod.AddDays(-20), BeforePeriod),
+            Session(guest, InPeriod(1), InPeriod(2))
+        ]);
+        await database.GetCollection<KnownDeviceDocument>(MongoKnownDeviceRepository.CollectionName).InsertManyAsync(
+            [Device(byDevice, InPeriod(8)), Device(byBoth, InPeriod(9)), Device(gone, BeforePeriod)]);
+
+        var after = await ReadAsync();
+
+        Assert.Equal(before.Members.Active + 4, after.Members.Active);
+        Assert.Equal(before.Members.Created + 1, after.Members.Created);
+        Assert.Equal(before.AccountsCreated + 2, after.AccountsCreated);
     }
 }

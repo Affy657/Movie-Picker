@@ -15,9 +15,10 @@ export function buildAdminUsage(overrides: Partial<AdminUsage> = {}): AdminUsage
     days: 30,
     hasCounts: true,
     accounts: { total: 52, createdInPeriod: 4 },
-    events: { createdInPeriod: 6, finishedInPeriod: 5 },
-    arrivals: { count: 21, people: 13 },
-    ratings: { count: 38, people: 11 },
+    members: { activeInPeriod: 17, createdInPeriod: 4, createdInPreviousPeriod: 2 },
+    events: { createdInPeriod: 6, createdInPreviousPeriod: 10, finishedInPeriod: 5 },
+    arrivals: { count: 21, previousCount: 21, people: 13 },
+    ratings: { count: 38, previousCount: 30, people: 11 },
     funnel: [
       { step: 'opened_by_visitor', source: 'browser', value: 34 },
       { step: 'opened_by_visitor_joinable', source: 'browser', value: 29 },
@@ -55,7 +56,7 @@ export function buildAdminAccountsPage(
   return {
     items,
     total: items.length,
-    counts: { all: 52, members: 44, guests: 8 },
+    counts: { all: 52, members: 44, guests: 8, suspended: 1 },
     nextCursor: null,
     ...overrides,
   };
@@ -68,6 +69,8 @@ export function buildAdminAuditEntry(overrides: Partial<AdminAuditEntry> = {}): 
     actorUserId: 'admin-1',
     action: 'console_access_denied',
     targetUserId: null,
+    targetHandle: null,
+    isTargetDeleted: false,
     reason: 'email',
     traceId: null,
     previousHash: '0000',

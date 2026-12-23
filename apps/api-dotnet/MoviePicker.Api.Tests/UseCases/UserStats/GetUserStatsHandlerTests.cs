@@ -1,10 +1,12 @@
 using System.Linq;
 using Moq;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.UserStats;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.UserStats;
@@ -96,7 +98,7 @@ public sealed class GetUserStatsHandlerTests
         _ratings.Setup(r => r.ListByEventIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<MovieRating>());
         return new GetUserStatsHandler(
-            _users.Object,
+            new ShownProfiles(_users.Object, new ListedAdmins([])),
             _participants.Object,
             _events.Object,
             _movies.Object,

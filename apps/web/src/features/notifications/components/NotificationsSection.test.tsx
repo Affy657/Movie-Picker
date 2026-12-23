@@ -93,6 +93,7 @@ const allPrefs: NotificationPreferences = {
     { type: 'ratingreminder', enabled: true },
     { type: 'streamingarrival', enabled: true },
     { type: 'photoreported', enabled: true },
+    { type: 'notificationfailed', enabled: true },
     { type: 'accountcreated', enabled: false },
     { type: 'moderationemailfailed', enabled: true },
   ],
@@ -126,7 +127,7 @@ describe('NotificationsSection', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('offers an administrator a last group for reported photos, new accounts and unsent emails', async () => {
+  it('offers an administrator a last group for everything the console tells', async () => {
     authState.isAdmin = true;
     mockUsePush.mockReturnValue(pushState());
 
@@ -134,6 +135,9 @@ describe('NotificationsSection', () => {
 
     expect(
       await screen.findByRole('switch', { name: 'notifications.prefPhotoReported' })
+    ).toBeChecked();
+    expect(
+      screen.getByRole('switch', { name: 'notifications.prefNotificationFailed' })
     ).toBeChecked();
     expect(
       screen.getByRole('switch', { name: 'notifications.prefAccountCreated' })

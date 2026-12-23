@@ -94,6 +94,20 @@ public abstract class AdminAccountRepositoryContract
     }
 
     [Fact]
+    public async Task ListAsync_Suspended_KeepsOnlyTheSuspendedAccounts_AndCountsThem()
+    {
+        var active = Member(Start);
+        var suspended = Member(Start.AddHours(1)) with { Suspension = new AccountSuspension(Start.AddDays(3), ModerationRule.SpamOrBot) };
+        var guest = Guest(Start.AddHours(2), Start.AddDays(90));
+        await SeedAllAsync(active, suspended, guest);
+
+        var page = await Accounts.ListAsync(Query(AdminAccountKind.Suspended));
+
+        Assert.Equal([suspended.Id], IdsOf(page));
+        Assert.Equal((3, 2, 1, 1), (page.All, page.Members, page.Guests, page.Suspended));
+    }
+
+    [Fact]
     public async Task ListAsync_CreatedSince_LeavesOlderAccountsOutOfThePageAndTheCounts()
     {
         var older = Member(Start);
