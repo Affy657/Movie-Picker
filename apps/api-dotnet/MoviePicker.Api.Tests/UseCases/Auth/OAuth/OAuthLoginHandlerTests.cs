@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.OAuth;
+using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Moderation;
@@ -411,7 +412,7 @@ public sealed class OAuthLoginHandlerTests
         var f = new Fixture();
         var older = await f.Users.AddAsync(UnconfirmedPasswordAccountOfASquatter() with
         {
-            CreatedAt = OAuthLoginHandler.AddressConfirmationRequiredSince.AddDays(-30)
+            CreatedAt = AddressConfirmation.RequiredSince.AddDays(-30)
         });
 
         var outcome = await f.CreateHandler().HandleAsync(GoogleSignInOfTheAddressOwner());

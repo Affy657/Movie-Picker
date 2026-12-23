@@ -907,6 +907,28 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task UnconfirmedUsersWithAnIdentity_LeaveOutConfirmedAndUnlinkedAccounts()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        IReadOnlyList<LinkedIdentity> google =
+            [new LinkedIdentity { Provider = "google", Subject = ObjectId.GenerateNewId().ToString(), Email = "linked@gmail.com", LinkedAt = Now }];
+        var linked = await users.AddAsync(NewUser("linked") with { PasswordHash = "hash", Identities = google });
+        var confirmed = await users.AddAsync(NewUser("linkedconfirmed") with
+        {
+            Identities = [google[0] with { Subject = ObjectId.GenerateNewId().ToString() }],
+            EmailVerifiedAt = Now
+        });
+        var unlinked = await users.AddAsync(NewUser("unlinked") with { PasswordHash = "hash" });
+
+        var ids = (await users.ListUnconfirmedWithIdentityAsync()).Select(u => u.Id).ToList();
+
+        Assert.Contains(linked.Id, ids);
+        Assert.DoesNotContain(confirmed.Id, ids);
+        Assert.DoesNotContain(unlinked.Id, ids);
+    }
+
+    [Fact]
     public async Task UserUpdate_KeepsTheUnlinkedIdentities()
     {
         using var scope = _factory.Services.CreateScope();

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Le badge de soutien n’est plus perdu** : un don fait avant d’avoir confirmé l’adresse e-mail du compte est gardé, et le badge apparaît dès que l’adresse est confirmée. Un compte relié à Google avec sa propre adresse Gmail n’a plus rien à confirmer.
+
 ## [1.92.0] - 2026-12-22
 
 ### Added

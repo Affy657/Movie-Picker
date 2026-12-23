@@ -219,18 +219,18 @@ public sealed class ProcessKofiWebhookHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_DonorAddressNotConfirmedByItsAccount_GrantsNoBadge()
+    public async Task HandleAsync_DonorAddressNotConfirmedByItsAccount_KeepsTheDonationForLater()
     {
         AcceptNewMessages();
         _users.Setup(r => r.GetByEmailAsync("donor@example.com", It.IsAny<CancellationToken>()))
             .ReturnsAsync(SampleUser() with { EmailVerifiedAt = null });
+        _users.Setup(r => r.MarkSupporterAsync("user-1", TestEpoch, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         var outcome = await CreateSut().HandleAsync(Payload());
 
-        Assert.Equal(KofiWebhookOutcome.UnconfirmedAccountEmail, outcome);
-        _users.Verify(
-            r => r.MarkSupporterAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()),
-            Times.Never);
+        Assert.Equal(KofiWebhookOutcome.AwaitingEmailConfirmation, outcome);
+        _users.Verify(r => r.MarkSupporterAsync("user-1", TestEpoch, It.IsAny<CancellationToken>()), Times.Once);
         _log.Verify(r => r.RecordAsync("msg-1", TestEpoch, It.IsAny<CancellationToken>()), Times.Once);
     }
 }

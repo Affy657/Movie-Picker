@@ -33,7 +33,9 @@ public sealed class AvatarFrameEndpointsTests : IClassFixture<MoviePickerApplica
     private async Task MarkSupporterAsync(string userId)
     {
         using var scope = _factory.Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<IUserRepository>().MarkSupporterAsync(userId, DateTimeOffset.UtcNow);
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        await users.MarkEmailVerifiedAsync(userId, DateTimeOffset.UtcNow);
+        await users.MarkSupporterAsync(userId, DateTimeOffset.UtcNow);
     }
 
     [Fact]
