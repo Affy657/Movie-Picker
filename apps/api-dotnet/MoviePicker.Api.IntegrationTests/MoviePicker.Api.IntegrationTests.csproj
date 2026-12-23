@@ -29,6 +29,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\..\docs\access-matrix.md" Link="access-matrix.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="..\MoviePicker.Api.Tests\Builders\ImageHeaders.cs" Link="Builders\ImageHeaders.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Builders\TestDates.cs" Link="Builders\TestDates.cs" />
     <Compile Include="..\MoviePicker.Api.Tests\Infrastructure\Persistence\MovieListMembershipContract.cs" Link="Contracts\MovieListMembershipContract.cs" />
