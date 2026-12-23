@@ -16,17 +16,20 @@ public sealed class ModerationNotices
 
     private readonly IUserRepository _users;
     private readonly IEmailSender _email;
+    private readonly IAdminAlerts _alerts;
     private readonly MoviePickerOptions _options;
     private readonly ILogger<ModerationNotices> _logger;
 
     public ModerationNotices(
         IUserRepository users,
         IEmailSender email,
+        IAdminAlerts alerts,
         IOptions<MoviePickerOptions> options,
         ILogger<ModerationNotices> logger)
     {
         _users = users;
         _email = email;
+        _alerts = alerts;
         _options = options.Value;
         _logger = logger;
     }
@@ -37,15 +40,9 @@ public sealed class ModerationNotices
 
     public Task TellOwnerPhotoRemovedAsync(User owner, ReportedPhotoKind kind, ModerationRule rule, DateTimeOffset at)
     {
-        var photo = ReportedPhotos.CodeOf(kind);
-        var date = ServerCopy.ModerationEmail.DateOf(at);
-        var number = ModerationRules.NumberOf(rule);
-        return SendAsync(
-            owner,
-            ServerCopy.ModerationEmail.PhotoRemovedSubjectOf(photo),
-            ServerCopy.ModerationEmail.PhotoRemovedHtmlBody(photo, date, number, Contact, SiteUrl),
-            ServerCopy.ModerationEmail.PhotoRemovedTextBody(photo, date, number, Contact, SiteUrl),
-            PhotoRemovedTag);
+        var email = ServerCopy.ModerationEmail.PhotoRemoved(
+            ReportedPhotos.CodeOf(kind), ServerCopy.ModerationEmail.DateOf(at), ModerationRules.NumberOf(rule), Contact, SiteUrl);
+        return SendAsync(owner, email, PhotoRemovedTag);
     }
 
     public async Task TellReportersAsync(PhotoReport decided, IReadOnlyList<PhotoReporter> reporters, string ownerHandle)
@@ -57,66 +54,46 @@ public sealed class ModerationNotices
             await TellReporterAsync(decided, account, ownerHandle);
     }
 
-    public Task TellSuspendedAsync(User account, ModerationRule rule, DateTimeOffset at)
-    {
-        var date = ServerCopy.ModerationEmail.DateOf(at);
-        var number = ModerationRules.NumberOf(rule);
-        return SendAsync(
+    public Task TellSuspendedAsync(User account, ModerationRule rule, DateTimeOffset at) =>
+        SendAsync(
             account,
-            ServerCopy.ModerationEmail.SuspendedSubject,
-            ServerCopy.ModerationEmail.SuspendedHtmlBody(account.Handle, date, number, Contact, SiteUrl),
-            ServerCopy.ModerationEmail.SuspendedTextBody(account.Handle, date, number, Contact, SiteUrl),
+            ServerCopy.ModerationEmail.Suspended(
+                account.Handle, ServerCopy.ModerationEmail.DateOf(at), ModerationRules.NumberOf(rule), Contact, SiteUrl),
             AccountSuspendedTag);
-    }
 
-    public Task TellReactivatedAsync(User account, DateTimeOffset at)
-    {
-        var date = ServerCopy.ModerationEmail.DateOf(at);
-        return SendAsync(
+    public Task TellReactivatedAsync(User account, DateTimeOffset at) =>
+        SendAsync(
             account,
-            ServerCopy.ModerationEmail.ReactivatedSubject,
-            ServerCopy.ModerationEmail.ReactivatedHtmlBody(account.Handle, date, SiteUrl),
-            ServerCopy.ModerationEmail.ReactivatedTextBody(account.Handle, date, SiteUrl),
+            ServerCopy.ModerationEmail.Reactivated(account.Handle, ServerCopy.ModerationEmail.DateOf(at), SiteUrl),
             AccountReactivatedTag);
-    }
 
     private Task TellReporterAsync(PhotoReport decided, User reporter, string ownerHandle)
     {
         var photo = ReportedPhotos.CodeOf(decided.Kind);
         var reportedOn = ServerCopy.ModerationEmail.DateOf(decided.FirstReportOf(reporter.Id));
         var decidedOn = ServerCopy.ModerationEmail.DateOf(decided.DecidedAt ?? decided.LastReportedAt);
-        if (decided is { Status: PhotoReportStatus.Removed, Rule: { } rule })
-        {
-            var number = ModerationRules.NumberOf(rule);
-            return SendAsync(
-                reporter,
-                ServerCopy.ModerationEmail.ReportHandledSubject,
-                ServerCopy.ModerationEmail.ReportRemovedHtmlBody(photo, ownerHandle, reportedOn, decidedOn, number, SiteUrl),
-                ServerCopy.ModerationEmail.ReportRemovedTextBody(photo, ownerHandle, reportedOn, decidedOn, number, SiteUrl),
-                ReportHandledTag);
-        }
-        return SendAsync(
-            reporter,
-            ServerCopy.ModerationEmail.ReportHandledSubject,
-            ServerCopy.ModerationEmail.ReportKeptHtmlBody(photo, ownerHandle, reportedOn, decidedOn, Contact, SiteUrl),
-            ServerCopy.ModerationEmail.ReportKeptTextBody(photo, ownerHandle, reportedOn, decidedOn, Contact, SiteUrl),
-            ReportHandledTag);
+        var email = decided is { Status: PhotoReportStatus.Removed, Rule: { } rule }
+            ? ServerCopy.ModerationEmail.ReportRemoved(photo, ownerHandle, reportedOn, decidedOn, ModerationRules.NumberOf(rule), SiteUrl)
+            : ServerCopy.ModerationEmail.ReportKept(photo, ownerHandle, reportedOn, decidedOn, Contact, SiteUrl);
+        return SendAsync(reporter, email, ReportHandledTag);
     }
 
-    private async Task SendAsync(User recipient, string subject, string html, string text, string tag)
+    private async Task SendAsync(User recipient, BrandedEmail email, string tag)
     {
         if (string.IsNullOrWhiteSpace(recipient.Email))
         {
             _logger.LogWarning("Moderation: {UserId} has no e-mail address, the {Tag} notice was not sent", recipient.Id, tag);
+            await _alerts.ModerationEmailFailedAsync(recipient, tag, CancellationToken.None);
             return;
         }
         try
         {
-            await _email.SendAsync(new EmailMessage(recipient.Email, subject, html, text, tag), CancellationToken.None);
+            await _email.SendAsync(email.To(recipient.Email, tag), CancellationToken.None);
         }
         catch (EmailDeliveryException ex)
         {
             _logger.LogError(ex, "Moderation: the {Tag} notice to {UserId} could not be sent", tag, recipient.Id);
+            await _alerts.ModerationEmailFailedAsync(recipient, tag, CancellationToken.None);
         }
     }
 }

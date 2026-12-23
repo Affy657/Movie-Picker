@@ -21,12 +21,14 @@ writeFileSync(resolve(publicDir, 'favicon.svg'), renderFaviconSvg());
 console.log('✔ favicon.svg');
 
 const transparent = renderAppIconSvg({ scale: 1 });
+const transparentOnDark = renderAppIconSvg({ scale: 1, clap: BRAND_COLORS.clapOnDark });
 const onTile = (scale) =>
   renderAppIconSvg({ scale, background: BRAND_COLORS.tile, clap: BRAND_COLORS.clapOnDark });
 
 const icons = [
   { name: 'clap-64x64.png', size: 64, svg: transparent },
   { name: 'clap-192x192.png', size: 192, svg: transparent },
+  { name: 'clap-dark-192x192.png', size: 192, svg: transparentOnDark },
   { name: 'clap-512x512.png', size: 512, svg: transparent },
   { name: 'clap-apple-touch-icon.png', size: 180, svg: onTile(0.8) },
   { name: 'clap-512x512-maskable.png', size: 512, svg: onTile(0.7) },

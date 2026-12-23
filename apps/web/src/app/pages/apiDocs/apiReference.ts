@@ -65,7 +65,14 @@ export const API_GROUP_IDS = [
 export type ApiGroupId = (typeof API_GROUP_IDS)[number];
 
 const GROUP_TAGS: Record<ApiGroupId, readonly string[]> = {
-  account: ['Auth', 'PasskeyAuth', 'Passkeys', 'TwoFactor', 'AssistantAuthorizations'],
+  account: [
+    'Auth',
+    'EmailChange',
+    'PasskeyAuth',
+    'Passkeys',
+    'TwoFactor',
+    'AssistantAuthorizations',
+  ],
   profiles: ['Users', 'Avatars', 'Banners'],
   nights: ['Events', 'EventLive', 'MovieNights', 'NightWatchers', 'Recaps', 'IdeaSuggestions'],
   nightMovies: ['EventMovies'],

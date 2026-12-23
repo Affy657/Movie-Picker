@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
@@ -29,17 +30,20 @@ public sealed class ManagePasskeysHandler : IManagePasskeysHandler
 {
     private readonly IUserRepository _users;
     private readonly AdminPasskeyChanges _adminPasskeys;
+    private readonly ISecurityAlertMailer _securityAlerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<ManagePasskeysHandler> _logger;
 
     public ManagePasskeysHandler(
         IUserRepository users,
         AdminPasskeyChanges adminPasskeys,
+        ISecurityAlertMailer securityAlerts,
         TimeProvider clock,
         ILogger<ManagePasskeysHandler> logger)
     {
         _users = users;
         _adminPasskeys = adminPasskeys;
+        _securityAlerts = securityAlerts;
         _clock = clock;
         _logger = logger;
     }
@@ -76,7 +80,7 @@ public sealed class ManagePasskeysHandler : IManagePasskeysHandler
         CancellationToken ct = default)
     {
         var user = await LoadAsync(userId, ct);
-        Find(user, passkeyId);
+        var passkey = Find(user, passkeyId);
         if (!PasskeyRules.CanRemove(user, passkeyId))
             throw Errors.LastLoginMethod();
         _adminPasskeys.RequirePasskeySession(user, openedByPasskey, recentlyAuthenticated);
@@ -93,6 +97,8 @@ public sealed class ManagePasskeysHandler : IManagePasskeysHandler
                 UpdatedAt = _clock.GetUtcNow()
             }, token),
             ct);
+        if (!_adminPasskeys.IsAdmin(user))
+            await _securityAlerts.SendAsync(user, SecurityAlert.PasskeyRemoved, passkey, ct);
         _logger.LogInformation("Passkey removed for {UserId}", LogText.SingleLine(user.Id));
     }
 

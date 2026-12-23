@@ -18,6 +18,6 @@ public sealed class ResendEmailVerificationHandler : IResendEmailVerificationHan
     public async Task HandleAsync(string userId, EmailVerificationRequest request, CancellationToken ct = default)
     {
         var user = await _users.GetByIdAsync(userId, ct) ?? throw Errors.UserNotFound();
-        await _mailer.SendAsync(user, request.Locale, ct);
+        EmailVerificationRefusals.ThrowUnlessSent(await _mailer.SendAsync(user, request.Locale, ct));
     }
 }

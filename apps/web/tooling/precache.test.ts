@@ -75,6 +75,10 @@ describe('PRECACHE_IGNORES', () => {
     expect(precached(NOT_FOUND_DOCUMENT)).toBe(false);
   });
 
+  it('leaves out the dark logo, which only the emails show', () => {
+    expect(precached('icons/clap-dark-192x192.png')).toBe(false);
+  });
+
   it('keeps what the application needs offline, both locales included', () => {
     for (const file of [
       'index.html',

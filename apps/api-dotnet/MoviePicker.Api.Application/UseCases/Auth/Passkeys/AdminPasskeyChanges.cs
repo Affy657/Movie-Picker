@@ -88,23 +88,8 @@ public sealed class AdminPasskeyChanges
 
     private static EmailMessage AlertFor(string email, AdminAction action, string siteUrl) => action switch
     {
-        AdminAction.AdminPasskeyAdded => new EmailMessage(
-            email,
-            ServerCopy.AdminPasskeyEmail.AddedSubject,
-            ServerCopy.AdminPasskeyEmail.AddedHtmlBody(siteUrl),
-            ServerCopy.AdminPasskeyEmail.AddedTextBody(siteUrl),
-            EmailTag),
-        AdminAction.AdminPasswordReset => new EmailMessage(
-            email,
-            ServerCopy.AdminPasskeyEmail.ResetSubject,
-            ServerCopy.AdminPasskeyEmail.ResetHtmlBody(siteUrl),
-            ServerCopy.AdminPasskeyEmail.ResetTextBody(siteUrl),
-            ResetEmailTag),
-        _ => new EmailMessage(
-            email,
-            ServerCopy.AdminPasskeyEmail.RemovedSubject,
-            ServerCopy.AdminPasskeyEmail.RemovedHtmlBody(siteUrl),
-            ServerCopy.AdminPasskeyEmail.RemovedTextBody(siteUrl),
-            EmailTag)
+        AdminAction.AdminPasskeyAdded => ServerCopy.AdminPasskeyEmail.Added(siteUrl).To(email, EmailTag),
+        AdminAction.AdminPasswordReset => ServerCopy.AdminPasskeyEmail.Reset(siteUrl).To(email, ResetEmailTag),
+        _ => ServerCopy.AdminPasskeyEmail.Removed(siteUrl).To(email, EmailTag)
     };
 }

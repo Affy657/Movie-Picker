@@ -378,6 +378,7 @@ public sealed class ExportUserDataHandler : IExportUserDataHandler
         UserId = user.Id,
         Email = user.Email,
         EmailVerifiedAt = user.EmailVerifiedAt,
+        PendingEmail = user.PendingEmail,
         DisplayName = user.DisplayName,
         Handle = user.Handle,
         Bio = user.Bio,

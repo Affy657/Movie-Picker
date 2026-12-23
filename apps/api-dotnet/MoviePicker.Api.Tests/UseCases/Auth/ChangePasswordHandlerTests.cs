@@ -4,9 +4,11 @@ using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
+using MoviePicker.Api.Tests.Builders;
 using MoviePicker.Api.Tests.Logging;
 using Xunit;
 
@@ -43,13 +45,15 @@ public sealed class ChangePasswordHandlerTests
         TimeProvider clock,
         IPushSubscriptionRepository? pushSubscriptions = null,
         IPasswordResetTokenRepository? resetTokens = null,
-        ILogger<ChangePasswordHandler>? logger = null) =>
+        ILogger<ChangePasswordHandler>? logger = null,
+        RecordingSecurityAlerts? alerts = null) =>
         new(
             users,
             hasher,
             resetTokens ?? new InMemoryPasswordResetTokenRepository(),
             sessions,
             pushSubscriptions ?? new Mock<IPushSubscriptionRepository>().Object,
+            alerts ?? new RecordingSecurityAlerts(),
             clock,
             logger ?? NullLogger<ChangePasswordHandler>.Instance);
 
@@ -67,6 +71,24 @@ public sealed class ChangePasswordHandlerTests
             CreatedAt = DateTimeOffset.UtcNow
         });
         return resetTokens;
+    }
+
+    [Fact]
+    public async Task HandleAsync_Success_WarnsTheMember_AndDropsTheAddressChangeThatWasWaiting()
+    {
+        var users = new InMemoryUserRepository();
+        var user = await users.AddAsync(SampleUser() with { PendingEmail = "someone-else@example.com" });
+        var hasher = new Mock<IPasswordHasher>();
+        hasher.Setup(x => x.Verify("old-hash", "abcd1234")).Returns(PasswordVerification.Success);
+        hasher.Setup(x => x.Hash("wxyz5678")).Returns("new-hash");
+        var alerts = new RecordingSecurityAlerts();
+
+        await CreateHandler(
+                users, hasher.Object, new Mock<IAuthSessionInvalidator>().Object, new FakeTimeProvider(TestEpoch), alerts: alerts)
+            .HandleAsync(user.Id, Change("abcd1234", "wxyz5678"), recentlyAuthenticated: false);
+
+        Assert.Null((await users.GetByIdAsync(user.Id))!.PendingEmail);
+        Assert.Equal([new SentSecurityAlert(user.Id, SecurityAlert.PasswordChanged, null)], alerts.Sent);
     }
 
     [Fact]

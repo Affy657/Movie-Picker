@@ -36,6 +36,7 @@ public sealed class PhotoModerationHandlersTests
     private readonly MovableClock _clock = new(Now);
     private readonly Mock<IEmailSender> _email = new();
     private readonly List<EmailMessage> _sent = [];
+    private readonly Mock<IAdminAlerts> _alerts = new();
     private readonly CapturingLogger<ModerationNotices> _noticeLogs = new();
     private readonly MoviePickerOptions _options = new() { PublicWebBaseUrl = Site, ContactEmailAddress = "contact@movie-picker.fr" };
 
@@ -48,7 +49,7 @@ public sealed class PhotoModerationHandlersTests
 
     private AdminAuditJournal Journal() => new(_audit, _unitOfWork, _clock, NullLogger<AdminAuditJournal>.Instance);
 
-    private ModerationNotices Notices() => new(_users, _email.Object, Options.Create(_options), _noticeLogs);
+    private ModerationNotices Notices() => new(_users, _email.Object, _alerts.Object, Options.Create(_options), _noticeLogs);
 
     private ListPhotoReportsHandler List() => new(_reports, _users, _clock);
 
@@ -234,9 +235,9 @@ public sealed class PhotoModerationHandlersTests
             (Admin, AdminActionNames.PhotoRemoved, owner.Id, $"kind=avatar key={key} rule=impersonation note=same photo as a public figure"),
             (entry.ActorUserId, entry.Action, entry.TargetUserId, entry.Reason));
         Assert.Equal(["lea@example.test", "noe@example.test", "sam@example.test"], SentTo());
-        Assert.Equal(ServerCopy.ModerationEmail.PhotoRemovedSubject, _sent.Single(message => message.ToEmail == "lea@example.test").Subject);
+        Assert.Equal("Votre photo de profil a été retirée", _sent.Single(message => message.ToEmail == "lea@example.test").Subject);
         var toFirstReporter = _sent.Single(message => message.ToEmail == "sam@example.test");
-        Assert.Equal(ServerCopy.ModerationEmail.ReportHandledSubject, toFirstReporter.Subject);
+        Assert.Equal("Votre signalement a été traité", toFirstReporter.Subject);
         Assert.Contains("20 décembre 2026", toFirstReporter.TextBody);
         Assert.Contains("@lea", toFirstReporter.TextBody);
     }
@@ -254,7 +255,7 @@ public sealed class PhotoModerationHandlersTests
         Assert.Null(stored!.BannerPhoto);
         Assert.Null(stored.Banner);
         Assert.Null(await _banners.GetByKeyAsync(key));
-        Assert.Equal(ServerCopy.ModerationEmail.BannerRemovedSubject, _sent.Single(message => message.ToEmail == "lea@example.test").Subject);
+        Assert.Equal("Votre bannière a été retirée", _sent.Single(message => message.ToEmail == "lea@example.test").Subject);
     }
 
     [Fact]
@@ -307,7 +308,7 @@ public sealed class PhotoModerationHandlersTests
     }
 
     [Fact]
-    public async Task Remove_EmailThatFails_IsLogged_AndTheRemovalStands()
+    public async Task Remove_EmailThatFails_AlertsTheAdministrators_AndTheRemovalStands()
     {
         var owner = await WithAvatarAsync("lea");
         var report = await ReportAsync(owner, await MemberAsync("sam"));
@@ -318,6 +319,10 @@ public sealed class PhotoModerationHandlersTests
 
         Assert.Null((await _users.GetByIdAsync(owner.Id))!.AvatarPhoto);
         Assert.Equal(2, _noticeLogs.Entries.Count(entry => entry.Level == LogLevel.Error));
+        _alerts.Verify(alerts => alerts.ModerationEmailFailedAsync(
+            It.Is<User>(user => user.Handle == "lea"), ModerationNotices.PhotoRemovedTag, It.IsAny<CancellationToken>()), Times.Once);
+        _alerts.Verify(alerts => alerts.ModerationEmailFailedAsync(
+            It.Is<User>(user => user.Handle == "sam"), ModerationNotices.ReportHandledTag, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -335,7 +340,7 @@ public sealed class PhotoModerationHandlersTests
             (AdminActionNames.PhotoDismissed, owner.Id, $"kind=avatar key={owner.AvatarPhoto!.Key} note=a film still"),
             (entry.Action, entry.TargetUserId, entry.Reason));
         var told = Assert.Single(_sent);
-        Assert.Equal(("sam@example.test", ServerCopy.ModerationEmail.ReportHandledSubject), (told.ToEmail, told.Subject));
+        Assert.Equal(("sam@example.test", "Votre signalement a été traité"), (told.ToEmail, told.Subject));
         Assert.Contains("reste en ligne", told.TextBody);
     }
 

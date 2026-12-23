@@ -8,6 +8,21 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **Changer d’adresse e-mail** : dans Paramètres / Connexion et sécurité, demandez une nouvelle adresse et ouvrez le lien reçu dans cette boîte. L’ancienne reste en place jusque-là, puis elle est prévenue du changement.
+- **Alertes de sécurité par e-mail** : vous êtes prévenu quand votre mot de passe change, quand une passkey est ajoutée ou supprimée, et quand la double authentification est désactivée.
+
+### Changed
+
+- **Des e-mails plus clairs** : tous les e-mails de Movie Picker ont une nouvelle présentation, plus lisible sur téléphone, et suivent le mode sombre de votre messagerie.
+- **Mot de passe oublié** : l’e-mail prévient que la connexion avec Google ou GitHub et vos passkeys seront retirées, avant que vous ne choisissiez un nouveau mot de passe.
+
+### Fixed
+
+- **« Renvoyer l’e-mail » dit ce qui se passe** : si l’e-mail de confirmation n’est pas parti, ou s’il est trop tôt pour en redemander un, la page le dit au lieu d’annoncer un envoi.
+- **Alertes d’administration** : le compte administrateur est prévenu quand un e-mail de modération n’est pas parti.
+
 ## [1.92.1] - 2026-12-23
 
 ### Fixed

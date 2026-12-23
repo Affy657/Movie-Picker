@@ -145,7 +145,7 @@ public sealed partial class AdminEndpointsTests
             var row = search.RootElement.GetProperty("items").EnumerateArray().Single();
             Assert.NotEqual(JsonValueKind.Null, row.GetProperty("suspendedAt").ValueKind);
         }
-        Assert.Contains(_emails.SentMessages, sent => sent.ToEmail == member.Email && sent.Subject == ServerCopy.ModerationEmail.SuspendedSubject);
+        Assert.Contains(_emails.SentMessages, sent => sent.ToEmail == member.Email && sent.Subject == "Votre compte est suspendu");
 
         var reactivated = await admin.PostAsJsonAsync($"/api/v1/admin/accounts/{member.UserId}/reactivate", new { });
 
