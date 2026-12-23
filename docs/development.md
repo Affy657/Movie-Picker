@@ -254,26 +254,28 @@ Tous se lancent à la racine du dépôt.
 `pnpm run capture:screenshots` refait les quatre images de `docs/screenshots/` sur l'application
 lancée en local. Le script se connecte au compte de démonstration, renomme le profil, crée une
 soirée propre (six films, quatre participants, des votes, roue selon les votes), retire de la liste les films sans
-affiche, puis photographie l'accueil, la soirée, la roue qui tourne et le tirage en
-1280 x 800, thème sombre. Les films sont proposés par les quatre participants à tour de rôle.
+affiche, puis photographie la soirée, la roue qui tourne, le tirage et l'accueil en
+1280 x 800, thème sombre. La soirée tombe le vendredi suivant, comme le dit son titre. Les films sont proposés par les quatre participants à tour de rôle.
 
 L'API doit tourner **sur une base jetable**, puisque le script y écrit sa soirée de démonstration,
 et **avec une clé TMDB**, sinon les affiches manquent. Le conteneur de test s'y prête, avec une
 base à part que le seed de Development remplit au démarrage des comptes dont le script se sert.
 `MOVIEPICKER_TEST_CONTEXT` empêche l'API de remonter les dossiers parents jusqu'au `.env` du dépôt
-principal, ce qui compte depuis un worktree. La dernière commande vide la base une fois les
-captures faites.
+principal, ce qui compte depuis un worktree. Avant les captures, une commande retire les soirées
+du seed, sinon l'accueil met en avant l'une d'elles au lieu de la soirée de démonstration. La
+dernière commande vide la base une fois les captures faites.
 
 ```bash
 node scripts/mongo-replica-set.mjs --container movie-picker-mongo-test --port 27018
 MOVIEPICKER_TEST_CONTEXT=1 MONGODB_URI="mongodb://127.0.0.1:27018/moviepicker_captures?directConnection=true" TMDB_API_KEY=<clé> pnpm run dev:api-dotnet
 pnpm run dev:web
+docker exec -e HOME=/tmp movie-picker-mongo-test mongosh --quiet --eval 'db.getSiblingDB("moviepicker_captures").events.deleteMany({})'
 pnpm run capture:screenshots
 docker exec -e HOME=/tmp movie-picker-mongo-test mongosh --quiet --eval 'db.getSiblingDB("moviepicker_captures").dropDatabase()'
 ```
 
 Les états qui gâchent une capture sont déjà traités : bandeau de consentement et fenêtre « Quoi de
-neuf » fermés, images paresseuses chargées par un défilement complet, animations coupées.
+neuf » fermés, carte « Finir mon profil » masquée, images paresseuses chargées par un défilement complet, animations coupées.
 
 `apps/web/src/app/pages/tech/soiree-1280.webp` et `soiree-640.webp`, la capture du dossier
 technique, viennent de `02-soiree.png` :
