@@ -31,6 +31,7 @@ const ACCOUNT_QUERY_PREFIXES: readonly QueryKey[] = [
   queryKeys.groups.mine,
   queryKeys.lists.mine,
   queryKeys.lists.savedMine,
+  queryKeys.letterboxd.imports,
 ];
 
 const REFRESHED_ACTIONS = new Set(['success', 'setState']);

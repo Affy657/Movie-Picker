@@ -89,6 +89,7 @@ describe('account query store', () => {
       queryKeys.groups.mine,
       queryKeys.lists.mine,
       queryKeys.lists.savedMine,
+      queryKeys.letterboxd.imports,
     ];
     for (const key of accountKeys) client.setQueryData(key, { kept: key.join('/') });
     storeNow(client);

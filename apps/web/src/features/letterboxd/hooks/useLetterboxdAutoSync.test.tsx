@@ -13,6 +13,11 @@ import {
 } from '@/mocks/handlers';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
 import { queryKeys } from '@/shared/hooks/queryKeys';
+import {
+  forgetStoredAccountQueries,
+  keepAccountQueriesStored,
+  restoreAccountQueries,
+} from '@/features/auth/utils/accountQueryStore';
 import { useLetterboxdAutoSync } from './useLetterboxdAutoSync';
 import { server } from '@/mocks/server';
 
@@ -157,6 +162,39 @@ describe('useLetterboxdAutoSync', () => {
       expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.watched.all })
     );
     expect(track).not.toHaveBeenCalled();
+  });
+
+  it('refreshes the lists when the import ended while the app was closed', async () => {
+    const started = letterboxdImport({
+      status: 'running',
+      lists: [letterboxdListReport('watched')],
+    });
+    const closed = createTestQueryClient();
+    const stop = keepAccountQueriesStored(closed);
+    closed.setQueryData(queryKeys.auth.me, meBody('affy657'));
+    closed.setQueryData(queryKeys.watched.all, []);
+    closed.setQueryData(queryKeys.letterboxd.imports, { sync: started, export: null });
+    globalThis.dispatchEvent(new Event('pagehide'));
+    stop();
+    server.use(
+      meHandler('affy657'),
+      createLetterboxdSkippedSyncHandler(),
+      createLetterboxdImportsHandler(() => ({
+        sync: {
+          ...started,
+          status: 'succeeded',
+          lists: [letterboxdListReport('watched', { added: 10 })],
+        },
+      }))
+    );
+
+    const reopened = restoreAccountQueries(createTestQueryClient());
+    forgetStoredAccountQueries();
+    renderProbe(reopened);
+
+    await waitFor(() =>
+      expect(reopened.getQueryState(queryKeys.watched.all)?.isInvalidated).toBe(true)
+    );
   });
 
   it('syncs the next account signed in without a reload, not only the first one', async () => {
