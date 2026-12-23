@@ -159,8 +159,7 @@ public sealed class GetMovieShowcaseThemesHandlerTests
         var tmdb = new Mock<ITmdbMovieSearch>();
         tmdb.Setup(t => t.DiscoverMoviesAsync(It.IsAny<TmdbDiscoveryCriteria>(), It.IsAny<int>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new TmdbSearchItem(1, MovieMediaType.Movie, "Alien", "1979", "/alien.jpg")]);
-        tmdb.Setup(t => t.GetEnrichmentAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<string>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TmdbMovieEnrichment(7.5, [], null, 117));
+        tmdb.GivenEnrichments(_ => new TmdbMovieEnrichment(7.5, [], null, 117));
         tmdb.Setup(t => t.GetDetailsAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TmdbMovieDetails(550, "Fight Club", null, null, null, [], 139, [], [], "1999-10-15", PosterUrl: "/fight-club.jpg"));
         var showcase = new GetMovieShowcaseHandler(

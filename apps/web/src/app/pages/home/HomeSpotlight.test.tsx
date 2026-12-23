@@ -102,6 +102,37 @@ describe('HomeSpotlight', () => {
     expect(openDetails).toHaveBeenCalledWith(expect.objectContaining({ tmdbId: 700 }));
   });
 
+  it('keeps the room of the picture and the overview until the film details arrive', async () => {
+    serveCatalogs({ netflix: ['Le Mans'] });
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.get(`${TEST_API_V1}/movies/tmdb/:tmdbId/details`, async () => {
+        await held;
+        return apiJson<'MovieDetailsResponse'>(
+          buildMovieDetails({
+            tmdbId: 700,
+            title: 'Le Mans',
+            overview: 'Une course de vingt-quatre heures.',
+            backdropPath: 'https://image.tmdb.org/t/p/w780/le-mans.jpg',
+          })
+        );
+      })
+    );
+    renderSpotlight();
+
+    await screen.findByRole('heading', { name: 'Le Mans', level: 2 });
+    expect(screen.getByTestId('spotlight-backdrop-room')).toBeInTheDocument();
+    expect(screen.getByTestId('spotlight-overview-room')).toBeInTheDocument();
+
+    release();
+    expect(await screen.findByText('Une course de vingt-quatre heures.')).toBeInTheDocument();
+    expect(screen.queryByTestId('spotlight-backdrop-room')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('spotlight-overview-room')).not.toBeInTheDocument();
+  });
+
   it('asks the next platform only once the previous one has no recent film', async () => {
     const asked: string[] = [];
     serveCatalogs({ netflix: ['Le Mans'], 'prime-video': ['Autre'] }, asked);

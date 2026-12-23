@@ -37,4 +37,14 @@ public sealed class InMemorySharedCache : ISharedCache
 
     public Task SetWithinCapacityAsync<T>(string key, T value, TimeSpan ttl, long maxEntries, CancellationToken ct = default) =>
         _entries.Count >= maxEntries ? Task.CompletedTask : SetAsync(key, value, ttl, ct);
+
+    public async Task SetManyWithinCapacityAsync<T>(
+        IReadOnlyDictionary<string, T> values,
+        TimeSpan ttl,
+        long maxEntries,
+        CancellationToken ct = default)
+    {
+        foreach (var (key, value) in values)
+            await SetWithinCapacityAsync(key, value, ttl, maxEntries, ct);
+    }
 }

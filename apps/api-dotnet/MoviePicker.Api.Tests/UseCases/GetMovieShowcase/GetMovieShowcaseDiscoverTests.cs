@@ -34,8 +34,7 @@ public sealed class GetMovieShowcaseDiscoverTests
 
     public GetMovieShowcaseDiscoverTests()
     {
-        _tmdb.Setup(t => t.GetEnrichmentAsync(It.IsAny<int>(), It.IsAny<MovieMediaType>(), It.IsAny<string>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TmdbMovieEnrichment(7.5, [], null, 120));
+        _tmdb.GivenEnrichments(_ => new TmdbMovieEnrichment(7.5, [], null, 120));
         _tmdb.Setup(t => t.DiscoverMoviesAsync(It.IsAny<TmdbDiscoveryCriteria>(), It.IsAny<int>(), It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>()))
             .Callback((TmdbDiscoveryCriteria criteria, int _, CatalogLanguage _, CancellationToken _) => _asked.Add(criteria))
             .ReturnsAsync(Items(30));

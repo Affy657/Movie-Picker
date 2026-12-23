@@ -96,6 +96,47 @@ public sealed class MongoSharedCacheTests : IClassFixture<MoviePickerApplication
     }
 
     [Fact]
+    public async Task SetManyWithinCapacityAsync_BelowTheCap_WritesEveryEntryAndReplacesTheKnownOnes()
+    {
+        var known = "tmdb-enrich-v5:movie:FR:fr-FR:" + Guid.NewGuid().ToString("N");
+        var added = "tmdb-enrich-v5:movie:FR:fr-FR:" + Guid.NewGuid().ToString("N");
+        await Cache().SetAsync(known, new Snapshot("Old", 90), TimeSpan.FromMinutes(5));
+
+        await Cache().SetManyWithinCapacityAsync(
+            new Dictionary<string, Snapshot> { [known] = new("Heat", 170), [added] = new("Alien", 117) },
+            TimeSpan.FromMinutes(5),
+            await StoredEntriesAsync() + 2);
+
+        var found = await Cache().TryGetManyAsync<Snapshot>([known, added]);
+        Assert.Equal(new Snapshot("Heat", 170), found[known].Value);
+        Assert.Equal(new Snapshot("Alien", 117), found[added].Value);
+        Assert.InRange(found[added].ExpiresAt, DateTimeOffset.UtcNow.AddMinutes(4), DateTimeOffset.UtcNow.AddMinutes(6));
+    }
+
+    [Fact]
+    public async Task SetManyWithinCapacityAsync_RoomForOne_WritesOnlyOne()
+    {
+        var keys = Enumerable.Range(0, 3).Select(_ => "tmdb-enrich-v5:movie:FR:fr-FR:" + Guid.NewGuid().ToString("N")).ToList();
+
+        await Cache().SetManyWithinCapacityAsync(
+            keys.ToDictionary(key => key, _ => new Snapshot("Heat", 170)),
+            TimeSpan.FromMinutes(5),
+            await StoredEntriesAsync() + 1);
+
+        Assert.Single(await Cache().TryGetManyAsync<Snapshot>(keys));
+    }
+
+    [Fact]
+    public async Task SetManyWithinCapacityAsync_NothingToStore_DoesNothing()
+    {
+        var before = await StoredEntriesAsync();
+
+        await Cache().SetManyWithinCapacityAsync(new Dictionary<string, Snapshot>(), TimeSpan.FromMinutes(5), long.MaxValue);
+
+        Assert.Equal(before, await StoredEntriesAsync());
+    }
+
+    [Fact]
     public async Task SetAsync_Twice_ReplacesTheEntry()
     {
         var key = "snapshot:" + Guid.NewGuid().ToString("N");

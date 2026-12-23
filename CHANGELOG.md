@@ -8,6 +8,11 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Accueil sur téléphone** : la page ne saute plus quand l’image du film mis en avant arrive. Sa place est gardée dès le début.
+- **Rangées de films** : une rangée que personne n’a ouverte récemment, comme un genre ou un filtre, s’affiche plus vite.
+
 ## [1.94.4] - 2026-12-23
 
 ### Changed

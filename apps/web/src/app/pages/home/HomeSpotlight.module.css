@@ -5,11 +5,6 @@
   gap: var(--space-8);
 }
 
-.skeleton {
-  height: 15rem;
-  border-radius: var(--radius-lg);
-}
-
 .poster {
   grid-column: 1;
   grid-row: 1;
@@ -40,8 +35,41 @@
   box-shadow: var(--shadow-lg);
 }
 
+.backdropRoom {
+  height: 100%;
+}
+
 .badge {
   align-self: flex-start;
+}
+
+.badgeRoom {
+  width: 40%;
+  height: var(--space-6);
+}
+
+.titleRoom {
+  width: 80%;
+  height: calc(var(--font-size-3xl) * var(--leading-tight));
+}
+
+.factsRoom {
+  width: 60%;
+  height: calc(var(--font-size-sm) * var(--leading-relaxed));
+}
+
+.actionsRoom {
+  width: 100%;
+  height: var(--tap-target-min);
+}
+
+.overviewRoom {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  width: 100%;
+  height: calc(3 * var(--font-size-sm) * var(--leading-relaxed));
+  font-size: var(--font-size-sm);
 }
 
 .title {

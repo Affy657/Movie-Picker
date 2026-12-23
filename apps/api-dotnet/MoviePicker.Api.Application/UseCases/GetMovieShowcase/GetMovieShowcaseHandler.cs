@@ -305,25 +305,14 @@ public sealed class GetMovieShowcaseHandler : IGetMovieShowcaseHandler
             return new CacheLoad<IReadOnlyList<MovieShowcaseItemResponse>>(items, IsComplete: true);
 
         var region = WatchRegion.Of(_options.TmdbWatchProvidersRegion);
-        var parallelism = Math.Clamp(_options.TmdbListEnrichmentMaxParallelism, 1, 16);
-        var head = items.Take(count).ToList();
-        var runtimes = new ConcurrentDictionary<(int, MovieMediaType), int?>();
-        var missing = 0;
-
-        await Parallel.ForEachAsync(
-            head.Select(item => (item.Id, item.MediaType)).Distinct(),
-            new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = ct },
-            async (pair, token) =>
-            {
-                var enrichment = await _tmdb.GetEnrichmentAsync(pair.Id, pair.MediaType, region, language, token);
-                if (enrichment is null)
-                    Interlocked.Increment(ref missing);
-                else if (enrichment.RuntimeMinutes is int runtime)
-                    runtimes[pair] = runtime;
-            });
-
-        var isComplete = missing == 0;
-        if (runtimes.IsEmpty)
+        var films = items.Take(count).Select(item => (item.Id, item.MediaType)).Distinct().ToList();
+        var enrichments = await _tmdb.GetEnrichmentsAsync(films, region, language, ct);
+        var isComplete = films.TrueForAll(film => enrichments.GetValueOrDefault(film) is not null);
+        var runtimes = films
+            .Select(film => (Film: film, enrichments.GetValueOrDefault(film)?.RuntimeMinutes))
+            .Where(known => known.RuntimeMinutes is not null)
+            .ToDictionary(known => known.Film, known => known.RuntimeMinutes);
+        if (runtimes.Count == 0)
             return new CacheLoad<IReadOnlyList<MovieShowcaseItemResponse>>(items, isComplete);
 
         var withRuntimes = items

@@ -153,6 +153,8 @@ public sealed class TmdbMovieSearchCacheTests
 
         public ConcurrentQueue<long> Capacities { get; } = new();
 
+        public ConcurrentQueue<int> BatchSizes { get; } = new();
+
         public Task<SharedCacheEntry<T>?> TryGetAsync<T>(string key, CancellationToken ct = default) =>
             _inner.TryGetAsync<T>(key, ct);
 
@@ -168,6 +170,16 @@ public sealed class TmdbMovieSearchCacheTests
         {
             Capacities.Enqueue(maxEntries);
             return _inner.SetWithinCapacityAsync(key, value, ttl, maxEntries, ct);
+        }
+
+        public Task SetManyWithinCapacityAsync<T>(
+            IReadOnlyDictionary<string, T> values,
+            TimeSpan ttl,
+            long maxEntries,
+            CancellationToken ct = default)
+        {
+            BatchSizes.Enqueue(values.Count);
+            return _inner.SetManyWithinCapacityAsync(values, ttl, maxEntries, ct);
         }
     }
 
@@ -207,6 +219,49 @@ public sealed class TmdbMovieSearchCacheTests
         Assert.Equal("Canal+", Assert.Single(refreshed[(550, MovieMediaType.Movie)]!.WatchProviders).ProviderName);
         Assert.Equal("Canal+", Assert.Single(readLater!.WatchProviders).ProviderName);
         Assert.Equal("Canal+", Assert.Single(readHere!.WatchProviders).ProviderName);
+    }
+
+    private static readonly (int, MovieMediaType)[] ThreeFilms =
+        [(550, MovieMediaType.Movie), (680, MovieMediaType.Movie), (949, MovieMediaType.Movie)];
+
+    [Fact]
+    public async Task GetEnrichmentsAsync_SeveralUnknownFilms_AreStoredInOneWrite()
+    {
+        var shared = new CapacityRecordingSharedCache();
+        await CreateSut(Answering(_ => OffersOf("Netflix")), shared).GetEnrichmentsAsync(ThreeFilms, "FR", CatalogLanguage.French);
+        var handler = Answering(_ => NoResults);
+
+        var elsewhere = await CreateSut(handler, shared).GetEnrichmentsAsync(ThreeFilms, "FR", CatalogLanguage.French);
+
+        Assert.Equal([3], shared.BatchSizes);
+        Assert.Empty(shared.Capacities);
+        Assert.Empty(handler.Requests);
+        Assert.All(ThreeFilms, film => Assert.Equal(8.4, elsewhere[film]!.VoteAverage));
+    }
+
+    [Fact]
+    public async Task GetEnrichmentsAsync_OneFilmFails_StoresOnlyTheOthers()
+    {
+        var shared = new CapacityRecordingSharedCache();
+        var handler = new RecordingHandler(request => request.RequestUri!.AbsolutePath.EndsWith("/680", StringComparison.Ordinal)
+            ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(OffersOf("Netflix")) });
+
+        var found = await CreateSut(handler, shared).GetEnrichmentsAsync(ThreeFilms, "FR", CatalogLanguage.French);
+
+        Assert.Equal([2], shared.BatchSizes);
+        Assert.Null(found[(680, MovieMediaType.Movie)]);
+    }
+
+    [Fact]
+    public async Task RefreshEnrichmentsAsync_SeveralFilms_AreStoredInOneWrite()
+    {
+        var shared = new CapacityRecordingSharedCache();
+
+        await CreateSut(Answering(_ => OffersOf("Netflix")), shared).RefreshEnrichmentsAsync(ThreeFilms, "FR", CatalogLanguage.French);
+
+        Assert.Equal([3], shared.BatchSizes);
+        Assert.Empty(shared.Capacities);
     }
 
     [Fact]

@@ -72,12 +72,7 @@ public sealed class MongoSharedCache : ISharedCache
 
     public async Task SetAsync<T>(string key, T value, TimeSpan ttl, CancellationToken ct = default)
     {
-        var document = new SharedCacheDocument
-        {
-            Id = key,
-            Payload = JsonSerializer.Serialize(value),
-            ExpiresAt = DateTime.UtcNow.Add(ttl),
-        };
+        var document = DocumentOf(key, value, DateTime.UtcNow.Add(ttl));
         try
         {
             await _collection
@@ -90,22 +85,47 @@ public sealed class MongoSharedCache : ISharedCache
         }
     }
 
-    public async Task SetWithinCapacityAsync<T>(string key, T value, TimeSpan ttl, long maxEntries, CancellationToken ct = default)
+    public Task SetWithinCapacityAsync<T>(string key, T value, TimeSpan ttl, long maxEntries, CancellationToken ct = default) =>
+        SetManyWithinCapacityAsync(new Dictionary<string, T> { [key] = value }, ttl, maxEntries, ct);
+
+    public async Task SetManyWithinCapacityAsync<T>(
+        IReadOnlyDictionary<string, T> values,
+        TimeSpan ttl,
+        long maxEntries,
+        CancellationToken ct = default)
     {
+        if (values.Count == 0)
+            return;
+
         try
         {
-            if (await _collection.EstimatedDocumentCountAsync(cancellationToken: ct).ConfigureAwait(false) >= maxEntries)
-            {
-                _logger.LogInformation("Shared cache full, {Key} stays in memory only", key);
+            var room = maxEntries - await _collection.EstimatedDocumentCountAsync(cancellationToken: ct).ConfigureAwait(false);
+            if (room < values.Count)
+                _logger.LogInformation("Shared cache full, room for {Room} of {Count} entries", Math.Max(room, 0), values.Count);
+            if (room <= 0)
                 return;
-            }
+
+            var expiresAt = DateTime.UtcNow.Add(ttl);
+            var writes = values
+                .Take((int)Math.Min(room, values.Count))
+                .Select(entry => new ReplaceOneModel<SharedCacheDocument>(
+                    Builders<SharedCacheDocument>.Filter.Eq(document => document.Id, entry.Key),
+                    DocumentOf(entry.Key, entry.Value, expiresAt))
+                {
+                    IsUpsert = true,
+                });
+            await _collection.BulkWriteAsync(writes, new BulkWriteOptions { IsOrdered = false }, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is MongoException or TimeoutException)
         {
-            _logger.LogWarning(ex, "Shared cache not counted, {Key} stays in memory only", key);
-            return;
+            _logger.LogWarning(ex, "Shared cache not written for {Count} entries, kept in memory only", values.Count);
         }
-
-        await SetAsync(key, value, ttl, ct).ConfigureAwait(false);
     }
+
+    private static SharedCacheDocument DocumentOf<T>(string key, T value, DateTime expiresAt) => new()
+    {
+        Id = key,
+        Payload = JsonSerializer.Serialize(value),
+        ExpiresAt = expiresAt,
+    };
 }

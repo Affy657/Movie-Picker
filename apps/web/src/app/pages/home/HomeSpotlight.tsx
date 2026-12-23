@@ -33,6 +33,56 @@ interface SpotlightPick {
   provider: ShowcaseProvider;
 }
 
+function SpotlightPlaceholder() {
+  return (
+    <div className={styles.spotlight} aria-hidden="true">
+      <SpotlightBackdrop src={null} pending />
+      <Skeleton variant="poster" className={styles.poster} />
+      <div className={styles.text}>
+        <Skeleton className={styles.badgeRoom} />
+        <Skeleton className={styles.titleRoom} />
+        <Skeleton className={styles.factsRoom} />
+        <SpotlightOverview text={null} pending />
+        <Skeleton className={styles.actionsRoom} />
+      </div>
+    </div>
+  );
+}
+
+function SpotlightBackdrop({ src, pending }: Readonly<{ src: string | null; pending: boolean }>) {
+  if (src) {
+    return (
+      <img
+        src={src}
+        srcSet={tmdbBackdropSrcSet(src)}
+        sizes="(max-width: 47.9375rem) 100vw, 40rem"
+        alt=""
+        className={styles.backdrop}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
+  if (!pending) return null;
+  return (
+    <div className={styles.backdrop} aria-hidden="true" data-testid="spotlight-backdrop-room">
+      <Skeleton variant="block" className={styles.backdropRoom} />
+    </div>
+  );
+}
+
+function SpotlightOverview({ text, pending }: Readonly<{ text: string | null; pending: boolean }>) {
+  if (text) return <p className={styles.overview}>{text}</p>;
+  if (!pending) return null;
+  return (
+    <div className={styles.overviewRoom} aria-hidden="true" data-testid="spotlight-overview-room">
+      <Skeleton variant="text" />
+      <Skeleton variant="text" />
+      <Skeleton variant="text" />
+    </div>
+  );
+}
+
 function SpotlightCandidate({ plan, index }: Readonly<{ plan: SpotlightRowPlan; index: number }>) {
   const candidate = plan.candidates[index]!;
   const result = useQuery({
@@ -40,7 +90,7 @@ function SpotlightCandidate({ plan, index }: Readonly<{ plan: SpotlightRowPlan; 
     queryFn: ({ signal }) => fetchMovieShowcase(candidate.query, signal),
     staleTime: SHOWCASE_STALE_TIME,
   });
-  if (result.isPending) return <Skeleton variant="block" className={styles.skeleton} />;
+  if (result.isPending) return <SpotlightPlaceholder />;
   const item = result.data?.items[plan.skip];
   if (item)
     return <SpotlightCard pick={{ title: toTitleSummary(item), provider: candidate.provider }} />;
@@ -67,26 +117,19 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
   const { library, openDetails } = useHomeFeedActions();
   const [playing, setPlaying] = useState(false);
   const { title, provider } = pick;
-  const details = useMovieDetails(title.tmdbId, true, title.mediaType).data;
+  const { data: details, isPending: detailsPending } = useMovieDetails(
+    title.tmdbId,
+    true,
+    title.mediaType
+  );
   const video = videosOf(details).at(0) ?? null;
   const poster = posterSrcAtSize(posterImageSrc(title.posterPath), 'w342');
-  const backdrop = details?.backdropPath ?? null;
   const inWatchlist = library.has(title);
   const facts = useSpotlightFacts(title, details);
 
   return (
     <section className={styles.spotlight} aria-labelledby={headingId}>
-      {backdrop ? (
-        <img
-          src={backdrop}
-          srcSet={tmdbBackdropSrcSet(backdrop)}
-          sizes="(max-width: 47.9375rem) 100vw, 40rem"
-          alt=""
-          className={styles.backdrop}
-          loading="lazy"
-          decoding="async"
-        />
-      ) : null}
+      <SpotlightBackdrop src={details?.backdropPath ?? null} pending={detailsPending} />
       {poster ? (
         <img src={poster} alt="" className={styles.poster} loading="lazy" decoding="async" />
       ) : null}
@@ -98,7 +141,7 @@ function SpotlightCard({ pick }: Readonly<{ pick: SpotlightPick }>) {
           {title.title}
         </h2>
         <p className={styles.facts}>{facts}</p>
-        {details?.overview ? <p className={styles.overview}>{details.overview}</p> : null}
+        <SpotlightOverview text={details?.overview ?? null} pending={detailsPending} />
         <div className={styles.actions}>
           {video ? (
             <Button
