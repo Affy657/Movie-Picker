@@ -924,6 +924,22 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
+    public async Task UnconfirmedUsers_LeaveOutConfirmedAccountsAndGuests()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        var waiting = await users.AddAsync(NewUser("waiting") with { PasswordHash = "hash" });
+        var confirmed = await users.AddAsync(NewUser("waitingnomore") with { PasswordHash = "hash", EmailVerifiedAt = Now });
+        var guest = await users.AddAsync(NewUser("waitingguest") with { GuestExpiresAt = Now.AddDays(30) });
+
+        var ids = (await users.ListUnconfirmedAsync()).Select(u => u.Id).ToList();
+
+        Assert.Contains(waiting.Id, ids);
+        Assert.DoesNotContain(confirmed.Id, ids);
+        Assert.DoesNotContain(guest.Id, ids);
+    }
+
+    [Fact]
     public async Task UnconfirmedUsersWithAnIdentity_LeaveOutConfirmedAndUnlinkedAccounts()
     {
         using var scope = _factory.Services.CreateScope();

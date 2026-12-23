@@ -13,6 +13,7 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
     public const int MaxEmailsPerAddressPerDay = 5;
 
     public static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(48);
+    public static readonly TimeSpan EarlyMemberTokenLifetime = TimeSpan.FromDays(30);
 
     private static readonly TimeSpan ResendThrottle = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan EmailQuotaWindow = TimeSpan.FromHours(24);
@@ -49,8 +50,24 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
             user,
             user.Email,
             again: true,
+            TokenLifetime,
             _ => null,
             url => EmailVerificationEmailFactory.Build(user.Email, url, locale),
+            ct);
+    }
+
+    public async Task<EmailVerificationSending> SendToEarlyMemberAsync(User user, CancellationToken ct = default)
+    {
+        if (user.EmailVerifiedAt is not null)
+            return EmailVerificationSending.AlreadyConfirmed;
+
+        return await DeliverAsync(
+            user,
+            user.Email,
+            again: true,
+            EarlyMemberTokenLifetime,
+            _ => null,
+            url => EmailVerificationEmailFactory.BuildForEarlyMember(user.Email, user.Handle, url),
             ct);
     }
 
@@ -64,6 +81,7 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
             user,
             newAddress,
             again,
+            TokenLifetime,
             token => NewAddressProof.Of(token, newAddress),
             url => EmailVerificationEmailFactory.BuildForNewAddress(newAddress, user.Handle, url, locale),
             ct);
@@ -73,6 +91,7 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
         User user,
         string address,
         bool again,
+        TimeSpan lifetime,
         Func<string, string?> newAddressHash,
         Func<Uri, EmailMessage> compose,
         CancellationToken ct)
@@ -99,7 +118,7 @@ public sealed class EmailVerificationMailer : IEmailVerificationMailer
                 TokenHash = hash,
                 NewAddressHash = newAddressHash(plain),
                 CreatedAt = now,
-                ExpiresAtUtc = now.Add(TokenLifetime)
+                ExpiresAtUtc = now.Add(lifetime)
             },
             ct);
 

@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Confirmer une ancienne adresse** : les comptes créés avant le 26 novembre n’avaient jamais reçu d’e-mail de confirmation. Ils en reçoivent un, une seule fois, avec un lien valable 30 jours.
+
 ## [1.94.0] - 2026-12-23
 
 ### Added
