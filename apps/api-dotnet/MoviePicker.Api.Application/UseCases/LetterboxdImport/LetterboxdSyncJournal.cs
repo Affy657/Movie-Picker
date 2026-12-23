@@ -30,18 +30,11 @@ public sealed class LetterboxdSyncJournal
         DateTimeOffset at,
         IReadOnlyList<LetterboxdImportTarget> lists,
         Func<LetterboxdImportTarget, string?> errorOf,
-        CancellationToken ct)
-    {
-        var stamped = LetterboxdListStatus.FollowingTheSharedStatus(user);
-        foreach (var list in lists)
-            stamped[list] = new LetterboxdListSync(at, errorOf(list));
-        return _users.SetLetterboxdSyncStatusAsync(
+        CancellationToken ct) =>
+        _users.SetLetterboxdListSyncsAsync(
             user.Id,
-            at,
-            LetterboxdListStatus.SharedErrorAfter(user, stamped),
-            stamped,
+            lists.ToDictionary(list => list, list => new LetterboxdListSync(at, errorOf(list))),
             ct);
-    }
 
     public async Task RecordAsync(
         User user,

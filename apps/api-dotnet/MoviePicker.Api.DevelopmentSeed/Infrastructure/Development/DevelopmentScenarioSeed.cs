@@ -769,10 +769,8 @@ internal static partial class DevelopmentScenarioSeed
         await watchlist.SetLetterboxdSlugAsync(actors.Dev.Id, 693134, MovieMediaType.Movie, "dune-part-two", ct).ConfigureAwait(false);
         await watchlist.SetLetterboxdSlugAsync(actors.Dev.Id, 1022789, MovieMediaType.Movie, "inside-out-2", ct).ConfigureAwait(false);
         var syncedAt = clock.GetUtcNow();
-        await users.SetLetterboxdSyncStatusAsync(
+        await users.SetLetterboxdListSyncsAsync(
                 actors.Dev.Id,
-                syncedAt,
-                null,
                 Enum.GetValues<LetterboxdImportTarget>().ToDictionary(list => list, _ => new LetterboxdListSync(syncedAt, null)),
                 ct)
             .ConfigureAwait(false);

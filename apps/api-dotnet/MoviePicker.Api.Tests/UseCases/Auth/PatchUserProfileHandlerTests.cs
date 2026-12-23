@@ -212,7 +212,7 @@ public sealed class PatchUserProfileHandlerTests
         var (handler, users) = HandlerFor(User() with
         {
             LetterboxdUsername = "cinephile",
-            LetterboxdLastSyncAt = lastSync,
+            LetterboxdListSyncs = new Dictionary<LetterboxdImportTarget, LetterboxdListSync> { [LetterboxdImportTarget.Watched] = new(lastSync, null) },
             LetterboxdPendingReconciliationCount = 2,
             LetterboxdWatchlistCount = 5,
             LetterboxdWatchedCount = 40
@@ -584,8 +584,6 @@ public sealed class PatchUserProfileHandlerTests
         AvatarId = "fox",
         Identities = [new LinkedIdentity { Provider = "google", Subject = "g-1", Email = "a@b.co" }],
         LetterboxdUsername = "dave_v",
-        LetterboxdLastSyncAt = new DateTimeOffset(2024, 2, 1, 0, 0, 0, TimeSpan.Zero),
-        LetterboxdLastSyncError = "letterboxd_sync_unavailable",
         LetterboxdListSyncs = new Dictionary<LetterboxdImportTarget, LetterboxdListSync>
         {
             [LetterboxdImportTarget.Watched] = new(new DateTimeOffset(2024, 2, 1, 0, 0, 0, TimeSpan.Zero), "letterboxd_sync_unavailable")

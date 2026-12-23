@@ -251,7 +251,7 @@ public sealed class LetterboxdImportStepRunnerTests
         Assert.Equal([1, 3], await WatchlistIdsAsync());
         Assert.Equal([4], await WatchedIdsAsync());
         var user = (await _users.GetByIdAsync(_user.Id))!;
-        Assert.Null(user.LetterboxdLastSyncError);
+        Assert.Null(LetterboxdListStatus.LastErrorOf(user));
         Assert.Equal((1, 2, 1), (user.LetterboxdPendingReconciliationCount, user.LetterboxdWatchlistCount, user.LetterboxdWatchedCount));
         _usage.Verify(u => u.RecordAsync(It.IsAny<UsageCount>(), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -386,7 +386,7 @@ public sealed class LetterboxdImportStepRunnerTests
         Assert.Equal((LetterboxdImportStatus.Failed, ErrorCodes.LetterboxdSyncUnavailable), (import.Status, import.Error));
         Assert.Equal(LetterboxdImportStepRunner.RetryDelays, _dispatcher.All.Select(dispatch => dispatch.Delay).Where(delay => delay > TimeSpan.Zero));
         Assert.Equal(20, (await WatchlistIdsAsync()).Count);
-        Assert.Equal(ErrorCodes.LetterboxdSyncUnavailable, (await _users.GetByIdAsync(_user.Id))!.LetterboxdLastSyncError);
+        Assert.Equal(ErrorCodes.LetterboxdSyncUnavailable, LetterboxdListStatus.LastErrorOf((await _users.GetByIdAsync(_user.Id))!));
     }
 
     [Fact]
@@ -415,7 +415,7 @@ public sealed class LetterboxdImportStepRunnerTests
 
         Assert.Equal((LetterboxdImportStatus.Failed, ErrorCodes.LetterboxdWatchlistIncomplete), (import.Status, import.Error));
         Assert.Single(_dispatcher.All);
-        Assert.Equal(ErrorCodes.LetterboxdWatchlistIncomplete, (await _users.GetByIdAsync(_user.Id))!.LetterboxdLastSyncError);
+        Assert.Equal(ErrorCodes.LetterboxdWatchlistIncomplete, LetterboxdListStatus.LastErrorOf((await _users.GetByIdAsync(_user.Id))!));
     }
 
     [Fact]
@@ -430,7 +430,7 @@ public sealed class LetterboxdImportStepRunnerTests
         Assert.Equal(LetterboxdImportStatus.Succeeded, import.Status);
         Assert.Equal(ErrorCodes.LetterboxdWatchedIncomplete, ListOf(import, LetterboxdImportTarget.Watched).Error);
         Assert.Equal([1], await WatchlistIdsAsync());
-        Assert.Equal(ErrorCodes.LetterboxdWatchedIncomplete, (await _users.GetByIdAsync(_user.Id))!.LetterboxdLastSyncError);
+        Assert.Equal(ErrorCodes.LetterboxdWatchedIncomplete, LetterboxdListStatus.LastErrorOf((await _users.GetByIdAsync(_user.Id))!));
     }
 
     [Fact]
@@ -586,7 +586,7 @@ public sealed class LetterboxdImportStepRunnerTests
         Assert.Equal((1, 4), (watchlist.Added, watchlist.PendingChoices.Single().RowIndex));
         var film = (await _watched.GetAsync(_user.Id, 2, MovieMediaType.Movie))!;
         Assert.Equal((7, new DateOnly(2020, 5, 4)), (film.Rating, DateOnly.FromDateTime(film.WatchedAt.UtcDateTime)));
-        Assert.Null((await _users.GetByIdAsync(_user.Id))!.LetterboxdLastSyncAt);
+        Assert.Empty((await _users.GetByIdAsync(_user.Id))!.LetterboxdListSyncs);
         await Assert.ThrowsAsync<NotFoundException>(() =>
             new StartLetterboxdExportImportHandler(_users, Starter(), _clock).HandleAsync("nobody", request));
     }

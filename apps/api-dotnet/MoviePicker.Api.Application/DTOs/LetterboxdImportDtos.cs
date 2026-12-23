@@ -49,18 +49,6 @@ public sealed class LetterboxdSyncResponse
     public bool Skipped { get; init; }
     public string? Error { get; init; }
     public IReadOnlyList<LetterboxdListSyncResponse> Lists { get; init; } = [];
-    public int Added { get; init; }
-    public int Removed { get; init; }
-    public IReadOnlyList<string> UnmatchedTitles { get; init; } = [];
-    public IReadOnlyList<LetterboxdImportRowResponse> PendingChoices { get; init; } = [];
-    public int TotalOnLetterboxd { get; init; }
-    public int TotalTruncated { get; init; }
-    public int WatchedAdded { get; init; }
-    public int WatchedRemoved { get; init; }
-    public IReadOnlyList<string> WatchedUnmatchedTitles { get; init; } = [];
-    public IReadOnlyList<LetterboxdImportRowResponse> WatchedPendingChoices { get; init; } = [];
-    public int WatchedTotalOnLetterboxd { get; init; }
-    public int WatchedTotalTruncated { get; init; }
 }
 
 public sealed class LetterboxdWatchedSelectionRequest : TmdbTitleRequest, ITmdbTitleFactsRequest

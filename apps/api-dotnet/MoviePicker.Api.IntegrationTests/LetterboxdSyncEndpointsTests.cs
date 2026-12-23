@@ -90,6 +90,9 @@ public sealed class LetterboxdSyncEndpointsTests : IClassFixture<MoviePickerAppl
             .EnumerateArray()
             .ToDictionary(item => item.GetProperty("tmdbId").GetInt32(), item => item.GetProperty("onLetterboxd").GetBoolean());
 
+    private static JsonElement ListOf(JsonElement report, string target) =>
+        Assert.Single(report.GetProperty("lists").EnumerateArray(), list => list.GetProperty("target").GetString() == target);
+
     private Task AllowAnotherSyncAsync(string userId) => BackdateSyncAsync(userId, null);
 
     private async Task BackdateSyncAsync(string userId, string? watchedError)
@@ -97,10 +100,8 @@ public sealed class LetterboxdSyncEndpointsTests : IClassFixture<MoviePickerAppl
         var twoHoursAgo = DateTimeOffset.UtcNow.AddHours(-2);
         using var scope = _host.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<IUserRepository>()
-            .SetLetterboxdSyncStatusAsync(
+            .SetLetterboxdListSyncsAsync(
                 userId,
-                twoHoursAgo,
-                watchedError,
                 new Dictionary<LetterboxdImportTarget, LetterboxdListSync>
                 {
                     [LetterboxdImportTarget.Watchlist] = new(twoHoursAgo, null),
@@ -135,10 +136,7 @@ public sealed class LetterboxdSyncEndpointsTests : IClassFixture<MoviePickerAppl
                 list.GetProperty("pendingChoices").GetArrayLength())));
         var choice = Assert.Single(lists[1].GetProperty("pendingChoices").EnumerateArray());
         Assert.Equal(("watched", 5), (choice.GetProperty("target").GetString(), choice.GetProperty("rating").GetInt32()));
-        Assert.Equal(
-            (1, 1, 1),
-            (report.GetProperty("watchedAdded").GetInt32(), report.GetProperty("removed").GetInt32(),
-                report.GetProperty("watchedPendingChoices").GetArrayLength()));
+        Assert.Equal(["error", "lists", "skipped"], report.EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal));
 
         var status = await WatchedStatusAsync(client, OtherStubFilmId);
         Assert.Equal(("elsewhere", 8), (status.GetProperty("status").GetString(), status.GetProperty("rating").GetInt32()));
@@ -218,7 +216,7 @@ public sealed class LetterboxdSyncEndpointsTests : IClassFixture<MoviePickerAppl
         await AllowAnotherSyncAsync(userId);
         var report = await SyncAsync(client);
 
-        Assert.Equal(1, report.GetProperty("watchedRemoved").GetInt32());
+        Assert.Equal(1, ListOf(report, "watched").GetProperty("removed").GetInt32());
         Assert.Equal("none", (await WatchedStatusAsync(client, StubFilmId)).GetProperty("status").GetString());
         Assert.Equal(9, (await WatchedStatusAsync(client, OtherStubFilmId)).GetProperty("rating").GetInt32());
     }
@@ -254,7 +252,7 @@ public sealed class LetterboxdSyncEndpointsTests : IClassFixture<MoviePickerAppl
 
         var report = await SyncAsync(client);
 
-        Assert.Equal(("letterboxd_watched_incomplete", 1), (report.GetProperty("error").GetString(), report.GetProperty("added").GetInt32()));
+        Assert.Equal(("letterboxd_watched_incomplete", 1), (report.GetProperty("error").GetString(), ListOf(report, "watchlist").GetProperty("added").GetInt32()));
         Assert.Equal(new Dictionary<int, bool> { [StubFilmId] = true }, await ToWatchAsync(client));
         Assert.Equal("elsewhere", (await WatchedStatusAsync(client, OtherStubFilmId)).GetProperty("status").GetString());
         var me = await MeAsync(client);
@@ -297,27 +295,6 @@ public sealed class LetterboxdSyncEndpointsTests : IClassFixture<MoviePickerAppl
     }
 
     [Fact]
-    public async Task Sync_OfAStatusSharedByBothLists_PinsTheListLeftOutOnItsOwnDate()
-    {
-        var (client, userId) = await ConnectedUserAsync();
-        var twoHoursAgo = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddHours(-2).ToUnixTimeSeconds());
-        using var scope = _host.Services.CreateScope();
-        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-        await users.SetLetterboxdSyncStatusAsync(
-            userId,
-            twoHoursAgo,
-            "letterboxd_watched_incomplete",
-            new Dictionary<LetterboxdImportTarget, LetterboxdListSync>());
-
-        var report = await BodyAsync(await client.PostAsync("/api/v1/letterboxd/sync?force=false", null));
-
-        Assert.Equal("watched", Assert.Single(report.GetProperty("lists").EnumerateArray()).GetProperty("target").GetString());
-        var stored = (await users.GetByIdAsync(userId))!.LetterboxdListSyncs;
-        Assert.Equal(new LetterboxdListSync(twoHoursAgo, null), stored.GetValueOrDefault(LetterboxdImportTarget.Watchlist));
-        Assert.Null(stored[LetterboxdImportTarget.Watched].Error);
-    }
-
-    [Fact]
     public async Task Sync_UnreadableWatchlist_StillSyncsTheWatchedFilms_AndRecordsTheWatchlistError()
     {
         var (client, _) = await ConnectedUserAsync();
@@ -326,7 +303,7 @@ public sealed class LetterboxdSyncEndpointsTests : IClassFixture<MoviePickerAppl
 
         var report = await SyncAsync(client);
 
-        Assert.Equal(("letterboxd_watchlist_incomplete", 1), (report.GetProperty("error").GetString(), report.GetProperty("watchedAdded").GetInt32()));
+        Assert.Equal(("letterboxd_watchlist_incomplete", 1), (report.GetProperty("error").GetString(), ListOf(report, "watched").GetProperty("added").GetInt32()));
         Assert.Equal(7, (await WatchedStatusAsync(client, StubFilmId)).GetProperty("rating").GetInt32());
         Assert.Equal("letterboxd_watchlist_incomplete", (await MeAsync(client)).GetProperty("letterboxdLastSyncError").GetString());
     }

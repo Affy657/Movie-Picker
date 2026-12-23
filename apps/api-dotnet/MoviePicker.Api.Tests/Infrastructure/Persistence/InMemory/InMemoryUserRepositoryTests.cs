@@ -712,7 +712,7 @@ public sealed class InMemoryUserRepositoryTests
 
     private Task TargetedWriteAsync(string writer, string userId, int write) => writer switch
     {
-        "letterboxdSyncStatus" => _repo.SetLetterboxdSyncStatusAsync(userId, TemplateNow.AddSeconds(write), null, new Dictionary<LetterboxdImportTarget, LetterboxdListSync>()),
+        "letterboxdListSyncs" => _repo.SetLetterboxdListSyncsAsync(userId, new Dictionary<LetterboxdImportTarget, LetterboxdListSync> { [LetterboxdImportTarget.Watchlist] = new(TemplateNow.AddSeconds(write), null) }),
         "letterboxdPendingCount" => _repo.SetLetterboxdPendingReconciliationCountAsync(userId, write),
         "letterboxdLinkedCounts" => _repo.SetLetterboxdLinkedCountsAsync(userId, write, write),
         "addTemplate" => _repo.AddEventTemplateAsync(userId, Template($"t{write}", "Ajout"), int.MaxValue, TemplateNow),
@@ -720,7 +720,7 @@ public sealed class InMemoryUserRepositoryTests
     };
 
     [Theory]
-    [InlineData("letterboxdSyncStatus")]
+    [InlineData("letterboxdListSyncs")]
     [InlineData("letterboxdPendingCount")]
     [InlineData("letterboxdLinkedCounts")]
     [InlineData("addTemplate")]
@@ -763,7 +763,7 @@ public sealed class InMemoryUserRepositoryTests
     }
 
     [Theory]
-    [InlineData("letterboxdSyncStatus")]
+    [InlineData("letterboxdListSyncs")]
     [InlineData("letterboxdPendingCount")]
     [InlineData("letterboxdLinkedCounts")]
     [InlineData("addTemplate")]

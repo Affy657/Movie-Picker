@@ -446,8 +446,7 @@ public sealed class DevelopmentScenarioSeedTests(SeededDevelopmentFixture fixtur
         Assert.False(string.IsNullOrEmpty(dev.LetterboxdUsername));
         Assert.True(dev.LetterboxdSyncWatchlist);
         Assert.True(dev.LetterboxdSyncWatched);
-        Assert.NotNull(dev.LetterboxdLastSyncAt);
-        Assert.Null(dev.LetterboxdLastSyncError);
+        Assert.All(Enum.GetValues<LetterboxdImportTarget>(), list => Assert.Null(dev.LetterboxdListSyncs[list].Error));
         Assert.InRange(fromLetterboxd.Count, 3, 10);
         Assert.All(fromLetterboxd, title => Assert.False(string.IsNullOrEmpty(title.LetterboxdSlug)));
         Assert.Contains(fromLetterboxd, title => title.RatingOrigin == WatchedOrigin.Letterboxd);

@@ -164,14 +164,6 @@ public sealed class UserDocument
     [BsonIgnoreIfNull]
     public string? LetterboxdUsername { get; set; }
 
-    [BsonElement("letterboxdLastSyncAt")]
-    [BsonIgnoreIfNull]
-    public DateTime? LetterboxdLastSyncAt { get; set; }
-
-    [BsonElement("letterboxdLastSyncError")]
-    [BsonIgnoreIfNull]
-    public string? LetterboxdLastSyncError { get; set; }
-
     [BsonElement(LetterboxdListSyncsElement)]
     [BsonIgnoreIfNull]
     public Dictionary<string, LetterboxdListSyncDocument>? LetterboxdListSyncs { get; set; }

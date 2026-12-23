@@ -51,10 +51,6 @@ public static class UserDocumentMapper
                 ? null
                 : new DateTimeOffset(doc.SupporterSince.Value, TimeSpan.Zero),
             LetterboxdUsername = doc.LetterboxdUsername,
-            LetterboxdLastSyncAt = doc.LetterboxdLastSyncAt is null
-                ? null
-                : new DateTimeOffset(doc.LetterboxdLastSyncAt.Value, TimeSpan.Zero),
-            LetterboxdLastSyncError = doc.LetterboxdLastSyncError,
             LetterboxdListSyncs = ToListSyncsDomain(doc.LetterboxdListSyncs),
             LetterboxdPendingReconciliationCount = doc.LetterboxdPendingReconciliationCount,
             LetterboxdPendingChoiceKeys = doc.LetterboxdPendingChoiceKeys,
@@ -120,8 +116,6 @@ public static class UserDocumentMapper
                 : user.Favorites.Select(ToFavoriteDocument).ToList(),
             SupporterSince = user.SupporterSince?.UtcDateTime,
             LetterboxdUsername = string.IsNullOrEmpty(user.LetterboxdUsername) ? null : user.LetterboxdUsername,
-            LetterboxdLastSyncAt = user.LetterboxdLastSyncAt?.UtcDateTime,
-            LetterboxdLastSyncError = user.LetterboxdLastSyncError,
             LetterboxdListSyncs = ToListSyncsDocument(user.LetterboxdListSyncs),
             LetterboxdPendingReconciliationCount = user.LetterboxdPendingReconciliationCount,
             LetterboxdPendingChoiceKeys = user.LetterboxdPendingChoiceKeys?.ToList(),

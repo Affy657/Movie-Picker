@@ -1,4 +1,5 @@
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.UseCases.LetterboxdImport;
 using MoviePicker.Api.Domain.Entities;
 
 namespace MoviePicker.Api.Application.UseCases.Auth;
@@ -29,8 +30,8 @@ public static class UserProfileMapping
         IsWatchlistPublic = user.IsWatchlistPublic,
         IsWatchedPublic = user.IsWatchedPublic,
         LetterboxdUsername = user.LetterboxdUsername,
-        LetterboxdLastSyncAt = user.LetterboxdLastSyncAt,
-        LetterboxdLastSyncError = user.LetterboxdLastSyncError,
+        LetterboxdLastSyncAt = LetterboxdListStatus.LastSyncAtOf(user),
+        LetterboxdLastSyncError = LetterboxdListStatus.LastErrorOf(user),
         LetterboxdPendingReconciliationCount = user.LetterboxdPendingReconciliationCount,
         LetterboxdSyncWatchlist = user.LetterboxdSyncWatchlist,
         LetterboxdSyncWatched = user.LetterboxdSyncWatched,

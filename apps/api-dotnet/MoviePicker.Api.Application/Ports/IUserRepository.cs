@@ -49,10 +49,8 @@ public interface IUserRepository
     Task<IReadOnlyList<User>> ListUnconfirmedWithIdentityAsync(CancellationToken ct = default);
     Task<IReadOnlyList<User>> SearchPublicAsync(string query, int limit, CancellationToken ct = default);
 
-    Task SetLetterboxdSyncStatusAsync(
+    Task SetLetterboxdListSyncsAsync(
         string userId,
-        DateTimeOffset syncedAt,
-        string? error,
         IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync> lists,
         CancellationToken ct = default);
     Task SetLetterboxdPendingReconciliationCountAsync(

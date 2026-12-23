@@ -178,13 +178,11 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
         public Task<IReadOnlyList<User>> ListUnconfirmedAsync(CancellationToken ct = default) => inner.ListUnconfirmedAsync(ct);
         public Task<IReadOnlyList<User>> ListUnconfirmedWithIdentityAsync(CancellationToken ct = default) => inner.ListUnconfirmedWithIdentityAsync(ct);
         public Task<IReadOnlyList<User>> SearchPublicAsync(string query, int limit, CancellationToken ct = default) => inner.SearchPublicAsync(query, limit, ct);
-        public Task SetLetterboxdSyncStatusAsync(
+        public Task SetLetterboxdListSyncsAsync(
             string userId,
-            DateTimeOffset syncedAt,
-            string? error,
             IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync> lists,
             CancellationToken ct = default) =>
-            inner.SetLetterboxdSyncStatusAsync(userId, syncedAt, error, lists, ct);
+            inner.SetLetterboxdListSyncsAsync(userId, lists, ct);
         public Task SetLetterboxdPendingReconciliationCountAsync(string userId, int pendingCount, CancellationToken ct = default) =>
             inner.SetLetterboxdPendingReconciliationCountAsync(userId, pendingCount, ct);
 

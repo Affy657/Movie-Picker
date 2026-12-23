@@ -130,17 +130,13 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult(result);
     }
 
-    public Task SetLetterboxdSyncStatusAsync(
+    public Task SetLetterboxdListSyncsAsync(
         string userId,
-        DateTimeOffset syncedAt,
-        string? error,
         IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync> lists,
         CancellationToken ct = default)
     {
         _byId.SwapIfPresent(userId, user => user with
         {
-            LetterboxdLastSyncAt = syncedAt,
-            LetterboxdLastSyncError = error,
             LetterboxdListSyncs = user.LetterboxdListSyncs
                 .Where(entry => !lists.ContainsKey(entry.Key))
                 .Concat(lists)
@@ -449,8 +445,6 @@ public sealed class InMemoryUserRepository : IUserRepository
             Favorites = user.Favorites,
             SupporterSince = user.SupporterSince,
             LetterboxdUsername = user.LetterboxdUsername,
-            LetterboxdLastSyncAt = user.LetterboxdLastSyncAt,
-            LetterboxdLastSyncError = user.LetterboxdLastSyncError,
             LetterboxdListSyncs = new Dictionary<LetterboxdImportTarget, LetterboxdListSync>(user.LetterboxdListSyncs),
             LetterboxdPendingReconciliationCount = user.LetterboxdPendingReconciliationCount,
             LetterboxdPendingChoiceKeys = user.LetterboxdPendingChoiceKeys,

@@ -155,14 +155,17 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
                 Id = UserId,
                 Email = "a@b.c",
                 LetterboxdUsername = username,
-                LetterboxdLastSyncAt = lastSyncAt,
-                LetterboxdLastSyncError = lastSyncError,
                 LetterboxdPendingReconciliationCount = pendingReconciliationCount,
                 LetterboxdPendingChoiceKeys = pendingChoiceKeys,
                 LetterboxdSyncWatchlist = syncWatchlist,
                 LetterboxdSyncWatched = syncWatched,
-                LetterboxdListSyncs = listSyncs ?? []
+                LetterboxdListSyncs = listSyncs ?? SyncedTogether(lastSyncAt, lastSyncError)
             });
+
+    private static Dictionary<LetterboxdImportTarget, LetterboxdListSync> SyncedTogether(DateTimeOffset? at, string? error) =>
+        at is { } date
+            ? Enum.GetValues<LetterboxdImportTarget>().ToDictionary(list => list, _ => new LetterboxdListSync(date, error))
+            : [];
 
     private void GivenTmdbTimesOut()
     {
@@ -176,17 +179,10 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
             .ThrowsAsync(new TaskCanceledException("TMDB did not answer in time"));
     }
 
-    private void VerifyStatusRecorded(string? error) =>
+    private void VerifyListsRecorded(params (LetterboxdImportTarget List, string? Error)[] lists) =>
         _users.Verify(
-            u => u.SetLetterboxdSyncStatusAsync(UserId, Now, error, It.IsAny<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(), It.IsAny<CancellationToken>()),
-            Times.Once);
-
-    private void VerifyListsRecorded(string? error, params (LetterboxdImportTarget List, string? Error)[] lists) =>
-        _users.Verify(
-            u => u.SetLetterboxdSyncStatusAsync(
+            u => u.SetLetterboxdListSyncsAsync(
                 UserId,
-                Now,
-                error,
                 It.Is<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(stored => SameLists(stored, lists)),
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -273,7 +269,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         Assert.True(result.Skipped);
         VerifyLetterboxdRead(Times.Never());
         _users.Verify(
-            u => u.SetLetterboxdSyncStatusAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<string?>(), It.IsAny<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(), It.IsAny<CancellationToken>()),
+            u => u.SetLetterboxdListSyncsAsync(It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
@@ -343,9 +339,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         var result = await _sut.HandleAsync(UserId, force: true);
 
         Assert.False(result.Skipped);
-        _users.Verify(
-            u => u.SetLetterboxdSyncStatusAsync(UserId, Now, null, It.IsAny<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(), It.IsAny<CancellationToken>()),
-            Times.Once);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, null), (LetterboxdImportTarget.Watched, null));
     }
 
     [Fact]
@@ -358,12 +352,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
 
         await Assert.ThrowsAsync<BadRequestException>(() => _sut.HandleAsync(UserId, force: true));
 
-        _users.Verify(
-            u => u.SetLetterboxdSyncStatusAsync(
-                UserId, Now, ErrorCodes.LetterboxdWatchlistIncomplete,
-                It.IsAny<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, ErrorCodes.LetterboxdWatchlistIncomplete));
     }
 
     [Fact]
@@ -399,7 +388,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         var result = await _sut.HandleAsync(UserId, force: false);
 
         Assert.False(result.Skipped);
-        Assert.Single(result.PendingChoices);
+        Assert.Single(ListOf(result, LetterboxdImportTarget.Watchlist).PendingChoices);
         _users.Verify(
             u => u.RecordLetterboxdPendingChoicesAsync(
                 UserId, 1, It.Is<IReadOnlyList<string>>(keys => keys.Count == 1 && keys[0] == "dune-part-two"), It.IsAny<CancellationToken>()),
@@ -420,7 +409,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
 
         var result = await _sut.HandleAsync(UserId, force: false);
 
-        Assert.Single(result.PendingChoices);
+        Assert.Single(ListOf(result, LetterboxdImportTarget.Watchlist).PendingChoices);
         _notifications.Verify(
             n => n.AddAsync(It.IsAny<UserNotification>(), It.IsAny<CancellationToken>()),
             Times.Never);
@@ -463,7 +452,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         var result = await _sut.HandleAsync(UserId, force: true);
 
         Assert.False(result.Skipped);
-        Assert.Single(result.PendingChoices);
+        Assert.Single(ListOf(result, LetterboxdImportTarget.Watchlist).PendingChoices);
         _notifications.Verify(
             n => n.AddAsync(It.IsAny<UserNotification>(), It.IsAny<CancellationToken>()),
             Times.Never);
@@ -487,7 +476,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         var ex = await Assert.ThrowsAsync<ServiceUnavailableException>(() => _sut.HandleAsync(UserId, force: true));
 
         Assert.Equal(ErrorCodes.LetterboxdSyncUnavailable, ex.Reason);
-        VerifyStatusRecorded(ErrorCodes.LetterboxdSyncUnavailable);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, ErrorCodes.LetterboxdSyncUnavailable), (LetterboxdImportTarget.Watched, ErrorCodes.LetterboxdSyncUnavailable));
     }
 
     [Fact]
@@ -498,7 +487,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         var result = await _sut.HandleAsync(UserId, force: false);
 
         Assert.True(result.Skipped);
-        VerifyStatusRecorded(ErrorCodes.LetterboxdSyncUnavailable);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, ErrorCodes.LetterboxdSyncUnavailable), (LetterboxdImportTarget.Watched, ErrorCodes.LetterboxdSyncUnavailable));
     }
 
     [Fact]
@@ -510,7 +499,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.HandleAsync(UserId, force: true));
 
-        VerifyStatusRecorded(ErrorCodes.LetterboxdSyncFailed);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, ErrorCodes.LetterboxdSyncFailed), (LetterboxdImportTarget.Watched, ErrorCodes.LetterboxdSyncFailed));
     }
 
     [Fact]
@@ -548,7 +537,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         _letterboxd.Verify(l => l.GetWatchlistAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         _letterboxd.Verify(l => l.GetWatchedFilmsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         _users.Verify(
-            u => u.SetLetterboxdSyncStatusAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<string?>(), It.IsAny<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(), It.IsAny<CancellationToken>()),
+            u => u.SetLetterboxdListSyncsAsync(It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(), It.IsAny<CancellationToken>()),
             Times.Never);
         Assert.Empty(_quota.Calls);
     }
@@ -654,7 +643,6 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         await _sut.HandleAsync(UserId, force: true);
 
         VerifyListsRecorded(
-            ErrorCodes.LetterboxdWatchedIncomplete,
             (LetterboxdImportTarget.Watchlist, null),
             (LetterboxdImportTarget.Watched, ErrorCodes.LetterboxdWatchedIncomplete));
     }
@@ -664,8 +652,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
     {
         GivenUser(
             Username,
-            Now.AddHours(-2),
-            ErrorCodes.LetterboxdWatchedIncomplete,
+            null,
             listSyncs: new()
             {
                 [LetterboxdImportTarget.Watchlist] = new LetterboxdListSync(Now.AddHours(-2), null),
@@ -677,48 +664,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         Assert.Equal(LetterboxdImportTarget.Watched, Assert.Single(result.Lists).Target);
         VerifyLetterboxdRead(Times.Never());
         VerifyWatchedFilmsRead(Times.Once());
-        VerifyListsRecorded(null, (LetterboxdImportTarget.Watched, null));
-    }
-
-    [Fact]
-    public async Task HandleAsync_SharedStatusOfAnOlderRevision_StillRetriesOnlyTheListThatFailed()
-    {
-        GivenUser(Username, Now.AddHours(-2), ErrorCodes.LetterboxdWatchedIncomplete);
-
-        await _sut.HandleAsync(UserId, force: false);
-
-        VerifyLetterboxdRead(Times.Never());
-        VerifyWatchedFilmsRead(Times.Once());
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task HandleAsync_ListFollowingTheSharedStatus_IsPinnedOnItsOwnDateWhenAnotherListIsStamped(bool watchedHasItsOwnEntry)
-    {
-        var sharedAt = Now.AddHours(-2);
-        GivenUser(
-            Username,
-            sharedAt,
-            ErrorCodes.LetterboxdWatchedIncomplete,
-            listSyncs: watchedHasItsOwnEntry
-                ? new() { [LetterboxdImportTarget.Watched] = new LetterboxdListSync(sharedAt, ErrorCodes.LetterboxdWatchedIncomplete) }
-                : null);
-
-        await _sut.HandleAsync(UserId, force: false);
-
-        VerifyLetterboxdRead(Times.Never());
-        _users.Verify(
-            u => u.SetLetterboxdSyncStatusAsync(
-                UserId,
-                Now,
-                null,
-                It.Is<IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync>>(stored =>
-                    stored.Count == 2
-                    && stored[LetterboxdImportTarget.Watchlist] == new LetterboxdListSync(sharedAt, null)
-                    && stored[LetterboxdImportTarget.Watched] == new LetterboxdListSync(Now, null)),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        VerifyListsRecorded((LetterboxdImportTarget.Watched, null));
     }
 
     [Fact]
@@ -726,7 +672,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
     {
         GivenUser(
             Username,
-            Now.AddMinutes(-2),
+            null,
             listSyncs: new()
             {
                 [LetterboxdImportTarget.Watchlist] = new LetterboxdListSync(Now.AddHours(-3), null),
@@ -737,25 +683,6 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
 
         Assert.Equal(LetterboxdImportTarget.Watchlist, Assert.Single(result.Lists).Target);
         VerifyWatchedFilmsRead(Times.Never());
-    }
-
-    [Fact]
-    public async Task HandleAsync_Success_KeepsTheFlatFieldsTheOlderFrontStillReads()
-    {
-        GivenAmbiguousLetterboxdFilm();
-        GivenWatchedOnLetterboxd(new LetterboxdFilmsSnapshot(
-            [new LetterboxdFilm("dune-part-two", "Dune : Deuxième partie", "2024")], true));
-
-        var result = await _sut.HandleAsync(UserId, force: true);
-
-        var watchlist = ListOf(result, LetterboxdImportTarget.Watchlist);
-        var watched = ListOf(result, LetterboxdImportTarget.Watched);
-        Assert.Equal(
-            (watchlist.Added, watchlist.Removed, watchlist.PendingChoices, watchlist.TotalOnLetterboxd),
-            (result.Added, result.Removed, result.PendingChoices, result.TotalOnLetterboxd));
-        Assert.Equal(
-            (watched.Added, watched.Removed, watched.PendingChoices, watched.TotalOnLetterboxd),
-            (result.WatchedAdded, result.WatchedRemoved, result.WatchedPendingChoices, result.WatchedTotalOnLetterboxd));
     }
 
     [Fact]
@@ -834,7 +761,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         Assert.Equal(
             [(LetterboxdImportTarget.Watchlist, false, (string?)null), (LetterboxdImportTarget.Watched, true, ErrorCodes.LetterboxdWatchedIncomplete)],
             result.Lists.Select(list => (list.Target, list.Incomplete, list.Error)));
-        VerifyStatusRecorded(ErrorCodes.LetterboxdWatchedIncomplete);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, null), (LetterboxdImportTarget.Watched, ErrorCodes.LetterboxdWatchedIncomplete));
         _users.Verify(u => u.SetLetterboxdLinkedCountsAsync(UserId, 0, 0, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -849,7 +776,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
 
         Assert.False(result.Skipped);
         Assert.Equal(ErrorCodes.LetterboxdWatchlistIncomplete, result.Error);
-        VerifyStatusRecorded(ErrorCodes.LetterboxdWatchlistIncomplete);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, ErrorCodes.LetterboxdWatchlistIncomplete), (LetterboxdImportTarget.Watched, null));
     }
 
     [Fact]
@@ -863,7 +790,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
         var ex = await Assert.ThrowsAsync<BadRequestException>(() => _sut.HandleAsync(UserId, force: true));
 
         Assert.Equal(ErrorCodes.LetterboxdWatchlistIncomplete, ex.Reason);
-        VerifyStatusRecorded(ErrorCodes.LetterboxdWatchlistIncomplete);
+        VerifyListsRecorded((LetterboxdImportTarget.Watchlist, ErrorCodes.LetterboxdWatchlistIncomplete), (LetterboxdImportTarget.Watched, ErrorCodes.LetterboxdWatchedIncomplete));
     }
 
     [Fact]
@@ -896,8 +823,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
     {
         GivenUser(
             Username,
-            Now.AddHours(-1),
-            ErrorCodes.LetterboxdWatchedIncomplete,
+            null,
             pendingReconciliationCount: 3,
             pendingChoiceKeys: ["dune-part-two", "solaris", "stalker"],
             listSyncs: new()
@@ -918,7 +844,7 @@ public sealed class SyncLetterboxdWatchlistHandlerTests
     {
         GivenUser(
             Username,
-            Now.AddDays(-2),
+            null,
             pendingReconciliationCount: 1,
             pendingChoiceKeys: ["watched:solaris"],
             listSyncs: new()
