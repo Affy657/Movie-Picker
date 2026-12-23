@@ -1,5 +1,31 @@
 [
   {
+    "version": "1.94.0",
+    "date": "2026-12-23",
+    "addedRoutes": [
+      "GET /api/v1/users/me/letterboxd-import",
+      "POST /api/v1/users/me/letterboxd-import/export",
+      "POST /api/v1/users/me/letterboxd-import/sync"
+    ],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "LetterboxdImportConfirmRequest",
+        "fields": [
+          "resolvedRows"
+        ]
+      },
+      {
+        "schema": "LetterboxdListSyncResponse",
+        "fields": [
+          "alreadyPresent",
+          "partial"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
     "version": "1.93.1",
     "date": "2026-12-23",
     "addedRoutes": [],
