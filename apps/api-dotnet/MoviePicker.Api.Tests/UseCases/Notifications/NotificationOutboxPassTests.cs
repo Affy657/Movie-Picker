@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Notifications;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Entities;
@@ -26,6 +27,7 @@ public sealed class NotificationOutboxPassTests
     private readonly Mock<IUserRepository> _users = new();
     private readonly Mock<IUserNotificationRepository> _notifications = new();
     private readonly Mock<IPushSubscriptionRepository> _subscriptions = new();
+    private readonly Mock<IAdminAlerts> _alerts = new();
     private readonly EventAudienceNotifier _audience;
     private readonly NotificationOutboxPass _sut;
 
@@ -46,7 +48,7 @@ public sealed class NotificationOutboxPassTests
             _notifications.Object,
             _outbox,
             _clock);
-        _sut = new NotificationOutboxPass(_outbox, _audience, NullLogger<NotificationOutboxPass>.Instance, _clock);
+        _sut = new NotificationOutboxPass(_outbox, _audience, _alerts.Object, NullLogger<NotificationOutboxPass>.Instance, _clock);
     }
 
     private Task<QueuedNotification?> QueueAsync(params string[] recipients) => _audience.QueueForUsersAsync(recipients, Message);
@@ -186,6 +188,20 @@ public sealed class NotificationOutboxPassTests
         var failed = Assert.Single(_outbox.Pending());
         Assert.Equal(((DateTimeOffset?)_clock.GetUtcNow(), 0), (failed.FailedAt, failed.Attempts));
         VerifyInbox("u1", Times.Never());
+        _alerts.Verify(a => a.NotificationAbandonedAsync(failed.Id, "Soirée", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RunAsync_ADeliveryThatWillBeRetried_AlertsNobody()
+    {
+        await QueueAsync("u1");
+        InboxFails();
+        _clock.Advance(TimeSpan.FromMinutes(3));
+
+        var result = await _sut.RunAsync();
+
+        Assert.Equal(new NotificationOutboxPassResult(0, 1, 0), result);
+        _alerts.VerifyNoOtherCalls();
     }
 
     [Fact]

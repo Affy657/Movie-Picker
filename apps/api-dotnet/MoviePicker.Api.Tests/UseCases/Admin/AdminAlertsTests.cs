@@ -18,11 +18,6 @@ public sealed class AdminAlertsTests
 
     private static readonly DateTimeOffset Now = new(2026, 12, 22, 11, 0, 0, TimeSpan.Zero);
 
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
-    }
-
     private sealed class ListedAdmins(params string[] ids) : IAdminDirectory
     {
         public IReadOnlyCollection<string> AdminUserIds { get; } = ids;
@@ -30,6 +25,7 @@ public sealed class AdminAlertsTests
         public bool IsAdmin(string? userId) => userId is not null && ids.Contains(userId);
     }
 
+    private readonly MovableClock _clock = new(Now);
     private readonly InMemoryUserRepository _users = new();
     private readonly InMemoryUserNotificationRepository _notifications = new();
     private readonly InMemoryPushSubscriptionRepository _pushSubscriptions = new();
@@ -56,7 +52,7 @@ public sealed class AdminAlertsTests
         _push.Object,
         _dedup,
         _quota,
-        new FixedClock(Now),
+        _clock,
         _logs);
 
     private async Task<User> UserAsync(
@@ -281,6 +277,63 @@ public sealed class AdminAlertsTests
         await alerts.PhotoReportedAsync(owner, ReportedPhotoKind.Avatar, "report-1", "665f00000000000000000002");
 
         Assert.Equal(2, (await _notifications.ListByUserIdAsync(admin.Id)).Count);
+    }
+
+    [Fact]
+    public async Task NotificationAbandoned_NamesTheMovieNightAndLeadsToTheConsole()
+    {
+        var admin = await UserAsync("ad", "AD");
+
+        await Alerts(admin.Id).NotificationAbandonedAsync("queued-1", "Marathon SF");
+
+        var notification = await SingleNotificationOfAsync(admin);
+        Assert.Equal(
+            (UserNotificationType.NotificationFailed, "Marathon SF", (string?)null, false),
+            (notification.Type, notification.EventTitle, notification.ActorHandle, notification.IsRead));
+        var pushed = Assert.Single(_pushed);
+        Assert.Equal(
+            ("Notification non envoyée", "Une notification de Marathon SF n’a pas pu partir.", FrontRoutes.Admin),
+            (pushed.Title, pushed.Body, pushed.Url));
+    }
+
+    [Fact]
+    public async Task NotificationAbandoned_WithoutATitle_StillTells()
+    {
+        var admin = await UserAsync("ad", "AD");
+
+        await Alerts(admin.Id).NotificationAbandonedAsync("queued-1", null);
+
+        Assert.Null((await SingleNotificationOfAsync(admin)).EventTitle);
+        Assert.Equal("Une notification n’a pas pu partir.", Assert.Single(_pushed).Body);
+    }
+
+    [Fact]
+    public async Task NotificationAbandoned_WhileThePreviousAlertIsUnread_StaysSilent()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var alerts = Alerts(admin.Id);
+
+        await alerts.NotificationAbandonedAsync("queued-1", "Marathon SF");
+        await alerts.NotificationAbandonedAsync("queued-2", "Soirée horreur");
+
+        Assert.Equal("Marathon SF", (await SingleNotificationOfAsync(admin)).EventTitle);
+        Assert.Single(_pushed);
+        Assert.Single(_quota.Calls);
+    }
+
+    [Fact]
+    public async Task NotificationAbandoned_OnceThePreviousAlertIsRead_TellsAgain()
+    {
+        var admin = await UserAsync("ad", "AD");
+        var alerts = Alerts(admin.Id);
+
+        await alerts.NotificationAbandonedAsync("queued-1", "Marathon SF");
+        await _notifications.MarkAllReadAsync(admin.Id);
+        _clock.Advance(TimeSpan.FromHours(1));
+        await alerts.NotificationAbandonedAsync("queued-1", "Marathon SF");
+
+        Assert.Equal(2, (await _notifications.ListByUserIdAsync(admin.Id)).Count);
+        Assert.Equal(2, _pushed.Count);
     }
 
     [Fact]

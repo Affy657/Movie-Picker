@@ -18,6 +18,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
     private const string DisplayNameField = "displayName";
     private const string GuestExpiresAtField = UserDocument.GuestExpiresAtElement;
     private const string LastSeenAtField = "lastSeenAt";
+    private const string SuspensionField = "suspension";
     private const string SuspendedAtField = "suspendedAt";
     private const string LastSeenAtUtc = "lastSeenAtUtc";
     private const string UserId = "userId";
@@ -48,11 +49,12 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
         var scope = ScopeOf(query);
         var all = _users.CountDocumentsAsync(scope, cancellationToken: ct);
         var guests = _users.CountDocumentsAsync(AllOf(scope, KindFilter(AdminAccountKind.Guests)), cancellationToken: ct);
+        var suspended = _users.CountDocumentsAsync(AllOf(scope, KindFilter(AdminAccountKind.Suspended)), cancellationToken: ct);
         var page = ReadPageAsync(query, AllOf(scope, KindFilter(query.Kind)), ct);
 
-        await Task.WhenAll(all, guests, page);
+        await Task.WhenAll(all, guests, suspended, page);
 
-        return new AdminAccountPage(await page, await all, await guests);
+        return new AdminAccountPage(await page, await all, await guests, await suspended);
     }
 
     private async Task<IReadOnlyList<AdminAccountSummary>> ReadPageAsync(AdminAccountQuery query, BsonDocument filter, CancellationToken ct)
@@ -106,6 +108,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
     {
         AdminAccountKind.Guests => new BsonDocument(GuestExpiresAtField, new BsonDocument(Ne, BsonNull.Value)),
         AdminAccountKind.Members => new BsonDocument(GuestExpiresAtField, BsonNull.Value),
+        AdminAccountKind.Suspended => new BsonDocument(SuspensionField, new BsonDocument(Ne, BsonNull.Value)),
         _ => []
     };
 
@@ -201,7 +204,7 @@ public sealed class MongoAdminAccountRepository : IAdminAccountRepository
             { GuestExpiresAtField, 1 },
             { CreatedAtField, 1 },
             { LastSeenAtField, 1 },
-            { SuspendedAtField, "$suspension.since" },
+            { SuspendedAtField, "$" + SuspensionField + ".since" },
             { "avatarId", 1 },
             { "avatarPhoto", 1 },
             { "avatarFrame", 1 }
