@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.94.7",
+    "date": "2026-12-23",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "UserDataExportResponse",
+        "fields": [
+          "assistantConnections"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
     "version": "1.94.0",
     "date": "2026-12-23",
     "addedRoutes": [
