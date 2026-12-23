@@ -69,10 +69,10 @@ public sealed class LetterboxdRatingEndpointTests : IClassFixture<MoviePickerApp
 
         public int Calls => _calls;
 
-        public Task<LetterboxdRatingLookup> FindAsync(int id, CancellationToken ct = default)
+        public Task<LetterboxdRatingLookup> FindAsync(LetterboxdRatedFilm film, CancellationToken ct = default)
         {
             Interlocked.Increment(ref _calls);
-            return Task.FromResult(id == tmdbId ? lookup : LetterboxdRatingLookup.NotRated);
+            return Task.FromResult(film.TmdbId == tmdbId ? lookup : LetterboxdRatingLookup.NotRated);
         }
     }
 }

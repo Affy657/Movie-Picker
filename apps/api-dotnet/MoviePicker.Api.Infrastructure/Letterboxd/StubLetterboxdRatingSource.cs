@@ -10,6 +10,6 @@ public sealed class StubLetterboxdRatingSource : ILetterboxdRatingSource
     private static readonly LetterboxdRatingLookup StubFilmRating =
         LetterboxdRatingLookup.Found(new LetterboxdRating(3.87, 12_408, StubFilmPage));
 
-    public Task<LetterboxdRatingLookup> FindAsync(int tmdbId, CancellationToken ct = default) =>
-        Task.FromResult(tmdbId == StubFilmId ? StubFilmRating : LetterboxdRatingLookup.NotRated);
+    public Task<LetterboxdRatingLookup> FindAsync(LetterboxdRatedFilm film, CancellationToken ct = default) =>
+        Task.FromResult(film.TmdbId == StubFilmId ? StubFilmRating : LetterboxdRatingLookup.NotRated);
 }

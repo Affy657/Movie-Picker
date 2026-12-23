@@ -34,63 +34,84 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
         client.DefaultRequestHeaders.UserAgent.ParseAdd("MoviePicker-Api/1.0");
     }
 
-    public async Task<LetterboxdRatingLookup> FindAsync(int tmdbId, CancellationToken ct = default)
+    public async Task<LetterboxdRatingLookup> FindAsync(LetterboxdRatedFilm film, CancellationToken ct = default)
     {
-        if (!await WithinQuotaAsync(ct))
-        {
-            _logger.LogWarning("Letterboxd rating quota spent, lookup of {TmdbId} skipped", tmdbId);
-            return LetterboxdRatingLookup.Unavailable;
-        }
-
         try
         {
-            return await LookUpAsync(tmdbId, ct);
+            return await LookUpAsync(film, ct);
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "Letterboxd rating lookup failed for {TmdbId}", tmdbId);
+            _logger.LogWarning(ex, "Letterboxd rating lookup failed for {TmdbId}", film.TmdbId);
             return LetterboxdRatingLookup.Unavailable;
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "Letterboxd rating lookup timed out for {TmdbId}", tmdbId);
+            _logger.LogWarning(ex, "Letterboxd rating lookup timed out for {TmdbId}", film.TmdbId);
             return LetterboxdRatingLookup.Unavailable;
         }
         catch (Exception ex) when (ex is InvalidDataException or RegexMatchTimeoutException)
         {
-            _logger.LogWarning(ex, "Letterboxd rating page of {TmdbId} could not be read", tmdbId);
+            _logger.LogWarning(ex, "Letterboxd rating page of {TmdbId} could not be read", film.TmdbId);
             return LetterboxdRatingLookup.Unavailable;
         }
     }
 
-    private async Task<LetterboxdRatingLookup> LookUpAsync(int tmdbId, CancellationToken ct)
+    private async Task<LetterboxdRatingLookup> LookUpAsync(LetterboxdRatedFilm film, CancellationToken ct)
     {
-        var lookupUri = new Uri(LetterboxdSite.Root, $"tmdb/{tmdbId.ToString(CultureInfo.InvariantCulture)}/");
-        using var lookup = await _http.GetAsync(lookupUri, ct);
-        if (!LetterboxdSite.IsRedirect(lookup.StatusCode))
-            return AnswerWithoutPage(lookup.StatusCode, tmdbId);
-        if (LetterboxdSite.FilmPageOf(lookupUri, lookup.Headers.Location) is not { } filmUri)
-            return LetterboxdRatingLookup.NotRated;
+        foreach (var slug in LetterboxdFilmSlugs.LikelyFor(film))
+        {
+            var page = await ReadPageAsync(new Uri(LetterboxdSite.Root, $"film/{slug}/"), film.TmdbId, ct);
+            if (page is null)
+                return LetterboxdRatingLookup.Unavailable;
+            if (!IsPageOf(film.TmdbId, page.Html))
+                continue;
 
-        using var film = await _http.GetAsync(filmUri, ct);
-        if (film.StatusCode != HttpStatusCode.OK)
-            return AnswerWithoutPage(film.StatusCode, tmdbId);
-
-        var html = await film.Content.ReadAsStringAsync(ct);
-        var lookupOfPage = LookupIn(html, filmUri.AbsoluteUri);
-        if (!lookupOfPage.IsAnswered)
-            _logger.LogWarning("Letterboxd film page of {TmdbId} carries no readable structured data", tmdbId);
-        return lookupOfPage;
+            var lookup = LookupIn(page.Html, page.Address.AbsoluteUri);
+            if (!lookup.IsAnswered)
+                _logger.LogWarning("Letterboxd film page of {TmdbId} carries no readable structured data", film.TmdbId);
+            return lookup;
+        }
+        return LetterboxdRatingLookup.NotRated;
     }
 
-    private LetterboxdRatingLookup AnswerWithoutPage(HttpStatusCode status, int tmdbId)
+    private async Task<FilmPage?> ReadPageAsync(Uri address, int tmdbId, CancellationToken ct)
     {
-        if (status is HttpStatusCode.OK or HttpStatusCode.NotFound)
-            return LetterboxdRatingLookup.NotRated;
+        using var answer = await GetWithinQuotaAsync(address, tmdbId, ct);
+        if (answer is null)
+            return null;
+        if (!LetterboxdSite.IsRedirect(answer.StatusCode))
+            return await PageInAsync(answer, address, tmdbId, ct);
+        if (LetterboxdSite.FilmPageOf(address, answer.Headers.Location) is not { } moved)
+            return new FilmPage(address, string.Empty);
 
-        _logger.LogWarning("Letterboxd answered {Status} to the rating lookup of {TmdbId}", (int)status, tmdbId);
-        return LetterboxdRatingLookup.Unavailable;
+        using var film = await GetWithinQuotaAsync(moved, tmdbId, ct);
+        return film is null ? null : await PageInAsync(film, moved, tmdbId, ct);
     }
+
+    private async Task<HttpResponseMessage?> GetWithinQuotaAsync(Uri address, int tmdbId, CancellationToken ct)
+    {
+        if (await WithinQuotaAsync(ct))
+            return await _http.GetAsync(address, ct);
+
+        _logger.LogWarning("Letterboxd rating quota spent, lookup of {TmdbId} skipped", tmdbId);
+        return null;
+    }
+
+    private async Task<FilmPage?> PageInAsync(HttpResponseMessage answer, Uri address, int tmdbId, CancellationToken ct)
+    {
+        if (answer.StatusCode == HttpStatusCode.OK)
+            return new FilmPage(address, await answer.Content.ReadAsStringAsync(ct));
+        if (answer.StatusCode == HttpStatusCode.NotFound)
+            return new FilmPage(address, string.Empty);
+
+        _logger.LogWarning("Letterboxd answered {Status} to the rating lookup of {TmdbId}", (int)answer.StatusCode, tmdbId);
+        return null;
+    }
+
+    private static bool IsPageOf(int tmdbId, string html) =>
+        TmdbMovieLink().Matches(html).Any(link =>
+            link.Groups["id"].ValueSpan.SequenceEqual(tmdbId.ToString(CultureInfo.InvariantCulture)));
 
     private static LetterboxdRatingLookup LookupIn(string html, string filmUrl)
     {
@@ -143,6 +164,11 @@ public sealed partial class LetterboxdRatingClient : ILetterboxdRatingSource
         await _quota.TryConsumeAsync(MinuteQuotaScope, LetterboxdSite.QuotaSubject, LookupsPerMinute, TimeSpan.FromMinutes(1), ct)
         && await _quota.TryConsumeAsync(DayQuotaScope, LetterboxdSite.QuotaSubject, LookupsPerDay, TimeSpan.FromDays(1), ct);
 
+    [GeneratedRegex(@"themoviedb\.org/movie/(?<id>[0-9]+)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex TmdbMovieLink();
+
     [GeneratedRegex("""<script type="application/ld\+json">(?<json>.*?)</script>""", RegexOptions.Singleline | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex StructuredData();
+
+    private sealed record FilmPage(Uri Address, string Html);
 }
