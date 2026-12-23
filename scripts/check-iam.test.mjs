@@ -38,6 +38,11 @@ const state = {
       role: 'roles/secretmanager.secretAccessor',
       member: BACKUP,
     }),
+    member('google_kms_crypto_key_iam_member', {
+      crypto_key_id: `projects/${PROJECT}/locations/europe-west1/keyRings/ring/cryptoKeys/master`,
+      role: 'roles/cloudkms.cryptoKeyDecrypter',
+      member: BACKUP,
+    }),
     { mode: 'data', type: 'google_project_iam_member', instances: [] },
   ],
 };

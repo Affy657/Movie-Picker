@@ -12,6 +12,7 @@ using MoviePicker.Api.Infrastructure;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Infrastructure.Posters;
 using MoviePicker.Api.Infrastructure.Push;
+using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Infrastructure.Tmdb;
 using MoviePicker.Api.Infrastructure.Web;
 using Xunit;
@@ -95,6 +96,7 @@ public sealed class OutboundClientsResilienceTests
         nameof(IEmailSender),
         WebPushSender.HttpClientName,
         nameof(IServiceObjectiveSource),
+        CloudKmsMasterKeyDecrypter.HttpClientName,
     ];
 
     [Theory]

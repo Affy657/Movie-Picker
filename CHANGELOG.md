@@ -8,6 +8,8 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+## [1.93.0] - 2026-12-23
+
 ### Added
 
 - **Changer d’adresse e-mail** : dans Paramètres / Connexion et sécurité, demandez une nouvelle adresse et ouvrez le lien reçu dans cette boîte. L’ancienne reste en place jusque-là, puis elle est prévenue du changement.
@@ -2096,7 +2098,8 @@ Première version de production complète.
 
 - Prototype initial (MVP) : création de soirée, proposition de films (recherche TMDB), vote, roue de tirage, front React, API Node / Express.
 
-[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.92.1...HEAD
+[Non publié]: https://github.com/Affy657/Movie-Picker/compare/v1.93.0...HEAD
+[1.93.0]: https://github.com/Affy657/Movie-Picker/compare/v1.92.1...v1.93.0
 [1.92.1]: https://github.com/Affy657/Movie-Picker/compare/v1.92.0...v1.92.1
 [1.92.0]: https://github.com/Affy657/Movie-Picker/compare/v1.91.3...v1.92.0
 [1.91.3]: https://github.com/Affy657/Movie-Picker/compare/v1.91.2...v1.91.3

@@ -1,6 +1,6 @@
 /**
  * Reads every IAM binding of the project and of the resources Terraform grants (the two buckets,
- * the secrets, the service accounts, the image repository, the Cloud Run services) and reports
+ * the secrets, the encryption keys, the service accounts, the image repository, the Cloud Run services) and reports
  * any binding that `infra/terraform` does not describe. Terraform binds members one by one
  * (`google_*_iam_member`), so a binding added by hand, or left over from before a resource was
  * described, is invisible to `terraform plan`: on 2026-09-20 the default Compute account still
@@ -47,10 +47,16 @@ function lastSegment(path) {
   return String(path).split('/').pop();
 }
 
+function keyLabel(path) {
+  const [, ring, key] = /\/keyRings\/([^/]+)\/cryptoKeys\/([^/]+)$/.exec(String(path)) ?? [];
+  return `encryption key ${ring}/${key}`;
+}
+
 const STATE_MEMBER_RESOURCES = {
   google_project_iam_member: () => 'project',
   google_storage_bucket_iam_member: (a) => `bucket ${String(a.bucket).replace(/^b\//, '')}`,
   google_secret_manager_secret_iam_member: (a) => `secret ${lastSegment(a.secret_id)}`,
+  google_kms_crypto_key_iam_member: (a) => keyLabel(a.crypto_key_id),
   google_service_account_iam_member: (a) => `service account ${lastSegment(a.service_account_id)}`,
   google_artifact_registry_repository_iam_member: (a) =>
     `image repository ${lastSegment(a.repository)}`,
@@ -180,6 +186,34 @@ function secretFindings(projectId, context) {
   return findings;
 }
 
+function encryptionKeyFindings(projectId, context) {
+  const location = ['--location', REGION, '--project', projectId];
+  const rings = gcloudJson(['kms', 'keyrings', 'list', ...location]) ?? [];
+  return rings.flatMap((ring) => {
+    const ringId = lastSegment(ring.name);
+    const ringPolicy = gcloudJson(['kms', 'keyrings', 'get-iam-policy', ringId, ...location]);
+    const keys = gcloudJson(['kms', 'keys', 'list', '--keyring', ringId, ...location]) ?? [];
+    return [
+      ...reviewBindings(`key ring ${ringId}`, ringPolicy.bindings, context),
+      ...keys.flatMap((key) =>
+        reviewBindings(
+          keyLabel(key.name),
+          gcloudJson([
+            'kms',
+            'keys',
+            'get-iam-policy',
+            lastSegment(key.name),
+            '--keyring',
+            ringId,
+            ...location,
+          ]).bindings,
+          context
+        )
+      ),
+    ];
+  });
+}
+
 function serviceAccountFindings(projectId, context) {
   const findings = [];
   for (const account of gcloudJson(['iam', 'service-accounts', 'list', '--project', projectId]) ??
@@ -235,6 +269,7 @@ function main() {
       )
     ),
     ...secretFindings(projectId, context),
+    ...encryptionKeyFindings(projectId, context),
     ...serviceAccountFindings(projectId, context),
     ...reviewBindings(
       `image repository ${IMAGE_REPOSITORY}`,
