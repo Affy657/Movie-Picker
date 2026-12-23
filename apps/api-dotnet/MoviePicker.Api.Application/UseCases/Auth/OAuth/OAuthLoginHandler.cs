@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.Shared;
+using MoviePicker.Api.Domain;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 
@@ -13,8 +14,6 @@ namespace MoviePicker.Api.Application.UseCases.Auth.OAuth;
 
 public sealed class OAuthLoginHandler : IOAuthLoginHandler
 {
-    public static readonly DateTimeOffset AddressConfirmationRequiredSince = new(2026, 11, 26, 12, 0, 0, TimeSpan.Zero);
-
     private readonly IUserRepository _users;
     private readonly IOAuthProfilePhotoImporter _photoImporter;
     private readonly IAuthSessionInvalidator _sessions;
@@ -126,7 +125,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
 
     private static bool CanBeTakenOverBy(User occupied, ExternalLoginInfo info) =>
         occupied.EmailVerifiedAt is null
-        && occupied.CreatedAt >= AddressConfirmationRequiredSince
+        && occupied.CreatedAt >= AddressConfirmation.RequiredSince
         && !occupied.UnlinkedIdentities.Any(u => u.Provider == info.Provider && u.Subject == info.Subject);
 
     private async Task<User> ConfirmVouchedAddressAsync(User user, ExternalLoginInfo info, CancellationToken ct)

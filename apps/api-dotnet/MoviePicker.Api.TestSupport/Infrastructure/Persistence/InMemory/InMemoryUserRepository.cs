@@ -87,6 +87,14 @@ public sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<User>> ListUnconfirmedWithIdentityAsync(CancellationToken ct = default)
+    {
+        IReadOnlyList<User> result = _byId.Values
+            .Where(u => !u.IsGuest && u.EmailVerifiedAt is null && u.Identities.Count > 0)
+            .ToList();
+        return Task.FromResult(result);
+    }
+
     public Task<IReadOnlyList<User>> ListMissingHandleAsync(CancellationToken ct = default)
     {
         IReadOnlyList<User> result = _byId.Values

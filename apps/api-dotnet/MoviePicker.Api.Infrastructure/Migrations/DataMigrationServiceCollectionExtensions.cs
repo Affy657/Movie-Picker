@@ -15,6 +15,7 @@ public static class DataMigrationServiceCollectionExtensions
         services.AddScoped<IDataMigration, RewriteLegacyPosterPathsMigration>();
         services.AddScoped<IDataMigration, ConfirmProviderVouchedAddressesMigration>();
         services.AddScoped<IDataMigration, SealAccountEmailsMigration>();
+        services.AddScoped<IDataMigration, ConfirmGmailAddressesLinkedToGoogleMigration>();
         services.AddHostedService<DataMigrationRunner>();
         return services;
     }

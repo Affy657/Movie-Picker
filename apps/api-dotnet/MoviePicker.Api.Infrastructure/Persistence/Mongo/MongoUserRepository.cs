@@ -152,6 +152,16 @@ public sealed class MongoUserRepository : IUserRepository
         return await ReadAsync(docs, ct);
     }
 
+    public async Task<IReadOnlyList<User>> ListUnconfirmedWithIdentityAsync(CancellationToken ct = default)
+    {
+        var filter = Builders<UserDocument>.Filter.And(
+            Builders<UserDocument>.Filter.Eq(x => x.GuestExpiresAt, null),
+            Builders<UserDocument>.Filter.Eq(x => x.EmailVerifiedAt, null),
+            Builders<UserDocument>.Filter.SizeGt(x => x.Identities, 0));
+        var docs = await _collection.Find(filter).ToListAsync(ct);
+        return await ReadAsync(docs, ct);
+    }
+
     public async Task<IReadOnlyList<User>> SearchPublicAsync(string query, int limit, CancellationToken ct = default)
     {
         var normalized = UserSearchPolicy.Normalize(query);
