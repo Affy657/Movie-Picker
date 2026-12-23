@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { REDACTED_QUERY_VALUE, redactSensitiveUrl } from '@/shared/utils/sensitiveUrl';
 
 describe('redactSensitiveUrl', () => {
-  it('masks the reset token, the host token and the API key, whatever their case', () => {
+  it('masks the reset token and the API key, whatever their case', () => {
     expect(redactSensitiveUrl('https://www.movie-picker.fr/reset?token=abc123')).toBe(
       `https://www.movie-picker.fr/reset?token=${REDACTED_QUERY_VALUE}`
     );
-    expect(redactSensitiveUrl('/e/Ab3dE_9xYz?Host=secret&tab=movies')).toBe(
-      `/e/Ab3dE_9xYz?Host=${REDACTED_QUERY_VALUE}&tab=movies`
+    expect(redactSensitiveUrl('/reset?Token=secret&lang=fr')).toBe(
+      `/reset?Token=${REDACTED_QUERY_VALUE}&lang=fr`
     );
     expect(redactSensitiveUrl('/x?api_key=k&token=t')).toBe(
       `/x?api_key=${REDACTED_QUERY_VALUE}&token=${REDACTED_QUERY_VALUE}`
@@ -33,8 +33,8 @@ describe('redactSensitiveUrl', () => {
     expect(redactSensitiveUrl('/reset?to%6Ben=abc123')).toBe(
       `/reset?to%6Ben=${REDACTED_QUERY_VALUE}`
     );
-    expect(redactSensitiveUrl('/e/Ab3dE_9xYz?%68%6F%73%74=secret&tab=movies')).toBe(
-      `/e/Ab3dE_9xYz?%68%6F%73%74=${REDACTED_QUERY_VALUE}&tab=movies`
+    expect(redactSensitiveUrl('/e/Ab3dE_9xYz?%72evenir=tok_1&tab=movies')).toBe(
+      `/e/Ab3dE_9xYz?%72evenir=${REDACTED_QUERY_VALUE}&tab=movies`
     );
     expect(redactSensitiveUrl('/x?API%5FKEY=k')).toBe(`/x?API%5FKEY=${REDACTED_QUERY_VALUE}`);
   });

@@ -124,7 +124,7 @@ describe('token redaction', () => {
       name: '/reset?token=abc123',
       is_segment: true,
       attributes: {
-        'url.full': 'https://api.movie-picker.fr/api/v1/x?host=secret',
+        'url.full': 'https://api.movie-picker.fr/api/v1/x?revenir=secret',
         'http.request.header.referer': 'https://www.movie-picker.fr/reset?token=abc123',
         'http.method': 'GET',
         'http.response.status_code': 200,
@@ -135,7 +135,7 @@ describe('token redaction', () => {
 
     expect(prepared.name).toBe('/reset?token=***');
     expect(prepared.attributes).toEqual({
-      'url.full': 'https://api.movie-picker.fr/api/v1/x?host=***',
+      'url.full': 'https://api.movie-picker.fr/api/v1/x?revenir=***',
       'http.request.header.referer': 'https://www.movie-picker.fr/reset?token=***',
       'http.method': 'GET',
       'http.response.status_code': 200,
@@ -152,7 +152,7 @@ describe('token redaction', () => {
       type: 'http',
       data: {
         method: 'GET',
-        url: 'https://api.movie-picker.fr/api/v1/events/slug/Ab3dE_9xYz?host=secret',
+        url: 'https://api.movie-picker.fr/api/v1/events/slug/Ab3dE_9xYz?revenir=secret',
         status_code: 200,
       },
     };
@@ -164,7 +164,7 @@ describe('token redaction', () => {
     });
     expect(prepareBreadcrumb(request).data).toEqual({
       method: 'GET',
-      url: 'https://api.movie-picker.fr/api/v1/events/slug/Ab3dE_9xYz?host=***',
+      url: 'https://api.movie-picker.fr/api/v1/events/slug/Ab3dE_9xYz?revenir=***',
       status_code: 200,
     });
   });

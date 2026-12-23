@@ -214,7 +214,7 @@ public sealed class SentryBeforeSendTests
     [InlineData("True-Client-IP", "203.0.113.7")]
     [InlineData("Cookie", "mp_session=SECRET")]
     [InlineData("Authorization", "Bearer SECRET")]
-    [InlineData("Referer", "https://movie-picker.fr/soiree/abc?host=SECRET")]
+    [InlineData("Referer", "https://movie-picker.fr/soiree/abc?revenir=SECRET")]
     [InlineData("X-Some-Proxy-Header", "203.0.113.7")]
     public void Prepare_DropsEveryHeaderOutsideTheAllowlist(string headerName, string headerValue)
     {
