@@ -118,6 +118,18 @@ public sealed class PublicListHandlersTests
     }
 
     [Fact]
+    public async Task Get_APublicListOfASuspendedMember_StaysReadable()
+    {
+        await _kit.PeopleAsync();
+        var created = await _kit.ListAsync("Hitchcock", tmdbIds: [567, 539]);
+        await _kit.SuspendAsync(Creator);
+
+        var list = await GetAsync(created.Id, viewerId: Viewer);
+
+        Assert.Equal(("Hitchcock", 2, "Léa"), (list.Name, list.ItemCount, list.Creator.DisplayName));
+    }
+
+    [Fact]
     public async Task Get_APrivateList_IsNotFound_EvenForItsCreator()
     {
         await _kit.PeopleAsync();

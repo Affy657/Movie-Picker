@@ -6,13 +6,13 @@ namespace MoviePicker.Api.Application.UseCases.Profile;
 
 public sealed class GetPublicProfileHandler : IGetPublicProfileHandler
 {
-    private readonly IUserRepository _users;
+    private readonly ShownProfiles _profiles;
     private readonly IFollowRepository _follows;
     private readonly IWatchlistRepository _watchlist;
 
-    public GetPublicProfileHandler(IUserRepository users, IFollowRepository follows, IWatchlistRepository watchlist)
+    public GetPublicProfileHandler(ShownProfiles profiles, IFollowRepository follows, IWatchlistRepository watchlist)
     {
-        _users = users;
+        _profiles = profiles;
         _follows = follows;
         _watchlist = watchlist;
     }
@@ -20,7 +20,7 @@ public sealed class GetPublicProfileHandler : IGetPublicProfileHandler
     public async Task<PublicProfileResponse> HandleAsync(
         string handle, string? currentUserId = null, CancellationToken ct = default)
     {
-        var user = await PublicProfileGuard.RequirePublicUserAsync(_users, handle, ct);
+        var user = await _profiles.RequireAsync(handle, currentUserId, ct);
 
         var countsTask = _follows.GetCountsAsync(user.Id, ct);
         var followedByMeTask = IsFollowedByMeAsync(user, currentUserId, ct);

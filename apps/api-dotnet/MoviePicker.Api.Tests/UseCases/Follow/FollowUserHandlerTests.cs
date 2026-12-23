@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Follow;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using Xunit;
 
@@ -61,6 +62,15 @@ public sealed class FollowUserHandlerTests
             .ReturnsAsync(Target(id: CurrentUserId));
 
         await Assert.ThrowsAsync<BadRequestException>(() => _sut.HandleAsync(CurrentUserId, "alice"));
+    }
+
+    [Fact]
+    public async Task HandleAsync_SuspendedMember_Throws()
+    {
+        _users.Setup(u => u.GetByHandleAsync("alice", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Target() with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
+
+        await Assert.ThrowsAsync<NotFoundException>(() => _sut.HandleAsync(CurrentUserId, "alice"));
     }
 
     [Fact]

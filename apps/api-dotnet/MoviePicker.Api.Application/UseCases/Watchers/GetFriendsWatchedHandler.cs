@@ -39,7 +39,7 @@ public sealed class GetFriendsWatchedHandler : IGetFriendsWatchedHandler
             return new FriendsWatchedResponse();
 
         var sharing = (await _users.ListByIdsAsync(friendIds, ct))
-            .Where(user => user.IsProfilePublic && user.IsWatchedPublic && !string.IsNullOrEmpty(user.Handle))
+            .Where(user => user.IsProfileShown && user.IsWatchedPublic && !string.IsNullOrEmpty(user.Handle))
             .ToDictionary(user => user.Id, StringComparer.Ordinal);
         var watches = await _watchers.ListAsync(sharing.Keys, [new MovieListTitle(tmdbId, mediaType)], ct);
 

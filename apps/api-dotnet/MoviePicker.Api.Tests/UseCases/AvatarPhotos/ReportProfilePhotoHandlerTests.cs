@@ -2,11 +2,13 @@ using Moq;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.AvatarPhotos;
+using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Logging;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.AvatarPhotos;
@@ -31,7 +33,7 @@ public sealed class ReportProfilePhotoHandlerTests
 
     public ReportProfilePhotoHandlerTests()
     {
-        _sut = new ReportProfilePhotoHandler(_users, _reports, _alerts.Object, new FixedClock(Now), _logs);
+        _sut = new ReportProfilePhotoHandler(new ShownProfiles(_users, new ListedAdmins([])), _reports, _alerts.Object, new FixedClock(Now), _logs);
     }
 
     private static string Key(char letter) => new(letter, 32);

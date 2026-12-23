@@ -42,7 +42,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     }
 
     private static UserCard ToCard(User user) =>
-        new(user.Id, user.DisplayedAvatarId, user.Handle, user.IsProfilePublic, user.DisplayName, user.AccentColor, user.AvatarFrame);
+        new(user.Id, user.DisplayedAvatarId, user.Handle, user.IsProfilePublic, user.DisplayName, user.AccentColor, user.AvatarFrame, user.Suspension is not null);
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
@@ -102,7 +102,7 @@ public sealed class InMemoryUserRepository : IUserRepository
             return Task.FromResult<IReadOnlyList<User>>([]);
 
         IReadOnlyList<User> result = _byId.Values
-            .Where(u => u.IsProfilePublic
+            .Where(u => u.IsProfileShown
                 && !string.IsNullOrEmpty(u.Handle)
                 && (UserSearchPolicy.Contains(u.DisplayName, normalized)
                     || UserSearchPolicy.Contains(u.Handle, normalized)))
@@ -300,7 +300,7 @@ public sealed class InMemoryUserRepository : IUserRepository
     public Task<IReadOnlyList<PublicProfileRef>> ListPublicProfilesAsync(int limit, CancellationToken ct = default)
     {
         IReadOnlyList<PublicProfileRef> result = _byId.Values
-            .Where(u => u.IsProfilePublic && !string.IsNullOrWhiteSpace(u.Handle))
+            .Where(u => u.IsProfileShown && !string.IsNullOrWhiteSpace(u.Handle))
             .OrderByDescending(u => u.UpdatedAt)
             .Take(limit > 0 ? limit : int.MaxValue)
             .Select(PublicProfileRef.Of)
