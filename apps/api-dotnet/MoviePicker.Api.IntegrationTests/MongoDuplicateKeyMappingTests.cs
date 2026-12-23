@@ -5,6 +5,7 @@ using MoviePicker.Api.Application.Avatars;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Admin;
+using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.OAuth;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -249,8 +250,7 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
         var loser = new OAuthLoginHandler(
             new RaceLosingUsers(users, null),
             new NoPhotoImporter(),
-            scope.ServiceProvider.GetRequiredService<IAuthSessionInvalidator>(),
-            scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>(),
+            scope.ServiceProvider.GetRequiredService<AccountAccessRevocation>(),
             scope.ServiceProvider.GetRequiredService<IAdminDirectory>(),
             TimeProvider.System,
             NullLogger<OAuthLoginHandler>.Instance,
@@ -277,8 +277,7 @@ public sealed class MongoDuplicateKeyMappingTests : IClassFixture<MoviePickerApp
         var loser = new OAuthLoginHandler(
             new RaceLosingUsers(users, readBeforeTheWinner),
             new NoPhotoImporter(),
-            scope.ServiceProvider.GetRequiredService<IAuthSessionInvalidator>(),
-            scope.ServiceProvider.GetRequiredService<IPushSubscriptionRepository>(),
+            scope.ServiceProvider.GetRequiredService<AccountAccessRevocation>(),
             scope.ServiceProvider.GetRequiredService<IAdminDirectory>(),
             TimeProvider.System,
             NullLogger<OAuthLoginHandler>.Instance,

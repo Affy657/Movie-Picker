@@ -558,6 +558,48 @@ public sealed class AuthControllerTests
         Assert.Equal($"{WebBase}/settings/integrations?{expectedQuery}", redirect.Url);
     }
 
+    private static AuthController GuestController(DateTimeOffset joinedAt, IAuthenticationService? authentication = null) =>
+        new AuthController().WithContext(
+            ControllerTestHelpers.AuthenticatedUser("guest-1", "Guest", RecentAuthentication.ClaimFor(joinedAt), GuestPrincipal.Claim()),
+            authentication);
+
+    [Fact]
+    public void OAuthStart_GuestWhoJoinedLongAgo_ChallengesTheProviderLikeAVisitor()
+    {
+        var result = GuestController(Now - RecentAuthentication.Window - TimeSpan.FromMinutes(1))
+            .OAuthStart("google", "/events/movie-night", GoogleEnabled(), Options(), Clock);
+
+        Assert.IsType<ChallengeResult>(result);
+    }
+
+    [Fact]
+    public async Task OAuthCallback_Guest_SignsInInsteadOfLinkingTheIdentityToTheGuest()
+    {
+        var linkHandler = new Mock<IOAuthLinkHandler>();
+        var loginHandler = new Mock<IOAuthLoginHandler>();
+        loginHandler
+            .Setup(h => h.HandleAsync(It.IsAny<ExternalLoginInfo>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new OAuthOutcome { Kind = OAuthOutcomeKind.PasswordAccountRequiresManualLink });
+        var controller = GuestController(Now.AddMinutes(-2), ExternalSignIn().Object);
+
+        var result = await controller.OAuthCallback(
+            "google",
+            loginHandler.Object,
+            linkHandler.Object,
+            Mock.Of<IUsageRecorder>(),
+            GoogleEnabled(),
+            Options(),
+            Sealer,
+            Clock,
+            NullLogger<AuthController>.Instance,
+            ControllerTestHelpers.CurrentUserOf(controller),
+            CancellationToken.None);
+
+        var redirect = Assert.IsType<RedirectResult>(result);
+        Assert.StartsWith($"{WebBase}/login?oauthError=account_exists", redirect.Url);
+        linkHandler.VerifyNoOtherCalls();
+    }
+
     private static Task<IActionResult> SignInCallback(IOAuthLoginHandler loginHandler) =>
         new AuthController().WithContext(authentication: ExternalSignIn().Object).OAuthCallback(
             "google",
