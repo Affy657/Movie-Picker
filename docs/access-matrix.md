@@ -110,6 +110,9 @@ Ces routes ne prennent l'identifiant d'aucun compte : elles agissent sur celui d
 | `GET /api/v1/auth/me/export` | | 401 | 403 | oui | oui |
 | `DELETE /api/v1/auth/me` | | 401 | 403 | oui | oui |
 | `POST /api/v1/auth/me/email-verification` | | 401 | 403 | oui | oui |
+| `POST /api/v1/auth/me/email-change` | | 401 | 403 | oui | oui |
+| `POST /api/v1/auth/me/email-change/resend` | | 401 | 403 | oui | oui |
+| `DELETE /api/v1/auth/me/email-change` | | 401 | 403 | oui | oui |
 | `POST /api/v1/idea-suggestions` | | 401 | 403 | oui | oui |
 | `POST /api/v1/letterboxd/sync` | | 401 | 403 | oui | oui |
 | `POST /api/v1/letterboxd/confirm` | | 401 | 403 | oui | oui |

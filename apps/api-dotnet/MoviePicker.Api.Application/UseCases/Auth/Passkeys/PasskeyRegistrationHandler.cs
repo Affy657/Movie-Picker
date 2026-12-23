@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Application.UseCases.Shared;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
@@ -34,6 +35,7 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
     private readonly IPasskeyCeremony _ceremony;
     private readonly PasskeyCeremonyTokens _tokens;
     private readonly AdminPasskeyChanges _adminPasskeys;
+    private readonly ISecurityAlertMailer _securityAlerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<PasskeyRegistrationHandler> _logger;
 
@@ -43,6 +45,7 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         IPasskeyCeremony ceremony,
         PasskeyCeremonyTokens tokens,
         AdminPasskeyChanges adminPasskeys,
+        ISecurityAlertMailer securityAlerts,
         TimeProvider clock,
         ILogger<PasskeyRegistrationHandler> logger)
     {
@@ -51,6 +54,7 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
         _ceremony = ceremony;
         _tokens = tokens;
         _adminPasskeys = adminPasskeys;
+        _securityAlerts = securityAlerts;
         _clock = clock;
         _logger = logger;
     }
@@ -116,6 +120,9 @@ public sealed class PasskeyRegistrationHandler : IPasskeyRegistrationHandler
                 UpdatedAt = now
             }, token),
             ct);
+
+        if (!_adminPasskeys.IsAdmin(user))
+            await _securityAlerts.SendAsync(user, SecurityAlert.PasskeyAdded, passkey, ct);
 
         _logger.LogInformation(
             "Passkey added for {UserId} ({Authenticator})",

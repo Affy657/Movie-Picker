@@ -7,6 +7,7 @@ using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Admin;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
 using MoviePicker.Api.Application.UseCases.Auth.PasswordReset;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Admin;
 using MoviePicker.Api.Domain.Entities;
@@ -65,7 +66,8 @@ public sealed class ConfirmPasswordResetHandlerTests
         TimeProvider clock,
         IPushSubscriptionRepository? pushSubscriptions = null,
         AdminPasskeyChanges? adminPasskeys = null,
-        ILogger<ConfirmPasswordResetHandler>? logger = null) =>
+        ILogger<ConfirmPasswordResetHandler>? logger = null,
+        RecordingSecurityAlerts? alerts = null) =>
         new(
             users,
             tokens,
@@ -73,6 +75,7 @@ public sealed class ConfirmPasswordResetHandlerTests
             sessions,
             pushSubscriptions ?? new Mock<IPushSubscriptionRepository>().Object,
             adminPasskeys ?? new AdminGuard([]).Changes(clock),
+            alerts ?? new RecordingSecurityAlerts(),
             clock,
             logger ?? NullLogger<ConfirmPasswordResetHandler>.Instance);
 
@@ -107,7 +110,7 @@ public sealed class ConfirmPasswordResetHandlerTests
 
     private sealed record AdminResetRun(User Updated, List<string> WritesOutsideTheUnitOfWork, Mock<IAuthSessionInvalidator> Sessions);
 
-    private static async Task<AdminResetRun> ResetAdministratorAsync(User admin, AdminGuard guard)
+    private static async Task<AdminResetRun> ResetAdministratorAsync(User admin, AdminGuard guard, RecordingSecurityAlerts? alerts = null)
     {
         var clock = new FakeTimeProvider(TestEpoch);
         var hash = PasswordResetTokenFactory.Hash(PlainToken);
@@ -175,7 +178,7 @@ public sealed class ConfirmPasswordResetHandlerTests
         Assert.Equal(admin.Id, entry.TargetUserId);
         var alert = Assert.Single(guard.Sent);
         Assert.Equal(admin.Email, alert.ToEmail);
-        Assert.Equal(ServerCopy.AdminPasskeyEmail.ResetSubject, alert.Subject);
+        Assert.Equal("Mot de passe réinitialisé sur votre compte administrateur", alert.Subject);
         Assert.Equal(AdminPasskeyChanges.ResetEmailTag, alert.Tag);
     }
 
@@ -322,7 +325,7 @@ public sealed class ConfirmPasswordResetHandlerTests
     public async Task HandleAsync_HappyPath_HashesNewPasswordAndUpdatesUser()
     {
         var clock = new FakeTimeProvider(TestEpoch);
-        var user = SampleUser();
+        var user = SampleUser() with { PendingEmail = "someone-else@example.com" };
         var hash = PasswordResetTokenFactory.Hash(PlainToken);
         var stored = new PasswordResetToken
         {
@@ -358,7 +361,8 @@ public sealed class ConfirmPasswordResetHandlerTests
         var sessions = new Mock<IAuthSessionInvalidator>();
         sessions.Setup(x => x.InvalidateAllForUserAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(2L);
 
-        var handler = CreateHandler(users.Object, tokens.Object, hasher.Object, sessions.Object, clock);
+        var alerts = new RecordingSecurityAlerts();
+        var handler = CreateHandler(users.Object, tokens.Object, hasher.Object, sessions.Object, clock, alerts: alerts);
 
         await handler.HandleAsync(new PasswordResetConfirmRequest { Token = PlainToken, NewPassword = "abcd1234" });
 
@@ -366,6 +370,8 @@ public sealed class ConfirmPasswordResetHandlerTests
         Assert.NotNull(capturedUpdate);
         Assert.Equal("NEW_HASH_FROM_HASHER", capturedUpdate!.PasswordHash);
         Assert.Equal(TestEpoch, capturedUpdate.UpdatedAt);
+        Assert.Null(capturedUpdate.PendingEmail);
+        Assert.Equal([new SentSecurityAlert(user.Id, SecurityAlert.PasswordChanged, null)], alerts.Sent);
     }
 
     [Fact]

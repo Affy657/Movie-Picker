@@ -26,7 +26,8 @@ public enum UserNotificationType
     YearReview = 20,
     StreamingArrival = 21,
     PhotoReported = 22,
-    AccountCreated = 23
+    AccountCreated = 23,
+    ModerationEmailFailed = 24
 }
 
 public sealed record UserNotification

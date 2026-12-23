@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using MoviePicker.Api.Application.DTOs;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Domain.TwoFactor;
+using MoviePicker.Api.Tests.Builders;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Auth.TwoFactor;
@@ -12,7 +14,7 @@ public sealed class ManageTwoFactorHandlerTests
     private readonly TwoFactorTestKit _kit = new();
 
     private DisableTwoFactorHandler Disable() =>
-        new(_kit.Users, _kit.CodeCheck(), _kit.Clock, NullLogger<DisableTwoFactorHandler>.Instance);
+        new(_kit.Users, _kit.CodeCheck(), _kit.Alerts, _kit.Clock, NullLogger<DisableTwoFactorHandler>.Instance);
 
     private RegenerateBackupCodesHandler Regenerate() => new(_kit.Users, _kit.CodeCheck(), _kit.Clock);
 
@@ -26,6 +28,7 @@ public sealed class ManageTwoFactorHandlerTests
         await Disable().HandleAsync(TwoFactorTestKit.UserId, Code(_kit.CurrentCode()));
 
         Assert.Null(await _kit.StoredSettingsAsync());
+        Assert.Equal([new SentSecurityAlert(TwoFactorTestKit.UserId, SecurityAlert.TwoFactorDisabled, null)], _kit.Alerts.Sent);
     }
 
     [Fact]
@@ -47,6 +50,7 @@ public sealed class ManageTwoFactorHandlerTests
 
         Assert.Equal(ErrorCodes.TwoFactorCodeInvalid, ex.Reason);
         Assert.NotNull(await _kit.StoredSettingsAsync());
+        Assert.Empty(_kit.Alerts.Sent);
     }
 
     [Fact]

@@ -17,6 +17,10 @@ public sealed class EmailVerificationTokenDocument
     [BsonElement("tokenHash")]
     public string TokenHash { get; set; } = string.Empty;
 
+    [BsonElement("newAddressHash")]
+    [BsonIgnoreIfNull]
+    public string? NewAddressHash { get; set; }
+
     [BsonElement("expiresAtUtc")]
     public DateTime ExpiresAtUtc { get; set; }
 
@@ -32,6 +36,7 @@ public sealed class EmailVerificationTokenDocument
         Id = string.IsNullOrEmpty(token.Id) ? ObjectId.GenerateNewId().ToString() : token.Id,
         UserId = token.UserId,
         TokenHash = token.TokenHash,
+        NewAddressHash = token.NewAddressHash,
         ExpiresAtUtc = token.ExpiresAtUtc.UtcDateTime,
         ConsumedAt = token.ConsumedAt?.UtcDateTime,
         CreatedAt = token.CreatedAt.UtcDateTime
@@ -42,6 +47,7 @@ public sealed class EmailVerificationTokenDocument
         Id = Id,
         UserId = UserId,
         TokenHash = TokenHash,
+        NewAddressHash = NewAddressHash,
         ExpiresAtUtc = new DateTimeOffset(ExpiresAtUtc, TimeSpan.Zero),
         ConsumedAt = ConsumedAt is { } consumed ? new DateTimeOffset(consumed, TimeSpan.Zero) : null,
         CreatedAt = new DateTimeOffset(CreatedAt, TimeSpan.Zero)

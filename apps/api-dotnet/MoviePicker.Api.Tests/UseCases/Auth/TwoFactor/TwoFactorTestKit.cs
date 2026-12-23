@@ -21,6 +21,7 @@ internal sealed class TwoFactorTestKit
     public MovableClock Clock { get; } = new(new DateTimeOffset(2026, 11, 27, 9, 0, 0, TimeSpan.Zero));
     public InMemoryUserRepository Users { get; } = new();
     public Mock<IPasswordHasher> Hasher { get; } = new();
+    public RecordingSecurityAlerts Alerts { get; } = new();
     public InMemoryRateLimitCounterStore Counters { get; }
     public DataProtectionSecretSealer Sealer { get; }
 
