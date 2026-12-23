@@ -32,9 +32,30 @@ public sealed class GetAdminUsageHandler : IGetAdminUsageHandler
             Days = days,
             HasCounts = source.Counts.Count > 0,
             Accounts = new AdminAccountsFigures { Total = source.AccountsTotal, CreatedInPeriod = source.AccountsCreated },
-            Events = new AdminEventsFigures { CreatedInPeriod = source.EventsCreated, FinishedInPeriod = source.EventsFinished },
-            Arrivals = new AdminPeopleFigures { Count = source.Arrivals, People = source.ArrivingPeople },
-            Ratings = new AdminPeopleFigures { Count = source.Ratings, People = source.Raters },
+            Members = new AdminMembersFigures
+            {
+                ActiveInPeriod = source.Members.Active,
+                CreatedInPeriod = source.Members.Created,
+                CreatedInPreviousPeriod = source.Previous.MembersCreated
+            },
+            Events = new AdminEventsFigures
+            {
+                CreatedInPeriod = source.EventsCreated,
+                CreatedInPreviousPeriod = source.Previous.EventsCreated,
+                FinishedInPeriod = source.EventsFinished
+            },
+            Arrivals = new AdminPeopleFigures
+            {
+                Count = source.Arrivals,
+                PreviousCount = source.Previous.Arrivals,
+                People = source.ArrivingPeople
+            },
+            Ratings = new AdminPeopleFigures
+            {
+                Count = source.Ratings,
+                PreviousCount = source.Previous.Ratings,
+                People = source.Raters
+            },
             Funnel = UsageFunnel.From(source.Counts).Select(AdminFunnelStepResponse.From).ToList()
         };
     }

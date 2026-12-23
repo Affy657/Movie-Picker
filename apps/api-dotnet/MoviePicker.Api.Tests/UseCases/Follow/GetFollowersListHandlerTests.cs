@@ -1,8 +1,11 @@
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Follow;
+using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
+using MoviePicker.Api.Domain.Moderation;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Follow;
@@ -15,7 +18,7 @@ public sealed class GetFollowersListHandlerTests
 
     public GetFollowersListHandlerTests()
     {
-        _sut = new GetFollowersListHandler(_follows.Object, _users.Object);
+        _sut = new GetFollowersListHandler(new ShownProfiles(_users.Object, new ListedAdmins([])), _follows.Object, _users.Object);
     }
 
     private static User U(string id, string handle) => new() { Id = id, Handle = handle, DisplayName = handle, IsProfilePublic = true };
@@ -101,6 +104,23 @@ public sealed class GetFollowersListHandlerTests
 
         Assert.Equal(["carla"], anonymous.Items.Select(i => i.Handle));
         Assert.Equal(["carla", "reader"], reader.Items.Select(i => i.Handle));
+    }
+
+    [Fact]
+    public async Task HandleAsync_LeavesSuspendedMembersOut()
+    {
+        _users.Setup(u => u.GetByHandleAsync("alice", It.IsAny<CancellationToken>())).ReturnsAsync(U("target", "alice"));
+        _follows.Setup(f => f.GetFollowerIdsAsync("target", It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(["u1", "u2"]);
+        _users.Setup(u => u.ListByIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([
+                U("u1", "carla"),
+                U("u2", "spammer") with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) }
+            ]);
+
+        var anonymous = await _sut.HandleAsync("alice", null);
+
+        Assert.Equal(["carla"], anonymous.Items.Select(i => i.Handle));
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.Application;
@@ -34,6 +35,18 @@ public sealed class DisplayedPersonTests
         var person = DisplayedPerson.From(Lea(isProfilePublic: false));
 
         Assert.Equal(("lea", (string?)null, "fox"), (person.Handle, person.PublicHandle, person.AvatarId));
+    }
+
+    [Fact]
+    public void From_ASuspendedMember_KeepsTheHandleButNoPublicOne()
+    {
+        var suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot);
+
+        var fromUser = DisplayedPerson.From(Lea() with { Suspension = suspension });
+        var fromCard = DisplayedPerson.From(new UserCard("u-lea", "fox", "lea", IsProfilePublic: true, "Léa", IsSuspended: true));
+
+        Assert.Equal(("lea", (string?)null), (fromUser.Handle, fromUser.PublicHandle));
+        Assert.Equal(("lea", (string?)null), (fromCard.Handle, fromCard.PublicHandle));
     }
 
     [Fact]

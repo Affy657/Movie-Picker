@@ -24,7 +24,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
     [
         "newfollower", "movieadded", "moviepicked", "participantjoined", "eventdeleted", "eventreminder1h",
         "eventreminder24h", "eventinvitation", "eventpending", "moviepickedmanually",
-        "letterboxdreconciliationpending", "eventdatechanged", "ratingreminder", "listinvitation", "groupinvitation", "groupnight", "removedfromevent", "hostrolereceived", "grouppoll", "yearreview", "streamingarrival", "photoreported", "accountcreated"
+        "letterboxdreconciliationpending", "eventdatechanged", "ratingreminder", "listinvitation", "groupinvitation", "groupnight", "removedfromevent", "hostrolereceived", "grouppoll", "yearreview", "streamingarrival", "photoreported", "accountcreated", "notificationfailed"
     ];
 
     private static readonly string[] Lifecycles = ["upcoming", "live", "pending", "finished"];
@@ -309,7 +309,7 @@ public sealed partial class OpenApiContractTests : IClassFixture<MoviePickerAppl
         Assert.Equal(OAuthProviders, ParameterEnumOf(contract, "/api/v1/auth/oauth/{provider}/start", "get", "provider"));
         Assert.Equal(OAuthProviders, ParameterEnumOf(contract, "/api/v1/auth/oauth/{provider}/callback", "get", "provider"));
         Assert.Equal(OAuthProviders, ParameterEnumOf(contract, "/api/v1/auth/me/identities/{provider}", "delete", "provider"));
-        Assert.Equal(["all", "members", "guests"], EnumOf(schemas, "AdminAccountsSearchRequest", "kind"));
+        Assert.Equal(["all", "members", "guests", "suspended"], EnumOf(schemas, "AdminAccountsSearchRequest", "kind"));
         Assert.Equal(["7d", "30d", "all"], EnumOf(schemas, "AdminAccountsSearchRequest", "createdWithin"));
         Assert.Equal(["newest", "last_seen"], EnumOf(schemas, "AdminAccountsSearchRequest", "sort"));
         Assert.Equal(

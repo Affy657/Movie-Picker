@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import Button from '@/shared/components/Button';
 import Field from '@/shared/components/Field';
@@ -13,7 +13,7 @@ import styles from './AdminPage.module.css';
 type AdminDecisionDialogProps<Rule extends AccountRule> = {
   title: string;
   intro: string;
-  rules: readonly [Rule, ...Rule[]];
+  rules: readonly Rule[];
   confirmLabel: string;
   write: (decision: AdminDecision<Rule>) => Promise<void>;
   onClose: () => void;
@@ -76,7 +76,9 @@ export default function AdminDecisionDialog<Rule extends AccountRule>({
 }: Readonly<AdminDecisionDialogProps<Rule>>) {
   const { t } = useTranslation();
   const formId = useId();
-  const [rule, setRule] = useState<Rule>(rules[0]);
+  const ruleRef = useRef<HTMLSelectElement>(null);
+  const [rule, setRule] = useState<Rule | null>(null);
+  const [ruleMissing, setRuleMissing] = useState(false);
   const [note, setNote] = useState('');
   const action = useAdminWrite(write, onClose);
 
@@ -100,21 +102,38 @@ export default function AdminDecisionDialog<Rule extends AccountRule>({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          if (rule === null) {
+            setRuleMissing(true);
+            ruleRef.current?.focus();
+            return;
+          }
           action.submit({ rule, note });
         }}
       >
         <p className={styles.decisionIntro}>{intro}</p>
         <DecisionAlert action={action} />
-        <Field label={t('admin.decision.ruleLabel')} hint={t('admin.decision.ruleHint')}>
-          {({ id, describedBy }) => (
+        <Field
+          label={t('admin.decision.ruleLabel')}
+          hint={t('admin.decision.ruleHint')}
+          error={ruleMissing ? t('admin.decision.ruleMissing') : undefined}
+        >
+          {({ id, describedBy, invalid }) => (
             <span className={styles.ruleSelect}>
               <select
+                ref={ruleRef}
                 id={id}
                 className={`input ${styles.ruleInput}`}
-                value={rule}
+                value={rule ?? ''}
+                aria-invalid={invalid}
                 aria-describedby={describedBy}
-                onChange={(event) => setRule(rules[event.target.selectedIndex] ?? rules[0])}
+                onChange={(event) => {
+                  setRuleMissing(false);
+                  setRule(rules.find((option) => option === event.target.value) ?? null);
+                }}
               >
+                <option value="" disabled hidden>
+                  {t('admin.decision.rulePlaceholder')}
+                </option>
                 {rules.map((option) => (
                   <option key={option} value={option}>
                     {t(`admin.rules.${option}`)}

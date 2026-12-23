@@ -211,7 +211,7 @@ public sealed partial class AdminEndpointsTests : IClassFixture<MoviePickerAppli
         Assert.Equal(HttpStatusCode.OK, usage.StatusCode);
         using var usageBody = await ReadJsonAsync(usage);
         Assert.Equal(
-            ["since", "until", "days", "hasCounts", "accounts", "events", "arrivals", "ratings", "funnel"],
+            ["since", "until", "days", "hasCounts", "accounts", "members", "events", "arrivals", "ratings", "funnel"],
             FieldsOf(usageBody.RootElement));
         Assert.Equal(7, usageBody.RootElement.GetProperty("days").GetInt32());
         Assert.True(usageBody.RootElement.GetProperty("accounts").GetProperty("total").GetInt64() >= 1);
@@ -220,6 +220,9 @@ public sealed partial class AdminEndpointsTests : IClassFixture<MoviePickerAppli
         Assert.Equal(HttpStatusCode.OK, audit.StatusCode);
         using var auditBody = await ReadJsonAsync(audit);
         Assert.Equal(["items", "nextBefore", "chain", "brokenAtSeq"], FieldsOf(auditBody.RootElement));
+        Assert.Equal(
+            ["seq", "at", "actorUserId", "action", "targetUserId", "targetHandle", "isTargetDeleted", "reason", "traceId", "previousHash", "hash"],
+            FieldsOf(auditBody.RootElement.GetProperty("items")[0]));
     }
 
     [Fact]
@@ -236,7 +239,7 @@ public sealed partial class AdminEndpointsTests : IClassFixture<MoviePickerAppli
         Assert.DoesNotContain(email.ToLowerInvariant(), raw, StringComparison.OrdinalIgnoreCase);
         using var body = JsonDocument.Parse(raw);
         Assert.Equal(["items", "total", "counts", "nextCursor"], FieldsOf(body.RootElement));
-        Assert.Equal(["all", "members", "guests"], FieldsOf(body.RootElement.GetProperty("counts")));
+        Assert.Equal(["all", "members", "guests", "suspended"], FieldsOf(body.RootElement.GetProperty("counts")));
         Assert.Equal(1, body.RootElement.GetProperty("total").GetInt64());
         var item = Assert.Single(body.RootElement.GetProperty("items").EnumerateArray().ToList());
         Assert.Equal(
@@ -269,7 +272,7 @@ public sealed partial class AdminEndpointsTests : IClassFixture<MoviePickerAppli
     [
         """{"limit":51}""",
         """{"limit":0}""",
-        """{"kind":"suspended"}""",
+        """{"kind":"banned"}""",
         """{"sort":"oldest"}""",
         """{"createdWithin":"1y"}""",
         "{\"q\":\"" + new string('a', 101) + "\"}",

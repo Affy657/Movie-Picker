@@ -2,6 +2,7 @@ using System.Linq;
 using Microsoft.Extensions.Options;
 using Moq;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.UserMovies;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain;
@@ -9,6 +10,7 @@ using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Persistence.InMemory;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.UserMovies;
@@ -109,7 +111,7 @@ public sealed class GetUserWatchedMoviesHandlerTests
             _watched,
             new FixedTimeProvider(_now));
         return new GetUserWatchedMoviesHandler(
-            _users.Object,
+            new ShownProfiles(_users.Object, new ListedAdmins([])),
             history,
             _tmdb.Object,
             Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));

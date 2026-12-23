@@ -126,6 +126,7 @@ public sealed record User
     public string? GuestReturnTokenHash { get; init; }
     public bool IsGuest => GuestExpiresAt is not null;
     public AccountSuspension? Suspension { get; init; }
+    public bool IsProfileShown => IsProfilePublic && Suspension is null;
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; }
     public long Version { get; init; }

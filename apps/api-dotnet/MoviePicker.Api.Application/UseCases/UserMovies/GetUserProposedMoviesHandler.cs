@@ -13,7 +13,7 @@ public sealed class GetUserProposedMoviesHandler : IGetUserProposedMoviesHandler
 {
     private const int ParticipantsCap = 500;
 
-    private readonly IUserRepository _users;
+    private readonly ShownProfiles _profiles;
     private readonly IParticipantRepository _participants;
     private readonly IEventRepository _events;
     private readonly IMovieRepository _movies;
@@ -21,14 +21,14 @@ public sealed class GetUserProposedMoviesHandler : IGetUserProposedMoviesHandler
     private readonly MoviePickerOptions _options;
 
     public GetUserProposedMoviesHandler(
-        IUserRepository users,
+        ShownProfiles profiles,
         IParticipantRepository participants,
         IEventRepository events,
         IMovieRepository movies,
         ITmdbMovieSearch tmdb,
         IOptions<MoviePickerOptions> options)
     {
-        _users = users;
+        _profiles = profiles;
         _participants = participants;
         _events = events;
         _movies = movies;
@@ -42,7 +42,7 @@ public sealed class GetUserProposedMoviesHandler : IGetUserProposedMoviesHandler
         bool winningOnly,
         CancellationToken ct = default)
     {
-        var user = await PublicProfileGuard.RequirePublicUserAsync(_users, handle, ct);
+        var user = await _profiles.RequireAsync(handle, currentUserId, ct);
         if (winningOnly && !PublicProfileGuard.CanSeeWatched(user, currentUserId))
             throw Errors.WatchedNotFound();
 

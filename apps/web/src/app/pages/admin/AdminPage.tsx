@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { KeyRound } from 'lucide-react';
 import NotFoundPage from '@/app/pages/NotFoundPage';
 import { ROUTES } from '@/app/routes';
@@ -115,8 +116,8 @@ function ConsoleBody({ session }: Readonly<{ session: SessionQuery }>) {
   }
   return (
     <>
-      <AdminUsageSection />
       <AdminReportsSection />
+      <AdminUsageSection />
       <AdminAccountsSection />
       <AdminJournalSection />
     </>
@@ -130,7 +131,12 @@ function AdminConsole({ session }: Readonly<{ session: SessionQuery }>) {
   return (
     <PageLayout className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{t('admin.title')}</h1>
+        <div className={styles.headerRow}>
+          <h1 className={styles.title}>{t('admin.title')}</h1>
+          <Link to={ROUTES.serviceStatus} className={styles.headLink}>
+            {t('admin.serviceStatus')}
+          </Link>
+        </div>
         {session.data ? <SessionLine session={session.data} /> : null}
       </header>
       <ConsoleBody session={session} />

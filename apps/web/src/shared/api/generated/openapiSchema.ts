@@ -19873,6 +19873,8 @@ export interface components {
             members: number;
             /** Format: int64 */
             guests: number;
+            /** Format: int64 */
+            suspended: number;
         };
         AdminAccountResponse: {
             id: string;
@@ -19908,7 +19910,7 @@ export interface components {
         };
         AdminAccountsSearchRequest: {
             /** @enum {string} */
-            kind?: "all" | "members" | "guests";
+            kind?: "all" | "members" | "guests" | "suspended";
             /** @enum {string} */
             createdWithin?: "7d" | "30d" | "all";
             /** @enum {string} */
@@ -19927,6 +19929,8 @@ export interface components {
             /** @enum {string} */
             action: "console_access_denied" | "admin_passkey_added" | "admin_passkey_removed" | "admin_password_reset" | "admin_photo_removed" | "admin_photo_dismissed" | "admin_account_suspended" | "admin_account_reactivated" | "admin_notification_resent" | "admin_notification_dismissed";
             targetUserId: string | null;
+            targetHandle: string | null;
+            isTargetDeleted: boolean;
             reason: string | null;
             traceId: string | null;
             previousHash: string;
@@ -19948,12 +19952,14 @@ export interface components {
             /** Format: int64 */
             createdInPeriod: number;
             /** Format: int64 */
+            createdInPreviousPeriod: number;
+            /** Format: int64 */
             finishedInPeriod: number;
         };
         AdminFailedNotificationResponse: {
             id: string;
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated" | "notificationfailed";
             eventId: string;
             eventSlug: string | null;
             eventTitle: string | null;
@@ -19978,12 +19984,22 @@ export interface components {
             /** Format: int64 */
             value: number;
         };
+        AdminMembersFigures: {
+            /** Format: int64 */
+            activeInPeriod: number;
+            /** Format: int64 */
+            createdInPeriod: number;
+            /** Format: int64 */
+            createdInPreviousPeriod: number;
+        };
         AdminNotificationDecisionRequest: {
             note?: string | null;
         };
         AdminPeopleFigures: {
             /** Format: int64 */
             count: number;
+            /** Format: int64 */
+            previousCount: number;
             /** Format: int64 */
             people: number;
         };
@@ -20033,6 +20049,7 @@ export interface components {
             days: number;
             hasCounts: boolean;
             accounts: components["schemas"]["AdminAccountsFigures"];
+            members: components["schemas"]["AdminMembersFigures"];
             events: components["schemas"]["AdminEventsFigures"];
             arrivals: components["schemas"]["AdminPeopleFigures"];
             ratings: components["schemas"]["AdminPeopleFigures"];
@@ -20470,7 +20487,7 @@ export interface components {
         };
         ExportedNotification: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated" | "notificationfailed";
             actorHandle?: string | null;
             actorDisplayName?: string | null;
             eventTitle?: string | null;
@@ -21824,12 +21841,12 @@ export interface components {
         };
         NotificationTypePreference: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated" | "notificationfailed";
             enabled: boolean;
         };
         NotificationTypePreferencePatch: {
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated" | "notificationfailed";
             enabled: boolean;
         };
         NotificationUnreadCountResponse: {
@@ -22437,7 +22454,7 @@ export interface components {
         UserNotificationItem: {
             id: string;
             /** @enum {string} */
-            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated";
+            type: "newfollower" | "movieadded" | "moviepicked" | "participantjoined" | "eventdeleted" | "eventreminder1h" | "eventreminder24h" | "eventinvitation" | "eventpending" | "moviepickedmanually" | "letterboxdreconciliationpending" | "eventdatechanged" | "ratingreminder" | "listinvitation" | "groupinvitation" | "groupnight" | "removedfromevent" | "hostrolereceived" | "grouppoll" | "yearreview" | "streamingarrival" | "photoreported" | "accountcreated" | "notificationfailed";
             actorHandle: string | null;
             actorDisplayName: string | null;
             actorAvatarId: string | null;

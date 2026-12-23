@@ -16,7 +16,7 @@ public sealed class GetUserStatsHandler : IGetUserStatsHandler
     private const int MinRatedProposalsForAverage = 3;
     private const string IsoDateFormat = "yyyy-MM-dd";
 
-    private readonly IUserRepository _users;
+    private readonly ShownProfiles _profiles;
     private readonly IParticipantRepository _participants;
     private readonly IEventRepository _events;
     private readonly IMovieRepository _movies;
@@ -27,7 +27,7 @@ public sealed class GetUserStatsHandler : IGetUserStatsHandler
     private readonly TimeProvider _clock;
 
     public GetUserStatsHandler(
-        IUserRepository users,
+        ShownProfiles profiles,
         IParticipantRepository participants,
         IEventRepository events,
         IMovieRepository movies,
@@ -37,7 +37,7 @@ public sealed class GetUserStatsHandler : IGetUserStatsHandler
         IMovieListRepository lists,
         TimeProvider clock)
     {
-        _users = users;
+        _profiles = profiles;
         _participants = participants;
         _events = events;
         _movies = movies;
@@ -53,7 +53,7 @@ public sealed class GetUserStatsHandler : IGetUserStatsHandler
         string? currentUserId = null,
         CancellationToken ct = default)
     {
-        var user = await PublicProfileGuard.RequirePublicUserAsync(_users, handle, ct);
+        var user = await _profiles.RequireAsync(handle, currentUserId, ct);
         var publicListCountTask = _lists.CountPublicByOwnerAsync(user.Id, ct);
         var participantsTask = _participants.ListByUserIdAsync(user.Id, ParticipantsCap, ct);
         await Task.WhenAll(publicListCountTask, participantsTask);

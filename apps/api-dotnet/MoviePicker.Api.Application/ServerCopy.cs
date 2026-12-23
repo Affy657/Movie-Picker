@@ -41,6 +41,13 @@ public static class ServerCopy
         public static PushText AccountCreated(string displayName) =>
             new("Nouveau compte", $"{displayName} a créé un compte.");
 
+        public static PushText NotificationFailed(string? eventTitle) =>
+            new(
+                "Notification non envoyée",
+                string.IsNullOrEmpty(eventTitle)
+                    ? "Une notification n’a pas pu partir."
+                    : $"Une notification de {eventTitle} n’a pas pu partir.");
+
         public static PushText EventInvitation(string? inviterName, string eventTitle) =>
             new("Invitation", $"{inviterName} vous invite à rejoindre {eventTitle}.");
 

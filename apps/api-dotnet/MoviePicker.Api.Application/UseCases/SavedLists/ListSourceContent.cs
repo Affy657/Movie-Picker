@@ -48,7 +48,7 @@ public sealed record ListSourceContent
     public static ListSourceContent OfMemberProfile(User member, IReadOnlyList<SavedListTitle> titles) =>
         new(member.DisplayName, titles, LeadingPosterPaths(titles), isAvailable: true)
         {
-            Creator = new UserCard(member.Id, member.DisplayedAvatarId, member.Handle, member.IsProfilePublic, member.DisplayName)
+            Creator = new UserCard(member.Id, member.DisplayedAvatarId, member.Handle, member.IsProfilePublic, member.DisplayName, IsSuspended: member.Suspension is not null)
         };
 
     public static ListSourceContent Withdrawn(ListSourceUnavailableReason reason) =>

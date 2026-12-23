@@ -53,7 +53,7 @@ public sealed class GetProfileShareDocumentHandler : IGetProfileShareDocumentHan
     {
         var webBase = _options.ResolvedWebBaseUrl();
         var user = await _users.GetByHandleAsync(HandlePolicy.Normalize(handle), ct);
-        if (user is not { IsProfilePublic: true })
+        if (user is not { IsProfileShown: true })
             return await NotFoundAsync(ct);
 
         var preview = Describe(

@@ -1,5 +1,6 @@
 using MoviePicker.Api.Application.UseCases.Watchers;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.Watchers;
@@ -65,6 +66,20 @@ public sealed class GetFriendsWatchedHandlerTests
         Assert.Equal(
             [("ines", (int?)7), ("lea", 9), ("tom", 6)],
             result.Friends.Select(friend => (friend.Handle, friend.Rating)));
+    }
+
+    [Fact]
+    public async Task HandleAsync_LeavesOutASuspendedFriend()
+    {
+        var me = await _world.UserAsync("Sam");
+        var spammer = await _world.UserAsync("Spammer");
+        await _world.Follows.FollowAsync(me.Id, spammer.Id);
+        await _world.WatchedElsewhereAsync(spammer.Id);
+        await _world.Users.UpdateAsync(spammer with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
+
+        var result = await CreateSut().HandleAsync(me.Id, WatchersWorld.Inception, MovieMediaType.Movie);
+
+        Assert.Empty(result.Friends);
     }
 
     [Fact]

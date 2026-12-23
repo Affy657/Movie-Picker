@@ -2,11 +2,13 @@ using System.Linq;
 using Microsoft.Extensions.Options;
 using Moq;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Profile;
 using MoviePicker.Api.Application.UseCases.UserMovies;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Tests.Builders;
+using MoviePicker.Api.Tests.UseCases.Auth.Passkeys;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.UseCases.UserMovies;
@@ -90,7 +92,7 @@ public sealed class GetUserProposedMoviesHandlerTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<(int TmdbId, MovieMediaType MediaType), TmdbMovieEnrichment?>());
         return new GetUserProposedMoviesHandler(
-            _users.Object,
+            new ShownProfiles(_users.Object, new ListedAdmins([])),
             _participants.Object,
             _events.Object,
             _movies.Object,
