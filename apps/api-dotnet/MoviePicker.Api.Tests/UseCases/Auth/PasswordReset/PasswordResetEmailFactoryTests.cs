@@ -9,29 +9,28 @@ public class PasswordResetEmailFactoryTests
 {
     private static readonly Uri ResetUrl = new("https://www.movie-picker.fr/reset?token=abc");
     private static readonly User Lea = new() { Id = "lea", Email = "u@x.fr", Handle = "lea" };
-    private static readonly LinkedIdentity Google = new() { Provider = "google", Subject = "g" };
-    private static readonly LinkedIdentity GitHub = new() { Provider = "github", Subject = "h" };
     private static readonly Passkey Phone = new() { Id = "phone" };
 
     private static EmailMessage Build(Uri url, string? locale, User? user = null, bool keepsPasskeys = false) =>
         PasswordResetEmailFactory.Build(user ?? Lea, keepsPasskeys, url, locale);
 
-    public static TheoryData<LinkedIdentity[], Passkey[], string, string, string> RemovedSignIns() => new()
-    {
-        { [Google], [], "fr", "Par sécurité, la connexion avec Google sera retirée.", "passkeys" },
-        { [Google, GitHub], [], "fr", "Par sécurité, la connexion avec Google ou GitHub sera retirée.", "passkeys" },
-        { [], [Phone], "fr", "Par sécurité, vos passkeys seront retirées.", "Google" },
-        { [GitHub], [Phone], "fr", "Par sécurité, la connexion avec GitHub et vos passkeys seront retirées.", "Google" },
-        { [Google], [Phone], "en", "For your security, signing in with Google and your passkeys will be removed.", "GitHub" },
-        { [Google], [], "en", "For your security, signing in with Google will be removed.", "passkeys" },
-        { [], [Phone], "en", "For your security, your passkeys will be removed.", "Google" }
-    };
-
     [Theory]
-    [MemberData(nameof(RemovedSignIns))]
+    [InlineData("google", false, "fr", "Par sécurité, la connexion avec Google sera retirée.", "passkeys")]
+    [InlineData("google github", false, "fr", "Par sécurité, la connexion avec Google ou GitHub sera retirée.", "passkeys")]
+    [InlineData("", true, "fr", "Par sécurité, vos passkeys seront retirées.", "Google")]
+    [InlineData("github", true, "fr", "Par sécurité, la connexion avec GitHub et vos passkeys seront retirées.", "Google")]
+    [InlineData("google", true, "en", "For your security, signing in with Google and your passkeys will be removed.", "GitHub")]
+    [InlineData("google", false, "en", "For your security, signing in with Google will be removed.", "passkeys")]
+    [InlineData("", true, "en", "For your security, your passkeys will be removed.", "Google")]
     public void Build_WarnsAboutTheSignInsTheResetRemoves(
-        LinkedIdentity[] identities, Passkey[] passkeys, string locale, string warning, string unsaid)
+        string providers, bool withPasskey, string locale, string warning, string unsaid)
     {
+        var identities = providers
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(provider => new LinkedIdentity { Provider = provider, Subject = provider })
+            .ToList();
+        IReadOnlyList<Passkey> passkeys = withPasskey ? [Phone] : [];
+
         var message = Build(ResetUrl, locale, Lea with { Identities = identities, Passkeys = passkeys });
 
         Assert.Contains(warning, message.TextBody);
