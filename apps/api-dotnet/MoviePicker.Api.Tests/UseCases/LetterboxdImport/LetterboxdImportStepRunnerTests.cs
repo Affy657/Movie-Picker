@@ -300,23 +300,23 @@ public sealed class LetterboxdImportStepRunnerTests
         var searches = 0;
         _onSearch = () =>
         {
-            if (++searches > 30)
+            if (Interlocked.Increment(ref searches) > 30)
                 throw new InvalidOperationException("the instance stops");
         };
         await Assert.ThrowsAnyAsync<Exception>(() => Runner().RunAsync(step.ImportId, step.Step));
         Assert.Equal(20, (await ProgressAsync()).Done);
 
-        var titles = new List<int>();
-        _onSearch = () => titles.Add(1);
+        var searchesAfterTheCut = 0;
+        _onSearch = () => Interlocked.Increment(ref searchesAfterTheCut);
         Assert.Equal(LetterboxdStepVerdict.HeldByAnotherRun, await Runner().RunAsync(step.ImportId, step.Step));
-        Assert.Empty(titles);
+        Assert.Equal(0, searchesAfterTheCut);
         _clock.Advance(LetterboxdImportStepRunner.BatchLease);
         Assert.Equal(LetterboxdStepVerdict.Settled, await Runner().RunAsync(step.ImportId, step.Step));
 
         var import = await ProgressAsync();
         Assert.Equal((LetterboxdImportStatus.Succeeded, 60), (import.Status, import.Done));
         Assert.Equal(60, ListOf(import, LetterboxdImportTarget.Watchlist).Added);
-        Assert.Equal(40, titles.Count);
+        Assert.Equal(40, searchesAfterTheCut);
     }
 
     [Fact]

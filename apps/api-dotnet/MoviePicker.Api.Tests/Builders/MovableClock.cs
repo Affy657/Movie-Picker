@@ -2,9 +2,9 @@ namespace MoviePicker.Api.Tests.Builders;
 
 internal sealed class MovableClock(DateTimeOffset now) : TimeProvider
 {
-    private DateTimeOffset _now = now;
+    private long _utcTicks = now.UtcTicks;
 
-    public override DateTimeOffset GetUtcNow() => _now;
+    public override DateTimeOffset GetUtcNow() => new(Interlocked.Read(ref _utcTicks), TimeSpan.Zero);
 
-    public void Advance(TimeSpan by) => _now += by;
+    public void Advance(TimeSpan by) => Interlocked.Add(ref _utcTicks, by.Ticks);
 }
