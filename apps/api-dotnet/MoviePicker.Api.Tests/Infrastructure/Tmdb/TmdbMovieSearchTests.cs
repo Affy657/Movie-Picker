@@ -239,6 +239,55 @@ public sealed class TmdbMovieSearchTests
     }
 
     [Fact]
+    public async Task DiscoverMoviesAsync_AsksForEveryPageAtOnce_AndKeepsTheirOrder()
+    {
+        const int pages = 3;
+        var asked = 0;
+        var allAsked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sut = CreateSutAnsweringPages(async page =>
+        {
+            if (Interlocked.Increment(ref asked) == pages)
+                allAsked.SetResult();
+            await allAsked.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            return [page * 10, page * 10 + 1, 10];
+        });
+
+        var result = await sut.DiscoverMoviesAsync(new TmdbDiscoveryCriteria(GenreIds: [28]), pages, CatalogLanguage.French);
+
+        Assert.Equal([10, 11, 20, 21, 30, 31], result.Select(item => item.Id));
+    }
+
+    [Fact]
+    public async Task DiscoverMoviesAsync_EmptyPage_EndsTheList()
+    {
+        var sut = CreateSutAnsweringPages(page => Task.FromResult<int[]>(page == 2 ? [] : [page]));
+
+        var result = await sut.DiscoverMoviesAsync(new TmdbDiscoveryCriteria(GenreIds: [28]), 3, CatalogLanguage.French);
+
+        Assert.Equal([1], result.Select(item => item.Id));
+    }
+
+    private static TmdbMovieSearch CreateSutAnsweringPages(Func<int, Task<int[]>> idsOnPage)
+    {
+        var mockHandler = new Mock<HttpMessageHandler>();
+        mockHandler.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            .Returns<HttpRequestMessage, CancellationToken>(async (req, _) =>
+            {
+                var page = int.Parse(
+                    System.Web.HttpUtility.ParseQueryString(req.RequestUri!.Query)["page"]!,
+                    System.Globalization.CultureInfo.InvariantCulture);
+                var ids = await idsOnPage(page);
+                var results = ids.Select(id => new { id, title = $"Film {id}" });
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(new { results })),
+                };
+            });
+        return CreateSut(CreateHttpClient(mockHandler.Object), Options.Create(new MoviePickerOptions { TmdbApiKey = "key" }));
+    }
+
+    [Fact]
     public async Task GetRecommendationsAsync_SeedUnknownToTmdb_IsAnEmptyList()
     {
         var mockHandler = new Mock<HttpMessageHandler>();

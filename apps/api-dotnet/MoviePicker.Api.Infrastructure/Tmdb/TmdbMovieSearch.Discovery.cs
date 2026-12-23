@@ -260,22 +260,15 @@ public sealed partial class TmdbMovieSearch
         CancellationToken ct)
     {
         var pageCount = Math.Clamp(pages, 1, 10);
-        var seen = new HashSet<int>();
-        var list = new List<TmdbSearchItem>();
+        var fetched = await Task.WhenAll(
+                Enumerable.Range(1, pageCount).Select(page => FetchPageAsync(urlForPage(page), mediaType, ct)))
+            .ConfigureAwait(false);
 
-        for (var page = 1; page <= pageCount; page++)
-        {
-            var items = await FetchPageAsync(urlForPage(page), mediaType, ct).ConfigureAwait(false);
-            if (items.Count == 0)
-                break;
-            foreach (var item in items)
-            {
-                if (seen.Add(item.Id))
-                    list.Add(item);
-            }
-        }
-
-        return list;
+        return fetched
+            .TakeWhile(items => items.Count > 0)
+            .SelectMany(items => items)
+            .DistinctBy(item => item.Id)
+            .ToList();
     }
 
     private async Task<List<TmdbSearchItem>> FetchPageAsync(string url, MovieMediaType mediaType, CancellationToken ct)
