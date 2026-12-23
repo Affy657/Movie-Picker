@@ -3,6 +3,7 @@ using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Domain;
+using MoviePicker.Api.Domain.Assistants;
 using MoviePicker.Api.Domain.AvatarFrames;
 using MoviePicker.Api.Domain.Entities;
 using MoviePicker.Api.Domain.Exceptions;
@@ -46,6 +47,7 @@ public sealed class ExportUserDataHandlerTests
         public InMemoryBannerPhotoRepository BannerPhotos { get; } = new();
         public InMemoryMovieRepository Movies { get; } = new();
         public InMemoryKnownDeviceRepository KnownDevices { get; } = new();
+        public InMemoryAssistantConnectionRepository Assistants { get; } = new();
         public List<StoredAuthSession> Sessions { get; } = [];
 
         public ExportUserDataHandler CreateHandler() =>
@@ -70,6 +72,7 @@ public sealed class ExportUserDataHandlerTests
                 Movies,
                 KnownDevices,
                 SessionDirectory(),
+                Assistants,
                 new FakeTimeProvider(TestEpoch));
 
         private IAuthSessionDirectory SessionDirectory()
@@ -364,6 +367,34 @@ public sealed class ExportUserDataHandlerTests
         Assert.Equal(DeviceKind.Desktop, device.Kind);
         Assert.Equal(TestEpoch.AddDays(-10), device.FirstSeenAt);
         Assert.Equal(TestEpoch.AddDays(-1), device.LastSignInAt);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ExportsTheConnectedAssistants()
+    {
+        var f = new Fixture();
+        var user = await f.Users.AddAsync(new User { Email = "assistants@example.com", Handle = "assistants" });
+        await f.Assistants.AddConnectionAsync(new AssistantConnection
+        {
+            UserId = user.Id,
+            ClientName = "Claude",
+            Scopes = [AssistantScopes.Read, AssistantScopes.Write],
+            CreatedAt = TestEpoch.AddDays(-10),
+            LastUsedAt = TestEpoch.AddDays(-1),
+            ExpiresAt = TestEpoch.AddDays(29)
+        });
+
+        var export = await f.CreateHandler().HandleAsync(user.Id);
+
+        Assert.Equal(
+            new ExportedAssistantConnection
+            {
+                Name = "Claude",
+                CanAct = true,
+                ConnectedAt = TestEpoch.AddDays(-10),
+                LastUsedAt = TestEpoch.AddDays(-1)
+            },
+            Assert.Single(export.AssistantConnections));
     }
 
     [Fact]

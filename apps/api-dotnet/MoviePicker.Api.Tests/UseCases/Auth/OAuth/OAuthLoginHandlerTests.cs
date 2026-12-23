@@ -42,11 +42,12 @@ public sealed class OAuthLoginHandlerTests
         public Mock<IOAuthProfilePhotoImporter> Importer { get; } = PassThroughImporter();
         public Mock<IAuthSessionInvalidator> Sessions { get; } = new();
         public InMemoryPushSubscriptionRepository Push { get; } = new();
+        public AccessRevocationKit Access { get; } = new();
         public HashSet<string> AdminIds { get; } = new(StringComparer.Ordinal);
         public Mock<IAdminAlerts> Alerts { get; } = new();
 
         public OAuthLoginHandler CreateHandler() =>
-            new(Users, Importer.Object, Sessions.Object, Push, new ListedAdmins(AdminIds), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Alerts.Object);
+            new(Users, Importer.Object, Access.Service(Sessions.Object, Push), new ListedAdmins(AdminIds), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Alerts.Object);
     }
 
     [Fact]
@@ -307,6 +308,40 @@ public sealed class OAuthLoginHandlerTests
         Assert.Null(await f.Users.GetByIdentityAsync("github", "gh-squatter"));
         f.Sessions.Verify(s => s.InvalidateAllForUserAsync(occupied.Id, It.IsAny<CancellationToken>()), Times.Once);
         Assert.Empty(await f.Push.ListByUserIdAsync(occupied.Id));
+    }
+
+    [Fact]
+    public async Task HandleAsync_VerifiedEmailMatchesUnconfirmedPasswordAccount_DisconnectsTheAssistantsOfTheOccupant()
+    {
+        var f = new Fixture();
+        var occupied = await f.Users.AddAsync(UnconfirmedPasswordAccountOfASquatter());
+        await f.Access.ConnectAnAssistantAsync(occupied.Id);
+
+        await f.CreateHandler().HandleAsync(GoogleSignInOfTheAddressOwner());
+
+        await f.Access.AssertNoAssistantIsLeftAsync(occupied.Id);
+    }
+
+    [Fact]
+    public async Task HandleAsync_VerifiedEmailMatchesUnconfirmedPasswordAccount_ForgetsTheAddressChangeTheOccupantStarted()
+    {
+        var f = new Fixture();
+        var occupied = await f.Users.AddAsync(UnconfirmedPasswordAccountOfASquatter() with { PendingEmail = "squatter@example.com" });
+
+        await f.CreateHandler().HandleAsync(GoogleSignInOfTheAddressOwner());
+
+        Assert.Null((await f.Users.GetByIdAsync(occupied.Id))!.PendingEmail);
+    }
+
+    [Fact]
+    public async Task HandleAsync_VerifiedEmailMatchesUnconfirmedPasswordAccount_DropsTheTwoFactorOfTheOccupant()
+    {
+        var f = new Fixture();
+        var occupied = await f.Users.AddAsync(UnconfirmedPasswordAccountOfASquatter() with { TwoFactor = new TwoFactorSettings { ProtectedSecret = "squatter-secret", EnabledAt = TestEpoch.AddDays(-3) } });
+
+        await f.CreateHandler().HandleAsync(GoogleSignInOfTheAddressOwner());
+
+        Assert.Null((await f.Users.GetByIdAsync(occupied.Id))!.TwoFactor);
     }
 
     private static User UnconfirmedPasskeyAccountOfASquatter() => new()
@@ -655,7 +690,7 @@ public sealed class OAuthLoginHandlerTests
         users.Setup(x => x.UpdateAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(Errors.IdentityConflict());
 
-        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, Mock.Of<IAuthSessionInvalidator>(), Mock.Of<IPushSubscriptionRepository>(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
+        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, new AccessRevocationKit().Service(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
 
         var outcome = await handler.HandleAsync(new ExternalLoginInfo
         {
@@ -683,7 +718,7 @@ public sealed class OAuthLoginHandlerTests
         users.Setup(x => x.UpdateAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(Errors.ConcurrentUpdate());
 
-        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, Mock.Of<IAuthSessionInvalidator>(), Mock.Of<IPushSubscriptionRepository>(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
+        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, new AccessRevocationKit().Service(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
 
         var outcome = await handler.HandleAsync(new ExternalLoginInfo
         {
@@ -711,7 +746,7 @@ public sealed class OAuthLoginHandlerTests
         users.Setup(x => x.AddAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(Errors.EmailTaken());
 
-        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, Mock.Of<IAuthSessionInvalidator>(), Mock.Of<IPushSubscriptionRepository>(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
+        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, new AccessRevocationKit().Service(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
 
         var outcome = await handler.HandleAsync(new ExternalLoginInfo
         {
@@ -737,7 +772,7 @@ public sealed class OAuthLoginHandlerTests
         users.Setup(x => x.AddAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(Errors.EmailTaken());
 
-        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, Mock.Of<IAuthSessionInvalidator>(), Mock.Of<IPushSubscriptionRepository>(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
+        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, new AccessRevocationKit().Service(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
 
         var ex = await Assert.ThrowsAsync<ConflictException>(() => handler.HandleAsync(new ExternalLoginInfo
         {
@@ -764,7 +799,7 @@ public sealed class OAuthLoginHandlerTests
         users.Setup(x => x.AddAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(Errors.IdentityConflict());
 
-        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, Mock.Of<IAuthSessionInvalidator>(), Mock.Of<IPushSubscriptionRepository>(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
+        var handler = new OAuthLoginHandler(users.Object, PassThroughImporter().Object, new AccessRevocationKit().Service(), new ListedAdmins([]), new FakeTimeProvider(TestEpoch), NullLogger<OAuthLoginHandler>.Instance, Mock.Of<IAdminAlerts>());
 
         var outcome = await handler.HandleAsync(new ExternalLoginInfo
         {

@@ -17,8 +17,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
     private readonly IUserRepository _users;
     private readonly IPasswordResetTokenRepository _tokens;
     private readonly IPasswordHasher _passwordHasher;
-    private readonly IAuthSessionInvalidator _sessionInvalidator;
-    private readonly IPushSubscriptionRepository _pushSubscriptions;
+    private readonly AccountAccessRevocation _access;
     private readonly AdminPasskeyChanges _adminPasskeys;
     private readonly ISecurityAlertMailer _securityAlerts;
     private readonly TimeProvider _clock;
@@ -28,8 +27,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
         IUserRepository users,
         IPasswordResetTokenRepository tokens,
         IPasswordHasher passwordHasher,
-        IAuthSessionInvalidator sessionInvalidator,
-        IPushSubscriptionRepository pushSubscriptions,
+        AccountAccessRevocation access,
         AdminPasskeyChanges adminPasskeys,
         ISecurityAlertMailer securityAlerts,
         TimeProvider clock,
@@ -38,8 +36,7 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
         _users = users;
         _tokens = tokens;
         _passwordHasher = passwordHasher;
-        _sessionInvalidator = sessionInvalidator;
-        _pushSubscriptions = pushSubscriptions;
+        _access = access;
         _adminPasskeys = adminPasskeys;
         _securityAlerts = securityAlerts;
         _clock = clock;
@@ -96,15 +93,14 @@ public sealed class ConfirmPasswordResetHandler : IConfirmPasswordResetHandler
             },
             ct);
 
-        var revoked = await AccountAccessRevocation.RevokeEveryDeviceAsync(
-            stored.UserId, _sessionInvalidator, _pushSubscriptions, _logger, ct);
+        var revoked = await _access.RevokeEverythingAsync(stored.UserId, ct);
 
         if (!keepsThePasskeys)
             await _securityAlerts.SendAsync(user, SecurityAlert.PasswordChanged, ct: ct);
 
         _logger.LogInformation(
-            "PasswordReset.Confirm: success (userId={UserId}, tokenId={TokenId}, invalidatedSessions={Sessions}, unlinkedIdentities={Identities}, removedPasskeys={Passkeys}, revokedPushSubscriptions={PushSubscriptions})",
-            user.Id, stored.Id, revoked.Sessions, user.Identities.Count, user.Passkeys.Count - updated.Passkeys.Count, revoked.PushSubscriptions);
+            "PasswordReset.Confirm: success (userId={UserId}, tokenId={TokenId}, invalidatedSessions={Sessions}, unlinkedIdentities={Identities}, removedPasskeys={Passkeys}, revokedPushSubscriptions={PushSubscriptions}, revokedAssistants={Assistants})",
+            user.Id, stored.Id, revoked.Sessions, user.Identities.Count, user.Passkeys.Count - updated.Passkeys.Count, revoked.PushSubscriptions, revoked.AssistantConnections);
 
         return new PasswordResetConfirmResponse { Message = SuccessMessage };
     }

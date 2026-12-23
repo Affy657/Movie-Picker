@@ -117,6 +117,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IAdminAuditJournal, AdminAuditJournal>();
         services.AddScoped<IAdminAlerts, AdminAlerts>();
         services.AddScoped<AdminPasskeyChanges>();
+        services.AddScoped<AccountAccessRevocation>();
         services.AddScoped<ModerationNotices>();
         services.AddScoped<IWinnerAnnouncer, WinnerAnnouncer>();
         services.AddScoped<IWinnerRuntimes, TmdbWinnerRuntimes>();

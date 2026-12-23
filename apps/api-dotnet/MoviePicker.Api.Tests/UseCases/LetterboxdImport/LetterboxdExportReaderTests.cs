@@ -50,6 +50,40 @@ public sealed class LetterboxdExportReaderTests
         Assert.Empty(export.Watchlist);
     }
 
+    private const long ReasonableAllocation = 20_000_000;
+
+    private static long AllocatedReading(string csv)
+    {
+        var file = new LetterboxdExportFile("watched.csv", Utf8(csv));
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        LetterboxdExportReader.Read([file]);
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    [Fact]
+    public void Read_AHeaderOfThousandsOfColumns_CostsNoMoreThanItsSize()
+    {
+        var columns = string.Join(',', Enumerable.Range(0, 1000).Select(index => $"c{index}"));
+        var rows = string.Concat(Enumerable.Repeat("Dune\n", 2000));
+
+        Assert.InRange(AllocatedReading($"name,{columns}\n{rows}"), 0, ReasonableAllocation);
+    }
+
+    [Fact]
+    public void Read_MoreFilmsThanAListHolds_KeepsTheFirstOnesAndStillReadsTheirRatings()
+    {
+        var films = string.Concat(Enumerable.Range(0, LetterboxdExportReader.MaxFilmsPerList + 5).Select(index => $"2024-01-05,Film {index},2021,uri\n"));
+
+        var export = LetterboxdExportReader.Read([
+            new LetterboxdExportFile("watched.csv", Utf8($"{Header}\n{films}")),
+            new LetterboxdExportFile("ratings.csv", Utf8($"{Header},Rating\n2024-01-06,Film 0,2021,uri,4\n2024-01-06,One too many,2021,uri,4\n"))
+        ]);
+
+        Assert.Equal(LetterboxdExportReader.MaxFilmsPerList, export.Watched.Count);
+        Assert.Equal(new LetterboxdExportFilm("Film 0", "2021", 8, new DateOnly(2024, 1, 5)), export.Watched[0]);
+        Assert.DoesNotContain(export.Watched, film => film.Title == "One too many");
+    }
+
     [Fact]
     public void Read_KeepsTheDateMarkedWatched_WhenTheDiaryHasNoViewing()
     {

@@ -18,6 +18,7 @@ public static class LetterboxdExportReader
     public const int MaxFilmsPerList = 20_000;
     private const long MaxCsvBytes = 10_000_000;
     private const long MaxBytesPerRead = 40_000_000;
+    private const int MaxColumns = 64;
 
     private const string WatchlistFile = "watchlist.csv";
     private const string WatchedFile = "watched.csv";
@@ -29,12 +30,12 @@ public static class LetterboxdExportReader
 
     public static LetterboxdExport Read(IReadOnlyList<LetterboxdExportFile> files)
     {
-        var tables = new Dictionary<string, List<IReadOnlyDictionary<string, string>>>(StringComparer.Ordinal);
+        var tables = new Dictionary<string, string>(StringComparer.Ordinal);
         var budget = new ReadBudget();
         foreach (var file in files)
         {
             foreach (var (name, text) in CsvFilesOf(file, budget))
-                tables[name] = ParseTable(text);
+                tables[name] = text;
         }
 
         if (tables.Count == 0)
@@ -127,24 +128,25 @@ public static class LetterboxdExportReader
 
     private static string Decode(byte[] content) => new UTF8Encoding(false).GetString(content).TrimStart('﻿');
 
-    private static List<LetterboxdExportFilm> ReadWatchlist(List<IReadOnlyDictionary<string, string>>? rows) =>
-        rows is null
-            ? []
-            : [.. FilmsOf(rows).Select(row => new LetterboxdExportFilm(row.Title, row.Year, null, null)).Take(MaxFilmsPerList)];
+    private static List<LetterboxdExportFilm> ReadWatchlist(string? table) =>
+        [.. FilmsOf(table).Select(row => new LetterboxdExportFilm(row.Title, row.Year, null, null)).Take(MaxFilmsPerList)];
 
     private static List<LetterboxdExportFilm> ReadWatched(
-        List<IReadOnlyDictionary<string, string>>? watched,
-        List<IReadOnlyDictionary<string, string>>? ratings,
-        List<IReadOnlyDictionary<string, string>>? diary)
+        string? watched,
+        string? ratings,
+        string? diary)
     {
         var films = new Dictionary<(string, string), MergedFilm>();
-        foreach (var row in FilmsOf(watched ?? []))
-            Merge(films, row).MarkedOn ??= row.Date;
-        foreach (var row in FilmsOf(ratings ?? []))
-            Merge(films, row).Rating = row.Rating;
-        foreach (var row in FilmsOf(diary ?? []))
+        foreach (var row in FilmsOf(watched))
+            if (Merge(films, row) is { } film)
+                film.MarkedOn ??= row.Date;
+        foreach (var row in FilmsOf(ratings))
+            if (Merge(films, row) is { } film)
+                film.Rating = row.Rating;
+        foreach (var row in FilmsOf(diary))
         {
-            var film = Merge(films, row);
+            if (Merge(films, row) is not { } film)
+                continue;
             var day = row.WatchedDate ?? row.Date;
             if (day is { } watchedOn && (film.LatestViewing is null || watchedOn > film.LatestViewing))
             {
@@ -158,35 +160,44 @@ public static class LetterboxdExportReader
                 film.Title,
                 film.Year,
                 film.Rating ?? film.DiaryRating,
-                film.LatestViewing ?? film.MarkedOn))
-            .Take(MaxFilmsPerList)];
+                film.LatestViewing ?? film.MarkedOn))];
     }
 
-    private static MergedFilm Merge(Dictionary<(string, string), MergedFilm> films, ExportRow row)
+    private static MergedFilm? Merge(Dictionary<(string, string), MergedFilm> films, ExportRow row)
     {
         var key = (row.Title.ToLowerInvariant(), row.Year);
-        if (!films.TryGetValue(key, out var film))
-        {
-            film = new MergedFilm(row.Title, row.Year);
-            films[key] = film;
-        }
-
+        if (films.TryGetValue(key, out var known))
+            return known;
+        if (films.Count >= MaxFilmsPerList)
+            return null;
+        var film = new MergedFilm(row.Title, row.Year);
+        films[key] = film;
         return film;
     }
 
-    private static IEnumerable<ExportRow> FilmsOf(IEnumerable<IReadOnlyDictionary<string, string>> rows)
+    private static IEnumerable<ExportRow> FilmsOf(string? table)
     {
-        foreach (var row in rows)
+        if (table is null)
+            yield break;
+
+        Columns? columns = null;
+        foreach (var record in ParseCsv(table))
         {
-            var title = row.GetValueOrDefault("name")?.Trim() ?? string.Empty;
+            if (columns is null)
+            {
+                columns = Columns.Of(record);
+                continue;
+            }
+
+            var title = columns.Title.In(record).Trim();
             if (title.Length == 0)
                 continue;
             yield return new ExportRow(
                 title,
-                row.GetValueOrDefault("year")?.Trim() ?? string.Empty,
-                DayOf(row.GetValueOrDefault("date")),
-                DayOf(row.GetValueOrDefault("watched date")),
-                HalfStarsOf(row.GetValueOrDefault("rating")));
+                columns.Year.In(record).Trim(),
+                DayOf(columns.Date.In(record)),
+                DayOf(columns.WatchedDate.In(record)),
+                HalfStarsOf(columns.Rating.In(record)));
         }
     }
 
@@ -203,23 +214,8 @@ public static class LetterboxdExportReader
         return halfStars is >= 1 and <= 10 ? halfStars : null;
     }
 
-    private static List<IReadOnlyDictionary<string, string>> ParseTable(string text)
+    private static IEnumerable<List<string>> ParseCsv(string text)
     {
-        var records = ParseCsv(text);
-        if (records.Count == 0)
-            return [];
-        var header = records[0].Select(column => column.Trim().ToLowerInvariant()).ToList();
-        return [.. records.Skip(1)
-            .Where(record => record.Count > 1 || (record.Count == 1 && record[0].Length > 0))
-            .Select(record => (IReadOnlyDictionary<string, string>)header
-                .Select((column, index) => (column, value: index < record.Count ? record[index] : string.Empty))
-                .GroupBy(pair => pair.column)
-                .ToDictionary(group => group.Key, group => group.First().value))];
-    }
-
-    private static List<List<string>> ParseCsv(string text)
-    {
-        var records = new List<List<string>>();
         var record = new List<string>();
         var field = new StringBuilder();
         var quoted = false;
@@ -239,7 +235,7 @@ public static class LetterboxdExportReader
             else if (c == '\n')
             {
                 EndField(record, field);
-                records.Add(record);
+                yield return record;
                 record = [];
             }
 
@@ -249,15 +245,14 @@ public static class LetterboxdExportReader
         if (field.Length > 0 || record.Count > 0)
         {
             EndField(record, field);
-            records.Add(record);
+            yield return record;
         }
-
-        return records;
     }
 
     private static void EndField(List<string> record, StringBuilder field)
     {
-        record.Add(field.ToString());
+        if (record.Count < MaxColumns)
+            record.Add(field.ToString());
         field.Clear();
     }
 
@@ -270,6 +265,26 @@ public static class LetterboxdExportReader
             _spent += bytes;
             if (_spent > MaxBytesPerRead)
                 throw Errors.LetterboxdExportUnreadable();
+        }
+    }
+
+    private readonly record struct Column(int Index)
+    {
+        public string In(List<string> record) =>
+            Index >= 0 && Index < record.Count ? record[Index] : string.Empty;
+    }
+
+    private sealed record Columns(Column Title, Column Year, Column Date, Column WatchedDate, Column Rating)
+    {
+        public static Columns Of(List<string> header)
+        {
+            var names = header.ConvertAll(name => name.Trim().ToLowerInvariant());
+            return new Columns(
+                new Column(names.IndexOf("name")),
+                new Column(names.IndexOf("year")),
+                new Column(names.IndexOf("date")),
+                new Column(names.IndexOf("watched date")),
+                new Column(names.IndexOf("rating")));
         }
     }
 

@@ -46,13 +46,13 @@ public sealed class ChangePasswordHandlerTests
         IPushSubscriptionRepository? pushSubscriptions = null,
         IPasswordResetTokenRepository? resetTokens = null,
         ILogger<ChangePasswordHandler>? logger = null,
-        RecordingSecurityAlerts? alerts = null) =>
+        RecordingSecurityAlerts? alerts = null,
+        AccessRevocationKit? access = null) =>
         new(
             users,
             hasher,
             resetTokens ?? new InMemoryPasswordResetTokenRepository(),
-            sessions,
-            pushSubscriptions ?? new Mock<IPushSubscriptionRepository>().Object,
+            (access ?? new AccessRevocationKit()).Service(sessions, pushSubscriptions),
             alerts ?? new RecordingSecurityAlerts(),
             clock,
             logger ?? NullLogger<ChangePasswordHandler>.Instance);
@@ -89,6 +89,24 @@ public sealed class ChangePasswordHandlerTests
 
         Assert.Null((await users.GetByIdAsync(user.Id))!.PendingEmail);
         Assert.Equal([new SentSecurityAlert(user.Id, SecurityAlert.PasswordChanged, null)], alerts.Sent);
+    }
+
+    [Fact]
+    public async Task HandleAsync_Success_DisconnectsTheAssistants()
+    {
+        var users = new InMemoryUserRepository();
+        var user = await users.AddAsync(SampleUser());
+        var hasher = new Mock<IPasswordHasher>();
+        hasher.Setup(x => x.Verify("old-hash", "abcd1234")).Returns(PasswordVerification.Success);
+        hasher.Setup(x => x.Hash("wxyz5678")).Returns("new-hash");
+        var access = new AccessRevocationKit();
+        await access.ConnectAnAssistantAsync(user.Id);
+
+        await CreateHandler(
+                users, hasher.Object, new Mock<IAuthSessionInvalidator>().Object, new FakeTimeProvider(TestEpoch), access: access)
+            .HandleAsync(user.Id, Change("abcd1234", "wxyz5678"), recentlyAuthenticated: false);
+
+        await access.AssertNoAssistantIsLeftAsync(user.Id);
     }
 
     [Fact]

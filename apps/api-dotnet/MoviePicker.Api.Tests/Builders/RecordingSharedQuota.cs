@@ -10,12 +10,14 @@ public sealed class RecordingSharedQuota : ISharedQuota
 {
     public bool Allows { get; set; } = true;
 
+    public HashSet<string> ExhaustedScopes { get; } = new(StringComparer.Ordinal);
+
     public List<SharedQuotaCall> Calls { get; } = [];
 
     public Task<bool> TryConsumeAsync(string scope, string subject, int limit, TimeSpan window, CancellationToken ct = default)
     {
         Calls.Add(new SharedQuotaCall(scope, subject, limit, window));
-        return Task.FromResult(Allows);
+        return Task.FromResult(Allows && !ExhaustedScopes.Contains(scope));
     }
 
     public List<SharedQuotaRelease> Releases { get; } = [];

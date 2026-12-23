@@ -13,8 +13,7 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IPasswordResetTokenRepository _resetTokens;
-    private readonly IAuthSessionInvalidator _sessionInvalidator;
-    private readonly IPushSubscriptionRepository _pushSubscriptions;
+    private readonly AccountAccessRevocation _access;
     private readonly ISecurityAlertMailer _securityAlerts;
     private readonly TimeProvider _clock;
     private readonly ILogger<ChangePasswordHandler> _logger;
@@ -23,8 +22,7 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
         IUserRepository users,
         IPasswordHasher passwordHasher,
         IPasswordResetTokenRepository resetTokens,
-        IAuthSessionInvalidator sessionInvalidator,
-        IPushSubscriptionRepository pushSubscriptions,
+        AccountAccessRevocation access,
         ISecurityAlertMailer securityAlerts,
         TimeProvider clock,
         ILogger<ChangePasswordHandler> logger)
@@ -32,8 +30,7 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
         _users = users;
         _passwordHasher = passwordHasher;
         _resetTokens = resetTokens;
-        _sessionInvalidator = sessionInvalidator;
-        _pushSubscriptions = pushSubscriptions;
+        _access = access;
         _securityAlerts = securityAlerts;
         _clock = clock;
         _logger = logger;
@@ -71,26 +68,12 @@ public sealed class ChangePasswordHandler : IChangePasswordHandler
         await _users.UpdateAsync(updated, ct);
 
         await _resetTokens.InvalidateActiveForUserAsync(userId, now, ct);
-        var invalidatedSessions = await _sessionInvalidator.InvalidateAllForUserAsync(userId, ct);
-        var revokedPushSubscriptions = await RevokePushSubscriptionsAsync(userId, ct);
+        var revoked = await _access.RevokeEverythingAsync(userId, ct);
 
         await _securityAlerts.SendAsync(user, SecurityAlert.PasswordChanged, ct: ct);
 
         _logger.LogInformation(
-            "ChangePassword: success (userId={UserId}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions})",
-            LogText.SingleLine(userId), invalidatedSessions, revokedPushSubscriptions);
-    }
-
-    private async Task<long> RevokePushSubscriptionsAsync(string userId, CancellationToken ct)
-    {
-        try
-        {
-            return await _pushSubscriptions.DeleteByUserIdAsync(userId, ct);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.LogError(ex, "ChangePassword: push subscriptions not revoked for {UserId}", LogText.SingleLine(userId));
-            return 0;
-        }
+            "ChangePassword: success (userId={UserId}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions}, revokedAssistants={Assistants})",
+            LogText.SingleLine(userId), revoked.Sessions, revoked.PushSubscriptions, revoked.AssistantConnections);
     }
 }

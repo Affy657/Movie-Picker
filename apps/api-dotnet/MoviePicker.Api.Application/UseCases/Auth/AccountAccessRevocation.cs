@@ -1,28 +1,51 @@
 using Microsoft.Extensions.Logging;
 using MoviePicker.Api.Application.Ports;
+using MoviePicker.Api.Application.UseCases.Shared;
 
 namespace MoviePicker.Api.Application.UseCases.Auth;
 
-public readonly record struct RevokedAccess(long Sessions, long PushSubscriptions);
+public readonly record struct RevokedAccess(long Sessions, long AssistantConnections, long PushSubscriptions);
 
-public static class AccountAccessRevocation
+public sealed class AccountAccessRevocation
 {
-    public static async Task<RevokedAccess> RevokeEveryDeviceAsync(
-        string userId,
+    private readonly IAuthSessionInvalidator _sessions;
+    private readonly IAssistantConnectionRepository _assistantConnections;
+    private readonly IAssistantAuthorizationRepository _assistantAuthorizations;
+    private readonly IPushSubscriptionRepository _pushSubscriptions;
+    private readonly ILogger<AccountAccessRevocation> _logger;
+
+    public AccountAccessRevocation(
         IAuthSessionInvalidator sessions,
+        IAssistantConnectionRepository assistantConnections,
+        IAssistantAuthorizationRepository assistantAuthorizations,
         IPushSubscriptionRepository pushSubscriptions,
-        ILogger logger,
-        CancellationToken ct)
+        ILogger<AccountAccessRevocation> logger)
     {
-        var invalidatedSessions = await sessions.InvalidateAllForUserAsync(userId, ct);
+        _sessions = sessions;
+        _assistantConnections = assistantConnections;
+        _assistantAuthorizations = assistantAuthorizations;
+        _pushSubscriptions = pushSubscriptions;
+        _logger = logger;
+    }
+
+    public async Task<RevokedAccess> RevokeEverythingAsync(string userId, CancellationToken ct)
+    {
+        var sessions = await _sessions.InvalidateAllForUserAsync(userId, ct);
+        await _assistantAuthorizations.DeleteByUserIdAsync(userId, ct);
+        var assistantConnections = await _assistantConnections.DeleteByUserIdAsync(userId, ct);
+        return new RevokedAccess(sessions, assistantConnections, await RevokePushSubscriptionsAsync(userId, ct));
+    }
+
+    private async Task<long> RevokePushSubscriptionsAsync(string userId, CancellationToken ct)
+    {
         try
         {
-            return new RevokedAccess(invalidatedSessions, await pushSubscriptions.DeleteByUserIdAsync(userId, ct));
+            return await _pushSubscriptions.DeleteByUserIdAsync(userId, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogError(ex, "Push subscriptions not revoked for {UserId}", userId);
-            return new RevokedAccess(invalidatedSessions, 0);
+            _logger.LogError(ex, "Push subscriptions not revoked for {UserId}", LogText.SingleLine(userId));
+            return 0;
         }
     }
 }

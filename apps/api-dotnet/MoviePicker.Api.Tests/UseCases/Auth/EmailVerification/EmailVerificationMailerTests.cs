@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Moq;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
@@ -176,6 +177,25 @@ public sealed class EmailVerificationMailerTests
         Assert.Equal(EmailVerificationMailer.SendQuotaScope, call.Scope);
         Assert.Equal("neo@example.com", call.Subject);
         Assert.Equal(EmailVerificationMailer.MaxEmailsPerAddressPerDay, call.Limit);
+    }
+
+    [Fact]
+    public async Task SendAsync_ConfirmationShareOfTheDailyEmailsSpent_LeavesTheRestToTheSecurityEmails()
+    {
+        var f = new Fixture();
+        f.Quota.ExhaustedScopes.Add(EmailVerificationMailer.SiteQuotaScope);
+
+        var sending = await f.CreateMailer().SendAsync(Unconfirmed(), "fr");
+
+        Assert.Equal(EmailVerificationSending.NotDelivered, sending);
+        Assert.Empty(f.Email.Invocations);
+        Assert.Null(await f.Tokens.GetLatestForUserAsync("user-1"));
+        var siteCall = Assert.Single(f.Quota.Calls, call => call.Scope == EmailVerificationMailer.SiteQuotaScope);
+        Assert.Equal(EmailVerificationMailer.MaxEmailsPerDay, siteCall.Limit);
+        Assert.Equal(TimeSpan.FromHours(24), siteCall.Window);
+        var release = Assert.Single(f.Quota.Releases);
+        Assert.Equal((EmailVerificationMailer.SendQuotaScope, "neo@example.com"), (release.Scope, release.Subject));
+        Assert.Equal(LogLevel.Error, Assert.Single(f.Logger.Entries).Level);
     }
 
     [Fact]

@@ -8,6 +8,16 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Mot de passe changé ou réinitialisé** : les assistants connectés à votre compte sont déconnectés eux aussi, comme vos appareils. Vous pouvez les reconnecter ensuite.
+- **Export de vos données** : le fichier contient aussi les assistants connectés à votre compte.
+
+### Fixed
+
+- **Invité sans compte** : se connecter avec Google ou GitHub fonctionne, et vos votes et vos notes vous suivent.
+- **Première connexion avec Google ou GitHub** : si quelqu’un avait ouvert un compte avec votre adresse sans la confirmer, il perd tout accès à ce compte.
+
 ## [1.94.6] - 2026-12-23
 
 ### Changed

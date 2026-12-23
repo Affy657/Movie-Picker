@@ -67,13 +67,13 @@ public sealed class ConfirmPasswordResetHandlerTests
         IPushSubscriptionRepository? pushSubscriptions = null,
         AdminPasskeyChanges? adminPasskeys = null,
         ILogger<ConfirmPasswordResetHandler>? logger = null,
-        RecordingSecurityAlerts? alerts = null) =>
+        RecordingSecurityAlerts? alerts = null,
+        AccessRevocationKit? access = null) =>
         new(
             users,
             tokens,
             hasher,
-            sessions,
-            pushSubscriptions ?? new Mock<IPushSubscriptionRepository>().Object,
+            (access ?? new AccessRevocationKit()).Service(sessions, pushSubscriptions),
             adminPasskeys ?? new AdminGuard([]).Changes(clock),
             alerts ?? new RecordingSecurityAlerts(),
             clock,
@@ -180,6 +180,27 @@ public sealed class ConfirmPasswordResetHandlerTests
         Assert.Equal(admin.Email, alert.ToEmail);
         Assert.Equal("Mot de passe réinitialisé sur votre compte administrateur", alert.Subject);
         Assert.Equal(AdminPasskeyChanges.ResetEmailTag, alert.Tag);
+    }
+
+    [Fact]
+    public async Task HandleAsync_Success_DisconnectsTheAssistants()
+    {
+        var users = new InMemoryUserRepository();
+        var user = await users.AddAsync(SampleUser());
+        var tokens = new Mock<IPasswordResetTokenRepository>();
+        var hash = PasswordResetTokenFactory.Hash(PlainToken);
+        tokens.Setup(x => x.GetByTokenHashAsync(hash, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PasswordResetToken { Id = "tok-1", UserId = user.Id, TokenHash = hash, CreatedAt = TestEpoch, ExpiresAtUtc = TestEpoch.AddMinutes(30) });
+        var hasher = new Mock<IPasswordHasher>();
+        hasher.Setup(x => x.Hash("abcd1234")).Returns("NEW_HASH");
+        var access = new AccessRevocationKit();
+        await access.ConnectAnAssistantAsync(user.Id);
+
+        await CreateHandler(
+                users, tokens.Object, hasher.Object, new Mock<IAuthSessionInvalidator>().Object, new FakeTimeProvider(TestEpoch), access: access)
+            .HandleAsync(new PasswordResetConfirmRequest { Token = PlainToken, NewPassword = "abcd1234" });
+
+        await access.AssertNoAssistantIsLeftAsync(user.Id);
     }
 
     [Fact]

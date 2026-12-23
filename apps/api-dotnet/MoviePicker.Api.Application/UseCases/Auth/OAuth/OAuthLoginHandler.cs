@@ -16,8 +16,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
 {
     private readonly IUserRepository _users;
     private readonly IOAuthProfilePhotoImporter _photoImporter;
-    private readonly IAuthSessionInvalidator _sessions;
-    private readonly IPushSubscriptionRepository _pushSubscriptions;
+    private readonly AccountAccessRevocation _access;
     private readonly IAdminDirectory _admins;
     private readonly IAdminAlerts _adminAlerts;
     private readonly TimeProvider _clock;
@@ -26,8 +25,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
     public OAuthLoginHandler(
         IUserRepository users,
         IOAuthProfilePhotoImporter photoImporter,
-        IAuthSessionInvalidator sessions,
-        IPushSubscriptionRepository pushSubscriptions,
+        AccountAccessRevocation access,
         IAdminDirectory admins,
         TimeProvider clock,
         ILogger<OAuthLoginHandler> logger,
@@ -35,8 +33,7 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
     {
         _users = users;
         _photoImporter = photoImporter;
-        _sessions = sessions;
-        _pushSubscriptions = pushSubscriptions;
+        _access = access;
         _admins = admins;
         _clock = clock;
         _logger = logger;
@@ -154,18 +151,21 @@ public sealed class OAuthLoginHandler : IOAuthLoginHandler
                 PasskeyUserHandle = keepsThePasskeys ? occupied.PasskeyUserHandle : null,
                 Identities = [identity],
                 UnlinkedIdentities = [],
+                TwoFactor = null,
+                PendingEmail = null,
                 EmailVerifiedAt = now,
                 UpdatedAt = now
             },
             info,
             ct);
-        var revoked = await AccountAccessRevocation.RevokeEveryDeviceAsync(owned.Id, _sessions, _pushSubscriptions, _logger, ct);
+        var revoked = await _access.RevokeEverythingAsync(owned.Id, ct);
         _logger.LogWarning(
-            "OAuth login: {Provider} proved the unconfirmed address of a password account, its password, passkeys, identities, sessions and push subscriptions were revoked (userId={UserId}, droppedIdentities={Identities}, invalidatedSessions={Sessions}, revokedPushSubscriptions={PushSubscriptions})",
+            "OAuth login: {Provider} proved the unconfirmed address of a password account, its password, passkeys, two-factor, pending address, identities, sessions, assistants and push subscriptions were revoked (userId={UserId}, droppedIdentities={Identities}, invalidatedSessions={Sessions}, revokedAssistants={Assistants}, revokedPushSubscriptions={PushSubscriptions})",
             info.Provider,
             owned.Id,
             occupied.Identities.Count,
             revoked.Sessions,
+            revoked.AssistantConnections,
             revoked.PushSubscriptions);
         return owned;
     }

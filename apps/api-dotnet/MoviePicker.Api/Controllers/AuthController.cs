@@ -190,7 +190,7 @@ public sealed class AuthController : ControllerBase
         if (!OAuthProviders.TryResolve(provider, out var knownProvider) || !catalog.IsEnabled(knownProvider))
             return NotFound();
 
-        if (User.Identity?.IsAuthenticated == true && !IsRecentlyAuthenticated(clock))
+        if (User.Identity?.IsAuthenticated == true && !GuestPrincipal.IsGuest(User) && !IsRecentlyAuthenticated(clock))
             return Redirect(BuildFrontUrl(options.Value.ResolvedWebBaseUrl(), FrontIntegrationsPath, (FrontRoutes.OAuthErrorQueryParam, ReauthenticationRequiredError)));
 
         var props = new AuthenticationProperties
@@ -245,7 +245,7 @@ public sealed class AuthController : ControllerBase
         if (info is null)
             return Redirect(BuildFrontUrl(webBase, FrontLoginPath, (FrontRoutes.OAuthErrorQueryParam, "provider_error"), (FrontRoutes.ReturnToQueryParam, returnTo)));
 
-        var currentUserId = currentUser.GetUserId();
+        var currentUserId = MemberIdOf(currentUser);
         if (!string.IsNullOrEmpty(currentUserId))
             return await LinkToSignedInAccountAsync(currentUserId, knownProvider, info, linkHandler, clock, webBase, logger, ct);
 
@@ -298,6 +298,9 @@ public sealed class AuthController : ControllerBase
             (FrontRoutes.OAuthProviderQueryParam, knownProvider),
             (FrontRoutes.OAuthOutcomeQueryParam, loginOutcome.IsNewAccount ? "signup" : "login")));
     }
+
+    private string? MemberIdOf(ICurrentUserAccessor currentUser) =>
+        GuestPrincipal.IsGuest(User) ? null : currentUser.GetUserId();
 
     private async Task<bool> TrySignInUnlessSuspendedAsync(string userId, string displayName, string provider, TimeProvider clock)
     {
