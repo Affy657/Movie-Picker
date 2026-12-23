@@ -280,6 +280,18 @@ public static class Errors
     public static TooManyRequestsException InvitationLimitReached() =>
         new("Too many invitations sent to this user today", ErrorCodes.InvitationLimitReached);
 
+    public static TooManyRequestsException EmailConfirmationJustSent() =>
+        new("A confirmation email was sent less than a minute ago", ErrorCodes.EmailConfirmationJustSent);
+
+    public static TooManyRequestsException EmailConfirmationDailyLimit(int max) =>
+        new($"At most {max} confirmation emails are sent per day", ErrorCodes.EmailConfirmationDailyLimit, Params(("max", max)));
+
+    public static NotFoundException EmailChangeNotFound() =>
+        new("No address change is waiting for a confirmation", ErrorCodes.EmailChangeNotFound);
+
+    public static ServiceUnavailableException EmailNotDelivered() =>
+        new("The email could not be sent, please retry in a moment", ErrorCodes.EmailNotDelivered);
+
     public static TooManyRequestsException TooManySignInAttempts() =>
         new("Too many failed sign-in attempts for this account, retry in a few minutes", ErrorCodes.RateLimited);
 
@@ -509,6 +521,9 @@ public static class Errors
 
     public static BadRequestException EmailInvalid() =>
         new("This e-mail address has no valid domain", ErrorCodes.EmailInvalid);
+
+    public static BadRequestException EmailUnchanged() =>
+        new("This is already the address of the account", ErrorCodes.EmailUnchanged);
 
     public static BadRequestException HandleRequired() =>
         new("Handle is required", ErrorCodes.HandleRequired);

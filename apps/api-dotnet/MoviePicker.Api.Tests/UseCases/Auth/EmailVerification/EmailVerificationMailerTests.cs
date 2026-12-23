@@ -73,8 +73,9 @@ public sealed class EmailVerificationMailerTests
     {
         var f = new Fixture();
 
-        await f.CreateMailer().SendAsync(Unconfirmed(), "fr");
+        var sending = await f.CreateMailer().SendAsync(Unconfirmed(), "fr");
 
+        Assert.Equal(EmailVerificationSending.Sent, sending);
         var message = f.SingleSentMessage();
         Assert.Equal("Neo@Example.com", message.ToEmail);
         Assert.Equal(EmailVerificationEmailFactory.Tag, message.Tag);
@@ -95,8 +96,9 @@ public sealed class EmailVerificationMailerTests
     {
         var f = new Fixture();
 
-        await f.CreateMailer().SendAsync(Unconfirmed() with { EmailVerifiedAt = TestEpoch.AddDays(-1) }, "fr");
+        var sending = await f.CreateMailer().SendAsync(Unconfirmed() with { EmailVerifiedAt = TestEpoch.AddDays(-1) }, "fr");
 
+        Assert.Equal(EmailVerificationSending.AlreadyConfirmed, sending);
         Assert.Empty(f.Email.Invocations);
         Assert.Null(await f.Tokens.GetLatestForUserAsync("user-1"));
         Assert.Empty(f.Quota.Calls);
@@ -110,8 +112,9 @@ public sealed class EmailVerificationMailerTests
 
         await mailer.SendAsync(Unconfirmed(), "fr");
         f.Clock.Advance(TimeSpan.FromSeconds(30));
-        await mailer.SendAsync(Unconfirmed(), "fr");
+        var sending = await mailer.SendAsync(Unconfirmed(), "fr");
 
+        Assert.Equal(EmailVerificationSending.JustSent, sending);
         Assert.Single(f.Email.Invocations);
     }
 
@@ -136,8 +139,9 @@ public sealed class EmailVerificationMailerTests
         var f = new Fixture();
         f.Quota.Allows = false;
 
-        await f.CreateMailer().SendAsync(Unconfirmed(), "fr");
+        var sending = await f.CreateMailer().SendAsync(Unconfirmed(), "fr");
 
+        Assert.Equal(EmailVerificationSending.DailyLimitReached, sending);
         Assert.Empty(f.Email.Invocations);
         var call = Assert.Single(f.Quota.Calls);
         Assert.Equal(EmailVerificationMailer.SendQuotaScope, call.Scope);
@@ -146,15 +150,20 @@ public sealed class EmailVerificationMailerTests
     }
 
     [Fact]
-    public async Task SendAsync_EmailProviderFails_DoesNotThrow()
+    public async Task SendAsync_EmailProviderFails_SaysSoAndLetsTheNextTryThroughAtOnce()
     {
         var f = new Fixture();
-        f.Email.Setup(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new EmailDeliveryException("provider down", 503));
+        f.Email.SetupSequence(x => x.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new EmailDeliveryException("provider down", 503))
+            .Returns(Task.CompletedTask);
+        var mailer = f.CreateMailer();
 
-        await f.CreateMailer().SendAsync(Unconfirmed(), "fr");
+        var failed = await mailer.SendAsync(Unconfirmed(), "fr");
+        f.Clock.Advance(TimeSpan.FromSeconds(5));
+        var retried = await mailer.SendAsync(Unconfirmed(), "fr");
 
-        Assert.NotNull(await f.Tokens.GetLatestForUserAsync("user-1"));
+        Assert.Equal(EmailVerificationSending.NotDelivered, failed);
+        Assert.Equal(EmailVerificationSending.Sent, retried);
     }
 
     [Fact]

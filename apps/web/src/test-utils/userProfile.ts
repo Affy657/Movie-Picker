@@ -9,6 +9,7 @@ export function buildUserProfile(overrides: Partial<UserProfile> = {}): UserProf
     emailMasked: 'l***@test.local',
     email: 'lea@test.local',
     emailVerifiedAt: '2026-01-01T00:05:00Z',
+    pendingEmail: null,
     uiTheme: 'system',
     accentColor: 'default',
     ratingScale: 'five',

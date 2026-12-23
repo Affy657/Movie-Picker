@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Domain.Exceptions;
 using MoviePicker.Api.Infrastructure.Web;
 using Xunit;
@@ -100,13 +101,14 @@ public sealed partial class EmailVerificationEndpointsTests : IClassFixture<Movi
     }
 
     [Fact]
-    public async Task Resend_WithinAMinuteOfTheFirstEmail_IsAcceptedWithoutSendingASecond()
+    public async Task Resend_WithinAMinuteOfTheFirstEmail_SaysSoWithoutSendingASecond()
     {
         var (client, email) = await RegisterAsync();
 
         var resend = await client.PostAsJsonAsync("/api/v1/auth/me/email-verification", new EmailVerificationRequest { Locale = "fr" });
 
-        Assert.Equal(HttpStatusCode.Accepted, resend.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, resend.StatusCode);
+        Assert.Contains(ErrorCodes.EmailConfirmationJustSent, await resend.Content.ReadAsStringAsync());
         Assert.Single(ConfirmationEmailsTo(email));
     }
 
@@ -130,6 +132,74 @@ public sealed partial class EmailVerificationEndpointsTests : IClassFixture<Movi
 
         Assert.Equal(HttpStatusCode.Accepted, resend.StatusCode);
         Assert.Empty(ConfirmationEmailsTo(email));
+    }
+
+    private static async Task<string> AskForANewAddressAsync(HttpClient client)
+    {
+        var newAddress = $"moved{Guid.NewGuid():N}@test.local";
+        var asked = await client.PostAsJsonAsync("/api/v1/auth/me/email-change",
+            new EmailChangeRequest { NewEmail = newAddress, CurrentPassword = "abcd1234", Locale = "fr" });
+        Assert.Equal(HttpStatusCode.Accepted, asked.StatusCode);
+        return newAddress;
+    }
+
+    private EmailMessage ChangeLinkSentTo(string address) =>
+        _factory.FakeEmail.SentMessages.Single(m => m.Tag == EmailVerificationEmailFactory.NewAddressTag && m.ToEmail == address);
+
+    private Task<HttpResponseMessage> OpenAsync(EmailMessage message) =>
+        _factory.CreateClient().PostAsJsonAsync("/api/v1/auth/email-verification/confirm",
+            new EmailVerificationConfirmRequest { Token = TokenOf(message) });
+
+    [Fact]
+    public async Task EmailChange_FromTheLinkInTheNewMailbox_MovesTheAccount_AndTellsTheFormerAddress()
+    {
+        var (client, formerAddress) = await RegisterAsync();
+
+        var newAddress = await AskForANewAddressAsync(client);
+
+        var waiting = await client.GetFromJsonAsync<UserProfileResponse>("/api/v1/auth/me", JsonRead);
+        Assert.Equal((formerAddress, newAddress), (waiting!.Email, waiting.PendingEmail));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await OpenAsync(ChangeLinkSentTo(newAddress))).StatusCode);
+
+        var moved = await client.GetFromJsonAsync<UserProfileResponse>("/api/v1/auth/me", JsonRead);
+        Assert.Equal((newAddress, (string?)null), (moved!.Email, moved.PendingEmail));
+        Assert.NotNull(moved.EmailVerifiedAt);
+        var notice = Assert.Single(_factory.FakeEmail.SentMessages, m => m.Tag == SecurityAlertEmailFactory.AddressChangedTag);
+        Assert.Equal(formerAddress, notice.ToEmail);
+        var signIn = await _factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login",
+            new LoginRequest { Email = newAddress, Password = "abcd1234" });
+        Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
+    }
+
+    [Fact]
+    public async Task EmailChange_Cancelled_KeepsTheFormerAddress()
+    {
+        var (client, formerAddress) = await RegisterAsync();
+        var newAddress = await AskForANewAddressAsync(client);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync("/api/v1/auth/me/email-change")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await OpenAsync(ChangeLinkSentTo(newAddress))).StatusCode);
+        var me = await client.GetFromJsonAsync<UserProfileResponse>("/api/v1/auth/me", JsonRead);
+        Assert.Equal((formerAddress, (string?)null), (me!.Email, me.PendingEmail));
+    }
+
+    [Fact]
+    public async Task ChangePassword_WarnsTheMember_InTheLanguageAndOnTheDeviceOfTheRequest()
+    {
+        var (client, email) = await RegisterAsync();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0");
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-GB");
+
+        var changed = await client.PatchAsJsonAsync("/api/v1/auth/me/password",
+            new ChangePasswordRequest { CurrentPassword = "abcd1234", NewPassword = "wxyz5678" });
+
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        var alert = Assert.Single(_factory.FakeEmail.SentMessages,
+            m => m.Tag == SecurityAlertEmailFactory.TagOf(SecurityAlert.PasswordChanged) && m.ToEmail == email);
+        Assert.Equal("Your password was changed", alert.Subject);
+        Assert.Contains("Firefox on Linux", alert.TextBody);
     }
 
     [GeneratedRegex(@"https?://[^/\s]+/verify-email\?token=([A-Za-z0-9_-]+)")]

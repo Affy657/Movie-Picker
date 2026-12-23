@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Threading.Channels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -250,12 +252,12 @@ public sealed class EventLiveHubTests : IAsyncLifetime
     [Fact]
     public async Task Poll_RepositoryFailingEveryTime_RetriesOncePerInterval()
     {
-        var calls = 0;
+        var attempts = Channel.CreateUnbounded<long>();
         _presence
             .Setup(r => r.ReadActiveAsync(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .Returns(() =>
             {
-                Interlocked.Increment(ref calls);
+                attempts.Writer.TryWrite(Stopwatch.GetTimestamp());
                 throw new TimeoutException("mongo down");
             });
         var hub = new EventLiveHub(
@@ -266,8 +268,11 @@ public sealed class EventLiveHubTests : IAsyncLifetime
             NullLogger<EventLiveHub>.Instance);
 
         using var subscription = hub.Subscribe(_event.Id, _event.Slug);
-        await Task.Delay(450);
+        using var timeout = new CancellationTokenSource(SignalTimeout);
+        var first = await attempts.Reader.ReadAsync(timeout.Token);
+        await attempts.Reader.ReadAsync(timeout.Token);
+        var third = await attempts.Reader.ReadAsync(timeout.Token);
 
-        Assert.InRange(Volatile.Read(ref calls), 1, 8);
+        Assert.True(Stopwatch.GetElapsedTime(first, third) >= TimeSpan.FromMilliseconds(150));
     }
 }

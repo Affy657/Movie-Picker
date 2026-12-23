@@ -150,6 +150,13 @@ internal static class AccountProbes
             SpendsTheAccount = true,
             Body = (_, _) => new { currentPassword = AccessWorld.Password, newPassword = "efgh5678" }
         },
+        ["POST " + Me + "/email-verification"] = new() { ReachedWhenAnswering = ErrorCodes.EmailConfirmationJustSent },
+        ["POST " + Me + "/email-change"] = new()
+        {
+            SpendsTheAccount = true,
+            Body = (_, _) => new { newEmail = $"u{Guid.NewGuid():N}@test.local", currentPassword = AccessWorld.Password }
+        },
+        ["POST " + Me + "/email-change/resend"] = new() { ReachedWhenAnswering = ErrorCodes.EmailChangeNotFound },
         ["DELETE " + Me + "/identities/{provider}"] = new() { ReachedWhenAnswering = NoSuchProvider },
         ["POST " + Me + "/passkeys"] = new() { Body = (_, _) => new { token = "unknown", credential = "{}" }, ReachedWhenAnswering = ErrorCodes.PasskeyCeremonyExpired },
         ["POST " + Me + "/two-factor"] = new()

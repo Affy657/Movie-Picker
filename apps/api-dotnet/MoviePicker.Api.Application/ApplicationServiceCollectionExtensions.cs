@@ -6,6 +6,7 @@ using MoviePicker.Api.Application.UseCases.AnnounceWheelWinner;
 using MoviePicker.Api.Application.UseCases.Auth;
 using MoviePicker.Api.Application.UseCases.Auth.EmailVerification;
 using MoviePicker.Api.Application.UseCases.Auth.Passkeys;
+using MoviePicker.Api.Application.UseCases.Auth.SecurityAlerts;
 using MoviePicker.Api.Application.UseCases.Auth.SignInDevices;
 using MoviePicker.Api.Application.UseCases.Auth.TwoFactor;
 using MoviePicker.Api.Application.UseCases.AvatarFrames;
@@ -97,6 +98,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IOAuthProfilePhotoImporter, OAuthProfilePhotoImporter>();
         services.AddScoped<IEmailVerificationMailer, EmailVerificationMailer>();
         services.AddScoped<ISignInDeviceHandler, SignInDeviceHandler>();
+        services.AddScoped<ISecurityAlertMailer, SecurityAlertMailer>();
         services.AddScoped<EventAudienceNotifier>();
         services.AddScoped<HostedNightsHandover>();
         services.AddScoped<IGuestHandover, GuestHandover>();

@@ -65,8 +65,19 @@ function announcedYear(item: UserNotificationItem): number {
   return new Date(item.createdAt).getUTCFullYear();
 }
 
+const ADMIN_ALERTS: ReadonlySet<UserNotificationItem['type']> = new Set([
+  'photoreported',
+  'accountcreated',
+  'moderationemailfailed',
+]);
+
+const ALERTS_WITH_THEIR_OWN_ICON: ReadonlySet<UserNotificationItem['type']> = new Set([
+  'photoreported',
+  'moderationemailfailed',
+]);
+
 function notifDestination(item: UserNotificationItem): string | null {
-  if (item.type === 'photoreported' || item.type === 'accountcreated') return ROUTES.admin;
+  if (ADMIN_ALERTS.has(item.type)) return ROUTES.admin;
   if (item.type === 'newfollower')
     return item.actorHandle ? ROUTES.profile(item.actorHandle) : null;
   if (item.type === 'listinvitation') return ROUTES.lists;
@@ -83,6 +94,7 @@ function notifDestination(item: UserNotificationItem): string | null {
 const NOTIFICATION_TEXT_KEYS = {
   newfollower: { plain: 'notifications.newFollowerText' },
   accountcreated: { plain: 'notifications.accountCreatedText' },
+  moderationemailfailed: { plain: 'notifications.moderationEmailFailedText' },
   participantjoined: {
     plain: 'notifications.participantJoinedText',
     grouped: 'notifications.participantJoinedGroupedText',
@@ -182,7 +194,7 @@ function notifText(
 }
 
 function NotifIcon({ item }: Readonly<{ item: UserNotificationItem }>) {
-  if (item.actorDisplayName && item.type !== 'photoreported')
+  if (item.actorDisplayName && !ALERTS_WITH_THEIR_OWN_ICON.has(item.type))
     return (
       <Avatar
         avatarId={item.actorAvatarId ?? undefined}

@@ -23,4 +23,5 @@ export const PRECACHE_IGNORES = [
   'og-image.png',
   'avatars/**',
   'launch/**',
+  'icons/clap-dark-192x192.png',
 ];

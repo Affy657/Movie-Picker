@@ -22,6 +22,7 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
     private readonly IUserRepository _users;
     private readonly IPasswordResetTokenRepository _tokens;
     private readonly IEmailSender _emailSender;
+    private readonly IAdminDirectory _admins;
     private readonly MoviePickerOptions _options;
     private readonly ISharedQuota _quota;
     private readonly TimeProvider _clock;
@@ -31,6 +32,7 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
         IUserRepository users,
         IPasswordResetTokenRepository tokens,
         IEmailSender emailSender,
+        IAdminDirectory admins,
         IOptions<MoviePickerOptions> options,
         ISharedQuota quota,
         TimeProvider clock,
@@ -39,6 +41,7 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
         _users = users;
         _tokens = tokens;
         _emailSender = emailSender;
+        _admins = admins;
         _options = options.Value;
         _quota = quota;
         _clock = clock;
@@ -113,7 +116,7 @@ public sealed class RequestPasswordResetHandler : IRequestPasswordResetHandler
 
         var baseUrl = _options.PublicWebBaseUrl?.TrimEnd('/') ?? "";
         var resetUrl = new Uri(baseUrl + FrontRoutes.ResetWithToken(plain));
-        var emailMessage = PasswordResetEmailFactory.Build(user.Email, resetUrl, request.Locale);
+        var emailMessage = PasswordResetEmailFactory.Build(user, _admins.IsAdmin(user.Id), resetUrl, request.Locale);
 
         try
         {
