@@ -46,6 +46,7 @@ public sealed record LetterboxdListTally(LetterboxdImportTarget Target)
     public IReadOnlyList<string> DepartedSlugs { get; init; } = [];
     public int TotalOnLetterboxd { get; init; }
     public int TotalTruncated { get; init; }
+    public bool Partial { get; init; }
     public string? Error { get; init; }
 }
 

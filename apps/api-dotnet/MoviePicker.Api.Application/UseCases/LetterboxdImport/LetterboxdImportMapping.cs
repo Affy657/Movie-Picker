@@ -35,6 +35,7 @@ public static class LetterboxdImportMapping
         PendingChoices = list.PendingChoices,
         TotalOnLetterboxd = list.TotalOnLetterboxd,
         TotalTruncated = list.TotalTruncated,
+        Partial = list.Partial,
         Incomplete = list.Error is not null,
         LastSyncAt = finishedAt,
         Error = list.Error

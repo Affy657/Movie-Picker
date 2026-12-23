@@ -143,6 +143,10 @@ public sealed class LetterboxdListTallyDocument
     [BsonElement("totalTruncated")]
     public int TotalTruncated { get; set; }
 
+    [BsonElement("partial")]
+    [BsonIgnoreIfDefault]
+    public bool Partial { get; set; }
+
     [BsonElement("error")]
     [BsonIgnoreIfNull]
     public string? Error { get; set; }

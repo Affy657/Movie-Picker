@@ -82,6 +82,7 @@ internal static class LetterboxdImportMapper
             DepartedSlugs = [.. list.DepartedSlugs],
             TotalOnLetterboxd = list.TotalOnLetterboxd,
             TotalTruncated = list.TotalTruncated,
+            Partial = list.Partial,
             Error = list.Error
         })];
 
@@ -128,6 +129,7 @@ internal static class LetterboxdImportMapper
         DepartedSlugs = list.DepartedSlugs,
         TotalOnLetterboxd = list.TotalOnLetterboxd,
         TotalTruncated = list.TotalTruncated,
+        Partial = list.Partial,
         Error = list.Error
     };
 

@@ -46,5 +46,7 @@ public interface IWatchedTitleRepository
 
     Task<long> CountFromLetterboxdAsync(string ownerId, CancellationToken ct = default);
 
+    Task<bool> HasFromLetterboxdFileAsync(string ownerId, CancellationToken ct = default);
+
     Task<long> DeleteAllForOwnerAsync(string ownerId, CancellationToken ct = default);
 }

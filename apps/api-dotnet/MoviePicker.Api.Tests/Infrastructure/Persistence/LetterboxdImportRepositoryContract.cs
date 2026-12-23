@@ -41,6 +41,7 @@ public abstract class LetterboxdImportRepositoryContract
                 DepartedSlugs = ["heat"],
                 TotalOnLetterboxd = 40,
                 TotalTruncated = 5,
+                Partial = true,
                 Error = "letterboxd_watched_incomplete",
                 PendingChoices =
                 [

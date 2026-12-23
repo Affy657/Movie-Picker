@@ -195,9 +195,12 @@ public sealed class LetterboxdImportStepRunnerTests
         return await ProgressAsync(kind);
     }
 
+    private Task<LetterboxdImportsResponse> ImportsAsync() =>
+        new GetLetterboxdImportsHandler(_imports, _watched, _clock).HandleAsync(_user.Id);
+
     private async Task<LetterboxdImportResponse> ProgressAsync(LetterboxdImportKind kind = LetterboxdImportKind.Sync)
     {
-        var imports = await new GetLetterboxdImportsHandler(_imports, _clock).HandleAsync(_user.Id);
+        var imports = await ImportsAsync();
         var import = kind == LetterboxdImportKind.Sync ? imports.Sync : imports.Export;
         Assert.NotNull(import);
         return import;
@@ -465,6 +468,46 @@ public sealed class LetterboxdImportStepRunnerTests
         Assert.Equal([5, 6], await WatchedIdsAsync());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ASync_SaysWhetherTheWatchedFilmsAreOnlyTheLastOnes(bool diaryAlone)
+    {
+        await GivenUserAsync();
+        GivenOnLetterboxd(Complete(Film(1)), diaryAlone ? LetterboxdFilmsSnapshot.WithoutCounter([Film(5)]) : Complete(Film(5)));
+
+        await StartSyncAsync();
+        var import = await RunToTheEndAsync();
+
+        Assert.False(ListOf(import, LetterboxdImportTarget.Watchlist).Partial);
+        Assert.Equal(diaryAlone, ListOf(import, LetterboxdImportTarget.Watched).Partial);
+    }
+
+    [Fact]
+    public async Task AFileOfWatchedFilms_IsKnownAsImported_AndSoAreTheOnesFromBeforeTheBackgroundImport()
+    {
+        await GivenUserAsync();
+        await GivenWatchedAsync(3, "film-3");
+        Assert.False((await ImportsAsync()).WatchedFileImported);
+
+        var start = new StartLetterboxdExportImportHandler(_users, Starter(), _clock);
+        await start.HandleAsync(_user.Id, new LetterboxdExportStartRequest { Watchlist = [ExportedFilm(4)] });
+        await RunToTheEndAsync(LetterboxdImportKind.Export);
+        Assert.False((await ImportsAsync()).WatchedFileImported);
+
+        await start.HandleAsync(_user.Id, new LetterboxdExportStartRequest { Watched = [ExportedFilm(3)] });
+        Assert.False((await ImportsAsync()).WatchedFileImported);
+        await RunToTheEndAsync(LetterboxdImportKind.Export);
+        Assert.True((await ImportsAsync()).WatchedFileImported);
+
+        await _imports.DeleteByUserIdAsync(_user.Id);
+        Assert.False((await ImportsAsync()).WatchedFileImported);
+        await GivenWatchedAsync(8, slug: null);
+        Assert.True((await ImportsAsync()).WatchedFileImported);
+    }
+
+    private static LetterboxdExportFilmRequest ExportedFilm(int id) => new() { Title = $"Film {id}", Year = "2001" };
+
     [Fact]
     public async Task AWatchedFilm_LeavesTheWatchlist_UnlessLetterboxdStillHasItThere()
     {
@@ -538,7 +581,7 @@ public sealed class LetterboxdImportStepRunnerTests
 
         Assert.Equal((LetterboxdImportStatus.Succeeded, 4), (import.Status, import.Done));
         var watched = ListOf(import, LetterboxdImportTarget.Watched);
-        Assert.Equal((1, 1), (watched.Added, watched.AlreadyPresent));
+        Assert.Equal((1, 1, 2), (watched.Added, watched.AlreadyPresent, watched.TotalOnLetterboxd));
         var watchlist = ListOf(import, LetterboxdImportTarget.Watchlist);
         Assert.Equal((1, 4), (watchlist.Added, watchlist.PendingChoices.Single().RowIndex));
         var film = (await _watched.GetAsync(_user.Id, 2, MovieMediaType.Movie))!;

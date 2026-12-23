@@ -18,13 +18,13 @@ public sealed class StubLetterboxdWatchlistClient : ILetterboxdWatchlistClient
     ];
 
     public Task<LetterboxdFilmsSnapshot> GetWatchlistAsync(string username, CancellationToken ct = default) =>
-        Task.FromResult(Read(username, Films));
+        Task.FromResult(Read(username, new LetterboxdFilmsSnapshot(Films, IsComplete: true)));
 
     public Task<LetterboxdFilmsSnapshot> GetWatchedFilmsAsync(string username, CancellationToken ct = default) =>
-        Task.FromResult(Read(username, WatchedFilms));
+        Task.FromResult(Read(username, LetterboxdFilmsSnapshot.WithoutCounter(WatchedFilms)));
 
-    private static LetterboxdFilmsSnapshot Read(string username, LetterboxdFilm[] films) =>
+    private static LetterboxdFilmsSnapshot Read(string username, LetterboxdFilmsSnapshot films) =>
         string.Equals(username, UnreachableUsername, StringComparison.OrdinalIgnoreCase)
             ? LetterboxdFilmsSnapshot.Failed()
-            : new LetterboxdFilmsSnapshot(films, IsComplete: true);
+            : films;
 }

@@ -106,7 +106,10 @@ public sealed class StartLetterboxdExportImportHandler : IStartLetterboxdExportI
                 Phase = LetterboxdImportPhase.Importing,
                 Films = films,
                 Total = films.Length,
-                Lists = [.. films.Select(film => film.Target).Distinct().Select(target => new LetterboxdListTally(target))]
+                Lists =
+                [
+                    .. films.CountBy(film => film.Target).Select(list => new LetterboxdListTally(list.Key) { TotalOnLetterboxd = list.Value })
+                ]
             },
             ct);
         return new LetterboxdImportStartResponse { Import = started.ToResponse(_clock.GetUtcNow()) };
@@ -128,23 +131,31 @@ public sealed class StartLetterboxdExportImportHandler : IStartLetterboxdExportI
 public sealed class GetLetterboxdImportsHandler : IGetLetterboxdImportsHandler
 {
     private readonly ILetterboxdImportRepository _imports;
+    private readonly IWatchedTitleRepository _watched;
     private readonly TimeProvider _clock;
 
-    public GetLetterboxdImportsHandler(ILetterboxdImportRepository imports, TimeProvider clock)
+    public GetLetterboxdImportsHandler(ILetterboxdImportRepository imports, IWatchedTitleRepository watched, TimeProvider clock)
     {
         _imports = imports;
+        _watched = watched;
         _clock = clock;
     }
 
     public async Task<LetterboxdImportsResponse> HandleAsync(string userId, CancellationToken ct = default)
     {
         var imports = await _imports.ListProgressByUserIdAsync(userId, ct);
+        var export = Of(imports, LetterboxdImportKind.Export);
         return new LetterboxdImportsResponse
         {
             Sync = Of(imports, LetterboxdImportKind.Sync),
-            Export = Of(imports, LetterboxdImportKind.Export)
+            Export = export,
+            WatchedFileImported = BroughtWatchedFilms(export) || await _watched.HasFromLetterboxdFileAsync(userId, ct)
         };
     }
+
+    private static bool BroughtWatchedFilms(LetterboxdImportResponse? export) =>
+        export is { Status: LetterboxdImportStatus.Succeeded }
+        && export.Lists.Any(list => list.Target == LetterboxdImportTarget.Watched);
 
     private LetterboxdImportResponse? Of(IReadOnlyList<LetterboxdBackgroundImport> imports, LetterboxdImportKind kind) =>
         imports.FirstOrDefault(import => import.Kind == kind)?.ToResponse(_clock.GetUtcNow());

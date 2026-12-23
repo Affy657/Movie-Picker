@@ -38,6 +38,7 @@ public sealed class LetterboxdListSyncResponse
     public IReadOnlyList<LetterboxdImportRowResponse> PendingChoices { get; init; } = [];
     public int TotalOnLetterboxd { get; init; }
     public int TotalTruncated { get; init; }
+    public bool Partial { get; init; }
     public bool Incomplete { get; init; }
     public DateTimeOffset? LastSyncAt { get; init; }
     public string? Error { get; init; }
@@ -219,6 +220,7 @@ public sealed class LetterboxdImportsResponse
 {
     public LetterboxdImportResponse? Sync { get; init; }
     public LetterboxdImportResponse? Export { get; init; }
+    public bool WatchedFileImported { get; init; }
 }
 
 public sealed class LetterboxdImportStartResponse

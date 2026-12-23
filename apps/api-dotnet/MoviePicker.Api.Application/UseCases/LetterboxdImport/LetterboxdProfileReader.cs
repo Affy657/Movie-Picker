@@ -176,6 +176,7 @@ public sealed class LetterboxdProfileReader
             {
                 TotalOnLetterboxd = snapshot.Total,
                 TotalTruncated = Math.Max(0, snapshot.Total - snapshot.Films.Count),
+                Partial = !snapshot.ConfirmsDepartures,
                 DepartedSlugs = snapshot.ConfirmsDepartures ? [.. linked.Except(SlugsOf(snapshot), StringComparer.OrdinalIgnoreCase)] : []
             });
         }
