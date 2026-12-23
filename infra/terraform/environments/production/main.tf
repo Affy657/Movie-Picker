@@ -478,7 +478,7 @@ resource "google_project_iam_custom_role" "plan_iam_viewer" {
   project     = var.project_id
   role_id     = local.plan_iam_viewer_role_id
   title       = "Viewer for a Terraform plan (IAM, keys, logging configuration)"
-  description = "Reads the service accounts, custom roles and IAM policies of the project, its service accounts, its image repository and its encryption keys, plus the log configuration infra/terraform describes: what a plan refreshes, without the object listing and log reading of roles/iam.securityReviewer and roles/logging.viewer."
+  description = "Reads the service accounts, custom roles and IAM policies of the project, its service accounts, its image repository and its encryption keys, plus the log configuration infra/terraform describes: what a plan refreshes, without the object listing and log reading of the predefined viewers."
   permissions = [
     "artifactregistry.repositories.getIamPolicy",
     "cloudkms.cryptoKeyVersions.get",

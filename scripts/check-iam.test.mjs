@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath, URL } from 'node:url';
 import { expectedOwners, reviewBindings, terraformBindings } from './check-iam.mjs';
 
 const PROJECT = 'demo-project';
@@ -224,5 +226,27 @@ describe('expectedOwners', () => {
 
   it('expects nobody when neither source names an owner', () => {
     assert.equal(expectedOwners(undefined, '').size, 0);
+  });
+});
+
+describe('custom roles described by Terraform', () => {
+  it('keep a description Google accepts, a limit only the apply would report', () => {
+    const environments = fileURLToPath(
+      new URL('../infra/terraform/environments/', import.meta.url)
+    );
+    const descriptions = readdirSync(environments).flatMap((root) => {
+      const source = readFileSync(`${environments}${root}/main.tf`, 'utf8');
+      return [
+        ...source.matchAll(
+          /resource "google_project_iam_custom_role" "(\w+)" \{[^}]*?\n\s+description\s*=\s*"([^"]*)"/g
+        ),
+      ].map(([, role, description]) => ({ role, length: description.length }));
+    });
+
+    assert.ok(descriptions.length > 0);
+    assert.deepEqual(
+      descriptions.filter(({ length }) => length > 300),
+      []
+    );
   });
 });

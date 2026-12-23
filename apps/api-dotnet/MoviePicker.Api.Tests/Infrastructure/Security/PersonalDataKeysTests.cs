@@ -21,7 +21,7 @@ public sealed class PersonalDataKeysTests
         Gen.String.Sample(text =>
         {
             var cipher = NewCipher(out _);
-            return cipher.Open(Field, cipher.Seal(Field, text)) == text;
+            Assert.Equal(text, cipher.Open(Field, cipher.Seal(Field, text)));
         });
 
     [Fact]

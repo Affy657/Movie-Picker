@@ -131,7 +131,7 @@ public sealed class PersonalDataKeyringTests
         Assert.Equal(HttpMethod.Post, kms.Request!.Method);
         Assert.Equal($"https://cloudkms.googleapis.com/v1/{KmsKeyName}:decrypt", kms.Request.RequestUri!.ToString());
         Assert.True(kms.Request.Headers.Contains(OutboundResilience.IdempotencyKeyHeader));
-        Assert.Equal(Convert.ToBase64String(SealedMasterKey), JsonDocument.Parse(kms.Body!).RootElement.GetProperty("ciphertext").GetString());
+        Assert.Equal(Convert.ToBase64String(SealedMasterKey), JsonElement.Parse(kms.Body!).GetProperty("ciphertext").GetString());
     }
 
     [Theory]
