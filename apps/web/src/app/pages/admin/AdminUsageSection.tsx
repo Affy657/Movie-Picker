@@ -1,63 +1,76 @@
-import { useId } from 'react';
-import { Link } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
-import { ROUTES } from '@/app/routes';
+import { useId, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import clsx from 'clsx';
 import InlineError from '@/shared/components/InlineError';
 import ProgressBar from '@/shared/components/ProgressBar';
+import SegmentedRadioGroup from '@/shared/components/SegmentedRadioGroup';
 import { Skeleton, SkeletonScreen } from '@/shared/components/Skeleton';
 import { queryKeys } from '@/shared/hooks/queryKeys';
 import { useTranslation, type Translate } from '@/shared/i18n';
-import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import AdminSection from './AdminSection';
 import {
-  ADMIN_USAGE_DAYS,
+  ADMIN_USAGE_PERIODS,
   fetchAdminUsage,
   type AdminFunnelStep,
   type AdminUsage,
+  type AdminUsagePeriod,
 } from './adminApi';
 import styles from './AdminPage.module.css';
 
-type Figure = { key: string; value: number; label: string; sub: string };
+type Figure = { key: string; label: string; value: number; before: number | null };
 
 function figuresOf(usage: AdminUsage, t: Translate): Figure[] {
-  const people = (count: number) =>
-    pluralizeCount(count, 'admin.usage.peopleOne', 'admin.usage.peopleMany', t);
   return [
     {
-      key: 'accounts',
-      value: usage.accounts.total,
-      label: t('admin.usage.accounts'),
-      sub: pluralizeCount(
-        usage.accounts.createdInPeriod,
-        'admin.usage.accountsCreatedOne',
-        'admin.usage.accountsCreatedMany',
-        t
-      ),
+      key: 'active',
+      label: t('admin.usage.activeMembers'),
+      value: usage.members.activeInPeriod,
+      before: null,
+    },
+    {
+      key: 'members',
+      label: t('admin.usage.newMembers'),
+      value: usage.members.createdInPeriod,
+      before: usage.members.createdInPreviousPeriod,
     },
     {
       key: 'events',
-      value: usage.events.createdInPeriod,
       label: t('admin.usage.eventsCreated'),
-      sub: pluralizeCount(
-        usage.events.finishedInPeriod,
-        'admin.usage.eventsFinishedOne',
-        'admin.usage.eventsFinishedMany',
-        t
-      ),
+      value: usage.events.createdInPeriod,
+      before: usage.events.createdInPreviousPeriod,
     },
     {
       key: 'arrivals',
-      value: usage.arrivals.count,
       label: t('admin.usage.arrivals'),
-      sub: people(usage.arrivals.people),
+      value: usage.arrivals.count,
+      before: usage.arrivals.previousCount,
     },
     {
       key: 'ratings',
-      value: usage.ratings.count,
       label: t('admin.usage.ratings'),
-      sub: people(usage.ratings.people),
+      value: usage.ratings.count,
+      before: usage.ratings.previousCount,
     },
   ];
+}
+
+const MINUS_SIGN = '\u2212';
+
+function gapOf(difference: number): { text: string; tone: string | undefined } {
+  if (difference > 0) return { text: `+${difference}`, tone: styles.gapUp };
+  if (difference < 0) return { text: `${MINUS_SIGN}${-difference}`, tone: styles.gapDown };
+  return { text: '=', tone: styles.gapSame };
+}
+
+function FigureGap({ difference }: Readonly<{ difference: number }>) {
+  const { t } = useTranslation();
+  const { text, tone } = gapOf(difference);
+  return (
+    <span className={clsx(styles.gap, tone)}>
+      {text}
+      <span className="visually-hidden"> {t('admin.usage.comparedToBefore')}</span>
+    </span>
+  );
 }
 
 function shareOf(step: AdminFunnelStep, largest: number): number {
@@ -96,11 +109,12 @@ function Funnel({ usage }: Readonly<{ usage: AdminUsage }>) {
   );
 }
 
-function UsageBody() {
+function UsageBody({ period }: Readonly<{ period: AdminUsagePeriod }>) {
   const { t } = useTranslation();
   const usage = useQuery({
-    queryKey: queryKeys.admin.usage(ADMIN_USAGE_DAYS),
-    queryFn: () => fetchAdminUsage(ADMIN_USAGE_DAYS),
+    queryKey: queryKeys.admin.usage(period),
+    queryFn: () => fetchAdminUsage(period),
+    placeholderData: keepPreviousData,
   });
 
   if (usage.isPending) {
@@ -125,9 +139,13 @@ function UsageBody() {
       <ul className={styles.figures} aria-label={t('admin.usage.figuresLabel')}>
         {figuresOf(usage.data, t).map((figure) => (
           <li key={figure.key} className={styles.figure}>
-            <span className={styles.figureValue}>{figure.value}</span>
+            <span className={styles.figureLine}>
+              <span className={styles.figureValue}>{figure.value}</span>
+              {figure.before === null ? null : (
+                <FigureGap difference={figure.value - figure.before} />
+              )}
+            </span>
             <span className={styles.figureLabel}>{figure.label}</span>
-            <span className={styles.figureSub}>{figure.sub}</span>
           </li>
         ))}
       </ul>
@@ -138,16 +156,25 @@ function UsageBody() {
 
 export default function AdminUsageSection() {
   const { t } = useTranslation();
+  const [period, setPeriod] = useState<AdminUsagePeriod>('30');
   return (
     <AdminSection
-      title={t('admin.usage.title', { days: ADMIN_USAGE_DAYS })}
+      title={t('admin.usage.title')}
       aside={
-        <Link to={ROUTES.serviceStatus} className={styles.headLink}>
-          {t('admin.usage.serviceStatus')}
-        </Link>
+        <SegmentedRadioGroup
+          className={styles.period}
+          size="sm"
+          options={ADMIN_USAGE_PERIODS.map((days) => ({
+            value: days,
+            label: t('admin.usage.periodDays', { days }),
+          }))}
+          value={period}
+          onChange={setPeriod}
+          ariaLabel={t('admin.usage.periodLabel')}
+        />
       }
     >
-      <UsageBody />
+      <UsageBody period={period} />
     </AdminSection>
   );
 }

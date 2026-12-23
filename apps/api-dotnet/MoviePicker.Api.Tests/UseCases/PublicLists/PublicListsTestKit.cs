@@ -1,5 +1,6 @@
 using MoviePicker.Api.Application.DTOs;
 using MoviePicker.Api.Domain.Entities;
+using MoviePicker.Api.Domain.Moderation;
 using MoviePicker.Api.Tests.UseCases.MovieLists;
 using MoviePicker.Api.Tests.UseCases.SavedLists;
 
@@ -53,6 +54,12 @@ internal sealed class PublicListsTestKit
     {
         var user = (await Lists.Users.GetByIdAsync(userId))!;
         await Lists.Users.UpdateAsync(user with { IsProfilePublic = false });
+    }
+
+    public async Task SuspendAsync(string userId)
+    {
+        var user = (await Lists.Users.GetByIdAsync(userId))!;
+        await Lists.Users.UpdateAsync(user with { Suspension = new AccountSuspension(DateTimeOffset.UnixEpoch, ModerationRule.SpamOrBot) });
     }
 
     public Task<SavedListSummaryResponse> SaveAsync(string listId, string userId = Viewer) =>

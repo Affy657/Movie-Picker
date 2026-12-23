@@ -15,6 +15,8 @@ public sealed record AdminUsagePeriod(DateOnly Since, DateOnly Until, DateTimeOf
         return new AdminUsagePeriod(since, until, ParisMidnight(since), ParisMidnight(until.AddDays(1)));
     }
 
+    public (DateTimeOffset From, DateTimeOffset To) Before(DateTimeOffset now) => (From - (now - From), From);
+
     private static DateTimeOffset ParisMidnight(DateOnly day)
     {
         var local = day.ToDateTime(TimeOnly.MinValue);

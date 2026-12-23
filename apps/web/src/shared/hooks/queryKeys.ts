@@ -173,7 +173,7 @@ export const queryKeys = {
   admin: {
     all: ['admin'] as const,
     session: ['admin', 'session'] as const,
-    usage: (days: number) => ['admin', 'usage', days] as const,
+    usage: (days: string) => ['admin', 'usage', days] as const,
     accounts: (filters: Readonly<Record<string, string>>) =>
       ['admin', 'accounts', filters] as const,
     audit: ['admin', 'audit'] as const,

@@ -8,6 +8,12 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Changed
+
+- **Profil d’un compte suspendu** : il n’est plus visible des autres membres et n’apparaît plus dans la recherche, jusqu’à la réactivation du compte. Ses soirées, ses listes et ses notes restent en place.
+- **Console d’administration** : ce qui reste à traiter vient en premier, une règle doit être choisie avant de suspendre un compte ou de retirer une photo, et le journal nomme le compte concerné. Les chiffres se lisent sur 7, 30 ou 90 jours avec l’écart à la période précédente, et la liste des comptes a des onglets, dont « Suspendus », et un seul menu pour l’ordre et la date.
+- **Alertes d’administration** : le compte administrateur est aussi prévenu quand une notification de soirée n’a pas pu partir.
+
 ## [1.93.0] - 2026-12-23
 
 ### Added

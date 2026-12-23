@@ -90,6 +90,13 @@ function reportRow(title: string) {
   return row;
 }
 
+async function chooseRule(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) {
+  await user.selectOptions(
+    within(dialog).getByRole('combobox', { name: 'Règle enfreinte' }),
+    'violent_sexual_hateful'
+  );
+}
+
 function accountRow(name: string) {
   const row = screen.getByText(name).closest('li');
   if (!row) throw new Error(`row ${name} not found`);
@@ -113,16 +120,16 @@ describe('AdminPage moderation', () => {
   });
 
   describe('reports to handle', () => {
-    it('lists each reported photo right after the figures, with its owner, its count and its actions', async () => {
+    it('lists each reported photo first on the page, with its owner, its count and its actions', async () => {
       openConsole();
 
       renderAdmin();
 
       await screen.findByText('Bannière de');
       expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-        '30 derniers jours',
         'À traiter2',
-        'Comptes52',
+        'Usage',
+        'Comptes',
         'Journal',
       ]);
       const marco = reportRow('Photo de profil de');
@@ -149,12 +156,67 @@ describe('AdminPage moderation', () => {
       ).toBeInTheDocument();
     });
 
-    it('says there is nothing to handle', async () => {
+    it('says there is nothing to handle in a single line, without a heading', async () => {
       openConsole(reports());
 
       renderAdmin();
 
       expect(await screen.findByText('Rien à traiter.')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: /^À traiter/ })).not.toBeInTheDocument();
+    });
+
+    it('keeps the reason in the dialog when the last report is no longer found', async () => {
+      let gone = false;
+      openConsole(
+        decided(() => {
+          gone = true;
+          return apiErrorJson(404, 'photo_report_not_found');
+        }),
+        reports(() => ({ items: gone ? [] : [MARCO] }))
+      );
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await user.click(await screen.findByRole('button', { name: 'Retirer la photo' }));
+      const dialog = await screen.findByRole('dialog');
+      await chooseRule(user, dialog);
+      const readsBefore = calls.reports;
+      await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
+
+      await waitFor(() => expect(calls.reports).toBeGreaterThan(readsBefore));
+      await waitFor(() => expect(screen.queryByText('Photo de profil de')).not.toBeInTheDocument());
+      expect(
+        within(screen.getByRole('dialog')).getByText('Ce signalement n’existe plus.')
+      ).toBeInTheDocument();
+    });
+
+    it('sends nothing until a rule is chosen, and says so under the field', async () => {
+      openConsole();
+      const user = userEvent.setup();
+
+      renderAdmin();
+      await user.click(await screen.findByRole('button', { name: 'Retirer la photo' }));
+      const dialog = await screen.findByRole('dialog');
+      const rule = within(dialog).getByRole('combobox', { name: 'Règle enfreinte' });
+      expect(rule).toHaveDisplayValue('Choisir une règle');
+      expect(rule).not.toBeInvalid();
+      await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
+
+      expect(within(dialog).getByText('Choisissez une règle.')).toBeInTheDocument();
+      expect(rule).toBeInvalid();
+      expect(rule).toHaveFocus();
+      expect(rule).toHaveAccessibleDescription(
+        'Choisissez une règle. Citée dans l’e-mail envoyé au membre.'
+      );
+      expect(decisions).toEqual([]);
+
+      await user.selectOptions(rule, 'illegal');
+      expect(within(dialog).queryByText('Choisissez une règle.')).not.toBeInTheDocument();
+      expect(rule).not.toBeInvalid();
+      await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
+      await waitFor(() =>
+        expect(decisions).toEqual([{ path: 'reports/rep-marco/remove', body: { rule: 'illegal' } }])
+      );
     });
 
     it('keeps the rest of the console when the reports fail, with a retry', async () => {
@@ -196,7 +258,6 @@ describe('AdminPage moderation', () => {
         '3. Se fait passer pour quelqu’un d’autre',
         '4. Contenu interdit par la loi',
       ]);
-      expect(rule).toHaveValue('violent_sexual_hateful');
       expect(rule).toHaveAccessibleDescription('Citée dans l’e-mail envoyé au membre.');
       const note = within(dialog).getByRole('textbox', { name: 'Note facultative' });
       expect(note).toHaveAttribute('maxlength', '300');
@@ -231,6 +292,7 @@ describe('AdminPage moderation', () => {
       expect(dialog).toHaveTextContent(
         'La bannière est effacée tout de suite. @julie_m reçoit un e-mail avec le motif et l’adresse pour contester, et le membre qui l’a signalée apprend qu’elle a été retirée.'
       );
+      await chooseRule(user, dialog);
       await user.type(within(dialog).getByRole('textbox', { name: 'Note facultative' }), '   ');
       await user.click(within(dialog).getByRole('button', { name: 'Retirer la bannière' }));
 
@@ -248,6 +310,7 @@ describe('AdminPage moderation', () => {
       renderAdmin();
       await user.click(await screen.findByRole('button', { name: 'Retirer la photo' }));
       const dialog = await screen.findByRole('dialog');
+      await chooseRule(user, dialog);
       const readsBefore = calls.reports;
       await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
 
@@ -275,6 +338,7 @@ describe('AdminPage moderation', () => {
       const list = await screen.findByRole('list', { name: 'À traiter' });
       await user.click(within(list).getByRole('button', { name: 'Retirer la photo' }));
       const dialog = await screen.findByRole('dialog');
+      await chooseRule(user, dialog);
       await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
 
       await waitFor(() => expect(list.querySelectorAll('li')).toHaveLength(1));
@@ -310,6 +374,7 @@ describe('AdminPage moderation', () => {
       renderAdmin();
       await user.click(await screen.findByRole('button', { name: 'Retirer la photo' }));
       const dialog = await screen.findByRole('dialog');
+      await chooseRule(user, dialog);
       await user.click(within(dialog).getByRole('button', { name: 'Retirer la photo' }));
 
       expect(
@@ -390,7 +455,7 @@ describe('AdminPage moderation', () => {
 
       const list = await screen.findByRole('list', { name: 'À traiter' });
       await within(list).findByText('Film proposé, Soirée horreur');
-      expect(screen.getAllByRole('heading', { level: 2 })[1]).toHaveTextContent('À traiter4');
+      expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent('À traiter4');
       expect(
         within(list)
           .getAllByRole('listitem')
@@ -654,10 +719,11 @@ describe('AdminPage moderation', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Suspendre @lea_m' });
       expect(dialog).toHaveTextContent(
-        'Ses sessions sont fermées tout de suite et la connexion lui est refusée jusqu’à la réactivation. Ses soirées, listes et notes restent en place. @lea_m reçoit un e-mail avec le motif et l’adresse pour contester.'
+        'Ses sessions sont fermées tout de suite, la connexion lui est refusée et son profil est caché jusqu’à la réactivation. Ses soirées, listes et notes restent en place. @lea_m reçoit un e-mail avec le motif et l’adresse pour contester.'
       );
       const rule = within(dialog).getByRole('combobox', { name: 'Règle enfreinte' });
       expect(within(rule).getAllByRole('option')).toHaveLength(5);
+      expect(rule).toHaveDisplayValue('Choisir une règle');
       await user.selectOptions(rule, '5. Compte de spam ou automatisé');
       await user.type(
         within(dialog).getByRole('textbox', { name: 'Note facultative' }),
@@ -687,6 +753,7 @@ describe('AdminPage moderation', () => {
       await user.click(await screen.findByRole('button', { name: 'Actions pour @lea_m' }));
       await user.click(screen.getByRole('menuitem', { name: 'Suspendre' }));
       const dialog = await screen.findByRole('dialog', { name: 'Suspendre @lea_m' });
+      await chooseRule(user, dialog);
       await user.click(within(dialog).getByRole('button', { name: 'Suspendre' }));
 
       expect(
@@ -767,6 +834,48 @@ describe('AdminPage moderation', () => {
       const entry = within(section('Journal')).getByRole('listitem');
       if (detail) expect(entry).toHaveTextContent(detail);
       expect(entry).not.toHaveTextContent('Session ouverte');
+    });
+
+    it('names the member a decision is about, with a link to the profile', async () => {
+      openConsole(
+        audit(() =>
+          buildAdminAuditPage([
+            buildAdminAuditEntry({
+              action: 'admin_account_suspended',
+              reason: 'rule=spam_or_bot',
+              targetUserId: 'acc-tom',
+              targetHandle: 'tom_r',
+            }),
+          ])
+        )
+      );
+
+      renderAdmin();
+
+      const profile = await screen.findByRole('link', { name: '@tom_r' });
+      expect(profile).toHaveAttribute('href', '/u/tom_r');
+      expect(profile.closest('p')).toHaveTextContent('Compte suspendu, @tom_r');
+      expect(section('Journal')).toContainElement(profile);
+    });
+
+    it('says the account a decision is about was deleted since', async () => {
+      openConsole(
+        audit(() =>
+          buildAdminAuditPage([
+            buildAdminAuditEntry({
+              action: 'admin_photo_dismissed',
+              reason: 'kind=avatar key=k1',
+              targetUserId: 'acc-gone',
+              isTargetDeleted: true,
+            }),
+          ])
+        )
+      );
+
+      renderAdmin();
+
+      expect(await screen.findByText('Signalement classé, compte supprimé')).toBeInTheDocument();
+      expect(within(section('Journal')).queryByRole('link')).not.toBeInTheDocument();
     });
 
     it('shows the note written with a decision', async () => {

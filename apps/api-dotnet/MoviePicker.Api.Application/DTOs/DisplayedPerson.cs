@@ -17,7 +17,7 @@ public sealed record DisplayedPerson(
         new(
             user.Id,
             user.Handle,
-            PublicOrNull(user.IsProfilePublic, user.Handle),
+            PublicOrNull(user.IsProfileShown, user.Handle),
             user.DisplayName,
             user.DisplayedAvatarId,
             user.AccentColor,
@@ -27,7 +27,7 @@ public sealed record DisplayedPerson(
         new(
             card.Id,
             card.Handle ?? string.Empty,
-            PublicOrNull(card.IsProfilePublic, card.Handle),
+            PublicOrNull(card.IsProfileShown, card.Handle),
             card.DisplayName,
             card.DisplayedAvatarId,
             card.AccentColor,
@@ -39,6 +39,6 @@ public sealed record DisplayedPerson(
     public static DisplayedPerson? LinkedTo(Participant participant, IReadOnlyDictionary<string, UserCard> cardsByUserId) =>
         participant.UserId is { } userId && cardsByUserId.TryGetValue(userId, out var card) ? From(card) : null;
 
-    private static string? PublicOrNull(bool isProfilePublic, string? handle) =>
-        isProfilePublic && !string.IsNullOrEmpty(handle) ? handle : null;
+    private static string? PublicOrNull(bool isProfileShown, string? handle) =>
+        isProfileShown && !string.IsNullOrEmpty(handle) ? handle : null;
 }

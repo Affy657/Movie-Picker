@@ -271,6 +271,27 @@ describe('NotificationsPage (MSW)', () => {
     }
   );
 
+  it.each([
+    ['Soirée horreur', 'Une notification de Soirée horreur n’a pas pu partir'],
+    [null, 'Une notification n’a pas pu partir'],
+  ])(
+    'tells an administrator that a notification about %s was given up and leads to the console',
+    async (eventTitle, text) => {
+      server.use(
+        authedUserHandler,
+        serveTypedInbox([
+          inboxItem({ ...base, id: 'f1', type: 'notificationfailed', eventTitle, eventSlug: null }),
+        ])
+      );
+
+      renderPage();
+
+      const link = await screen.findByRole('link', { name: new RegExp(text) });
+      expect(link).toHaveAttribute('href', ROUTES.admin);
+      expect(link.querySelector('svg.lucide-triangle-alert')).not.toBeNull();
+    }
+  );
+
   it('tells an administrator who created an account and leads to the console', async () => {
     server.use(
       authedUserHandler,

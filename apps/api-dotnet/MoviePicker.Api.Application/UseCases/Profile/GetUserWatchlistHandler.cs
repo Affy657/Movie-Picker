@@ -7,12 +7,12 @@ namespace MoviePicker.Api.Application.UseCases.Profile;
 
 public sealed class GetUserWatchlistHandler : IGetUserWatchlistHandler
 {
-    private readonly IUserRepository _users;
+    private readonly ShownProfiles _profiles;
     private readonly IGetWatchlistHandler _watchlist;
 
-    public GetUserWatchlistHandler(IUserRepository users, IGetWatchlistHandler watchlist)
+    public GetUserWatchlistHandler(ShownProfiles profiles, IGetWatchlistHandler watchlist)
     {
-        _users = users;
+        _profiles = profiles;
         _watchlist = watchlist;
     }
 
@@ -23,7 +23,7 @@ public sealed class GetUserWatchlistHandler : IGetUserWatchlistHandler
         int? take,
         CancellationToken ct = default)
     {
-        var user = await PublicProfileGuard.RequirePublicUserAsync(_users, handle, ct);
+        var user = await _profiles.RequireAsync(handle, currentUserId, ct);
         if (!PublicProfileGuard.CanSeeWatchlist(user, currentUserId))
             throw Errors.WatchlistNotFound();
 

@@ -4,7 +4,8 @@ public enum AdminAccountKind
 {
     All,
     Members,
-    Guests
+    Guests,
+    Suspended
 }
 
 public enum AdminAccountSort
@@ -18,11 +19,13 @@ public static class AdminAccountKinds
     public const string All = "all";
     public const string Members = "members";
     public const string Guests = "guests";
+    public const string Suspended = "suspended";
 
     public static AdminAccountKind Parse(string? value) => value switch
     {
         Members => AdminAccountKind.Members,
         Guests => AdminAccountKind.Guests,
+        Suspended => AdminAccountKind.Suspended,
         _ => AdminAccountKind.All
     };
 }

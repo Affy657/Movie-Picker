@@ -33,6 +33,9 @@ public sealed class InMemoryUserNotificationRepository : IUserNotificationReposi
         return Task.FromResult(count);
     }
 
+    public Task<bool> HasUnreadAsync(string userId, UserNotificationType type, CancellationToken ct = default) =>
+        Task.FromResult(_store.Values.Any(n => n.UserId == userId && n.Type == type && !n.IsRead && !n.IsWithheld));
+
     public Task MarkAllReadAsync(string userId, CancellationToken ct = default)
     {
         foreach (var key in _store.Keys.ToList())
