@@ -3,6 +3,8 @@ import { Bookmark, Import } from 'lucide-react';
 import { useTranslation } from '@/shared/i18n';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { syncsWithLetterboxd } from '@/features/letterboxd/utils/letterboxdSync';
+import { importPercentOfList } from '@/features/letterboxd/utils/importProgress';
+import { useLetterboxdImports } from '@/features/letterboxd/hooks/useLetterboxdImports';
 import { ROUTES } from '@/app/routes';
 import { pageTitle } from '@/shared/hooks/useDocumentTitle';
 import { useNoindexPage } from '@/shared/hooks/usePageSeo';
@@ -87,6 +89,7 @@ function letterboxdButtonSlot(connected: boolean, onOpen: () => void): ListMovie
 export default function WatchlistPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const letterboxdImports = useLetterboxdImports(user !== null);
   useNoindexPage(pageTitle(t('watchlist.title')), ROUTES.watchlist);
 
   const { data: items = [], isLoading, isError } = useWatchlist({ enabled: !!user });
@@ -151,6 +154,7 @@ export default function WatchlistPage() {
       }}
       header={{
         letterboxdSynced: syncedWithLetterboxd,
+        letterboxdImportPercent: importPercentOfList(letterboxdImports, 'watchlist'),
         menu: visibility.ready ? (
           <CollectionVisibilityMenu isPublic={visibility.isPublic} onChange={visibility.change} />
         ) : null,

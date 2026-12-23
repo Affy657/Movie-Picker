@@ -1309,7 +1309,6 @@ export const en: BaseLocale = {
         statusSyncedAt: 'Synced on {{date}}.',
         syncRowLabel: 'Sync',
         syncNow: 'Sync now',
-        syncSubmitting: 'Reading Letterboxd…',
         syncFallbackError: 'Sync failed. Try again in a moment.',
         syncDeferred: 'A sync has just run. Try again in a few minutes.',
         syncBothOff: 'Both syncs are off: nothing was read from Letterboxd.',
@@ -1342,6 +1341,16 @@ export const en: BaseLocale = {
         attentionMessageOne: '1 movie could not be identified automatically.',
         attentionMessage: '{{count}} movies could not be identified automatically.',
         attentionConfirm: 'Confirm them',
+        importReading: 'Reading your Letterboxd profile…',
+        importWaitingForProfile: 'Letterboxd is not responding. The import will resume on its own.',
+        importWaitingForCatalogue:
+          'The film catalogue is not responding. The import will resume on its own at {{done}} of {{total}} films.',
+        importProgressOne: 'Importing: {{done}} of {{total}} film',
+        importProgress: 'Importing: {{done}} of {{total}} films',
+        importLeavePage: 'You can leave this page, the import keeps going.',
+        importCloseWindow: 'You can close this window, the import keeps going.',
+        importFinished: 'Import done: {{added}}.',
+        importFinishedWithRemovals: 'Import done: {{added}}, {{removed}}.',
         syncPersistentHint:
           'Your latest additions on Letterboxd come here, at most once a day. Nothing is ever written back to Letterboxd.',
         export: {
@@ -1367,13 +1376,8 @@ export const en: BaseLocale = {
           nothingFound: 'This file holds no watched film and no film to watch.',
           noDuplicate: 'Films already in Movie Picker are not added twice.',
           start: 'Import',
-          progress: 'Importing: {{done}} of {{total}} films',
-          keepOpen: 'Keep this window open until the end.',
-          stop: 'Stop the import',
           finishedOne: 'Import done: 1 film read.',
           finished: 'Import done: {{count}} films read.',
-          stopped:
-            'Import stopped at {{done}} of {{total}} films. Run it again to finish: nothing gets added twice.',
           failed:
             'The import broke off at {{done}} of {{total}} films. Run it again to finish: nothing gets added twice.',
           again: 'Run again',
@@ -1407,9 +1411,6 @@ export const en: BaseLocale = {
         connectStep3: 'Ambiguous titles are handed to you for arbitration.',
         connectSubmit: 'Connect and import',
         connectSubmitting: 'Connecting…',
-        connectSyncingAria: 'Sync in progress',
-        connectSyncingHint:
-          'Reading your Letterboxd watchlist… this can take up to a minute depending on its size.',
         connectFallbackError: 'Could not connect. Try again in a moment.',
         doneTitle: 'Import complete',
         doneConfirmedOne: '1 title confirmed by hand',
@@ -2730,6 +2731,7 @@ export const en: BaseLocale = {
     page: {
       back: 'My lists',
       letterboxdSynced: 'Synced with Letterboxd',
+      letterboxdImporting: 'Letterboxd import: {{percent}}%',
       listAria: 'Films in “{{name}}”',
       searchLabel: 'Search in the list',
       searchPlaceholder: 'Search in {{name}}…',
@@ -3827,6 +3829,8 @@ export const en: BaseLocale = {
       'Letterboxd watchlist unreachable. Check the spelling of the username and that your Letterboxd profile is public.',
     letterboxd_export_unreadable:
       'This file is not the Letterboxd export: choose the .zip downloaded from Letterboxd.',
+    letterboxd_export_empty: 'No film to import in this file.',
+    letterboxd_import_running: 'An import is already running.',
     letterboxd_watched_incomplete:
       'Letterboxd watched films unreachable. Check the spelling of the username and that your Letterboxd profile is public.',
     invalid_date_format: 'date must use the YYYY-MM-DD format.',

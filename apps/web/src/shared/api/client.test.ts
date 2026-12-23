@@ -796,12 +796,12 @@ describe('fetchApi through the site', () => {
   it('keeps a request allowed to outlast the site relay on the API host', async () => {
     vi.stubEnv('VITE_API_THROUGH_SITE', 'true');
 
-    await fetchApi('/letterboxd/export/import', {
+    await fetchApi('/letterboxd/export/read', {
       method: 'POST',
       timeoutMs: SLOW_REQUEST_TIMEOUT_MS,
     });
 
-    expect(requestedUrl()).toBe(apiUrl('/letterboxd/export/import'));
+    expect(requestedUrl()).toBe(apiUrl('/letterboxd/export/read'));
   });
 
   it('reaches the API host when the build does not route the API through the site', async () => {

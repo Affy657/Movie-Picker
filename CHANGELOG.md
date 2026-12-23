@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Added
+
+- **L’import Letterboxd continue sans vous** : la synchronisation et l’import du fichier Letterboxd avancent même si vous fermez la page. L’avancée s’affiche dans la fenêtre d’import, dans les réglages et sous le titre de vos listes. Si un service ne répond plus, l’import reprend tout seul là où il en était.
+
 ## [1.92.1] - 2026-12-23
 
 ### Fixed

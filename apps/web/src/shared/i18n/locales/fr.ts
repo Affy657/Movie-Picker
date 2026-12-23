@@ -1330,7 +1330,6 @@ export const fr = {
         statusSyncedAt: 'Synchronisé le {{date}}.',
         syncRowLabel: 'Synchronisation',
         syncNow: 'Synchroniser maintenant',
-        syncSubmitting: 'Lecture de Letterboxd…',
         syncFallbackError: 'Synchronisation impossible. Réessayez dans un instant.',
         syncDeferred: 'Une synchronisation vient d’avoir lieu. Réessayez dans quelques minutes.',
         syncBothOff: 'Les deux synchronisations sont coupées : rien n’a été lu sur Letterboxd.',
@@ -1362,6 +1361,16 @@ export const fr = {
         attentionMessageOne: '1 film n’a pas pu être identifié automatiquement.',
         attentionMessage: '{{count}} films n’ont pas pu être identifiés automatiquement.',
         attentionConfirm: 'Les confirmer',
+        importReading: 'Lecture de votre profil Letterboxd…',
+        importWaitingForProfile: 'Letterboxd ne répond pas. L’import reprendra tout seul.',
+        importWaitingForCatalogue:
+          'Le catalogue de films ne répond pas. L’import reprendra tout seul à {{done}} sur {{total}} films.',
+        importProgressOne: 'Import en cours\u00a0: {{done}} sur {{total}} film',
+        importProgress: 'Import en cours\u00a0: {{done}} sur {{total}} films',
+        importLeavePage: 'Vous pouvez quitter la page, l’import continue.',
+        importCloseWindow: 'Vous pouvez fermer cette fenêtre, l’import continue.',
+        importFinished: 'Import terminé\u00a0: {{added}}.',
+        importFinishedWithRemovals: 'Import terminé\u00a0: {{added}}, {{removed}}.',
         syncPersistentHint:
           'Vos derniers ajouts sur Letterboxd arrivent ici, une fois par jour au plus. Rien n’est jamais écrit sur Letterboxd.',
         export: {
@@ -1387,13 +1396,8 @@ export const fr = {
           nothingFound: 'Ce fichier ne contient ni film vu ni film à voir.',
           noDuplicate: 'Les films déjà dans Movie Picker ne sont pas ajoutés deux fois.',
           start: 'Importer',
-          progress: 'Import en cours : {{done}} sur {{total}} films',
-          keepOpen: 'Gardez cette fenêtre ouverte jusqu’à la fin.',
-          stop: 'Arrêter l’import',
           finishedOne: 'Import terminé : 1 film lu.',
           finished: 'Import terminé : {{count}} films lus.',
-          stopped:
-            'Import arrêté à {{done}} sur {{total}} films. Relancez-le pour finir : rien ne sera ajouté deux fois.',
           failed:
             'L’import s’est interrompu à {{done}} sur {{total}} films. Relancez-le pour finir : rien ne sera ajouté deux fois.',
           again: 'Relancer',
@@ -1427,9 +1431,6 @@ export const fr = {
         connectStep3: 'Les titres ambigus vous sont soumis pour arbitrage.',
         connectSubmit: 'Connecter et importer',
         connectSubmitting: 'Connexion…',
-        connectSyncingAria: 'Synchronisation en cours',
-        connectSyncingHint:
-          'Lecture de votre watchlist Letterboxd… cela peut prendre jusqu’à une minute selon sa taille.',
         connectFallbackError: 'Connexion impossible. Réessayez dans un instant.',
         doneTitle: 'Import terminé',
         doneConfirmedOne: '1 titre confirmé à la main',
@@ -2761,6 +2762,7 @@ export const fr = {
     page: {
       back: 'Mes listes',
       letterboxdSynced: 'Synchronisée avec Letterboxd',
+      letterboxdImporting: 'Import Letterboxd\u00a0: {{percent}}\u00a0%',
       listAria: 'Films de « {{name}} »',
       searchLabel: 'Rechercher dans la liste',
       searchPlaceholder: 'Rechercher dans {{name}}…',
@@ -3879,6 +3881,8 @@ export const fr = {
       'Watchlist Letterboxd inaccessible. Vérifiez l’orthographe du pseudo et que votre profil Letterboxd est public.',
     letterboxd_export_unreadable:
       'Ce fichier ne vient pas de l’export Letterboxd : choisissez le .zip téléchargé depuis Letterboxd.',
+    letterboxd_export_empty: 'Aucun film à importer dans ce fichier.',
+    letterboxd_import_running: 'Un import est déjà en cours.',
     letterboxd_watched_incomplete:
       'Films vus sur Letterboxd inaccessibles. Vérifiez l’orthographe du pseudo et que votre profil Letterboxd est public.',
     invalid_date_format: 'date doit être au format YYYY-MM-DD.',

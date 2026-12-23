@@ -1,16 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { apiErrorJson, apiJson, type ApiSchemas } from '@/mocks/apiJson';
 import { buildUserProfile } from '@/test-utils/userProfile';
 import LetterboxdExportSection from '@/features/letterboxd/components/LetterboxdExportSection';
 import { AppTestProviders, createTestQueryClient } from '@/test-utils/queryWrapper';
-import { createLetterboxdConfirmHandler, TEST_API_V1 } from '@/mocks/handlers';
-import { isPageHeld } from '@/shared/pwa/pageHold';
+import {
+  createLetterboxdConfirmHandler,
+  createLetterboxdImportsHandler,
+  letterboxdImport,
+  letterboxdListReport,
+  TEST_API_V1,
+} from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track: vi.fn() }) }));
+vi.mock('@/features/letterboxd/utils/importPolling', () => ({ LETTERBOXD_IMPORT_POLL_MS: 20 }));
 
 const WATCHED = Array.from({ length: 60 }, (_, index) => ({
   title: `Film ${index + 1}`,
@@ -45,6 +51,22 @@ const AMBIGUOUS: ApiSchemas['LetterboxdImportRowResponse'] = {
   candidates: [candidate(11, '2001'), candidate(12, '2002')],
 };
 
+function exportImport(started: Partial<ApiSchemas['LetterboxdImportResponse']>) {
+  return letterboxdImport({ id: 'export-1', kind: 'export', ...started });
+}
+
+function watchedList(pendingChoices: ApiSchemas['LetterboxdImportRowResponse'][]) {
+  return letterboxdListReport('watched', { added: 59, pendingChoices });
+}
+
+const WATCHLIST_REPORT = letterboxdListReport('watchlist', { added: 1 });
+
+const FINISHED = exportImport({
+  done: 61,
+  total: 61,
+  lists: [watchedList([AMBIGUOUS]), WATCHLIST_REPORT],
+});
+
 function renderSection() {
   return render(
     <AppTestProviders client={createTestQueryClient()}>
@@ -64,11 +86,13 @@ async function chooseExport(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('LetterboxdExportSection (MSW)', () => {
-  const batches: { target: string; rows: { rowIndex: number; rating?: number | null }[] }[] = [];
+  const starts: ApiSchemas['LetterboxdExportStartRequest'][] = [];
+  let served: ApiSchemas['LetterboxdImportResponse'] | null = null;
 
   beforeEach(() => {
     localStorage.setItem('moviepicker-locale', 'fr');
-    batches.length = 0;
+    starts.length = 0;
+    served = null;
     server.use(
       http.get(`${TEST_API_V1}/auth/me`, () =>
         apiJson<'UserProfileResponse'>(buildUserProfile({ userId: 'u1', displayName: 'Pat' }))
@@ -76,21 +100,19 @@ describe('LetterboxdExportSection (MSW)', () => {
       http.post(`${TEST_API_V1}/letterboxd/export/read`, () =>
         apiJson<'LetterboxdExportResponse'>({ watched: WATCHED, watchlist: TO_WATCH })
       ),
-      http.post(`${TEST_API_V1}/letterboxd/export/import`, async ({ request }) => {
-        const batch = (await request.json()) as (typeof batches)[number];
-        batches.push(batch);
-        const ambiguous = batch.rows.some((row) => row.rowIndex === AMBIGUOUS.rowIndex);
-        return apiJson<'LetterboxdExportImportResponse'>({
-          added: batch.rows.length - (ambiguous ? 1 : 0),
-          alreadyPresent: 0,
-          pendingChoices: ambiguous ? [AMBIGUOUS] : [],
-          unmatchedTitles: [],
-        });
-      })
+      http.post(`${TEST_API_V1}/users/me/letterboxd-import/export`, async ({ request }) => {
+        starts.push((await request.json()) as (typeof starts)[number]);
+        served = exportImport({ status: 'running', done: 0, total: 61 });
+        return apiJson<'LetterboxdImportStartResponse'>(
+          { skipped: false, import: served },
+          { status: 202 }
+        );
+      }),
+      createLetterboxdImportsHandler(() => ({ export: served }))
     );
   });
 
-  it('imports the whole export in batches, the watched films first, then asks about the ambiguous one', async () => {
+  it('hands the whole export to the server, follows it, then asks about the ambiguous one', async () => {
     const user = userEvent.setup();
     renderSection();
 
@@ -99,6 +121,13 @@ describe('LetterboxdExportSection (MSW)', () => {
     expect(within(dialog).getByText('1 film')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Importer' }));
 
+    expect(await within(dialog).findByText('Import en cours : 0 sur 61 films')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('Vous pouvez fermer cette fenêtre, l’import continue.')
+    ).toBeInTheDocument();
+    expect(starts).toEqual([{ watched: WATCHED, watchlist: TO_WATCH }]);
+
+    served = FINISHED;
     expect(await within(dialog).findByText('Import terminé : 61 films lus.')).toBeInTheDocument();
     expect(
       within(dialog).getByText('Films vus : 59 films ajoutés, 0 déjà présents.')
@@ -106,17 +135,16 @@ describe('LetterboxdExportSection (MSW)', () => {
     expect(
       within(dialog).getByText('À voir : 1 film ajouté, 0 déjà présents.')
     ).toBeInTheDocument();
-    expect(batches.map((batch) => [batch.target, batch.rows.length])).toEqual([
-      ['watched', 50],
-      ['watched', 10],
-      ['watchlist', 1],
-    ]);
-    expect(batches[0]!.rows[0]).toMatchObject({ rowIndex: 1, rating: 8, watchedOn: '2026-01-31' });
-    expect(batches[2]!.rows[0]).toMatchObject({ rowIndex: 61, rating: null });
 
     const confirmations: unknown[] = [];
     server.use(
-      createLetterboxdConfirmHandler((body) => confirmations.push(body), { watchedAdded: 1 })
+      createLetterboxdConfirmHandler(
+        (body) => {
+          confirmations.push(body);
+          served = exportImport({ total: 61, lists: [watchedList([]), WATCHLIST_REPORT] });
+        },
+        { watchedAdded: 1 }
+      )
     );
     await user.click(within(dialog).getByRole('button', { name: /Choisir pour 1 film/ }));
     const choices = await screen.findByRole('dialog', { name: 'Un titre à confirmer' });
@@ -127,36 +155,15 @@ describe('LetterboxdExportSection (MSW)', () => {
       await screen.findByText('Films vus : 60 films ajoutés, 0 déjà présents.')
     ).toBeInTheDocument();
     expect(confirmations).toEqual([
-      expect.objectContaining({ fromExport: true, remainingUnresolvedCount: 0 }),
+      expect.objectContaining({
+        fromExport: true,
+        remainingUnresolvedCount: 0,
+        resolvedRows: [AMBIGUOUS.rowIndex],
+      }),
     ]);
-    expect(screen.queryByRole('button', { name: /Choisir pour/ })).not.toBeInTheDocument();
-  });
-
-  it('keeps the app from reloading for an update while the batches are sent', async () => {
-    const heldDuringBatches: boolean[] = [];
-    server.use(
-      http.post(`${TEST_API_V1}/letterboxd/export/import`, async ({ request }) => {
-        const batch = (await request.json()) as (typeof batches)[number];
-        heldDuringBatches.push(isPageHeld());
-        return apiJson<'LetterboxdExportImportResponse'>({
-          added: batch.rows.length,
-          alreadyPresent: 0,
-          pendingChoices: [],
-          unmatchedTitles: [],
-        });
-      })
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Choisir pour/ })).not.toBeInTheDocument()
     );
-    const user = userEvent.setup();
-    renderSection();
-
-    const dialog = await chooseExport(user);
-    await within(dialog).findByText('60 films');
-    expect(isPageHeld()).toBe(false);
-    await user.click(within(dialog).getByRole('button', { name: 'Importer' }));
-
-    expect(await within(dialog).findByText('Import terminé : 61 films lus.')).toBeInTheDocument();
-    expect(heldDuringBatches).toEqual([true, true, true]);
-    await vi.waitFor(() => expect(isPageHeld()).toBe(false));
   });
 
   it('imports only the lists left switched on', async () => {
@@ -167,8 +174,56 @@ describe('LetterboxdExportSection (MSW)', () => {
     await user.click(await within(dialog).findByRole('switch', { name: 'Films vus' }));
     await user.click(within(dialog).getByRole('button', { name: 'Importer' }));
 
-    expect(await within(dialog).findByText('Import terminé : 1 film lu.')).toBeInTheDocument();
-    expect(batches.map((batch) => batch.target)).toEqual(['watchlist']);
+    await waitFor(() => expect(starts).toEqual([{ watched: [], watchlist: TO_WATCH }]));
+  });
+
+  it('keeps showing the import on the page once its window is closed', async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    const dialog = await chooseExport(user);
+    await within(dialog).findByText('60 films');
+    await user.click(within(dialog).getByRole('button', { name: 'Importer' }));
+    await within(dialog).findByText('Import en cours : 0 sur 61 films');
+    await user.click(within(dialog).getAllByRole('button', { name: 'Fermer' }).at(-1)!);
+
+    expect(
+      await screen.findByText('Vous pouvez quitter la page, l’import continue.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Importer' })).not.toBeInTheDocument();
+
+    served = FINISHED;
+    expect(await screen.findByText('Import terminé : 60 films ajoutés.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Choisir pour 1 film ambigu' }));
+    expect(await screen.findByRole('dialog', { name: 'Un titre à confirmer' })).toBeInTheDocument();
+  });
+
+  it('says where a broken off import stopped, and lets it run again', async () => {
+    served = exportImport({ status: 'failed', done: 40, total: 61 });
+    renderSection();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'L’import s’est interrompu à 40 sur 61 films.'
+    );
+    expect(screen.getByRole('button', { name: 'Importer' })).toBeEnabled();
+  });
+
+  it('says that an import already runs when the server refuses a second one', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(`${TEST_API_V1}/users/me/letterboxd-import/export`, () =>
+        apiErrorJson(409, 'letterboxd_import_running')
+      )
+    );
+    renderSection();
+
+    const dialog = await chooseExport(user);
+    await within(dialog).findByText('60 films');
+    await user.click(within(dialog).getByRole('button', { name: 'Importer' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Un import est déjà en cours.'
+    );
   });
 
   it('says when the file is not the Letterboxd export, and lets another one be chosen', async () => {

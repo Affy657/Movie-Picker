@@ -1,0 +1,1 @@
+export const LETTERBOXD_IMPORT_POLL_MS = 2_000;

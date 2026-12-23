@@ -20,7 +20,7 @@ import {
   type LetterboxdSelection,
   type LetterboxdWatchedSelection,
 } from '@/features/letterboxd/api/letterboxdApi';
-import { isWatchedChoice } from '@/features/letterboxd/utils/syncReport';
+import { isWatchedChoice, LETTERBOXD_MAX_CHOICES } from '@/features/letterboxd/utils/syncReport';
 import styles from './LetterboxdChoicesModal.module.css';
 import Modal, { ModalActions, ModalBody, ModalFooter } from '@/shared/components/Modal';
 import Button from '@/shared/components/Button';
@@ -125,29 +125,35 @@ export default function LetterboxdChoicesModal({
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
 
-  const total = choices.length;
-  const current = choices[index];
+  const asked = choices.slice(0, LETTERBOXD_MAX_CHOICES);
+  const total = asked.length;
+  const current = asked[index];
   const isLast = index === total - 1;
   const currentAnswer = current ? answers[choiceKey(current)] : undefined;
 
   const confirmAction = async (finalAnswers: Answers) => {
     const selections: LetterboxdSelection[] = [];
     const watchedSelections: LetterboxdWatchedSelection[] = [];
-    const stillPending: LetterboxdPendingChoice[] = [];
-    for (const choice of choices) {
+    const resolvedRows: number[] = [];
+    const stillPending: LetterboxdPendingChoice[] = choices.slice(LETTERBOXD_MAX_CHOICES);
+    for (const choice of asked) {
       const candidate = chosenCandidate(finalAnswers[choiceKey(choice)]);
-      if (!candidate) stillPending.push(choice);
-      else if (isWatchedChoice(choice))
-        watchedSelections.push(toWatchedSelection(candidate, choice));
+      if (!candidate) {
+        stillPending.push(choice);
+        continue;
+      }
+      resolvedRows.push(choice.rowIndex);
+      if (isWatchedChoice(choice)) watchedSelections.push(toWatchedSelection(candidate, choice));
       else selections.push(toSelection(candidate, choice.letterboxdSlug));
     }
 
-    const result = await confirmLetterboxdChoices(
+    const result = await confirmLetterboxdChoices({
       selections,
       watchedSelections,
-      stillPending.length,
-      fromExport
-    );
+      resolvedRows,
+      remainingUnresolvedCount: stillPending.length,
+      fromExport,
+    });
     track('letterboxd_choices_confirmed', {
       selected: selections.length + watchedSelections.length,
       pending: stillPending.length,
@@ -207,7 +213,7 @@ export default function LetterboxdChoicesModal({
       titleId={titleId}
       titleDetail={
         <span className={styles.progressDots} aria-hidden="true">
-          {choices.map((choice, i) => (
+          {asked.map((choice, i) => (
             <span
               key={choiceKey(choice)}
               className={clsx(

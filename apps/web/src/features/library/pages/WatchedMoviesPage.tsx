@@ -12,6 +12,8 @@ import { toTitleSummary } from '@/shared/utils/titleSummary';
 import { ROUTES } from '@/app/routes';
 import { useAuth } from '@/features/auth/contexts/AuthContext';
 import { syncsWithLetterboxd } from '@/features/letterboxd/utils/letterboxdSync';
+import { importPercentOfList } from '@/features/letterboxd/utils/importProgress';
+import { useLetterboxdImports } from '@/features/letterboxd/hooks/useLetterboxdImports';
 import type { ToolbarExtraFilter } from '@/features/movies/hooks/useCollectionToolbar';
 import OwnerRatingBadge, { ProfileCardBadge } from '@/features/movies/components/OwnerRatingBadge';
 import ListMoviesPage, {
@@ -94,6 +96,7 @@ function SourceFilter({
 export default function WatchedMoviesPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const letterboxdImports = useLetterboxdImports(user !== null);
   const isMobile = useIsMobile();
   useNoindexPage(pageTitle(t('watched.title')), ROUTES.watchedMovies);
 
@@ -138,6 +141,7 @@ export default function WatchedMoviesPage() {
       emptyIcon={<Eye aria-hidden size={ICON_SIZE['3xl']} />}
       header={{
         letterboxdSynced: syncsWithLetterboxd(user, 'watched'),
+        letterboxdImportPercent: importPercentOfList(letterboxdImports, 'watched'),
         menu: visibility.ready ? (
           <CollectionVisibilityMenu isPublic={visibility.isPublic} onChange={visibility.change} />
         ) : null,

@@ -11,7 +11,7 @@ import {
 } from './syncReport';
 
 function reportOf(lists: LetterboxdSyncReport['lists']): LetterboxdSyncReport {
-  return { skipped: false, error: null, lists };
+  return { lists };
 }
 
 const CHOICE = {

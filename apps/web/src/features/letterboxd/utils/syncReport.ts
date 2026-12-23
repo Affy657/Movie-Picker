@@ -2,6 +2,7 @@ import { API_ERROR_REASONS } from '@/shared/api/apiError';
 import type { Translate, TranslationKey } from '@/shared/i18n';
 import { pluralizeCount } from '@/shared/i18n/pluralizeCount';
 import type {
+  LetterboxdImport,
   LetterboxdList,
   LetterboxdListReport,
   LetterboxdPendingChoice,
@@ -31,6 +32,15 @@ export function filmsAddedText(count: number, t: Translate): string {
     count,
     'auth.account.letterboxd.filmsAddedOne',
     'auth.account.letterboxd.filmsAdded',
+    t
+  );
+}
+
+function filmsRemovedText(count: number, t: Translate): string {
+  return pluralizeCount(
+    count,
+    'auth.account.letterboxd.filmsRemovedOne',
+    'auth.account.letterboxd.filmsRemoved',
     t
   );
 }
@@ -86,17 +96,28 @@ export function reportedLists(report: LetterboxdSyncReport): LetterboxdListRepor
 export function listChangesText(list: LetterboxdListReport, t: Translate): string {
   return t(LIST_REPORT_KEYS[list.target].changes, {
     added: filmsAddedText(list.added, t),
-    removed: pluralizeCount(
-      list.removed,
-      'auth.account.letterboxd.filmsRemovedOne',
-      'auth.account.letterboxd.filmsRemoved',
-      t
-    ),
+    removed: filmsRemovedText(list.removed, t),
   });
 }
 
 export function truncatedLists(report: LetterboxdSyncReport): LetterboxdListReport[] {
   return report.lists.filter((list) => list.totalTruncated > 0);
+}
+
+export function finishedText(report: LetterboxdSyncReport, t: Translate): string {
+  const total = (count: (list: LetterboxdListReport) => number) =>
+    report.lists.reduce((sum, list) => sum + count(list), 0);
+  const added = filmsAddedText(
+    total((list) => list.added),
+    t
+  );
+  const removed = total((list) => list.removed);
+  return removed === 0
+    ? t('auth.account.letterboxd.importFinished', { added })
+    : t('auth.account.letterboxd.importFinishedWithRemovals', {
+        added,
+        removed: filmsRemovedText(removed, t),
+      });
 }
 
 export function listTruncatedText(list: LetterboxdListReport, t: Translate): string {
@@ -106,6 +127,10 @@ export function listTruncatedText(list: LetterboxdListReport, t: Translate): str
 
 export function unmatchedTitlesOf(report: LetterboxdSyncReport): string[] {
   return [...new Set(report.lists.flatMap((list) => list.unmatchedTitles))];
+}
+
+export function importErrorOf(finished: Pick<LetterboxdImport, 'error' | 'lists'>): string | null {
+  return finished.error ?? finished.lists.find((list) => list.error !== null)?.error ?? null;
 }
 
 const SYNC_ERROR_KEYS: Record<string, TranslationKey> = {

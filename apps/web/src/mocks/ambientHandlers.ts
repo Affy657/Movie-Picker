@@ -1,6 +1,11 @@
 import { http, HttpResponse } from 'msw';
 import { apiErrorJson, apiJson } from './apiJson';
-import { TEST_API_V1, authMeGuestHandler, eventLimitsHandler } from './handlers';
+import {
+  TEST_API_V1,
+  authMeGuestHandler,
+  createLetterboxdImportsHandler,
+  eventLimitsHandler,
+} from './handlers';
 
 const V1 = TEST_API_V1;
 
@@ -17,6 +22,7 @@ export const ambientHandlers = [
   http.get(`${V1}/notifications/inbox/unread-count`, () =>
     apiJson<'NotificationUnreadCountResponse'>({ unreadCount: 0 })
   ),
+  createLetterboxdImportsHandler(() => ({})),
   http.get(`${V1}/users/me/year-reviews`, () => apiJson<'YearReviewYearsResponse'>({ years: [] })),
   http.get(`${V1}/users/me/year-reviews/:year`, notFound),
   http.get(`${V1}/groups/:id/year-reviews`, () =>

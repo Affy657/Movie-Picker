@@ -5,9 +5,11 @@ import { http } from 'msw';
 import { apiJson } from '@/mocks/apiJson';
 import {
   letterboxdConfirmResult,
-  letterboxdSyncReport,
+  letterboxdImport,
   createLetterboxdConfirmHandler,
-  createLetterboxdSyncHandler,
+  createLetterboxdImportsHandler,
+  createLetterboxdSkippedSyncHandler,
+  createLetterboxdSyncHandlers,
   letterboxdListReport,
   TEST_API_V1,
 } from '@/mocks/handlers';
@@ -20,11 +22,12 @@ import { server } from '@/mocks/server';
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/shared/hooks/useAnalytics', () => ({ useAnalytics: () => ({ track }) }));
+vi.mock('@/features/letterboxd/utils/importPolling', () => ({ LETTERBOXD_IMPORT_POLL_MS: 20 }));
 
-function renderModal() {
+function renderModal(onClose: () => void = () => undefined) {
   return render(
     <AppTestProviders>
-      <LetterboxdConnectModal open onClose={() => undefined} />
+      <LetterboxdConnectModal open onClose={onClose} />
     </AppTestProviders>
   );
 }
@@ -95,28 +98,23 @@ describe('LetterboxdConnectModal (MSW)', () => {
     server.use(
       authedUserHandler,
       patchMeHandler(),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
+      ...createLetterboxdSyncHandlers({
+        lists: [
+          {
+            target: 'watchlist',
+            added: 3,
+            removed: 0,
+            alreadyPresent: 0,
+            unmatchedTitles: [],
+            pendingChoices: [],
+            totalOnLetterboxd: 3,
+            totalTruncated: 0,
+            incomplete: false,
+            lastSyncAt: null,
             error: null,
-            lists: [
-              {
-                target: 'watchlist',
-                added: 3,
-                removed: 0,
-                unmatchedTitles: [],
-                pendingChoices: [],
-                totalOnLetterboxd: 3,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
-              },
-            ],
-          })
-        )
-      )
+          },
+        ],
+      })
     );
 
     renderModal();
@@ -143,71 +141,66 @@ describe('LetterboxdConnectModal (MSW)', () => {
     server.use(
       authedUserHandler,
       patchMeHandler(),
-      http.post(`${TEST_API_V1}/letterboxd/sync`, () =>
-        apiJson<'LetterboxdSyncResponse'>(
-          letterboxdSyncReport({
-            skipped: false,
-            error: null,
-            lists: [
+      ...createLetterboxdSyncHandlers({
+        lists: [
+          {
+            target: 'watchlist',
+            added: 2,
+            removed: 0,
+            alreadyPresent: 0,
+            unmatchedTitles: ['Unfindable Movie'],
+            pendingChoices: [
               {
+                rowIndex: 1,
+                title: 'Midnight Mass',
+                year: '2021',
+                letterboxdSlug: 'midnight-mass-2021',
                 target: 'watchlist',
-                added: 2,
-                removed: 0,
-                unmatchedTitles: ['Unfindable Movie'],
-                pendingChoices: [
+                rating: null,
+                watchedOn: null,
+                candidates: [
                   {
-                    rowIndex: 1,
-                    title: 'Midnight Mass',
+                    tmdbId: 97400,
+                    mediaType: 'tv',
+                    title: 'Sermons de minuit',
                     year: '2021',
-                    letterboxdSlug: 'midnight-mass-2021',
-                    target: 'watchlist',
-                    rating: null,
-                    watchedOn: null,
-                    candidates: [
-                      {
-                        tmdbId: 97400,
-                        mediaType: 'tv',
-                        title: 'Sermons de minuit',
-                        year: '2021',
-                        posterPath: null,
-                        voteAverage: 7.5,
-                        genreIds: [],
-                        runtimeMinutes: null,
-                      },
-                    ],
-                  },
-                  {
-                    rowIndex: 2,
-                    title: 'Spider-Man',
-                    year: '1977',
-                    letterboxdSlug: 'spider-man-1977',
-                    target: 'watchlist',
-                    rating: null,
-                    watchedOn: null,
-                    candidates: [
-                      {
-                        tmdbId: 1,
-                        mediaType: 'movie',
-                        title: 'Spider-Man',
-                        year: '1977',
-                        posterPath: null,
-                        voteAverage: 5.1,
-                        genreIds: [],
-                        runtimeMinutes: null,
-                      },
-                    ],
+                    posterPath: null,
+                    voteAverage: 7.5,
+                    genreIds: [],
+                    runtimeMinutes: null,
                   },
                 ],
-                totalOnLetterboxd: 10,
-                totalTruncated: 0,
-                incomplete: false,
-                lastSyncAt: null,
-                error: null,
+              },
+              {
+                rowIndex: 2,
+                title: 'Spider-Man',
+                year: '1977',
+                letterboxdSlug: 'spider-man-1977',
+                target: 'watchlist',
+                rating: null,
+                watchedOn: null,
+                candidates: [
+                  {
+                    tmdbId: 1,
+                    mediaType: 'movie',
+                    title: 'Spider-Man',
+                    year: '1977',
+                    posterPath: null,
+                    voteAverage: 5.1,
+                    genreIds: [],
+                    runtimeMinutes: null,
+                  },
+                ],
               },
             ],
-          })
-        )
-      ),
+            totalOnLetterboxd: 10,
+            totalTruncated: 0,
+            incomplete: false,
+            lastSyncAt: null,
+            error: null,
+          },
+        ],
+      }),
       http.post(`${TEST_API_V1}/letterboxd/confirm`, () =>
         apiJson<'LetterboxdImportConfirmResponse'>(
           letterboxdConfirmResult({ added: 1, alreadyPresent: 0 })
@@ -253,7 +246,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     server.use(
       authedUserHandler,
       patchMeHandler(),
-      createLetterboxdSyncHandler({
+      ...createLetterboxdSyncHandlers({
         lists: [
           letterboxdListReport('watchlist'),
           letterboxdListReport('watched', {
@@ -278,7 +271,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     server.use(
       authedUserHandler,
       patchMeHandler(),
-      createLetterboxdSyncHandler({
+      ...createLetterboxdSyncHandlers({
         error: 'letterboxd_watchlist_incomplete',
         lists: [
           letterboxdListReport('watchlist', {
@@ -307,7 +300,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     server.use(
       authedUserHandler,
       patchMeHandler(),
-      createLetterboxdSyncHandler({
+      ...createLetterboxdSyncHandlers({
         lists: [
           letterboxdListReport('watched', {
             pendingChoices: [
@@ -353,7 +346,7 @@ describe('LetterboxdConnectModal (MSW)', () => {
     server.use(
       authedUserHandler,
       patchMeHandler(),
-      createLetterboxdSyncHandler({
+      ...createLetterboxdSyncHandlers({
         lists: [
           letterboxdListReport('watched', {
             pendingChoices: [
@@ -393,5 +386,72 @@ describe('LetterboxdConnectModal (MSW)', () => {
       await screen.findByRole('radio', { name: /Alien, le huitième passager/ })
     ).toBeInTheDocument();
     expect(screen.getByText('Films vus')).toBeInTheDocument();
+  });
+
+  it('follows the import, lets the window close, and shows the outcome', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    let served = letterboxdImport({ status: 'running', phase: 'reading' });
+    server.use(
+      authedUserHandler,
+      patchMeHandler(),
+      http.post(`${TEST_API_V1}/users/me/letterboxd-import/sync`, () =>
+        apiJson<'LetterboxdImportStartResponse'>(
+          { skipped: false, import: served },
+          { status: 202 }
+        )
+      ),
+      createLetterboxdImportsHandler(() => ({ sync: served }))
+    );
+
+    renderModal(onClose);
+    await connect(user);
+
+    expect(await screen.findByText('Lecture de votre profil Letterboxd…')).toBeInTheDocument();
+    served = letterboxdImport({ status: 'running', done: 206, total: 726 });
+    expect(await screen.findByText('Import en cours : 206 sur 726 films')).toBeInTheDocument();
+    expect(
+      screen.getByText('Vous pouvez fermer cette fenêtre, l’import continue.')
+    ).toBeInTheDocument();
+    const footer = screen
+      .getAllByRole('button', { name: 'Fermer' })
+      .find((button) => button.closest(`.${modalStyles.footer}`));
+    await user.click(footer!);
+    expect(onClose).toHaveBeenCalledOnce();
+
+    served = letterboxdImport({ lists: [letterboxdListReport('watchlist', { added: 86 })] });
+    expect(await screen.findByText('À voir : 86 films ajoutés, 0 retirés.')).toBeInTheDocument();
+  });
+
+  it('comes back to the username when Letterboxd could not be read at all', async () => {
+    const user = userEvent.setup();
+    server.use(
+      authedUserHandler,
+      patchMeHandler(),
+      ...createLetterboxdSyncHandlers({
+        status: 'failed',
+        error: 'letterboxd_watchlist_incomplete',
+      })
+    );
+
+    renderModal();
+    await connect(user);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Watchlist Letterboxd inaccessible. Vérifiez l’orthographe du pseudo'
+    );
+    expect(screen.getByLabelText('Pseudo Letterboxd')).toBeEnabled();
+  });
+
+  it('says to come back later when the server skips the sync', async () => {
+    const user = userEvent.setup();
+    server.use(authedUserHandler, patchMeHandler(), createLetterboxdSkippedSyncHandler());
+
+    renderModal();
+    await connect(user);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Une synchronisation vient d’avoir lieu.'
+    );
   });
 });

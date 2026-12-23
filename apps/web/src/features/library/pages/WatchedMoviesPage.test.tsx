@@ -12,6 +12,9 @@ import { stubHoverCapability, stubMatchMedia } from '@/test-utils/matchMedia';
 import {
   createWatchedHandlers,
   createWatchlistHandlers,
+  createLetterboxdImportsHandler,
+  letterboxdImport,
+  letterboxdListReport,
   TEST_API_V1,
   type MockWatchedMovie,
 } from '@/mocks/handlers';
@@ -263,6 +266,27 @@ describe('WatchedMoviesPage', () => {
     renderPage();
 
     expect(await screen.findByText('Synchronisée avec Letterboxd')).toBeInTheDocument();
+  });
+
+  it('says how far the import of the Letterboxd file is, even without a Letterboxd username', async () => {
+    server.use(
+      authedUserWith({ letterboxdUsername: null }),
+      ...createWatchlistHandlers([]),
+      ...createWatchedHandlers(WATCHED),
+      createLetterboxdImportsHandler(() => ({
+        export: letterboxdImport({
+          kind: 'export',
+          status: 'running',
+          done: 30,
+          total: 60,
+          lists: [letterboxdListReport('watched')],
+        }),
+      }))
+    );
+
+    renderPage();
+
+    expect(await screen.findByText('Import Letterboxd : 50 %')).toBeInTheDocument();
   });
 
   it.each([
