@@ -130,6 +130,7 @@ jobs:
               - 'e2e/**'
             api:
               - 'apps/api-dotnet/**'
+              - 'docs/access-matrix.md'
               - 'scripts/**'
               - '.github/workflows/ci-cd.yml'
               - '.github/actions/**'
