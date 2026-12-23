@@ -21,7 +21,7 @@ import AdminDecisionDialog from './AdminDecisionDialog';
 import {
   ACCOUNT_RULES,
   ADMIN_ACCOUNT_SEARCH_MAX_LENGTH,
-  ADMIN_PAGE_SIZE,
+  ADMIN_ACCOUNTS_PAGE_SIZE,
   fetchAdminAccounts,
   reactivateAccount,
   suspendAccount,
@@ -35,7 +35,7 @@ import {
 import styles from './AdminPage.module.css';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const KINDS: readonly AdminAccountKind[] = ['all', 'members', 'guests'];
+const KINDS: readonly AdminAccountKind[] = ['members', 'guests', 'suspended', 'all'];
 const AGES: readonly AdminAccountAge[] = ['7d', '30d', 'all'];
 const SORTS: readonly AdminAccountSort[] = ['newest', 'last_seen'];
 
@@ -81,7 +81,10 @@ function ListFoot({
       {hasMore ? (
         <Button size="sm" loading={loadingMore} onClick={onMore}>
           {t('admin.accounts.more', {
-            count: remaining > 0 ? Math.min(ADMIN_PAGE_SIZE, remaining) : ADMIN_PAGE_SIZE,
+            count:
+              remaining > 0
+                ? Math.min(ADMIN_ACCOUNTS_PAGE_SIZE, remaining)
+                : ADMIN_ACCOUNTS_PAGE_SIZE,
           })}
         </Button>
       ) : null}
@@ -194,7 +197,7 @@ function AccountsList({
 
 export default function AdminAccountsSection() {
   const { t } = useTranslation();
-  const [kind, setKind] = useState<AdminAccountKind>('all');
+  const [kind, setKind] = useState<AdminAccountKind>('members');
   const [createdWithin, setCreatedWithin] = useState<AdminAccountAge>('all');
   const [sort, setSort] = useState<AdminAccountSort>('newest');
   const [search, setSearch] = useState('');

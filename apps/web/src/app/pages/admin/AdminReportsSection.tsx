@@ -173,11 +173,6 @@ function TodoBody({
   }
   const reportItems = reports.data?.items ?? [];
   const notificationItems = notifications.data?.items ?? [];
-  const nothingToHandle =
-    reports.isSuccess &&
-    notifications.isSuccess &&
-    reportItems.length === 0 &&
-    notificationItems.length === 0;
   return (
     <>
       {reports.isError ? (
@@ -195,12 +190,6 @@ function TodoBody({
         />
       ) : null}
       {problem ? <TodoProblem problem={problem} onClose={() => onProblem(null)} /> : null}
-      {nothingToHandle ? (
-        <p className={styles.todoEmpty}>
-          <CircleCheck size={ICON_SIZE.md} aria-hidden className={styles.todoEmptyIcon} />
-          {t('admin.reports.empty')}
-        </p>
-      ) : null}
       {reportItems.length + notificationItems.length > 0 ? (
         <ul className={styles.todoList} aria-label={t('admin.reports.title')}>
           {reportItems.map((report) => (
@@ -260,6 +249,17 @@ export default function AdminReportsSection() {
   const [dismissal, setDismissal] = useState<AdminFailedNotification | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const count = (reports.data?.items.length ?? 0) + (notifications.data?.items.length ?? 0);
+  const nothingToHandle = reports.isSuccess && notifications.isSuccess && count === 0;
+  const nothingOpen = decision === null && dismissal === null && problem === null;
+
+  if (nothingToHandle && nothingOpen) {
+    return (
+      <p className={styles.todoNothing}>
+        <CircleCheck size={ICON_SIZE.md} aria-hidden className={styles.todoNothingIcon} />
+        {t('admin.reports.empty')}
+      </p>
+    );
+  }
 
   return (
     <AdminSection

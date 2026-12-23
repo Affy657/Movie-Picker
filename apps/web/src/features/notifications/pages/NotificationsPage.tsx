@@ -65,8 +65,14 @@ function announcedYear(item: UserNotificationItem): number {
   return new Date(item.createdAt).getUTCFullYear();
 }
 
+const ADMIN_ALERTS: ReadonlySet<UserNotificationItem['type']> = new Set([
+  'photoreported',
+  'notificationfailed',
+  'accountcreated',
+]);
+
 function notifDestination(item: UserNotificationItem): string | null {
-  if (item.type === 'photoreported' || item.type === 'accountcreated') return ROUTES.admin;
+  if (ADMIN_ALERTS.has(item.type)) return ROUTES.admin;
   if (item.type === 'newfollower')
     return item.actorHandle ? ROUTES.profile(item.actorHandle) : null;
   if (item.type === 'listinvitation') return ROUTES.lists;
@@ -148,6 +154,10 @@ function textKey(item: UserNotificationItem, withinEventGroup: boolean): Transla
     return item.reportedPhoto === 'banner'
       ? 'notifications.bannerReportedText'
       : 'notifications.avatarReportedText';
+  if (item.type === 'notificationfailed')
+    return item.eventTitle
+      ? 'notifications.notificationFailedText'
+      : 'notifications.notificationFailedUntitledText';
   if (item.type === 'streamingarrival')
     return item.groupId
       ? 'notifications.streamingArrivalGroupText'

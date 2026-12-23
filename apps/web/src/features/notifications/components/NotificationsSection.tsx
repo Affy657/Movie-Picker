@@ -47,6 +47,7 @@ const PREF_LABEL_KEYS: Readonly<Record<NotificationTypeKey, TranslationKey>> = {
   newfollower: 'notifications.prefNewFollower',
   letterboxdreconciliationpending: 'notifications.prefLetterboxdReconciliationPending',
   photoreported: 'notifications.prefPhotoReported',
+  notificationfailed: 'notifications.prefNotificationFailed',
   accountcreated: 'notifications.prefAccountCreated',
 };
 
@@ -91,7 +92,7 @@ const PREF_GROUPS: readonly PrefGroup[] = [
 
 const ADMIN_PREF_GROUP: PrefGroup = {
   legendKey: 'notifications.groupAdmin',
-  types: ['photoreported', 'accountcreated'],
+  types: ['photoreported', 'notificationfailed', 'accountcreated'],
 };
 
 function NotificationsUnsupported() {
