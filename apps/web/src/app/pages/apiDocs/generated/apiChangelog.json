@@ -1,5 +1,45 @@
 [
   {
+    "version": "1.93.1",
+    "date": "2026-12-23",
+    "addedRoutes": [],
+    "removedRoutes": [],
+    "addedFields": [
+      {
+        "schema": "AdminAccountCountsResponse",
+        "fields": [
+          "suspended"
+        ]
+      },
+      {
+        "schema": "AdminAuditEntryResponse",
+        "fields": [
+          "isTargetDeleted",
+          "targetHandle"
+        ]
+      },
+      {
+        "schema": "AdminEventsFigures",
+        "fields": [
+          "createdInPreviousPeriod"
+        ]
+      },
+      {
+        "schema": "AdminPeopleFigures",
+        "fields": [
+          "previousCount"
+        ]
+      },
+      {
+        "schema": "AdminUsageResponse",
+        "fields": [
+          "members"
+        ]
+      }
+    ],
+    "removedFields": []
+  },
+  {
     "version": "1.93.0",
     "date": "2026-12-23",
     "addedRoutes": [
