@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Infrastructure.Letterboxd;
 using MoviePicker.Api.Tests.Builders;
 using Xunit;
@@ -55,7 +56,7 @@ public sealed class LetterboxdWatchlistCanaryTests
         LetterboxdRatingClient.ConfigureHttpClient(http);
         var sut = new LetterboxdRatingClient(http, new RecordingSharedQuota(), NullLogger<LetterboxdRatingClient>.Instance);
 
-        var lookup = await sut.FindAsync(27205);
+        var lookup = await sut.FindAsync(new LetterboxdRatedFilm(27205, "Inception", "Inception", "2010"));
 
         var rating = lookup.Rating;
         Assert.NotNull(rating);

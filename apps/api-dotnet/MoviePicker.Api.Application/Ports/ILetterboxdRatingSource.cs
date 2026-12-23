@@ -11,7 +11,9 @@ public sealed record LetterboxdRatingLookup(LetterboxdRating? Rating, bool IsAns
     public static LetterboxdRatingLookup Found(LetterboxdRating rating) => new(rating, true);
 }
 
+public sealed record LetterboxdRatedFilm(int TmdbId, string Title, string? OriginalTitle, string? Year);
+
 public interface ILetterboxdRatingSource
 {
-    Task<LetterboxdRatingLookup> FindAsync(int tmdbId, CancellationToken ct = default);
+    Task<LetterboxdRatingLookup> FindAsync(LetterboxdRatedFilm film, CancellationToken ct = default);
 }

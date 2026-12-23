@@ -8,6 +8,10 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Note Letterboxd des films** : elle s’affiche de nouveau sur les fiches, d’où elle avait disparu depuis la mi-décembre.
+
 ## [1.94.1] - 2026-12-23
 
 ### Changed

@@ -12,9 +12,12 @@ namespace MoviePicker.Api.Tests.Infrastructure.Letterboxd;
 public sealed class LetterboxdRatingClientTests
 {
     private const int TmdbId = 27205;
-    private const string LookupPath = "/tmdb/27205/";
     private const string FilmPath = "/film/inception/";
     private const string FilmUrl = "https://letterboxd.com/film/inception/";
+    private const string DatedFilmUrl = "https://letterboxd.com/film/inception-2010/";
+    private const string TmdbLink = """<a href="https://www.themoviedb.org/movie/27205/">TMDB</a>""";
+
+    private static readonly LetterboxdRatedFilm Inception = new(TmdbId, "Inception", "Inception", "2010");
 
     private const string CdataOpen = "/* <![CDATA[ */";
     private const string CdataClose = "/* ]]> */";
@@ -26,7 +29,7 @@ public sealed class LetterboxdRatingClientTests
         {"@type":"Movie","url":"https://letterboxd.com/film/inception/","name":"Inception","aggregateRating":{"bestRating":5,"reviewCount":466057,"@type":"AggregateRating","ratingValue":4.24,"ratingCount":4678887,"worstRating":0.5}}
         {{{CdataClose}}}
         </script>
-        </head><body data-tmdb-type="movie" data-tmdb-id="27205"></body></html>
+        </head><body><a href="https://www.themoviedb.org/movie/27205/">TMDB</a></body></html>
         """;
 
     private const string UnratedFilmPage = $$$"""
@@ -36,7 +39,7 @@ public sealed class LetterboxdRatingClientTests
         {"@type":"Movie","url":"https://letterboxd.com/film/inception/","name":"Inception"}
         {{{CdataClose}}}
         </script>
-        </head><body></body></html>
+        </head><body><a href="https://www.themoviedb.org/movie/27205/">TMDB</a></body></html>
         """;
 
     private readonly List<HttpRequestMessage> _requests = [];
@@ -64,34 +67,43 @@ public sealed class LetterboxdRatingClientTests
         return response;
     }
 
-    private static Func<HttpRequestMessage, HttpResponseMessage> LetterboxdServing(string filmPage, string location = FilmPath) =>
-        request => request.RequestUri!.AbsolutePath == LookupPath ? RedirectTo(location) : Html(filmPage);
+    private static Func<HttpRequestMessage, HttpResponseMessage> LetterboxdServing(string filmPage, string path = FilmPath) =>
+        request => request.RequestUri!.AbsolutePath == path ? Html(filmPage) : Html("", HttpStatusCode.NotFound);
+
+    private IEnumerable<string> AskedAddresses => _requests.Select(request => request.RequestUri!.AbsoluteUri);
 
     [Fact]
     public async Task FindAsync_RatedFilm_GivesTheAverageTheCountAndThePage()
     {
-        var lookup = await Build(LetterboxdServing(RatedFilmPage)).FindAsync(TmdbId);
+        var lookup = await Build(LetterboxdServing(RatedFilmPage)).FindAsync(Inception);
 
         Assert.True(lookup.IsAnswered);
         Assert.Equal(new LetterboxdRating(4.24, 4_678_887, FilmUrl), lookup.Rating);
+        Assert.Equal([FilmUrl], AskedAddresses);
     }
 
     [Fact]
-    public async Task FindAsync_FollowsTheTmdbLookupToTheFilmPage()
+    public async Task FindAsync_AddressTakenByAnotherFilm_TriesTheDatedOne()
     {
-        await Build(LetterboxdServing(RatedFilmPage)).FindAsync(TmdbId);
+        var namesake = RatedFilmPage.Replace("movie/27205", "movie/272051", StringComparison.Ordinal);
 
-        Assert.Equal(
-            ["https://letterboxd.com/tmdb/27205/", FilmUrl],
-            _requests.Select(request => request.RequestUri!.AbsoluteUri));
+        var lookup = await Build(request => Html(request.RequestUri!.AbsolutePath == FilmPath ? namesake : RatedFilmPage))
+            .FindAsync(Inception);
+
+        Assert.Equal(DatedFilmUrl, lookup.Rating?.Url);
+        Assert.Equal([FilmUrl, DatedFilmUrl], AskedAddresses);
     }
 
     [Fact]
-    public async Task FindAsync_AbsoluteRedirect_IsFollowedToo()
+    public async Task FindAsync_FilmMovedOnLetterboxd_IsFollowedToItsNewAddress()
     {
-        var lookup = await Build(LetterboxdServing(RatedFilmPage, FilmUrl)).FindAsync(TmdbId);
+        var film = new LetterboxdRatedFilm(TmdbId, "Inception!", null, null);
 
-        Assert.Equal(FilmUrl, lookup.Rating?.Url);
+        var lookup = await Build(request => request.RequestUri!.AbsolutePath == FilmPath
+            ? RedirectTo("/film/inception-1/")
+            : Html(RatedFilmPage)).FindAsync(film);
+
+        Assert.Equal("https://letterboxd.com/film/inception-1/", lookup.Rating?.Url);
     }
 
     [Theory]
@@ -100,34 +112,25 @@ public sealed class LetterboxdRatingClientTests
     [InlineData("/search/inception/")]
     public async Task FindAsync_RedirectOutsideAFilmPage_IsNotFollowed(string location)
     {
-        var lookup = await Build(LetterboxdServing(RatedFilmPage, location)).FindAsync(TmdbId);
+        var lookup = await Build(_ => RedirectTo(location)).FindAsync(Inception);
 
-        Assert.True(lookup.IsAnswered);
-        Assert.Null(lookup.Rating);
-        Assert.Single(_requests);
+        Assert.Equal(LetterboxdRatingLookup.NotRated, lookup);
+        Assert.Equal([FilmUrl, DatedFilmUrl], AskedAddresses);
     }
 
     [Fact]
     public async Task FindAsync_FilmUnknownToLetterboxd_IsAnsweredWithoutRating()
     {
-        var lookup = await Build(_ => Html("<html>Sorry, we can’t find the page</html>")).FindAsync(TmdbId);
+        var lookup = await Build(_ => Html("", HttpStatusCode.NotFound)).FindAsync(Inception);
 
         Assert.Equal(LetterboxdRatingLookup.NotRated, lookup);
-        Assert.Single(_requests);
-    }
-
-    [Fact]
-    public async Task FindAsync_LookupNotFound_IsAnsweredWithoutRating()
-    {
-        var lookup = await Build(_ => Html("", HttpStatusCode.NotFound)).FindAsync(TmdbId);
-
-        Assert.Equal(LetterboxdRatingLookup.NotRated, lookup);
+        Assert.Equal([FilmUrl, DatedFilmUrl], AskedAddresses);
     }
 
     [Fact]
     public async Task FindAsync_FilmTooRarelyRatedForAnAverage_IsAnsweredWithoutRating()
     {
-        var lookup = await Build(LetterboxdServing(UnratedFilmPage)).FindAsync(TmdbId);
+        var lookup = await Build(LetterboxdServing(UnratedFilmPage)).FindAsync(Inception);
 
         Assert.Equal(LetterboxdRatingLookup.NotRated, lookup);
     }
@@ -136,21 +139,12 @@ public sealed class LetterboxdRatingClientTests
     [InlineData(HttpStatusCode.Forbidden)]
     [InlineData(HttpStatusCode.TooManyRequests)]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
-    public async Task FindAsync_LookupRefused_IsUnavailable(HttpStatusCode status)
+    public async Task FindAsync_PageRefused_IsUnavailableAndStopsThere(HttpStatusCode status)
     {
-        var lookup = await Build(_ => Html("blocked", status)).FindAsync(TmdbId);
+        var lookup = await Build(_ => Html("blocked", status)).FindAsync(Inception);
 
         Assert.Equal(LetterboxdRatingLookup.Unavailable, lookup);
-    }
-
-    [Fact]
-    public async Task FindAsync_FilmPageRefused_IsUnavailable()
-    {
-        var lookup = await Build(request => request.RequestUri!.AbsolutePath == LookupPath
-            ? RedirectTo(FilmPath)
-            : Html("blocked", HttpStatusCode.Forbidden)).FindAsync(TmdbId);
-
-        Assert.Equal(LetterboxdRatingLookup.Unavailable, lookup);
+        Assert.Single(_requests);
     }
 
     [Theory]
@@ -158,7 +152,7 @@ public sealed class LetterboxdRatingClientTests
     [InlineData("""<script type="application/ld+json">{ not json</script>""")]
     public async Task FindAsync_FilmPageWithoutReadableStructuredData_IsUnavailable(string filmPage)
     {
-        var lookup = await Build(LetterboxdServing(filmPage)).FindAsync(TmdbId);
+        var lookup = await Build(LetterboxdServing(filmPage + TmdbLink)).FindAsync(Inception);
 
         Assert.Equal(LetterboxdRatingLookup.Unavailable, lookup);
     }
@@ -169,7 +163,7 @@ public sealed class LetterboxdRatingClientTests
     [InlineData("""<script type="application/ld+json">{"aggregateRating":{"ratingValue":4.1,"ratingCount":0}}</script>""")]
     public async Task FindAsync_FilmPageWithoutAReadableRating_IsAnsweredWithoutRating(string filmPage)
     {
-        var lookup = await Build(LetterboxdServing(filmPage)).FindAsync(TmdbId);
+        var lookup = await Build(LetterboxdServing(filmPage + TmdbLink)).FindAsync(Inception);
 
         Assert.Equal(LetterboxdRatingLookup.NotRated, lookup);
     }
@@ -187,15 +181,15 @@ public sealed class LetterboxdRatingClientTests
             _ => new RegexMatchTimeoutException("slow"),
         };
 
-        var lookup = await Build(_ => throw error).FindAsync(TmdbId);
+        var lookup = await Build(_ => throw error).FindAsync(Inception);
 
         Assert.Equal(LetterboxdRatingLookup.Unavailable, lookup);
     }
 
     [Fact]
-    public async Task FindAsync_EachLookup_TakesOnceFromTheSharedQuotaPerMinuteAndPerDay()
+    public async Task FindAsync_EachPage_TakesOnceFromTheSharedQuotaPerMinuteAndPerDay()
     {
-        await Build(LetterboxdServing(RatedFilmPage)).FindAsync(TmdbId);
+        await Build(LetterboxdServing(RatedFilmPage)).FindAsync(Inception);
 
         Assert.Equal(
             [
@@ -210,7 +204,7 @@ public sealed class LetterboxdRatingClientTests
     {
         _quota.Allows = false;
 
-        var lookup = await Build(LetterboxdServing(RatedFilmPage)).FindAsync(TmdbId);
+        var lookup = await Build(LetterboxdServing(RatedFilmPage)).FindAsync(Inception);
 
         Assert.Equal(LetterboxdRatingLookup.Unavailable, lookup);
         Assert.Empty(_requests);
