@@ -48,8 +48,8 @@ jour.
 
 Ce qu’il montre de mon travail :
 
-- une API ASP.NET Core sur .NET 10 en architecture hexagonale, dont les frontières sont vérifiées
-  à chaque build, testée contre une vraie MongoDB ;
+- une API ASP.NET Core sur .NET 10 en architecture hexagonale, un projet par couche : une dépendance
+  interdite ne compile pas. Elle est testée contre une vraie MongoDB ;
 - une chaîne de livraison complète : CI aux portes bloquantes, recette puis production sur Google
   Cloud, infrastructure en Terraform, identités sans clé, retour arrière exercé ;
 - l’exploitation d’un service réel : sauvegardes vérifiées, alertes, Sentry, mesures d’usage ;
@@ -67,7 +67,7 @@ Ce qu’il montre de mon travail :
 | --- | --- |
 | [`JoinEventHandler.cs`](apps/api-dotnet/MoviePicker.Api.Application/UseCases/JoinEvent/JoinEventHandler.cs) | Un cas d’usage complet : transaction, plafond de participants, conflit de pseudo rejoué hors transaction |
 | [`HostedEvent.cs`](apps/api-dotnet/MoviePicker.Api.Application/UseCases/Shared/HostedEvent.cs) | Une règle métier écrite à un seul endroit : qui peut agir en hôte, et sur quelle soirée |
-| [`LayerDependencyTests.cs`](apps/api-dotnet/MoviePicker.Api.Tests/Architecture/LayerDependencyTests.cs) | Les couches de l’architecture hexagonale vérifiées sur l’assembly compilé |
+| [`LayerDependencyTests.cs`](apps/api-dotnet/MoviePicker.Api.Tests/Architecture/LayerDependencyTests.cs) | Ce que le compilateur ne voit pas des couches : un contrôleur qui touche à la base, un type rangé dans le mauvais projet |
 | [`EventCapacityRaceTests.cs`](apps/api-dotnet/MoviePicker.Api.IntegrationTests/EventCapacityRaceTests.cs) | Inscriptions, propositions et votes simultanés qui ne dépassent jamais leur plafond, rejoués contre une vraie MongoDB |
 | [`deploy.yml`](.github/workflows/deploy.yml) | La mise en production : recette d’abord, révision sans trafic, sondes, puis promotion |
 
@@ -77,7 +77,7 @@ Movie Picker is a web app to pick a film as a group: create a movie night, share
 everyone suggests and votes, the wheel decides. My group of friends has used it almost every
 week since April. It is the personal project of Adrien Morand, a backend .NET / C# developer
 based in Bordeaux, France, looking for a permanent position. Under the
-hood: an ASP.NET Core API on .NET 10 with a hexagonal architecture checked at build time, MongoDB
+hood: an ASP.NET Core API on .NET 10 with a hexagonal architecture, one project per layer, MongoDB
 Atlas, a React and TypeScript front end, Google Cloud (Cloud Run, Firebase Hosting) described in
 Terraform, and a CI/CD chain with blocking quality gates (SonarCloud, coverage thresholds,
 integration tests on a real MongoDB, end-to-end tests). The app and its technical write-up are in
@@ -211,14 +211,14 @@ En bref : un commit dont la CI n’est pas verte ne peut pas partir en productio
 une couche d’architecture traversée, un avertissement de compilation, une couverture sous son
 seuil ou la moindre issue SonarCloud. Le détail, porte par porte :
 
-- **`check:architecture`** refuse un commentaire dans le code, un `using` qui traverse une couche
-  de l’hexagone, une écriture dans une soirée que les autres participants ne verraient pas
-  passer, une dépendance entre features non déclarée, une valeur littérale dans un CSS module, une
+- **`check:architecture`** refuse un commentaire dans le code, un contrôleur qui touche à la
+  base sans passer par un cas d’usage, une écriture dans une soirée que les autres participants
+  ne verraient pas passer, une dépendance entre features non déclarée, une valeur littérale dans un CSS module, une
   cible tactile sous 44 px. Chaque règle vit dans un module de `scripts/architecture/`, avec un
   cas qui doit échouer et un qui doit passer.
-- **Les tests d’architecture .NET** (`LayerDependencyTests`, NetArchTest) reprennent les règles de
-  couches sur l’assembly compilé : le domaine ne dépend que de lui-même et de la bibliothèque de
-  base, l’application ne connaît ni ASP.NET Core, ni MongoDB, ni les adaptateurs.
+- **Le compilateur tient les couches** : l’API a un projet par couche, et le domaine n’a aucun
+  paquet, l’application ne référence ni ASP.NET Core, ni MongoDB, ni les adaptateurs.
+  `LayerDependencyTests` garde le reste : les contrôleurs, le rangement des types, les références.
 - **Le build Release refuse tout avertissement** (`-warnaserror`, analyseurs .NET et
   SonarAnalyzer), et `dotnet format` vérifie espaces et style.
 - **Les tests d’intégration tournent contre une vraie MongoDB** en replica set, seul chemin qui

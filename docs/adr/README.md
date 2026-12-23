@@ -7,7 +7,7 @@ Les contraintes de détail (ce qui casse en silence si on y touche) restent dans
 | N° | Décision | Statut |
 | --- | --- | --- |
 | [0001](0001-mongodb.md) | MongoDB plutôt qu'une base relationnelle | Acceptée |
-| [0002](0002-hexagonale-dans-un-projet.md) | Architecture hexagonale dans un seul projet, vérifiée par des tests | Acceptée |
+| [0002](0002-hexagonale-dans-un-projet.md) | Architecture hexagonale dans un seul projet, vérifiée par des tests | Remplacée par [0016](0016-un-projet-par-couche.md) |
 | [0003](0003-cas-d-usage-sans-mediateur.md) | Cas d'usage appelés directement, sans médiateur | Acceptée |
 | [0004](0004-session-par-cookie.md) | Session par cookie plutôt que par jeton JWT | Acceptée |
 | [0005](0005-concurrence-optimiste.md) | Concurrence par versions optimistes et compteur d'écriture | Acceptée |
@@ -21,6 +21,7 @@ Les contraintes de détail (ce qui casse en silence si on y touche) restent dans
 | [0013](0013-temps-reel-par-change-stream.md) | Temps réel et révocation de session par un change stream ouvert à la demande | Acceptée |
 | [0014](0014-environnement-local-aspire.md) | Environnement local décrit par Aspire, sans aller jusqu'au déploiement | Acceptée |
 | [0015](0015-console-d-administration.md) | Console d'administration réservée aux passkeys, journal chaîné ancré dans Cloud Logging | Acceptée |
+| [0016](0016-un-projet-par-couche.md) | Un projet par couche, la dépendance interdite ne compile pas | Acceptée |
 
 ## Format
 
