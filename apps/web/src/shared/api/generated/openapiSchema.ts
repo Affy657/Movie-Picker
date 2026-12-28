@@ -21972,26 +21972,6 @@ export interface components {
             skipped: boolean;
             error: string | null;
             lists: components["schemas"]["LetterboxdListSyncResponse"][];
-            /** Format: int32 */
-            added: number;
-            /** Format: int32 */
-            removed: number;
-            unmatchedTitles: string[];
-            pendingChoices: components["schemas"]["LetterboxdImportRowResponse"][];
-            /** Format: int32 */
-            totalOnLetterboxd: number;
-            /** Format: int32 */
-            totalTruncated: number;
-            /** Format: int32 */
-            watchedAdded: number;
-            /** Format: int32 */
-            watchedRemoved: number;
-            watchedUnmatchedTitles: string[];
-            watchedPendingChoices: components["schemas"]["LetterboxdImportRowResponse"][];
-            /** Format: int32 */
-            watchedTotalOnLetterboxd: number;
-            /** Format: int32 */
-            watchedTotalTruncated: number;
         };
         LetterboxdTopRankResponse: {
             /** Format: int32 */

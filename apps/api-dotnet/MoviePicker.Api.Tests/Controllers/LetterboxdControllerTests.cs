@@ -15,7 +15,7 @@ public sealed class LetterboxdControllerTests
     public async Task Sync_Authenticated_ForwardsForceFlagAndReturnsResult()
     {
         var handler = new Mock<ISyncLetterboxdWatchlistHandler>();
-        var response = new LetterboxdSyncResponse { Added = 2 };
+        var response = new LetterboxdSyncResponse { Lists = [new LetterboxdListSyncResponse { Added = 2 }] };
         handler
             .Setup(h => h.HandleAsync("u1", true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(response);

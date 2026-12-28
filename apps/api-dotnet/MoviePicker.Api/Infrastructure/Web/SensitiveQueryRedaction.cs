@@ -10,7 +10,7 @@ public static partial class SensitiveQueryRedaction
 
     private const string ReturnToKey = "returnTo";
 
-    private static readonly string[] SensitiveKeys = ["token", "host", "api_key", "code", "state", FrontRoutes.GuestReturnQueryParam];
+    private static readonly string[] SensitiveKeys = ["token", "api_key", "code", "state", FrontRoutes.GuestReturnQueryParam];
 
     public static string RedactQueryString(string? queryString)
     {

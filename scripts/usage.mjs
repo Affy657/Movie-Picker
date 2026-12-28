@@ -367,7 +367,7 @@ print(JSON.stringify({
     watchlistPeople,
     watchlistImports: db.watchlist.countDocuments({ createdAt: inPeriod, letterboxdSlug: { $nin: [null, ''] } }),
     letterboxdConnected: db.users.countDocuments({ letterboxdUsername: { $nin: [null, ''] } }),
-    letterboxdSyncedPeople: db.users.countDocuments({ letterboxdLastSyncAt: inPeriod })
+    letterboxdSyncedPeople: db.users.countDocuments({ $or: [{ 'letterboxdListSyncs.watchlist.at': inPeriod }, { 'letterboxdListSyncs.watched.at': inPeriod }] })
   }
 }));
 `;

@@ -101,7 +101,7 @@ public sealed class RequestBoundsTests
     }
 
     [Fact]
-    public void OnlyTheIdeaAttachmentsAndTheLetterboxdExports_GoPastTheDefaultBodyLimit()
+    public void OnlyTheLetterboxdExports_GoPastTheDefaultBodyLimit()
     {
         var widened = typeof(Program).Assembly.GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t))
@@ -114,7 +114,6 @@ public sealed class RequestBoundsTests
 
         Assert.Equal(
             [
-                $"{nameof(IdeaSuggestionsController)}.{nameof(IdeaSuggestionsController.Create)}",
                 $"{nameof(LetterboxdController)}.{nameof(LetterboxdController.ReadExport)}",
                 $"{nameof(LetterboxdImportController)}.{nameof(LetterboxdImportController.StartExport)}"
             ],

@@ -110,8 +110,6 @@ public sealed record User
     public bool IsSupporter => SupporterSince is { } since
         && (EmailVerifiedAt is not null || since < AddressConfirmation.RequiredSince);
     public string? LetterboxdUsername { get; init; }
-    public DateTimeOffset? LetterboxdLastSyncAt { get; init; }
-    public string? LetterboxdLastSyncError { get; init; }
     public IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync> LetterboxdListSyncs { get; init; }
         = new Dictionary<LetterboxdImportTarget, LetterboxdListSync>();
     public int LetterboxdPendingReconciliationCount { get; init; }

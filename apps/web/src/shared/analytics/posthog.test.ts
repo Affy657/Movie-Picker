@@ -230,7 +230,7 @@ describe('initPostHog', () => {
         capture_exceptions: false,
         mask_personal_data_properties: true,
         sanitize_properties: sanitizeCapturedProperties,
-        custom_personal_data_properties: expect.arrayContaining(['token', 'host', 'api_key']),
+        custom_personal_data_properties: expect.arrayContaining(['token', 'api_key', 'revenir']),
       })
     );
   });
@@ -314,7 +314,7 @@ describe('redactCapturedUrls', () => {
         $pathname: '/reset',
         count: 2,
       },
-      $set: { $current_url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?host=secret' },
+      $set: { $current_url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?revenir=secret' },
       $set_once: { $initial_current_url: 'https://www.movie-picker.fr/reset?token=abc123' },
     } as CaptureResult;
 
@@ -326,7 +326,7 @@ describe('redactCapturedUrls', () => {
       count: 2,
     });
     expect(redacted?.$set).toEqual({
-      $current_url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?host=***',
+      $current_url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?revenir=***',
     });
     expect(redacted?.$set_once).toEqual({
       $initial_current_url: 'https://www.movie-picker.fr/reset?token=***',
@@ -367,7 +367,7 @@ describe('redactCapturedUrls', () => {
           name: 'LCP',
           value: 1200,
           $current_url: 'https://www.movie-picker.fr/reset?token=abc123',
-          attribution: { url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?host=secret' },
+          attribution: { url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?revenir=secret' },
         },
         $urls: ['https://www.movie-picker.fr/reset?token=abc123', 42, null],
       },
@@ -382,7 +382,7 @@ describe('redactCapturedUrls', () => {
         name: 'LCP',
         value: 1200,
         $current_url: 'https://www.movie-picker.fr/reset?token=***',
-        attribution: { url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?host=***' },
+        attribution: { url: 'https://www.movie-picker.fr/e/Ab3dE_9xYz?revenir=***' },
       },
       $urls: ['https://www.movie-picker.fr/reset?token=***', 42, null],
     });

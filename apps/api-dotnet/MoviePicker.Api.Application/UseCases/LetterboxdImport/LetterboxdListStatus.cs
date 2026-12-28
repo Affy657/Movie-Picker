@@ -16,31 +16,17 @@ public static class LetterboxdListStatus
     public static IReadOnlyList<LetterboxdImportTarget> EnabledListsOf(User user) =>
         Enum.GetValues<LetterboxdImportTarget>().Where(list => IsEnabled(user, list)).ToList();
 
-    public static LetterboxdListSync? Of(User user, LetterboxdImportTarget list)
-    {
-        if (user.LetterboxdListSyncs.TryGetValue(list, out var sync))
-            return sync;
-        return user.LetterboxdLastSyncAt is { } at ? SharedStatusOf(user, list, at) : null;
-    }
+    public static LetterboxdListSync? Of(User user, LetterboxdImportTarget list) =>
+        user.LetterboxdListSyncs.GetValueOrDefault(list);
 
-    public static Dictionary<LetterboxdImportTarget, LetterboxdListSync> FollowingTheSharedStatus(User user) =>
-        user.LetterboxdLastSyncAt is { } at
-            ? EnabledListsOf(user)
-                .Where(list => !user.LetterboxdListSyncs.ContainsKey(list))
-                .ToDictionary(list => list, list => SharedStatusOf(user, list, at))
-            : [];
+    public static DateTimeOffset? LastSyncAtOf(User user) =>
+        user.LetterboxdListSyncs.Values.Max(sync => (DateTimeOffset?)sync.At);
 
-    public static string? SharedErrorAfter(User user, IReadOnlyDictionary<LetterboxdImportTarget, LetterboxdListSync> stamped) =>
+    public static string? LastErrorOf(User user) =>
         EnabledListsOf(user)
-            .Select(list => stamped.TryGetValue(list, out var sync) ? sync.Error : Of(user, list)?.Error)
+            .Select(list => Of(user, list)?.Error)
             .FirstOrDefault(error => error is not null);
 
     private static bool IsEnabled(User user, LetterboxdImportTarget list) =>
         list == LetterboxdImportTarget.Watched ? user.LetterboxdSyncWatched : user.LetterboxdSyncWatchlist;
-
-    private static LetterboxdListSync SharedStatusOf(User user, LetterboxdImportTarget list, DateTimeOffset at) =>
-        new(at, SharedErrorFor(list, user.LetterboxdLastSyncError));
-
-    private static string? SharedErrorFor(LetterboxdImportTarget list, string? error) =>
-        UnreadErrors.Any(unread => unread.Key != list && unread.Value == error) ? null : error;
 }

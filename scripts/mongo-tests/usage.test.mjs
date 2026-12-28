@@ -28,13 +28,13 @@ const SEED = {
       _id: host,
       createdAt: IN_PERIOD,
       letterboxdUsername: 'host-lbx',
-      letterboxdLastSyncAt: IN_PERIOD,
+      letterboxdListSyncs: { watchlist: { at: BEFORE_PERIOD }, watched: { at: IN_PERIOD } },
     },
     {
       _id: guest,
       createdAt: IN_PERIOD,
       letterboxdUsername: '',
-      letterboxdLastSyncAt: AFTER_PERIOD,
+      letterboxdListSyncs: { watchlist: { at: AFTER_PERIOD } },
     },
     { _id: secondGuest, createdAt: BEFORE_PERIOD, letterboxdUsername: 'guest-lbx' },
     { _id: formerGuest, createdAt: BEFORE_PERIOD, letterboxdUsername: null },
@@ -93,7 +93,14 @@ function apiDocumentFieldsOf(collection) {
   const fields = new Set(['_id']);
   for (let type = documentType; type;) {
     const text = sources.get(`${type}.cs`) ?? '';
-    for (const [, field] of text.matchAll(/\[BsonElement\("([^"]+)"\)\]/g)) fields.add(field);
+    const constants = new Map(
+      [...text.matchAll(/const string (\w+)\s*=\s*"([^"]+)"/g)].map(([, name, value]) => [
+        name,
+        value,
+      ])
+    );
+    for (const [, field, constant] of text.matchAll(/\[BsonElement\((?:"([^"]+)"|(\w+))\)\]/g))
+      fields.add(field ?? constants.get(constant));
     type = new RegExp(String.raw`class\s+${type}\s*:\s*(\w+Document)\b`).exec(text)?.[1];
   }
   return fields;

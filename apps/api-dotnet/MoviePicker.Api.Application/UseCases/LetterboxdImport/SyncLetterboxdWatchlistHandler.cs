@@ -43,29 +43,13 @@ public sealed class SyncLetterboxdWatchlistHandler : ISyncLetterboxdWatchlistHan
         throw SyncFailure(outcome.Error);
     }
 
-    private static LetterboxdSyncResponse Report(User user, LetterboxdSyncOutcome outcome, DateTimeOffset syncedAt)
-    {
-        var watchlist = outcome.Of(LetterboxdImportTarget.Watchlist);
-        var watched = outcome.Of(LetterboxdImportTarget.Watched);
-        return new LetterboxdSyncResponse
+    private static LetterboxdSyncResponse Report(User user, LetterboxdSyncOutcome outcome, DateTimeOffset syncedAt) =>
+        new()
         {
             Skipped = false,
             Error = outcome.Error,
-            Lists = outcome.Lists.Select(list => ReportOf(user, list, syncedAt)).ToList(),
-            Added = watchlist.Added,
-            Removed = watchlist.Removed,
-            UnmatchedTitles = watchlist.UnmatchedTitles,
-            PendingChoices = watchlist.PendingChoices,
-            TotalOnLetterboxd = watchlist.TotalOnLetterboxd,
-            TotalTruncated = watchlist.TotalTruncated,
-            WatchedAdded = watched.Added,
-            WatchedRemoved = watched.Removed,
-            WatchedUnmatchedTitles = watched.UnmatchedTitles,
-            WatchedPendingChoices = watched.PendingChoices,
-            WatchedTotalOnLetterboxd = watched.TotalOnLetterboxd,
-            WatchedTotalTruncated = watched.TotalTruncated
+            Lists = outcome.Lists.Select(list => ReportOf(user, list, syncedAt)).ToList()
         };
-    }
 
     private static LetterboxdListSyncResponse ReportOf(User user, LetterboxdListOutcome list, DateTimeOffset syncedAt)
     {

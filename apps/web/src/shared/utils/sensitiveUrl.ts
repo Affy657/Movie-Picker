@@ -1,6 +1,6 @@
 import { GUEST_RETURN_PARAM } from '@/shared/utils/guestReturnLink';
 
-export const SENSITIVE_QUERY_PARAMETERS = ['host', 'token', 'api_key', GUEST_RETURN_PARAM] as const;
+export const SENSITIVE_QUERY_PARAMETERS = ['token', 'api_key', GUEST_RETURN_PARAM] as const;
 
 const SENSITIVE_QUERY_KEYS = new Set<string>(SENSITIVE_QUERY_PARAMETERS);
 
