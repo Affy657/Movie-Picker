@@ -23,6 +23,9 @@
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.JavaScript" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.MongoDB" Version="17.0.2" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.2" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
+    <PackageReference Include="Snappier" Version="1.3.3" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
