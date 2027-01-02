@@ -532,7 +532,7 @@ public sealed class ServiceCollectionExtensionsBranchTests
         var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ITriggerWarningSource));
 
         Assert.Equal(new Uri("https://www.doesthedogdie.com/"), client.BaseAddress);
-        Assert.Equal(TimeSpan.FromSeconds(6), client.Timeout);
+        Assert.Equal(TimeSpan.FromSeconds(9), client.Timeout);
     }
 
     [Fact]
