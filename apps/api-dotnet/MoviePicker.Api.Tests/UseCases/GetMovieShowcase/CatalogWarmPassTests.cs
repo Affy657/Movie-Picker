@@ -13,13 +13,15 @@ public sealed class CatalogWarmPassTests
     private readonly Mock<IGetMovieCollectionsHandler> _collections = new();
     private readonly Mock<ILetterboxdTopRefresher> _letterboxdTop = new();
 
+    private static int WholeCatalog => 2 * (CatalogWarmPass.CatalogQueries(CatalogLanguage.French).Count + 1);
+
     private CatalogWarmPass Build() =>
         new(_showcase.Object, _collections.Object, _letterboxdTop.Object, NullLogger<CatalogWarmPass>.Instance);
 
     private void CatalogRefreshes()
     {
         _showcase.Setup(s => s.RefreshAsync(It.IsAny<MovieShowcaseQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        _collections.Setup(c => c.RefreshAsync(CatalogLanguage.French, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _collections.Setup(c => c.RefreshAsync(It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
     }
 
     [Theory]
@@ -40,13 +42,13 @@ public sealed class CatalogWarmPassTests
 
         var result = await Build().RunAsync();
 
-        Assert.Equal(new CatalogWarmPassResult(CatalogWarmPass.CatalogQueries().Count + 1 + extraRefreshed, failed), result);
+        Assert.Equal(new CatalogWarmPassResult(WholeCatalog + extraRefreshed, failed), result);
     }
 
     [Fact]
     public void CatalogQueries_CoverTheHomeSectionsEveryThemeAndEveryPlatform()
     {
-        var queries = CatalogWarmPass.CatalogQueries();
+        var queries = CatalogWarmPass.CatalogQueries(CatalogLanguage.French);
 
         Assert.Contains(queries, q => q.Section == MovieShowcaseSections.Trending);
         Assert.Contains(queries, q => q.Section == MovieShowcaseSections.NowPlaying);
@@ -58,7 +60,7 @@ public sealed class CatalogWarmPassTests
     [Fact]
     public void CatalogQueries_CoverTheGenresTheHomePutsForward()
     {
-        var genres = CatalogWarmPass.CatalogQueries()
+        var genres = CatalogWarmPass.CatalogQueries(CatalogLanguage.French)
             .Where(q => q is { Section: MovieShowcaseSections.Trending, GenreIds.Count: > 0 })
             .Select(q => Assert.Single(q.GenreIds!));
 
@@ -69,11 +71,27 @@ public sealed class CatalogWarmPassTests
     public async Task RunAsync_RefreshesEverySectionAndTheCollections()
     {
         _showcase.Setup(s => s.RefreshAsync(It.IsAny<MovieShowcaseQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        _collections.Setup(c => c.RefreshAsync(CatalogLanguage.French, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _collections.Setup(c => c.RefreshAsync(It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var result = await Build().RunAsync();
 
-        Assert.Equal(new CatalogWarmPassResult(CatalogWarmPass.CatalogQueries().Count + 1, 0), result);
+        Assert.Equal(new CatalogWarmPassResult(WholeCatalog, 0), result);
+    }
+
+    [Theory]
+    [InlineData(CatalogLanguage.French)]
+    [InlineData(CatalogLanguage.English)]
+    public async Task RunAsync_WarmsTheThemesAndTheCollectionsInEachLanguageOfTheSite(CatalogLanguage language)
+    {
+        CatalogRefreshes();
+
+        await Build().RunAsync();
+
+        foreach (var theme in MovieShowcaseCatalog.ThemeKeys)
+            _showcase.Verify(
+                s => s.RefreshAsync(It.Is<MovieShowcaseQuery>(q => q.Theme == theme && q.Language == language), It.IsAny<CancellationToken>()),
+                Times.Once);
+        _collections.Verify(c => c.RefreshAsync(language, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -82,10 +100,10 @@ public sealed class CatalogWarmPassTests
         _showcase.Setup(s => s.RefreshAsync(It.IsAny<MovieShowcaseQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _showcase.Setup(s => s.RefreshAsync(It.Is<MovieShowcaseQuery>(q => q.Section == MovieShowcaseSections.NowPlaying), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
-        _collections.Setup(c => c.RefreshAsync(CatalogLanguage.French, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        _collections.Setup(c => c.RefreshAsync(It.IsAny<CatalogLanguage>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         var result = await Build().RunAsync();
 
-        Assert.Equal(2, result.Failed);
+        Assert.Equal(4, result.Failed);
     }
 }

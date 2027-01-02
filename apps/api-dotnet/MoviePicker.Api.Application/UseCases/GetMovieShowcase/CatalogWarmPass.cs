@@ -30,32 +30,35 @@ public sealed class CatalogWarmPass : ICatalogWarmPass
         _logger = logger;
     }
 
-    public static IReadOnlyList<MovieShowcaseQuery> CatalogQueries() =>
+    public static IReadOnlyList<MovieShowcaseQuery> CatalogQueries(CatalogLanguage language) =>
     [
-        new(MovieShowcaseSections.Trending),
-        new(MovieShowcaseSections.NowPlaying),
-        new(MovieShowcaseSections.MostProposed),
-        .. MovieShowcaseCatalog.ThemeKeys.Select(theme => new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: theme)),
-        .. MovieShowcaseCatalog.HomeGenreIds.Select(genre => new MovieShowcaseQuery(MovieShowcaseSections.Trending, GenreIds: [genre])),
-        .. MovieShowcaseCatalog.ProviderKeys.Select(provider => new MovieShowcaseQuery(MovieShowcaseSections.Provider, Provider: provider)),
+        new(MovieShowcaseSections.Trending, Language: language),
+        new(MovieShowcaseSections.NowPlaying, Language: language),
+        new(MovieShowcaseSections.MostProposed, Language: language),
+        .. MovieShowcaseCatalog.ThemeKeys.Select(theme => new MovieShowcaseQuery(MovieShowcaseSections.Theme, Theme: theme, Language: language)),
+        .. MovieShowcaseCatalog.HomeGenreIds.Select(genre => new MovieShowcaseQuery(MovieShowcaseSections.Trending, GenreIds: [genre], Language: language)),
+        .. MovieShowcaseCatalog.ProviderKeys.Select(provider => new MovieShowcaseQuery(MovieShowcaseSections.Provider, Provider: provider, Language: language)),
     ];
 
     public async Task<CatalogWarmPassResult> RunAsync(CancellationToken ct = default)
     {
         var refreshed = 0;
         var failed = 0;
-        foreach (var query in CatalogQueries())
+        foreach (var language in Enum.GetValues<CatalogLanguage>())
         {
-            if (await _showcase.RefreshAsync(query, ct))
+            foreach (var query in CatalogQueries(language))
+            {
+                if (await _showcase.RefreshAsync(query, ct))
+                    refreshed++;
+                else
+                    failed++;
+            }
+
+            if (await _collections.RefreshAsync(language, ct))
                 refreshed++;
             else
                 failed++;
         }
-
-        if (await _collections.RefreshAsync(CatalogLanguage.French, ct))
-            refreshed++;
-        else
-            failed++;
 
         var letterboxdTop = await _letterboxdTop.RefreshAsync(LetterboxdTopRefreshTrigger.Schedule, ct);
         if (letterboxdTop == LetterboxdTopRefreshOutcome.Published)
