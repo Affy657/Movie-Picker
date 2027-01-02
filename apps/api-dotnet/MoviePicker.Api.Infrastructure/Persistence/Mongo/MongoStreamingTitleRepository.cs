@@ -26,21 +26,31 @@ public sealed class MongoStreamingTitleRepository : IStreamingTitleRepository
         return docs.ConvertAll(ToDomain);
     }
 
-    public Task SaveAsync(StreamingTitle title, CancellationToken ct = default)
+    public Task SaveAllAsync(IReadOnlyCollection<StreamingTitle> titles, CancellationToken ct = default)
     {
-        var doc = new StreamingTitleDocument
+        if (titles.Count == 0)
+            return Task.CompletedTask;
+
+        var writes = titles.Select(ToDocument).Select(doc => new ReplaceOneModel<StreamingTitleDocument>(
+            Builders<StreamingTitleDocument>.Filter.Eq(x => x.Id, doc.Id),
+            doc)
         {
-            Id = IdOf(title.TmdbId, title.MediaType),
-            TmdbId = title.TmdbId,
-            MediaType = MovieMapper.MediaTypeToString(title.MediaType),
-            KnownProviderIds = [.. title.KnownProviderIds],
-            CheckedAt = title.CheckedAt.UtcDateTime
-        };
-        return _collection.ReplaceOneAsync(x => x.Id == doc.Id, doc, new ReplaceOptions { IsUpsert = true }, ct);
+            IsUpsert = true,
+        });
+        return _collection.BulkWriteAsync(writes, new BulkWriteOptions { IsOrdered = false }, ct);
     }
 
     private static string IdOf(int tmdbId, MovieMediaType mediaType) =>
         $"{MovieMapper.MediaTypeToString(mediaType)}:{tmdbId.ToString(CultureInfo.InvariantCulture)}";
+
+    private static StreamingTitleDocument ToDocument(StreamingTitle title) => new()
+    {
+        Id = IdOf(title.TmdbId, title.MediaType),
+        TmdbId = title.TmdbId,
+        MediaType = MovieMapper.MediaTypeToString(title.MediaType),
+        KnownProviderIds = [.. title.KnownProviderIds],
+        CheckedAt = title.CheckedAt.UtcDateTime
+    };
 
     private static StreamingTitle ToDomain(StreamingTitleDocument doc) => new()
     {

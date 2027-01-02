@@ -136,6 +136,20 @@ public sealed class StreamingArrivalPassTests
     }
 
     [Fact]
+    public async Task EveryCheckedTitle_IsSavedInASingleWrite()
+    {
+        await AccountAsync(Lea);
+        await GroupAsync("Ciné", Lea, [], (Dune, "Dune"), (Barbie, "Barbie"));
+        Offers(Dune, (Netflix, "Netflix", "flatrate"));
+        Offers(Barbie, (CanalPlus, "Canal+", "flatrate"));
+
+        var result = await Pass().RunAsync();
+
+        Assert.Equal(2, result.Checked);
+        Assert.Equal(1, _titles.Writes);
+    }
+
+    [Fact]
     public async Task RunAsync_TheFirstLookAtATitle_RecordsItsPlatformsWithoutTellingAnyone()
     {
         await AccountAsync(Lea);

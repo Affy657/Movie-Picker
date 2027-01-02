@@ -130,6 +130,14 @@ public sealed class TransactionalCollection<TDocument>
             ? _inner.ReplaceOne(session, filter, replacement, options, cancellationToken)
             : _inner.ReplaceOne(filter, replacement, options, cancellationToken);
 
+    public Task<BulkWriteResult<TDocument>> BulkWriteAsync(
+        IEnumerable<WriteModel<TDocument>> requests,
+        BulkWriteOptions? options = null,
+        CancellationToken cancellationToken = default) =>
+        Session is { } session
+            ? _inner.BulkWriteAsync(session, requests, options, cancellationToken)
+            : _inner.BulkWriteAsync(requests, options, cancellationToken);
+
     public Task<DeleteResult> DeleteOneAsync(
         Expression<Func<TDocument, bool>> filter,
         CancellationToken cancellationToken = default) =>

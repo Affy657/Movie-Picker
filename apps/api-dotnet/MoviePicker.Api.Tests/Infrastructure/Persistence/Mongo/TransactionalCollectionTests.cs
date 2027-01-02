@@ -71,6 +71,19 @@ public sealed class TransactionalCollectionTests
     }
 
     [Fact]
+    public async Task BulkWriteAsync_JoinsTheTransactionOnlyWhenOneIsOpen()
+    {
+        WriteModel<TestDocument>[] writes = [new InsertOneModel<TestDocument>(new TestDocument { Id = "d1" })];
+
+        await _sut.BulkWriteAsync(writes);
+        OpenSession();
+        await _sut.BulkWriteAsync(writes);
+
+        _inner.Verify(c => c.BulkWriteAsync(writes, null, It.IsAny<CancellationToken>()), Times.Once);
+        _inner.Verify(c => c.BulkWriteAsync(Session, writes, null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task UpdateOneAsync_SessionOpen_JoinsTheTransaction()
     {
         OpenSession();

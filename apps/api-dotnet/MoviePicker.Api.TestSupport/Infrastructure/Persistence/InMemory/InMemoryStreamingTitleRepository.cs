@@ -18,9 +18,13 @@ public sealed class InMemoryStreamingTitleRepository : IStreamingTitleRepository
         return Task.FromResult(result);
     }
 
-    public Task SaveAsync(StreamingTitle title, CancellationToken ct = default)
+    public int Writes { get; private set; }
+
+    public Task SaveAllAsync(IReadOnlyCollection<StreamingTitle> titles, CancellationToken ct = default)
     {
-        _store[new MovieListTitle(title.TmdbId, title.MediaType)] = title;
+        Writes++;
+        foreach (var title in titles)
+            _store[new MovieListTitle(title.TmdbId, title.MediaType)] = title;
         return Task.CompletedTask;
     }
 }

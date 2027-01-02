@@ -411,8 +411,13 @@ public sealed class RepositoryContractTests : IClassFixture<MoviePickerApplicati
         using var scope = _factory.Services.CreateScope();
         var titles = scope.ServiceProvider.GetRequiredService<IStreamingTitleRepository>();
         var tmdbId = Random.Shared.Next(1_000_000, 9_000_000);
-        await titles.SaveAsync(new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8], CheckedAt = Now.AddDays(-1) });
-        await titles.SaveAsync(new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8, 381], CheckedAt = Now });
+        await titles.SaveAllAsync([]);
+        await titles.SaveAllAsync([new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8], CheckedAt = Now.AddDays(-1) }]);
+        await titles.SaveAllAsync(
+        [
+            new StreamingTitle { TmdbId = tmdbId, MediaType = MovieMediaType.Tv, KnownProviderIds = [8, 381], CheckedAt = Now },
+            new StreamingTitle { TmdbId = tmdbId + 1, MediaType = MovieMediaType.Tv, KnownProviderIds = [], CheckedAt = Now },
+        ]);
 
         var listed = await titles.ListAsync([new MovieListTitle(tmdbId, MovieMediaType.Tv), new MovieListTitle(tmdbId, MovieMediaType.Movie)]);
 

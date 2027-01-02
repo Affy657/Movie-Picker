@@ -96,17 +96,22 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
             [.. due.Select(title => (title.TmdbId, title.MediaType))], region, CatalogLanguage.French, ct);
 
         var arrivals = new List<StreamingArrival>();
-        var checkedCount = 0;
+        var checkedTitles = new List<StreamingTitle>();
         foreach (var title in due)
         {
             if (!offers.TryGetValue((title.TmdbId, title.MediaType), out var enrichment) || enrichment is null)
                 continue;
 
-            checkedCount++;
-            var newcomers = await RecordOffersAsync(title, enrichment.WatchProviders, known.GetValueOrDefault(title), now, ct);
+            var before = known.GetValueOrDefault(title);
+            var streamable = Streamable(enrichment.WatchProviders);
+            checkedTitles.Add(Seen(title, streamable, before, now));
+            var newcomers = Newcomers(streamable, before);
             if (newcomers.Count > 0)
                 arrivals.Add(new StreamingArrival(title, tracked[title], [.. newcomers.Select(offer => new StreamingProvider(offer.ProviderName, offer.LogoUrl))]));
         }
+
+        if (checkedTitles.Count > 0)
+            await _titles.SaveAllAsync(checkedTitles, ct);
 
         var notified = 0;
         foreach (var arrival in arrivals)
@@ -114,7 +119,7 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
 
         if (arrivals.Count > 0)
             _logger.LogInformation("Streaming arrivals: {Arrivals} title(s), {Notified} notification(s)", arrivals.Count, notified);
-        return new StreamingArrivalResult(checkedCount, arrivals.Count, notified);
+        return new StreamingArrivalResult(checkedTitles.Count, arrivals.Count, notified);
     }
 
     private static List<MovieListTitle> DueTitles(
@@ -127,25 +132,20 @@ public sealed class StreamingArrivalPass : IStreamingArrivalPass
             .Take(BatchSize)
             .ToList();
 
-    private async Task<List<TmdbWatchProviderOffer>> RecordOffersAsync(
+    private static StreamingTitle Seen(
         MovieListTitle title,
-        IReadOnlyList<TmdbWatchProviderOffer> offers,
+        List<TmdbWatchProviderOffer> streamable,
         StreamingTitle? before,
-        DateTimeOffset now,
-        CancellationToken ct)
-    {
-        var streamable = Streamable(offers);
-        await _titles.SaveAsync(new StreamingTitle
+        DateTimeOffset now) => new()
         {
             TmdbId = title.TmdbId,
             MediaType = title.MediaType,
             KnownProviderIds = [.. (before?.KnownProviderIds ?? []).Union(streamable.Select(offer => offer.ProviderId))],
             CheckedAt = now
-        }, ct);
-        return before is null
-            ? []
-            : streamable.Where(offer => !before.KnownProviderIds.Contains(offer.ProviderId)).ToList();
-    }
+        };
+
+    private static List<TmdbWatchProviderOffer> Newcomers(List<TmdbWatchProviderOffer> streamable, StreamingTitle? before) =>
+        before is null ? [] : streamable.Where(offer => !before.KnownProviderIds.Contains(offer.ProviderId)).ToList();
 
     private static Dictionary<MovieListTitle, string> TrackedTitles(
         IReadOnlyList<FriendGroup> groups,
