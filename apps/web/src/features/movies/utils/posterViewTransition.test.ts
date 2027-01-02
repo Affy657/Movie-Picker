@@ -69,6 +69,30 @@ describe('openWithPosterTransition', () => {
     expect(posterFlightRunning()).toBe(false);
   });
 
+  it('still opens the page when the browser skips the flight', async () => {
+    stubElementAnimate();
+    stubMatchMedia(false);
+    const { start } = stubViewTransitions();
+    const skipped = Promise.reject(new DOMException('Viewport size changed', 'InvalidStateError'));
+    const caught = vi.spyOn(skipped, 'catch');
+    start.mockImplementation((update) => {
+      const done = Promise.resolve(update());
+      return {
+        finished: done,
+        updateCallbackDone: done,
+        ready: skipped,
+      } as unknown as ViewTransition;
+    });
+    pressCard();
+    const go = vi.fn(showHero);
+
+    openWithPosterTransition('/posters/tmdb/w342/dune.jpg', go);
+
+    expect(go).toHaveBeenCalledOnce();
+    expect(caught).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(posterFlightRunning()).toBe(false));
+  });
+
   it('opens the page plainly when nothing pressed shows that poster', () => {
     stubElementAnimate();
     stubMatchMedia(false);

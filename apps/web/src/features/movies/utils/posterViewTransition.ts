@@ -79,6 +79,7 @@ export function openWithPosterTransition(
     hero = await waitForHeroPoster();
     if (hero) hero.style.viewTransitionName = POSTER_TRANSITION_NAME;
   });
+  transition.ready.catch(() => undefined);
   void transition.finished
     .catch(() => undefined)
     .finally(() => {
