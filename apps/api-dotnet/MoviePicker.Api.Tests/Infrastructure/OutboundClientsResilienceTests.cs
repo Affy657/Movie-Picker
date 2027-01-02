@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http.Resilience;
+using Microsoft.Extensions.Options;
 using MoviePicker.Api.Application.Ports;
 using MoviePicker.Api.Configuration;
 using MoviePicker.Api.Domain.Entities;
@@ -15,6 +16,8 @@ using MoviePicker.Api.Infrastructure.Push;
 using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Infrastructure.Tmdb;
 using MoviePicker.Api.Infrastructure.Web;
+using Polly;
+using Polly.Telemetry;
 using Xunit;
 
 namespace MoviePicker.Api.Tests.Infrastructure;
@@ -112,6 +115,23 @@ public sealed class OutboundClientsResilienceTests
         var translation = chain.IndexOf(typeof(OutboundFailureTranslationHandler));
         Assert.True(translation >= 0, $"{clientName} has no {nameof(OutboundFailureTranslationHandler)}");
         Assert.Equal(typeof(ResilienceHandler), chain.ElementAtOrDefault(translation + 1));
+    }
+
+    [Theory]
+    [InlineData("OnTimeout", ResilienceEventSeverity.Warning)]
+    [InlineData("OnCircuitOpened", ResilienceEventSeverity.Error)]
+    public void ASlowServiceIsAWarningWhereasAnOpenBreakerStaysAnError(string eventName, ResilienceEventSeverity expected)
+    {
+        using var provider = Wire().BuildServiceProvider();
+        var severityOf = provider.GetRequiredService<IOptions<TelemetryOptions>>().Value.SeverityProvider;
+        var context = ResilienceContextPool.Shared.Get(CancellationToken.None);
+
+        var severity = severityOf!(new SeverityProviderArguments(
+            new ResilienceTelemetrySource("outbound", null, "strategy"),
+            new ResilienceEvent(ResilienceEventSeverity.Error, eventName),
+            context));
+
+        Assert.Equal(expected, severity);
     }
 
     [Fact]

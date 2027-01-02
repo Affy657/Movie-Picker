@@ -16,6 +16,7 @@ using MoviePicker.Api.Infrastructure.Push;
 using MoviePicker.Api.Infrastructure.Security;
 using MoviePicker.Api.Infrastructure.Tmdb;
 using MoviePicker.Api.Infrastructure.Web;
+using Polly.Telemetry;
 
 namespace MoviePicker.Api.Infrastructure;
 
@@ -32,6 +33,7 @@ public static class OutboundClientsServiceCollectionExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
+        services.Configure<TelemetryOptions>(static options => options.SeverityProvider = OutboundResilience.SeverityOf);
         RegisterTmdbSearch(services, configuration);
         RegisterTriggerWarningSource(services, configuration);
         RegisterStreamingLinkSource(services, configuration);

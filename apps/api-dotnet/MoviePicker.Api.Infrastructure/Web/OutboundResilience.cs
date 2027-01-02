@@ -4,6 +4,7 @@ using Microsoft.Extensions.Http.Resilience;
 using Polly;
 using Polly.CircuitBreaker;
 using Polly.Retry;
+using Polly.Telemetry;
 using Polly.Timeout;
 
 namespace MoviePicker.Api.Infrastructure.Web;
@@ -64,6 +65,11 @@ public static class OutboundResilience
         HttpStatusCode.ServiceUnavailable,
         HttpStatusCode.GatewayTimeout,
     ];
+
+    private const string TimeoutEvent = "OnTimeout";
+
+    public static ResilienceEventSeverity SeverityOf(SeverityProviderArguments args) =>
+        args.Event.EventName == TimeoutEvent ? ResilienceEventSeverity.Warning : args.Event.Severity;
 
     public static IHttpClientBuilder AddOutboundResilience(this IHttpClientBuilder builder, OutboundPolicy policy)
     {
