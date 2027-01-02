@@ -34,14 +34,42 @@ public sealed class EventStreamGateTests
     }
 
     [Fact]
-    public void TryEnter_CapsTheStreamsOfOneAccount()
+    public void TryEnter_AtTheCapOfAnAccount_ClosesItsOldestStreamInsteadOfRefusing()
     {
         var gate = Gate(perAccount: 2);
+        Assert.True(gate.TryEnter(SignedIn("u1"), TabA, out var oldest));
+        Assert.True(gate.TryEnter(SignedIn("u1"), TabB, out var recent));
+        Assert.True(gate.TryEnter(SignedIn("u2"), TabA, out var other));
 
-        Assert.True(gate.TryEnter(SignedIn("u1"), null, out _));
-        Assert.True(gate.TryEnter(SignedIn("u1"), null, out _));
-        Assert.False(gate.TryEnter(SignedIn("u1"), null, out _));
-        Assert.True(gate.TryEnter(SignedIn("u2"), null, out _));
+        Assert.True(gate.TryEnter(SignedIn("u1"), TabC, out var newest));
+
+        Assert.True(oldest.IsReplaced);
+        Assert.False(recent.IsReplaced);
+        Assert.False(other.IsReplaced);
+        Assert.False(newest.IsReplaced);
+    }
+
+    [Fact]
+    public void TryEnter_KeepsAnAccountAtItsCap_HoweverManyPagesItLoads()
+    {
+        var gate = Gate(perInstance: 2, perAccount: 2);
+
+        for (var page = 0; page < 10; page++)
+            Assert.True(gate.TryEnter(SignedIn("u1"), $"page-load-{page}", out _));
+
+        Assert.False(gate.TryEnter(SignedIn("u2"), TabA, out _));
+    }
+
+    [Fact]
+    public void ClosedOldestStream_ReleasedLater_DoesNotFreeAnotherSlot()
+    {
+        var gate = Gate(perInstance: 1, perAccount: 1);
+        Assert.True(gate.TryEnter(SignedIn("u1"), TabA, out var oldest));
+        Assert.True(gate.TryEnter(SignedIn("u1"), TabB, out _));
+
+        oldest.Dispose();
+
+        Assert.False(gate.TryEnter(SignedIn("u2"), TabA, out _));
     }
 
     [Fact]
@@ -93,21 +121,21 @@ public sealed class EventStreamGateTests
         Assert.True(first!.IsReplaced);
         Assert.False(second!.IsReplaced);
         Assert.True(gate.TryEnter(SignedIn("u1"), TabB, out _));
-        Assert.False(gate.TryEnter(SignedIn("u1"), TabC, out _));
+        Assert.False(second.IsReplaced);
     }
 
     [Fact]
     public void ReplacedLease_ReleasedLater_DoesNotFreeTheSlotOfItsReplacement()
     {
-        var gate = Gate(perAccount: 1);
+        var gate = Gate(perInstance: 1, perAccount: 1);
         Assert.True(gate.TryEnter(SignedIn("u1"), TabA, out var first));
         Assert.True(gate.TryEnter(SignedIn("u1"), TabA, out var second));
 
         first!.Dispose();
 
-        Assert.False(gate.TryEnter(SignedIn("u1"), TabB, out _));
+        Assert.False(gate.TryEnter(SignedIn("u2"), TabB, out _));
         second!.Dispose();
-        Assert.True(gate.TryEnter(SignedIn("u1"), TabB, out _));
+        Assert.True(gate.TryEnter(SignedIn("u2"), TabB, out _));
     }
 
     [Fact]
@@ -131,12 +159,12 @@ public sealed class EventStreamGateTests
     [InlineData("0123456789012345678901234567890123456789012345678901234567890123456789")]
     public void TryEnter_MalformedTab_IsIgnored(string tab)
     {
-        var gate = Gate(perAccount: 2);
-        Assert.True(gate.TryEnter(SignedIn("u1"), tab, out var first));
+        var gate = Gate(perAddress: 2);
+        Assert.True(gate.TryEnter(Anonymous("198.51.100.4"), tab, out var first));
 
-        Assert.True(gate.TryEnter(SignedIn("u1"), tab, out _));
+        Assert.True(gate.TryEnter(Anonymous("198.51.100.4"), tab, out _));
 
         Assert.False(first!.IsReplaced);
-        Assert.False(gate.TryEnter(SignedIn("u1"), tab, out _));
+        Assert.False(gate.TryEnter(Anonymous("198.51.100.4"), tab, out _));
     }
 }

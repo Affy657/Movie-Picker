@@ -8,6 +8,11 @@ version publiée est associée à un tag Git et à une release GitHub.
 
 ## [Non publié]
 
+### Fixed
+
+- **Soirée en direct** : recharger la page plusieurs fois de suite ne coupe plus les mises à jour en direct.
+- **Avertissements de contenu** : ils manquent moins souvent sur une fiche, l’application attend un peu plus quand le service qui les donne est lent.
+
 ## [1.94.7] - 2026-12-23
 
 ### Changed

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MoviePicker.Api.Application.DTOs;
@@ -118,11 +119,13 @@ public sealed class EventLiveEndpointsTests : IClassFixture<MoviePickerApplicati
     }
 
     [Fact]
-    public async Task Stream_BeyondTheCapOfOneAccount_Answers429AndFreesTheSlotOnClose()
+    public async Task Stream_BeyondTheCapOfOneAccount_OpensAndClosesTheOldestOne()
     {
-        using var capped = _factory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services =>
-                services.Configure<EventLiveOptions>(options => options.MaxStreamsPerAccount = 1)));
+        using var capped = WithLiveOptions(options =>
+        {
+            options.MaxStreamsPerAccount = 1;
+            options.KeepAliveInterval = TimeSpan.FromMilliseconds(200);
+        });
         var host = capped.CreateClient();
         var register = await host.PostAsJsonAsync(
             "/api/v1/auth/register",
@@ -130,16 +133,36 @@ public sealed class EventLiveEndpointsTests : IClassFixture<MoviePickerApplicati
         register.EnsureSuccessStatusCode();
         IntegrationTestAuth.ApplySessionCookie(host, register);
         var (slug, _, _) = await NewEventWithOneMovieAsync(host);
+        using var oldest = await ServerSentEventReader.OpenAsync(host, $"/api/v1/events/{slug}/stream");
+        await oldest.WaitForAsync("ready");
 
-        var first = await ServerSentEventReader.OpenAsync(host, $"/api/v1/events/{slug}/stream");
+        using var newest = await ServerSentEventReader.OpenAsync(host, $"/api/v1/events/{slug}/stream");
+
+        await newest.WaitForAsync("ready");
+        await Assert.ThrowsAsync<EndOfStreamException>(() => oldest.WaitForAsync("never-sent"));
+    }
+
+    [Fact]
+    public async Task Stream_BeyondTheCapOfOneAnonymousAddress_Answers429AndFreesTheSlotOnClose()
+    {
+        var host = await IntegrationTestAuth.NewRegisteredClientAsync(_factory);
+        var (slug, _, _) = await NewEventWithOneMovieAsync(host);
+        using var capped = WithLiveOptions(options => options.MaxAnonymousStreamsPerAddress = 1);
+        var visitor = capped.CreateClient();
+
+        var first = await ServerSentEventReader.OpenAsync(visitor, $"/api/v1/events/{slug}/stream");
         await first.WaitForAsync("ready");
-        var refused = await host.GetAsync($"/api/v1/events/{slug}/stream");
+        var refused = await visitor.GetAsync($"/api/v1/events/{slug}/stream");
         Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
 
         first.Dispose();
-        using var reopened = await WaitForAStreamAsync(host, $"/api/v1/events/{slug}/stream");
+        using var reopened = await WaitForAStreamAsync(visitor, $"/api/v1/events/{slug}/stream");
         await reopened.WaitForAsync("ready");
     }
+
+    private WebApplicationFactory<Program> WithLiveOptions(Action<EventLiveOptions> configure) =>
+        _factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.Configure(configure)));
 
     private static async Task<ServerSentEventReader> WaitForAStreamAsync(HttpClient client, string url)
     {

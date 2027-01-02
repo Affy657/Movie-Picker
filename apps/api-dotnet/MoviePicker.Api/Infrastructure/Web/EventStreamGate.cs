@@ -16,7 +16,7 @@ public sealed class EventStreamGate
 
     private readonly EventLiveOptions _options;
     private readonly Lock _gate = new();
-    private readonly Dictionary<string, int> _openByClient = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<Lease>> _openByClient = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Lease> _openByTab = new(StringComparer.Ordinal);
     private int _open;
 
@@ -27,28 +27,28 @@ public sealed class EventStreamGate
 
     public bool TryEnter(HttpContext context, string? tab, [NotNullWhen(true)] out IEventStreamLease? lease)
     {
-        var (client, cap) = context.User.TryGetUserId(out var userId)
+        var hasAccount = context.User.TryGetUserId(out var userId);
+        var (client, cap) = hasAccount
             ? ("account:" + userId, _options.MaxStreamsPerAccount)
             : ("address:" + ClientIpPartitionKey.Get(context), _options.MaxAnonymousStreamsPerAddress);
         var tabKey = IsWellFormedTab(tab) ? client + "|" + tab : null;
 
         lock (_gate)
         {
-            if (tabKey is not null && _openByTab.Remove(tabKey, out var previous) && previous.MarkReplaced())
-                ReleaseSlot(client);
+            if (tabKey is not null && _openByTab.TryGetValue(tabKey, out var previous))
+                Replace(previous);
+            if (hasAccount && OpenFor(client) >= cap && _openByClient.TryGetValue(client, out var mine)
+                && mine.Find(static held => held.MarkReplaced()) is { } oldest)
+                ReleaseSlot(oldest);
 
-            var openForClient = _openByClient.GetValueOrDefault(client);
-            if (_open >= _options.MaxStreamsPerInstance || openForClient >= cap)
+            if (_open >= _options.MaxStreamsPerInstance || OpenFor(client) >= cap)
             {
                 lease = null;
                 return false;
             }
 
-            _open += 1;
-            _openByClient[client] = openForClient + 1;
             var entered = new Lease(this, client, tabKey);
-            if (tabKey is not null)
-                _openByTab[tabKey] = entered;
+            TakeSlot(entered);
             lease = entered;
             return true;
         }
@@ -58,26 +58,39 @@ public sealed class EventStreamGate
         tab is { Length: >= MinTabLength and <= MaxTabLength }
         && tab.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 
+    private int OpenFor(string client) => _openByClient.TryGetValue(client, out var leases) ? leases.Count : 0;
+
+    private void Replace(Lease lease)
+    {
+        if (lease.MarkReplaced())
+            ReleaseSlot(lease);
+    }
+
     private void Leave(Lease lease)
     {
         lock (_gate)
-        {
-            ReleaseSlot(lease.Client);
-            if (lease.TabKey is { } tabKey
-                && _openByTab.TryGetValue(tabKey, out var current)
-                && ReferenceEquals(current, lease))
-                _openByTab.Remove(tabKey);
-        }
+            ReleaseSlot(lease);
     }
 
-    private void ReleaseSlot(string client)
+    private void TakeSlot(Lease lease)
+    {
+        _open += 1;
+        if (!_openByClient.TryGetValue(lease.Client, out var leases))
+            _openByClient[lease.Client] = leases = [];
+        leases.Add(lease);
+        if (lease.TabKey is { } tabKey)
+            _openByTab[tabKey] = lease;
+    }
+
+    private void ReleaseSlot(Lease lease)
     {
         _open -= 1;
-        var remaining = _openByClient.GetValueOrDefault(client) - 1;
-        if (remaining <= 0)
-            _openByClient.Remove(client);
-        else
-            _openByClient[client] = remaining;
+        if (_openByClient.TryGetValue(lease.Client, out var leases) && leases.Remove(lease) && leases.Count == 0)
+            _openByClient.Remove(lease.Client);
+        if (lease.TabKey is { } tabKey
+            && _openByTab.TryGetValue(tabKey, out var current)
+            && ReferenceEquals(current, lease))
+            _openByTab.Remove(tabKey);
     }
 
     private sealed class Lease(EventStreamGate gate, string client, string? tabKey) : IEventStreamLease

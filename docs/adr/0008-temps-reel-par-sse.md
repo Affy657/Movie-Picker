@@ -11,7 +11,7 @@ La page d'une soirée sondait l'API toutes les 3,5 s : un vote mettait plusieurs
 
 `GET /api/v1/events/{slug}/stream` ouvre un flux d'événements envoyés par le serveur (SSE), alimenté par `EventLiveHub` : par instance, une seule tâche par soirée regardée relit `writeSeq` et la présence toutes les secondes et prévient tous les abonnés de cette instance par des `Channel` bornés. La présence (« en train de proposer un film ») passe par le même flux, avec un battement de 30 s dans `event_presence` (index TTL).
 
-- `EventStreamGate` plafonne les flux ouverts par instance, par compte et par adresse anonyme, pour qu'un client ne prenne pas toutes les places de requête de Cloud Run.
+- `EventStreamGate` plafonne les flux ouverts par instance, par compte et par adresse anonyme, pour qu'un client ne prenne pas toutes les places de requête de Cloud Run. Cloud Run ne signale pas à l'API qu'un navigateur est parti : la page rechargée garde sa place jusqu'à 270 s. Au plafond d'un compte, le nouveau flux ferme donc le plus ancien du compte au lieu d'être refusé ; une adresse anonyme, que plusieurs personnes peuvent partager, reste refusée.
 - Un flux se ferme après 270 s, sous le délai de Cloud Run, et le navigateur se reconnecte.
 - Le front garde le sondage en repli, quand le flux manque ou se tait 25 s.
 
