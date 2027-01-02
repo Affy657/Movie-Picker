@@ -12,6 +12,7 @@ function violation(overrides: Partial<Violation> = {}): Violation {
     effectiveDirective: 'script-src-elem',
     blockedURI: 'https://evil.example/steal.js?token=secret',
     disposition: 'enforce',
+    sourceFile: 'https://www.movie-picker.fr/assets/index.js',
     ...overrides,
   };
 }
@@ -35,6 +36,21 @@ describe('describeViolation', () => {
     expect(
       describeViolation(violation({ blockedURI: 'chrome-extension://abc/content.js' }))
     ).toBeNull();
+    expect(
+      describeViolation(
+        violation({ blockedURI: 'inline', sourceFile: 'webkit-masked-url://hidden/' })
+      )
+    ).toBeNull();
+  });
+
+  it('ignores the script that the browser of Instagram or Facebook adds to every page', () => {
+    expect(
+      describeViolation(violation({ blockedURI: 'https://connect.facebook.net/en_US/pcm.js' }))
+    ).toBeNull();
+  });
+
+  it('leaves a violation that is only observed to the report the browser sends to the API', () => {
+    expect(describeViolation(violation({ disposition: 'report' }))).toBeNull();
   });
 });
 

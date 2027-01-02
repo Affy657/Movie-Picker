@@ -1,10 +1,11 @@
 export const CSP_REPORTS_PER_PAGE = 5;
 
-const EXTENSION_SCHEMES = /^(?:chrome|moz|safari|safari-web|ms-browser)-extension:/;
+const INJECTED_BY_THE_BROWSER =
+  /^(?:(?:chrome|moz|safari|safari-web|ms-browser)-extension:|webkit-masked-url:|https:\/\/connect\.facebook\.net(?:\/|$))/;
 
 type ViolationDetails = Pick<
   SecurityPolicyViolationEvent,
-  'effectiveDirective' | 'blockedURI' | 'disposition'
+  'effectiveDirective' | 'blockedURI' | 'disposition' | 'sourceFile'
 >;
 
 class ContentSecurityPolicyViolation extends Error {
@@ -23,8 +24,12 @@ function blockedSource(blockedURI: string): string {
 }
 
 export function describeViolation(violation: ViolationDetails): string | null {
+  if (violation.disposition === 'report') return null;
   const blocked = violation.blockedURI ?? '';
-  if (EXTENSION_SCHEMES.test(blocked)) return null;
+  if (
+    [blocked, violation.sourceFile ?? ''].some((address) => INJECTED_BY_THE_BROWSER.test(address))
+  )
+    return null;
   return `${violation.effectiveDirective} blocked ${blockedSource(blocked) || 'inline'}`;
 }
 

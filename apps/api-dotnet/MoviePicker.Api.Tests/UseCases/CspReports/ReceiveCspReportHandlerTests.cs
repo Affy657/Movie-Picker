@@ -35,6 +35,28 @@ public sealed class ReceiveCspReportHandlerTests
     }
 
     [Fact]
+    public void Handle_DropsTheScriptThatTheInstagramBrowserAddsToEveryPage()
+    {
+        var sink = new Mock<ICspViolationSink>();
+
+        new ReceiveCspReportHandler(sink.Object).Handle(Report("https://connect.facebook.net/en_US/pcm.js"));
+
+        sink.Verify(s => s.Report(It.IsAny<CspViolation>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("https://connect.facebook.net.evil.example/pcm.js")]
+    [InlineData("http://connect.facebook.net/pcm.js")]
+    public void Handle_KeepsAnAddressThatOnlyLooksLikeIt(string blockedUri)
+    {
+        var sink = new Mock<ICspViolationSink>();
+
+        new ReceiveCspReportHandler(sink.Object).Handle(Report(blockedUri));
+
+        sink.Verify(s => s.Report(It.IsAny<CspViolation>()), Times.Once);
+    }
+
+    [Fact]
     public void Handle_IgnoresABodyWithoutViolation()
     {
         var sink = new Mock<ICspViolationSink>();
