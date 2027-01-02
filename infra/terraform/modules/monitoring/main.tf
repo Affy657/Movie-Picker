@@ -26,6 +26,10 @@ locals {
     "NOT httpRequest.requestUrl=~\"^https?://[^/]+/health([/?]|$)\"",
     "NOT httpRequest.requestUrl=~\"^https?://[^/]+/api/v1/(scheduler|letterboxd)/\"",
   ])
+  user_latency_log_filter = join(" AND ", [
+    local.user_request_log_filter,
+    "NOT httpRequest.userAgent=~\"(?i)(bot|crawl|spider|facebookexternalhit)\"",
+  ])
   backup_published = "storage_googleapis_com:api_request_count{monitored_resource=\"gcs_bucket\", bucket_name=\"${var.backup_bucket}\", method=\"MoveObject\", response_code=\"OK\"}"
 }
 
@@ -522,8 +526,8 @@ resource "google_monitoring_alert_policy" "api_5xx" {
 resource "google_logging_metric" "api_user_latencies" {
   project         = var.project_id
   name            = local.user_latency_metric
-  description     = "Latency of the requests Cloud Run logs for ${var.api_service_name}, without the live event streams, held open for minutes by design, the /health probes, which reach neither MongoDB nor TMDB, and the scheduler passes and Letterboxd imports, long by nature: the latency users wait on."
-  filter          = local.user_request_log_filter
+  description     = "Latency of the requests Cloud Run logs for ${var.api_service_name}, without the live event streams, held open for minutes by design, the /health probes, which reach neither MongoDB nor TMDB, the scheduler passes and Letterboxd imports, long by nature, and the robots, which load hundreds of posters in a minute: the latency users wait on."
+  filter          = local.user_latency_log_filter
   value_extractor = "REGEXP_EXTRACT(httpRequest.latency, \"([0-9.]+)s\")"
 
   metric_descriptor {
@@ -565,7 +569,7 @@ resource "google_monitoring_alert_policy" "api_latency" {
   documentation {
     mime_type = "text/markdown"
     content = chomp(<<-EOT
-      **Indicateur** : 75e centile de la latence des requêtes utilisateur du service Cloud Run `${var.api_service_name}`, lu dans la métrique de journaux `${local.user_latency_metric}`. Elle reprend les requêtes que Cloud Run journalise, sans les flux temps réel des soirées (`/events/{slug}/stream`, tenus ouverts jusqu'à 270 s par conception, que Cloud Run compte comme des requêtes de cette durée), sans les sondes `/health` (environ 7 par minute, qui ne touchent ni MongoDB ni TMDB), et sans les passes planifiées et les imports Letterboxd (`/api/v1/scheduler/*`, `/api/v1/letterboxd/*`, longs par nature). La métrique native `run.googleapis.com/request_latencies` ne sait pas faire ce tri : son label `route` est vide pour ce service.
+      **Indicateur** : 75e centile de la latence des requêtes utilisateur du service Cloud Run `${var.api_service_name}`, lu dans la métrique de journaux `${local.user_latency_metric}`. Elle reprend les requêtes que Cloud Run journalise, sans les flux temps réel des soirées (`/events/{slug}/stream`, tenus ouverts jusqu'à 270 s par conception, que Cloud Run compte comme des requêtes de cette durée), sans les sondes `/health` (environ 7 par minute, qui ne touchent ni MongoDB ni TMDB), et sans les passes planifiées et les imports Letterboxd (`/api/v1/scheduler/*`, `/api/v1/letterboxd/*`, longs par nature), ni les robots, reconnus à leur nom (l'un d'eux a chargé 335 affiches en une minute le 2027-01-01 et fait sonner l'alerte seul). La métrique native `run.googleapis.com/request_latencies` ne sait pas faire ce tri : son label `route` est vide pour ce service.
 
       **Déclenchement** : p75 au-dessus de ${local.latency_threshold_ms} ms sur une fenêtre glissante de 10 minutes qui compte au moins ${local.latency_min_requests} requêtes, tenu 5 minutes. Une dégradation réelle (MongoDB, TMDB, instance saturée) ralentit la majorité des requêtes et fait monter le p75 ; quelques appels lents en rafale (catalogue de l'accueil à 2 ou 3 s quand TMDB est froid, avertissements de contenu à 4,5 s chez DoesTheDogDie) ne font monter que le p95. Le plancher de ${local.latency_min_requests} requêtes écarte les heures creuses, où une seule requête fait le centile ; la sonde Sentry (`/`, une par minute) et les sondes de parcours y comptent pour une dizaine.
 
