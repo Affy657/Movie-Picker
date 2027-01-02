@@ -5,7 +5,7 @@ namespace MoviePicker.Api.Application.UseCases.CspReports;
 public sealed class ReceiveCspReportHandler : IReceiveCspReportHandler
 {
     private static readonly string[] ExtensionSchemes =
-        ["chrome-extension:", "moz-extension:", "safari-web-extension:", "safari-extension:", "webkit-masked-url:"];
+        ["chrome-extension:", "moz-extension:", "safari-web-extension:", "safari-extension:", "webkit-masked-url:", "sandbox eval code"];
 
     private const string InAppBrowserScriptOrigin = "https://connect.facebook.net/";
 
